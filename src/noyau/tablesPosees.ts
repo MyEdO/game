@@ -53,6 +53,7 @@ import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as combatSlice from './combatSlice';
 import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
@@ -170,6 +171,7 @@ export type GenreDEtape =
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
+  | (typeof combatSlice.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
@@ -250,7 +252,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof combatEffects.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];

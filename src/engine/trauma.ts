@@ -57,6 +57,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
+import { etatsQuiAgissent } from './activeFlags';
 import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
@@ -1251,7 +1252,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
-  for (const cond of c.conditions ?? []) {
+  for (const cond of etatsQuiAgissent(c)) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
@@ -1302,6 +1303,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // Talents POSSÉDÉS (LDB 10) : leur `passive: OpPassive[]` (Coup puissant, Dur à cuire… ou Frénésie →
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
+  for (const op of entreeDe('careers', c.career, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'careers', id: c.career! } });
   out.push(...passifsDesJaugesDuPersonnage(c, cat));
   for (const e of c.activeEffects ?? []) {
     // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
@@ -1319,10 +1321,12 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  // Un État ignoré à certains Tests seulement se retire au Test (`gagnantsDesEtats`). HEPG 46 l.72
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  const jauges = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.jauges ? op.jauges : [])));
   const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
-  if (!suspend && !ignores.size) return out;
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
+  if (!suspend && !ignores.size && !jauges.size) return out;
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'jauges' && jauges.has(m.src.id)) && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
 /** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :

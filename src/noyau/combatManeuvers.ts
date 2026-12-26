@@ -110,7 +110,17 @@ import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
-import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin, pousserSauvegarde, seuilsContreLeSort, seuilsDeSauvegarde } from './combat/hitModifiers';
+import {
+  absorptionDeLaCible,
+  destinAvantLesDegats,
+  issueNiee,
+  martyrGuardOf,
+  ouvrirLaFenetreDuDestin,
+  pousserAbsorption,
+  pousserSauvegarde,
+  seuilsContreLeSort,
+  seuilsDeSauvegarde,
+} from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
@@ -174,10 +184,11 @@ import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } f
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { opSansObjet, vientDeMagie, type GameOp } from '../engine/ops';
+import { amortiDuPremierCoup, estUnDegat, opSansObjet, vientDeMagie, type GameOp, type OpsCtx } from '../engine/ops';
 import {
   evalCondition,
   flowHasFreeAttack,
+  flowPorteUneOp,
   issuesDuFlow,
   spellEffectOps,
   walkFlow,
@@ -237,16 +248,16 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
 const effetsDeLaTouche = (def: ManoeuvreComposee, cat: Catalogue) => [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
 
 /** Les effets authorés d'une manœuvre (`def.effects`, et ceux des Traits qu'elle confère) sur UNE cible qui a perdu
- *  l'opposition ou n'en avait pas, à la marge et à l'Indice de sa `touche`, puis ce que la touche en fait
+ *  l'opposition ou n'en avait pas, à la marge et à l'Indice de sa `touche`, contre ses `defenses`, puis ce que la touche en fait
  *  (`acheverLaManoeuvre`), confié au dé quand un effet en ouvre un. Lu par la voie silencieuse (`resolveManeuver`) et par
  *  l'applier `defenseDeManoeuvre`. */
-function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche: ToucheDeManoeuvre, tgt: Combatant): EntreeDuJournal[] {
+function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche: ToucheDeManoeuvre, tgt: Combatant, defenses: OpsCtx['defenses']): EntreeDuJournal[] {
   const { def, indice, margin } = touche;
   const cat = get().catalogue;
   const empetre = stacks(tgt, COND.empetre, cat);
   const avant = { pb: tgt.wounds.current, empetre };
   const porteurs = comptePorteursDeSuite(get());
-  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique ?? 'corps' });
+  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, set, attackKind: def.kind, location: def.localisationDuCritique ?? 'corps', defenses });
   if (comptePorteursDeSuite(get()) > porteurs) {
     confierLaSuite(set, [{ verbe: 'acheverLaManoeuvre', touche, avant }]);
     return lines;
@@ -272,9 +283,9 @@ function acheverLaManoeuvre(
   lines.push(...consequences);
   // LDB 47 l.509 ; LDB 48 l.203 ; CRB 070 l.441-453
   if (sort) {
-    const { id, roll, drDIncantation, ...duLancer } = sort;
+    const { id, roll, marge, drDIncantation, ...duLancer } = sort;
     lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
-      drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
+      margin: marge, woundsDealt: Math.max(0, wl), drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);
@@ -288,10 +299,10 @@ function acheverLaManoeuvre(
 const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id}`;
 
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : la sauvegarde de la cible se jette contre une attaque, d'un
- *  Test ou magique, puis son Destin s'offre, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
+ *  Test ou magique, puis son Destin s'offre, puis l'objet qu'elle porte absorbe, sauf sous Martyr, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
  *  sauvée ou niée, la manœuvre n'a aucun effet sur elle, sinon `applyManeuverEffects`. Jumeau d'`appliquerLeSortSurCible`.
  *  Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`. LDB 85 l.98, l.278 ; LDB 47 l.410, l.509 ;
- *  ADE II 04 l.479 ; CRB 025 l.25 */
+ *  ADE II 04 l.479, l.481 ; LSS 42 l.65 ; LDB 43 l.107 ; CRB 067 l.288 ; CRB 025 l.25 */
 export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
   const attacker = inBattleId(get().battle, touche.attackerId);
   const tgt = inBattleId(get().battle, touche.targetId);
@@ -320,7 +331,15 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, touche.sort && { id: touche.sort.id }) }];
-  return applyManeuverEffects(get, set, attacker, touche, tgt);
+  const garde = martyrGuardOf(get(), tgt, cat) !== null;
+  const blesse = effetsDeLaTouche(def, cat).some((e) => e.on === 'victime' && flowPorteUneOp(e.flow, (o) => o.op === 'wounds' && !(garde && estUnDegat(o))));
+  if (!blesse || !(def.stat || def.magic)) return applyManeuverEffects(get, set, attacker, touche, tgt, undefined);
+  const absorption = touche.absorption === undefined ? absorptionDeLaCible(get(), tgt, cat) : undefined;
+  if (absorption) {
+    pousserAbsorption(set, tgt.id, absorption, { mode: 'manoeuvre', touche });
+    return [];
+  }
+  return applyManeuverEffects(get, set, attacker, touche, tgt, { absorption: touche.absorption, amorti: amortiDuPremierCoup(tgt, cat) });
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -1023,7 +1042,7 @@ export function resolveManeuver(
     if (!accordeDesFrappes) return rendreLaMain();
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
     flushLog();
-    return !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
+    return !!get().pendingAttack || !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
   }
 
   // Cibles AFFECTÉES (`ciblesDeManoeuvre`, la géométrie partagée avec l'affichage) + émissions propres
@@ -1328,7 +1347,7 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
-    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true } },
+    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
     annulable: {},
   }, cat);
 }
@@ -1359,7 +1378,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
-    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true } },
     annulable: {},
   }, cat);
 }
@@ -1446,7 +1465,7 @@ function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test
     stake,
     meta: {
       source: entiteDAction(action), cibles,
-      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true },
+      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true },
     },
     ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
   }, cat);

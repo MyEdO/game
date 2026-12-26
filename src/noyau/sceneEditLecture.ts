@@ -863,7 +863,7 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
   if (champ === 'id' && sorte === undefined) return tous.map((d) => ({ valeur: d.id, libelle: d.label, refus: refus({ ...actuel, id: d.id }) }));
   if (champ !== 'choix') return undefined;
   if ((sorte === 'competences' || sorte === 'talents') && typeof cle === 'number') {
-    const options = choixOuvertsDuGabarit(actuel.id, cat).filter((o) => o.sorte === sorte)[cle]?.options ?? [];
+    const options = choixOuvertsDuGabarit(actuel.id, cat, porteur.groups).filter((o) => o.sorte === sorte)[cle]?.options ?? [];
     const ds = sorte === 'competences' ? 'skills' : 'talents';
     const retenu = actuel.choix?.[sorte]?.[cle];
     const refusDe = (o: { id: string; spec?: string }) => {

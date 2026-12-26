@@ -19,18 +19,18 @@ import {
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import {
-  conduitParLeSiegeDuMonde,
-  batailleEntreJoueurs,
-  joueursDeLaRencontre,
-  jetSurfaced,
   nomDuSiege,
   seatOwns,
-  siegeDe,
+  jetSurfaced,
   siegeDeLaCompagnie,
-  siegeDuCombattant,
   siegeDuHeros,
   tenuParUnHumain,
   worldSeat,
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  siegeDe,
+  siegeDuCombattant,
 } from './sieges';
 import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -748,9 +748,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Levée de main : le siège pose ou retire la SIENNE. `leverLaMain` ne prend que le sens et lit son siège au
     // transport (`decidingSeat`) : il n'y a aucun siège à valider ici.
     ['leverLaMain', TOUJOURS],
-    // Carnet d'enquête (#670) : `epinglerLIndice` annote l'épingle de GROUPE ; `marquerLesIndices` marque la
+    // Carnet d'enquête (#670) : `epinglerLIndice` et `epinglerLObjectif` annotent l'épingle de GROUPE ; `marquerLesIndices` marque la
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
+    ['epinglerLObjectif', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
     // L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
     // MyEdO/game#7315
@@ -849,7 +850,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
-      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'cederLaPossession',
+      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([

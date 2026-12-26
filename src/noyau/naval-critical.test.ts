@@ -29,6 +29,7 @@ import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des
@@ -350,7 +351,7 @@ describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
     const banc = enBataille([{ ...dirigeable(), pos: { x: 5, y: 2 } }, { ...sailor('auteur'), pos: { x: 5, y: 5 } }]);
     banc.setState({ facing: { dirigeable: 'N' } });
     const arme = { ...hache, type, range: 50 } as Weapon;
-    const touches = Array.from({ length: 60 }, () => garanti(resolveAttack(banc.getState, enJeu(banc, 'auteur'), enJeu(banc, 'dirigeable'), arme), type, 'attaque').res).filter((r) => r.hit);
+    const touches = Array.from({ length: 60 }, () => garanti(resolveAttack(banc.getState, enJeu(banc, 'auteur'), enJeu(banc, 'dirigeable'), arme, jeterLeD100), type, 'attaque').res).filter((r) => r.hit);
     const lieu = (de: number) => (de <= 50 ? 'moteur' : de <= 60 ? 'pont' : de <= 70 ? 'coque' : 'ballon');
     expect(touches.length).toBeGreaterThan(5);
     expect(touches.map((r) => r.emplacement)).toEqual(touches.map((r) => ({ id: lieu(reverseRoll(r.attackerRoll)) })));

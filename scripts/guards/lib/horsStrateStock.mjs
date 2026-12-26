@@ -298,7 +298,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[].area|kind=disc', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[].area|kind=rect', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[].barrier', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].members[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].terrain', occurrence: 1 },

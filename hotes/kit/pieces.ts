@@ -7,6 +7,7 @@
  */
 import type { Bouton, Choix, Element, Entite, Fond, Formulaire, Icone, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import {
+  choixDeroule,
   designe,
   dessinerLesElements,
   genreDe,
@@ -24,7 +25,7 @@ import { cartouche } from './figures';
 import { bascule } from './jet';
 import { apercuDe, esc, medaillon, moinsPlus, picto, plaque, rond, type Reglage } from './kit';
 import { filet, ligneDeListe, mention, puce as puceDeListe, separateur, type GenreDeChose } from './listes';
-import { champ, listeAChoisir } from './saisies';
+import { champ } from './saisies';
 import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
@@ -85,18 +86,40 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
-/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`) ;
+/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`choixDeroule`) ;
  *  `attente` : ce qu'elle dit tant qu'aucune ne l'est. */
 const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote, attente?: string) =>
-  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${listeAChoisir(
-    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, attrs: gesteDuBouton(v) })) }, c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait'), ...(attente && { attente }) },
-  )}</div>`;
+  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${choixDeroule(c, d, { attente })}</div>`;
 /** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
  *  jusqu'à deux dés. */
 const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
   const nombres = valeur?.match(/\d+/g) ?? [''];
   return `<span class="des-tires">${nombres.map((n) => d10(n, nombres.length > 2 ? undefined : taille)).join('')}</span>`;
 };
+/** L'id du choix des rangées que le dé en main laisse poser (`choixDeLaRangee`, `src/hote/ecran.ts`). */
+const RANGEES_DU_DE = 'rangees';
+/** Le jet d'une fenêtre qui ne demande que son dé : le seul du `corps`, que nul héros ne porte, encore à lancer, sans autre
+ *  choix à ses `gestes` que la rangée où le poser. */
+export const deALancer = (corps: readonly Element[], gestes: readonly Element[]): Jet | undefined => {
+  const jets = corps.filter((e): e is Jet => e.type === 'jet');
+  return jets.length === 1 && jets[0].combattant === null && jets[0].resultat === null
+    && gestes.every((e) => e.type === 'bouton' || e.type === 'formulaire' || e.id === RANGEES_DU_DE) ? jets[0] : undefined;
+};
+/** Le dé en main, à la place de sa valeur : la fenêtre d'un dé à lancer (`deALancer`) et ses gestes `gestes` ; le dé,
+ *  sur sa face le chiffre à y écrire quand un formulaire le fixe, son libellé, le geste qui le fixe et celui qui le lance ; dessous, quand `rangees`, la rangée à choisir. Vide pour toute autre fenêtre. MyEdO/game#7883 */
+export function deEnMain(corps: readonly Element[], gestes: readonly (Bouton | Choix | Formulaire)[], d: DessinsDeLHote, rangees: boolean): string {
+  const jet = deALancer(corps, gestes);
+  if (!jet) return '';
+  const choix = gestes.filter((e): e is Choix => e.type === 'liste');
+  const fixer = gestes.find((e): e is Formulaire => e.type === 'formulaire');
+  const lancer = gestes.filter((e): e is Bouton => e.type === 'bouton').map((b) => plaque(esc(b.libelle), gesteOuRefus(b), { taille: 'petite', armee: b.focus, fermee: b.refus !== null })).join('');
+  const face = `<div class="de-a-ecrire">${d10('', 'grand')}${fixer ? fixer.champs.map(saisie).join('') : ''}</div>`;
+  const tete = rangees && choix.length ? choix.map((c) => choixDeroule(c, d, { libelle: esc(c.libelle) })).join('') : rubrique({ texte: esc(jet.libelle) });
+  const corpsDuDe = (geste: string) => `${face}<div class="l">${tete}<div class="gestes-du-de">${geste}${lancer}</div></div>`;
+  return fixer
+    ? `<form class="de-en-main" ${designe('formulaire', fixer.id)} data-verbe="${esc(fixer.verbe)}">${corpsDuDe(plaque(esc(fixer.libelle), 'data-a="formulaire"', { taille: 'petite', fermee: fixer.refus !== null }))}</form>`
+    : `<div class="de-en-main">${corpsDuDe('')}</div>`;
+}
 /** Un geste qui tire au dé, en petite plaque. */
 const plaqueAuDe = (b: Bouton, d: DessinsDeLHote) => plaque(esc(b.libelle), gesteDuBouton(b), { icone: d.icone('navigation/d20'), taille: 'petite', fermee: b.refus !== null, titre: esc(b.refus ?? '') });
 /** Les gains d'une page (`gain/<part>`), chacun un compte. */

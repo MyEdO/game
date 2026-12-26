@@ -1,5 +1,5 @@
 /** La tranche jouée par un joueur, à l'hôte texte : un pilleur de tombes débarqué à la Playa choisit son Ambition, part
- *  aux gages des Défricheurs, visite Pahuax avec eux, rentre, prend au Stockade le contrat né de l'expédition, et lit à son
+ *  aux gages des Défricheurs, visite Pahuax avec eux, rentre, prend à la Palissade le contrat né de l'expédition, et lit à son
  *  carnet l'étape franchie. Le fichier de la partie, un geste par ligne, se rejoue au même monde. La graine est la première où
  *  l'expédition revient avec lui : tout lot qui ajoute un jet au monde décale les dés d'une graine fixe (MyEdO/game#7188).
  *  MyEdO/game#7024 ; MyEdO/game#7230 */
@@ -48,7 +48,7 @@ const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
 /** Où il quitte son employeur, sa prise en poche, avant que la cité-temple ne la reprenne à la compagnie : le campement du bout de la piste, sinon la Playa. */
 const ESCALES = ['cast-away', PLAYA];
 const EMPLOYEUR = 'defricheurs-du-cap';
-/** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
+/** Le contrat que la prise faite à la cité-temple ouvre à la Palissade. */
 const CONTRAT = 'garde';
 const AMBITION = { id: 'percer-le-secret', etape: 'percer-le-secret-site-atteint' };
 /** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */

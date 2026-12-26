@@ -44,7 +44,7 @@ import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
 import { toBrass } from './money';
 import { statusIncome } from './activities';
 import type { FauteDeDonnee } from './fauteDeDonnee';
-import { refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation, refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 
 /** Le parcours d'un PNJ de carrière, tel que l'auteur l'écrit (`SceneEntity`). */
@@ -268,7 +268,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const fluxDesDotations = des(cleDuFlux(c.id, actuelle.id, 'dotations'));
   let n = 0;
   const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, fluxDesDotations, cat);
-  const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de, ref) => totalDuDe(de, fluxDesDotations(de, trappingRefLabel(ref, cat))));
+  const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de, ref) => totalDuDe(de, fluxDesDotations(de, nomAuDeDeLaDotation(ref, cat))));
   const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
   c.items = [...(c.items ?? []), ...dote.items];
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];

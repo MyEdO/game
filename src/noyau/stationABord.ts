@@ -22,7 +22,7 @@ import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
 import { pointeurDeplace, type BattleState, type Jeu } from './etat';
-import { possessionEnJeu } from './monde/combatants';
+import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
 import {
@@ -101,6 +101,15 @@ function chargeAvec(s: Pick<Jeu, 'possessions'>, combatants: readonly Combatant[
   return { used: gens.reduce((n, x) => n + poids[effectiveSize(x.size)], p ? possessionLoadEnc(p, s.possessions, cat) : 0), capacity: fiche.chargement };
 }
 
+/** Ceux de `combatants` en état qui se tiennent à bord de `vehicule`, et parmi eux les tenants de `station` ; ses places, sans borne quand la
+ *  fiche n'en compte pas. */
+const exposesDuBord = (combatants: readonly Combatant[], vehicule: Combatant, cat: Catalogue): Combatant[] =>
+  exposedCrew(combatants.filter((x) => vehicule.crewIds?.includes(x.id) && !isOutOfAction(x, cat)));
+const tenantsDe = (combatants: readonly Combatant[], vehicule: Combatant, station: string, cat: Catalogue): Combatant[] =>
+  exposesDuBord(combatants, vehicule, cat).filter((x) => x.station === station);
+const nombreDePlaces = (vehicule: Combatant, station: string, cat: Catalogue): number =>
+  entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station)?.nombre ?? Infinity;
+
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses
  *  places pour la Taille Moyenne au plus ; un chargement plein le ferme (`chargeAvec`). `saut` : le Test à passer pour
@@ -115,11 +124,10 @@ export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
     ? { motif: 'tropGrandPourLaPlace', qui: nomDe(x), vehicule: nomDe(vehicule) } : null);
   const refus = inadaptee(c, station.id);
   if (refus) return { refus };
-  const autres = exposedCrew(battle.combatants.filter((x) => x.id !== c.id && vehicule.crewIds?.includes(x.id) && !isOutOfAction(x, cat)));
-  const [ligne, bord] = [ligneDe(station.id), bordDeLa(station.id)];
-  const tenants = autres.filter((x) => x.station === station.id);
-  if (tenants.length < (ligne?.nombre ?? Infinity)) {
-    if (bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places) return { refus: { motif: 'sansPlaceLibre' } };
+  const autres = battle.combatants.filter((x) => x.id !== c.id);
+  const bord = bordDeLa(station.id), tenants = tenantsDe(autres, vehicule, station.id, cat);
+  if (tenants.length < nombreDePlaces(vehicule, station.id, cat)) {
+    if (bord && exposesDuBord(autres, vehicule, cat).filter((x) => bordDeLa(x.station) === bord).length >= bord.places) return { refus: { motif: 'sansPlaceLibre' } };
     const charge = chargeAvec(s, battle.combatants, c, vehicule, cat);
     return charge && charge.used > charge.capacity ? { refus: { motif: 'embarquementCapacite', ...charge } } : { saut: sautVersLeBord(battle, c, vehicule, cat) };
   }
@@ -198,17 +206,31 @@ export function prendreStation(battle: BattleState, scene: Scene | null, c: Comb
   return a;
 }
 
-/** Chaque équipier en état de l'appareil en vol `vehicule`, sans ponts, qui n'y tient pas de station en prend une, dans
- *  l'ordre de `crewIds` : la première libre et sans couvert ; qui n'en trouve pas reste où il est. DPG 29 l.52 ; #7421 */
-export function logerLEquipageEnVol(jeu: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, vehicule: Combatant, ctx: CtxDeStation): Applique {
-  if (!isVehicle(vehicule) || !vehicule.altitude || entreeDe('vehicles', vehicule.creatureId, ctx.catalogue)?.ponts) return [];
-  const { combatants } = battle;
-  return (vehicule.crewIds ?? []).flatMap((id) => {
-    const c = combatants.find((x) => x.id === id);
-    if (!c || isOutOfAction(c, ctx.catalogue) || stationTenue(combatants, c, ctx.catalogue)) return [];
-    const libre = stationsAPrendre(battle, scene, c, ctx.catalogue)
-      .find((s) => s.vehicule === vehicule && !s.station.cover && !('refus' in placeAPrendre(jeu, battle, scene, c, s, ctx.catalogue)));
-    return libre ? prendreStation(battle, scene, c, libre, ctx) : [];
+/** La station d'office de chaque membre en état de `equipage`, dans son ordre, à bord de l'appareil en vol `vehicule` sans
+ *  ponts : la première libre et sans couvert, à qui n'y tient pas la sienne ; qui n'en trouve pas en est absent. PUR.
+ *  EER 014 l.83 ; DPG 29 l.52 ; #7421 */
+export function stationsDOffice(equipage: readonly Combatant[], vehicule: Combatant, cat: Catalogue): Map<string, StationData> {
+  const prises = new Map<string, StationData>();
+  if (!isVehicle(vehicule) || isOutOfAction(vehicule, cat) || entreeDe('vehicles', vehicule.creatureId, cat)?.ponts) return prises;
+  const coque = { ...vehicule, crewIds: equipage.map((c) => c.id) };
+  const ouvertes = collectionDuCatalogue('stations', cat).filter((s) => !s.cover && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  for (const c of equipage) {
+    if (isOutOfAction(c, cat) || stationTenue([coque, ...equipage], c, cat)) continue;
+    const loges = equipage.map((x) => ({ ...x, station: prises.get(x.id)?.id ?? x.station }));
+    const libre = ouvertes.find((station) => tenantsDe(loges, coque, station.id, cat).length < nombreDePlaces(coque, station.id, cat));
+    if (libre) prises.set(c.id, libre);
+  }
+  return prises;
+}
+
+/** Chaque équipier à pied de l'appareil en vol `vehicule` y prend sa station d'office (`stationsDOffice`). DPG 29 l.52 ; #7421 */
+export function logerLEquipageEnVol(battle: BattleState, scene: Scene | null, vehicule: Combatant, ctx: CtxDeStation): Applique {
+  if (!vehicule.altitude) return [];
+  const equipage = (vehicule.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []).filter((c) => c.pos && !c.mountId && !c.riderId && campOf(c) === campOf(vehicule));
+  const offices = stationsDOffice(equipage, vehicule, ctx.catalogue);
+  return equipage.flatMap((c) => {
+    const station = offices.get(c.id);
+    return station ? prendreStation(battle, scene, c, { vehicule, station }, ctx) : [];
   });
 }
 

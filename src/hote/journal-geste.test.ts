@@ -32,7 +32,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' }, { verbe: 'grimper', metres: 3, reste: 2 }, { verbe: 'grimper', metres: 3, reste: 0 },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' }, { verbe: 'secarter', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
-  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
+  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'reprendreLaSelle', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
   { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] },
   { verbe: 'prendreLeNavire', navire: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },

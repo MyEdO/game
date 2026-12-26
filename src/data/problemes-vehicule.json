@@ -164,7 +164,8 @@
               "op": "wounds",
               "amount": 1,
               "ignoreTB": true,
-              "ignoreAP": true
+              "ignoreAP": true,
+              "degats": true
             }
           ]
         }

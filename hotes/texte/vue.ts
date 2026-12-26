@@ -562,7 +562,7 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
 const lignesDeLaFoi = (foi: Parameters<typeof elementsDeLaFoi>[0]): string[] =>
   elementsDeLaFoi(foi).reduce<string[]>((lignes, e) => {
     if (e.type === 'ligne') return [...lignes, `${e.texte} : `];
-    const dite = [e.libelle, e.valeur].filter((x) => x !== null).join(' ');
+    const dite = [e.libelle, e.id.startsWith('foi/commandement/') ? `(${e.valeur})` : e.valeur].filter((x) => x !== null).join(' ');
     const rubrique = lignes[lignes.length - 1] as string | undefined;
     return rubrique !== undefined && !e.id.startsWith('foi/semaine') ? [...lignes.slice(0, -1), `${rubrique}${rubrique.endsWith(' : ') ? '' : ' · '}${dite}`] : [...lignes, dite];
   }, []);

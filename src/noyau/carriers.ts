@@ -12,9 +12,9 @@
  */
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
+import { ficheDuVivant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
-import type { LivingRef, Possession } from '../engine/possession';
-import { groupMatch, groupesDe, groupsFor } from '../engine/groups';
+import type { Possession } from '../engine/possession';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
@@ -118,20 +118,12 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   return { occupants, portee };
 }
 
-/** Les Groupes du profil vivant `ref`. */
-function groupesDuVivant(ref: LivingRef, cat: Catalogue): string[] {
-  if ('custom' in ref) return groupsFor({ extras: ref.custom.groups }, cat);
-  const creature = entreeDe('creatures', ref.id, cat);
-  return groupesDe({ groups: groupsFor({ creature }, cat), traits: creature?.traits }, cat);
-}
-
-/** Combien d'occupants du navire de campagne, héros et serviteurs qui les suivent, sont du Groupe `groupe`. SWC 03 l.418 */
-export function effectifDuGroupeABord(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, groupe: string, cat: Catalogue): number {
+/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.418 */
+export function occupantsDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): Combatant[] {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
-  const suivants = s.possessions.flatMap((p) =>
-    (p.nature === 'serviteur' && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && proprietaires.has(p.ownerId) ? [groupesDuVivant(p.ref, cat)] : []));
-  return [...aBord.map((h) => groupesDe(h, cat)), ...suivants].filter((siens) => groupMatch(groupe, siens, cat)).length;
+  return [...aBord, ...s.possessions.flatMap((p) =>
+    (p.nature === 'serviteur' && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && proprietaires.has(p.ownerId) ? [ficheDuVivant(p.ref, p.uid, cat)] : []))];
 }
 
 /** Les espaces d'Équipage qu'occupent les occupants du navire de campagne `vessel` (`aBordDuNavire`), un par Enc de

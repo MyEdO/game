@@ -3,8 +3,6 @@
  *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.412-426, l.466 ; MDG 14 l.39, l.128 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
-import type { JetDePiece } from '../engine/combat';
-import { deFixe } from '../engine/dice.testkit';
 import { resolveVolley } from '../engine/volley';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -19,7 +17,16 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../engine/types';
 import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
-import { applyOups, attackEnv, jouerLesTirsDeBordee, openAttackCascade, ouvrirLaRecharge, placedZoneValidAt, runEnemyAI } from './combatFlow';
+import {
+  applyOups,
+  attackEnv,
+  jouerLesTirsDeBordee,
+  openAttackCascade,
+  ouvrirLaRecharge,
+  placedZoneValidAt,
+  runEnemyAI,
+  tirerLaBordeeDeLIA,
+} from './combatFlow';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -310,10 +317,10 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
     monter({ postes, metres, cases: 44 / metres });
     expect([survolRefuse(), refusDuGeste()]).toEqual([expect.objectContaining({ kind: 'ok' }), null]);
     monter({ postes, metres, cases: 48 / metres });
-    expect([survolRefuse(), refusDuGeste(), g().tirerLaBordee('nef', 'cible')])
+    expect([survolRefuse(), refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')])
       .toEqual([{ kind: 'invalid', reason: 'range' }, { motif: 'bordeeHorsPortee', navire: 'nef' }, false]);
     monter({ postes: postes.map((p) => ({ ...p, selectedAmmo: { id: 'boulet-et-poudre' as const } })), metres, cases: 48 / metres });
-    expect([refusDuGeste(), g().tirerLaBordee('nef', 'cible')], 'le boulet y porte').toEqual([null, true]);
+    expect([refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
   });
 
   it('une munition à Portée ×10 tire à 900 m, où le boulet se refuse', () => {
@@ -330,7 +337,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
 
   it('dans la volée, la pièce hors de sa bande ne tire pas et ne se décharge pas', () => {
     monter({ postes: [briseur(), briseur({ crewIds: ['mousse'], selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
-    expect(g().tirerLaBordee('nef', 'cible')).toBe(true);
+    expect(tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')).toBe(true);
     expect(pieces().map((p) => p.loaded)).toEqual([false, true]);
   });
 
@@ -350,8 +357,8 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 14 l
   /** La volée des pièces de la nef, leurs d100 à `jets`, ratée sauf `reussie`. */
   function volee(jets: number[], { merScale = false, reussie = false } = {}): boolean {
     const nef = de('nef');
-    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), deFixe(jets[i]), { merScale }, g().catalogue))
-      .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet satisfies JetDePiece }));
+    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), { merScale }, g().catalogue)
+      .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: jets[i] })));
     return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
   }
 

@@ -68,7 +68,7 @@ export function chargerLAttelage(possessions: Possession[], coque: { id: string;
     const p = possessionEnJeu({ possessions }, bete.id);
     return {
       bete, profile: profilDeRoute(bete, cat), portee: p ? possessionLoadEnc(p, possessions, cat) : totalEncumbrance(bete, cat),
-      ...(p?.nature === 'bete' && p.mountInjury ? { sequelle: p.mountInjury } : {}),
+      ...(p?.nature === 'bete' ? { possession: p } : {}),
     };
   }), { enc: fiche.enc ?? 0, chargement: vehicule ? possessionLoadEnc(vehicule, possessions, cat) : 0, gens, part: fiche.traction?.part ?? 0 }, cat);
 }

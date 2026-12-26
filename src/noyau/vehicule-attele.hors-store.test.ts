@@ -570,13 +570,11 @@ describe('les manœuvres de combat', () => {
   const reussir = (d100 = 12, gardent: string[] = []): void => {
     essayer(PASSAGE, () => viser());
     jeter(d100);
-    while (etape()?.kind === 'corpsAFrapper') lesDesA(5, d100, () => { avanceEtapeCascade(g, undefined, ({ actorId }) => (gardent.includes(actorId!) ? 'renoncer' : 'passant')); });
+    while (etape()?.kind === 'corpsAFrapper' || etape()?.jet === 'attaque') lesDesA(5, d100, () => { avanceEtapeCascade(g, undefined, ({ actorId }) => (gardent.includes(actorId!) ? 'renoncer' : 'passant')); });
   };
   /** Joue les étapes restantes, la défense du siège comprise, jusqu'à celle du genre `arret`. */
   const jouerLeReste = (arret?: string): void => lesDesA(5, 50, () => {
-    for (let i = 0; i < 20 && etape() && etape()!.kind !== arret; i++) {
-      if (etape()!.jet === 'defense') { g().jetLancer('defense'); g().jetValider('defense'); } else avanceEtapeCascade(g);
-    }
+    for (let i = 0; i < 20 && etape() && etape()!.kind !== arret; i++) avanceEtapeCascade(g);
   });
   const jouees = (): string[] => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'geste' && entree.geste.verbe === 'joue' && entree.geste.entite.kind === 'manoeuvre' ? [entree.geste.entite.id] : []));
   const course = () => [ou(), entite().facing, lu('char').conduite];

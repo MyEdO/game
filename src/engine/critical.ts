@@ -1,5 +1,4 @@
 /** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
-import { rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
 import { brasPresents } from './localisationDuCoup';
@@ -9,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import {
-  critTableKeyFor, critiqueDie, critiqueDoc,
+  critTableKeyFor, critiqueDoc,
   type CritDoc,
   type CritEntry,
   type CritEscalation,
@@ -187,6 +186,10 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   return twice ? tablesDuCoeur : regime;
 }
+
+/** Le jeu de tables dont la Blessure critique `crit` est tombée, lu à sa rangée. */
+export const jeuDuCritique = ({ critique: { rangee } }: Pick<CriticalResolved, 'critique'>, cat: Catalogue): JeuDeCritique =>
+  garanti(findCritEntrySuffered(rangee.id, cat), rangee.id, 'rangée de la Blessure critique').jeu;
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
 export type Porteur = 'personnage' | 'structure' | 'coque' | 'inerte';
@@ -379,30 +382,28 @@ export function aaDeathByCriticalCount(inconscient: boolean, wounds: number, cri
   return inconscient && wounds <= 0 && criticalWounds > be;
 }
 
+/** D'où vient la rangée d'une Blessure critique : son dé tombé, le mode de touche ou la règle qui la nomme. */
+export type TirageDuCritique = {
+  /**
+   * Le dé de sévérité tombé (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
+   * modificateur de sévérité du jeu reste appliqué ICI. Un dé de sévérité tiré deux fois
+   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
+   */
+  forcedRoll: number; modeDeTouche?: undefined; entree?: undefined;
+} | {
+  /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
+  modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
+} | {
+  /** La rangée que la règle nomme, appliquée sans dé. AA 10 l.397 */
+  entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
+};
+
 /** Ce que l'appelant peut moduler sur un Coup Critique — tout est optionnel, le socle a ses défauts. */
-export interface OptionsCritique {
+export interface ModulationDuCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 07 l.36. */
   overkill?: number;
   /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 12 l.57 */
   severite?: number;
-  /**
-   * Dé de sévérité INJECTÉ (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
-   * modificateur de sévérité du jeu reste appliqué ICI, comme sur un dé tiré. Un dé de sévérité tiré deux fois
-   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
-   */
-  forcedRoll?: number;
-  /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
-  modeDeTouche?: ModeDeTouche;
-  /** La rangée que la règle nomme, appliquée sans dé. AA 10 l.397 */
-  entree?: string;
-}
-
-/** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`).
- *  LDB 18 l.53 ; LDB 10 l.773 ; AA 07 l.32 ; #1667. */
-export function lancerDuTableau(
-  jeu: JeuDeCritique, location: HitLocation, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return rollDice(critiqueDie(jeu, critTableKeyFor(location), cat), rng);
 }
 
 /** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
@@ -427,17 +428,14 @@ export function resolveCritique(
   jeu: JeuDeCritique,
   target: Combatant,
   location: HitLocation,
-  rng: RNG,
-  options: OptionsCritique = {},
+  { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
-  const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
-  const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
+  const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree !== undefined ? garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques') : undefined;
+  const roll = nommee ? nommee.min : Math.max(1, (forcedRoll ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
@@ -479,7 +477,7 @@ export function resolveCritique(
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
     roll,
-    ...(raw === undefined ? {} : { naturel: raw }),
+    ...(forcedRoll === undefined ? {} : { naturel: forcedRoll }),
   };
 }
 

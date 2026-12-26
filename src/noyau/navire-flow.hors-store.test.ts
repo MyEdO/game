@@ -182,10 +182,15 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
       { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
     ])]);
     const moral = (): number => moralDe(get().vessel).score;
-    const vus = [moral()];
-    while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
-    expect(vus.length, 'les deux dés de la coque, puis ceux de l’équipage qu’ils blessent').toBeGreaterThan(3);
-    expect([[...new Set(vus.slice(0, -1))], vus[vus.length - 1]]).toEqual([[75], 72]);
+    const etapeAuCurseur = () => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
+    const avantLeDe: [string, number][] = [];
+    for (let etape = etapeAuCurseur(); etape; etape = etapeAuCurseur()) {
+      if (etape.kind !== 'critique') avantLeDe.push([etape.kind, moral()]);
+      avanceEtapeCascade(get, () => 3);
+    }
+    expect(avantLeDe, 'les deux dés de la coque, chacun suivi de celui de sa rangée, puis la sévérité du marin qu’ils blessent')
+      .toEqual([['critiqueDeNavire', 75], ['deDuCritiqueDeNavire', 75], ['critiqueDeNavire', 75], ['deDuCritiqueDeNavire', 75], ['deviation', 75]]);
+    expect(moral()).toBe(72);
     expect(get().vessel!.criticals).toHaveLength(2);
   });
 

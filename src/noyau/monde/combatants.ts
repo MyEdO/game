@@ -242,7 +242,7 @@ export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' 
 
 /** Le héros `id`, qui n'est pas en scène, ou le propriétaire de la bête `id` (`placeDuPorteur`), est-il d'une autre
  *  compagnie que celle du groupe, en réserve ou détenu ? MyEdO/game#5251 ; MyEdO/game#7420 ; #7726 */
-export function estMembreHorsGroupe(s: Jeu, id: string): boolean {
+export function estMembreHorsGroupe(s: Parameters<typeof actorIn>[0] & Parameters<typeof placeDuPorteur>[0] & Pick<Jeu, 'compagnieDuGroupe'>, id: string): boolean {
   const place = actorIn(s, id) ? undefined : placeDuPorteur(s, id);
   return !!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe;
 }

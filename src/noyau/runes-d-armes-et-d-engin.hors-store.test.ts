@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { coupApplique, coupSansJet, jetPourToucherDe, resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { aRecharger } from '../engine/weaponLoad';
@@ -81,7 +81,7 @@ describe('Bris (DPG 34 l.85)', () => {
   const echange = (a: string[], c: string[], [atk, def]: [number, number], defense: 'parade' | 'esquive' = 'parade', skills = LAME): [boolean, boolean] => {
     const attaquant = corps('h', 0, [grave('epee', a, 'sienne')]);
     const cible = corps('e', 1, [grave('epee', c, 'adverse')], { skills });
-    const res = resolveMelee(attaquant, cible, attaquant.weapons[0], desEnSuite([atk, def], { ensuite: 50 }), { defense, location: 'corps' }, catalogueDuBanc());
+    const res = resolveMelee(attaquant, cible, attaquant.weapons[0], desDe(desEnSuite([atk, def], { ensuite: 50 })), { defense, location: 'corps' }, catalogueDuBanc());
     const banc = auCombat([attaquant, cible]);
     applyAttackResult(banc.getState, banc.setState, attaquant, cible, attaquant.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 30, () => 5);
@@ -229,7 +229,7 @@ describe('Alaric (ACE 05 l.708)', () => {
       const a = corps('h', 0, [grave('epee', runes)]);
       const blinde = corps('e', 1, []);
       blinde.armour.corps = 2;
-      const res = resolveMelee(a, blinde, a.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
+      const res = resolveMelee(a, blinde, a.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       return res.damage! - res.woundsLost!;
     };
     expect([pertes([]), pertes(['rune-maitresse-d-alaric-le-fou'])]).toEqual([5, 0]);
@@ -238,7 +238,7 @@ describe('Alaric (ACE 05 l.708)', () => {
     const dits = (runes: string[]) => {
       const a = corps('h', 0, [grave('epee', runes)]), blinde = corps('e', 1, []);
       blinde.armour.corps = 2;
-      const res = resolveMelee(a, blinde, a.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
+      const res = resolveMelee(a, blinde, a.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
       const appliquee = coupApplique(res);
       return [redigerLEntree(appliquee)?.match(/\((rien|BE\+PA)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];

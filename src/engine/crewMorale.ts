@@ -18,7 +18,6 @@ import {
   cibleMesuree,
   drCompte,
   ligneSansJet,
-  ECHEC_SANS_JET,
   type JetTente,
   type JetDeTest,
 } from './tests';
@@ -123,56 +122,6 @@ export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Cat
   return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.mul ?? 0));
 }
 
-/** Un contributeur à un Test d'équipage (un rôle tenu par un Personnage). `essential` → son DR compte DOUBLE. */
-export type CrewContributor = CrewContributorBase & (
-  /** Valeur de Compétence effective du contributeur pour ce Test, et son jet. */
-  | { value: number; jet: JetDeTest; refus?: undefined }
-  /** Contributeur qui ne peut pas tenter son Test (`crewRoleValue().refus`) : aucun jet, `ECHEC_SANS_JET`. */
-  | { value?: undefined; refus: RefusNonTentable }
-);
-interface CrewContributorBase {
-  /** Rôle ESSENTIEL (MDG 14) : « Tout DR, ou DR négatif, qu'il génère est alors doublé. » */
-  essential?: boolean;
-  /** Étiquette d'affichage (journal) — le rôle tenu. */
-  label: string;
-  /** Difficulté PROPRE à ce contributeur (sinon celle du Test) — sert au double-rôle « Manque de bras » (+2 crans). */
-  difficulty?: Difficulty;
-  /** Modificateurs SUR LA CIBLE de SON jet (`crewRoleTestMods`). */
-  modifier?: number;
-  drDeCompetence?: number;
-}
-
-export interface CrewTestResult {
-  /** Détail par contributeur (DR brut puis doublé si essentiel). */
-  contributions: { label: string; sl: number; essential: boolean; counted: number; refus?: RefusNonTentable }[];
-  /** Somme des DR (rôles essentiels doublés). */
-  baseTotal: number;
-  /** DR final = somme des contributions + `extraDR`. */
-  total: number;
-}
-
-/**
- * Résout un TEST D'ÉQUIPAGE (MDG 14) : chaque contributeur lance son Test à `difficulty` et son DR
- * s'ajoute au total (DR du rôle ESSENTIEL doublé), avec les DR plats `extraDR` du navire (`drPlatsDEquipage`, Manque de
- * bras…). PUR (RNG injecté). Ce n'est PAS le Test
- * Soutenu du LDB : on additionne des DR de jets distincts, on n'ajoute pas +10 à un jet unique.
- */
-export function resolveCrewTest(
-  contributors: CrewContributor[],
-  difficulty: Difficulty,
-  rng: RNG,
-  extraDR = 0,
-): CrewTestResult {
-  const contributions = contributors.map((c) => {
-    const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
-    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0);
-    const counted = c.essential ? sl * 2 : sl;
-    return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
-  });
-  const baseTotal = contributions.reduce((s, c) => s + c.counted, 0);
-  return { contributions, baseTotal, total: baseTotal + extraDR };
-}
-
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
 export interface UndercrewPenalty {
   /** Tranches de 10 % d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
@@ -262,8 +211,6 @@ export interface CrewAssignment {
   crew: Combatant;
   /** id du rôle tenu (crew-roles.json). */
   roleId: string;
-  /** Le membre cumule DEUX rôles (Manque de bras, MDG 14 l.53) : CE jet subit +2 crans de difficulté. */
-  doubleRole?: boolean;
 }
 
 /** COMPOSANTES du modificateur « Test d'équipage » porté par les effets ACTIFS du marin (op
@@ -327,7 +274,7 @@ export type CrewRoleValue =
 
 /** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
  *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
- *  (`rollCrewRole`/`forceCrewRole`, `resolveCrewTestByRoles`) et de l'affichage des modales d'équipage. PUR. */
+ *  (`rollCrewRole`/`forceCrewRole`) et de l'affichage des modales d'équipage. PUR. */
 export function crewRoleTestMods(
   crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
   sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -359,46 +306,6 @@ export function rollCrewRole(
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
 export function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
-}
-
-/**
- * Test d'équipage PILOTÉ PAR LES RÔLES (MDG 14) — système PROPRE à la Mer des Griffes (vérifié ABSENT du
- * Compagnon de Mort sur le Reik, qui s'en tient au Personnage à la barre + Soutien LDB, déjà au moteur via
- * `candidatsDuGroupe`, et d'Aux Armes qui n'apporte que l'Atout « Arme d'équipe »). Pour chaque membre assigné à
- * un rôle, on lit sa VRAIE valeur de Compétence (la meilleure du rôle) ; le rôle désigné ESSENTIEL par le type
- * de Test voit son DR doublé ; on additionne via `resolveCrewTest`. Manque de bras : double rôle → +2 crans
- * sur SON jet (l.53) ; sous-effectif (`understaffed`) → −2 DR et jamais mieux qu'un Succès Minime (DR total
- * plafonné à 0, l.55). `extraDR` : modificateur PLAT au total — SABOTAGE (MDG 14 l.45-47 : le saboteur
- * « n'effectue pas ce Test… le MJ pourra imposer de -1 à -5 DR sur le Test d'équipage ») et tout « bonus ou
- * pénalité … en masse » (l.13). PUR (RNG injecté). NB : le bonus de chant du Chansonnier (l.32) n'est PAS
- * chiffré par le RAW (« des bonus ») — l'effet mécanisé vient des CHANSONS DE MARIN (MDG 09, `crewTestMod`).
- */
-export function resolveCrewTestByRoles(
-  assignments: CrewAssignment[],
-  testTypeId: string,
-  difficulty: Difficulty,
-  navigation: RefDesignee,
-  rng: RNG,
-  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (skill: RefDesignee) => number } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): CrewTestResult {
-  const essentialRole = entreeDe('crewTestTypes', testTypeId, cat)?.essential.id;
-  const contributors: CrewContributor[] = assignments.map((a) => {
-    const role = entreeDe('crewRoles', a.roleId, cat);
-    if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
-    const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
-    return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
-      modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
-      essential: a.roleId === essentialRole,
-      label: role.label,
-      difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
-      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used),
-    };
-  });
-  const res = resolveCrewTest(contributors, difficulty, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));
-  // MDG 14 l.55 · LDB 12 l.110
-  return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
 
 /** Le jet de `crew` à son rôle, de Compétence `used`, au contexte `contexte`. MDG 14 l.13 */

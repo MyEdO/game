@@ -5,6 +5,7 @@
  */
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
+import { garanti } from '../../lib/garanti';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -467,14 +468,15 @@ export function occupants(scene: Scene | null, pool: readonly Combatant[], { cen
     && !(depart && auDepartDeLaLigne(depart.forme, depart.origine, c)));
 }
 
-/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
- *  travers `voile`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
-export function adversairesADesigner({ scene, combatants, voile }: { scene: Scene | null; combatants: readonly Combatant[]; voile: VoileDeVue }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres de lui ou de la
+ *  `cible` qu'ils entourent, en Ligne de Vue à travers `voile`. HEPG 30 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, voile }: { scene: Scene | null; combatants: readonly Combatant[]; voile: VoileDeVue }, auteur: Combatant, { engages, portee, enVue, autourDeLaCible }: { engages?: true; portee?: number; enVue?: true; autourDeLaCible?: true }, cible: Combatant | undefined, cat: Catalogue): Combatant[] {
   const depuis = auteur.pos;
+  const centre = autourDeLaCible ? garanti(cible, 'autourDeLaCible', 'cible du Flow') : auteur;
   const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
-  return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
+  return !depuis ? [] : combatants.filter((c) => c.pos && c !== (autourDeLaCible && cible) && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
     && (!auContactDe || auContactDe.includes(c))
-    && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
+    && (portee === undefined || distanceDeContact(scene, centre, c, cat) * sceneMetresPerTile(scene) <= portee)
     && (!enVue || !scene || cibleDegagee(scene, pointDeVueDe(auteur, depuis), c, (de, vers) => losClear(scene, de, vers, voile, cat), cat)));
 }
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */

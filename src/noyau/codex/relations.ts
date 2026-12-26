@@ -150,7 +150,7 @@ const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
 const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
   (groupes ?? []).flatMap(({ prix, options }) => [
     ...(prix ? conditionIdsInFlow(flowFromEffects([{ type: 'ops', on: 'caster', ops: prix }])) : []),
-    ...(options ?? []).flatMap((o) => conditionIdsInFlow(o.effects)),
+    ...(options ?? []).flatMap((o) => [...conditionIdsInFlow(o.effects), ...conditionIdsInFlow(o.epreuve?.effects), ...conditionIdsInFlow(o.epreuve?.echec)]),
   ]);
 const conditionIdsInEffects = (effects: readonly TriggeredEffect[] | undefined): string[] =>
   (effects ?? []).flatMap((e) => conditionIdsInFlow(e.flow));

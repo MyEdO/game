@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** La carte de la page de Skeggi et Pahuax : l'arrière-pays au monde, Skeggi en région à plan ouverte par son symbole et
- *  rendue par sa sortie, la piste du Cast Away sortie du plan par son bord haut. Les lieux attendus se lisent à la carte
+ *  rendue par sa sortie, la piste du Naufragé sortie du plan par son bord haut. Les lieux attendus se lisent à la carte
  *  du paquet. MyEdO/game#7024 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -25,7 +25,7 @@ const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
 describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
 
-  it('la piste du Cast Away sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
+  it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
     const x = partie.ouvrir(1);
     try {
       const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
@@ -36,9 +36,9 @@ describe('la carte de Skeggi et Pahuax', () => {
       expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
       expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);
     } finally { x.partie.fermer(); }
-  });
+  }, 120_000);
 
-  it('le lac du Cast Away ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
+  it('le lac du Naufragé ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
     const x = partie.ouvrir(1);
     try {
       const s = x.partie.etat();

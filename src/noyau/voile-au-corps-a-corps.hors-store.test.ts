@@ -21,7 +21,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { buildAirPlan, type AirVoyageState } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';
 import { applyEffects } from './combatEffects';
-import { doAttack, runEnemyAI } from './combatFlow';
+import { doAttack, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { CampaignVessel } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -426,7 +426,7 @@ describe('le canon à vapeur use la réserve (DPG 29 l.52)', () => {
     servir();
     piece(VAPEUR).loaded = true;
     aLui(PILOTE_AMI);
-    lesDesA(1, 21, () => { expect(g().tirerLaBordee(AMIE, ADVERSE)).toBe(true); draineCascade(g); });
+    lesDesA(1, 21, () => { expect(tirerLaBordeeDeLIA(banc.getState, banc.setState, lu(AMIE), lu(AMIE), ADVERSE)).toBe(true); draineCascade(g); });
     expect(vol()).toEqual([2, PLEIN / 2]);
   });
 

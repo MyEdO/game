@@ -12,6 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { critiqueAuDe } from '../engine/critical.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,14 +31,14 @@ describe('applyCriticalToTarget — la Localisation fournie est utilisée verbat
   it('localisation fournie → le Critique est résolu à cette localisation', () => {
     seedBattleRng(1);
     const log: EntreeDuJournal[] = [];
-    applyCriticalToTarget(mk(), 'tete', 0, log, () => {}, { get: banc.getState });
+    applyCriticalToTarget(mk(), 'tete', 0, log, () => {}, { get: banc.getState, prerolled: critiqueAuDe(mk(), 'tete', 20) });
     expect(critiquesDe(log).map((c) => c.localisation)).toEqual(['tete']);
   });
 
   it('un Critique est bien appliqué à la localisation donnée', () => {
     seedBattleRng(1);
     const log: EntreeDuJournal[] = [];
-    applyCriticalToTarget(mk(), 'corps', 0, log, () => {}, { get: banc.getState });
+    applyCriticalToTarget(mk(), 'corps', 0, log, () => {}, { get: banc.getState, prerolled: critiqueAuDe(mk(), 'corps', 20) });
     expect(critiquesDe(log).map((c) => c.localisation)).toEqual(['corps']);
   });
 });
@@ -48,7 +49,7 @@ describe('applyCriticalToTarget — libellé de localisation adapté à la forme
     const log: EntreeDuJournal[] = [];
     const t = mk();
     t.bodyShape = 'quadrupede';
-    applyCriticalToTarget(t, 'brasD', 0, log, () => {}, { get: banc.getState }); // localisation fournie pour le déterminisme
+    applyCriticalToTarget(t, 'brasD', 0, log, () => {}, { get: banc.getState, prerolled: critiqueAuDe(t, 'brasD', 20) });
     expect(critiquesDe(log).map((c) => c.forme), 'la forme du corps est gelée au tirage').toEqual(['quadrupede']);
     expect(log.some((l) => texteRedige(l).includes('(Membre antérieur droit)'))).toBe(true);
     expect(log.some((l) => texteRedige(l).includes('(Bras droit)'))).toBe(false);

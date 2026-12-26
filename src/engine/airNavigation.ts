@@ -37,6 +37,9 @@ export const estUnAeronef = (vehicleId: string | undefined, cat: Catalogue): boo
 export const effetDuVentEnVol = (force: string, dir: RiverWindDirId, cat: Catalogue): EffetDuVentEnVol =>
   garanti(navigationAerienne(cat).effets[force], force, 'force de vent en vol')[dir];
 
+/** Les pieds d'un yard. DPG 27 l.115 */
+export const PIEDS_PAR_YARD = 3;
+
 const MIDI = MINUTES_PER_DAY / 2;
 const MINUIT = 0;
 
@@ -81,6 +84,36 @@ export function autonomie(carburant: Carburant, deja: number, soute: number): nu
 /** `autonomie` sur la cale `cale` : ce qui y reste de la cargaison brûlée. EER 014 l.43. PUR. */
 export const autonomieDeLaCale = (carburant: Carburant, deja: number, cale: readonly CargoLot[] | undefined): number =>
   autonomie(carburant, deja, carburant?.cargaison ? cargoTotalEnc(cale ?? [], carburant.cargaison.cargaison.id) : 0);
+
+/** Un feu qui brûle en vol : son carburant, les minutes qu'il a déjà comptées, et combien lui en compte une minute de vol. */
+export interface Consommation { carburant: Carburant; deja: number; facteur: number }
+
+/** Ce que brûle à `altitude`, en plus de la marche, l'appareil dont le moteur brûle `carburant`, après `deja` minutes comptées
+ *  par tranche ; `undefined` sans cargaison brûlée, ou assez bas. EER 014 l.45. PUR. */
+export function consommationDAltitude(carburant: Carburant, altitude: number, deja: number, cat: Catalogue): Consommation | undefined {
+  const { audelaDe, tranche, encParHeure } = navigationAerienne(cat).hauteAltitude;
+  if (!carburant?.cargaison || altitude <= audelaDe) return undefined;
+  return { carburant: { heures: 1, cargaison: { cargaison: carburant.cargaison.cargaison, enc: encParHeure } }, deja, facteur: Math.ceil((altitude - audelaDe) / tranche) };
+}
+
+/** L'Enc que `minutes` de vol brûlent aux feux `feux`. EER 014 l.43-45. PUR. */
+export const encBrule = (feux: readonly Consommation[], minutes: number): number =>
+  feux.reduce((enc, { carburant, deja, facteur }) => enc + carburantBrule(carburant, deja, minutes * facteur), 0);
+
+/** Les minutes de vol que tiennent ensemble les feux `feux`, qui brûlent la même marchandise de la cale `cale`. EER 014 l.43-45. PUR. */
+export function minutesDeVol(feux: readonly Consommation[], cale: readonly CargoLot[] | undefined): number {
+  let max = Math.min(...feux.map(({ carburant, deja, facteur }) => Math.floor(autonomieDeLaCale(carburant, deja, cale) / facteur)));
+  const cargaison = feux.find((f) => f.carburant?.cargaison)?.carburant?.cargaison?.cargaison.id;
+  if (!cargaison) return max;
+  const soute = cargoTotalEnc(cale ?? [], cargaison);
+  let min = 0;
+  while (min < max) {
+    const milieu = Math.ceil((min + max) / 2);
+    if (encBrule(feux, milieu) <= soute) min = milieu;
+    else max = milieu - 1;
+  }
+  return min;
+}
 
 /** Les minutes du réservoir que `tirs`, le nombre de tirs de la pièce qui en boit la vapeur, lui ôte après `deja` minutes de
  *  marche : la part de l'usage répété, une seule fois, au tir qui le fait naître. DPG 29 l.52. PUR. */

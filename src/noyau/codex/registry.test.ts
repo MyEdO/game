@@ -596,7 +596,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     const feu = categoryByKey('tablesDeCoque')!.items.find((i) => i.id === 'dirigeable')!.sections?.find((s) => s.title === t('codex.feu.titre'));
     expect(feu?.rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r))).toEqual([
       ['Ne brûlent pas', 'moteur'],
-      ['coque', 'prend feu si : La cale porte ce qui y brûle · gagne : pont · gâte 1 Enc de Charbon par État et par Round'],
+      ['coque', 'prend feu si : La cale porte ce qui y brûle · gagne : pont · gâte 1 Enc de marchandise qui ne résiste pas au feu par État et par Round'],
       ['pont', '−1 au dé · gagne : coque (+1 État)'],
       ['ballon', 'prend feu si : La partie a déjà un Critique · à atteindre : Athlétisme · Intermédiaire (+0) · −1 au dé · gagne : pont'],
     ]);

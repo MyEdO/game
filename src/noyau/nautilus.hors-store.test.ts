@@ -21,7 +21,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { attackPlan, runEnemyAI } from './combatFlow';
+import { attackPlan, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
 import { refusDeLaPiece } from './combatManeuvers';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { poserLAltitude } from './monde/shipPostes';
@@ -62,7 +62,7 @@ const de = (die: number, autres = 2): PoseDe => (e) => (e.table && !e.table.resu
 /** La bordée du Nautilus, tout d100 à `d100`. */
 const bordee = (d100: number, poser?: PoseDe): string[] => {
   let joues: string[] = [];
-  lesDesA(5, d100, () => { get().tirerLaBordee('nautilus', 'cogue'); joues = draineEtapes(get, 60, poser).map((e) => e.table?.tableId ?? e.kind); });
+  lesDesA(5, d100, () => { tirerLaBordeeDeLIA(get, banc.setState, lu('nautilus'), lu('nautilus'), 'cogue'); joues = draineEtapes(get, 60, (e) => (e.kind === 'deDePiece' ? d100 : poser?.(e))).map((e) => e.table?.tableId ?? e.kind); });
   return joues;
 };
 const ecran = (): string => JSON.stringify(zonesDeLEcran(get(), projeter(get(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(get()), null, null, []));

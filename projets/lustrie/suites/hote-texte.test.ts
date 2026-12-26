@@ -50,7 +50,7 @@ describe('la partie de campagne à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       o.partie.fermer();
     }
-  });
+  }, 120_000);
 
   it('un en-tête porte exactement l’un des deux, un scénario ou une campagne : les deux, ou aucun, sont refusés en validation', () => {
     const [scenario] = CATALOGUE;

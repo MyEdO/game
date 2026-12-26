@@ -34,6 +34,7 @@ import {
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
+import { effetAgissant } from '../engine/suspension';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /**
@@ -486,11 +487,11 @@ export function sansSonJoueur(s: TenueDesCombattants, c: Combatant): boolean {
 export const agitEnHeros = (s: TenueDesCombattants, c: Combatant): boolean => campOf(c) === 'groupe' || bandeDuCombattant(s, c) !== undefined;
 
 /** LE SIÈGE DONT LE JOUEUR MÈNE le combattant `c`, quel que soit son camp ; `null` : aucun, il est à l'IA. Celui de la bande
- *  d'un joueur présent (`bandeDuCombattant`) ; sinon le siège MJ (`gmSeat`) pour un hostile ; sinon le sien (`siegeDe`), hors
+ *  d'un joueur présent (`bandeDuCombattant`), ou celui de qui `c` suit (`meneurDe`) ; sinon le siège MJ (`gmSeat`) pour un hostile ; sinon le sien (`siegeDe`), hors
  *  d'un neutre, d'un allié `aiControlled`, d'une compagnie qu'aucun siège ne mène ou dont le joueur n'est pas là, et d'un membre
  *  hors du groupe (`estMembreHorsGroupe`) que nul n'a sous les yeux (`estVueDUnSiege`). PUR. MyEdO/game#6358 */
-export function siegeDuCombattant(s: Jeu, c: Combatant): number | null {
-  if (bandeDuCombattant(s, c)) return siegeDe(s, c.id);
+export function siegeDuCombattant(s: TenueDesCombattants, c: Combatant): number | null {
+  if (bandeDuCombattant(s, c) || meneurDe(s, c)) return siegeDe(s, c.id);
   const camp = campOf(c);
   if (camp === 'neutre' || (camp === 'hostile' ? s.net.gmSeat == null : c.aiControlled)) return null;
   const compagnie = compagnieDuCombattant(s, c);
@@ -500,12 +501,22 @@ export function siegeDuCombattant(s: Jeu, c: Combatant): number | null {
   return siegeDe(s, c.id);
 }
 
-/** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
+/** Celui que `c` suit en combat : l'auteur du Sort qui la rend obéissante (`obeissante`), quand un joueur le mène
+ *  (`siegeDuCombattant`). TT 11 l.136 */
+function meneurDe(s: TenueDesCombattants, c: Combatant): Combatant | undefined {
+  const auteur = inBattleId(s.battle, effetAgissant(c, 'obeissante')?.spell?.casterId);
+  return auteur && auteur.id !== c.id && siegeDuCombattant(s, auteur) !== null ? auteur : undefined;
+}
+
+/** Le siège qui possède ce combattant : celle qu'un meneur mène (`meneurDe`) au sien ; une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
  *  MyEdO/game#7015) ; une invocation au siège de la compagnie de qui l'a invoquée ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
+  const enCombat = inBattleId(s.battle, combatantId);
+  const meneur = enCombat && meneurDe(s, enCombat);
+  if (meneur) return siegeDe(s, meneur.id);
   const place = placeDuPorteur(s, combatantId);
   if (!place) {
     const c = inBattleId(s.battle, combatantId);

@@ -66,3 +66,8 @@ export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatan
     .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);
   return Math.min(plafond, Math.ceil(blessures / par));
 }
+
+/** Les `blessures` d'un coup, moins le Bonus d'Endurance qu'un amorti compte une seconde fois, jusqu'à une, puis celles que
+ *  l'objet de la cible en retranche. ADE II 04 l.481 ; LSS 42 l.65 */
+export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0 }: { absorption?: number; amorti?: number }): number =>
+  Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);

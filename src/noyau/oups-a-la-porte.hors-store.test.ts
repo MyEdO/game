@@ -58,6 +58,7 @@ import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -895,7 +896,7 @@ describe('l’arme BRISÉE quitte les mains — un ennemi à arme de statbloc, s
     applyOups(banc.getState, banc.setState, brute, gourdin, MALADRESSE);
     expect(brisees()).toHaveLength(1);
     expect(brisee(gourdin), 'le gourdin brisé a quitté les mains').toBe(true);
-    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
+    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants), jeterLeD100);
     expect(coup, 'l’attaque n’est pas refusée').not.toBeNull();
     expect(isUnarmed(coup!.weapon), `arme de l’attaque : ${coup!.weapon.label}`).toBe(true);
     applyOups(banc.getState, banc.setState, brute, coup!.weapon, MALADRESSE);
@@ -908,7 +909,7 @@ describe('l’arme BRISÉE quitte les mains — un ennemi à arme de statbloc, s
     applyOups(banc.getState, banc.setState, brute, pistolet, INCIDENT);
     expect(brisees()).toHaveLength(1);
     expect(brisee(pistolet), 'le pistolet détruit a quitté les mains').toBe(true);
-    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
+    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants), jeterLeD100);
     expect(coup && isUnarmed(coup.weapon), `arme de l’attaque : ${coup?.weapon.label}`).toBe(true);
   });
 });
@@ -952,7 +953,7 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
     applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(brisee(lame), 'la lame a quitté les mains').toBe(true);
-    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
+    const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants), jeterLeD100);
     expect(coup && isUnarmed(coup.weapon), `arme de l’attaque : ${coup?.weapon.label}`).toBe(true);
   });
 });

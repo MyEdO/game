@@ -27,6 +27,7 @@ import {
   runPreemptShots,
   jouerLApresCoup,
   surincantationDuMoteur,
+  tirerLaBordeeDeLIA,
 } from './combatFlow';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { confierLaSuite, runFlow } from './combatEffects';
@@ -110,9 +111,9 @@ function bataille(...tous: Combatant[]): void {
 const loin = () => combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } });
 const nain = (p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['nain'], ...p } as never);
 /** Mène la séquence : `choix` tranche les étapes à choix, `de` les Tests de Conscience ; rend les étapes jouées. */
-function mener(choix: Record<string, string>, de = 5): CascadeStep[] {
+function mener(choix: Record<string, string>, de = 5, arret: () => boolean = () => false): CascadeStep[] {
   const vues: CascadeStep[] = [];
-  for (let i = 0; i < 60 && g().pendingCascade; i++) {
+  for (let i = 0; i < 60 && g().pendingCascade && !arret(); i++) {
     const { participants, cursor } = g().pendingCascade!;
     if (participants[cursor] && vues[vues.length - 1]?.id !== participants[cursor].id) vues.push(participants[cursor]);
     const table = poseSurDeNonTombe(20);
@@ -713,7 +714,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       else avanceEtapeCascade(g, (s) => (s.kind === 'protection' ? de : 20), (s) => ({ choixDeclenche: 'oui' } as Record<string, string>)[s.kind]);
       banc.avancer(1);
     }
-    expect(film).toEqual([['choixDeclenche', undefined], ['protection', undefined], ...(de === 5 ? [['defense', undefined]] : [])]);
+    expect(film).toEqual([['choixDeclenche', undefined], ['protection', undefined], ...(de === 5 ? [['jetDAttaque', undefined], ['defense', undefined]] : [])]);
     expect([g().battle!.rupture?.voie, reste()]).toEqual(['fuite', VIDE]);
     expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'information:h', de === 5 ? 'attaque:h' : 'information:h', 'peur:nain']);
   });
@@ -1066,7 +1067,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       engage(vif(), vif('nain'));
       aSonTour();
       g().cliquerLeCombattant('nain', { confirm: true });
-      mener({}, de);
+      mener({}, de, () => !!g().pendingAttack);
       const apresLeTest = g().battle!.acted;
       if (g().pendingAttack) g().jetAnnuler('attaque');
       banc.setState({ battle: { ...g().battle!, acted: true } });
@@ -1123,10 +1124,10 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
     describe('le servant d’une pièce, sans tour propre (MDG 14 l.37, l.53)', () => {
       const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
-      const bordee = () => g().tirerLaBordee('ship', 'nain');
+      const bordee = () => tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'nain');
       beforeEach(() => {
         const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
-        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 } }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
+        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 }, shipRole: 'artilleur' }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
         banc.setState({ facing: { ship: 'N' }, battle: { ...g().battle!, order: ['ship', 'nain', 'pj'], baseOrder: ['ship', 'nain', 'pj'], turn: 0 } });
         deDeCombat(95);
       });
@@ -1577,6 +1578,13 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         banc.jouerLaCase('renoncement-zone');
         mener({});
         expect(sorti()).toEqual(SANS_EFFET);
+      });
+
+      it('le journal dit que le lanceur y renonce, non que la zone ne touche personne', () => {
+        enPose(true);
+        banc.jouerLaCase('renoncement-zone');
+        mener({});
+        expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'sansObjet' ? [entree.raison] : []))).toEqual([{ motif: 'sortRenonce' }]);
       });
 
       it('revenu à la fenêtre, le jet lancé ne s’annule plus', () => {

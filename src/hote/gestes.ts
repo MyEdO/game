@@ -47,7 +47,7 @@ import {
   viseUneRangee,
   reglagesDesElements,
   REGLAGES_DU_BUTIN,
-  VERBES_DU_JET_PSY,
+  VERBES_DE_LA_DETERMINATION,
   reposEnVue,
   stepInteraction,
   VERBES_D_INTERACTION,
@@ -184,7 +184,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // retenue parmi celles du Test (LDB 12 l.195).
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
-  { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
+  { lire: fenetreDeDetermination, regle: parmi(VERBES_DE_LA_DETERMINATION) },
   { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.

@@ -15,6 +15,9 @@
 .cadence>div{display:flex;gap:8px;margin-top:3px}
 .cadence .plaque{flex:1}
 #navire .issues{font-size:11.5px;color:var(--creme-2);white-space:nowrap}
+/* deux gestes se partagent la place d'un seul */
+#navire .place:has(>.plaque+.plaque){display:flex;gap:8px}
+#navire .place>.plaque+.plaque,#navire .place>.plaque:has(+.plaque){flex:1;min-width:0}
 /* le carton d'un arrêt : parchemin dans un cadre de chêne ferré, chaque part à sa place (`PLACES`, `carton/*`) */
 #evenement .vignette{width:100%;height:100%;padding:5px;background:var(--encre);box-shadow:0 2px 6px rgba(40,20,5,.6)}
 #evenement .vignette svg{display:block;width:100%;height:100%}

@@ -9,7 +9,12 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { attitudeSchema, type Attitude } from '../grammaire/faction';
-import { circonstanceDeJaugeSchema, facteurDeJaugeSchema, sujetDuConstat, type ConstatDeJauge } from '../grammaire/jauge';
+import { facteurDeJaugeSchema } from '../grammaire/facteurDeJauge';
+import {
+  circonstanceDeJaugeSchema,
+  sujetDuConstat,
+  type ConstatDeJauge,
+} from '../grammaire/jauge';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
 import { flowPorteUneOp, isFlowNode, type EffectOp, type Flow } from '../../../engine/flowCore';
 import { palierDeJaugeSchema } from '../grammaire/palierDeJauge';
@@ -76,7 +81,7 @@ const doc = document(
     espace: { discriminant: 'porteur' },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const { id, porteur, base, surete, uneFois, effects, cadence, revueA, facteurs, circonstances, paliers } = v as {
-        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
+        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string; aBord?: unknown }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
         paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; pays?: unknown; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
       };
       for (const [champ, porteurs] of Object.entries(RESERVES)) {
@@ -92,6 +97,9 @@ const doc = document(
       if (uneFois && cadence) ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'Une jauge à recalcul périodique rejoue ses facteurs : « une seule fois » ne s’y combine pas.' });
       if (!uneFois && !cadence) facteurs.forEach((f, i) => {
         if (f.groupe !== undefined) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'groupe'], message: 'Un groupe non cumulatif exige une jauge où chaque facteur compte une seule fois, ou à recalcul périodique.' });
+      });
+      facteurs.forEach((f, i) => {
+        if (f.aBord && (porteur !== 'navire' || !uneFois)) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'aBord'], message: 'Seule une jauge de navire où chaque facteur compte une seule fois compte les occupants du bord.' });
       });
       const sujet = Object.entries(CONSTATES).find(([p]) => p === porteur)?.[1];
       if (circonstances && (!sujet || !cadence)) ctx.addIssue({ code: 'custom', path: ['circonstances'], message: 'Seule une jauge de lieu, de chef ou de relation à recalcul périodique lit des constats.' });

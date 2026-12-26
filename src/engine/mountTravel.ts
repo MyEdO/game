@@ -12,7 +12,7 @@ import { possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { tireLaCoque } from './shipCritical';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
-import { mountIncidentEffects } from './travelTables';
+import { interditsDesSequelles, sequellesDeLaBete, type BeteAuxSequelles } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -133,24 +133,32 @@ export function availableAllures(profils: readonly Pick<ProfilDeRoute, 'trot'>[]
   return profils.every((p) => p.trot) ? ['pas', 'trot', 'galop'] : ['pas', 'galop'];
 }
 
-/** Allure EFFECTIVE d'une bête : Perte d'un fer → « au pas jusqu'à ce que le fer ait été remplacé »
- *  (l.166) ; une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
-function effectiveAllure({ trot }: Pick<ProfilDeRoute, 'trot'>, sequelle: MountInjury | undefined, allure: Allure, cat: Catalogue): Allure {
-  const forced = mountIncidentEffects(sequelle, cat)?.forcedAllure; // allure imposée par la séquelle
-  if (forced) return forced;
-  if (allure === 'trot' && !trot) return 'pas';
-  return allure;
+/** Ce que l'allure d'une bête lit d'elle : son profil de route et ses séquelles. */
+interface BeteALAllure<P = Pick<ProfilDeRoute, 'trot'>> { profile: P; possession?: BeteAuxSequelles }
+
+/** Allure EFFECTIVE d'une bête, en selle ou attelée : la plus lente de celle du groupe et de celles que ses séquelles
+ *  imposent (l.167) ; une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
+function effectiveAllure({ profile, possession = {} }: BeteALAllure, allure: Allure, cat: Catalogue): Allure {
+  const menee: Allure = allure === 'trot' && !profile.trot ? 'pas' : allure;
+  return interditsDesSequelles(possession, cat).allures.reduce((a, b) => (plusVite(a, b) ? b : a), menee);
 }
+
+const plusVite = (a: Allure, b: Allure): boolean => ALLURE_KMH_PER_M[a] > ALLURE_KMH_PER_M[b];
+
+/** Les séquelles que prend la bête forcée `m`, menée à `allure` au-delà de celle qu'une des siennes impose (`devient`). EDOC 07 l.167 */
+export const sequellesPrisesAForcer = (m: Required<BeteALAllure>, allure: Allure, cat: Catalogue = catalogueDuProcessus()): MountInjury[] =>
+  (m.possession.forcage?.ordre ? sequellesDeLaBete(m.possession, cat) : []).flatMap(({ mount }) =>
+    (mount?.siForcee?.devient && mount.forcedAllure && plusVite(effectiveAllure(m, allure, cat), mount.forcedAllure) ? [mount.siForcee.devient.id] : []));
 
 /** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 07 l.140). */
 export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
   if (!mounts.length) return 0;
-  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m.profile, m.possession.mountInjury, allure, cat)]));
+  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
 }
 
-/** Une bête à l'attelage : son corps, son profil de route, sa séquelle de route, et sa `charge` de trait ; sans elle, la sienne
+/** Une bête à l'attelage : son corps, son profil de route, ses séquelles de route, et sa `charge` de trait ; sans elle, la sienne
  *  propre (`effectiveMovement`). SWC 05 l.13 */
-export interface BeteDeTrait { bete: Combatant; profile: ProfilDeRoute; sequelle?: MountInjury; charge?: ChargeDeTrait }
+export interface BeteDeTrait { bete: Combatant; profile: ProfilDeRoute; possession?: BeteAuxSequelles; charge?: ChargeDeTrait }
 
 /** L'attelage `betes`, chacune sous ce qu'elle porte (`portee`) et sa part de ce qu'il tire : la `part` du poids du
  *  véhicule, de son chargement et de ses `gens`, chacun selon sa Taille, partagée entre elles. SWC 05 l.11-13 ; EDOC 07 l.249 */
@@ -166,7 +174,7 @@ export const mouvementDeLAttelage = (betes: readonly BeteDeTrait[], cat: Catalog
 
 /** Vitesse de l'attelage `betes` (km/h) à l'allure choisie, celle de sa bête la plus lente. EDOC 07 l.140, l.229 */
 export const vitesseDeLAttelage = (betes: readonly BeteDeTrait[], allure: Allure, cat: Catalogue): number =>
-  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge) * ALLURE_KMH_PER_M[effectiveAllure(b.profile, b.sequelle, allure, cat)])) : 0);
+  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge) * ALLURE_KMH_PER_M[effectiveAllure(b, allure, cat)])) : 0);
 
 /** La bête `p` est-elle trop petite pour l'attelage : sous la Taille Moyenne, sans ligne à `montures.json` (`maison`) ?
  *  EDOC 07 l.103-130 */
@@ -185,7 +193,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
   let cap: number | null = null;
   const heroIds = new Set(party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id));
   for (const p of possessions) {
-    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || !mountIncidentEffects(p.mountInjury, cat)?.halfWalkPace) continue;
+    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || !interditsDesSequelles(p, cat).moitieDeLaMarche) continue;
     if (!('id' in p.ref)) continue;
     const profile = mountProfileForCreature(p.ref.id, cat);
     if (!profile) continue;
@@ -197,18 +205,19 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
 
 /** Les heures ENTAMÉES au-delà de l'endurance de `allure`, d'une bête en selle ou attelée, pour `heures` de route après `dejaFaites` le même jour.
  *  EDOC 07 l.142-146 ; #340 */
-export function heuresDeSurEndurance(mount: { profile: ProfilDeRoute; possession: Pick<PartyMount['possession'], 'mountInjury'> }, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount.profile, mount.possession.mountInjury, allure, cat));
+export function heuresDeSurEndurance(mount: BeteALAllure<ProfilDeRoute>, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount, allure, cat));
   const enTrop = (duJour: number) => Math.max(0, Math.ceil(duJour - endurance - 1e-9));
   return enTrop(dejaFaites + heures) - enTrop(dejaFaites);
 }
 
-/** Le malus que la séquelle `sequelle` donne aux Tests de Chevaucher, à l'échelle du cœur ; `null` sans malus.
+/** Les malus que les séquelles de la bête `p` donnent aux Tests de Chevaucher, une ligne chacun, à l'échelle du cœur.
  *  EDOC 07 l.174 ; CRB 116 l.17-19 */
-export function ligneDeLaSequelle(sequelle: MountInjury | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
-  const incident = sequelle && entreeDe('incidentsMonture', sequelle, cat);
-  const malus = incident?.mount?.ridingPenalty;
-  if (!incident || !malus) return null;
-  const nom = { label: incident.label, famille: 'circonstance', ref: { category: 'incidentsMonture', id: incident.id } } as const;
-  return POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus };
+export function lignesDesSequelles(p: Extract<Possession, { nature: 'bete' }>, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur[] {
+  return sequellesDeLaBete(p, cat).flatMap(({ id, label, mount }) => {
+    const malus = mount?.ridingPenalty;
+    if (!malus) return [];
+    const nom = { label, famille: 'circonstance', ref: { category: 'incidentsMonture', id } } as const;
+    return [POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus }];
+  });
 }

@@ -12,18 +12,18 @@ export function rendreLesDes(): void {
   pose = false;
 }
 
-/** Pose le d100 des Tests de chaque compétence de `des`, tour à tour dans sa liste, ou le même à chacun ; rendu après le
- *  test. Rend la liste, tenue à jour, des compétences jetées sous un dé posé. */
+/** Pose le d100 des Tests de chaque Compétence ou Caractéristique de `des`, tour à tour dans sa liste, ou le même à chacun ; rendu après le
+ *  test. Rend la liste, tenue à jour, des Tests jetés sous un dé posé. */
 export function poserLesDes(des: Readonly<Record<string, number | number[]>>): string[] {
   rendreLesDes();
   const jets: string[] = [];
   pose = true;
   precedent = poserLeModulateurDesJets((jet, roll, cible, origine) => {
-    const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
-    const pour = competence === undefined ? undefined : des[competence];
+    const teste = 'skill' in jet.teste && jet.teste.skill ? jet.teste.skill.id : 'characteristic' in jet.teste ? jet.teste.characteristic : undefined;
+    const pour = teste === undefined ? undefined : des[teste];
     const de = Array.isArray(pour) ? pour.shift() : pour;
-    if (competence === undefined || de === undefined) return precedent?.(jet, roll, cible, origine);
-    jets.push(competence);
+    if (teste === undefined || de === undefined) return precedent?.(jet, roll, cible, origine);
+    jets.push(teste);
     return { roll: de, dr: 0, solde: 0 };
   });
   return jets;

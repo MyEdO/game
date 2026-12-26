@@ -94,7 +94,7 @@ describe('les gros bras au repaire', () => {
   }, 60_000);
 
   it('perdus à l’interlude, ils manquent à l’appel qui suit, et à lui seul', () => {
-    const banc = chef();
+    const banc = chef(4); // aucun rival ne se présente à l’interlude suivant
     defendreSonTerritoire(banc);
     expect(hommes(banc)).toEqual([2, 0]);
     organiser(banc);
@@ -107,7 +107,7 @@ describe('les gros bras au repaire', () => {
   }, 60_000);
 
   it('perdus, ils manquent au prochain appel, si loin qu’il soit, puis tous répondent', () => {
-    const banc = chef(1); // aucun Événement ne menace le gang à l’interlude suivant
+    const banc = chef(); // aucun Événement ne menace le gang à l’interlude suivant
     defendreSonTerritoire(banc);
     organiser(banc, 'non');
     clore(banc);

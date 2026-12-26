@@ -5,7 +5,12 @@ import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { consequenceDeManiementSchema } from '../grammaire/reference';
 import { availabilitySchema, familleDEnginSchema, moneySchema } from '../grammaire/valeurs';
 import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
-import { affinerLesAtoutsAuChoix, categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
+import { categorieDArmeSchema } from '../grammaire/valeurs';
+import {
+  affinerLesAtoutsAuChoix,
+  lireLesGroupesDeSiege,
+  profilDArmeDeCatalogueSchema,
+} from './trappings';
 
 export const file = 'siege-engines.json';
 export const famille = 'entite';

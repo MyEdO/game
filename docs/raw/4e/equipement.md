@@ -1294,6 +1294,12 @@ Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](comba
 
 > LDB 66 l.26 : « **Chambre, commune :** les invités qui dorment dans des chambres communes doivent se méfier des voleurs. »
 
+**Jouée par une valeur maison** (arbitrage du 2026-12-25, #7698) : le livre ne chiffre ni la chance, ni le Test, ni la perte. Chaque nuit réglée où un héros dort en chambre commune tire la table `voleurs-de-la-chambre-commune` (`src/data/tables.json`) sur un dormeur, désigné au dé s'ils sont plusieurs. La règle optionnelle du même nom, active par défaut, la coupe.
+
+- Chance : 10 % par nuit, de deux groupes de clients, chacun criminel une fois sur dix (`TAV 21 l.9-20`), coupe-bourse une fois sur deux (`TAV 22 l.15`).
+- Test : la Perception Intermédiaire (+0) du dormeur opposée à l'Escamotage du voleur (`DSLF 027 l.19`), à +20 parce qu'« il est généralement plus facile de passer inaperçu la nuit » (`LRCC 74 l.55`).
+- Perte : des pièces à hauteur du Statut (`DSLF 027 l.31`), au plus la bourse.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementchambre-commune-voleurs)
 
 ### Offre d'un établissement — asile de nuit (ACE)

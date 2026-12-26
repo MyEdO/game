@@ -1,10 +1,10 @@
 /**
- * LES CONSTRUCTEURS DE LA PORTE (#1262 lot 0) — `monoStep`, `tableStep`/`tableStepDone`, `hostStep`,
+ * LES CONSTRUCTEURS DE LA PORTE (#1262 lot 0) — `monoStep`, `tableStep`, `hostStep`,
  * les portes d'APPEND (`push*`) et `openSequence`. Ce que ces tests verrouillent :
  *  - la MARQUE d'étape est REQUISE : un littéral nu ne franchit ni le type ni `openSequence` ;
  *  - une étape hôte ne s'ouvre PAS sans le `pending*` qui porte sa donnée (fenêtre fantôme) ;
  *  - une étape mono sans cible ne s'ouvre pas (elle serait validée sans qu'aucun dé ne tombe) ;
- *  - table À POSER et table RÉSOLUE sont DEUX entrées, et la résolue fait descendre l'enjeu ;
+ *  - une table ne s'ouvre que dé À LANCER, et son tirage fait descendre l'enjeu ;
  *  - la voie d'APPEND passe par la garde de possession et distingue ses ids par l'index.
  */
 import { fixtureText } from '../i18n/fixtureText';
@@ -15,7 +15,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
 import {
-  monoStep, tableStep, tableStepDone, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushTableDone, pushBand,
+  monoStep, tableStep, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushBand,
   type TableSpec,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -50,8 +50,6 @@ const hero = (id: string): Combatant =>
   });
 
 const TABLE = 'test-mints-table';
-/** `kind` de sonde qui déclare un PLI post-dé (table `plis`). */
-const KIND_A_PLI = cleDeFixture('test-mints-kind-a-pli');
 
 /** ENJEU de sonde (#1262 V2 L6d) : `MonoSpec.stake` est REQUIS — une étape mono ne se DÉCLARE plus
  *  sans dire ce qui se joue. Les tests ci-dessous mesurent d'autres champs, mais ils le déclarent
@@ -61,7 +59,7 @@ const ENJEU = combatStakeRef('combat-fatigue', undefined, CATALOGUE);
 beforeEach(() => {
   banc.setState({ battle: null, party: [hero('H1')], pendingCascade: null, suspendedCascades: [] } as never);
   banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, ownership: {} } } as never);
-  avecLesTables({ plis: { ...tablesDuJeu().plis, [KIND_A_PLI]: (step) => step }, tablesTirables: { ...tablesDuJeu().tablesTirables, [TABLE]: {
+  avecLesTables({ tablesTirables: { ...tablesDuJeu().tablesTirables, [TABLE]: {
     label: 'Table des mints',
     die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
     rows: [{ min: 1, max: 50, id: 'basse' }, { min: 51, max: 100, id: 'haute' }],
@@ -132,7 +130,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
   });
 });
 
-describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau', () => {
+describe('#1262 — tableStep : une table se pose dé à lancer', () => {
   const tableDuMonde: TableSpec = {
     id: 'meteo', kind: cleDeFixture('meteo-mints'), label: fixtureText('Météo'), worldOwner: true,
     table: { tableId: TABLE }, stake: ENJEU,
@@ -141,23 +139,16 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
   it.each([
     { gmSeat: 1, sieges: [false, true] },
     { gmSeat: undefined, sieges: [true, false] },
-  ])('#4120 — les deux portes donnent la table au monde (siège MJ $gmSeat)', ({ gmSeat, sieges }) => {
+  ])('#4120 — la porte donne la table au monde (siège MJ $gmSeat)', ({ gmSeat, sieges }) => {
     const { getState: get, setState: set } = banc;
     set({ net: { ...get().net, mode: 'hote', gmSeat } });
-    const etapesDeTable = [
-      ['tableStep', tableStep(tableDuMonde)!],
-      ['tableStepDone', tableStepDone({ ...tableDuMonde, result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] } }, CATALOGUE)!],
-    ] as const;
-    for (const [porte, etape] of etapesDeTable) {
-      openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [etape] });
-      const owner = modalOwnerOf(get());
-      expect(owner, porte).toBe(WORLD_STEP_OWNER);
-      expect([0, 1].map((seat) => seatOwns(get(), seat, owner ?? undefined)), porte).toEqual(sieges);
-      set({ pendingCascade: null });
-    }
+    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStep(tableDuMonde)!] });
+    const owner = modalOwnerOf(get());
+    expect(owner).toBe(WORLD_STEP_OWNER);
+    expect([0, 1].map((seat) => seatOwns(get(), seat, owner ?? undefined))).toEqual(sieges);
   });
 
-  it('#4120 — l’étape de monde déjà tirée affiche le résultat sans lancer de dé supplémentaire', () => {
+  it('#4120 — l’étape de monde une fois tirée affiche son résultat, le dé ne se relance pas', () => {
     const { getState: get, setState: set } = banc;
     const { id } = tableDuMonde;
     const tirer = vi.spyOn(battleRng(), 'int');
@@ -168,10 +159,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
     expect(tirer).toHaveBeenCalledTimes(1);
     const resultat = etapes()[0].table!.result!;
     expect(resultat).toBeDefined();
-
-    set({ pendingCascade: null });
     tirer.mockClear();
-    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStepDone({ ...tableDuMonde, result: resultat }, CATALOGUE)!] });
     expect(stepInteraction(etapes()[0])).toBe('affichage');
     expect(fermeturesDuFlux(get(), 'cascadeTirage', id).lancer).toBe('jetLance');
     get().jetLancer('cascadeTirage', id);
@@ -191,66 +179,30 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
       id: 'tir', kind: cleDeFixture('mutation'), label: fixtureText('Tirage'), actorId: 'H1',
       table: { tableId: TABLE, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] } },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })).toThrow(/tableStepDone/);
+    })).toThrow(/re-jeté/);
   });
 
-  it('table RÉSOLUE : le résultat est posé, et l’ENJEU descend à la LIGNE tirée (jamais au seul `kind`)', () => {
-    const step = tableStepDone({
-      id: 'fait', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1',
-      table: { tableId: TABLE },
-      result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
-      stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    }, CATALOGUE)!;
+  it('le dé tombé, l’ENJEU descend à la LIGNE tirée (jamais au seul `kind`)', () => {
+    openSequence(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep({
+      id: 'fait', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1', table: { tableId: TABLE }, stake: { key: { dataset: 'combat', kind: 'mutation' } },
+    })!] });
+    banc.getState().jetImposerLeResultat('cascadeTirage', 60, 'fait');
+    const [step] = etapes();
     expect(step.table!.result!.id).toBe('haute');
-    expect(stepInteraction(step), 'une table résolue s’affiche, elle ne se retire pas').toBe('affichage');
+    expect(stepInteraction(step), 'une table tirée s’affiche, elle ne se retire pas').toBe('affichage');
     expect(step.stake, 'la ligne jouée, pas le kind').toHaveProperty('key.entryId', 'haute');
     expect(step.stake, 'catégorie DÉCLARÉE PAR LA TABLE').toHaveProperty('key.entryCategory', 'mutations');
   });
 
   /**
    * MURAGE AU TYPE (#1262 V2 L6) — l'ENJEU d'un tirage est REQUIS : `TableSpec.stake` est
-   * requis, donc les deux directives ci-dessous sont TUEUSES (sous `stake?`, elles deviendraient
-   * INUTILISÉES et `tsc` rougirait en TS2578 — c'est ce que rejoue la sonde de `built-brand-lint`).
+   * requis, donc la directive ci-dessous est TUEUSE (sous `stake?`, elle deviendrait
+   * INUTILISÉE et `tsc` rougirait en TS2578 — c'est ce que rejoue la sonde de `built-brand-lint`).
    * Le cliquet textuel a perdu son volet `table:` dans le même geste : le compilateur le remplace.
    */
-  it('un tirage MUET ne compile plus — ni à poser, ni résolu', () => {
+  it('un tirage MUET ne compile plus', () => {
     // @ts-expect-error — `stake` manquant : un tirage qui LANCE dit ce qu'il met en jeu
     expect(() => tableStep({ id: 'muet', kind: 'mutation', label: 'Tirage', actorId: 'H1', table: { tableId: TABLE } })).toBeTypeOf('function');
-    // @ts-expect-error — même exigence sur la table DÉJÀ tirée (`TableDoneSpec` hérite de `TableSpec`)
-    expect(() => tableStepDone({ id: 'muet2', kind: 'mutation', label: 'Tirage', actorId: 'H1', table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: [] } }, CATALOGUE)).toBeTypeOf('function');
-  });
-
-  /**
-   * CONTRÔLE POSITIF du refus (#1426) : un `kind` qui déclare un PLI post-dé (table `plis`)
-   * ne peut PAS être poussé déjà tiré — aucune fenêtre ne jouerait son pli, et l'étape arriverait
-   * résolue mais SANS sa dérivée (le Critique manquant à une étape de Déviation). Le refus passe par
-   * le canal unique des portes (`refusePorte` : lève en DEV, journalise en PROD) et ne rend AUCUNE
-   * étape — jamais un drop silencieux.
-   */
-  it('table déjà tirée sur un `kind` À PLI post-dé → REFUSÉE (le pli ne serait jamais joué)', () => {
-    expect(() => tableStepDone({
-      id: 'plie', kind: KIND_A_PLI, label: fixtureText('Tirage'), actorId: 'H1',
-      table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
-      stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    }, CATALOGUE)).toThrow(/PLI post-dé/);
-    // PROD : le canal journalise au lieu de lever, et le mint rend `undefined` (rien à pousser).
-    const dev = import.meta.env.DEV;
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    (import.meta.env as { DEV: boolean }).DEV = false;
-    try {
-      expect(tableStepDone({
-        id: 'plie2', kind: KIND_A_PLI, label: fixtureText('Tirage'), actorId: 'H1',
-        table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
-        stake: { key: { dataset: 'combat', kind: 'mutation' } },
-      }, CATALOGUE), 'aucune étape rendue : le refus est explicite, pas un drop').toBeUndefined();
-      expect(console.error, 'un refus PROD se journalise').toHaveBeenCalled();
-    } finally { (import.meta.env as { DEV: boolean }).DEV = dev; vi.restoreAllMocks(); }
-    // TÉMOIN : le MÊME appel sur un `kind` SANS pli passe — c'est bien le pli qui refuse.
-    expect(tableStepDone({
-      id: 'sans-pli', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1',
-      table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
-      stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    }, CATALOGUE)).toBeTruthy();
   });
 });
 
@@ -345,7 +297,7 @@ describe('#1262 — les portes d’APPEND', () => {
       id: 'ko', kind: cleDeFixture('k'), label: fixtureText('L'), actorId: 'H1',
       table: { tableId: TABLE, result: { roll: 60, die: 60, id: 'haute', lines: [] } },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    }), 'combat')).toThrow(/tableStepDone/);
+    }), 'combat')).toThrow(/re-jeté/);
     expect(etapes().map((s) => s.id), 'la séquence n’a pas bougé').toEqual(['ok']);
   });
 
@@ -367,25 +319,6 @@ describe('#1262 — les portes d’APPEND', () => {
     const sansPossession: CascadeStep = { id: 'e', kind: cleDeFixture('sonde-bande'), label: fixtureText('Bande'), aggregate: 'none', participants: [rangee('H1'), rangee('H2')] };
     expect(() => pushStep(banc.setState, sansPossession, 'combat')).toThrow(/possession/);
     expect(banc.getState().pendingCascade, 'aucune bande sans possession n’a été appendue').toBeNull();
-  });
-
-  it('`pushTableDone` : la table résolue reste au siège du personnage et porte l’enjeu de la ligne tirée', () => {
-    const { getState: get, setState: set } = banc;
-    set({ net: { ...get().net, mode: 'hote', gmSeat: 1, ownership: { H1: 2 } } });
-    pushTableDone(banc.setState, {
-      id: 'crit', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1',
-      table: { tableId: TABLE },
-      result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
-      stake: { key: { dataset: 'combat', kind: 'mutation' } },
-      outcome: [{ entree: entreeDeNarration(fixtureText('ligne 60')) }],
-    }, CATALOGUE);
-    const [st] = etapes();
-    expect(st.table!.result!.id).toBe('haute');
-    expect(st.stake, 'un append ne court-circuite pas la re-pose post-tirage').toHaveProperty('key.entryId', 'haute');
-    expect(st.outcome).toHaveLength(1);
-    const owner = modalOwnerOf(get());
-    expect(owner).toBe('H1');
-    expect([0, 1, 2].map((seat) => seatOwns(get(), seat, owner ?? undefined))).toEqual([false, false, true]);
   });
 });
 

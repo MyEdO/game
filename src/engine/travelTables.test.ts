@@ -1,7 +1,8 @@
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  mountIncidentEffects,
+  interditsDesSequelles,
+  sequellesDeLaBete,
   mountIncidentDie,
   vehicleProblemDie,
 } from './travelTables';
@@ -26,8 +27,10 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
     });
     expect(mountIncidentDie(cat)).toEqual({ n: 1, sides: 20 });
     expect([1, 12, 13, 20].map((jet) => findTableEntry(collectionDuCatalogue('incidentsMonture', cat), jet).id)).toEqual(['faux-pas', 'faux-pas', 'boiterie', 'boiterie']);
-    expect(mountIncidentEffects('boiterie', cat)).toEqual({ preventsMount: true });
-    expect(mountIncidentEffects(undefined, cat)).toBeUndefined();
+    const portees = ['boiterie', 'faux-pas'] as never[];
+    expect(sequellesDeLaBete({ mountInjuries: portees }, cat).map((i) => i.id)).toEqual(portees);
+    expect(interditsDesSequelles({ mountInjuries: portees }, cat)).toEqual({ cavalier: true, charge: false, moitieDeLaMarche: false, allures: [] });
+    expect(interditsDesSequelles({}, cat).cavalier).toBe(false);
   });
 
   it('le dé et la conséquence d’un problème suivent le catalogue de la partie', () => {

@@ -1,4 +1,4 @@
-import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '../grammaire/meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante, type MetaDesChamps } from '../grammaire/meta';
 /**
  * Schémas zod des formes d'une SCÈNE (`src/noyau/monde/scene.ts`) — racine de documents `src/scenes`.
  *
@@ -60,7 +60,7 @@ import {
   porteeDeCotisationSchema,
   prixSchema,
   testDeSceneSansVoiesSchema,
-  variante,
+  barriereDeZoneSchema,
 } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
@@ -104,7 +104,7 @@ import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../e
 import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
 import { refusDeLaFiche } from '../../../engine/heroDeFiche';
 import { ficheDeHerosSchema, partDeLaFiche, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
+import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
@@ -310,7 +310,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   talentsDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('talent')))).optional(),
   competencesDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('skill')))).optional(),
   dotationsDeCarriere: champsDeChoix.trappingChoices,
-  /** Le tirage du générateur dont un PNJ est né (`avecLePnj`, `src/noyau/generateur.ts`). MyEdO/game#7489 */
+  /** Le tirage du générateur dont un PNJ est né (`avecLePnj`, `src/noyau/generateur.ts`), ou du caractère que son auteur
+   *  lui donne (`engagementDuPersonnage`, `src/noyau/creation/engagement.ts`). MyEdO/game#7489 ; MyEdO/game#7915 */
   tirage: tirageDuGenerateurSchema.optional(),
   /** Source de lumière : `radiusM` = rayon en MÈTRES (même unité qu'au catalogue, #1507) ;
    *  `tone` = id d'un `lightTones` (apparence seule). */
@@ -684,6 +685,10 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   path: ['offre'],
   message: 'une réponse qui prend une offre en a le prix et le Flow : elle n’écrit ni « prix » ni « flow ».',
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, offre: { label: "offre prise" }, aliment: { label: "Aliment vendu" }, note: { label: "ce qu’elle engage", texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
+/** Ce dont parle qui raconte des nouvelles : les places et ceux qui les tiennent, les routes, le travail et les primes. MyEdO/game#7917 */
+const sujetDeNouvelleSchema = enumNomme({ places: 'Les places', routes: 'Les routes', travail: 'Le travail' });
+export type SujetDeNouvelle = z.infer<typeof sujetDeNouvelleSchema>;
+
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
@@ -692,8 +697,10 @@ export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
    *  Permet d'alterner les interlocuteurs dans une même conversation. À défaut, l'interlocuteur de
    *  SESSION (`state.dialogue.speakerId`, posé par `interagirAvecLEntite` ou `startDialogue.speakerId`). */
   speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
+  /** L'interlocuteur raconte, après sa réplique, ce que le monde vient de faire sur ces sujets (`nouvellesDuMonde`). MyEdO/game#7917 */
+  nouvelles: listeSansCle(z.array(sujetDeNouvelleSchema).min(1)).optional(),
   choices: listeCle(dialogueChoiceSchema, 'id'),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, choices: { label: "réponses" } }), 'dialogues[].nodes[].desc');
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, nouvelles: { label: 'nouvelles racontées' }, choices: { label: "réponses" } }), 'dialogues[].nodes[].desc');
 /** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée, que la première reprise vraie (`reprises`) remplace. */
 export const dialogueSchema = nommerChamps(ouvrirPortees(z.strictObject({
   id: z.string(),
@@ -882,8 +889,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   onCross: executeesDe().optional(),
   perRound: executeesDe().optional(),
   crossTest: testDeSceneSansVoiesSchema.optional(),
-  /** BARRIÈRE : `blockGroups` vide/absent = bloque tout le monde ; sinon ids de Groupes. */
-  barrier: nommerChamps(z.strictObject({ blockGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { blockGroups: { label: "groupes bloqués" , texte: { regime: "technique"} } }).optional(),
+  barrier: barriereDeZoneSchema.optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */

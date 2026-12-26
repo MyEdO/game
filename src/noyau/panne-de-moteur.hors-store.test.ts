@@ -13,6 +13,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { projeterLesEtats } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
 import { withBourseMoney } from '../engine/bourse';
 import { garanti } from '../lib/garanti';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
@@ -315,6 +316,17 @@ describe('la fuite brûle la personne au moteur, l’explosion tout le compartim
     expect([enMer, subir('fleuve', 50)[INGENIEUR]]).toEqual([1, 4]);
   });
 
+  it('gardée par un Martyr, la personne au moteur est épargnée : son prêtre prend les Dégâts (LDB 43 l.107)', () => {
+    ouvrir();
+    const PRETRE = HEROS[0].id;
+    set({ party: get().party.map((h) => (h.id === PRETRE ? { ...h, characteristics: { ...h.characteristics, endurance: 10 } } : h)) });
+    const pretre = garanti(get().party.find((h) => h.id === PRETRE), PRETRE, 'prêtre');
+    const catalogue = get().catalogue;
+    applyOps(garanti(get().party.find((h) => h.id === INGENIEUR), INGENIEUR, 'ingénieur'), [{ op: 'martyr', ajoutAuBE: 0 }], { idNeuf: idsDeTest, caster: pretre, auteurId: PRETRE, defaultDurationRounds: 3, catalogue, now: get().gameTime });
+    const pertes = subir('mer', 50);
+    expect([pertes[INGENIEUR], pertes[PRETRE] > 0]).toEqual([0, true]);
+  });
+
   it.each([['mer', ['moteur', 'coque']], ['fleuve', ['moteur', 'coque', 'superstructure']]] as const)('%s : elle détruit le moteur et porte un Critique à %j', (voie, touchees) => {
     ouvrir();
     const pertes = subir(voie, 99);
@@ -330,7 +342,9 @@ describe('la fuite brûle la personne au moteur, l’explosion tout le compartim
     subirLesCritiques(banc, { coqueId: coque().id, file: [{ id: 'moteur' }] }, { critique: 99, rangee: 9 });
     const joues: [string, string | undefined][] = [];
     for (let i = 0; i < 20 && courante() && !joues.some(([genre]) => genre === 'critiqueDeNavire'); i++) { joues.push([courante()!.kind, courante()!.actorId]); avanceEtapeCascade(get, (st) => (st.de ? 9 : 98)); }
-    expect([joues[0], joues[joues.length - 1]]).toEqual([['critique', INGENIEUR], ['critiqueDeNavire', undefined]]);
+    expect(joues.pop()).toEqual(['critiqueDeNavire', undefined]);
+    expect(joues).toContainEqual(['critique', INGENIEUR]);
+    expect(new Set(joues.map(([, id]) => id))).toEqual(new Set([INGENIEUR]));
   });
 
   it('le moteur détruit se rachète au chantier', () => {

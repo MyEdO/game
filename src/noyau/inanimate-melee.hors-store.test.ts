@@ -10,6 +10,7 @@ import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { testScene } from '../scenes/test-fixture';
 import type { Weapon } from '../engine/types';
+import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -45,7 +46,7 @@ describe('Véhicule-coque attaqué en mêlée — inerte comme une structure (is
     expect(isInanimate(veh)).toBe(true);
     const atk = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     atk.characteristics['capacite-de-combat'] = 90; // touche quasi-certaine → coup résolu
-    const res = resolveMelee(atk, veh, hache(), makeRNG(2));
+    const res = resolveMelee(atk, veh, hache(), desDe(makeRNG(2)));
     expect(res.hit).toBe(true);
     expect(res.defenderDetail).toBeUndefined(); // coque inerte : ni Parade ni Esquive
     expect(res.location).toBeUndefined();        // pas de Tableau de Localisation
@@ -57,7 +58,7 @@ describe('Véhicule-coque attaqué en mêlée — inerte comme une structure (is
     expect(isInanimate(veh)).toBe(true);
     H.pos = { x: 6, y: 10 }; veh.pos = { x: 7, y: 10 }; // au contact
     const w = hache();
-    const res = resolveMelee(H, veh, w, makeRNG(2)); // l'Engagement se pose en mêlée, touche ou non
+    const res = resolveMelee(H, veh, w, desDe(makeRNG(2))); // l'Engagement se pose en mêlée, touche ou non
     applyAttackResult(banc.getState, banc.setState, H, veh, w, res, { suite: { passe: PASSE } });
     const after = banc.getState().battle!;
     const h2 = after.combatants.find((c) => c.id === H.id)!;

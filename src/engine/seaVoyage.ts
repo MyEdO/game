@@ -64,7 +64,7 @@ export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | 
 export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | undefined, now: number, axe: 'm' | 'manDR'): number =>
   modificateursActifs(mods, now).reduce((s, m) => s + (m[axe] ?? 0), 0);
 /** Les météos imposées encore actives à la minute `now`, dans leur ordre de pose. PUR. */
-export const meteosActives = (meteos: readonly MeteoImposeeDuNavire[] | undefined, now: number): MeteoImposeeDuNavire[] =>
+export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
 /** Un Événement de bord ou d'escale (MDG 15 l.134, l.243), joué par `runFlow` (`consequence`). */

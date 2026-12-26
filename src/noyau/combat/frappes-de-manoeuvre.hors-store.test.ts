@@ -120,12 +120,19 @@ const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;
   lesDesA(5, d100, () => {
-    if (etape.jet === 'defense') { g().jetLancer('defense'); g().jetValider('defense'); return; }
+    if (etape.jet === 'defense' || etape.jet === 'attaque') { g().jetLancer(etape.jet); g().jetValider(etape.jet); return; }
     if (choix) g().jetRegler('cascade', 'choix', choix, etape.id); else g().jetLancer('cascade', etape.id);
     g().jetValider('cascade');
   });
 }
-const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'defense' ? 'defense' : e.kind, e.actorId]; };
+const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'defense' || e.jet === 'attaque' ? e.jet : e.kind, e.actorId]; };
+/** Joue `n` frappes tenues, chacune dans la fenêtre de `frappeur`. #1474 */
+function frapper(frappeur: Combatant, n: number, d100 = 20): void {
+  for (let i = 0; i < n; i++) {
+    expect(aFaire(), `la frappe ${i + 1} attend son jet`).toEqual(['attaque', frappeur.id]);
+    jouerLEtape(d100);
+  }
+}
 
 describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
   it('trois Engagés sont frappés l’un après l’autre, trois fois la Nuée ; l’Action se paie une fois', () => {
@@ -133,6 +140,8 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
     combattre([H, A, N, B], H);
     figurer(H, M.cascade);
+    expect(passes(), 'aucune frappe avant son jet').toEqual([]);
+    frapper(H, 5);
     expect(passes()).toEqual([['H', 'A'], ['H', 'N'], ['H', 'N'], ['H', 'N'], ['H', 'B']]);
     expect([g().battle!.acted, g().pendingCascade ?? null, reluDans(g, H).freeAttacksThisRound]).toEqual([true, null, { [`frappe:${M.cascade.id}`]: 5 }]);
   });
@@ -140,6 +149,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     const [H, A, B] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('B', 'ennemi', 9, 5)];
     combattre([H, A, B], H);
     figurer(H, M.cascade);
+    frapper(H, 1);
     expect([passes(), reluDans(g, H).freeAttacksThisRound]).toEqual([[['H', 'A']], { [`frappe:${M.cascade.id}`]: 1 }]);
   });
   it('une défense au milieu de la file la suspend ; sauvegardée et reprise, elle va à son terme', () => {
@@ -169,6 +179,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     banc.setState({ battle: { ...g().battle!, acted: false } });
     figurer(H, M.jetee);
     jouerLEtape(12);
+    frapper(H, 2);
     expect([passes(), etats(H)]).toEqual([[['H', 'A'], ['H', 'B']], ['assourdi']]);
   });
 });
@@ -202,6 +213,7 @@ it('l’arme du catalogue frappe à sa Compétence, une autre arme en main (TOS 
   const cibles: (number | undefined)[] = [];
   const fin = bus.on(EVT.ANIM_ATTACK, (e) => { if (e.kind === 'melee') { armes.push(e.weapon?.label); cibles.push(e.result.attackerDetail?.base); } });
   figurer(H, M.dague, E);
+  frapper(H, 1);
   fin();
   const dague = weaponFromItem(itemFromTrappingById('dague', idsDeTest)!);
   expect([armes, cibles, dague.subType]).toEqual([[dague.label], [67], 'base']);
@@ -212,6 +224,7 @@ it('une technique gratuite, sans attaque à elle, accorde sa frappe une fois par
   const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
   combattre([H, E], H);
   figurer(H, M.lame, E);
+  frapper(H, 1);
   expect([passes(), g().battle!.acted, reluDans(g, H).freeAttacksThisTurn]).toEqual([[['H', 'E']], false, { [M.lame.id]: 1 }]);
   figurer(H, M.lame, E);
   expect(passes(), 'la gratuite du tour est prise').toEqual([['H', 'E']]);
@@ -230,6 +243,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     banc.setState({ battle: { ...g().battle!, order: ordre, baseOrder: ordre, turn: ordre.indexOf('H') } });
     for (const c of [H, P]) prendreLaStation(c);
     figurer(H, figure, E, d100);
+    while (aFaire()?.[0] === 'attaque') jouerLEtape(d100);
     return { H, P, E };
   }
   function prendreLaStation(c: Combatant, station = 'banc-de-test'): void {
@@ -269,6 +283,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     expect(etapeEnCours()!.options!.map((o) => o.key).sort()).toEqual(['B', 'K', 'L', 'char']);
     reprendre();
     jouerLEtape(20, 'L');
+    jouerLEtape(20);
     expect(passes().slice(2)).toEqual([['V', 'L']]);
   });
   it('l’occupant qui a déjà agi est passé', () => {
@@ -279,6 +294,8 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     atteler(['H', 'P', 'E'], [40, sienne], M.rasage);
     expect(etapeEnCours()!.options!.map((o) => o.key)).toEqual(['E', 'renoncer']);
     jouerLEtape(20, 'E');
+    expect(aFaire()).toEqual(['attaque', 'P']);
+    jouerLEtape(20);
     expect(passes()).toEqual([['P', 'E']]);
     expect(aFaire()).toEqual(riposte ? ['defense', 'H'] : undefined);
   });

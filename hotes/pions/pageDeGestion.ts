@@ -28,6 +28,7 @@ import type { CadrageDeLaCarte, TenueDeLaCarte } from '../kit/carteDuMonde';
 import { PAYSAGE_DU_SOIR, type RepitEnVue } from '../kit/decision';
 import { tracerLaFrise } from '../kit/etapes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
+import { deALancer } from '../kit/pieces';
 import { etiquette, glose, nom } from '../kit/textes';
 import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
@@ -74,7 +75,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
 );
 
 /** Les pages que l'écran d'un lieu ouvre, la plaque qui y mène et leur décor. */
@@ -188,7 +189,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   // Ce qui joue un geste de la page, branché par `brancher`.
   let jouer: ((jeu: Jeu) => void) | undefined;
   // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
-  let parcours: { vue: Vue; etape: string; pressee: string } | undefined;
+  let parcours: { vue: Vue; etape: string; pressee: string; tire: string } | undefined;
   // Le carnet d'enquête, que sa pastille ouvre et sa croix ferme, et l'affaire qu'il tient ouverte.
   const carnet = { ouvert: false, pressee: '' };
   // Le tableau d'annonces ouvert au lieu en page du carnet : l'id de son service, que son enseigne ouvre et sa croix
@@ -268,6 +269,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       fiche.presseeAuDossier = fiche.presseeAuDossier === ouvre.dataset.id ? '' : ouvre.dataset.id ?? '';
       return afficher(fiche.vue);
     }
+    // Le dé se lance à la place du geste qui l'appelle.
+    const tire = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-piece="choix"] [data-element="bouton"][data-jeu]');
+    if (tire && parcours && !tire.closest('.de-en-main')) parcours.tire = tire.dataset.id!;
     // Choisir une option montre son détail : son geste se joue ensuite, et sa vue redessine le parcours.
     const option = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-ouvre]');
     if (option && parcours) parcours.pressee = option.dataset.ouvre!;
@@ -380,8 +384,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     }
     // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est,
     // sauf à l'écran qui porte le sien (`ronds` vide). La page cale elle-même ses défilements dans `apres`.
-    const poser = (ecran: EcranMonte, apres?: () => void, ronds = coin): void => poserLEcran(vue, ecran, {
-      forcer: true, repartir: true, coin: ronds,
+    const poser = (ecran: EcranMonte, apres?: () => void, ronds = coin, garder = false): void => poserLEcran(vue, ecran, {
+      forcer: true, ...(garder ? {} : { repartir: true }), coin: ronds,
       apres: () => {
         const plein = vue.querySelector('.ecran-plein');
         if (plein) taille?.observe(plein);
@@ -390,7 +394,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
         suite?.();
       },
     });
-    const sansRonds = (ecran: EcranMonte, apres?: () => void): void => poser(ecran, apres, '');
+    const sansRonds = (ecran: EcranMonte, apres?: () => void, garder?: boolean): void => poser(ecran, apres, '', garder);
     if (v.type === 'panneau') {
       const tenue = negoce?.tenue ?? pageDuLieu?.tenue ?? {};
       if (!alEcranDuLieu(v, v.disposition ?? '') && !v.zones['fenetre.titre'].length) pageDuLieu = undefined;
@@ -431,7 +435,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'][0]?.id,
       presseeAuDossier: auDossier && fiche?.porteur === porteur ? fiche.presseeAuDossier : '' } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
-    parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
+    const memeEtape = !!etape && parcours?.etape === etape;
+    const desDuParcours = () => [...vue.querySelectorAll('.parcours-par-etapes [data-piece="choix"] .des-tires')];
+    const tires = memeEtape ? desDuParcours().map((e) => e.textContent) : null;
+    parcours = zones && !fiche && etape ? { vue: v, etape, ...(memeEtape ? { pressee: parcours!.pressee, tire: parcours!.tire } : { pressee: '', tire: '' }) } : undefined;
     const lue = JSON.stringify(zones?.['compendium.fiche']?.[0] ?? null);
     const listee = (zones?.['compendium.liste'] ?? []).flatMap((c) => [c.id, ...c.valeurs.map((b) => b.id)]).join();
     const [relue, memeListe, ouvert] = [codex?.lue === lue, codex?.liste === listee, !!codex];
@@ -451,14 +458,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       const haut = fiche && fichee?.porteur === fiche.porteur ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
       const { ouverte } = fiche ?? {};
       return sansRonds(fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin: auCoin() })
-        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin: auCoin(), ...(v.type === 'panneau' ? { disposition: v.disposition, garde: v.garde } : {}) }), () => {
+        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' && !deALancer(zones['fenetre.corps'], zones['fenetre.gestes']) ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, tire: parcours!.tire, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin: auCoin(), ...(v.type === 'panneau' ? { disposition: v.disposition, garde: v.garde } : {}) }), () => {
         // Sur une colonne, la fiche garde son défilement ; la chose qui vient de s'y ouvrir vient en vue.
         if (fiche && window.innerWidth < 900) {
           vue.querySelector('.ecran-plein')!.scrollTop = haut;
           if (ouverte && ouverte !== fichee?.ouverte) vue.querySelector('.chose-ouverte')?.scrollIntoView({ block: 'nearest' });
         }
         tracerLaFrise(vue);
-      });
+        // Un dé qui vient de tomber roule à sa place.
+        const tombes = tires ? desDuParcours().filter((e, k) => e.textContent && e.textContent !== tires[k]) : [];
+        for (const e of tombes) e.classList.add('tombe');
+        if (tombes.length) vue.querySelector('[data-piece="choix"]')!.classList.add('de-tombe');
+      }, !!parcours && memeEtape);
     }
     if (v.type === 'repos') { vue.replaceChildren(); return; }
     if (v.type === 'accueil') return sansRonds(monterLeGabarit('accueil', v.zones, dessins, { dessus: message }));
@@ -515,7 +526,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
         });
       }
       const surface = v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '';
-      const depart = monterLeGabarit('preparatifs', v.zones, dessins, { surface, nom: ici?.nom, avis: message });
+        const depart = monterLeGabarit('preparatifs', v.zones, dessins, { surface, nom: ici?.nom, avis: message, roles: v.rolesDeRoute });
       if (depart) {
         const defile = () => vue.querySelector<HTMLElement>('.preparer-le-depart .demandes');
         const haut = defile()?.scrollTop ?? 0;

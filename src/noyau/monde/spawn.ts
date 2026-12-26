@@ -2,6 +2,9 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { reachTiles } from '../../engine/engagement';
+import { distanceEntre } from '../../engine/grid';
+import { echelleDe } from '../../geometry/grid';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { ELAN_NUL } from '../../engine/elan';
 import {
@@ -111,7 +114,7 @@ import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import { DeSansPorte, sourceAuxFaces, sourceSansDe } from '../rollSeam';
-import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation, refLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
 import {
   detachMutation,
@@ -148,7 +151,7 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string; escalade?: Combatant['escalade'] }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; activeEffects?: Combatant['activeEffects']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string; escalade?: Combatant['escalade'] }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
@@ -156,6 +159,11 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   const z = pose.z ?? 0;
   if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
   c.pos = positionPosee(scene, pose, cat);
+  // HEPG 40 l.15
+  if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
+    const echelle = echelleDe(scene);
+    c.activeEffects = c.activeEffects.filter((e) => !e.aPorteeDeBras || (e.aPorteeDeBras.z ?? 0) === z && distanceEntre(echelle, e.aPorteeDeBras, pose) <= reachTiles(null, echelle));
+  }
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.150) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
@@ -821,7 +829,7 @@ function equiperDeLInventaire(
   const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
-  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
+  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   for (const o of fiche.items) o.possessionDeDepart = c.id;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
@@ -980,6 +988,10 @@ export function spawnEnemy(
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
+
+/** La fiche du vivant que désigne `ref`, sans case ni dé, par la couture de spawn (`spawnEnemy`). */
+export const ficheDuVivant = (ref: LivingRef, id: string, cat: Catalogue): Combatant =>
+  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, undefined, sourceSansDe, undefined, cat);
 
 /** L'individu `id` né de `porteur` aux dés de `des`, et les Traits qu'il tire de ses poses `ajoutes`. */
 export function naitreAuxTraits(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, id: string, des: SourceDeDes, options: Parameters<typeof spawnEnemy>[4], cat: Catalogue): { c: Combatant; traits: TraitInstance[] } {

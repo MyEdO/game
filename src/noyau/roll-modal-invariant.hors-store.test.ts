@@ -28,7 +28,8 @@ import { fileURLToPath } from 'node:url';
 let silence = false;
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openRoundEndCascade, openCombatEndCascade, aiCreatureFreeAttacks, maybeOpenDefense, firedWeapon, resolveAttack, attackerFumbled } from './combatFlow';
+import { openRoundEndCascade, openCombatEndCascade, aiCreatureFreeAttacks, firedWeapon, resolveAttack, attackerFumbled } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items';
@@ -36,6 +37,7 @@ import { seedBattleRng } from './battleRng';
 import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 
 import { testScene } from '../scenes/test-fixture';
+import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -109,7 +111,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combatFlow', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
   { file: 'combatFlow', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
   { file: 'combatFlow', fn: 'applySurprise', pred: /surfaceOf/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
-  { file: 'combatFlow', fn: 'approachFearTrigger', pred: /surfaceOf/ }, // #1262 V1 lot 5c : idem pour le craintif
+  { file: 'combatFlow', fn: 'eprouverLApproche', pred: /surfaceOf/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combatFlow', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceOf[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
@@ -130,9 +132,8 @@ const DEFENDER_ROLL_SITES = new Set([
   'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : jetValider('attaque'))
   'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → `jetValider('attaque')` interpose, #998)
 ]);
-/** Ouvertures de fenêtre attendues sur les chemins d'attaque INSTANTANÉS (le brief #989 : le balayage
- *  et les attaques gratuites ne roulent plus de défense en silence). */
-const DEFENSE_OPENERS = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack', 'jouerLeTirRapide'];
+/** Les chemins d'attaque hors du geste d'attaque : tous passent par la couture du coup (#989, #1474). */
+const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack', 'jouerLeTirRapide'];
 
 /** Nom de la fonction top-level ENGLOBANTE d'un index de caractère (déclarations `function`). */
 function enclosingFn(src: string, at: number): string {
@@ -150,9 +151,10 @@ describe('Défense JAMAIS roulée en silence — inventaire des rouleurs (#989)'
     expect(offenders.map((o) => `${o.fn} → ${o.call}`)).toEqual([]);
   });
 
-  it('les chemins d’attaque INSTANTANÉS ouvrent la fenêtre (`maybeOpenDefense`) avant de résoudre', () => {
-    for (const fn of DEFENSE_OPENERS)
-      expect(bodyOf(SRC.combatFlow, fn), `${fn} doit passer par maybeOpenDefense`).toMatch(/maybeOpenDefense\(/);
+  it('les coups portés hors du geste d’attaque passent par `porterLeCoup`, qui ouvre la fenêtre (`maybeOpenDefense`) avant de résoudre', () => {
+    for (const fn of PORTEURS_DE_COUP)
+      expect(bodyOf(SRC.combatFlow, fn), `${fn} doit passer par porterLeCoup`).toMatch(/porterLeCoup\(/);
+    expect(bodyOf(SRC.combatFlow, 'porterLeCoup')).toMatch(/maybeOpenDefense\(/);
   });
 });
 
@@ -236,7 +238,7 @@ function behavioralFloor(): void {
     E.pos = { x: 11, y: 10 };
     E.weapons = [buildWeapon({ label: 'Épée', attackKind: 'arme', damage: { plusBF: true, flat: 4 }, uid: 'epee' })];
     projeterLesEtats(H, []); // pas Surpris → peut se défendre
-    expect(maybeOpenDefense(get, set, E, H, E.weapons[0], { passe: PASSE }), 'attaque IA sur héros doit OUVRIR la défense').toBe(true);
+    expect(ouvrirLaDefense(get, set, E, H, E.weapons[0], { passe: PASSE }), 'attaque IA sur héros doit OUVRIR la défense').toBe(true);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'jetDeDefense' && s.actorId === H.id), 'défense réactive doit REMONTER').toBeTruthy();
   }
   // 6) Défense d'une manœuvre de ZONE (Souffle, LDB 85) — gaté `defenseSurfaced` (cadence-agnostique).
@@ -316,13 +318,13 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     let seed = 0;
     for (let sd = 1; sd <= 500 && !seed; sd++) {
       seedBattleRng(sd);
-      const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants));
+      const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants), jeterLeD100);
       if (r && attackerFumbled(r.res, r.weapon)) seed = sd;
     }
     expect(seed, 'une graine de Maladresse existe').toBeGreaterThan(0);
     seedBattleRng(seed);
-    const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants))!; // résultat de Maladresse RÉEL (pas fabriqué)
-    set({ pendingAttack: { passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, victimId: r.victim?.id, weaponUid: E.weapons[0].uid } });
+    const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants), jeterLeD100)!; // résultat de Maladresse RÉEL (pas fabriqué)
+    set({ pendingAttack: { passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, weaponUid: E.weapons[0].uid } });
     get().jetValider('attaque');
     // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.

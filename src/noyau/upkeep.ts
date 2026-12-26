@@ -42,7 +42,11 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
 import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
-import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
+import {
+  meteoDuLieu,
+  rendreLeCiel,
+  tempsSubiPar,
+} from './meteoDuLieu';
 import { engagerLesRecueillis, porteursABord, reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
 import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
@@ -91,7 +95,7 @@ import {
   type GardeManger,
   type LotDeVivres,
 } from '../engine/provisions';
-import { faitsDesVivres, navireVise } from './navireOps';
+import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
 import { persistHullWounds } from './seaVoyageFlow';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
@@ -124,6 +128,7 @@ import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
 import {
   applyRecoveryDay,
+  cureDiseases,
   cloreLEtapeDeRepos,
   reposeDepuisLAube,
   dailyDiseaseUpkeep,
@@ -147,6 +152,7 @@ import { harmoniserLesBetes } from './dressageDInterlude';
 import { apportsEffectifs, entrepriseDe, entrepriseEnFonction, etablissementsDEntreprise } from './entreprises';
 import { estALOeuvre, marquesActives } from '../engine/croissances';
 import { memeVille } from '../engine/factions';
+import { eprouverLaRegion, finitHorsDeSaRegion } from './maladiesDeRegion';
 import {
   compagnieAuMonde,
   compagnieParId,
@@ -433,11 +439,24 @@ export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
   rouvrirLesPremiersDuJour(get, set, minutes);
+  rendreLeCiel(get, set);
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set, minutes),
+    ...lignesDEntretien(purgerLesEffetsDuNavire(get, set)),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   );
+}
+
+/** Dissipe les effets échus que porte le navire de campagne hors de la bataille, qui purge sa propre coque. HEPG 46 l.137 */
+function purgerLesEffetsDuNavire(get: Get, set: Set): EntreeDuJournal[] {
+  const { vessel, gameTime } = get();
+  if (!vessel?.effets?.some(echuAHorloge(gameTime))) return [];
+  const visee = coqueVisee(get, set);
+  if (!visee) return [];
+  const { lignes } = purgerLHorlogeDuPorteur(get, set, visee.coque, gameTime);
+  visee.persister([]);
+  return lignes;
 }
 
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
@@ -670,9 +689,17 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d`, sinon à celui de la minute où il est dû (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test
  *  d'un membre hors du groupe, que personne ne voit (`estMembreHorsGroupe`), s'ouvre à son instant par la porte des
- *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
+ *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. La maladie dont la région est quittée
+ *  finit sans son Test (`finitHorsDeSaRegion`). MyEdO/game#5803 ; Lustria 79 l.126 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
+    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, String(spec.meta?.diseaseName))) {
+      const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
+      set(touchActors(get()));
+      ecrireLesLignes(get, lignes);
+      dissipationsEnAttente(get).push(...lignes);
+      return;
+    }
     const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
@@ -1277,7 +1304,7 @@ export function runDailyUpkeep(
         }
       }
       lines.push(...harmoniserLesBetes(get, set));
-      if (!quotidien && d === etat.lastNightDay && bandesDuJour[0]?.compagnie === etat.compagnieDuGroupe) lines.push(...fireWakeTriggers(get, party));
+      if (!quotidien && d === etat.lastNightDay && bandesDuJour[0]?.compagnie === etat.compagnieDuGroupe) lines.push(...fireWakeTriggers(get, set, party));
     }
     if (d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -1315,7 +1342,7 @@ export function runDailyUpkeep(
       dormirLaBete(heros, d);
     }
     set({ possessions: possessionsDesBetesTouchees(get()) });
-    lines.push(...fireWakeTriggers(get, dormeurs));
+    lines.push(...fireWakeTriggers(get, set, dormeurs));
     // LDB 09 l.554 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesAuMonde) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -1448,8 +1475,9 @@ export function runDailyUpkeep(
     }))), today, depensesDatees));
   }
   ecrireLesLignes(get, lines);
+  if (entretienDu) for (const id of compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...(entretienDu ? purged : []), ...lines].filter(({ actorId }) => actorId === undefined
+  return [...(entretienDu ? [...purged, ...(dissipationsDHorloge.get(get)?.splice(0) ?? [])] : []), ...lines].filter(({ actorId }) => actorId === undefined
     || !(compagnieParId(etat, actorId) ? actorId !== etat.compagnieDuGroupe : estMembreHorsGroupe(etat, actorId)));
 }

@@ -31,6 +31,7 @@ import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
+import { flowFromEffects } from './monde/flow';
 import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -62,6 +63,7 @@ import { fermerLeSiege, jetSurfaced, nomDuSiege, seatOwns, siegeDe, siegeDuComba
 import { initialNet } from './etat';
 import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
@@ -71,11 +73,13 @@ import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type CompagnieDeDepart, type 
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
+  departVers,
   ordreDeLIA,
   ordresDuSiege,
   partieDeLaRencontre,
   plateauDeLaRencontre,
   rapportDeLaRencontre,
+  refusDOrdonner,
   refusDuReglageDuTour,
   rencontresDuMonde,
   siegesEnAttente,
@@ -111,6 +115,7 @@ import {
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import { humanizeRefus } from './codex/refus';
 
 const VIDE = catalogueDeTest({});
 /** La chaîne de `carte`, ses compagnies de départ déclarées sous le profil `profil` : deux de la guilde en B, une de la
@@ -539,6 +544,39 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<s
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
   return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
+
+describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
+  it('fermée ou ouverte, elle demande les mêmes jours', () => {
+    const chemin = carteDuChemin(150);
+    const [ouverte, fermee] = [{}, { when: { kind: 'flag' as const, expr: 'libre' }, refus: { texte: fixtureText('Un garde barre la piste.') } }].map((porte) => {
+      const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, ...porte })) });
+      try {
+        o.partie.etat().recruterLeHeros(engage('h'));
+        return garanti(departVers(o.partie.etat(), Y), Y, 'départ');
+      } finally {
+        o.partie.fermer();
+      }
+    });
+    expect(ouverte.jours).toBeGreaterThan(1);
+    expect([fermee.jours, fermee.prix, fermee.refus === null]).toEqual([ouverte.jours, ouverte.prix, false]);
+  });
+
+  it('le départ se montre avec ce qui la ferme, et l’ordre de la prendre reçoit le même refus ; ouverte, elle se prend', () => {
+    const chemin = carteDuChemin(6);
+    const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, when: { kind: 'flag', expr: 'libre' }, refus: { texte: fixtureText('Un garde barre la piste.') } })) });
+    try {
+      o.partie.etat().recruterLeHeros(engage('h'));
+      const s = () => o.partie.etat();
+      const depart = garanti(departVers(s(), Y), Y, 'départ');
+      expect([humanizeRefus(depart.refus), depart.par]).toEqual(['Un garde barre la piste.', Y]);
+      expect(refusDOrdonner(s(), s().compagnieDuGroupe, parXY(Y))).toEqual(depart.refus);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'libre' }]) });
+      expect(departVers(s(), Y)).toMatchObject({ refus: null, par: Y });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans

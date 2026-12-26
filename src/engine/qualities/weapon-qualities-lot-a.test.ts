@@ -7,7 +7,7 @@ import {
   hasBladeTrap, qualityDamageStep,
 } from './dispatch';
 import { woundsFromHit, finishMelee, rollMeleeDefender } from '../combat';
-import { makeRNG } from '../dice';
+import { makeRNG, d100 } from '../dice';
 import { rollTest } from '../tests';
 import type { Combatant, QualityInstance, Weapon } from '../types';
 import { getTestPolicy } from '../testPolicy';
@@ -93,9 +93,9 @@ describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 6
   it('rollMeleeDefender : la pénalité s’applique en parade, pas en esquive', () => {
     const d = fighter();
     const rng = makeRNG(7);
-    const parade = rollMeleeDefender(d, 'parade', rng, undefined, w([]), w(['rapide']), undefined, cat);
+    const parade = rollMeleeDefender(d, 'parade', d100(rng), undefined, w([]), w(['rapide']), undefined, cat);
     expect(parade.target).toBe(30); // CC 40 − 10 (Rapide)
-    const esq = rollMeleeDefender(d, 'esquive', makeRNG(7), undefined, w([]), w(['rapide']), undefined, cat);
+    const esq = rollMeleeDefender(d, 'esquive', d100(makeRNG(7)), undefined, w([]), w(['rapide']), undefined, cat);
     expect(esq.target).toBe(30); // Agilité 30, aucune pénalité Rapide
   });
   it('canStrikeFirst avec une arme Rapide', () => {

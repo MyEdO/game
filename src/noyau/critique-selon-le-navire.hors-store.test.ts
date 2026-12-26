@@ -114,6 +114,8 @@ const frapper = (lieu: Lieu, localisation: string, critique: number, rangee = 1)
   jouerLaFile(get, { critique, rangee });
   return [...dit, ...journal().slice(depuis)];
 };
+/** Joue toute étape en attente, ses dés à 5. */
+const finirLesEtapes = (): void => { for (let n = 0; get().pendingCascade && n < 200; n++) avanceEtapeCascade(get, () => 5); };
 
 describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.315 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
   it.each<[Lieu, string, string]>([
@@ -160,7 +162,7 @@ describe('le moteur d’un navire à vapeur de conception tombe en panne sous un
     const { vehicleId, criticals } = get().vessel!;
     expect(criticals).toContain('explosion');
     expect(mDeCroisiere({ vehicleId, criticals }, 'maritime', CAT)).toBe(0);
-    banc.setState({ pendingCascade: null });
+    finirLesEtapes();
     expect(critiques(frapper('route', 'coque', 4))).toEqual(['coque › dommages-sous-la-ligne-de-flottaison']);
   });
 });
@@ -354,8 +356,8 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
   it.each<Lieu>(['bataille', 'route'])('en %s, sans Mort subite, l’inscrit mis à terre joue la Blessure critique qu’il doit, puis revient au registre ou le quitte (LDB 18 l.17)', (lieu) => {
     const dit = abattreUnInscrit(lieu);
     const attendent = get().pnjsHeberges.map((h) => h.fiche.id);
-    expect(attendent).toHaveLength(lieu === 'bataille' ? 2 : 0);
-    for (let n = 0; get().pendingCascade && n < 200; n++) avanceEtapeCascade(get, () => 5);
+    expect(attendent).toHaveLength(lieu === 'bataille' ? 3 : 0);
+    finirLesEtapes();
     const tout = [...dit, ...journal(), ...get().journal];
     expect([tout.some((e) => e.sorte === 'critique'), get().pnjsHeberges]).toEqual([true, []]);
     const revenus = faitsDe(tout).filter((f) => f.genre === 'presence' && f.raison === 'retourABord').map((f) => f.cible);

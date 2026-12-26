@@ -29,7 +29,7 @@ import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { resolveQualities } from '../engine/qualities/dispatch';
-import { attackEnv, checkBattleOver, constaterLesMisesHorsDeCombat, runEnemyAI, aiTurnLog } from './combatFlow';
+import { attackEnv, checkBattleOver, constaterLesMisesHorsDeCombat, runEnemyAI, aiTurnLog, tirerLaBordeeDeLIA } from './combatFlow';
 import { areaTargets } from './combatArea';
 import { mountMovement } from './mount';
 import { capEnCombat } from './planDeNavire';
@@ -461,6 +461,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     get().lancerLaScene({ ...scene(NEF), entities: scene(NEF).entities.map((e) => (e.id === 'coque-ennemie' ? { ...e, pos: { x: 1, y: 6 }, facing: 'S', postes: CANONS, crewIds: ['corsaire'] } : e)) });
     armer(NEF, [jeune()]);
     combattre();
+    en('corsaire').shipRole = 'artilleur';
     if (bete1) en('b1').wounds = { ...en('b1').wounds, current: 1 };
     if (coque1) en('coque-campagne').wounds = { ...en('coque-campagne').wounds, current: 1 };
     auTourDe('coque-ennemie');
@@ -471,7 +472,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     deuxNavires(NEF, { pos: { x: 6, y: 1 }, facing: 'E' });
     get().lancerLaScene({ ...get().scene!, entities: get().scene!.entities.map((e) => (e.id === 'coque-campagne' ? { ...e, postes: CANONS } : e)) });
     combattre();
-    expect(get().tirerLaBordee('coque-campagne', 'leviathan')).toBe(true);
+    expect(tirerLaBordeeDeLIA(get, set, en('coque-campagne'), en('coque-campagne'), 'leviathan')).toBe(true);
     expect(bordees()).toEqual(['leviathan']);
   });
 

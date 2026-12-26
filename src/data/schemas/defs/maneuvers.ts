@@ -1,4 +1,4 @@
-import { nommerChamps } from '../grammaire/meta';
+import { nommerChamps, variante } from '../grammaire/meta';
 /** LDB 85. */
 import { z } from 'zod';
 import {
@@ -18,7 +18,6 @@ import {
   conditionSurLaVue,
   coutEnReserveSchema,
   effetDeclencheDeManoeuvreSchema,
-  variante,
 } from '../grammaire/mecanique';
 import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';

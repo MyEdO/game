@@ -174,7 +174,7 @@ function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boo
     ],
     defaultChoice: 'frapper',
   }, ['frapper'], [agressionDe(mover)], gratuite ? 'laisser' : 'poursuivre', cat);
-  sortirDeLHote(get, set, { pendingDisengage: null }, () => openSequence(get, set, {
+  sortirDeLHote(get, set, { pendingDisengage: null }, () => void openSequence(get, set, {
     title: titreDeLaRegle(regle, cat), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
       id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t(poursuivable ? 'step.poursuite.coup' : 'step.fuite.coup', { nom: nomDe(mover) }), actorId: foe.id,

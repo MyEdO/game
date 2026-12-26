@@ -14,7 +14,6 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { BattleState } from './etat';
 import { resolveCritique } from '../engine/critical';
-import { desDuTest } from '../engine/dice.testkit';
 import { applyCriticalToTarget } from './combatFlow';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { estUneVraieArme, itemLabel } from '../engine/items';
@@ -175,7 +174,7 @@ describe('en combat', () => {
   it('l’arme qu’un Coup Critique fait lâcher tombe au sol, à la case de son porteur', () => {
     const actif = bataille();
     const tenue = objetSourceDeLArme(actif, actif.weapons.find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || w.hand !== 'secondaire'))!)!;
-    const crit = resolveCritique('ldb', combattant(), 'brasD', desDuTest, { forcedRoll: 5 });
+    const crit = resolveCritique('ldb', combattant(), 'brasD', { forcedRoll: 5 });
     expect(crit.ops, 'Choc au bras : il lâche ce qu’il tient').toContainEqual({ op: 'disarm' });
     applyCriticalToTarget(combattant(), 'brasD', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
     const [decor] = decorsAuSol();

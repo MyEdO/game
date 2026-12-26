@@ -171,8 +171,6 @@ export interface MachinerieDuNoyau {
    *  courant (`capEnCombat`, MDG 13). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
    *  l'arrête pas. `aReculons` : à l'opposé de son cap, qu'elle garde. Renvoie les cases réellement parcourues. */
   avancerLeNavire: (shipId: IdDeCombattant, cases: number, traverses?: readonly IdDeCombattant[], aReculons?: boolean) => number;
-  /** Bordée HEADLESS (auto-pilote navire, couche Mer) : Test d'équipage des Artilleurs résolu sans modale → volée sur `targetId`. */
-  tirerLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => boolean;
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */

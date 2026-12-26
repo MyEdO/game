@@ -22,9 +22,13 @@ export type SpellTarget = NonNullable<SpellData['target']>;
 /** Le mouvement déclaré d'une zone (op `zone`). VDM 02 l.70-97 */
 export type VortexDeclare = NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>;
 
-/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un. VDM 02 l.70-97 */
-export function vortexDuSort(effects: unknown): VortexDeclare | undefined {
-  for (const o of opsRetenues(effects, (n) => n.op === 'zone' && n.vortex !== undefined)) return o.vortex as VortexDeclare;
+/** Un mouvement dont le hasard d'un Tableau décide. VDM 02 l.82-97 */
+export type VortexAleatoire = VortexDeclare & Required<Pick<VortexDeclare, 'mouvements'>>;
+const estAleatoire = (v: unknown): v is VortexAleatoire => (v as VortexDeclare | undefined)?.mouvements !== undefined;
+
+/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un, qu'un Tableau déplace. VDM 02 l.70-97 */
+export function vortexDuSort(effects: unknown): VortexAleatoire | undefined {
+  for (const o of opsRetenues(effects, (n) => n.op === 'zone')) if (estAleatoire(o.vortex)) return o.vortex;
   return undefined;
 }
 
@@ -55,11 +59,12 @@ export const murDuSort = ({ effects }: { effects?: SpellData['effects'] }): Extr
   spellOps(effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'wall');
 
 /** L'ancrage de la Zone d'Effet d'un Sort ; `undefined` : ni sa Cible ni un mur n'en est une. Un vortex naît au contact du
- *  lanceur, et des groupes se désignent une fois le Sort lancé. VDM 02 l.78 ; VDM 07 l.465 */
+ *  lanceur, sauf `auPoint`, et des groupes se désignent une fois le Sort lancé. VDM 02 l.78 ; VDM 07 l.465 ; HEPG 42 l.225 */
 export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | null | undefined; target?: SpellTarget | null | undefined; effects?: SpellData['effects'] }): 'point' | 'caster' | 'target' | undefined {
   if (murDuSort({ effects })) return 'point';
   if (target?.kind !== 'area') return undefined;
-  if (vortexDuSort(effects) ?? groupesDuSort(effects)) return 'caster';
+  const vortex = vortexDuSort(effects);
+  if (vortex ? !vortex.auPoint : groupesDuSort(effects)) return 'caster';
   // Une ligne part du lanceur, Portée « Vous » comprise : sa visée en donne la direction. LRCC 23 l.191, l.381
   if (target.span === 'ligne-largeur' || target.span === 'ligne-longueur') return 'point';
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');

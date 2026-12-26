@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** La première heure de la campagne de Skeggi, jouée par ses héros prêts (`debutDeSkeggi`) sur l'écran où l'on marche et
+/** La première heure de la campagne de Skeggi, jouée par ses héros prêts (`herosPrets`) sur l'écran où l'on marche et
  *  parle (`enScene`) : ses origines selon l'Espèce et la Carrière, l'envie dite à la tour, l'affaire qui la fait connaître,
  *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,9 @@ import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { bourseOf } from '../../../src/engine/bourse';
+import { toBrass } from '../../../src/engine/money';
+import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -19,7 +22,7 @@ import { demarrer } from '../skeggi-page';
 
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 const DEPART = PAQUET.worldMap!.places[0].id;
-const PRETS = partie.debut!.prets;
+const PRETS = partie.prets;
 /** Les pas que prend, au plus, l'histoire d'un héros jusqu'à son projet. */
 const PAS = 80;
 
@@ -44,8 +47,8 @@ function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['pla
   return scene;
 }
 
-/** La page de Skeggi où le héros prêt `id` commence à sa première origine ouverte ; `touche` presse une touche. */
-function pageDuHeros(id: string) {
+/** La page de Skeggi où la première origine est choisie, devant les personnages ; `touche` presse une touche, `presser` clique. */
+function devantLesHeros() {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -56,9 +59,15 @@ function pageDuHeros(id: string) {
     page.querySelector<HTMLElement>(sel)!.click();
   };
   presser('[data-id="jouer"]');
-  presser(`[data-pret="${id}"]`);
+  expect(page.querySelector('[data-origine]'), 'les origines d’abord').toBeTruthy();
   touche('Enter');
-  expect(page.querySelector('[data-origine]'), 'Entrée mène aux origines').toBeTruthy();
+  return { page, touche, presser };
+}
+
+/** La page de Skeggi où commence la première origine, avec le héros prêt `id`. */
+function pageDuHeros(id: string) {
+  const { page, touche, presser } = devantLesHeros();
+  presser(`[data-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
 }
@@ -75,17 +84,18 @@ describe('la première heure à Skeggi', () => {
   poserLEcranDeJsdom();
 
   it('chaque origine s’ouvre à un héros prêt et se ferme à un autre, sa raison dite, ou accueille chacun', () => {
-    const vues = PRETS.map((p) => avec(p.id, (j) => j.origines()));
+    const vues = PRETS.map((p) => avec(p.id, (j) => j.origines().map(({ id }) => ({ id, refus: j.devantLOrigine(id).refus, pret: j.devantLOrigine(id, p).refus }))));
     for (const [k, { id }] of vues[0].entries()) {
       const refus = vues.map((v) => v[k].refus);
       expect(refus.some((r) => r === null), `${id} : ouverte à un héros prêt`).toBe(true);
       expect(refus.every((r) => r === null || r.length > 0), `${id} : fermée, elle dit pourquoi`).toBe(true);
+      expect(vues.map((v) => v[k].pret), `${id} : dite avant qu’il entre comme après`).toEqual(refus);
     }
     for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
   }, 120_000);
 
   it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {
-    const ouvertes = avec(id, (j) => j.origines().filter((x) => !x.refus).map((x) => x.id));
+    const ouvertes = avec(id, (j) => j.origines().map((x) => x.id).filter((x) => !j.devantLOrigine(x).refus));
     for (const origine of ouvertes) {
       avec(id, (j, s) => {
         j.commencer(() => {}, origine);
@@ -116,6 +126,63 @@ describe('la première heure à Skeggi', () => {
     } finally {
       page.remove();
     }
+  }, 120_000);
+
+  it('un personnage se compose sur un seul écran : son peuple, son métier, son sexe et son nom, puis l’histoire commence avec lui', () => {
+    const { page, presser, touche } = devantLesHeros();
+    const champ = () => page.querySelector<HTMLInputElement>('[data-champ="nom-du-heros"]')!;
+    const qui = () => page.querySelector('.gs-qui > span')!.textContent!;
+    try {
+      presser('[data-geste="creer"]');
+      const tire = champ().value;
+      expect(tire, 'un nom tiré').not.toBe('');
+      presser('[data-choix="classe"]:not(.choisi)');
+      expect(champ().value, 'une classe ouverte ne change pas le héros').toBe(tire);
+      presser('[data-geste="autre-nom"]');
+      expect([champ().value !== tire, champ().value.length > 0], 'un autre nom').toEqual([true, true]);
+      const [metier] = [...page.querySelectorAll<HTMLElement>('[data-choix="carriere"]')];
+      const nomDuMetier = metier.textContent!;
+      metier.click();
+      expect(qui()).toContain(nomDuMetier);
+      presser('[data-volet-du-heros="peuple"]');
+      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"]:not(.choisi)')!.dataset.choisi!;
+      presser(`[data-choisi="${peuple}"]`);
+      expect(page.querySelector('.gs-refus')?.textContent ?? null).toBeNull();
+      champ().value = 'Brunhilde';
+      champ().dispatchEvent(new Event('change', { bubbles: true }));
+      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"]:not(.choisi)')!.dataset.choisi!;
+      presser(`[data-choix="sexe"][data-choisi="${autre}"]`);
+      expect(champ().value, 'le nom écrit reste').toBe('Brunhilde');
+      presser('[data-origine-dite]:not([data-origine-dite=""])');
+      presser('[data-geste="composer"]');
+      expect(champ().value, 'le personnage composé attend parmi les autres').toBe('Brunhilde');
+      touche('Enter');
+      expect(page.querySelector('.gs-lieu h1'), 'l’histoire commence').toBeTruthy();
+    } finally {
+      page.remove();
+    }
+  });
+
+  it('chaque métier et chaque peuple que l’écran offre donnent un héros, présenté en français', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const depart = j.aComposer(j.origines()[0].id, PRETS[0]);
+      const vus = new Set<string>();
+      const essayer = (d: typeof depart, choix: 'espece' | 'carriere', id: string) => {
+        const suivant = j.apresLeChoix(d, choix, id);
+        j.menerPar(suivant, null);
+        const { peuple, metier, forts, porte } = j.presentation(s().party[0]);
+        expect([peuple.nom, metier.nom, forts.length > 0, porte.length > 0], `${choix} ${id}`).toEqual([expect.any(String), expect.any(String), true, true]);
+        for (const { texte } of [peuple, metier]) expect(texte, `${choix} ${id}`).not.toMatch(/\b(the|you|your|with)\b/i);
+        vus.add(`${choix} ${id}`);
+      };
+      const { peuples, classes } = j.choixDuPersonnage(depart);
+      for (const p of peuples) {
+        essayer(depart, 'espece', p.id);
+        for (const l of j.choixDuPersonnage(j.apresLeChoix(depart, 'espece', p.id)).lignees) essayer(depart, 'espece', l.id);
+      }
+      for (const c of classes) for (const m of j.choixDuPersonnage(j.apresLeChoix(depart, 'classe', c.id)).metiers) essayer(depart, 'carriere', m.id);
+      expect(vus.size).toBeGreaterThan(peuples.length + classes.length);
+    });
   }, 120_000);
 
   it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
@@ -221,7 +288,7 @@ describe('la première heure à Skeggi', () => {
   });
 
   /** Joue l'histoire à la main : `parler` ouvre un dialogue dans sa scène et y répond ; `franchies` compte les étapes de l'Ambition. */
-  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string) {
+  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string, origine = j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id) {
     const prendre = () => {
       for (const { uid } of s().pendingLoot?.gear ?? []) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', uid, s().party[0].id] } as never);
       if (s().pendingLoot) j.o.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
@@ -246,9 +313,9 @@ describe('la première heure à Skeggi', () => {
       for (let i = 0; i < 5 && enScene(s())!.conversation; i++) repondre(enScene(s())!.conversation!.reponses.slice(-1)[0].id);
       expect(enScene(s())!.conversation).toBeNull();
     };
-    j.commencer(() => {}, j.origines().find((x) => !x.refus)!.id);
+    j.commencer(() => {}, origine);
     flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
-    return { parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
+    return { flow, parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
   }
 
   it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
@@ -311,7 +378,101 @@ describe('la première heure à Skeggi', () => {
     });
   });
 
+  const NES = 'skeggi-kedja-nes';
+  const TOUR = 'skeggi-tour-d-eriksson';
+  const [VENDU, LIBRE] = [['le-rachat'], ['la-tour']];
+  /** « La chaîne » : ce qu'on fait au Keðja Nes, l'objectif qui en sort, puis comment le sterk rend sa liberté à qui il a acheté. */
+  it.each([
+    ['le garde le montre au sterk', {}, [[NES, 'dodvakt-du-nes', 'r1', 'r1', 'r1']], VENDU],
+    ['la barque de Runa, sans un bruit', { discretion: 1 }, [[NES, 'osric', 'r1', 'r1', 'r9'], [NES, 'runa', 'r2', 'r1', 'r1', 'r1']], LIBRE],
+    ['la barque de Runa, rattrapé', { discretion: 100 }, [[NES, 'runa', 'r2', 'r1', 'r1', 'r1']], VENDU],
+    ['la serrure cassée d’un coup', { force: 1 }, [[NES, 'osric', 'r3', 'r1', 'r1']], LIBRE],
+    ['la serrure qui tient, le collier changé, puis la barque', { force: 100, discretion: 1 }, [[NES, 'osric', 'r3', 'r1'], [NES, 'runa', 'r2', 'r1', 'r1', 'r1']], LIBRE],
+    ['la bagarre gagnée', {}, [['nes_battu'], [NES, 'dodvakt-du-nes', 'r1']], LIBRE],
+    ['la bagarre perdue', {}, [['duel_du_nes'], [NES, 'dodvakt-du-nes', 'r1']], VENDU],
+  ] as const)('« La chaîne », %s : la route de la ville s’ouvre, et le collier finit par tomber', (_, des, pas, sorti) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { flow, parler } = conteur(j, s, 'envie_riche', 'la-chaine');
+      const refus = () => enScene(s())!.sorties.map((x) => x.depart.refus);
+      const buts = () => s().objectives.map((o) => o.id);
+      expect(refus().length).toBeGreaterThan(0);
+      expect(refus(), 'chaque sortie dit pourquoi elle est fermée').not.toContain(null);
+      poserLesDes(des);
+      try {
+        for (const [ici, ...reste] of pas) {
+          if (reste.length) parler(ici, reste[0], ...reste.slice(1));
+          else flow({ type: 'setFlag', flag: ici });
+        }
+      } finally {
+        rendreLesDes();
+      }
+      expect(buts()).toEqual(expect.arrayContaining([...sorti]));
+      expect(buts()).not.toContain('le-collier');
+      if (sorti === VENDU) {
+        parler(TOUR, 'hallvard', 'r1', 'r1');
+        expect(buts()).toContain('l-oiseau');
+        flow({ type: 'setFlag', flag: 'oiseau_pris' });
+        parler(TOUR, 'hallvard', 'r1');
+        expect(buts()).not.toContain('l-oiseau');
+      }
+      j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === NES)! });
+      expect(refus(), 'la route de la ville').toContain(null);
+    });
+  });
+
+  it('« La chaîne », le sterk rend sa liberté contre l’argent qu’il a payé ; qui n’a rien fait la veille est vendu au matin', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler } = conteur(j, s, 'envie_riche', 'la-chaine');
+      const buts = () => s().objectives.map((o) => o.id);
+      expect(buts()).toContain('le-collier');
+      j.nuit(null);
+      const [heros] = s().party;
+      for (const [quoi, choix] of [['couchage', 'dehors'], ['pitance', 'rien']]) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['repos', quoi, choix, heros.id] } as never);
+      j.o.partie.envoyer({ type: 'fenetreValider', args: ['repos'] } as never);
+      jouerLesGestesAttendus(j.o, [], {}, () => null);
+      expect(buts()).toEqual(expect.arrayContaining(VENDU));
+      parler(TOUR, 'hallvard', 'r2', 'r1', 'r1');
+      expect(buts()).toEqual(expect.arrayContaining(LIBRE));
+      expect(buts()).not.toContain('le-rachat');
+    });
+  });
+
   type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+
+  /** « La mission » : ce que Klara obtient, comment Gudda rend la chapelle, puis ce qui en reste : l'argent de Klara en couronnes, les cochons. */
+  const [QUARTIER, GUTTER, CHAPELLE] = ['skeggi-quartier-des-etrangers', 'skeggi-blood-gutter', 'la-chapelle'];
+  it.each([
+    ['dite morte, un hangar payé', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], [CHAPELLE, 'gudda', 'r1', 'r1']], 8 - 2, false],
+    ['de retour un jour par semaine, une prière pour Bolli', { charme: 1 }, [[GUTTER, 'klara', 'r1', 'r3', 'r1'], [CHAPELLE, 'gudda', 'r2', 'r1', 'r1']], 8, false],
+    ['qui refuse puis dénoncée, les cochons gardés', { charme: 100 }, [[GUTTER, 'klara', 'r1', 'r3', 'r1'], [GUTTER, 'klara', 'r2', 'r1'], [CHAPELLE, 'gudda', 'r2', 'r1'], [CHAPELLE, 'gudda', 'r4', 'r1']], 0, true],
+    ['dite morte, la bagarre gagnée', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], ['duel_de_la_chapelle'], ['gudda_battue'], [CHAPELLE, 'gudda', 'r1']], 8, false],
+    ['dite morte, la bagarre perdue', {}, [[GUTTER, 'klara', 'r1', 'r1', 'r1'], ['duel_de_la_chapelle'], [CHAPELLE, 'gudda', 'r1']], 8, true],
+  ] as const)('« La mission », Klara %s : la chapelle rouvre, et Silemon répond à qui vient de la part de Gudda', (_, des, pas, couronnes, cochons) => {
+    avec(PRETS.find((p) => p.carriere.startsWith('pretre'))!.id, (j, s) => {
+      const { flow, parler, repondre } = conteur(j, s, 'envie_riche', 'la-mission');
+      const buts = () => s().objectives.map((o) => o.id);
+      const bourse = () => toBrass(bourseOf(s().party[0]));
+      const avant = bourse();
+      expect(buts()).toContain('klara');
+      parler(QUARTIER, 'porteuse', 'r1', 'r1');
+      poserLesDes(des);
+      try {
+        for (const [ici, ...reste] of pas) {
+          if (reste.length) parler(ici, reste[0], ...reste.slice(1));
+          else flow({ type: 'setFlag', flag: ici });
+        }
+      } finally {
+        rendreLesDes();
+      }
+      repondre('r1');
+      expect(buts()).toContain('la-tour');
+      expect(buts()).not.toContain('la-chapelle');
+      expect(bourse() - avant).toBe(couronnes * 240);
+      expect(s().scene!.entities.some((e) => e.id === 'cochon-1'), 'les cochons').toBe(cochons);
+      parler('skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1');
+    });
+  });
+
   const CULTE: readonly Pas[] = [
     ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1', 'r1'],
     ['skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1'],

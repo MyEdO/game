@@ -6,6 +6,7 @@ import { CONDITION_TOUJOURS, recast } from '../../valeursNeuves';
 import { CONDITIONS_RESERVEES, conditionSchema, hasConditionSchema, hasWhatSchema, mecaniqueDe } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
+import { effetDurableSchema } from './valeurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
@@ -41,6 +42,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'race':
     case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
+    case 'surLeTerrain': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, terrains: [[...idsDe('terrain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),
@@ -51,8 +53,11 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         arme: [...idsDe('trapping', catalogueDuProcessus())],
         skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
+        possession: [...idsDe('trapping', catalogueDuProcessus())],
+        sequelle: [...idsDe('trauma', catalogueDuProcessus())],
+        effet: effetDurableSchema.options,
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
-      return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
+      return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ...(what === 'effet' ? { effet: ids[what][0] } : { ref: { id: ids[what][0] } }) })));
     }
     case 'interlocuteur': return [{ ...condition, groupes: [...idsDeLaSousListe('groupe', DECLARABLE_PAR_UN_PORTEUR, catalogueDuProcessus())].slice(0, 1) as typeof condition.groupes }];
     default: return [condition];

@@ -17,6 +17,8 @@ const doc = document(
     competence: refOuSpec('skill'),
     /** MDG 13 l.274-286 ; MSRC 12 l.255 */
     vent: enumNomme({ voiles: 'Colonne des voiles', autres: 'Colonne des autres propulsions' }).optional(),
+    /** EER 014 l.41 */
+    sansVentContraire: z.literal(true).optional(),
     /** MDG 13 l.568-582 */
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
     /** MDG 13 l.700-756 */
@@ -37,6 +39,7 @@ const doc = document(
   {
     competence: { label: 'Compétence', hint: 'La Compétence des Tests de Navigation du véhicule qu’elle meut' },
     vent: { label: 'Prise au vent', hint: 'La colonne du tableau d’effet du vent ; vide : le vent ne change rien' },
+    sansVentContraire: { label: 'Tient tête au vent', hint: 'Un vent contraire ne lui ôte aucune vitesse' },
     colonne: { label: 'Colonne de Localisation', hint: 'La colonne du tirage des localisations de coque ; vide : aucune' },
     localisations: { label: 'Localisations', hint: 'Les localisations de coque dont une Blessure critique l’abîme' },
     moteur: { label: 'Moteur', hint: 'La localisation de coque dont les Critiques sont les pannes de son moteur : un Test de la Compétence de son mécanicien manqué sur un double ou un Échec Stupéfiant en tire un ; vide : pas de moteur' },

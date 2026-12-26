@@ -31,6 +31,7 @@ import {
 import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
+import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
 import { quitterLeTravail } from './travailDesCompagnies';
@@ -69,6 +70,7 @@ import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
+import { horsDeLaScene } from '../engine/persistence';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -109,17 +111,18 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa
- *  cargaison y entre (`controlerALEntree`). */
+ *  pose (`apresLeDeplacement`), son écran tient la main, il éprouve la région
+ *  (`eprouverLaRegion`), le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
   controlerALEntree(get, set);
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
- *  des lieux (`apresLeDeplacement`). */
-export const quitterLeLieu = (s: EtatDuDeplacement) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, s);
+ *  des lieux (`apresLeDeplacement`), la région qu'il quitte retenue (`retenirLaRegion`). */
+export const quitterLeLieu = (s: EtatDuDeplacement & Pick<Jeu, 'tourDeCampagne'>) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, { ...s, compagnies: retenirLaRegion(s) });
 
 type EtatDuDeplacement = Pick<Jeu, 'party' | 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
 
@@ -150,13 +153,16 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
- *  entre avec sa cargaison (`controlerALEntree`). */
+/** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
+ *  (`eprouverLaRegion`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
   const compagnie = compagnieDeLOp(o, get());
   quitterLeTravail(get, set, compagnie);
+  eprouverLaRegion(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  eprouverLaRegion(get, set, compagnie);
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
   for (const c of o.vers === null ? [] : [compagnie, ...(emmeneLeGroupe && compagnie !== s.compagnieDuGroupe ? [s.compagnieDuGroupe] : [])]) {
@@ -687,7 +693,10 @@ export function sortiesDuLieu(get: Get, set: Set) {
       const { scene } = get();
       const ici = lieuDuGroupe(get());
       const resteIci = !!ici && scene?.id === ici.scene.id;
-      set({ lieuOuvert: false, ...(resteIci ? { enSceneDepuis: get().enSceneDepuis ?? get().gameTime } : {}) });
+      const sortis: Applique = [];
+      const { party, enSceneDepuis, gameTime, catalogue } = get();
+      set({ lieuOuvert: false, ...(resteIci && enSceneDepuis === null ? { enSceneDepuis: gameTime, party: party.map((h) => horsDeLaScene(h, sortis, catalogue)) } : {}) });
+      if (sortis.length) get().ecrireAuJournal(sortis);
       if (!ici || resteIci) return;
       const cible = ici.entry === undefined ? sceneDuRegistre(ici.scene.id) : undefined;
       get().quitterLaScene(ici.scene.id, ici.entry, cible && entreeDansLaScene(get(), cible));

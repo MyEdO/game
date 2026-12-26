@@ -63,6 +63,8 @@ import {
   nApprochePas,
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
+import type { Get, Set as SetFn } from './flowTypes';
+import type { OpsCtx } from '../engine/ops';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
@@ -462,6 +464,26 @@ export function mountMovement(battle: BattleState, c: Combatant, echelle: Echell
  *  `prendreToutLeMouvement`. */
 export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Pick<BattleState, 'movementUsed'> =>
   ({ movementUsed: mountMovement(battle, c, echelleDe(scene), cat) });
+
+/** Ce que `loseTurn` doit au Tour de `c` (`loseNextAction`, `loseNextMovement`), pris sur le budget rendu : au repli de
+ *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 02 l.139 */
+export function prendreLesPertes({ scene, catalogue }: Pick<ReturnType<Get>, 'scene' | 'catalogue'>, battle: BattleState, c: Combatant): Partial<Pick<BattleState, 'movementUsed' | 'acted' | 'reserveTenue'>> {
+  const { loseNextAction: action, loseNextMovement: mouvement } = c;
+  c.loseNextAction = undefined;
+  c.loseNextMovement = undefined;
+  return {
+    ...(mouvement ? mouvementDonne(scene, battle, c, catalogue) : {}),
+    ...(action ? { acted: true, reserveTenue: action.cause === 'perdue' ? 'actionPerdue' as const : undefined } : {}),
+  };
+}
+
+/** Le Tour que perd `c` après l'avoir ouvert, à un Test de son ouverture, lui est pris sur-le-champ. HEPG 42 l.127 */
+export const crochetDuTourPerdu = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTourPerdu'>> => ({
+  onTourPerdu: (c) => {
+    const { battle } = get();
+    if (tientLeTour(battle, c.id)) set({ battle: { ...battle, ...prendreLesPertes(get(), battle, c) } });
+  },
+});
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
  *  celui qui agit (LDB 11 l.41-47). Lu par `courseEnCases`. */

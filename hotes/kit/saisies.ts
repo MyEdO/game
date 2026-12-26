@@ -369,7 +369,7 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
     if (deroulee && listeDe(ev.target) === deroulee.liste && listeDe(ev.relatedTarget) !== deroulee.liste) replier(true);
   });
   document.addEventListener('scroll', (ev) => {
-    if (deroulee && !deroulee.liste.querySelector('.deroulant')!.contains(ev.target as Node)) replier(true);
+    if (deroulee && !deroulee.liste.contains(ev.target as Node)) replier(true);
   }, true);
   addEventListener('resize', () => replier(true));
 }

@@ -17,6 +17,7 @@ import {
   tirerLesLocalisations,
   draineEtapes,
   poseSurDeNonTombe,
+  subirLaSeverite,
 } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
@@ -205,6 +206,7 @@ describe('la bande du groupe', () => {
       imposerLesD100(...ids.map(() => 100));
       applyCast(banc.getState, banc.setState, PASSE, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
       tirerLesLocalisations(banc.getState, 1);
+      subirLaSeverite(banc.getState, 100);
       expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: ids[0], source: 'hit' });
       expect(cibles.map((c) => c.wounds.current), 'chemin : des pertes, le Destin mis à part').toEqual(ids.map(() => 0));
     };
@@ -227,6 +229,7 @@ describe('la bande du groupe', () => {
       expect([deroutes(banc), fuyards(banc)], 'b2 à 0 Blessure, son Critique à venir').toEqual([0, []]);
       avanceJusquAuGenre(banc.getState, 'localisationDuCritiqueSansTouche');
       tirerLesLocalisations(banc.getState, 1);
+      subirLaSeverite(banc.getState, 100);
       expect(banc.getState().pendingFateSave, 'chemin : la seconde mort suspendue').toMatchObject({ heroId: 'b2', source: 'hit' });
       trancher(banc, 'eviter');
       expect([banc.getState().pendingFateSave, deroutes(banc), fuyards(banc)]).toEqual([null, 0, []]);
@@ -251,6 +254,7 @@ describe('la bande du groupe', () => {
       applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
       expect([cible.wounds.current, deroutes(banc)], 'chemin : à 0 Blessure, le Critique à venir').toEqual([0, 0]);
       tirerLesLocalisations(banc.getState, 1);
+      subirLaSeverite(banc.getState, 1);
       expect([banc.getState().pendingFateSave, deroutes(banc)]).toEqual([null, 1]);
     });
 

@@ -78,16 +78,42 @@ it('le cours du prochain exemplaire se lit chez les porteurs, pas aux rayons (My
 });
 
 it('la négociation conserve le prix, les répartitions et la validation de la fenêtre', () => {
-  const { el, clic } = afficher(prix);
+  const { el, clic } = afficher('negoce/baisser');
   expect(el.querySelector('.compte')?.textContent).toContain('8 CO');
   expect(clic('.negociants [data-id="prix"]')).toEqual(geste('baisserLePrix', 'j2'));
   expect(clic('.compte [data-id="attribuer"]')).toEqual(geste('repartition', 'lot1'));
   expect(clic('.compte [data-id="valider"]')).toEqual({ type: 'fenetreValider', args: ['marchand'] });
 });
 
-it('un service sans libellé se nomme de son seul geste', () => {
-  const [sansNom] = zones['fenetre.reglages']!.filter((r) => r.id === prix) as Choix[];
+it('un seul bouton du rail mène aux négoces ; la page nomme chacun et dit ce qu’il apporte ; un choix sans valeur n’y paraît pas', () => {
   const el = document.createElement('main');
-  el.innerHTML = echoppe({ ...zones, 'fenetre.reglages': [{ ...sansNom, libelle: '', valeurs: [bouton('marchander', 'Marchander', geste('marchander', true))] }] }, d, { choisi: prix });
-  expect(el.querySelector(`[data-commerce-choisi="${prix}"]`)?.textContent?.trim()).toBe('Marchander');
+  const reglages = [...zones['fenetre.reglages']!, choix('fenetreChoisir@marchand#chercher', 'Chercher', []), choix('fenetreChoisir@marchand#trocCeder', 'Céder', [bouton('dague', 'Dague', geste('trocCeder', 'j1'))])];
+  el.innerHTML = echoppe({ ...zones, 'fenetre.reglages': reglages }, d, { choisi: 'negoce' });
+  expect([...el.querySelectorAll('.services [data-commerce-choisi]')].filter((b) => b.getAttribute('data-commerce-choisi')!.startsWith('negoce')).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true']);
+  expect([...el.querySelectorAll('.negociants [data-commerce-choisi]')].map((b) => b.getAttribute('data-commerce-choisi'))).toEqual(['negoce/echanger', 'negoce/baisser']);
+  expect(el.querySelector('[data-commerce-choisi="negoce/baisser"]')!.textContent).toMatch(/Baisser mon prix.*moitié moins/s);
+});
+
+it('un réglage que rien ne range garde sa page, au nom de son seul geste quand il n’a pas de libellé', () => {
+  const el = document.createElement('main');
+  el.innerHTML = echoppe({ ...zones, 'fenetre.reglages': [choix('fenetreChoisir@marchand#autre', '', [bouton('autre', 'Autre chose', geste('autre', true))])] }, d, { choisi: 'negoce' });
+  expect(el.querySelector('[data-commerce-choisi="fenetreChoisir@marchand#autre"]')?.textContent?.trim()).toBe('Autre chose');
+});
+
+it('qui est seul ne répartit rien, ne valide aucun partage et ne choisit pas qui paie', () => {
+  const heros = [entite('a', 'Anne', [])];
+  const payeur = choix('fenetreChoisir@marchand#payeur', 'Qui paie', [bouton('a', 'Anne', geste('payeur', 'a'))]);
+  const page = (groupe: Entite[]) => {
+    const el = document.createElement('main');
+    el.innerHTML = echoppe({ ...zones, 'groupe.heros': groupe, 'fenetre.reglages': [...zones['fenetre.reglages']!, payeur] }, d, { choisi: 'negoce' });
+    return ['[data-id="attribuer"]', '[data-id="valider"]', '[data-commerce-choisi="negoce/payeur"]'].map((s) => !!el.querySelector(s));
+  };
+  expect([page(heros), page([...heros, entite('b', 'Berte', [])])]).toEqual([[false, false, false], [true, true, true]]);
+});
+
+it('un article au panier le dit, au lieu du refus d’en prendre un second', () => {
+  const el = document.createElement('main');
+  el.innerHTML = echoppe({ ...zones, 'fenetre.corps': [entite('etal/divers', 'Divers', [bouton('corde', 'Corde', geste('ajouterAuPanier', 'corde'), true, 'Pas assez d’argent')])] }, d, { choisi: 'etal/divers' });
+  const texte = el.querySelector('.negociants')!.textContent!;
+  expect([texte.includes('Au panier'), texte.includes('Pas assez')]).toEqual([true, false]);
 });

@@ -63,7 +63,6 @@ import {
   slBonus,
   type DrsDuCtx,
   valeurAuxDes,
-  valeurSansTirage,
 } from '../../engine/formule';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import {
@@ -299,7 +298,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 
 /** Ce que le Projectile de `spell` fait à `target` qu'il frappe. */
 function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
-  const md = toucheParLIncantation(spell) ? missileDamage(spell) : null;
+  const md = toucheParLIncantation(spell) ? missileDamage(spell, target ? { caster, target, cat } : undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damagePerSL);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
@@ -383,8 +382,24 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  const { effects } = sortDecide(caster, spell, [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, effects, cat), cat, undefined, drDOption);
+  return attenduDuLanceur(spell, caster, target, cat, (sort) => {
+    const { effects } = sortDecide(caster, sort, [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+    return missileComponent(caster, target, sort, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, effects, cat), cat, undefined, drDOption);
+  });
+}
+
+/** Ce que `mesure` rend du Sort `spell` à chaque issue des Tests que son lanceur y jette, à sa chance (`chanceDuTest`). HEPG 36 l.29 */
+function attenduDuLanceur(spell: SpellData, caster: Combatant, cible: Combatant, cat: Catalogue, mesure: (spell: SpellData) => number): number {
+  const { effects } = spell;
+  let test: FlowTest | undefined;
+  if (effects) walkFlow(effects, (n) => { if (n.kind !== 'test' || n.test.jeteur !== 'auteur') return undefined; test = n.test; return 'stop'; });
+  if (!effects || !test) return mesure(spell);
+  const jete = test;
+  const { joue, difficulty } = resoudreFlowTest(jete, { cc: combatConditionCtx(cible, { caster, catalogue: cat }), sujet: caster, catalogue: cat });
+  const issue = (reussi: boolean | undefined): number => attenduDuLanceur({ ...spell, effects: reecrireFlow(effects, (n) => (n.kind !== 'test' || n.test !== jete ? n : reussi === undefined ? EMPTY_FLOW : reussi ? n.reussite : n.echec)) }, caster, cible, cat, mesure);
+  if (!joue) return issue(undefined);
+  const chance = chanceDuTest(jete, caster, cible, difficulty, cat);
+  return chance * issue(true) + (1 - chance) * issue(false);
 }
 
 /** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
@@ -517,12 +532,14 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     case 'cureCriticalWound':
       return 4 * (op.count ?? 1);
     // BUFF de combat GÉNÉRIQUE — bénéfice marginal réel (delta d'EV d'attaque).
-    case 'charMod':
-      return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
+    case 'charMod': {
+      const mod = op.mod + (op.tirage === undefined ? 0 : finite(formulaExpectation(op.tirage, caster, cat, subject), 0));
+      return mod > 0 ? marginalBuff(subject, { ...op, mod, tirage: undefined }, ctx, cat) : Math.abs(mod) / 10;
+    }
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
-    case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
+    case 'gainAdvantage': case 'topUpAdvantage': case 'avantageCompte': case 'grantFreeAttack':
       return marginalBuff(subject, op, ctx, cat);
     // MÉTAMORPHOSE — l'attaque de la forme et les Blessures qu'elle ajoute. LDB 48 l.23
     case 'polymorph':
@@ -544,7 +561,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return 4;
     case 'kill':
       return Math.max(1, subject.wounds.current);
-    case 'consacrerLeCorps':
+    case 'consacrerLeCorps': case 'ouvrageEnCours':
       return 0;
     case 'castPenalty': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
@@ -600,8 +617,8 @@ const sousLIssue = (f: Flow, cc: ConditionCtx, cat: Catalogue): Flow =>
 /** Les issues du Test `ft` de `jeteur` opposé au jet réussi d'`auteur`, une par DR net, à sa part des dizaines des deux dés ;
  *  `chocDR` : le DR que le jet gardé y gagne (`attackerBonusSL`). SWC 05 l.125-135 */
 function issuesDeLOppose(ft: FlowTest & Pick<Required<FlowTest>, 'opposed'>, jeteur: Combatant, auteur: Combatant, cc: ConditionCtx, chocDR: number, cat: Catalogue): { net: number; gagne: boolean; poids: number }[] {
-  const { attacker, attackerSkill, attackerBonusSL } = ft.opposed;
-  const sien = testValue(jeteur, ft, undefined, cat), adverse = testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat);
+  const { attacker, attackerSkill, attackerBonusSL, valeur } = ft.opposed;
+  const sien = testValue(jeteur, ft, undefined, cat), adverse = valeur ?? testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat);
   const duJeteur = ft.deImpose && evalCondition(ft.deImpose.when, cc, cat) ? [ft.deImpose.de / 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   const reussies = Array.from({ length: Math.max(1, Math.floor(adverse / 10)) }, (_, d) => d);
   const parts = new Map<number, number>();
@@ -702,12 +719,12 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene'>;
 
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
-function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
+function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
   const { nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, (de) => totalDuDe(de, de.n * (de.sides + 1) / 2), cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
-  const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
-  return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre));
+  const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
+  return [...(qui.autourDeLaCible ? [cible] : []), ...parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre))];
 }
 
 /** Les `candidats` de la meilleure à la moins bonne valeur attendue du sous-Flow `faire` d'`auteur` joué contre chacun. */
@@ -734,7 +751,7 @@ export function issuesDeLaManoeuvre(def: { readonly effects?: readonly { readonl
       return flow;
     };
     const suites = issuesDuFlow(e.flow, (n) => (n.kind === 'pourChaque'
-      ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
+      ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, vise, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
       : n.kind === 'repartition' ? repartitionHorsDuLancer() : branchesAttendues(n, auteur, sousFlow.get(n) ?? vise, elan, plateau, cat)));
     return debuts.flatMap((d) => suites.map((s) => ({
       poids: d.poids * s.poids,
@@ -872,7 +889,7 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
 /** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
 export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
   const referent = caracDuCombattant(lanceur, cat);
-  return Math.floor(valeurSansTirage(n.nombre ?? 0, referent, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+  return Math.floor(formulaExpectation(n.nombre ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
 }
 
 /** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la
@@ -913,9 +930,14 @@ const sortDecide = (caster: Combatant, spell: SpellData, sujets: readonly Combat
 /**
  * Valeur d'un SORT lancé à `placement` : `(Σ_op opValue + composante missile) × landProb ×
  * oppositionDiscount`. Route chaque op par son `on` (`caster` → le lanceur ; `target` → le(s) sujet(s)
- * du placement). Pour une ZdE, somme sur `covered`. PUR, déterministe.
+ * du placement). Pour une ZdE, somme sur `covered` ; un Test du lanceur y pèse sa chance (`attenduDuLanceur`). PUR, déterministe.
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
+  const cible = placement.kind === 'unit' ? placement.subject : placement.kind === 'area' ? placement.covered[0] : undefined;
+  return attenduDuLanceur(spell, caster, cible ?? caster, catalogueDu(ctx), (sort) => valeurDUneIssue(caster, sort, placement, ctx));
+}
+
+function valeurDUneIssue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
   const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]

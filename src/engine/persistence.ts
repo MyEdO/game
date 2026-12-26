@@ -142,6 +142,7 @@ export const REPORT_DE_COMBATTANT = {
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
+  corpsPerdu: PERSISTE, // HEPG 42 l.151, l.213
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
@@ -192,6 +193,17 @@ export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catal
   const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', portes, cat);
   a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
   return champsQuiSortent(copie);
+}
+
+/** `c` sorti de la scène : ses effets bornés à elle (`ActiveEffect.finDeScene`) retirés, leurs sorties émises dans `a`.
+ *  Copie quand il en porte. HEPG 44 l.195 */
+export function horsDeLaScene(c: Combatant, a: Applique, cat: Catalogue): Combatant {
+  if (!c.activeEffects?.some((e) => e.finDeScene)) return c;
+  const copie = structuredClone(c);
+  const portes: Applique = [];
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeScene, portes, cat);
+  a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
+  return copie;
 }
 
 /** Les champs de `c` qui sortent d'une rencontre (`REPORT_DE_COMBATTANT`), en copie, ses États tels quels. */

@@ -10,7 +10,7 @@
 //
 // Pourquoi ce fichier (#1066) : l'inventaire du 2026-08-04 a mesuré des Tests résolus HORS de tout
 // registre — un pending de jet monté à la main au call-site, et un helper de `src/engine` qui roule
-// pour le compte d'un flux (`resolveCrewTestByRoles` → `resolveCrewTest` → `rollTest`). Ce registre FIGE la
+// pour le compte d'un flux (`rollCrewRole` → `rollTest`). Ce registre FIGE la
 // population avant que les lots de re-routage la fassent bouger.
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
@@ -168,6 +168,7 @@ function rendu() {
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',
     jeterLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
+    attenduDuLanceur: 'estimation de l’IA avant de lancer : aucun jet, la branche réussie pesée par la chance du Test du lanceur.',
     CORPS_DU_FRANCHISSEMENT: 'escalade d\'une arête : modale restreinte au grimpeur en combat, testeur proposé au groupe en exploration.',
   }
   const routeurs = new Map()
@@ -306,13 +307,13 @@ function rendu() {
   out += `\`rollSeamExcluded\` exempte \`src/engine/**\` de principe (le moteur reçoit un rng, il ne décide pas du\n`
   out += `surfaçage) — ce qui suppose que l'APPELANT passe par le seam. Un export d'engine qui roule, appelé par un\n`
   out += `flux, rend donc le call-site invisible aux deux gardes. **Cette supposition est désormais TENUE des deux\n`
-  out += `côtés** (#1657) : \`battleRngEngineLeak\` ferme la moitié APPELANT (un flux qui remet un rng vivant à un\n`
-  out += `résolveur moteur), \`flowTestEngineRoll\` ferme la moitié DONNÉE et n'admet plus aucun site (garde BLOQUANTE,\n`
+  out += `côtés** (#1657) : la section (X) ferme la moitié APPELANT (un dé qui tombe derrière un export du\n`
+  out += `moteur), \`flowTestEngineRoll\` ferme la moitié DONNÉE et n'admet plus aucun site (garde BLOQUANTE,\n`
   out += `population attendue VIDE) : un moteur qui LIT un nœud \`test\` le REND ou le DIFFÈRE. La table ci-dessous\n`
   out += `inventorie ce qui reste : des résolveurs qui roulent LEURS PROPRES dés, sans lire de nœud authoré.\n`
   out += `La liste des rouleurs est **dérivée** (corps appelant\n`
-  out += `\`rollTest\`/\`d100\`, puis clôture TRANSITIVE — sans elle, \`resolveCrewTestByRoles\` (qui ne roule qu'à travers\n`
-  out += `\`resolveCrewTest\`) reste invisible), \`rollTest\`/\`d100\` eux-mêmes exclus (population du garde d'exclusivité).\n`
+  out += `\`rollTest\`/\`d100\`, puis clôture TRANSITIVE — sans elle, un export qui ne roule qu'à travers\n`
+  out += `un autre reste invisible), \`rollTest\`/\`d100\` eux-mêmes exclus (population du garde d'exclusivité).\n`
   out += `La forme (S) « position de spec » garde son exclusion structurelle.\n\n`
   out += `| Fichier | Sites | Nature | Rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of ENGINE_DELEGATED_ROLL_STOCK) {

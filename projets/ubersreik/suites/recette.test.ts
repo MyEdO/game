@@ -113,9 +113,10 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
     const pris = bandes.flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead && !heros.conditions.length).map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
-    lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
-    lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
-    lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
+    // Le procès des bandes seul : la ville sans les tours des autres compagnies, ni leurs détenus.
+    lue.data.compagnies = [...lue.data.compagnies!.filter((c) => !c.pilotage), ...bandes.map((c) => ({ ...c, reserve: [] }))];
+    lue.data.detenus = pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }));
+    lue.data.scheduledEffects = [...(scheduledEffects ?? []).filter((e) => e.detenu === undefined), ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
       type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }],
     } } }))];
     const save = lireSave(JSON.stringify(lue), null);

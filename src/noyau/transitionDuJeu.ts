@@ -49,6 +49,8 @@ import type { IdDeCompagnie } from './designations';
 import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
+import { traitsPsyProjetes } from '../engine/psych/opsPsy';
+import { desactiverLAfflictionSansTrait } from '../engine/grantedTraits';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
 import { nomDe } from '../engine/nom';
@@ -188,7 +190,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages, desCoques);
       if (memes(c, voulus)) continue;
+      const quittes = traitsPsyProjetes(c.passifsProjetes);
       c.passifsProjetes = voulus;
+      for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
       change = true;
     }
   }

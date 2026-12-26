@@ -16,7 +16,8 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, caseOpposee, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, gesteDeLaPorte, marcheOuverte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
-import { offresDExploration } from './interactionsDExploration';
+import { offresDesHeros, offresDExploration } from './interactionsDExploration';
+import { garanti } from '../lib/garanti';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
@@ -99,12 +100,15 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
 
-/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu et la désignation
- *  du meneur. */
+/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu, ce que chaque héros
+ *  peut entreprendre (`offresDesHeros`) et la désignation du meneur. */
 function gestesSansScene(s: Jeu): GesteDExploration[] {
   const out: GesteDExploration[] = [];
   if (!refusDOuvrirLaCarte(s)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
   if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  for (const o of offresDesHeros(s)) {
+    out.push({ libelle: t('exploration.offre', { porteur: nomDe(garanti(s.party.find((h) => h.id === o.heroId), o.heroId, 'preneur de l’offre')), action: o.libelle }), gestes: [{ verbe: 'jouerAction', args: [o.heroId, o.actionId] }], ...(o.refus ? { refus: o.refus } : {}) });
+  }
   const meneur = meneurDuMonde(s);
   for (const h of marcheOuverte(s) ? s.party : []) {
     if (h === meneur || !estDebout(h)) continue;

@@ -8,8 +8,8 @@
  * Couvre les datasets-TABLEAUX (`ARRAYS`) et les datasets-OBJETS uniques (`OBJECTS`), tous mutés EN
  * PLACE, jamais réassignés → les consommateurs gardent la même référence et voient l'édition en direct.
  * Chaque clé de dataset (`CLES_DE_DATASET`) désigne une collection de la RACINE VIVANTE de son fichier
- * (`RACINES_VIVANTES`, `collectionDuDataset`) : ce que le save sérialise, et ce que le régime vivant des
- * ids navigue.
+ * (`RACINES_VIVANTES`, `collectionDuDataset`) : ce que le save sérialise, et ce que
+ * compose le catalogue du processus (`catalogueDuProcessus`).
  */
 import { tableTotale } from '../lib/tableTotale';
 import { GELER_LA_DONNEE, gelerProfond } from '../lib/gelerProfond';
@@ -154,16 +154,14 @@ import { versDisque } from './schemas/grammaire/prose';
 import { OBSESSIONS } from './obsessions';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
-import { poserRegimeVivant } from './lecturesDuProcessus';
-import { atteindre, elementDeLaListe, idsDeLEspace, lectureDeLEspace, type AccesAuxDocuments } from './schemas/grammaire/collection-cle';
+import { atteindre, elementDeLaListe } from './schemas/grammaire/collection-cle';
 import type { EcritureDEnTete } from './schemas/catalogue/atelier';
-import { estPrefixeDeSuite, lireCleDEspace, pasDeLaSuite, suivreLeChemin, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
-import { lectureDuVocabulaire } from './schemas/grammaire/vocabulaires';
+import { estPrefixeDeSuite, pasDeLaSuite, suivreLeChemin, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
-import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
+import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
-import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
+import { bumperDataset, versionDuDataset } from './versionDataset';
 import { datasetDe, type EntreeVivante } from './schemas/datasets';
 import type * as traumasDef from './schemas/defs/traumas';
 import { critiqueEntries } from './criticals';
@@ -455,11 +453,6 @@ export function datasetFile(key: DatasetKey): string {
 /** Schéma de chaque document de `src/data` : ses marques de collection guident la navigation. */
 const SCHEMA_DU_FICHIER = new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const));
 
-/** Les documents VIVANTS : espaces de noms (`ESPACES_DU_FICHIER`) et racine vivante de chaque fichier qui porte une clé
- *  de dataset (`RACINES_VIVANTES`) ; `undefined` ailleurs, où l'INDEX DES IDS généré fait foi. */
-const accesVivant: AccesAuxDocuments = (fichier) =>
-  fichier in RACINES_VIVANTES ? { espaces: ESPACES_DU_FICHIER[fichier] ?? [], racine: RACINES_VIVANTES[fichier] } : undefined;
-
 /**
  * COLLECTION d'une clé de dataset, sur la racine vivante de son fichier (`DATASET_FICHIER_DERIVE`) —
  * trois cas : route `dataset` ou `none` + `dataset`, la liste marquée de la racine (suite `''`) ; route
@@ -479,49 +472,6 @@ for (const cle of CLES_DE_DATASET) {
   const fichier = DATASET_FICHIER_DERIVE[cle];
   CLES_DU_FICHIER.set(fichier, [...(CLES_DU_FICHIER.get(fichier) ?? []), cle]);
 }
-
-type LectureVivante = { readonly ids: ReadonlySet<string> } | { readonly univers: string } | undefined;
-
-/** Lecture vivante de chaque espace, mémorisée par la version des clés de dataset de son fichier. */
-const LECTURES_VIVANTES = new Map<string, () => LectureVivante>();
-
-/** La lecture vivante de l'espace `cle` (`lectureDeLEspace` sur les racines vivantes, ids en ensemble) ;
- *  `undefined` hors des fichiers qui portent une clé de dataset. */
-function lectureVivante(cle: string): LectureVivante {
-  let lire = LECTURES_VIVANTES.get(cle);
-  if (!lire) {
-    const cles = CLES_DU_FICHIER.get(lireCleDEspace(cle).fichier);
-    if (!cles) return undefined;
-    lire = memoParVersion(cles, () => {
-      const lecture = lectureDeLEspace(cle, accesVivant);
-      return lecture && ('ids' in lecture ? { ids: new Set(lecture.ids) } : lecture);
-    });
-    LECTURES_VIVANTES.set(cle, lire);
-  }
-  return lire();
-}
-
-/** Lecture d'un VOCABULAIRE du moteur (`grammaire/vocabulaires.ts`), ids en ensemble : le code le fige,
- *  aucune racine ne le porte. */
-const LECTURES_DE_VOCABULAIRE = new Map<string, LectureVivante>();
-function lectureDeVocabulaire(cle: string): LectureVivante {
-  if (!LECTURES_DE_VOCABULAIRE.has(cle)) {
-    const lecture = lectureDuVocabulaire(cle);
-    LECTURES_DE_VOCABULAIRE.set(cle, lecture && { ids: new Set(lecture.ids) });
-  }
-  return LECTURES_DE_VOCABULAIRE.get(cle);
-}
-
-/**
- * RÉGIME VIVANT DES IDS (#1686, #1463) — le second régime de `_ids.generated.ts` : les ids de
- * l'espace `cle` sur les racines vivantes (`lectureVivante`, le calcul de la phase 2 de `npm run gen`),
- * si bien qu'une entité créée ou renommée à l'atelier est référençable par la donnée AVANT tout
- * `npm run gen`. L'univers d'une `specsSource` se suit (`idsDeLEspace`) à SA lecture, datée par son
- * propre fichier, ou au vocabulaire qu'il nomme.
- */
-const idsVivantsDeLEspace = (cle: string): ReadonlySet<string> | undefined =>
-  lectureVivante(cle) && idsDeLEspace(cle, (c) => lectureVivante(c) ?? lectureDeVocabulaire(c));
-poserRegimeVivant(idsVivantsDeLEspace);
 
 /** Le nœud au bout de `ancetre` sur la racine vivante de `fichier` ; un pas `[clé]` se résout par la
  *  marque de la liste parente (`elementDeLaListe`). `undefined` dès qu'un pas ne mène nulle part. */

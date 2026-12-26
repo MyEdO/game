@@ -807,7 +807,6 @@
       "page": 234,
       "note": "LDB 46 « Test d'Incantation »"
     },
-    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris.",
     "puissanceTotale": "lance",
     "forceIneluctableExigeLeNi": true,
     "magieMineureSimple": false,
@@ -845,7 +844,51 @@
       }
     ],
     "grimoireSurincante": true,
-    "influenceCorruptrice": "unitesA8",
+    "influenceCorruptrice": {
+      "chiffres": [
+        {
+          "quand": {
+            "unites": 8
+          },
+          "imparfaite": "mineure",
+          "aggrave": true
+        }
+      ],
+      "lanceurCompris": true
+    },
+    "contrecoupDuChaos": {
+      "gatedByRule": {
+        "id": "sorts-du-chaos"
+      },
+      "composantSansEffet": true,
+      "chiffres": [
+        {
+          "quand": {
+            "double": true
+          },
+          "ops": [
+            {
+              "op": "perdreUnAcquis",
+              "parmi": [
+                "competence",
+                "talent"
+              ],
+              "horsCarriere": true,
+              "aDefaut": {
+                "op": "charDamage",
+                "characteristic": "intelligence",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -873,7 +916,17 @@
         "puissanceTotale": "lanceEtDizaines",
         "forceIneluctableExigeLeNi": false,
         "malepierreEpuisable": true,
-        "influenceCorruptrice": "testRate"
+        "influenceCorruptrice": {
+          "chiffres": [
+            {
+              "quand": {
+                "echec": true
+              },
+              "imparfaite": "mineure",
+              "aggrave": true
+            }
+          ]
+        }
       },
       {
         "when": {
@@ -909,7 +962,9 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
-        "influenceCorruptrice": "tableRelevee",
+        "influenceCorruptrice": {
+          "tableRelevee": true
+        },
         "sansMalepierre": {
           "groupe": "skaven",
           "dr": -4,
@@ -918,7 +973,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 13 l.293-295). Lecture révisable."
   },
   {
     "id": "surincantation",

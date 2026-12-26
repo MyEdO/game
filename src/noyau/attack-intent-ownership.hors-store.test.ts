@@ -15,7 +15,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
-import { openAttackCascade, maybeOpenDefense } from './combatFlow';
+import { openAttackCascade } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET } from './flowVerbs';
@@ -106,7 +107,7 @@ describe('#1013 — fenêtre de DÉFENSE ouverte : les verbes `attack*` n’appa
 
   it('sonde A bis — défense RÉACTIVE (`maybeOpenDefense`) : même verdict', () => {
     const { enemy, hero } = setup();
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(modalOwnerOf(g())).toBe(hero.id);
     for (const i of ATTACK_VERBS) expect(seats(i), i).toEqual([false, false, false]);
   });

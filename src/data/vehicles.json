@@ -7011,7 +7011,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. L’amarrage en l’air, que DPG 29 l.66 lui prête, n’a pas d’effet imprimé. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 800,

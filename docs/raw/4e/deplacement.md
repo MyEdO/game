@@ -533,14 +533,19 @@ Au-delà de la limite :
 | 86–98 | Boiteux |
 | 99–00 | Patte (Jambe) brisée |
 
-**Boiteux** : max ½ vitesse de marche ; impossible d'être monté, portée ou tirée. Prolonger le
-trajet augmente la durée d'une Étape. EDOC 07 l.157-159.
+**Boiteux** : max ½ vitesse de marche ; ni monté, ni porter ou tirer de charge. L'emmener plus loin
+sous les règles de Voyage allonge le **trajet** d'**une Étape**. Le forcer à l'un ou à l'autre lui coûte
+**1d10 Blessures**, sans Bonus d'Endurance ; sur **8+**, Test de **Résistance Intermédiaire (+0)** ou
+Blessure critique à une patte. EDOC 07 l.157-159.
+
+La durée d'une tentative n'est pas dite : valeur maison, un prix par jour (`incidents-monture.json`,
+`boiteux`). MyEdO/game#7478.
 
 **Patte brisée** : Fracture (Majeure) + immobilisation. M divisé par 2 si guérison.
 EDOC 07 l.161-163.
 
 **Perte d'un fer** : Test **Chevaucher Complexe (-10)** ou chute (2 m). Déplacement au pas jusqu'au
-maréchal-ferrant. EDOC 07 l.165-167.
+maréchal-ferrant ; forcé à aller plus vite, l'animal devient *Boiteux*. EDOC 07 l.165-167.
 
 **Sangle cassée** : Test **Chevaucher Complexe (-10)** ou chute (2 m). −20 à tous futurs Tests
 Chevaucher jusqu'à réparation. EDOC 07 l.171-174.
@@ -1505,9 +1510,9 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | Module | Ce qu'il couvre |
 |---|---|
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle ou à l'attelage), `travelPlanCalc`, `transportCost`, `applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
-| `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles d'un Incident de monte (`ligneDeLaSequelle`, `lameLedCapKmh`, l.157-174). Bêtes de trait : profil de route (`profilDeRoute`), charge portée et tirée (`attelageCharge`), Mouvement et vitesse de l'attelage (`mouvementDeLAttelage`, `vitesseDeLAttelage`). |
+| `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles des Incidents de monte, qui s'ajoutent (`lignesDesSequelles`, `lameLedCapKmh`, `sequellesPrisesAForcer`, et `interditsDesSequelles` de `src/engine/travelTables.ts`, l.157-174). Bêtes de trait : profil de route (`profilDeRoute`), charge portée et tirée (`attelageCharge`), Mouvement et vitesse de l'attelage (`mouvementDeLAttelage`, `vitesseDeLAttelage`). |
 | `src/noyau/attelage.ts` | L'attelage d'un véhicule possédé ou d'un passage payé : bêtes attelées (`betesAttelees`), charge (`chargerLAttelage`), traction (`tractionDe`), refus de rouler (`refusDeRouler`), véhicule qui prend une route (`vehiculeSurLaRoute`), attelage du trajet en cours (`attelageDuTrajet`). |
-| `src/noyau/journeeEnSelle.ts` | La journée des bêtes en selle ou à l'attelage possédé au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute, hors d'un attelage ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). |
+| `src/noyau/journeeEnSelle.ts` | La journée des bêtes en selle ou à l'attelage possédé au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute, hors d'un attelage ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). Le prix de la bête forcée ou chargée malgré ses séquelles (`payerLePrixDuJour`) et l'Étape qu'elle ajoute au trajet (`etapeDesBetesMenees`, l.159). |
 | `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
@@ -3938,7 +3943,8 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 - **CO** : le prix. **Éq.**, l'équipage : combien de gens formés il faut pour bien la conduire. (DPG 28 l.19)
 - **Charge** : l'Encombrement qu'elle porte sans peine. −1 aux Tests de conduite par tranche de 10 % en trop. (DPG 28 l.19)
 - **E**, l'Endurance, et **B**, les Blessures. (DPG 28 l.19)
-- **Mvt** : son Mouvement en combat. En voyage, c'est sa vitesse en milles par heure, 1,6 km chacun. (DPG 28 l.19)
+- **Mvt** : son Mouvement en combat. Le livre le lit aussi en milles par heure, 1,6 km chacun, en voyage. (DPG 28 l.19)
+- **En voyage**, le jeu compte ce Mouvement en kilomètres par heure, comme pour tout véhicule. (LDB 51 l.193)
 
 #### Conduire une machine › Quand faire un Test
 

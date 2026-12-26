@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { setCadence } from '../engine/cadence';
-import { applyCriticalToTarget, applySurprise, attackEnv, constaterLesMisesHorsDeCombat, resolveCritSeverity } from './combatFlow';
+import { applyCriticalToTarget, applySurprise, attackEnv, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -24,6 +24,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
+import { critiqueAuDe } from '../engine/critical.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -119,7 +120,7 @@ describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
 
 it('la première Blessure critique du jour est écartée, la suivante subie (ADE II 04 l.503)', () => {
   const banc = combat(equiper(heros(), 'charme'), ennemi());
-  const { crit } = resolveCritSeverity(lu(banc), 'corps', 0, undefined, 50, { get: banc.getState });
+  const crit = critiqueAuDe(lu(banc), 'corps', 50, banc.getState().catalogue);
   const subir = () => {
     const journal: EntreeDuJournal[] = [];
     return { issue: applyCriticalToTarget(lu(banc), 'corps', 0, journal, banc.setState, { get: banc.getState, prerolled: crit, suppressReveal: true }), journal };

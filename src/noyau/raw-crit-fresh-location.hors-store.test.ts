@@ -5,7 +5,7 @@ import { evaluateMissile, type CastResult } from '../engine/magic';
 import { applyCoupCritiqueSec, instantaneAvantLeCoup } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
+import { draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { reverseRoll } from '../engine/tests';
@@ -94,7 +94,7 @@ describe('#43.2 Critique de défense opposée — HÉROS blindé : étape de dé
     poser(h);
     applyCoupCritiqueSec(banc.getState, banc.setState, h, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(h));
     tirerLesLocalisations(banc.getState);
-    const dev = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'deviation')?.deviation;
+    const dev = tirerLaSeverite(banc.getState).deviation;
     expect(dev?.mode).toBe('self'); // suspendu : choix Dévier/Subir
     expect(h.criticalWounds ?? 0).toBe(0); // Critique toujours différé à la résolution (non appliqué à ce stade)
   });

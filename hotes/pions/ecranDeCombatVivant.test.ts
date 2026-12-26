@@ -11,6 +11,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
+import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import {
   ouvrirLesOptions,
@@ -28,6 +29,7 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { installerLaPage } from './page';
 import { TETE } from './plateau';
 import { partieDuScenario, type Variante } from './partie.testkit';
 import { VIE_DE_LA_PAGE } from './page';
@@ -67,6 +69,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   poserLEcranDeJsdom();
   let audio: ReturnType<typeof audioEnregistre>;
   beforeEach(() => {
+    installerLesListesAChoisir();
     vi.useFakeTimers();
     reglerUnePreference(null, 'son-coupe', false);
     audio = audioEnregistre();
@@ -345,6 +348,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
+    installerLaPage();
     const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
@@ -381,7 +385,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
-    const v = ouvrir('auto', 6, { adverses: ['gobelin', 'grand-loup'], px: 20 });
+    const v = ouvrir('auto', 21, { adverses: ['gobelin', 'grand-loup'], px: 20 });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
         avancerJusquALaMain(v.ecran, v.racine);

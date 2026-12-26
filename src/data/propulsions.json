@@ -171,6 +171,7 @@
       "spec": "aeronef"
     },
     "vent": "voiles",
+    "sansVentContraire": true,
     "localisations": [
       "moteur"
     ]

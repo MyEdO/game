@@ -15,7 +15,7 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
+import { listeEt, t } from '../i18n';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -28,6 +28,7 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  candidatsDuDepart,
   campaignStart,
   ECU,
   CLIC_DU_CHAMP,
@@ -77,6 +78,7 @@ import {
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
+  consigneDuCiblage,
   entiteConnue,
   nomEnVue,
   porteurEnVue,
@@ -174,7 +176,9 @@ import {
   regardsDuGroupe,
   solDuTour,
   solEnVue,
+  touchesDeLaPose,
   zoneEnPose,
+  zoneSousLeCurseur,
   zonesQuiDurentEnVue,
   type CheminVise,
   type PartDeZone,
@@ -740,11 +744,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
- *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
+ *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+    ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -1274,11 +1279,22 @@ export interface SolDuTourEnVue extends Pick<SolDuTour, 'portees'> {
 }
 const MOTS_DE_L_ALLURE = { marche: 'ecran.sol.marche', course: 'ecran.sol.course', charge: 'ecran.sol.charge' } as const;
 
-/** Ce que coûte d'aller à la case `c`, dans les mots du sol : la marche ou la Course et sa distance ; la distance seule sous
- *  une autre intention armée. */
-export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
+/** Ce que dit la case `c` au survol : ce que coûte d'y aller, dans les mots du sol (la marche ou la Course et sa distance ; la
+ *  distance seule sous une autre intention armée), ou ceux en vue que toucherait la zone en pose déposée là (`touchesDeLaPose`). */
+export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout }: CaseAtteignable): string {
+  if (zone === 'pose') {
+    const touches = touchesDeLaPose(() => etat, ou).filter((c) => combattantEnVue(etat, c));
+    return touches.length ? t('ecran.pose.touche', { noms: listeEt(touches.map((c) => nomEnVue(etat, c.id) ?? c.label)) }) : t('ecran.pose.personne');
+  }
   const distance = distanceEnMots(cout);
   return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
+}
+
+/** Les cases que couvrirait la zone en pose déposée sur `c`, en clés (`cleDeLaCase`), et si elle s'y pose ; `null` sans zone
+ *  en pose. */
+export function zoneSurLaCase(etat: EtatPourLaProjection, c: Pt): { cles: string[]; valide: boolean } | null {
+  const zone = zoneEnPose(etat) && laCarteAttend(etat) ? zoneSousLeCurseur(() => etat, c) : null;
+  return zone && { cles: zone.cases.map((p) => cleDeLaCase(p.x, p.y, p.z ?? 0)), valide: zone.valide };
 }
 
 /** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
@@ -1286,6 +1302,12 @@ export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
 function laCarteAttend(etat: EtatPourLaProjection): boolean {
   const { forme } = etatDeLaBarre(etat);
   return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat) && !fenetreDuJeu(etat));
+}
+
+/** Ce que la carte attend du joueur au tour de son actif (`consigneDuCiblage`), en mots ; `null` sous un ciblage ordinaire. */
+export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
+  const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
+  return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par

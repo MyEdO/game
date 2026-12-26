@@ -61,7 +61,6 @@ import {
   rollBatchParticipant,
   stepOpposedFreeze,
   pushStep,
-  tableStepPosee,
   tableStepResolved,
   clampStepAmount,
   porteursDeLEtape,
@@ -555,7 +554,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -687,6 +686,7 @@ export interface LigneDuGroupe {
   vsGroups?: SujetContextualise['vsGroups'];
   vsCulte?: SujetContextualise['vsCulte'];
   vsStatus?: SujetContextualise['vsStatus'];
+  adversaire?: Combatant;
   surLaCible?: ModLine[];
   pont?: string;
   temps?: (actor: Combatant) => Weather | undefined;
@@ -747,7 +747,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, adversaire: ligne.adversaire, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -1576,8 +1576,7 @@ export interface TableSpec {
   table: CascadeTableDecl;
   /** ENJEU du tirage — REQUIS au TYPE (#1117/#1262 V2 L6) : la famille des étapes à table est le seul
    *  mint dont TOUS les sites de production sont dotés (mesure du lot : 0 site muet hors tests), donc
-   *  le compilateur y remplace le cliquet textuel. `tableStepDone` en hérite (`TableDoneSpec`), et
-   *  l'enjeu redescend ensuite à la ligne jouée (`stakeAtTableRow`, `cascade.ts`). `MonoSpec` l'a
+   *  le compilateur y remplace le cliquet textuel ; l'enjeu redescend ensuite à la ligne jouée (`stakeAtTableRow`, `cascade.ts`). `MonoSpec` l'a
    *  rejoint (#1262 V2 L6d).
    *
    *  LES TROIS FAMILLES QUI RESTENT OUVERTES, chiffrées au TYPE le 2026-08-12 (sonde : rendre le champ
@@ -1634,7 +1633,7 @@ function possessionDeLEtapeATable({ actorId, worldOwner }: TableSpec): Pick<Casc
 export function tableStep(spec: TableSpec): BuiltCascadeStep | undefined {
   if (spec.table.result != null) {
     refusePorte(`table « ${spec.id} » (${spec.kind}) : un résultat est DÉJÀ posé sur une table à POSER `
-      + '— le dé serait re-jeté par la fenêtre. Passer par `tableStepDone`. Aucun tirage ouvert.');
+      + '— le dé serait re-jeté par la fenêtre. Aucun tirage ouvert.');
     return undefined;
   }
   const defaut = spec.defaultChoice != null && (spec.options ?? []).some((o) => o.key === spec.defaultChoice) ? spec.defaultChoice : undefined;
@@ -1664,49 +1663,6 @@ export function tableStep(spec: TableSpec): BuiltCascadeStep | undefined {
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `tableStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
-}
-
-/** DÉCLARATION d'une étape à table DÉJÀ TIRÉE : la table, son résultat, et le rendu de ce qui vient
- *  d'arriver (charge riche / lignes de conséquence — l'HYBRIDE table-résolue + révélation, B5). */
-export type TableDoneSpec = TableSpec & {
-  result: CascadeTableResult;
-  reveal?: RevealEntry;
-  outcome?: RecapLine[];
-  /** Les faits que le tirage a appliqués (#4574), posés sur l'étape (`CascadeStep.faits`) ; leurs lignes ne sont pas
-   *  dans `reveal.lines`. */
-  faits?: FaitApplique[];
-};
-
-/**
- * CONSTRUCTEUR d'étape à table RÉSOLUE (#1262) — le tirage a eu lieu chez le producteur (Critique de
- * Structure), l'étape le RAPPORTE. La pose du résultat passe par la part PURE du site unique
- * (`tableStepPosee`, `cascade.ts`), qui fait redescendre l'enjeu à la LIGNE jouée (#1117 L2) : sans
- * elle, une étape poussée déjà tirée garderait un enjeu qui ne parle que du `kind`. Un `kind` qui
- * déclare un PLI post-dé est REFUSÉ ici : son tirage doit se jouer dans une fenêtre (`tableStep`).
- */
-export function tableStepDone(spec: TableDoneSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
-  const base: CascadeStep = {
-    id: spec.id,
-    kind: spec.kind,
-    label: spec.label,
-    ...(spec.icon ? { icon: spec.icon } : {}),
-    ...possessionDeLEtapeATable(spec),
-    stake: spec.stake,
-    ...(spec.critSeverity ? { critSeverity: spec.critSeverity } : {}),
-    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
-    ...(spec.mutation ? { mutation: spec.mutation } : {}),
-    ...(spec.reveal ? { reveal: spec.reveal } : {}),
-    ...(spec.outcome ? { outcome: spec.outcome } : {}),
-    ...(spec.faits ? { faits: spec.faits } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
-  };
-  if (tablesPosees().plis[spec.kind]) {
-    refusePorte(`table déjà tirée « ${spec.id} » (${spec.kind}) : ce \`kind\` déclare un PLI post-dé `
-      + '(`TablesDuJeu.plis`) qu\'aucune fenêtre ne jouera ici — le tirage doit passer par `tableStep`. Aucun tirage ouvert.');
-    return undefined;
-  }
-  // eslint-disable-next-line murs/marques -- #1262 : porte `tableStepDone` du seam — l'étape posée par `tableStepPosee` sort mintée par cette porte.
-  return tableStepPosee(base, spec.table, spec.result, cat) as BuiltCascadeStep;
 }
 
 /** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 17 l.307 */
@@ -2207,9 +2163,9 @@ export function pushMono(set: Set, spec: Declaree<MonoSpec>, cat: Catalogue = ca
   pushStep(set, (index) => monoStep(declare(spec, index), cat), 'combat');
 }
 
-/** APPEND d'un tirage DÉJÀ RÉSOLU à la séquence de combat. */
-export function pushTableDone(set: Set, spec: Declaree<TableDoneSpec>, cat: Catalogue = catalogueDuProcessus()): void {
-  pushStep(set, (index) => tableStepDone(declare(spec, index), cat), 'combat');
+/** APPEND d'un tirage À POSER à la séquence de combat. */
+export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
+  pushStep(set, (index) => tableStep(declare(spec, index)), 'combat');
 }
 
 /** APPEND d'un AFFICHAGE à la séquence de combat. */

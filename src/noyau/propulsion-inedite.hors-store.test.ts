@@ -113,6 +113,19 @@ describe('un véhicule à voie et propulsions inédites', () => {
     expect(propulsionEnJeu(get, get().travelPlan!.vehicle!).propulsion.id).toBe(PEDALES);
   });
 
+  it('au combat, une zone qui calme le vent alentour encalmine la seule coque à sa portée (HEPG 46 l.135)', () => {
+    get().partirEnVoyage('r1', 'mer');
+    const plan = get().travelPlan!;
+    const scene = { ...emptyScene('au-large'), metresPerTile: 2 as const };
+    const sous = (x: number) => {
+      const ship = { ...plan.vehicle!, pos: { x, y: 0 } };
+      const travelPlan = { ...plan, vehicle: ship, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'legere-brise' }, windFrom: 'est' as const } };
+      const battle = { zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], rounds: 3, cielAlentour: { metres: 50, vent: -1 } }] };
+      return propulsionEnJeu(() => ({ ...get(), scene, travelPlan, battle }) as never, ship).propulsion.id;
+    };
+    expect([sous(10), sous(60)]).toEqual([PEDALES, CERF_VOLANT]);
+  });
+
   it('au combat, il lit la colonne et les Critiques de sa voie, et manœuvre à la Compétence de sa propulsion', () => {
     const coque = nacelle();
     expect(rigDuNavire(entreeDe('vehicles', NACELLE, CAT)!, CAT)).toBe('mixte');

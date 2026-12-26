@@ -13,7 +13,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { ciblesDeLaDoubleFrappe, jouerLInfluence, maybeOpenDefense, openAttackCascade, runEnemyAI } from './combatFlow';
+import { ciblesDeLaDoubleFrappe, jouerLInfluence, openAttackCascade, runEnemyAI } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet } from './etat';
@@ -28,6 +28,7 @@ import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { nomEnVue } from './visionDuGroupe';
 import { PASSE } from './laissezPasser.testkit';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -183,7 +184,7 @@ describe('la défense dans une Compétence sociale', () => {
     effrayer(E, H);
     vif(E).engagedWith = [H.id];
     const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc, { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, vif(E), vif(H), arc, { passe: PASSE })).toBe(true);
     expect(offertes(), 'la Parade s’offre, pas la Compétence qui la remplace').toEqual(['parade', 'esquive']);
   });
 

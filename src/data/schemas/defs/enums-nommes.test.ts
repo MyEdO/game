@@ -21,13 +21,13 @@ import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from
 import { drivingMishapOutcomeSchema } from './driving-mishap';
 import { drunkennessOutcomeSchema } from '../grammaire/valeurs';
 import { progressionModeSchema } from './naval-progression';
-import { missileBypassSchema } from './domains';
+import { missileBypassSchema } from '../grammaire/valeurs';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
 import { rigSchema } from './vehicles';
 import { coteDeCoqueSchema } from '../grammaire/localisation';
 import { posteSideSchema } from '../grammaire/valeurs';
 import { attackKindSchema } from '../grammaire/valeurs';
-import { trappingCategorieSchema } from './trappings';
+import { trappingCategorieSchema } from '../grammaire/valeurs';
 import { critTableSchema } from '../grammaire/valeurs';
 import { favorLevelSchema } from '../grammaire/valeurs';
 import { roofProfileSchema } from '../defs-scenes/scene';

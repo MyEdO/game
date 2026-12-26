@@ -8,7 +8,7 @@ import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Ligne, P
 import { bandeauDesHeros } from './bandeau';
 import { BUSTES } from './bustes';
 import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, place, type Rect } from './ecran';
-import { dessinerLesElements, designe, gesteDuBouton, joue, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import { dessinerLesElements, designe, elementDe, gesteDuBouton, joue, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { mesureDe } from './fiche';
 import { carte } from './figures';
 import { apercuDe, cadre, croix, esc, moinsPlus, onglets, picto, plaque, portrait, rond } from './kit';
@@ -58,10 +58,7 @@ const MOTS_DES_HOTES: Partial<Record<string, { vers: string; note: string; prend
   attelage: { vers: 'Atteler à', note: 'les véhicules du groupe où elle a sa place', prend: false },
 };
 
-/** L'élément de type `type` et d'id `id` parmi `els`. */
-const elementDe = <T extends Element>(els: readonly Element[], type: T['type'], id: string): T | undefined =>
-  els.find((e): e is T => e.type === type && e.id === id);
-const puceDe = (els: readonly Element[], id: string) => elementDe<Puce>(els, 'puce', id);
+const puceDe = (els: readonly Element[], id: string) => elementDe(els, 'puce', id);
 
 /** La rubrique et la valeur que `p` écrit : son `couple`, sinon les siennes. */
 const ecrite = (p: Puce | undefined) => p?.couple ?? { rubrique: p?.libelle ?? '', valeur: p?.valeur ?? '' };
@@ -140,7 +137,7 @@ function figure(els: readonly Element[], d: DessinsDeLHote): string {
 
 /** Un trait du bien (`trait/<k>`) : son pictogramme (`Entite.icone`) dans sa vignette, son nom, son texte (`prose`). */
 const trait = (t: Entite, d: DessinsDeLHote) => {
-  const texte = elementDe<Ligne>(t.elements, 'ligne', 'texte')?.texte ?? '';
+  const texte = elementDe(t.elements, 'ligne', 'texte')?.texte ?? '';
   return `<div class="arme trait"><div class="vignette laiton"><div>${t.icone ? picto(d.icone(t.icone), 100, 'var(--or)', 1.3) : ''}</div></div><div class="texte">${nom({ texte: esc(t.nom), taille: 'grand' })}${prose([texte], `trait ${esc(t.nom)}`, { table: d.table })}</div></div>`;
 };
 
@@ -148,14 +145,14 @@ const trait = (t: Entite, d: DessinsDeLHote) => {
  *  ce qu'il porte ; `attrs` : son geste. */
 const carteDuPorteur = (page: Entite, sous: (p: Entite) => string, attrs: string, armee: boolean, d: DessinsDeLHote) =>
   carte({ nom: esc(page.nom), sous: sous(page), attrs, armee, portrait: busteDe(page.elements, d, 'petit') });
-const chargeDe = (p: Entite) => elementDe<Jauge>(p.elements, 'jauge', 'charge');
+const chargeDe = (p: Entite) => elementDe(p.elements, 'jauge', 'charge');
 
 /** Un lot de la charge (`lot/<k>`) : sa carte, pressée quand un de ses transferts l'est, fermée sans transfert (la
  *  raison de sa ligne `refus` en bulle). */
 const carteDuLot = (lot: Entite, pressee: string) => {
   const transferts = lot.elements.filter((e): e is Formulaire => e.type === 'formulaire');
   const premier = transferts[0];
-  const refus = elementDe<Ligne>(lot.elements, 'ligne', 'refus');
+  const refus = elementDe(lot.elements, 'ligne', 'refus');
   return carte({ nom: esc(lot.nom), sous: `${esc(puceDe(lot.elements, 'enc')?.valeur ?? '')} ${MOTS.enc}`, attrs: premier ? `${designe('formulaire', premier.id)} data-a="presse"` : '', courte: true,
     armee: transferts.some((f) => f.id === pressee), fermee: !premier, titre: refus ? esc(refus.texte) : '' });
 };
@@ -208,7 +205,7 @@ function aBord(abord: Entite, cale: Jauge | undefined, d: DessinsDeLHote): strin
 /** Où se trouve le bien (sa puce `lieu` ou `abord`, sinon la ligne `groupe`) et ses gestes en plaques : chaque bouton,
  *  principal quand il est pressé ; chaque liste (`MOTS_DES_HOTES`), principale quand elle est ouverte. */
 function lieu(infos: readonly Element[], gestes: readonly Element[], pressee: string): string {
-  const ou = puceDe(infos, 'lieu')?.valeur ?? puceDe(infos, 'abord')?.valeur ?? elementDe<Ligne>(infos, 'ligne', 'groupe')?.texte ?? '';
+  const ou = puceDe(infos, 'lieu')?.valeur ?? puceDe(infos, 'abord')?.valeur ?? elementDe(infos, 'ligne', 'groupe')?.texte ?? '';
   const plaques = gestes.flatMap((g) => (g.type === 'bouton' ? [plaque(esc(g.libelle), gesteDuBouton(g), { armee: g.presse, fermee: !!g.refus })]
     : g.type === 'liste' ? [plaque(esc(g.libelle), `${designe('liste', g.id)} data-a="presse" aria-pressed="${pressee === g.id}"`, { armee: pressee === g.id, fermee: !!g.refus })] : []));
   return `<div class="ou"><div class="l"><span class="rubrique">${MOTS.seTrouve}</span><b>${esc(ou)}</b></div><div class="plaques">${plaques.join('')}</div></div>`;
@@ -232,7 +229,7 @@ const abandon = (a: Entite, annuler: Bouton | undefined) => {
   return `${filet()}${rubrique({ texte: esc(a.nom) })}${lignes}<div class="plaques">${confirmer ? plaque(esc(confirmer.libelle), gesteDuBouton(confirmer), { armee: true, fermee: !!confirmer.refus }) : ''}${plaque(MOTS.annuler, annuler ? joue(annuler.jeu) : '')}</div>`;
 };
 
-/** Le contenu du volet ouvert : le texte du livre, les traits, les puces en états, la mesure de la cale, les lots et le
+/** Le contenu du volet ouvert : le texte du livre, les séquelles, les traits, les puces en états, la mesure de la cale, les lots et le
  *  transfert pressé, les biens à bord ; les autres éléments par `dessinerLesElements`. */
 function contenu(els: readonly Element[], cale: Jauge | undefined, mots: typeof MOTS_DU_BIEN, pressee: string, d: DessinsDeLHote): string {
   const blocs: string[] = [];
@@ -243,7 +240,7 @@ function contenu(els: readonly Element[], cale: Jauge | undefined, mots: typeof 
     if (e.type === 'puce') { puces.push(e); continue; }
     etats();
     if (e.type === 'ligne' && e.id === 'livre') blocs.push(prose([e.texte], 'texte du livre', { classe: 'livre', table: d.table }));
-    else if (e.type === 'entite' && e.id === 'traits') blocs.push(e.elements.filter((t): t is Entite => t.type === 'entite').map((t) => trait(t, d)).join(''));
+    else if (e.type === 'entite' && (e.id === 'sequelles' || e.id === 'traits')) blocs.push(e.elements.filter((t): t is Entite => t.type === 'entite').map((t) => trait(t, d)).join(''));
     else if (e.type === 'entite' && e.id.startsWith('trait/')) blocs.push(trait(e, d));
     else if (e.type === 'entite' && e.id === 'abord') blocs.push(aBord(e, cale, d));
     else if (e.type === 'entite' && e.id === 'attelage') blocs.push(attelage(e, d));
@@ -268,7 +265,7 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { press
   const bien = z['fiche.objet']?.find((e) => e.id.startsWith('dossier/'));
   if (!bien) return '';
   const pressee = o.pressee ?? '';
-  const partie = (id: string) => elementDe<Entite>(bien.elements, 'entite', id);
+  const partie = (id: string) => elementDe(bien.elements, 'entite', id);
   const infos = partie('identite') ?? { type: 'entite', id: 'identite', ton: 'neutre', nom: bien.nom, elements: [] };
   const gestes = partie('gestes')?.elements ?? [];
   const volets = (partie('volets')?.elements ?? []).filter((e): e is Bouton => e.type === 'bouton');
@@ -288,7 +285,7 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { press
     + (abandonne ? abandon(abandonne, volets.find((v) => v.id === 'volet/etat')) : '');
   const tetes = onglets(volets.map((v, k) => [`onglet-${k + 1}`, esc(v.libelle)]), `onglet-${volets.indexOf(ouvert!) + 1}`,
     { place: (id) => `${aLaPlace('sections', id, 'dossier')} ${joue(volets[Number(id.slice('onglet-'.length)) - 1]!.jeu)}` });
-  const retour = elementDe<Bouton>(bien.elements, 'bouton', 'retour');
+  const retour = elementDe(bien.elements, 'bouton', 'retour');
   const heros = z['groupe.heros'] ?? [];
   const cadres = [
     identite(bien, infos, gestes.find((g): g is Formulaire => g.type === 'formulaire' && g.id === 'renommer'), pressee, d),

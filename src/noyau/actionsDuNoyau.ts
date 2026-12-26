@@ -35,6 +35,7 @@ import type {
   IdDuClic,
   IdDePorte,
   IdDIndice,
+  IdDObjectif,
   IdDAmbition,
   IdDEtapeDAmbition,
   IdDeSorteDAmbition,
@@ -220,6 +221,10 @@ export interface VerbesDeLaBarre {
   plonger: () => void;
   /** Il lui ordonne de remonter à la surface. DPG 30 l.107-115 */
   remonter: () => void;
+  /** Il le fait monter de son Mouvement, sans Test (`altitudeDuMouvement`). DPG 28 l.19 */
+  prendreDeLAltitude: () => void;
+  /** Il le fait descendre. DPG 28 l.19 */
+  perdreDeLAltitude: () => void;
   /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
   eteindreLaCoque: () => void;
   /** Un servant du Tour (`pieceADesamorcer`) tente de désamorcer le coup coincé dans la pièce `posteUid`, à défaut la première : son Test, puis
@@ -287,6 +292,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
+  /** Suit (`epingle`) l'objectif `objectifId` de la partie à la place d'un autre, ou n'en suit plus ; refusé, et dit, hors de la pile
+   *  (`rangeeInconnue`). MyEdO/game#7898 */
+  epinglerLObjectif: (objectifId: IdDObjectif, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
    *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
    *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
@@ -641,6 +649,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   attelerLaBete: (possessionUid: IdDePossession, vehiculeUid: IdDePossession) => void;
   /** Retire la bête de l'attelage de son véhicule (#6875). */
   detelerLaBete: (possessionUid: IdDePossession) => void;
+  /** Force la bête malgré ses séquelles : elle se monte, porte et suit l'allure du groupe, à leur prix. EDOC 07 l.159, l.167 */
+  forcerLaBete: (possessionUid: IdDePossession) => void;
+  /** Cesse de forcer la bête. EDOC 07 l.159, l.167 */
+  menagerLaBete: (possessionUid: IdDePossession) => void;
   /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
   cederLaPossession: (possessionUid: IdDePossession) => void;
   /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */

@@ -50,6 +50,7 @@ import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire, membreDuBord, membresExposes, rangsTires } from './shipCrew';
 import { dieStep, sourceDeLaGraine, stepPrecision, tableStep, testeurDOffice } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { stationsDOffice } from './stationABord';
 import { holeBoat } from './riverVoyageFlow';
 import { fixerLesCritiquesDeLaCoque, noteSeaLine, persistHullWounds, VOIE_D_EAU } from './seaVoyageFlow';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
@@ -256,7 +257,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const touches = crit.shrapnel && !f.equipageEpargne ? rangsTires(aBord, crit.shrapnel, des.get(DE_DES_ECLATS)) : undefined;
   const membres = touches?.filter((i) => i >= exposes.length).map((i) => sansFiche[i - exposes.length]) ?? [];
   if (pieces) coque.postes = pieces;
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des,
+  const offices = !enScene(get(), f.coqueId) && get().travelPlan?.air?.altitude ? stationsDOffice(equipage, coque, cat) : undefined;
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { stationDe: (c) => offices?.get(c.id)?.id ?? c.station, shrapnelHit: table.shrapnelHit, des,
     ...(touches ? { eclates: touches.flatMap((i) => exposes[i] ?? []) } : {}), anonymes: membres.filter((m) => !m).length,
     equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, now: get().gameTime, crochets: crochetsDeBlessure(get, set) }, cat);
   if (vessel && pieces) {

@@ -41,10 +41,10 @@ export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolea
 /** Les Compétences que `self` peut SUBSTITUER à sa Compétence de combat, pour un `role` (défense/attaque), chacune avec la
  *  condition qui l'ouvre : toute Compétence du catalogue qui en déclare l'application et qu'il possède (`possesses`,
  *  Compétence de base comprise). `peur` et `sensible` se lisent sur `foe` ; `enMarche` sur `vehicule`, celui à bord duquel
- *  `self` tient une station. LDB 09 l.25, l.103-108, l.204-207, l.287 ; EDOC 07 l.314 */
+ *  `self` tient une station. LDB 09 l.25, l.103-108, l.204-207, l.287  ; EDOC 07 l.314 ; VDM 13 l.481 */
 export function combatSubstitute(self: Combatant, foe: Combatant | null, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus(), vehicule?: Combatant): { skillId: string; gate: 'peur' | 'sensible' | 'enMarche' }[] {
   return collectionDuCatalogue('skills', cat).flatMap(({ id, combatSubstitute: sub }) => {
-    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role) || !possesses(self, { id }, cat)) return [];
+    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role) || !possesses(self, { id }, cat, undefined, foe ?? undefined)) return [];
     if (sub.joueLAction && !influenceOuverte(self, sub.joueLAction.id)) return [];
     const ouverte = sub.gate === 'enMarche' ? seDeplace(vehicule) && self.station === sub.station?.id
       : !!foe && (sub.gate === 'peur' ? fearsBy(foe, self, sub.peurDeLAction?.id) : sensibleAuCharme(self, foe, cat));
