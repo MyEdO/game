@@ -21,12 +21,17 @@ import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, mouvementDonne } from '../mount';
-import { auContact } from '../monde/footprint';
+import {
+  corpsDe,
+  expositionDesDecors,
+  auContact,
+} from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { coqueDuSansTour } from '../monde/shipPostes';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { pireExposition } from '../../engine/corruption';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -47,7 +52,8 @@ import { effetsAgissants } from '../../engine/suspension';
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
  *  Journalisé en `detail` (kind agnostique — l'IA comme le héros). No-op si hors d'action. Il matérialise d'abord la
- *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour. */
+ *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour, et retient le Degré des décors
+ *  corrupteurs qu'il côtoie (`expositionDesDecors`). */
 export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const cat = catalogueDu(etat);
@@ -55,6 +61,10 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
     const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat));
     if (barre !== c.barre) c.barre = barre;
   }
+  // LDB 19 l.40
+  const corps = corpsDe(c);
+  const degre = etat.scene && corps && expositionDesDecors(etat.scene, corps, cat);
+  if (degre) c.corruptionExposure = pireExposition([c.corruptionExposure, degre]) ?? undefined;
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
   // Mode « Avantage de groupe » : l'op `topUpAdvantage` (Redoutable) écrit sur la projection, la réserve du camp
   // se relève d'elle. AA 11 l.30-38

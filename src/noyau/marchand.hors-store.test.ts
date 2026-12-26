@@ -146,7 +146,7 @@ describe('#5277 — conditions de cotation du marché', () => {
       const contexte = contexteDAchat(s, m);
       const devis = devisDuPanier(m, {
         ...contexte,
-        party: contexte.party.map((h) => withBourseMoney(h, fromBrass(0), idsDeTest)),
+        porteurs: contexte.porteurs.map((h) => withBourseMoney(h, fromBrass(0), idsDeTest)),
         rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
       });
       expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
@@ -184,8 +184,8 @@ describe('#5277 — conditions de cotation du marché', () => {
       const contexte = contexteDAchat(s, m);
       const prix = toBrass(priceToMoney(entree.price));
       const rabaisDIntermede = { beneficiaireId: s.party[0].id, articleId: id };
-      const party = contexte.party.map((h) => withBourseMoney(h, { gold: 1000, silver: 0, brass: 0 }, idsDeTest));
-      const devis = devisDuPanier(m, { ...contexte, party, rabaisDIntermede });
+      const porteurs = contexte.porteurs.map((h) => withBourseMoney(h, { gold: 1000, silver: 0, brass: 0 }, idsDeTest));
+      const devis = devisDuPanier(m, { ...contexte, porteurs, rabaisDIntermede });
       expect(toBrass(devis.total)).toBe(Math.round(prix * 1.5) + Math.round(prix * 0.75));
       expect(devis.rabaisApplique).toEqual(rabaisDIntermede);
     } finally {

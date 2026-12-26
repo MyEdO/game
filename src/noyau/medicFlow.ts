@@ -72,7 +72,7 @@ import { libelleDuParametre } from './libelles';
 import { bus, EVT } from './bus';
 import { entiteDAction, journaliser, prolonger } from './combatLog';
 import { designeGaranti } from './ligneDeJet';
-import { tenuParUnHumain } from './sieges';
+import { bandesDesJoueurs, tenantPresent, tenuParUnHumain } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
@@ -105,7 +105,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
 import { prendreDesDoses, usageConsommeLObjet } from '../engine/consumables';
 import { objetTenu, retirerLesUnites, unitesDeLObjet } from '../engine/items';
-import { aupresDe, reserveSoumiseALEntretien } from './compagnies';
+import { aupresDe, effectifDesVoyageurs, reserveSoumiseALEntretien } from './compagnies';
 import { porteursDuSoin } from './remede';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal, PendingSurgery } from './pendings';
@@ -583,7 +583,8 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, prisAuRou
   return acte && jouerLActeDOffice(get, set, patient, acte, pris)?.soigneur;
 }
 
-/** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`) à la compagnie du groupe, et de la
+/** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`) à la compagnie du groupe et des
+ *  voyageurs de la bande d'un autre joueur présent (`bandesDesJoueurs`), qui se soigne chez lui, et de la
  *  réserve à l'entretien, un détaché qu'il tient compris (`estMembreHorsGroupe`), sa troupe le soignant
  *  (`reserveSoumiseALEntretien`), joués d'office avant la clôture du jour, hors combat : chaque acte qui s'offre, hors
  *  remède, opération et incision, dans l'ordre des actes (`actesDeSoin`), une fois s'il demande un Test, tant qu'il
@@ -591,8 +592,10 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, prisAuRou
 export function soignerLesCompagnies(get: Get, set: Set): void {
   if (get().battle) return;
   const actes = actesDeSoin(get().catalogue).filter((a) => a !== 'remede' && a !== 'incision' && !estOperation(a));
+  const chezLeurJoueur = new Set(bandesDesJoueurs(get()).flatMap(({ compagnie }) =>
+    (compagnie !== get().compagnieDuGroupe && tenantPresent(get(), compagnie) ? effectifDesVoyageurs(get(), { compagnie }).map((h) => h.id) : [])));
   for (const id of [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => h.id)) {
-    if (tenuParUnHumain(get(), id) && !estMembreHorsGroupe(get(), id)) continue;
+    if (chezLeurJoueur.has(id) || (tenuParUnHumain(get(), id) && !estMembreHorsGroupe(get(), id))) continue;
     for (const acte of actes) {
       let pose = true;
       while (pose) {

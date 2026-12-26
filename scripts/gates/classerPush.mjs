@@ -65,8 +65,8 @@ export const DOCUMENTAIRE = {
  */
 export const CI_SEULEMENT_DE_GATE = {
   'npm --prefix server ci': {
-    raison: 'install du worker, prérequis de `server:typecheck` et de `godot:coop` — inutile quand ils ne jouent pas',
-    gates: ['server:typecheck', 'godot:coop'],
+    raison: 'install du worker, prérequis de `server:typecheck`, de `godot:coop` et de `malepierre:recette` — inutile quand ils ne jouent pas',
+    gates: ['server:typecheck', 'godot:coop', 'malepierre:recette'],
   },
   [COMMANDE_VERSION_PYTHON_3D]: {
     raison: 'version de CPython du seul `personnage-3d:tests`, sautable avec lui',

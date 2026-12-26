@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { resolveNappes } from '../../../src/noyau/monde/volume/toits';
 import { decorsQuiTraversent } from '../../../src/noyau/monde/decorSousPlafond.testkit';
 
-const SCENES = listerProjetsLivres().flatMap((rel) => parseProject(lireProjetLivre(rel)).scenes);
+const SCENES = listerProjetsLivres().flatMap((rel) => parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).scenes);
 
 describe('aucun décor volumique ne traverse une dalle ni un toit — paquets livrés (#1343)', () => {
   it('les paquets livrés portent des scènes à étage ET des scènes coiffées de toits', () => {

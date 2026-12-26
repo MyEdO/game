@@ -26,7 +26,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant, tientSonCamp } from './combatFlow';
+import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant } from './combatFlow';
 import { bus, EVT } from './bus';
 import { agressionDe, choixAverti, consentir, franchirLaConscience, refuseParSonDieu } from './infraction';
 import { entiteDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
@@ -41,6 +41,7 @@ import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/foo
 import { distanceDeCombat } from './monde/lineOfSight';
 import { tileFromKey, tileKey, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
+import { tientSonCamp } from './objectifDeBataille';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
 import { regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';

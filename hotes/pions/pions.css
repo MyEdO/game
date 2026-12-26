@@ -59,13 +59,16 @@
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
-.barre-de-la-visite > [role], .combat-ecran > .avis-du-sol {
+.barre-de-la-visite > [role], .combat-ecran > :is(.avis-du-sol, .avis-de-la-table) {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
   width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
 }
-.visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
+.visite-de-campagne .glose, :is(.avis-du-sol, .avis-de-la-table) .glose { color: var(--ivoire); }
 .avis-du-sol { z-index: 5; }
 .combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
+/* ce que la table en ligne dit pendant la bataille (`reflet.ts`), au-dessus de la main et du récit */
+.combat-ecran > .avis-de-la-table { top: 92px; bottom: auto; z-index: 6; pointer-events: auto; }
+.combat-ecran > .avis-de-la-table[hidden] { display: none; }
 /* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `plateau.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
 .sol-libre, .visee-au-sol { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
 .zone-marche, .chemin.marche { --zone: #8fc7fa; }
@@ -152,8 +155,6 @@
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
-.ecran-de-la-bande .bande { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ecran-de-la-bande .rang > .qui { flex: 1; }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sol-de-la-carte .route[data-voie="air"] { stroke-dasharray: 10 8; }

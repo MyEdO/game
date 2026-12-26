@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
@@ -45,7 +46,7 @@ function ecartsAuCombatant(ou: string, preset: PresetLivre, c: Combatant): strin
 describe('presets des projets livrés — chaque profil se retrouve au Combatant spawné (#680)', () => {
   const projets = listerProjetsLivres().map((rel) => ({
     rel,
-    narratif: parseProject(lireProjetLivre(rel)).narratif,
+    narratif: parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).narratif,
   }));
 
   it('résolu, spawné sans lever, caractéristiques / M / B / Corruption du profil portés par le Combatant', () => {

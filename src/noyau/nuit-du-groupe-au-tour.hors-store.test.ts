@@ -49,7 +49,7 @@ function groupePose(reglage: Parameters<typeof jeu>[0], sur = carte()): PartieAu
 const haltePar = (site: boolean): WorldMap => ({
   ...carte(),
   regions: [{ id: REGION, label: 'Région de la nuit', profilDeVoyage: { id: TENACE }, provenanceDuProfilDeVoyage: { maison: 'Banc de la nuit.' } }],
-  places: carte().places.map((p) => ({ ...p, region: { id: REGION }, ...(site ? { site: {} } : {}) })),
+  places: carte().places.map((p) => ({ ...p, region: { id: REGION }, ...(site ? { site: { table: { id: 'cite-temple' } } } : {}) })),
 });
 const m1 = (o: PartieAuGroupe) => o.partie.etat().party.find((h) => h.id === 'm1')!;
 

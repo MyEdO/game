@@ -90,7 +90,7 @@ import {
 } from './combatEffects';
 import { startCascade } from './cascade';
 import type { PorteurDuFlow } from './pendings';
-import { condCtx, porteursDeLaCotisation } from './bourseFlow';
+import { condCtx, membresDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
 import type { Get, Set } from './flowTypes';
 
@@ -137,7 +137,7 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
 export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | undefined {
-  const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? porteursDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
+  const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? membresDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
   return porteur && (referentDuNavire(s) ?? referentDuHeros(s, porteur));
 }
 

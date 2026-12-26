@@ -1,5 +1,5 @@
 // Types du navigateur épinglé : mêmes signatures que navigateur.mjs.
-import type { Browser, LaunchOptions, Page } from 'playwright';
+import type { Browser, BrowserContext, LaunchOptions, Page } from 'playwright';
 
 export const EPINGLE: Readonly<{ playwright: string; chrome: string }>;
 
@@ -19,6 +19,7 @@ export function pageServie(
     chemin?: string;
     densite?: number;
     reponses?: Record<string, string>;
+    avant?: (contexte: BrowserContext) => Promise<void>;
   },
   vue: [number, number],
   entrees: Record<string, string>,

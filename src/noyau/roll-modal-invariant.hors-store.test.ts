@@ -218,7 +218,7 @@ function behavioralFloor(): void {
     seedBattleRng(4);
     const { H, E } = freshCombat();
     E.traits = [{ id: 'corruption', arg: 'mineure' }];
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'corruptionDeFinDeCombat' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
   // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.

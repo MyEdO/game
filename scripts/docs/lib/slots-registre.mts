@@ -10,17 +10,28 @@
 //
 // MANDAT et ANGLES MORTS de ce volet : SOURCES UNIQUES `MANDAT_SLOTS` / `ANGLES_MORTS_SLOTS`
 // (`scripts/docs/lib/structures-lexique.mts`) — ils ne se reformulent nulle part.
+import path from 'node:path';
 import { SCHEMA_DEFS } from '../../../src/data/schemas/_registry.generated';
 import { SCHEMA_DEFS_SCENES } from '../../../src/data/schemas/_registry-scenes.generated';
 import { projetDoc } from '../../../src/data/schemas/defs-scenes/projet';
 import type { SchemaDef } from '../../../src/data/schemas/types';
 import { estFeuilleDId, mesureDuParse, reperesDuParse, type CibleDeReference } from '../../../src/data/schemas/grammaire/ref';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
 import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
+import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
+
+/** Le livre de chaque projet livré (`lireLeLivre`), keyé par le nom de document de son paquet. */
+const LIVRES = new Map(listerProjetsLivres().map((rel) =>
+  [path.basename(rel), lireLeLivre(path.join(dossierDesProjetsLivres(), rel))] as const));
+
+/** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, le livre de son projet.
+ *  MyEdO/game#5215 */
+const catalogueDuDocument = (file: string): Catalogue => composerLeJeu({ regles: {}, livre: LIVRES.get(file) });
 
 /**
  * Les defs des DEUX racines, keyées comme le scan key ses documents : par BASENAME. Les defs de
@@ -78,10 +89,10 @@ function auPath(dataset: string, document: unknown, path: readonly PropertyKey[]
   return { porteur, noeud };
 }
 
-/** Les slots d'UN document : chaque repère de son parse de mesure sous le catalogue du processus, rendu en case du
+/** Les slots d'UN document : chaque repère de son parse de mesure sous son catalogue (`catalogueDuDocument`), rendu en case du
  *  document. */
 function slotsDuDocument(dataset: string, schema: SchemaDef['schema'], document: unknown): Slot[] {
-  return jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(schema, document)).map((r) => {
+  return jugerSousCatalogue(catalogueDuDocument(dataset), () => reperesDuParse(schema, document)).map((r) => {
     const { porteur, noeud } = auPath(dataset, document, r.path);
     if (porteur === null || typeof porteur !== 'object' || (!r.parCle && typeof noeud !== 'string'))
       throw new Error(`slots : le repère « ${r.path.map(String).join('.')} » de ${dataset} ne tombe sur aucune chaîne du document parsé.`);
@@ -103,7 +114,7 @@ export function slotsDuParse(scan: Pick<ScanDesReferences, 'brutParNom'>, defs: 
 }
 
 /**
- * Les NŒUDS D'OP que le parse de mesure atteint (`mesureDuParse › ops`, sous le catalogue du processus) dans les documents du scan,
+ * Les NŒUDS D'OP que le parse de mesure atteint (`mesureDuParse › ops`, sous `catalogueDuDocument`) dans les documents du scan,
  * par IDENTITÉ d'objet : un nœud `GameOp` du corpus absent de cet ensemble n'est validé par aucun
  * schéma — ses références échappent au parse.
  */
@@ -112,7 +123,7 @@ export function opsDuParse(scan: Pick<ScanDesReferences, 'brutParNom'>, defs: re
   for (const d of defs) {
     if (!scan.brutParNom.has(d.file)) continue;
     const document = scan.brutParNom.get(d.file);
-    for (const path of jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(d.schema, document)).ops) {
+    for (const path of jugerSousCatalogue(catalogueDuDocument(d.file), () => mesureDuParse(d.schema, document)).ops) {
       const { noeud } = auPath(d.file, document, path);
       if (noeud === null || typeof noeud !== 'object')
         throw new Error(`ops : le repère « ${path.map(String).join('.')} » de ${d.file} ne tombe sur aucun objet du document parsé.`);

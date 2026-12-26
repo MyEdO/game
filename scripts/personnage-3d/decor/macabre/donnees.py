@@ -1,5 +1,5 @@
-"""Données du macabre (#4335) : un GLB par décor `cadavre`, `cheval-mort`, `detritus`, `mare-sang` et
-`cercle-runique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`).
+"""Données du macabre (#4335) : un GLB par décor `cadavre`, `cheval-mort`, `detritus`, `mare-sang`,
+`cercle-runique` et `charnier` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`).
 Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
 dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut). La
 station d'un membre couché (`modele.corps`) est `((x, y), rx, rz)` : la place de son dessous, en demi-côtés de sa boîte
@@ -26,6 +26,8 @@ couvre de part et d'autre, en stations et en degrés ; la part du rayon qu'il aj
   autour de la grande.
 - `cercle-runique` : une dalle ronde à glacis, qui porte une étoile à huit flèches autour d'un moyeu ; huit pierres
   plates bosselées, une rune en relief sur chacune ; un cercle tracé au sol qui passe sous les pierres.
+- `charnier` : une butte de terre lobée ; quatre corps jetés en travers les uns des autres, deux de drap, deux de
+  linceul ; trois crânes ; une cage de côtes ; un bras dressé, sa main ouverte.
 
 Matières : celles des recettes, sauf : le cadavre prend `cuir-tanne`, que sa recette toute de drap ne nomme pas, pour
 ses bottes et sa ceinture, qui sont de cuir, et `chevelure` pour sa calotte ; le cheval prend `corne` pour ses sabots et,
@@ -46,12 +48,16 @@ MATERIAUX = {
                  "drap": ("vet1", "drap-terne"), "os": ("corps", "os")},
     "mare-sang": {**SANG},
     "cercle-runique": {"pierre": ("corps", "pierre-chaos"), "rune": ("accent", "rune-chaos")},
+    "charnier": {**PEAU, "terre": ("corps", "terre-battue"), "drap": ("vet1", "drap-terne"),
+                 "linceul": ("vet2", "toile-ecrue"), "os": ("corps", "os"), "ombre": ("accent", "ombre")},
 }
 
-BUDGET_TRIANGLES = {"cadavre": 4000, "cheval-mort": 4900, "detritus": 2600, "mare-sang": 2000, "cercle-runique": 1900}
+BUDGET_TRIANGLES = {"cadavre": 4000, "cheval-mort": 4900, "detritus": 2600, "mare-sang": 2000, "cercle-runique": 1900,
+                    "charnier": 5200}
 
 ANGLE_LISSE = {"peau": 60, "drap": 60, "cuir": 50, "cheveux": 60, "crin": 60, "corne": 40, "sang": 60, "bois": 40,
-               "terre": 50, "cruche": 50, "os": 50, "pierre": 30, "rune": 30}
+               "terre": 50, "cruche": 50, "os": 50, "pierre": 30, "rune": 30,
+               "linceul": 60, "ombre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : une chair, une étoffe, une
 flaque et une motte sont rondes, une planche, une pierre et une rune gardent leurs arêtes."""
 
@@ -256,4 +262,46 @@ CERCLE = {
                  ((-0.5, -0.25), (-0.5, 0.25))),
                 (((-0.5, -0.35), (0.5, 0.0)), ((0.5, 0.0), (-0.5, 0.35)), ((0.0, -0.18), (0.0, 0.18)))),
     "trace": (0.4, 0.6, 48),
+}
+
+# Charnier : rang du disque de terre, des crânes et du bras dressé dans la recette.
+# `butte` (`modele.tas`) : `hauteur` et `rayon` (parts du rayon du disque), `cotes`, `lobes`, `creux`, `anneaux`.
+# `corps` : (rang de sa boîte, sens où va sa tête le long du grand côté, matériau de son drap, ce dont
+# il s'affaisse sur ceux qui le portent, en demi-hauteurs de sa boîte).
+# `membres` d'un corps (`modele.gisant`) : nom : (matériau, `None` pour celui du corps ; taille ; de chaque côté ;
+# reliefs ; stations [(part du demi-grand côté vers la tête, part du demi-petit côté, demi-axes en demi-hauteurs)]).
+# `cranes` : (rang de sa boîte, ce dont il s'en décale en y, en côtés de la boîte, azimut qu'il regarde) ; `crane` : son
+# profil tourné (part de la hauteur de la boîte, part de son demi-côté), à `pans` pans, une arête au regard ; `orbites` : (azimut depuis le
+# regard, part de la hauteur, demi-côté) de chaque ombre, orbites et nez, et leur `saillie`, en demi-côtés de la boîte.
+# `cotes` : `centre`, `rayon`, `fer` (rayon d'une côte), `places` de chacune le long de y, `pas` de l'arc.
+# `bras`, en parts de son cylindre : `fil` : (écarts en x en rayons, part de la longueur), lissé à `pas` points par
+# tronçon ; `rayons` ; `paume` : (part de la longueur, demi-axes en rayons) ; `doigts` : (écart au bout, part de la
+# longueur) ; `doigt` : rayon.
+CHARNIER = {
+    "terre": 0, "dresse": 8,
+    "butte": {"hauteur": 0.22, "rayon": 0.98, "cotes": 18, "lobes": ((2, 0.4), (5, 0.6)), "creux": 0.16,
+              "anneaux": ((0.0, 1.0), (0.12, 0.97), (0.3, 0.8), (0.75, 0.5), (1.0, 0.0))},
+    "corps": ((1, -1, "drap", 0.0), (2, 1, "linceul", 0.0), (3, 1, "drap", 0.5), (4, -1, "linceul", 0.7)),
+    "membres": {
+        "tunique": (None, (10, 2), (1,), (),
+                    ((0.62, 0.0, 0.7, 0.6), (0.52, 0.0, 1.5, 0.85), (0.3, 0.0, 1.6, 0.98), (0.0, 0.0, 1.3, 0.9),
+                     (-0.22, 0.0, 1.5, 0.85), (-0.34, 0.0, 1.3, 0.6))),
+        "jambe": (None, (7, 2), (-1, 1), (),
+                  ((-0.2, 0.35, 0.7, 0.75), (-0.5, 0.5, 0.62, 0.7), (-0.75, 0.4, 0.5, 0.55), (-0.93, 0.5, 0.36, 0.4))),
+        "pied": ("peau", (6, 1), (-1, 1), (), ((-0.9, 0.48, 0.32, 0.38), (-0.99, 0.62, 0.3, 0.52))),
+        "bras": (None, (6, 2), (-1, 1), (),
+                 ((0.48, 0.62, 0.5, 0.7), (0.22, 0.88, 0.42, 0.6), (-0.02, 0.8, 0.34, 0.44))),
+        "main": ("peau", (6, 1), (-1, 1), (), ((0.0, 0.8, 0.26, 0.3), (-0.16, 0.76, 0.36, 0.24))),
+        "tete": ("peau", (10, 2), (1,), ((3.0, 0, 0.7, 24, 0.2),),
+                 ((0.56, 0.0, 0.45, 0.45), (0.68, 0.0, 0.6, 0.62), (0.8, 0.0, 0.8, 0.8), (0.9, 0.0, 0.8, 0.82),
+                  (0.99, 0.0, 0.45, 0.5))),
+    },
+    "cranes": ((5, 0.0, -110), (6, 0.0, -70), (7, -0.95, -85)),
+    "crane": ((0.0, 0.42), (0.12, 0.56), (0.3, 0.58), (0.4, 0.92), (0.72, 0.96), (0.91, 0.66), (1.0, 0.2)),
+    "pans": 10, "orbites": ((18, 0.56, 0.22), (-18, 0.56, 0.22), (0, 0.36, 0.14)), "saillie": 0.3,
+    "cotes": {"centre": (0.56, 0.02, 0.09), "rayon": 0.15, "fer": 0.016, "places": (-0.13, -0.04, 0.05, 0.14),
+              "pas": 8},
+    "bras": {"fil": ((1.5, -0.1), (0.4, 0.2), (-0.35, 0.45), (0.0, 0.74)), "pas": 3, "rayons": (1.1, 0.72),
+             "paume": ((0.72, 0.7, 0.5), (0.78, 1.15, 0.55), (0.86, 1.1, 0.5)),
+             "doigts": ((-2.3, 0.89), (-0.95, 0.98), (0.0, 0.995), (0.95, 0.975)), "doigt": 0.26},
 }

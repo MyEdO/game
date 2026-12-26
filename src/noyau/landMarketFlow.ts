@@ -68,8 +68,18 @@ import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import { garanti } from '../lib/garanti';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
-  payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe,
-  cotisationDeLaCompagnie, perHead, porteursDeLaCotisation,
+  payFromGroup,
+  distributeCredit,
+  bourseCouvre,
+  conditionCtxDe,
+  refusDuMontant,
+  debitsDesPorteurs,
+  faitsDuMouvement,
+  mouvementDeLaBourseDuGroupe,
+  beneficiairesDeLaCotisation,
+  perHead,
+  porteursDeLaCotisation,
+  cotisationDeLaCompagnie,
 } from './bourseFlow';
 import {
   type LandMarketProfile,
@@ -696,7 +706,7 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
   const { prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = perHead(vueDuMarche(s).party, prix);
+  const credits = perHead(beneficiairesDeLaCotisation(vueDuMarche(s)), prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, porteur, lot, prix, credits, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),

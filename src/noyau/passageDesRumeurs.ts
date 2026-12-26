@@ -23,7 +23,8 @@ import type { Get, Set } from './flowTypes';
 import { griefsDuMonde } from './griefs';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { aCours, avecLaRumeur, cleDeLaRumeur, memeSujet, rumeursDe, type RumeurQuiVoyage } from './rumeurs';
-import { journaliserLaRumeur, lieuxConnus, pisteDeLaRumeur } from './rumeursFlow';
+import { faitNouvelle, gardesSues, lieuxConnus, observatrice } from './renseignement';
+import { journaliserLaRumeur, pisteDeLaRumeur } from './rumeursFlow';
 import { estTenueParUnSiege } from './sieges';
 import { siteAFouiller } from './sites';
 import { seParlent } from './tourDeCampagne';
@@ -32,11 +33,11 @@ import { placeById } from './worldMap';
 type EtatDuPassage = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Les rumeurs que la compagnie `de` a à dire, chacune telle que `vers` la garderait au lieu `lieu` : celle d'un site vu de
- *  ses yeux est du jour et de ce lieu ; aucune qui n'aurait plus cours chez `vers` (`aCours`). PUR. */
+ *  ses yeux est du jour et de ce lieu, celle d'une garnison comptée garde son jour ; aucune qui n'aurait plus cours chez `vers` (`aCours`). PUR. */
 const aDire = (s: Jeu, de: IdDeCompagnie, vers: IdDeCompagnie, lieu: IdDeLieu): RumeurQuiVoyage[] => rumeursDe(s, de).flatMap((r): RumeurQuiVoyage[] => {
   if (r.genre === 'prix') return [];
-  const { vue, ...dite } = r.genre === 'site' ? r : { ...r, vue: undefined };
-  const passee = { ...dite, porteur: vers, ...(vue ? { neeA: lieu, jour: dayIndex(s.gameTime) } : {}) } as RumeurQuiVoyage;
+  const { vue, ...dite } = r.genre === 'detenteur' ? { ...r, vue: undefined } : r;
+  const passee = { ...dite, porteur: vers, ...(vue && r.genre === 'site' ? { neeA: lieu, jour: dayIndex(s.gameTime) } : {}) } as RumeurQuiVoyage;
   return aCours(s, passee) ? [passee] : [];
 });
 
@@ -47,10 +48,17 @@ const resteAFouiller = (s: Jeu, lieu: IdDeLieu): boolean => {
 };
 
 /** La compagnie `r.porteur` sait-elle déjà ce que dit la rumeur `r` : un site dans son brouillard, un objet qu'elle tient ou
- *  dont elle est dite tenir, ou une rumeur du même sujet (`memeSujet`). PUR. */
-const saitDeja = (s: Jeu, r: RumeurQuiVoyage): boolean => rumeursDe(s, r.porteur).some((x) => memeSujet(r, x)) || (r.genre === 'site'
-  ? lieuxConnus(s, r.porteur).has(r.lieu)
-  : r.compagnie.id === r.porteur || griefsDuMonde(s).some((g) => g.objet.uid === r.objet.id && g.compagnie === r.porteur));
+ *  dont elle est dite tenir, ou une rumeur du même sujet (`memeSujet`) ; d'une garnison, ce qu'elle en sait est au moins aussi frais, ou n'en diffère
+ *  guère (`faitNouvelle`). PUR. */
+function saitDeja(s: Jeu, r: RumeurQuiVoyage): boolean {
+  if (r.genre === 'garnison') {
+    const su = gardesSues(s, observatrice(s, r.porteur))(r.lieu);
+    return su !== undefined && (su.dOu === 'vue' || su.jour >= r.jour || !faitNouvelle(su, r.hommes));
+  }
+  return rumeursDe(s, r.porteur).some((x) => memeSujet(r, x)) || (r.genre === 'site'
+    ? lieuxConnus(s, r.porteur).has(r.lieu)
+    : r.compagnie.id === r.porteur || griefsDuMonde(s).some((g) => g.objet.uid === r.objet.id && g.compagnie === r.porteur));
+}
 
 /** Ce que la compagnie `de` apprendrait à la compagnie `vers` au lieu `lieu` (`aDire`) : rien qu'elle sache, ni aucun site où il
  *  ne reste rien ; la plus récente d'abord. PUR. */
@@ -65,9 +73,9 @@ const duMemeBord = (s: Jeu, a: Compagnie, b: Compagnie): boolean => (a.faction !
 const ordresDe = (s: Jeu, c: Compagnie) => (c.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.ordres : undefined);
 
 /** La compagnie `c` saurait-elle se servir de la rumeur `r` : tenue par un siège, de toute rumeur ; de l'IA, de celle d'un
- *  site, quand son profil explore. PUR. */
+ *  site, quand son profil explore, et de celle d'une garnison, quand il conquiert. PUR. */
 const saitSenServir = (s: Jeu, c: Compagnie, r: RumeurQuiVoyage): boolean =>
-  estTenueParUnSiege(s, c.id) || (r.genre === 'site' && (ordresDe(s, c)?.buts.explorer ?? 0) > 0);
+  estTenueParUnSiege(s, c.id) || (r.genre !== 'detenteur' && (ordresDe(s, c)?.buts[r.genre === 'site' ? 'explorer' : 'conquerir'] ?? 0) > 0);
 
 /** Ce que la compagnie `vers` paie à la compagnie `de` la rumeur `r`, en sous de cuivre (règle `rumeur-prix`) ; `null` : elle se
  *  donne, entre gens du même bord (`duMemeBord`), à qui ne saurait s'en servir, ou règle éteinte. Valeur maison. PUR.
@@ -113,7 +121,7 @@ export function passerLesRumeurs(get: Get, set: Set): void {
     for (const de of auLieu) {
       if (de === vers || de.position!.lieu !== lieu || estTenueParUnSiege(s, de.id) || !parlent(de, vers, lieu)) continue;
       for (const r of aApprendre(s, de.id, vers.id, lieu)) {
-        if (rumeursDe(get(), vers.id).some((x) => memeSujet(r, x))) continue;
+        if (saitDeja(get(), r)) continue;
         const prix = prixDeLaRumeur(s, de, vers, r);
         if (prix === null) apprendre(get, set, r, de.id);
         else if (!estTenueParUnSiege(s, vers.id) && !refusDuReceveur(get(), de, prix) && !refusDeLAcheteuse(get(), vers, prix)) acheter(get, set, r, de.id, prix);
@@ -139,7 +147,7 @@ function refusDeCeder(s: EtatDuPassage, vers: Compagnie, r: RumeurQuiVoyage, pri
 
 /** Les gestes du groupe sur les rumeurs au lieu où il se tient, un tour en cours, auprès de chaque compagnie de l'IA qui lui
  *  parle : la plus récente de celles qu'elle vendrait, contre son prix ou une Faveur mineure de l'un de ses héros, un à la fois
- *  pour chaque compagnie ; et chacune des siennes dont elle saurait se servir. Rien pour un groupe qu'une compagnie emploie. PUR.
+ *  pour chaque compagnie ; et chacune des siennes dont elle saurait se servir, une garnison si elle ignore ce qu'il en sait. Rien pour un groupe qu'une compagnie emploie. PUR.
  *  LRC 036 l.75 ; DSLF 066 l.13 ; LDB 23 l.139-147 */
 export function gestesDeRumeur(s: EtatDuPassage): GesteDeRumeur[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
@@ -156,7 +164,7 @@ export function gestesDeRumeur(s: EtatDuPassage): GesteDeRumeur[] {
     return [
       ...aVendre.map((o): GesteDeRumeur => ({ ...o, axe: 'acheterLaRumeur', refus: refusDuReceveur(s, c, o.prix) ?? refusDuMontant(s, fromBrass(o.prix), cotisationDeLaCompagnie(s, groupe.id)) })),
       ...aVendre.flatMap((o) => s.party.filter((h) => !h.dead).map((h): GesteDeRumeur => ({ ...o, axe: 'payerDUneFaveur', heros: h.id, refus: dejaDue }))),
-      ...aDire(s, groupe.id, c.id, lieu).filter((r) => saitSenServir(s, c, r)).map((rumeur): GesteDeRumeur => {
+      ...aDire(s, groupe.id, c.id, lieu).filter((r) => saitSenServir(s, c, r) && (r.genre !== 'garnison' || !saitDeja(s, r))).map((rumeur): GesteDeRumeur => {
         const prix = prixDeLaRumeur(s, groupe, c, rumeur);
         return { compagnie: c.id, axe: 'cederLaRumeur', valeur: `${c.id}/${cleDeLaRumeur(rumeur)}`, rumeur, prix, refus: refusDeCeder(s, c, rumeur, prix, rumeur.genre === 'site' && vues.has(rumeur.lieu)) };
       }),

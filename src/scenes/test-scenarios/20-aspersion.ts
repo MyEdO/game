@@ -15,7 +15,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * `enemies[i].kind = 'heros'` pour tout membre `side:'allie'` (même précédent que le cheval montable
  * d'`entrainement.ts`) ; `ai:true` l'IA-pilote pour que le joueur n'ait pas à jouer son tour.
  *
- * Victoire = `surviveRounds` (aucun véritable adversaire n'est nécessaire : `victoryConditionMet`
+ * Victoire = `surviveRounds` (aucun véritable adversaire n’est nécessaire : `issueDeLObjectif`
  * l'évalue sur `battle.round`, pas sur `enemiesAlive`) — le combat reste ouvert assez de Rounds pour
  * observer les deux issues de `suffocationTick` (#477) : aspergée = immunisée ce Round / non aspergée
  * = suffoque (−1 PB), sans qu'un ennemi hostile ne parasite la démonstration.

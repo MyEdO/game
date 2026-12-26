@@ -80,7 +80,7 @@ const POSITIONS_OUVERTES = [
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'sea-navigation.json::.zones[].reperes[]',
-  'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables-de-coque.json::[].souffle.bandes[]', 'tables.json::[].entries[]',
+  'ship-construction.json::.standard[].lengthM', 'sites.json::[].entries[]', 'structure-criticals.json::.entries[]', 'tables-de-coque.json::[].souffle.bandes[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
 /** Les paliers d'une jauge n'ont pas de domaine déclaré : un bout chiffré y arrête le score, `null` le laisse libre. */

@@ -1,6 +1,6 @@
 """Données des arbres (#4335) : un GLB par décor `arbre`, `grand-chene`, `hetre`, `orme`, `saule`, `pin`, `arbre-mort`, `souche`,
-`buisson`, `fromager`, `paletuvier` et `racines-etrangleuses` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
-corpus : proportions d'adaptation, en mètres dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y,
+`buisson`, `arbre-mutant`, `racines-tentacules`, `ronces-noires`, `fromager`, `paletuvier` et `racines-etrangleuses` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
+corpus, hors le dessin `svg` d'`arbre-mutant`, `racines-tentacules` et `ronces-noires` dans `props.json`, qui les dirige : proportions d'adaptation, en mètres dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y,
 z vers le haut, origine à l'ancre) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
 - `arbre` : le chêne, un feuillu élancé (l'enveloppe monte à 4,5 m pour 0,95 m de rayon). Tronc à section lobée, évasé
@@ -24,6 +24,11 @@ z vers le haut, origine à l'ancre) ; un azimut est un angle en degrés dans le 
 - `souche` : le pied d'un arbre abattu. Fût à contreforts, coupe en gradins vers un cœur creusé, fendue de gerces,
   entaille d'abattage d'un côté et charnière d'éclats arrachés à sa lèvre, racines qui plongent.
 - `buisson` : une touffe de masses de feuillage inégales portées par des tiges qui se voient à la base.
+- `arbre-mutant` : un chicot noir, tordu en S, un visage au tronc : trois yeux d'os à pupille fendue, une gueule
+  d'ombre à dents, chacun cerné d'un bourrelet ; des branches en bras, leurs bouts crochus ; des racines qui rampent.
+- `racines-tentacules` : une masse ronde à demi enfouie, un œil au front ; huit tentacules effilés qui rampent, ceux
+  que l'enveloppe laisse monter se dressent, le bout enroulé.
+- `ronces-noires` : un dôme de tiges en arc d'un bord à l'autre, hérissées d'épines, sur une masse d'ombre ; des baies.
 - `fromager` : le géant de la canopée. Fût gris, droit et nu sur huit mètres, à quatre contreforts en lames minces ; le
   houppier, tout en haut, est un parasol à deux étages d'où pendent des lianes.
 - `paletuvier` : l'arbre de la mangrove, dressé hors de l'eau sur ses racines échasses en arceaux, le fût pris entre
@@ -33,13 +38,17 @@ z vers le haut, origine à l'ancre) ; un azimut est un angle en degrés dans le 
 
 Matières : celles des recettes : `ecorce` pour le chêne et l'orme, `ecorce-hetre`, grise et lisse, `ecorce-pin`, rousse,
 en plaques, `bois-mort` pour l'arbre mort et la souche. Le buisson prend `ecorce`, que sa recette ne nomme pas, pour
-ses tiges. Le catalogue n'a pas d'aiguilles : celles du pin prennent `feuillage`, la seule matière végétale.
+ses tiges. Les trois décors corrompus gardent la `pierre-chaos` de leur recette, noire, et prennent `os` et `ombre` pour
+leurs yeux et leur gueule, `ombre`, `corne` et `chapeau-rouge` pour le dedans, les épines et les baies des ronces, que
+leurs recettes ne nomment pas. Le catalogue n'a pas d'aiguilles : celles du pin prennent `feuillage`, la seule matière végétale.
 
 Saisons (`SELON`, par décor et par saison de `src/data/weather.json`) : la couleur que prend l'emplacement `vegetal`,
 qui teint la texture neutre du feuillage ; l'été, sans entrée, est le feuillage tel que bâti ; l'hiver, sans palette,
 cache le feuillage des `CADUCS` et montre leur ramure nue (`modele.py`)."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
+NOIR = {"ecorce": ("bois", "pierre-chaos")}
+REGARD = {"os": ("corps", "os"), "ombre": ("accent", "ombre")}
 MATERIAUX = {
     "arbre": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
     "grand-chene": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
@@ -50,6 +59,9 @@ MATERIAUX = {
     "arbre-mort": {"bois-mort": ("bois", "bois-mort")},
     "souche": {"bois-mort": ("bois", "bois-mort")},
     "buisson": {"tiges": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
+    "arbre-mutant": {**NOIR, **REGARD},
+    "racines-tentacules": {**NOIR, **REGARD},
+    "ronces-noires": {**NOIR, "ombre": ("accent", "ombre"), "epine": ("accent", "corne"), "baie": ("accent", "chapeau-rouge")},
     "fromager": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
     "paletuvier": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage"), "bois-mort": ("bois", "bois-mort")},
     "racines-etrangleuses": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage"), "pierre": ("corps", "pierre-atre"),
@@ -70,9 +82,10 @@ SELON = {
 
 # Triangles montrés à la fois : d'un décor caduc, la plus lourde de ses deux tenues, en feuilles ou en ramure d'hiver.
 BUDGET_TRIANGLES = {"arbre": 4000, "grand-chene": 9500, "hetre": 4000, "orme": 4000, "saule": 6000, "pin": 4000, "arbre-mort": 1500, "souche": 1200, "buisson": 2000,
+                    "arbre-mutant": 3000, "racines-tentacules": 2200, "ronces-noires": 5000,
                     "fromager": 5000, "paletuvier": 5000, "racines-etrangleuses": 9000}
 
-ANGLE_LISSE = {"ecorce": 40, "bois-mort": 40, "tiges": 40, "feuillage": 5, "pierre": 20, "ombre": 20}
+ANGLE_LISSE = {"ecorce": 40, "bois-mort": 40, "tiges": 40, "feuillage": 5, "pierre": 20, "os": 60, "ombre": 60, "epine": 30, "baie": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : le feuillage reste facetté."""
 
 RETRAIT = 0.0005
@@ -91,6 +104,8 @@ SECTIONS = {
     "branche-morte": {"cotes": 6, "stries": 0.14, "grain": 0.07, "torsion": 0.8, "pas": 2, "ecart": 0.022, "pointe": 4.0},
     "racine": {"cotes": 6, "stries": 0.15, "grain": 0.07, "torsion": 0.0, "pas": 2, "ecart": 0.012, "pointe": 2.5},
     "tige": {"cotes": 4, "stries": 0.0, "grain": 0.10, "torsion": 0.0, "pas": 2, "ecart": 0.012, "pointe": 2.0},
+    "tentacule": {"cotes": 7, "stries": 0.05, "grain": 0.03, "torsion": 0.0, "pas": 3, "ecart": 0.0, "pointe": 1.5},
+    "ronce": {"cotes": 5, "stries": 0.10, "grain": 0.05, "torsion": 0.0, "pas": 2, "ecart": 0.010, "pointe": 1.0},
     "tronc-a-lames": {"cotes": 20, "stries": 0.05, "grain": 0.02, "torsion": 0.0, "pas": 2, "ecart": 0.0, "pointe": 2.0},
     "echasse": {"cotes": 6, "stries": 0.10, "grain": 0.06, "torsion": 0.0, "pas": 3, "ecart": 0.010, "pointe": 1.5},
 }
@@ -386,6 +401,7 @@ ARBRES = {
 }
 
 ARBRE_MORT = {
+    "section": "branche-morte",             # celle de ses branches (`SECTIONS`)
     "chemin": [(0.0, 0.0, 0.0), (0.03, -0.02, 0.60), (-0.04, 0.03, 1.15), (0.02, 0.0, 1.60)],
     "rayons": [0.150, 0.142, 0.125, 0.112],
     "contreforts": ((-25, 115, 200, 290), 0.42, 0.14, 3),
@@ -418,6 +434,86 @@ ARBRE_MORT = {
         {"chemin": [(0.06, -0.04, 0.20), (0.20, -0.12, 0.09), (0.37, -0.15, 0.03)], "rayons": [0.075, 0.050, 0.020]},
         {"chemin": [(-0.07, 0.05, 0.18), (-0.17, 0.17, 0.08), (-0.20, 0.32, 0.03)], "rayons": [0.070, 0.046, 0.018]},
     ],
+}
+
+OEIL = (0.62, 0.20, 0.50, 0.62)
+"""La pupille d'un œil (`modele.oeil`), en fractions de son rayon : sa place vers le dehors, ses demi-axes en travers, vers
+le dehors et en hauteur."""
+
+ARBRE_MUTANT = {
+    "section": "tentacule",
+    "chemin": [(0.0, 0.0, 0.0), (0.07, 0.0, 0.50), (-0.08, 0.0, 1.05), (0.05, 0.0, 1.50), (0.03, 0.0, 1.85)],
+    "rayons": [0.23, 0.195, 0.185, 0.150, 0.105],
+    "contreforts": ((-90, -10, 70, 180), 0.40, 0.14, 3),
+    "creux": [],
+    # visage : hauteur, azimut et rayon (m) de chaque œil ; part du rayon du tronc où s'enfoncent yeux et gueule ;
+    # gueule : hauteur, azimut, demi-hauteur, demi-largeur, demi-profondeur (m) ; ses dents, par rangée : sens, places
+    # (parts de la demi-largeur), demi-côté et longueur (fractions de la demi-hauteur, puis du demi-côté) ; bourrelet
+    # comme celui d'`ARBRE_MORT`
+    "visage": {"yeux": ((1.13, -112, 0.058), (1.17, -62, 0.050), (1.60, -80, 0.036)), "enfonce": 0.86,
+               "gueule": (0.86, -84, 0.085, 0.120, 0.055),
+               "dents": ((1, (-0.55, -0.1, 0.35), 0.22, 3.4), (-1, (-0.3, 0.15, 0.6), 0.22, 3.2)),
+               "bourrelet": (1.15, 0.12, 0.22, 10, 0.03)},
+    "branches": [
+        {"chemin": [(0.03, 0.0, 1.78), (-0.07, 0.0, 2.12), (0.04, 0.0, 2.45), (-0.02, 0.0, 2.72), (-0.13, 0.0, 2.77), (-0.18, 0.0, 2.66)],
+         "rayons": [0.105, 0.085, 0.066, 0.048, 0.034, 0.020], "casse": False},
+        {"chemin": [(0.03, 0.0, 1.50), (0.27, 0.0, 1.86), (0.52, 0.01, 2.06), (0.74, 0.0, 2.17), (0.88, 0.0, 2.05), (0.84, 0.0, 1.88)],
+         "rayons": [0.105, 0.085, 0.070, 0.050, 0.036, 0.018], "casse": False},
+        {"chemin": [(0.50, 0.01, 2.05), (0.62, -0.05, 2.02), (0.72, -0.06, 1.92), (0.68, -0.05, 1.79)],
+         "rayons": [0.050, 0.040, 0.030, 0.014], "casse": False},
+        {"chemin": [(0.38, 0.0, 1.96), (0.44, 0.05, 2.20), (0.38, 0.05, 2.38), (0.26, 0.04, 2.41), (0.22, 0.04, 2.32)],
+         "rayons": [0.055, 0.044, 0.034, 0.024, 0.014], "casse": False},
+        {"chemin": [(-0.02, 0.0, 1.32), (-0.26, 0.0, 1.62), (-0.48, 0.0, 1.76), (-0.62, 0.0, 1.96), (-0.60, 0.0, 2.14), (-0.50, 0.0, 2.17)],
+         "rayons": [0.095, 0.078, 0.062, 0.046, 0.032, 0.018], "casse": False},
+        {"chemin": [(-0.46, 0.0, 1.75), (-0.63, -0.03, 1.75), (-0.77, -0.03, 1.84), (-0.82, -0.02, 1.98), (-0.75, -0.02, 2.05)],
+         "rayons": [0.050, 0.042, 0.032, 0.022, 0.013], "casse": False},
+        {"chemin": [(-0.52, 0.0, 1.80), (-0.64, 0.03, 1.62), (-0.74, 0.03, 1.54), (-0.79, 0.02, 1.62)],
+         "rayons": [0.040, 0.032, 0.022, 0.012], "casse": False},
+    ],
+    "racines": [
+        {"chemin": [(0.10, -0.02, 0.24), (0.34, -0.05, 0.09), (0.60, -0.10, 0.06), (0.80, -0.08, 0.07), (0.88, -0.06, 0.12)],
+         "rayons": [0.105, 0.080, 0.056, 0.036, 0.016]},
+        {"chemin": [(-0.10, -0.02, 0.24), (-0.34, 0.0, 0.09), (-0.58, -0.06, 0.06), (-0.78, -0.05, 0.07), (-0.87, -0.03, 0.12)],
+         "rayons": [0.105, 0.080, 0.056, 0.036, 0.016]},
+        {"chemin": [(0.0, -0.10, 0.22), (0.03, -0.32, 0.08), (-0.03, -0.50, 0.05), (0.02, -0.64, 0.04)],
+         "rayons": [0.095, 0.070, 0.046, 0.018]},
+        {"chemin": [(-0.05, -0.08, 0.20), (-0.24, -0.26, 0.07), (-0.38, -0.32, 0.05), (-0.50, -0.30, 0.04)],
+         "rayons": [0.080, 0.058, 0.038, 0.016]},
+        {"chemin": [(0.04, 0.08, 0.20), (0.14, 0.18, 0.08), (0.26, 0.22, 0.04)], "rayons": [0.080, 0.055, 0.020]},
+    ],
+}
+
+# Racines rampantes, en mètres. `masse` : centre et demi-axes ; `oeil` : centre, azimut du regard et ce dont il monte,
+# rayon, brin de sa paupière (fraction du rayon) ; `rayon` d'un bras à son pied et son `fuseau` (parts, une par point) ;
+# `bras` : le cap de chacun et ses points (distance à l'axe sur ce cap, écart vers sa gauche, hauteur).
+RAMPE = ((0.10, 0.0, 0.10), (0.34, 0.03, 0.07), (0.56, -0.05, 0.06), (0.74, -0.02, 0.05), (0.78, 0.09, 0.06), (0.70, 0.13, 0.06))
+"""Un bras qui rampe, le bout enroulé à plat."""
+TENTACULES = {
+    "masse": ((0.0, 0.0, 0.05), (0.27, 0.26, 0.24)),
+    "oeil": ((0.0, -0.19, 0.17), -90, 0.35, 0.085, 0.24),
+    "rayon": 0.078, "fuseau": (1.15, 1.0, 0.84, 0.64, 0.44, 0.24),
+    "bras": (
+        (0, ((0.10, 0.0, 0.12), (0.40, 0.02, 0.10), (0.66, 0.0, 0.17), (0.80, 0.0, 0.30), (0.70, 0.0, 0.38), (0.62, 0.0, 0.31))),
+        (184, ((0.10, 0.0, 0.12), (0.38, -0.02, 0.12), (0.62, 0.0, 0.22), (0.77, 0.0, 0.37), (0.66, 0.0, 0.45), (0.58, 0.0, 0.37))),
+        (84, ((0.08, 0.0, 0.14), (0.34, 0.0, 0.18), (0.58, 0.02, 0.32), (0.74, 0.02, 0.46), (0.64, 0.02, 0.54), (0.56, 0.02, 0.45))),
+        (138, ((0.08, 0.0, 0.14), (0.28, 0.0, 0.20), (0.46, 0.0, 0.33), (0.56, 0.0, 0.43), (0.47, 0.0, 0.50), (0.40, 0.0, 0.42))),
+        (40, ((0.08, 0.0, 0.14), (0.30, 0.0, 0.18), (0.48, 0.0, 0.30), (0.58, 0.0, 0.40), (0.49, 0.0, 0.46), (0.42, 0.0, 0.38))),
+        (-38, RAMPE), (-92, RAMPE), (-134, RAMPE),
+    ),
+}
+
+# Ronces, en mètres. `ombre` : rayon et hauteur de la masse du dedans ; `nombre` de tiges ; `ecart` (degrés) de leur
+# arrivée à l'opposé de leur départ, `hauteur` de leur sommet et `passe`, l'écart de leur milieu au centre (tirés) ;
+# `rayon` de l'emprise d'une tige (tiré) ; `arc` : par point, sa part du rayon du côté du départ, ou de l'arrivée si elle est négative, sa
+# part de la hauteur, sa part de l'écart du milieu ; `rayons` d'une tige ; `pas` : anneaux d'une épine à la suivante ;
+# `foyer` : la hauteur du point d'où elles rayonnent ; `epine` : son demi-pied et sa longueur ; `baies` : rangs des
+# tiges qui en portent, `baie` : leur rayon.
+RONCES = {
+    "ombre": (0.44, 0.52), "nombre": 16, "ecart": 75, "hauteur": (0.46, 0.80), "passe": (-0.34, 0.34), "rayon": (0.42, 0.60),
+    "arc": ((0.93, 0.0, 0.0), (0.95, 0.42, 0.2), (0.68, 0.82, 0.7), (0.0, 1.0, 1.0), (-0.68, 0.82, 0.7), (-0.95, 0.42, 0.2),
+            (-0.93, 0.0, 0.0)),
+    "rayons": [0.036, 0.034, 0.031, 0.028, 0.027, 0.025, 0.022],
+    "pas": 2, "foyer": 0.15, "epine": (0.020, 0.105), "baies": (1, 3, 6, 9, 11, 14), "baie": 0.034,
 }
 
 SOUCHE = {

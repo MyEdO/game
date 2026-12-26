@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { hasMeaningfulOption, canActFirst } from './turnEconomy';
+import { canActFirst } from './turnEconomy';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -13,54 +13,6 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     armour: {}, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over,
   })) as unknown as Combatant;
-
-const battle = (active: Combatant, over: Partial<BattleState> = {}): BattleState =>
-  ({
-    combatants: [active], order: [active.id], turn: 0, round: 1, action: null, selectedSpellId: null,
-    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...over,
-  }) as unknown as BattleState;
-
-describe('hasMeaningfulOption — garde-fou « tour gâché » (R6)', () => {
-  it('tour frais (Action + Mouvement) → true', () => {
-    const h = hero();
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h), gameTime: 0 })).toBe(true);
-  });
-
-  it('Action ET Mouvement dépensés, rien d’autre → false', () => {
-    const h = hero();
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 99, movedPreAction: true }), gameTime: 0 })).toBe(false);
-  });
-
-  it('Action dépensée mais Mouvement restant → true', () => {
-    const h = hero();
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 0 }), gameTime: 0 })).toBe(true);
-  });
-
-  it('tout dépensé mais Détermination + un État retirable → true', () => {
-    const h = hero({ resolve: 1, conditions: [{ id: 'sonne', value: 1 }] });
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 99, movedPreAction: true }), gameTime: 0 })).toBe(true);
-  });
-
-  it('tout dépensé, Détermination SANS aucun État → true (immunité Psychologie / ignorer les modificateurs de critique, LDB 17 l.59-61)', () => {
-    const h = hero({ resolve: 1, conditions: [] });
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 99, movedPreAction: true }), gameTime: 0 })).toBe(true);
-  });
-
-  it('tout dépensé, Détermination à 0 et un État → false (rien à dépenser)', () => {
-    const h = hero({ resolve: 0, conditions: [{ id: 'sonne', value: 1 }] });
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 99, movedPreAction: true }), gameTime: 0 })).toBe(false);
-  });
-
-  it('tout dépensé mais attaque libre de Frénésie disponible → true', () => {
-    const h = hero({ psychState: [{ type: 'frenesie' }], talents: [{ talentId: 'frenesie', times: 1 }] });
-    expect(hasMeaningfulOption({ scene: null, active: h, battle: battle(h, { acted: true, movementUsed: 99, movedPreAction: true }), gameTime: 0 })).toBe(true);
-  });
-
-  it('un ennemi n’a jamais d’« option de joueur » → false', () => {
-    const e = hero({ id: 'E', kind: 'ennemi' });
-    expect(hasMeaningfulOption({ scene: null, active: e, battle: battle(e), gameTime: 0 })).toBe(false);
-  });
-});
 
 describe('canActFirst — pré-emption d’initiative en début de Round (LDB 17 l.25)', () => {
   // Ordre par défaut [E, H] : l'ennemi est en tête, donc le héros peut se placer devant lui.

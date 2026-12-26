@@ -1,0 +1,13 @@
+{
+  "model": "decor--pan-de-mur-gothique.glb",
+  "model_sha256": "1891eea7027d47a3eef2dbc4e1b67c81e32988a3cc0bc7fc5ab4f5b39ff725ae",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
