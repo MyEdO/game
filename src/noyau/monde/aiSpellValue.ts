@@ -123,6 +123,7 @@ import {
   type NoeudABranches,
   spellOpsVisees,
   type ConditionCtx,
+  type TriggeredEffect,
 } from '../../engine/flowCore';
 import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
@@ -202,6 +203,7 @@ import { effectSourcesOf, type TriggerSource } from '../triggeredEffects';
 import {
   auraPosee,
   effetsDuRound,
+  foisParRound,
   manqueDe,
   MESURE_DES_OPS,
   nullifieUnType,
@@ -216,6 +218,7 @@ import {
   voirDansLeNoir,
   type MesureDOp,
   type Mesurage,
+  type PriseSurLeTour,
 } from './mesureDesOps';
 import { aurasDeLActeur } from './auras';
 import { chefDeGuerreDe, COMMANDEMENT } from './commandTeam';
@@ -416,6 +419,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   indice?: number;
   /** Ne compter que les coups, sans leurs effets à la touche. */
   coupNu?: true;
+  /** Le lanceur se tient hors de la zone que ses effets posent. */
+  horsDeSaZone?: boolean;
   /** Les ops sont des passifs que leur sujet porte, non des effets qu'il reçoit. */
   passifs?: true;
   /** Les faits de la touche dont l'op est la suite, que lisent ses Conditions. */
@@ -568,7 +573,9 @@ export function spellTargetHarm(caster: Combatant, target: Combatant, spell: Spe
   const { effects } = sortDecide(caster, sortDeplie(caster, spell, target, cat, drs), [target], ctx);
   const frappe = missileComponent(caster, target, spell, cat, drs);
   const touchee = { ...ctx, ...faitsDeLaFrappe(frappe, target) };
-  return frappe + Math.max(0, -bienfaitDesEffets(caster, target, issuesDesEffets(caster, target, effects, touchee), touchee, 'cible'));
+  // Il ne désigne pas les siens à un mal.
+  return frappe + Math.max(0, -bienfaitDesEffets(caster, target, issuesDesEffets(caster, target, effects, touchee), touchee, 'cible'))
+    + (effectivelyHostile(caster, target) ? valeurDesRepartitions(caster, effects, [target], touchee) : 0);
 }
 
 /** Les faits que lisent les Conditions d'un effet après une frappe qui inflige `blessures` à `cible`. */
@@ -657,33 +664,44 @@ function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalo
   return chances.length ? FORCE_DUNE_INCANTATION_ACQUISE * chances.reduce((n, p) => n + p, 0) / chances.length : 0;
 }
 
-/** Ce que vaut par Round une fiche face à un adversaire : son meilleur coup donné ou son incantation, le corps à corps seul d'un
- *  frénétique, le coup qu'elle reçoit de lui en moins, et son Mouvement. LDB 21 l.33 */
-function forceEnCombat(c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const { coupNu: nu, lieu, sourceSpellId } = ctx;
+/** Ce que vaut par Round l'Action que la fiche de `c` lui permet face à `adverse` : son meilleur coup donné ou son incantation, au
+ *  seul corps à corps pour un frénétique ; d'une `sorte`, ce qu'il fait au corps à corps, ou sans lui. LDB 21 l.33 */
+function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, lieu, sourceSpellId }: OpEvalCtx, cat: Catalogue, sorte?: 'melee' | 'distance'): number {
+  if (!canTakeAction(c, cat) || isActionLocked(c, cat)) return 0;
   const { interdit } = conditionGating(c, cat);
   const furieux = isFrenzied(c);
-  const sien = (): number => {
-    const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((sorte) => !interdit.has(sorte)).map((sorte) => meilleurCoup(c, adverse, cat, { sorte, nu, lieu })));
-    return !furieux && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup;
-  };
-  const marche = finite(effectiveMovement(c, cat), 0);
-  const vol = (mouvementDeVol(c, cat) ?? 0) / METRES_PAR_POINT.marche;
-  return (canTakeAction(c, cat) && !isActionLocked(c, cat) ? (1 + attaquesDeFrenesie(c, cat)) * sien() : 0) - meilleurCoup(adverse, c, cat, { nu, lieu })
-    + POIDS_DU_MOUVEMENT * Math.max(marche, Math.min(vol, 2 * marche));
+  const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((s) => !interdit.has(s) && (!sorte || s === sorte)).map((s) => meilleurCoup(c, adverse, cat, { sorte: s, nu, lieu })));
+  return (1 + attaquesDeFrenesie(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
 }
 
-/** Ce que porte une fiche et que son coup ni son Mouvement ne montrent. */
-interface PortHorsDuCoup { sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly GameOp[]; immunites: readonly string[]; voit: boolean }
+/** Ce que vaut par Round le Mouvement de `c`. */
+function mouvementParRound(c: Combatant, cat: Catalogue): number {
+  const marche = finite(effectiveMovement(c, cat), 0);
+  const vol = (mouvementDeVol(c, cat) ?? 0) / METRES_PAR_POINT.marche;
+  return POIDS_DU_MOUVEMENT * Math.max(marche, Math.min(vol, 2 * marche));
+}
+
+/** Ce que vaut par Round une fiche face à un adversaire : son Action et son Mouvement, le coup qu'elle reçoit de lui en moins. */
+const forceEnCombat = (c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
+  actionParRound(c, adverse, ctx, cat) - meilleurCoup(adverse, c, cat, { nu: ctx.coupNu, lieu: ctx.lieu }) + mouvementParRound(c, cat);
+
+/** L'op prend-elle sur le Tour de qui la subit ? */
+const prendSurLeTour = (op: GameOp): boolean => estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] === 'object';
+
+/** Ce que porte une fiche et que son coup ni son Mouvement ne montrent ; `tours` : ses effets qui prennent sur son Tour à chaque Round. */
+interface PortHorsDuCoup { tours: readonly TriggeredEffect[]; sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly GameOp[]; immunites: readonly string[]; voit: boolean }
 function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
+  const portees = effectSourcesOf(c, (id) => entreeDe('trappings', id, cat), undefined, cat);
+  const surSonTour = (e: TriggeredEffect): boolean => e.on === 'soi' && tireAuRound(e) && flowPorteUneOp(e.flow, prendSurLeTour);
   return {
-    sources: effectSourcesOf(c, (id) => entreeDe('trappings', id, cat), undefined, cat).flatMap((s) => {
-      // Le retrait de l'État par lui-même se compte dans sa durée (`roundsDeLEtat`).
-      const effects = s.effects.filter((e) => tireAuRound(e) && flowPorteUneOp(e.flow, (op) => op.op !== 'removeCondition' || s.key !== `cond:${op.id?.id}`));
+    tours: portees.flatMap((s) => s.effects.filter(surSonTour)),
+    sources: portees.flatMap((s) => {
+      // Le retrait de l'État par lui-même se compte dans sa durée (`roundsDeLEtat`), et ce qu'il prend sur le Tour dans `tours`.
+      const effects = s.effects.map((e) => (surSonTour(e) ? { ...e, flow: reecrireLesOps(e.flow, (op) => (prendSurLeTour(op) ? null : op)) } : e)).filter((e) => tireAuRound(e) && flowPorteUneOp(e.flow, (op) => op.op !== 'removeCondition' || s.key !== `cond:${op.id?.id}`));
       return effects.length ? [{ ...s, effects }] : [];
     }),
     auras: aurasDeLActeur(c, cat),
-    passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] === 'function'),
+    passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] !== 'string'),
     immunites: immunityTypes(c.traits, cat),
     voit: traitSeesInDark(c.traits, cat),
   };
@@ -708,6 +726,30 @@ function acquisDe(porteur: Combatant, sien: PortHorsDuCoup, sans: PortHorsDuCoup
   return effets + auras + immunites + (passifs.length ? mesurer([]).desPassifs(passifs) : 0) + (sien.voit && !sans.voit ? voirDansLeNoir(mesurer([])) : 0);
 }
 
+/** Une op en jeu, et les Rounds qu'elle dure. */
+interface OpEnJeu { op: GameOp; rounds: number }
+
+/** Ce qu'ôtent par Round au Tour de `sujet` les `prises` posées par `auteur` et les `tours` que ses propres effets lui prennent, chacun
+ *  à la chance de son issue : de son Action comme de son Mouvement, la plus forte seule ; `inactif` : rien ne lui en reste. */
+function priseSurLeTour(auteur: Combatant, sujet: Combatant, prises: readonly GameOp[], tours: readonly TriggeredEffect[], ctx: OpEvalCtx, cat: Catalogue): { ote: number; inactif: boolean } {
+  if (!prises.length && !tours.length) return { ote: 0, inactif: false };
+  const resteSous = (ops: readonly GameOp[], de: Combatant): { action: number; immobile: number } => {
+    const m = mesurage(de, sujet, 1, ctx);
+    const restes = ops.map((op) => (MESURE_DES_OPS[op.op as NomDOpDuCombattant] as PriseSurLeTour).tour(op, m));
+    return { action: Math.min(m.action(), ...restes.map((x) => x.action)), immobile: restes.some((x) => x.immobile) ? 1 : 0 };
+  };
+  const pleine = mesurage(auteur, sujet, 1, ctx).action();
+  const restes = [resteSous(prises, auteur), ...tours.map((effet) => {
+    const part = Math.min(1, foisParRound(effet, mesurage(sujet, sujet, 1, ctx)));
+    return issuesDeLaManoeuvre({ effects: [effet as TriggeredEffect & { on: 'soi' }] }, sujet, sujet, elanDe(sujet), cat, ctx).reduce((n, { poids, ops }) => {
+      const reste = resteSous(ops.filter((o) => prendSurLeTour(o.op)).map((o) => o.op), sujet);
+      return { action: n.action - part * poids * (pleine - reste.action), immobile: n.immobile + part * poids * reste.immobile };
+    }, { action: pleine, immobile: 0 });
+  })];
+  const action = Math.min(...restes.map((x) => x.action));
+  return { ote: pleine - action + Math.max(...restes.map((x) => x.immobile)) * mouvementParRound(sujet, cat), inactif: pleine > 0 && action <= 0 };
+}
+
 /** La clé de la source `source` de `c` dans `OpEvalCtx.enCours`. */
 const cleDUnPorteur = (c: Combatant, source: string): string => `${c.id}|${source}`;
 
@@ -723,7 +765,7 @@ function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEva
 
 /** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`), à la part des combats qui les demandent. */
 const valeurDesTests = (c: Combatant, adverse: Combatant, cat: Catalogue): number =>
-  testsDuCombat(c, adverse, cat).reduce((n, test) => n + VALEUR_DUN_TEST * (test.psych && isPsychImmune(c, undefined, cat) ? 1 : aisance(testAttendu(c, test, test.difficulty, cat))), 0);
+  testsDuCombat(c, adverse, cat).reduce((n, test) => n + VALEUR_DUN_TEST * (test.psych && isPsychImmune(c, undefined, cat) ? Math.max(1, aisance(testAttendu(c, test, test.difficulty, cat))) : aisance(testAttendu(c, test, test.difficulty, cat))), 0);
 
 /** Ce que `c` apporte par Round aux siens face à `adverse` : le DR ou la valeur que leur prête son Chef de guerre, la retraite
  *  qu'il leur couvre et l'élan qu'il leur transmet. LDB 10 l.1085 ; CRB 021 l.228, l.720 */
@@ -744,13 +786,13 @@ const cleDuTraitPsy = ({ type, cible }: ReturnType<typeof effectivePsychTraits>[
 
 /** Ce que vaut par Round, à la chance qu'il s'éveille, un Trait psychologique que `c` porte envers `adverse` hors de
  *  ceux `connus`. LDB 21 l.27, l.41 */
-function eveilDesTraitsPsy(c: Combatant, connus: ReadonlySet<string>, adverse: Combatant, force: number, ctx: OpEvalCtx, cat: Catalogue): number {
+function eveilDesTraitsPsy(c: Combatant, connus: ReadonlySet<string>, adverse: Combatant, forceDe: (c: Combatant) => number, cat: Catalogue): number {
   return effectivePsychTraits(c, cat).reduce((n, t) => {
     const { type, cible } = t;
     if (!cible || connus.has(cleDuTraitPsy(t)) || !vise(cible, sourceCombattant(adverse), 'appartenance', c, cat)) return n;
     const test = testDePsy(type, false, adverse, cat);
     const eveille: Combatant = { ...c, psychState: [...c.psychState ?? [], { type, cible, active: true }] };
-    return n + (1 - chanceDuTest(test, c, adverse, test.difficulty, cat)) * (forceEnCombat(eveille, adverse, ctx, cat) - force);
+    return n + (1 - chanceDuTest(test, c, adverse, test.difficulty, cat)) * (forceDe(eveille) - forceDe(c));
   }, 0);
 }
 
@@ -783,7 +825,7 @@ const adverseDe = (auteur: Combatant, sujet: Combatant, ctx: OpEvalCtx, cat: Cat
 
 /** Les Rounds que dure l'op pour la décision : les siens, sinon ceux du contexte, `ctx.horizon` au plus. */
 function roundsDeLOp(op: GameOp, auteur: Combatant, sujet: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  if ('jusquALaFinDuProchainTour' in op || 'jusquALaFinDuTourDuPorteur' in op) return Math.min(1, ctx.horizon);
+  if (op.op === 'loseTurn' || 'jusquALaFinDuProchainTour' in op || 'jusquALaFinDuTourDuPorteur' in op) return Math.min(1, ctx.horizon);
   const propres = 'durationRounds' in op ? op.durationRounds : 'rounds' in op ? op.rounds : undefined;
   const dits = propres === undefined ? ctx.horizon : Math.min(ctx.horizon, Math.max(0, finite(formulaExpectation(propres, auteur, cat, sujet), ctx.horizon)));
   const id = op.op === 'condition' ? op.id.id : op.op === 'removeCondition' ? op.id?.id ?? sujet.conditions[0]?.id : undefined;
@@ -806,19 +848,19 @@ function roundsDeLEtat(id: string, pions: number, sujet: Combatant, ctx: OpEvalC
   });
 }
 
-/** Les Blessures que `clone` a de plus que `sujet` ; aucune à qui n'agit plus, qu'elles ne servent pas. */
-function blessuresGagnees(clone: Combatant, sujet: Combatant, cat: Catalogue): number {
+/** Les Blessures que `clone` a de plus que `sujet` ; aucune à qui n'`agit` plus, qu'elles ne servent pas. */
+function blessuresGagnees(clone: Combatant, sujet: Combatant, agit: boolean): number {
   const gagnees = Math.max(clone.wounds.current, 0) - sujet.wounds.current;
-  return canTakeAction(clone, cat) ? gagnees : Math.min(0, gagnees);
+  return agit ? gagnees : Math.min(0, gagnees);
 }
 
 /** Ce que les `effets` ajoutent à la fiche de `sujet`, joués ensemble sur un clone à chaque échéance : la force gagnée, chaque
- *  Round qu'ils durent, et les Blessures. */
-function gainDeLaFiche(auteur: Combatant, sujet: Combatant, effets: readonly { op: GameOp; rounds: number }[], ctx: OpEvalCtx, cat: Catalogue): number {
-  if (!effets.length) return 0;
+ *  Round qu'ils durent, ce que les `prises` laissent de son Tour, et les Blessures. */
+function gainDeLaFiche(auteur: Combatant, sujet: Combatant, effets: readonly OpEnJeu[], prises: readonly OpEnJeu[], ctx: OpEvalCtx, cat: Catalogue): number {
+  if (!effets.length && !prises.length) return 0;
   const adverse = adverseDe(auteur, sujet, ctx, cat);
-  return uneFoisParDecision([auteur, sujet, adverse], ['gain', effets, ctx.sourceSpellId, ctx.formeChoisie, ctx.drDOption, ctx.passifs, ctx.coupNu, ctx.fois, ctx.stacks, ctx.enCours], ctx, () =>
-    surFichesFigees([auteur, sujet, adverse], () => gainSousLesEffets(auteur, sujet, adverse, effets, ctx, cat)));
+  return uneFoisParDecision([auteur, sujet, adverse], ['gain', effets, prises, ctx.horizon, ctx.sourceSpellId, ctx.formeChoisie, ctx.drDOption, ctx.passifs, ctx.coupNu, ctx.fois, ctx.stacks, ctx.enCours], ctx, () =>
+    surFichesFigees([auteur, sujet, adverse], () => gainSousLesEffets(auteur, sujet, adverse, effets, prises, ctx, cat)));
 }
 
 /** Ce que la charge qu'il peut encore faire ajoute au coup de `c` sur `adverse`. */
@@ -826,12 +868,21 @@ const apportDeLaCharge = (c: Combatant, adverse: Combatant, { lieu }: OpEvalCtx,
   (c.engagedWith?.length || c.chargedThisTurn ? 0 : meilleurCoup({ ...c, chargedThisTurn: true }, adverse, cat, { sorte: 'melee', lieu }) - meilleurCoup(c, adverse, cat, { sorte: 'melee', lieu }));
 
 /** `gainDeLaFiche` face à `adverse`. */
-function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combatant, effets: readonly { op: GameOp; rounds: number }[], ctx: OpEvalCtx, cat: Catalogue): number {
+function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combatant, effets: readonly OpEnJeu[], prises: readonly OpEnJeu[], ctx: OpEvalCtx, cat: Catalogue): number {
   // La touche reposerait l'État à chaque Round.
   const auCoupNu = effets.some(({ op }) => op.op === 'condition') ? { ...ctx, coupNu: true as const } : ctx;
-  const avant = forceActuelle(sujet, adverse, auCoupNu, cat);
   const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined;
   const port = uneFoisParDecision([sujet], ['port'], ctx, () => portHorsDuCoup(sujet, cat));
+  const dejaPris = priseSurLeTour(auteur, sujet, [], port.tours, auCoupNu, cat).ote;
+  const avant = forceActuelle(sujet, adverse, auCoupNu, cat) - dejaPris;
+  /** Ce que les prises ôtent au Tour de `c`, qui porte `tours`, de la fin du Round `debut` à celle du Round `fin`. */
+  const prisesEntre = (c: Combatant, tours: readonly TriggeredEffect[], debut: number, fin: number): { ote: number; inactif: boolean } => {
+    const bornes = [...new Set([...prises.map((p) => p.rounds).filter((x) => x > debut && x < fin), fin])].sort((a, b) => a - b);
+    return bornes.reduce<{ ote: number; inactif: boolean }>((n, borne, i) => {
+      const { ote, inactif } = priseSurLeTour(auteur, c, prises.filter((p) => p.rounds >= borne).map((p) => p.op), tours, auCoupNu, cat);
+      return { ote: n.ote + (borne - (bornes[i - 1] ?? debut)) * ote, inactif: n.inactif && inactif };
+    }, { ote: 0, inactif: true });
+  };
   const peurs = (c: Combatant): { subie: string; inspiree: string } => {
     const lue = (de: Combatant, par: Combatant): string => JSON.stringify([fearSourceFor(de, sourceCombattant(par), undefined, cat), sansPeurVs(de, sourceCombattant(par), cat)]);
     return { subie: lue(c, adverse), inspiree: lue(adverse, c) };
@@ -841,20 +892,23 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
   const tests = uneFoisParDecision([sujet, adverse], ['tests', ctx.coupNu], ctx, () => mesureDesTests(sujet));
   const traitsPsyDe = (c: Combatant): Set<string> => new Set(effectivePsychTraits(c, cat).map(cleDuTraitPsy));
   const traitsPsy = uneFoisParDecision([sujet], ['traitsPsy'], ctx, () => traitsPsyDe(sujet));
-  let total = 0, passes = 0;
+  let total = 0, passes = 0, inactif = true, blesse: Combatant | undefined;
   for (const rounds of [...new Set(effets.map((e) => e.rounds))].sort((a, b) => a - b)) {
     const encore = effets.filter((e) => e.rounds >= rounds).map((e) => e.op);
     const clone = cloneSousLesOps(sujet, ctx.passifs ? [] : encore, source, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie, sourceSpellId: ctx.sourceSpellId, stacks: ctx.stacks, auteur, victime: adverse, rounds });
     if (clone.loadouts && encore.some(({ op }) => op === 'maxWeaponHands')) recomputeLoadout(clone, cat);
     if (ctx.passifs) applyActiveEffect(clone, { label: '', bonus: 0, duration: { scale: 'permanent' }, passive: encore as OpPassive[] }, [], cat);
     const duree = rounds - passes;
+    blesse ??= clone;
     total += surFichesFigees([clone], () => {
-      const apres = forceEnCombat(clone, adverse, auCoupNu, cat);
       const porte = portHorsDuCoup(clone, cat);
       const redoutes = peurs(clone);
-      return duree * (apres - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, apres, auCoupNu, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, avant, auCoupNu, cat)
+      const forceSousLesPrises = (c: Combatant): number => forceEnCombat(c, adverse, auCoupNu, cat) - (duree > 0 ? prisesEntre(c, porte.tours, passes, rounds).ote / duree : 0);
+      const forceSans = (c: Combatant): number => forceEnCombat(c, adverse, auCoupNu, cat) - priseSurLeTour(auteur, c, [], port.tours, auCoupNu, cat).ote;
+      inactif &&= prisesEntre(clone, porte.tours, passes, rounds).inactif;
+      return duree * (forceSousLesPrises(clone) - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, forceSousLesPrises, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, forceSans, cat)
         + apportAuxSiens(clone, adverse, ctx, cat) - apportAuxSiens(sujet, adverse, ctx, cat))
-        + (passes === 0 ? blessuresGagnees(clone, sujet, cat) + mesureDesTests(clone) - tests
+        + (passes === 0 ? mesureDesTests(clone) - tests
           + (encore.some(({ op }) => op === 'grantTalent') ? apportDeLaCharge(clone, adverse, ctx, cat) - apportDeLaCharge(sujet, adverse, ctx, cat) : 0) : 0)
         + acquisDe(clone, porte, port, auteur, duree, ctx) - acquisDe(sujet, port, porte, auteur, duree, ctx)
         + (redoutes.subie === craintes.subie ? 0 : malDeLaPeur(sujet, adverse, duree, ctx, cat) - malDeLaPeur(clone, adverse, duree, ctx, cat))
@@ -862,6 +916,9 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
     });
     passes = rounds;
   }
+  if (blesse) total += blessuresGagnees(blesse, sujet, canTakeAction(blesse, cat) && !(inactif && passes >= ctx.horizon));
+  const dernier = Math.max(0, ...prises.map((p) => p.rounds));
+  if (dernier > passes) total += (dernier - passes) * dejaPris - prisesEntre(sujet, port.tours, passes, dernier).ote;
   return total;
 }
 
@@ -870,7 +927,7 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
 function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameOp[], ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
-  const surFiche: { op: GameOp; rounds: number }[] = [];
+  const surFiche: OpEnJeu[] = [], prises: OpEnJeu[] = [];
   let total = 0;
   for (const op of ops) {
     if (!estOpDuCombattant(op) || opSansObjet(sujet, op, { ...drs, ...ctx.touche, catalogue: cat, sourceSpellId: ctx.sourceSpellId })) continue;
@@ -881,9 +938,13 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
     const rounds = roundsDeLOp(op, auteur, sujet, ctx, cat);
     // Un modificateur qu'un seul jet consomme sert un Round.
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
-    else total += finite((mesure as (op: GameOp, m: Mesurage) => number)(op, mesurage(auteur, sujet, rounds, table ? { ...ctx, enCours: [...ctx.enCours ?? [], table] } : ctx)), 0);
+    const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
+    if (typeof mesure === 'object') prises.push({ op, rounds });
+    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, table ? { ...ctx, enCours: [...ctx.enCours ?? [], table] } : ctx));
+    if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
+    else total += finite(mesuree ?? 0, 0);
   }
-  return total + gainDeLaFiche(auteur, sujet, surFiche, ctx, cat);
+  return total + gainDeLaFiche(auteur, sujet, surFiche, prises, ctx, cat);
 }
 
 /** Les instruments d'une mesure (`Mesurage`) sous `ctx`. */
@@ -894,14 +955,15 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
   const durant: OpEvalCtx = { ...ctx, horizon: rounds, passifs: undefined };
   const sur = (qui: Combatant): OpEvalCtx => (qui === sujet ? durant : { ...durant, refEnemy: sujet });
   return {
-    auteur, sujet, adverse, rounds, cat, juge: ctx.sourceSpellId, arrivee: ctx.arrivee ?? 0, fois: ctx.fois ?? 1, perdues: ctx.touche?.woundsDealt ?? 0,
+    auteur, sujet, adverse, rounds, cat, juge: ctx.sourceSpellId, arrivee: ctx.arrivee ?? 0, horsDeSaZone: !!ctx.horsDeSaZone, fois: ctx.fois ?? 1, perdues: ctx.touche?.woundsDealt ?? 0,
     acheveAuCombat: entreeDe('spells', ctx.sourceSpellId, cat)?.duration?.kind === 'rounds',
     attendu: (f, parDR) => finite(formulaExpectation(f, auteur, cat, sujet, ctx.indice, ctx.stacks), 0) + slBonus(drs, parDR),
     coup: (de, sur, sorte) => uneFoisParDecision([de, sur], ['coup', sorte, ctx.coupNu], ctx, () => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu, lieu: ctx.lieu })),
+    action: (sorte) => uneFoisParDecision([sujet, adverse], ['action', sorte, ctx.coupNu, ctx.sourceSpellId], ctx, () => actionParRound(sujet, adverse, ctx, cat, sorte)),
     degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat), ctx.stacks),
     desOps: (ops, qui = sujet, fois = ctx.fois) => bienfaitDesOps(auteur, qui, ops, { ...sur(qui), fois }),
     desPassifs: (passifs, qui = sujet) => bienfaitDesOps(auteur, qui, passifs, { ...sur(qui), passifs: true }),
-    surLaFiche: (op) => gainDeLaFiche(auteur, sujet, [{ op, rounds }], ctx, cat),
+    surLaFiche: (op) => gainDeLaFiche(auteur, sujet, [{ op, rounds }], [], ctx, cat),
     duFlow: (flow, on, cible, blessures = 0, fois = ctx.fois) => bienfaitDuFlow(sujet, flow, on, cible, { ...durant, refEnemy: adverse, fois, ...faitsDeLaFrappe(Math.ceil(blessures), sujet) }),
     inspire: (id) => (ctx.combatants ?? [adverse]).some((c) => effectivelyHostile(c, sujet) && !isOutOfAction(c, cat) && fearSourceFor(sujet, sourceCombattant(c), undefined, cat)?.kind === id),
     montrePar: ({ test: _test, ...op }) => {
@@ -1219,9 +1281,23 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   return total;
 }
 
-/** Les issues des effets `flow` de `caster` sur `sujet`. */
+/** Le Flow hors de ses répartitions, que le lanceur désigne au lancer (`valeurDesRepartitions`). */
+const horsDesRepartitions = memoParIdentite((flow: FlowDeSort): FlowDeSort => reecrireFlow(flow, (n): FlowDeSort => (n.kind === 'repartition' ? EMPTY_FLOW : n)));
+
+/** Ce que valent pour `caster` les répartitions de `flow`, désignées parmi `sujets`. */
+function valeurDesRepartitions(caster: Combatant, flow: FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+  let valeur = 0;
+  if (flow) walkFlow(flow, (n) => {
+    if (n.kind !== 'repartition') return undefined;
+    if (n.effets) valeur += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, ctx);
+    return 'ignorer';
+  });
+  return valeur;
+}
+
+/** Les issues des effets `flow` de `caster` sur `sujet`, hors de ses répartitions. */
 const issuesDesEffets = (caster: Combatant, sujet: Combatant, flow: FlowDeSort | undefined, ctx: OpEvalCtx): ReturnType<typeof issuesDeLaManoeuvre> =>
-  issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow: (flow ?? EMPTY_FLOW) as Flow }] }, caster, sujet, elanDe(caster), catalogueDu(ctx), ctx);
+  issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow: horsDesRepartitions(flow ?? EMPTY_FLOW) as Flow }] }, caster, sujet, elanDe(caster), catalogueDu(ctx), ctx);
 
 /** Le bienfait pour qui les subit des `issues` des effets de `caster` sur `sujet`, chacune à sa chance : ceux de leur `passe` de
  *  cible, ou de celle du lanceur. */
@@ -1232,15 +1308,9 @@ const bienfaitDesEffets = (caster: Combatant, sujet: Combatant, issues: ReturnTy
  *  bienfait de chacun, compté en moins sur un adversaire. #6035 */
 function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
   const opCtx: OpEvalCtx = { ...ctx, catalogue: catalogueDu(ctx) };
-  let raw = 0;
-  const parCible = flow && reecrireFlow(flow, (n): FlowDeSort => {
-    if (n.kind !== 'repartition') return n;
-    if (n.effets) raw += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, opCtx);
-    return EMPTY_FLOW;
-  });
-  const issues = sujets.map((s) => issuesDesEffets(caster, s, parCible, opCtx));
-  return sujets.reduce((n, s, i) => n + (effectivelyHostile(caster, s) ? -1 : 1) * bienfaitDesEffets(caster, s, issues[i], opCtx, 'cible'), raw)
-    + bienfaitDesEffets(caster, sujets[0] ?? caster, issues[0] ?? issuesDesEffets(caster, caster, parCible, opCtx), opCtx, 'lanceur');
+  const issues = sujets.map((s) => issuesDesEffets(caster, s, flow, opCtx));
+  return sujets.reduce((n, s, i) => n + (effectivelyHostile(caster, s) ? -1 : 1) * bienfaitDesEffets(caster, s, issues[i], opCtx, 'cible'), valeurDesRepartitions(caster, flow, sujets, opCtx))
+    + bienfaitDesEffets(caster, sujets[0] ?? caster, issues[0] ?? issuesDesEffets(caster, caster, flow, opCtx), opCtx, 'lanceur');
 }
 
 /** Les effets `flow` tels qu'une cible `sujet` désignée par `caster` les reçoit : ses choix tranchés, chaque `si` réduit à la
@@ -1319,7 +1389,7 @@ export function spellActionValue(caster: Combatant, sort: SpellData, placement: 
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
   const spell = sortDeplie(caster, sort, targetSubjects[0] ?? null, cat, drsAttendus(ctx));
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id, horizon: horizonDuSort(spell, caster, ctx.horizon, cat) };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id, horizon: horizonDuSort(spell, caster, ctx.horizon, cat), horsDeSaZone: ctx.horsDeSaZone ?? !targetSubjects.some((s) => s.id === caster.id) };
   const decide = sortDecide(caster, spell, targetSubjects, opCtx);
   const touches = targetSubjects.filter((s) => effectivelyHostile(caster, s))
     .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat) + malDuDieu(caster, s, decide, opCtx, cat), 0);
@@ -1348,5 +1418,5 @@ export function valeurNetteDeZone(caster: Combatant, spell: SpellData, adverses:
     const mal = finite(spellTargetHarm(caster, a, decide, cat, ctx.drDOption, ctx.lieu), 0);
     return n + (mal > 0 ? -FRIENDLY_FIRE_AVERSION * mal : Math.max(0, bienfaitSur(caster, a, decide, ctx, cat)));
   }, 0);
-  return spellActionValue(caster, decide, { kind: 'area', covered: adverses }, ctx) + ctx.landProb * surLesSiens;
+  return spellActionValue(caster, decide, { kind: 'area', covered: adverses }, { ...ctx, horsDeSaZone: !siens.some((a) => a.id === caster.id) }) + ctx.landProb * surLesSiens;
 }

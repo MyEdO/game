@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
-import { sortDansSaZone } from '../engine/polariteDesOps';
+import { opIsDamage, sortDansSaZone, spellAffinity } from '../engine/polariteDesOps';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
@@ -23,7 +23,7 @@ import { poser } from './combatDeTest.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { buildAiInput } from './combatFlow';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
-import { expectedDamage, harmOfOps, spellActionValue, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
+import { expectedDamage, harmOfOps, spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
 import { emptyScene, type Scene } from './monde/scene';
 
 const CATALOGUES = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -496,6 +496,74 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const allume: GameOp[] = [{ op: 'effetsDeclenches', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: enFeu } } }] }];
     expect(avec(allume)).toBeCloseTo(avec([]));
     expect(avec([])).toBeGreaterThan(0);
+  });
+
+  it('un Sort qui répartit ses effets se mesure sur chacun, les siens compris, qu’il ne désigne pas à un mal', () => {
+    const { auteur, adverse, cat, ctx, lieu } = face(coeur);
+    const allie: Combatant = { ...structuredClone(auteur), id: 'allie', pos: { x: 6, y: 6 } };
+    const repartis = collectionDuCatalogue('spells', cat).filter((s) => JSON.stringify(s.effects)?.includes('"repartition"'));
+    expect(repartis.map((s) => s.id).sort()).toEqual(['cognez-les-les-gars', 'destin-de-bjuna', 'geyser', 'mork-sauve-nous', 'que-soufflent-les-quatre-vents', 'tempete-de-shemtek']);
+    for (const s of repartis) {
+      for (const sur of [allie, adverse]) expect(spellTargetHarm(auteur, sur, s, cat, undefined, lieu()), `${s.id} sur ${sur.id}`).toBeGreaterThanOrEqual(0);
+      expect(valeurNetteDeZone(auteur, s, [adverse], [auteur, allie], ctx()), s.id).toEqual(expect.any(Number));
+    }
+    const designe: Flow = { kind: 'repartition', nombre: 1, effets: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5 }] } } } as unknown as Flow;
+    const mal = (sur: Combatant): number => spellTargetHarm(auteur, sur, { ...sortDe([]), effects: designe } as unknown as SpellData, cat, undefined, lieu());
+    expect(mal(adverse)).toBeCloseTo(5);
+    expect(mal(allie)).toBe(0);
+  });
+
+  it('ôter un combattant du combat vaut au moins l’arrêter, à toute Blessure', () => {
+    for (const restantes of [14, 5, 1]) {
+      const contre = (ops: GameOp[]): number => mal(coeur, ops, { over: { wounds: blessuresDeBase(14, restantes) } });
+      const arrets = [contre(pose('sonne')), contre(pose('inconscient')), contre([{ op: 'retirerDuJeu' }]), contre([{ op: 'wounds', amount: restantes }])];
+      for (const op of ['kill', 'reduceToZero', 'banish'] as const) expect(contre([{ op }]), `${op} à ${restantes}`).toBeGreaterThanOrEqual(Math.max(...arrets));
+    }
+    expect(opIsDamage({ op: 'kill' })).toBe(true);
+    // Achever les souffrances d'un des siens reste offert. LDB 48 l.546
+    for (const id of ['mort-rapide', 'rites-funeraires']) expect(spellAffinity(garanti(entreeDe('spells', id, CATALOGUES[coeur]), id, 'sort'), CATALOGUES[coeur]), id).toBe('tout');
+  });
+
+  it('l’Action perdue se compte une fois par Round, au plus fort', () => {
+    const perdre: GameOp = { op: 'loseTurn' };
+    const chaqueRound: GameOp = { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [perdre] } } }] };
+    const retire: GameOp = { op: 'retirerDuJeu' };
+    const inconscient = pose('inconscient');
+    expect(mal(coeur, [retire, ...inconscient])).toBeCloseTo(Math.max(mal(coeur, [retire]), mal(coeur, inconscient)));
+    expect(mal(coeur, [chaqueRound])).toBeCloseTo(3 * mal(coeur, [perdre]));
+    expect(mal(coeur, [perdre, chaqueRound])).toBeCloseTo(mal(coeur, [chaqueRound]));
+    expect(mal(coeur, [{ op: 'tourImpose', geste: 'errer' }, { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'intermediaire' }], echec: 'action' }] as GameOp[])).toBeCloseTo(mal(coeur, [retire]));
+    expect(valeur(coeur, 'lumiere-de-stase')).toBeLessThanOrEqual(mal(coeur, [{ op: 'kill' }]));
+    expect(valeur(coeur, 'lumiere-de-stase')).toBeGreaterThan(0);
+  });
+
+  it('changer un guerrier en statue lui coûte ses Tours, sans lui rendre les Blessures d’un corps durci', () => {
+    expect(valeur(coeur, 'contact-dore')).toBeGreaterThan(0);
+  });
+
+  it('un Tour imposé se compte sur l’Action que les autres effets donnent', () => {
+    const fureur: GameOp = { op: 'beginPsych', type: { id: 'frenesie' } } as GameOp;
+    const surTous: GameOp = { op: 'tourImpose', geste: 'attaquer', parmi: 'tous' } as GameOp;
+    expect(mal(coeur, [fureur, surTous])).toBeGreaterThan(mal(coeur, [surTous]));
+    expect(valeur(coeur, 'tourment-somptueux')).toBeGreaterThan(0);
+  });
+
+  it('une zone n’abrite que le lanceur qu’elle couvre', () => {
+    const { auteur, adverse, ctx } = face(coeur, { armes: ['arc'] });
+    const masque = { ...sortDe([]), target: { kind: 'area', span: 'diameter', meters: 4 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', blocksLoS: true }] } } } as unknown as SpellData;
+    expect(spellActionValue(auteur, masque, { kind: 'area', covered: [auteur] }, ctx())).toBeGreaterThan(0);
+    expect(spellActionValue(auteur, masque, { kind: 'area', covered: [adverse] }, ctx())).toBe(0);
+    const coup = sortDe([{ op: 'wounds', amount: 1 }]);
+    const coupMasque = { ...coup, effects: { kind: 'sequence', etapes: [coup.effects, masque.effects] } } as unknown as SpellData;
+    const gainDuMasque = (siens: Combatant[]): number => valeurNetteDeZone(auteur, coupMasque, [adverse], siens, ctx()) - valeurNetteDeZone(auteur, coup, [adverse], siens, ctx());
+    expect(gainDuMasque([auteur])).toBeGreaterThan(0);
+    expect(gainDuMasque([])).toBeCloseTo(0);
+  });
+
+  it('l’immunité à la Psychologie ne vaut jamais moins que l’aisance qu’elle remplace', () => {
+    const sangFroid = { auteurEst: { characteristics: { ...PROFIL, 'force-mentale': 160 } } };
+    expect(surSoi(trait('immunite-psychologique'), sangFroid)).toBeGreaterThanOrEqual(0);
+    expect(surSoi(trait('immunite-psychologique'))).toBeGreaterThan(0);
   });
 
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {
