@@ -94,7 +94,6 @@ import { selfManeuversOf } from '../../engine/creatureAttacks';
 import {
   EMPTY_FLOW,
   type Flow,
-  reecrireLesOps,
   spellOps,
   spellOpsVisees,
   reecrireFlow,
@@ -679,9 +678,6 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, input.catalogue) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, gratuite);
 }
-
-/** Le Flow réduit à ses ops de Dégâts. */
-export const blessuresSeules = <F extends Flow<unknown>>(flow: F): F => reecrireLesOps(flow, (op) => (opIsDamage(op) ? op : null)) as F;
 
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */
 export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
@@ -1349,9 +1345,9 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? malDe(c, zone.flow) : 0), blessures: () => (zone.flow ? malDe(c, zone.flow, opIsDamage) : 0) }), 0) : 0;
     // Celles du Sort qui l'offre en sont les victimes, son Test à l'ennemi. LDB 49 l.43
     const parLeSort = adversaires.filter((c) => cibles?.includes(c.id)).reduce((somme, c) => {
-      const surElle = (f: Flow): number => valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: surLesCiblesDuSort(f) }] }, enemy, [c], evaluationDuGeste);
-      const subi = surElle(flow);
-      return somme + (subi > 0 ? attackUtility(c, { kind: 'spell', value: subi, blessures: () => surElle(blessuresSeules(flow)) }) : 0);
+      const surElle = (degatsSeuls?: true): number => valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: surLesCiblesDuSort(flow) }] }, enemy, [c], { ...evaluationDuGeste, degatsSeuls });
+      const subi = surElle();
+      return somme + (subi > 0 ? attackUtility(c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
     }, 0);
     const v = gain + parLaZone + parLeSort + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal, blessures: () => malDe(cible, flow, opIsDamage) }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
@@ -1361,9 +1357,9 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la
   // meilleure place où se poser au-delà d'un adversaire. SWC 06 l.83
   if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
-    const valeurSur = (atteints: readonly Combatant[], jouee = def): number => (atteints.length
-      ? valeurDeLaManoeuvre(jouee, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
-    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number => utiliteSurTous(atteints.filter((c) => heroes.includes(c)), valeur, (c) => valeurSur([c], { ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }));
+    const valeurSur = (atteints: readonly Combatant[], degatsSeuls?: true): number => (atteints.length
+      ? valeurDeLaManoeuvre(def, enemy, atteints, { degatsSeuls, elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, indice }) : 0);
+    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number => utiliteSurTous(atteints.filter((c) => heroes.includes(c)), valeur, (c) => valeurSur([c], true));
     const ici = valeurSur(cibles());
     if (ici > 0) candidates.push({ action: { kind: 'attaqueDeZone', attaqueId: id }, kind: 'attaqueDeZone', utility: utiliteSur(ici, cibles()), targetId: '', coord: pos });
     if (def.ciblage !== 'surLeTrajet') continue;
@@ -1401,7 +1397,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const auCamp = [enemy, ...squad];
   /** Ce que `sp` abouti fait perdre de Blessures à `c`, sans ce que valent ses autres effets. */
   const blessuresDuSort = (sp: CastableSpell, c: Combatant): number =>
-    spellActionValue(enemy, { ...sp.data, effects: sp.data.effects && blessuresSeules(sp.data.effects) }, { kind: 'unit', subject: c }, evaluation(sp));
+    spellActionValue(enemy, sp.data, { kind: 'unit', subject: c }, { ...evaluation(sp), degatsSeuls: true });
   /** Ceux de son camp hors de combat, encore posés sur le champ. */
   const tombes = combattants.filter((c) => c.pos && c.id !== enemy.id && !c.outOfRencontre && campOf(c) === campOf(enemy) && isOutOfAction(c, cat));
 

@@ -14,6 +14,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import {
+  type ActiveEffect,
   Combatant,
   Weapon,
   sommeDesModificateursDR,
@@ -418,6 +419,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   indice?: number;
   /** Ne compter que les coups, sans leurs effets à la touche. */
   coupNu?: true;
+  /** Ne compter que les ops de Dégâts (`opIsDamage`) ; les choix et les cibles se décident sur tout l'effet. */
+  degatsSeuls?: true;
   /** Le lanceur se tient hors de la zone que ses effets posent. */
   horsDeSaZone?: boolean;
   /** Les ops sont des passifs que leur sujet porte, non des effets qu'il reçoit. */
@@ -433,6 +436,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
 type Lieu = ReturnType<typeof faitsDuLieu>;
 /** Les DR que lisent les échelles sous `ctx`. */
 export const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
+/** `ctx`, toutes les ops comptées. */
+const toutLEffet = <C extends object>(ctx: C): C => ({ ...ctx, degatsSeuls: undefined });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Qui un Projectile atteint au-delà de sa cible : les autres combattants de sa Zone, la cible du rebond suivant depuis
@@ -866,6 +871,34 @@ function gainDeLaFiche(auteur: Combatant, sujet: Combatant, effets: readonly OpE
 const apportDeLaCharge = (c: Combatant, adverse: Combatant, { lieu }: OpEvalCtx, cat: Catalogue): number =>
   (c.engagedWith?.length || c.chargedThisTurn ? 0 : meilleurCoup({ ...c, chargedThisTurn: true }, adverse, cat, { sorte: 'melee', lieu }) - meilleurCoup(c, adverse, cat, { sorte: 'melee', lieu }));
 
+/** Une fiche et ce qu'elle porte hors de son coup. */
+interface FichePortee { c: Combatant; port: PortHorsDuCoup }
+
+/** Ce que vaut de plus, sur `rounds` Rounds, la fiche `apres` d'un combattant que sa fiche `avant` : la force et ce qu'elle apporte aux siens
+ *  chaque Round, ce que portent l'une et l'autre, la Peur subie et inspirée, et, `auxTests`, les Tests du combat. `prises` : ce
+ *  qu'ôtent par Round au Tour d'une fiche les effets `tours` ; `coup` : le contexte où se mesure le coup. */
+function ecartDesFiches(auteur: Combatant, adverse: Combatant, avant: FichePortee, apres: FichePortee, rounds: number, ctx: OpEvalCtx, cat: Catalogue,
+  { auxTests, coup = ctx, prises }: { auxTests: boolean; coup?: OpEvalCtx; prises?: (c: Combatant, tours: readonly TriggeredEffect[]) => number }): number {
+  const peurs = (c: Combatant): { subie: string; inspiree: string } => {
+    const lue = (de: Combatant, par: Combatant): string => JSON.stringify([fearSourceFor(de, sourceCombattant(par), undefined, cat), sansPeurVs(de, sourceCombattant(par), cat)]);
+    return { subie: lue(c, adverse), inspiree: lue(adverse, c) };
+  };
+  const mesureDesTests = (c: Combatant): number => (ctx.coupNu ? 0 : valeurDesTests(c, adverse, cat));
+  const traitsPsyDe = (c: Combatant): Set<string> => new Set(effectivePsychTraits(c, cat).map(cleDuTraitPsy));
+  const craintes = uneFoisParDecision([avant.c, adverse], ['peurs'], ctx, () => peurs(avant.c)), redoutes = peurs(apres.c);
+  const traitsPsy = uneFoisParDecision([avant.c], ['traitsPsy'], ctx, () => traitsPsyDe(avant.c));
+  const desTours = (c: Combatant, tours: readonly TriggeredEffect[]): number => priseSurLeTour(auteur, c, [], tours, coup, cat).ote;
+  const forceAvant = (c: Combatant): number => forceEnCombat(c, adverse, coup, cat) - desTours(c, avant.port.tours);
+  const forceApres = (c: Combatant): number => forceEnCombat(c, adverse, coup, cat) - (prises ?? desTours)(c, apres.port.tours);
+  return rounds * (forceApres(apres.c) - (forceActuelle(avant.c, adverse, coup, cat) - desTours(avant.c, avant.port.tours))
+      + eveilDesTraitsPsy(apres.c, traitsPsy, adverse, forceApres, cat) - eveilDesTraitsPsy(avant.c, traitsPsyDe(apres.c), adverse, forceAvant, cat)
+      + apportAuxSiens(apres.c, adverse, ctx, cat) - apportAuxSiens(avant.c, adverse, ctx, cat))
+    + (auxTests ? mesureDesTests(apres.c) - uneFoisParDecision([avant.c, adverse], ['tests', ctx.coupNu], ctx, () => mesureDesTests(avant.c)) : 0)
+    + acquisDe(apres.c, apres.port, avant.port, auteur, rounds, ctx) - acquisDe(avant.c, avant.port, apres.port, auteur, rounds, ctx)
+    + (redoutes.subie === craintes.subie ? 0 : malDeLaPeur(avant.c, adverse, rounds, ctx, cat) - malDeLaPeur(apres.c, adverse, rounds, ctx, cat))
+    + (redoutes.inspiree === craintes.inspiree ? 0 : malDeLaPeur(adverse, apres.c, rounds, ctx, cat) - malDeLaPeur(adverse, avant.c, rounds, ctx, cat));
+}
+
 /** `gainDeLaFiche` face à `adverse`. */
 function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combatant, effets: readonly OpEnJeu[], prises: readonly OpEnJeu[], ctx: OpEvalCtx, cat: Catalogue): number {
   // La touche reposerait l'État à chaque Round.
@@ -873,7 +906,6 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
   const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined;
   const port = uneFoisParDecision([sujet], ['port'], ctx, () => portHorsDuCoup(sujet, cat));
   const dejaPris = priseSurLeTour(auteur, sujet, [], port.tours, auCoupNu, cat).ote;
-  const avant = forceActuelle(sujet, adverse, auCoupNu, cat) - dejaPris;
   /** Ce que les prises ôtent au Tour de `c`, qui porte `tours`, de la fin du Round `debut` à celle du Round `fin`. */
   const prisesEntre = (c: Combatant, tours: readonly TriggeredEffect[], debut: number, fin: number): { ote: number; inactif: boolean } => {
     const bornes = [...new Set([...prises.map((p) => p.rounds).filter((x) => x > debut && x < fin), fin])].sort((a, b) => a - b);
@@ -882,15 +914,6 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
       return { ote: n.ote + (borne - (bornes[i - 1] ?? debut)) * ote, inactif: n.inactif && inactif };
     }, { ote: 0, inactif: true });
   };
-  const peurs = (c: Combatant): { subie: string; inspiree: string } => {
-    const lue = (de: Combatant, par: Combatant): string => JSON.stringify([fearSourceFor(de, sourceCombattant(par), undefined, cat), sansPeurVs(de, sourceCombattant(par), cat)]);
-    return { subie: lue(c, adverse), inspiree: lue(adverse, c) };
-  };
-  const craintes = uneFoisParDecision([sujet, adverse], ['peurs'], ctx, () => peurs(sujet));
-  const mesureDesTests = (c: Combatant): number => (ctx.coupNu ? 0 : valeurDesTests(c, adverse, cat));
-  const tests = uneFoisParDecision([sujet, adverse], ['tests', ctx.coupNu], ctx, () => mesureDesTests(sujet));
-  const traitsPsyDe = (c: Combatant): Set<string> => new Set(effectivePsychTraits(c, cat).map(cleDuTraitPsy));
-  const traitsPsy = uneFoisParDecision([sujet], ['traitsPsy'], ctx, () => traitsPsyDe(sujet));
   let total = 0, passes = 0, inactif = true, blesse: Combatant | undefined;
   for (const rounds of [...new Set(effets.map((e) => e.rounds))].sort((a, b) => a - b)) {
     const encore = effets.filter((e) => e.rounds >= rounds).map((e) => e.op);
@@ -901,17 +924,10 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
     blesse ??= clone;
     total += surFichesFigees([clone], () => {
       const porte = portHorsDuCoup(clone, cat);
-      const redoutes = peurs(clone);
-      const forceSousLesPrises = (c: Combatant): number => forceEnCombat(c, adverse, auCoupNu, cat) - (duree > 0 ? prisesEntre(c, porte.tours, passes, rounds).ote / duree : 0);
-      const forceSans = (c: Combatant): number => forceEnCombat(c, adverse, auCoupNu, cat) - priseSurLeTour(auteur, c, [], port.tours, auCoupNu, cat).ote;
       inactif &&= prisesEntre(clone, porte.tours, passes, rounds).inactif;
-      return duree * (forceSousLesPrises(clone) - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, forceSousLesPrises, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, forceSans, cat)
-        + apportAuxSiens(clone, adverse, ctx, cat) - apportAuxSiens(sujet, adverse, ctx, cat))
-        + (passes === 0 ? mesureDesTests(clone) - tests
-          + (encore.some(({ op }) => op === 'grantTalent') ? apportDeLaCharge(clone, adverse, ctx, cat) - apportDeLaCharge(sujet, adverse, ctx, cat) : 0) : 0)
-        + acquisDe(clone, porte, port, auteur, duree, ctx) - acquisDe(sujet, port, porte, auteur, duree, ctx)
-        + (redoutes.subie === craintes.subie ? 0 : malDeLaPeur(sujet, adverse, duree, ctx, cat) - malDeLaPeur(clone, adverse, duree, ctx, cat))
-        + (redoutes.inspiree === craintes.inspiree ? 0 : malDeLaPeur(adverse, clone, duree, ctx, cat) - malDeLaPeur(adverse, sujet, duree, ctx, cat));
+      return ecartDesFiches(auteur, adverse, { c: sujet, port }, { c: clone, port: porte }, duree, ctx, cat,
+        { auxTests: passes === 0, coup: auCoupNu, prises: (c, tours) => (duree > 0 ? prisesEntre(c, tours, passes, rounds).ote / duree : 0) })
+        + (passes === 0 && encore.some(({ op }) => op === 'grantTalent') ? apportDeLaCharge(clone, adverse, ctx, cat) - apportDeLaCharge(sujet, adverse, ctx, cat) : 0);
     });
     passes = rounds;
   }
@@ -924,6 +940,7 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
 /** Le BIENFAIT des `ops` de `auteur` pour qui les subit, en Blessures-équivalent, négatif quand elles le desservent : chacune à
  *  sa mesure (`MESURE_DES_OPS`), celles de la fiche ensemble (`gainDeLaFiche`). Une op sans objet n'y change rien. */
 function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameOp[], ctx: OpEvalCtx): number {
+  if (ctx.degatsSeuls) return bienfaitDesOps(auteur, sujet, ops.filter(opIsDamage), toutLEffet(ctx));
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   const surFiche: OpEnJeu[] = [], prises: OpEnJeu[] = [];
@@ -974,11 +991,12 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
     dansLeNoir: () => ctx.lieu?.duCorps(sujet).eclairage === 'noir',
     invocation: (op) => summonValue(op, auteur, ctx, cat),
     sansLesMalefices: () => {
+      const dAutrui = (e: ActiveEffect): boolean => !!e.spell && e.spell.casterId !== sujet.id && e.spell.casterId !== auteur.id;
+      if (!sujet.activeEffects?.some(dAutrui)) return 0;
       const libere = structuredClone(sujet);
-      removeActiveEffects(libere, (e) => !!e.spell && e.spell.casterId !== sujet.id && e.spell.casterId !== auteur.id, [], cat);
-      const [porte, sans] = [portHorsDuCoup(sujet, cat), portHorsDuCoup(libere, cat)];
-      return Math.max(0, rounds * (forceEnCombat(libere, adverse, ctx, cat) - forceActuelle(sujet, adverse, ctx, cat))
-        + acquisDe(libere, sans, porte, auteur, rounds, ctx) - acquisDe(sujet, porte, sans, auteur, rounds, ctx));
+      removeActiveEffects(libere, dAutrui, [], cat);
+      return Math.max(0, surFichesFigees([auteur, sujet, adverse, libere], () =>
+        ecartDesFiches(auteur, adverse, { c: sujet, port: uneFoisParDecision([sujet], ['port'], ctx, () => portHorsDuCoup(sujet, cat)) }, { c: libere, port: portHorsDuCoup(libere, cat) }, rounds, ctx, cat, { auxTests: true })));
     },
   };
 }
@@ -1066,7 +1084,7 @@ export function chanceDuTest(ft: TestAJauger, jeteur: Combatant, auteur: Combata
 export function vautSaChance(option: { flow?: Flow }, repli: { flow?: Flow }, points: number, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): boolean {
   if (!reserveALIA(auteur) || valeurDeLaReserve(auteur, 'fortune') < points || chanceInterdite(auteur, undefined, cat)) return false;
   const adversaires = [cible, ...adversairesEngages({ active: auteur, battle: { combatants: plateau.combatants ?? [] } }, cat), ...(plateau.combatants ?? [])];
-  const ctx: OpEvalCtx = { ...plateau, catalogue: cat, refEnemy: adversaires.find((c) => effectivelyHostile(auteur, c) && !isOutOfAction(c, cat)) ?? null, horizon: HORIZON_DE_BENEFICE };
+  const ctx: OpEvalCtx = { ...toutLEffet(plateau), catalogue: cat, refEnemy: adversaires.find((c) => effectivelyHostile(auteur, c) && !isOutOfAction(c, cat)) ?? null, horizon: HORIZON_DE_BENEFICE };
   const mesure = valeurDesAttendues(auteur, ctx);
   const valeur = (flow: Flow | undefined): number => (flow ? issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow }] }, auteur, cible, elan, cat, plateau) : [])
     .reduce((n, { poids, ops }) => n + poids * mesure(ops.map((o) => ({ ...o, defavorable: true }))), 0);
@@ -1207,7 +1225,7 @@ export function valeurDeLaManoeuvre(def: ManoeuvrePesee, auteur: Combatant, cibl
 const valeurDesAttendues = (auteur: Combatant, ctx: OpEvalCtx) => (ops: readonly OpAttendue[]): number => {
   const cat = catalogueDu(ctx);
   const nuit = (op: GameOp): boolean => opIsDamage(op) || opIsHostileControl(op, cat);
-  const frappes = ops.reduce((n, { op, ...o }) => n + (op.op === 'grantFreeAttack' ? valeurDesFrappes(op, auteur, o, ctx.combatants ?? [], cat) : 0), 0);
+  const frappes = ops.reduce((n, { op, ...o }) => n + (op.op === 'grantFreeAttack' && !ctx.degatsSeuls ? valeurDesFrappes(op, auteur, o, ctx.combatants ?? [], cat) : 0), 0);
   const mesurees = ops.filter(({ op, sujet, defavorable }) => op.op !== 'grantFreeAttack' && (defavorable || effectivelyHostile(auteur, sujet) || !nuit(op)));
   return parSujet(mesurees).reduce((n, { sujet, ops: siennes }) => n + (effectivelyHostile(auteur, sujet) ? -1 : 1) * bienfaitDesOps(auteur, sujet, siennes, ctx), frappes);
 };
@@ -1324,7 +1342,8 @@ const effetsSurLaDesignee = (caster: Combatant, flow: FlowDeSort, sujet: Combata
 /** De `cibles`, celle où les effets `flow` d'une répartition valent le plus pour `caster`, la première à égalité ; aucune s'ils
  *  n'y valent rien. */
 export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: readonly Combatant[], ctx: OpEvalCtx): Combatant | undefined {
-  const mieux = maxBy(cibles, (c) => valeurDesEffets(caster, effetsSurLaDesignee(caster, flow, c, ctx), [c], ctx));
+  const entier = toutLEffet(ctx);
+  const mieux = maxBy(cibles, (c) => valeurDesEffets(caster, effetsSurLaDesignee(caster, flow, c, entier), [c], entier));
   return mieux && mieux.value > 0 ? mieux.item : undefined;
 }
 
@@ -1354,7 +1373,8 @@ function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown>
 
 /** De `options`, celle dont les effets (`flowDe`) valent le plus pour `caster` sur `sujets` ; à égalité, la première. */
 export function meilleureOption<O>(caster: Combatant, options: readonly O[], flowDe: (o: O) => FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): O {
-  const valeur = (o: O): number => valeurDesEffets(caster, effetsDecides(caster, flowDe(o), sujets, ctx), sujets, ctx);
+  const entier = toutLEffet(ctx);
+  const valeur = (o: O): number => valeurDesEffets(caster, effetsDecides(caster, flowDe(o), sujets, entier), sujets, entier);
   return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
 }
 
@@ -1391,7 +1411,7 @@ export function spellActionValue(caster: Combatant, sort: SpellData, placement: 
   const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id, horizon: horizonDuSort(spell, caster, ctx.horizon, cat), horsDeSaZone: ctx.horsDeSaZone ?? !targetSubjects.some((s) => s.id === caster.id) };
   const decide = sortDecide(caster, spell, targetSubjects, opCtx);
   const touches = targetSubjects.filter((s) => effectivelyHostile(caster, s))
-    .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat) + malDuDieu(caster, s, decide, opCtx, cat), 0);
+    .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + (ctx.degatsSeuls ? 0 : perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat)) + malDuDieu(caster, s, decide, opCtx, cat), 0);
   const frappe = targetSubjects[0] ? missileComponent(caster, targetSubjects[0], decide, cat, drsAttendus(ctx)) : 0;
   const raw = touches + valeurDesEffets(caster, decide.effects, targetSubjects, { ...opCtx, ...(targetSubjects[0] ? faitsDeLaFrappe(frappe, targetSubjects[0]) : {}) })
     + (placement.kind === 'unit' ? valeurDesSuites(caster, decide, placement.subject, placement, cat, ctx.lieu) : 0);

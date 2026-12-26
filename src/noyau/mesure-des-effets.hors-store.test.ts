@@ -21,7 +21,8 @@ import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { poser } from './combatDeTest.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
-import { buildAiInput } from './combatFlow';
+import { applyCast, buildAiInput } from './combatFlow';
+import { drFixe } from '../engine/tests.testkit';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
 import { expectedDamage, harmOfOps, spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
 import { emptyScene, type Scene } from './monde/scene';
@@ -564,6 +565,46 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const sangFroid = { auteurEst: { characteristics: { ...PROFIL, 'force-mentale': 160 } } };
     expect(surSoi(trait('immunite-psychologique'), sangFroid)).toBeGreaterThanOrEqual(0);
     expect(surSoi(trait('immunite-psychologique'))).toBeGreaterThan(0);
+  });
+
+  it('les seuls Dégâts d’un Sort sont ceux du vrai lancer : ses tirages liés, ses choix et ses cibles décidés sur tout l’effet', () => {
+    const { auteur, adverse, cat, ctx } = face(coeur);
+    const degats = (sort: SpellData): number => spellActionValue(auteur, sort, { kind: 'unit', subject: adverse }, { ...ctx(), degatsSeuls: true });
+    const joue = (...ops: GameOp[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+    const sous = (effects: unknown): SpellData => ({ ...sortDe([]), effects }) as SpellData;
+    const [blesser, arreter] = [joue({ op: 'wounds', amount: 2 }), joue({ op: 'loseTurn' }, { op: 'condition', id: { id: 'inconscient' } })];
+    expect(degats(garanti(entreeDe('spells', 'torpeur-soporifique', cat), 'torpeur-soporifique', 'sort'))).toBe(0);
+    const lie = joue({ op: 'condition', id: { id: 'extenue' }, value: { tire: 'n', de: 9 } } as GameOp);
+    const siLie = { kind: 'si', condition: { kind: 'compare', subject: { who: 'target', characteristic: 'force-mentale', bonus: true }, op: '<', value: { tire: 'n' } }, alors: blesser };
+    expect(degats(sous({ kind: 'sequence', etapes: [lie, siLie] }))).toBe(2);
+    expect(degats(sous({ kind: 'sequence', etapes: [blesser, arreter] }))).toBe(2);
+    expect(degats(sous({ kind: 'choix', options: [{ label: 'Blesser', flow: blesser }, { label: 'Arrêter', flow: arreter }] }))).toBe(0);
+  });
+
+  /** Ce que vaut pour l'auteur de dissiper par `sort` les `ops` que l'adversaire lui a lancées. */
+  const dissiper = (sort: string, ops: GameOp[], situation: Parameters<typeof face>[1] = {}): number => {
+    const { banc, auteur, adverse, cat, ctx } = face(coeur, situation);
+    const enJeu = (id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
+    if (ops.length) applyCast(banc.getState, banc.setState, enJeu(adverse.id), [enJeu(auteur.id)], { ...sortDe(ops), duration: { kind: 'rounds', value: 6 } } as SpellData, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
+    const sujet = enJeu(auteur.id);
+    return spellActionValue(sujet, garanti(entreeDe('spells', sort, cat), sort, 'sort'), { kind: 'unit', subject: sujet }, ctx());
+  };
+  const PERTE = { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } } }] } satisfies GameOp;
+  const GENE: GameOp = { op: 'skillMod', skill: { id: 'calme' }, mod: -20 };
+  const envers = (id: 'haine' | 'phobie'): GameOp => ({ op: 'grantPsychTrait', psychType: { id }, envers: 'porteur', durationHours: 1 });
+
+  it.each(['table-rase', 'drain-de-magie'])('dissiper le Sort d’autrui par %s vaut tout ce qu’il ôte à qui le subit, rien à qui n’en subit pas', (sort) => {
+    expect(dissiper(sort, [])).toBe(0);
+    const maux: Record<string, GameOp> = {
+      'son Tour à chaque Round': PERTE,
+      'ses Tests': GENE,
+      'la Peur': envers('phobie'),
+    };
+    for (const [quoi, op] of Object.entries(maux)) expect(dissiper(sort, [op]), quoi).toBeGreaterThan(0);
+    const autrePerte = { auteurEst: { activeEffects: [{ label: 'Torpeur', bonus: 0, duration: { scale: 'rounds' as const, left: 6 }, effects: PERTE.effects }] } };
+    expect(dissiper(sort, [PERTE], autrePerte), 'un Tour qu’un autre effet prend encore').toBeCloseTo(0);
+    // La Haine qu'il éveille affermit ses coups.
+    expect(dissiper(sort, [GENE, envers('haine')])).toBeLessThan(dissiper(sort, [GENE]));
   });
 
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {

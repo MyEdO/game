@@ -24,7 +24,7 @@ import {
   releaseConditionLocks,
 } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
-import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
+import { attaqueDeCle, selfManeuversOf } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
 import { dissipateSpell } from '../engine/dispel';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
@@ -78,7 +78,7 @@ import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
 import { voileDuLieu } from './meteoDuLieu';
 import {
-  adversairesDe, blessuresSeules, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
+  adversairesDe, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
   type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
 } from './monde/ai';
 import {
@@ -571,8 +571,8 @@ const attaquerDuTrait: ValeurDuGeste = (x, { args: { attackId } }) => {
     const { affected } = ciblesDeManoeuvre(s.scene, battle, voile, moi, def, c, cat);
     if (!affected.some((a) => a.id === c.id)) return [];
     if (maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((op) => opSansObjet(c, op, { catalogue: cat }))) return [];
-    const surEux = (jouee: ManoeuvreComposee, atteints: readonly Combatant[]): number => valeurDeLaManoeuvre(jouee, moi, atteints, { ...x.ops, refEnemy: c, indice });
-    return [{ cible: c, clic: c, economie: o.cost.action ? 'action' : 'gratuit', valeur: surEux(def, affected), blessures: () => surEux({ ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }, [c]) }];
+    const surEux = (atteints: readonly Combatant[], degatsSeuls?: true): number => valeurDeLaManoeuvre(def, moi, atteints, { ...x.ops, refEnemy: c, indice, degatsSeuls });
+    return [{ cible: c, clic: c, economie: o.cost.action ? 'action' : 'gratuit', valeur: surEux(affected), blessures: () => surEux([c], true) }];
   });
 };
 
