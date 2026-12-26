@@ -239,7 +239,7 @@ describe('progression : plan de carrière', () => {
     poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
     ameliorer(e, 'relais'); ameliorer(e, 'salle'); ameliorer(e, 'salle');
     const { id } = recrue(e, PROFILS[0]).c;
-    e.heros(id)!.c.xp = 1e6;
+    e.heros(id)!.c.xp = 15_000;
     suivreLePlanDuHeros(e, id);
     expect(e.heros(id)!.c.careerLevel).toBe(3);
   });
@@ -299,7 +299,7 @@ describe('progression : plan de carrière', () => {
     const e = partieNeuve(7000); poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
     for (const b of ['relais', 'salle', 'forge', 'hospice'] as const) while (!ameliorer(e, b));
     const { id } = recrue(e, PROFILS.find((p) => p.id === pid)!).c;
-    e.heros(id)!.c.xp = 1e6;
+    e.heros(id)!.c.xp = 15_000;
     const objets = () => suivreLePlanDuHeros(e, id).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
     return { e, id, objets };
   }
