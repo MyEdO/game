@@ -34,7 +34,7 @@ const argent = (o: PartieAuGroupe, id: string): EntreeDuJournal => {
 };
 
 /** Le geste du héros `id` qui prend une offre. */
-const offre = (id: string): EntreeDuJournal => entreeDeGeste({ id, nom: dataLabel(id) }, { verbe: 'accepterLOffre', offre: dataLabel('Entrer') });
+const offre = (id: string): EntreeDuJournal => entreeDeGeste({ id, nom: dataLabel(id) }, { verbe: 'accepterLOffre', offre: dataLabel(id) });
 
 /** La marque que le puits pose à `entree`, portée par `porteur`. */
 const marque = (o: PartieAuGroupe, entree: EntreeDuJournal, porteur?: string): boolean => {
