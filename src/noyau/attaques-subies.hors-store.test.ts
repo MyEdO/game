@@ -898,6 +898,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party).toEqual([H]);
+    expect(s.vessel?.crew).toEqual([{ roleId: 'timonier', count: 15, blessures: [membre().wounds.current] }]);
     expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
@@ -978,12 +979,12 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(courante(banc)).toMatchObject({ kind: 'nombreDAttaquesSubies', actorId: H.id });
   });
 
-  it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, effectif et registre inchangés (LDB 18 l.46)', () => {
+  it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, l’effectif du registre inchangé, sa Blessure inscrite (LDB 18 l.46)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 10);
     expect(membre().conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: expect.stringMatching(/^assaillant-/) });
     expect(membre().dead).toBeFalsy();
     const s = banc.getState();
-    expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
+    expect(s.vessel?.crew).toEqual([{ roleId: 'timonier', count: 15, blessures: [0] }]);
     expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
   });
 
@@ -1016,7 +1017,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });
     membre.criticalWounds = limiteDeCritiques(membre, cat) + 1;
     expect({ dead: membre.dead, mortLente: inDeathCondition(membre, cat) }, 'précondition : en condition de mort, pas encore mort').toEqual({ dead: undefined, mortLente: true });
-    rendreALEquipage(banc.getState, banc.setState, membre, poste);
+    banc.getState().ecrireAuJournal(rendreALEquipage(banc.getState, banc.setState, membre, poste));
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },

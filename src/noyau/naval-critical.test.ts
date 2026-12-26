@@ -71,17 +71,17 @@ const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, aut
 describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma humain', () => {
   beforeEach(() => seedBattleRng(1));
 
-  it('le Critique d’une coque est REPORTÉ à la porte : rien n’est subi avant que ses deux dés tombent (#6389)', () => {
+  it('le Critique d’une coque est REPORTÉ à la porte : rien n’est subi avant que ses dés tombent (#6389)', () => {
     const s = ship();
     const banc = enBataille([s]);
     expect(applyCriticalToTarget(s, 'corps', 0, [], banc.setState, { get: banc.getState, origine: 'coup-critique' })).toBe('reportee');
     expect(enJeu(banc, s.id).criticalWounds ?? 0).toBe(0);
-    expect(jouerLaFile(banc.getState, { localisation: 50, critique: 8 })).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(jouerLaFile(banc.getState, { localisation: 50, critique: 8 })).toEqual(['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire']);
     const coque = enJeu(banc, s.id);
     expect(coque.traumas ?? [], 'aucune fracture humaine sur une coque').toEqual([]);
     expect(coque.criticalWounds).toBe(1);
     expect(stacks(coque, 'voie-d-eau'), 'l’État naval de la rangée').toBe(1);
-    expect(critiquesDits(banc)).toEqual([{ localisation: 'coque', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'voie-d-eau-au-dessus-de-la-ligne-de-flottaison' }, eclats: 6 }]);
+    expect(critiquesDits(banc)).toEqual([{ localisation: 'coque', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'voie-d-eau-au-dessus-de-la-ligne-de-flottaison' }, eclats: 6, anonymes: 6 }]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -176,6 +176,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
 describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, et la file va à son terme (MDG 13 l.568-584, l.656-702)', () => {
   beforeEach(() => seedBattleRng(1));
   const auteur = () => sailor('auteur');
+  const canons = (): ShipPoste[] => [{ ...hydratePoste({ engin: { id: 'canon-petit' } }, 'canon'), side: 'tribord', crewIds: [] }];
   const armee = (n: number, sur: Partial<Combatant> = {}): { s: Combatant; marins: Combatant[] } => {
     const marins = Array.from({ length: n }, (_, i) => sailor(`m${i}`));
     return { s: { ...ship(), id: 'nav', crewIds: marins.map((m) => m.id), ...sur }, marins };
@@ -196,16 +197,16 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     const { s } = armee(0);
     const a = auteur();
     const banc = enBataille([a, s]);
-    expect(critiquer(banc, s, { localisation: 5, critique: 8 }, a)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(critiquer(banc, s, { localisation: 5, critique: 8 }, a)).toEqual(['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire']);
     expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque', repliSansExpose: true }]);
     expect(stacks(enJeu(banc, 'nav'), 'voie-d-eau')).toBe(1);
   });
 
   it('Explosion du dépôt de munitions : 1d10 Critiques de Coque, chacun son dé et sa rangée (l.702)', () => {
-    const s = { ...ship(), id: 'nav' };
+    const s = { ...ship(), id: 'nav', postes: canons() };
     const banc = enBataille([s]);
     expect(critiquer(banc, s, { localisation: 90, critique: 10, rangee: 2 })).toEqual([
-      'localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire', 'critiqueDeNavire', 'critiqueDeNavire',
+      'localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire',
     ]);
     expect(critiquesDits(banc).map((c) => c.localisation)).toEqual(['cargaison', 'coque', 'coque']);
     expect(enJeu(banc, 'nav').criticalWounds).toBe(3);
@@ -260,7 +261,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
   });
 
   it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.488 ; l.702)', () => {
-    const s = { ...ship(), id: 'nav' };
+    const s = { ...ship(), id: 'nav', postes: canons() };
     const a: Combatant = { ...auteur(), talents: [{ talentId: 'frappe-blessante', times: 1 }] };
     const banc = enBataille([a, s]);
     const avant = s.wounds.current;
@@ -274,7 +275,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     const a = auteur();
     const banc = enBataille([a, s]);
     applyCoupCritiqueSec(banc.getState, banc.setState, s, 44, 'double', { attackerId: a.id }, [], a, instantaneAvantLeCoup(s));
-    expect(jouerLaFile(banc.getState, { localisation: 50, critique: 8 })).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(jouerLaFile(banc.getState, { localisation: 50, critique: 8 })).toEqual(['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire']);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(enJeu(banc, 'nav').criticalWounds).toBe(1);
   });

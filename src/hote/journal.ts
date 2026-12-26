@@ -999,6 +999,7 @@ function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   return [
     ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: refLabel('localisationsDeCoque', { id: c.localisation }) })] : []),
     ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
+    ...(c.anonymes ? [t('shipCrit.anonymes', { n: c.anonymes, s: pluriel(c.anonymes) })] : []),
     ...(c.piece ? [t('shipCrit.pieceHorsService', { arme: c.piece.nom })] : []),
     ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('stations', { id }) })),
   ].join(' ');

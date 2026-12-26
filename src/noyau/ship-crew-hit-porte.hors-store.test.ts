@@ -206,28 +206,24 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
 });
 
 describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique enfin (avant : jamais)', () => {
-  /** Le servant du canon, tenu par le siège local — MDG 13 l.763 « L'équipage du canon doit réussir
-   *  un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts ». */
+  /** Le navire de campagne sur sa route, ceux du pont tenus par le siège local. */
   function mer(party: Combatant[]): void {
     baseState(party);
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
-    // Un navire ARMÉ : `vehicleCombatant` ne pose aucun poste (les postes viennent de la scène de
-    // combat, `combatSlice.ts`) — sans poste, « Canon détaché » ne désigne personne (dit au rendu).
-    plan.vehicle!.postes = [canonServi(party[0].id)];
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bateau-endommage' } } } as never);
   }
 
-  it('« Canon détaché » (MDG 13 l.763) : une fenêtre s’ouvre pour le servant — le nœud n’est plus perdu', () => {
+  it('« Coque dégradée » (MDG 13 l.730) : une fenêtre s’ouvre pour chacun de ceux du pont', () => {
     seedBattleRng(1);
     setDesFixes(true);
     mer(equipage());
     runSeaDay(get, set);
     // L'événement est une étape du jour : ses Critiques, puis leur bande, rejoignent la journée en vol.
-    const bande = avanceJusquAuGenre(get, 'testDeclencheEnBande', poseDuCritiqueDeNavire(CANON_DETACHE));
+    const bande = avanceJusquAuGenre(get, 'testDeclencheEnBande', poseDuCritiqueDeNavire({ localisation: 50, critique: 3 }));
     expect(get().pendingCascade!.purpose, 'la bande rejoint la journée en vol').toBe('travelDay');
-    expect(bande.participants!.map((p) => p.id)).toEqual([get().party[0].id]);
-    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
+    expect(bande.participants!.map((p) => p.id)).toEqual(get().party.map((h) => h.id));
+    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'coque-degradee' });
   });
 });
 

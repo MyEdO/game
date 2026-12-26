@@ -219,6 +219,7 @@ import {
   clampSaboteurDR,
   contracterABord,
   effectifNominal,
+  noterLaBlessure,
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
@@ -1996,20 +1997,20 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
 
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
  *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
- *  il revient à l'équipage, qui reçoit ses expositions. Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ;
- *  LDB 20 l.25/51 ; MDG 15 l.145 */
-export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): void {
+ *  il revient à l'équipage, qui reçoit ses expositions, et son registre note ce qu'il lui reste de Blessures (`noterLaBlessure`) ; ses
+ *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.294 ; LDB 20 l.25/51 ; MDG 15 l.145 */
+export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): Applique {
   const cat = get().catalogue;
   if (membre.dead || inDeathCondition(membre, cat)) {
     const a: Applique = [];
     if (!membre.dead) constaterDeces(membre, causeDeLaMortLente(membre), null, a, cat);
-    get().ecrireAuJournal([...a, ...perdreUnMembreDuBord(get, set, poste)]);
-    return;
+    return [...a, ...perdreUnMembreDuBord(get, set, poste)];
   }
   const sortie: Applique = [];
   sortirDeLaRencontre(membre, 'retourABord', null, sortie, cat);
-  get().ecrireAuJournal(sortie);
+  noterLaBlessure(get, set, poste, membre.wounds.current < membre.wounds.max ? membre.wounds.current : undefined);
   exposerLEquipage(get, set, equipageABord(get, set), membre.diseaseExposure ?? []);
+  return sortie;
 }
 
 /** Le genre de la bande de Contraction de l'équipage collectif (`appliquerALEquipage`). */

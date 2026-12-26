@@ -7360,6 +7360,11 @@
         "station": {
           "id": "pont"
         }
+      },
+      {
+        "station": {
+          "id": "machines"
+        }
       }
     ],
     "hull": {
@@ -7434,6 +7439,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],
@@ -7516,6 +7526,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],
@@ -7601,6 +7616,11 @@
         "station": {
           "id": "pont"
         }
+      },
+      {
+        "station": {
+          "id": "machines"
+        }
       }
     ],
     "hull": {
@@ -7684,6 +7704,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],
@@ -7894,6 +7919,365 @@
       "critique": {
         "id": "vehicule-hors-d-usage"
       }
+    }
+  },
+  {
+    "id": "tank-a-vapeur-au-triple-canon",
+    "type": "vehicles",
+    "label": "Tank à vapeur au triple canon feu d'enfer",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 4,
+        "quote": "Emperor’s Wrath"
+      },
+      {
+        "book": "emperors-wrath",
+        "page": 5,
+        "quote": "Old Reliable"
+      }
+    ],
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Chargement : EW 16 l.17 compte 2 d’Encombrement à l’intérieur et 50 sur le toit, la fiche en donne la somme. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "enc": 450,
+    "chargement": 52,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "triple-canon-feu-d-enfer"
+        },
+        "nombre": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "ammo": {
+          "boulet-de-tank-et-poudre": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "nombre": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "nombre": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "ferme": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        }
+      },
+      {
+        "id": "dessus",
+        "places": 5
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45
+    },
+    "choc": 10,
+    "defense": {
+      "competence": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "tank-a-vapeur-au-canon-a-vapeur",
+    "type": "vehicles",
+    "label": "Tank à vapeur au canon à vapeur",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 4,
+        "quote": "Conqueror"
+      },
+      {
+        "book": "emperors-wrath",
+        "page": 5,
+        "quote": "Indomitable"
+      }
+    ],
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Chargement : EW 16 l.17 compte 2 d’Encombrement à l’intérieur et 50 sur le toit, la fiche en donne la somme. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "enc": 450,
+    "chargement": 52,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur"
+        },
+        "nombre": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "ammo": {
+          "boulet-de-tank-et-poudre": 8,
+          "mitraille-et-poudre": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "nombre": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "nombre": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "ferme": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        }
+      },
+      {
+        "id": "dessus",
+        "places": 5
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45
+    },
+    "choc": 10,
+    "defense": {
+      "competence": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
     }
   },
   {

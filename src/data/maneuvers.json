@@ -2656,6 +2656,65 @@
     "rendu": null
   },
   {
+    "id": "jet-du-lance-vapeur",
+    "type": "maneuvers",
+    "label": "Jet de vapeur",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "stat": {
+      "id": "projectiles",
+      "spec": "ingenierie"
+    },
+    "defense": "esquive",
+    "ciblage": "zone",
+    "range": {
+      "plus": 20
+    },
+    "blast": {
+      "plus": 5
+    },
+    "trajet": true,
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.64-66, l.5, l.31"
+    },
+    "maison": "EW 19 l.66 compte en yards : un yard vaut un mètre.",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "indiceOf": true
+                },
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "Esquive — réussie : la vapeur est évitée. Ratée : les Dégâts de la pièce, plus le DR du tir ; l’armure ne protège pas.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "souffle"
+    }
+  },
+  {
     "id": "mener-l-engin",
     "type": "maneuvers",
     "label": "Mener l’engin",

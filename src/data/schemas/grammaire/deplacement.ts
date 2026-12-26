@@ -3,8 +3,13 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe, mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from './mecanique';
-import { metaDesChamps, nommerChamps } from './meta';
+import {
+  executeesDe,
+  mecaniqueDe,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  coutEnReserveSchema,
+} from './mecanique';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import {
   raffinementDeCatalogue,
   recordDIds,
@@ -79,13 +84,19 @@ export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strict
   nombre: z.number().int().positive(),
 }), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
-/** Une pièce d'artillerie montée : l'engin, son bord, son coffre. MDG 12-13 */
+/** Une pièce d'artillerie montée : l'engin, son bord, son coffre, ce que coûte son tir et où on la sert. MDG 12-13 ; EW 19 l.5-9 */
 export const pieceMonteeSchema = nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
   ammo: coffreDePieceSchema.optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } } });
+  /** EW 19 l.7 */
+  cout: coutEnReserveSchema.optional(),
+  /** EW 19 l.5 */
+  unParRound: z.literal(true).optional(),
+  /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
+  station: ref('station').optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
 
 export type PieceMontee = z.output<typeof pieceMonteeSchema>;
 
@@ -295,6 +306,13 @@ export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject(
   bonusM: { label: 'Bonus de Mouvement' },
   difficulty: { label: 'Difficulté' },
 }), { raison: 'les paliers du rythme forcé d’une propulsion', ticket: 7491 });
+
+/** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.311-352 ;
+ *  MSRC 12 l.255-265 ; DPG 28 l.27 */
+export const moteurDePropulsionSchema = structureDuDomaine(
+  ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
+  { raison: 'le moteur d’une propulsion', ticket: 7491 },
+);
 
 /** Les plans du paysage de la famille `famille` (`COUCHES_DE_PAYSAGE`), l'id et le libellé sans la lumière qui les finit. */
 const plansDuPaysage = (famille: RegExp) => enumNomme(Object.fromEntries(Object.values(COUCHES_DE_PAYSAGE).filter(({ id }) => famille.test(id)).map(({ id, label }) => [

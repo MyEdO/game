@@ -96,7 +96,7 @@
     },
     "critiqueAZero": "toutCoup",
     "comparaisonDesTailles": true,
-    "maison": "MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421",
+    "maison": "MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421 Une rangée qui vise ce que le navire n’a pas (MDG 13 l.762-766) cède à la rangée applicable la plus proche en rangs, à égalité la moins grave ; aucune ne vaut, ou la localisation manque au navire : le même dé se lit à la coque, sa localisation par défaut (l.584). #7582 Éclats (l.668) : tout le bord y est exposé, un seul dé désigne les touchés à intervalle égal ; un blessé sans fiche se repose jusqu’à sa guérison et ne prête pas ses bras en route. #7250",
     "shrapnelHit": [
       {
         "op": "wounds",
@@ -197,7 +197,7 @@
       "page": 29,
       "note": "MSRC 07 l.48-74"
     },
-    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657 MSRC 07 ne dit rien du feu : il se joue comme en mer (MDG 13 l.586-601), sans rien gâter, la cale n’étant pas une localisation de cette table. #7421 MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421",
+    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657 MSRC 07 ne dit rien du feu : il se joue comme en mer (MDG 13 l.586-601), sans rien gâter, la cale n’étant pas une localisation de cette table. #7421 MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421 Une rangée qui vise ce que le navire n’a pas (MDG 13 l.762-766) cède à la rangée applicable la plus proche en rangs, à égalité la moins grave ; aucune ne vaut, ou la localisation manque au navire : le même dé se lit à la coque, sa localisation par défaut (l.584). #7582",
     "tirage": {
       "selon": "propulsion",
       "entries": [

@@ -34,7 +34,7 @@ it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
   const b = composer(true);
   expect([a, b, a].map((cat) => ({
     m: propulsionsDuNavire('coque-du-temoin', undefined, 'maritime', cat)[0].m,
-    lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, cat), cat),
+    lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, undefined, cat), cat),
     prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
   }))).toEqual([
     { m: 2, lissage: 1, prix: 10 }, { m: 3, lissage: 2, prix: 20 }, { m: 2, lissage: 1, prix: 10 },

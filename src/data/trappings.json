@@ -28791,6 +28791,41 @@
     }
   },
   {
+    "id": "boulet-de-tank-et-poudre",
+    "type": "trappings",
+    "label": "Boulet de tank à vapeur et poudre",
+    "accord": "masculinPluriel",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "devastatrice"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.39, l.48"
+    }
+  },
+  {
     "id": "mitraille-et-poudre",
     "type": "trappings",
     "label": "Mitraille et poudre",
@@ -28825,7 +28860,15 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 25,
+        "note": "EW 19 l.40",
+        "quote": "Grapeshot and Powder"
+      }
+    ]
   },
   {
     "id": "bombe-de-mortier",
@@ -28865,7 +28908,15 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 25,
+        "note": "EW 19 l.42",
+        "quote": "Bomb"
+      }
+    ]
   },
   {
     "id": "bombe-aerienne",
@@ -28970,7 +29021,41 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 25,
+        "note": "EW 19 l.43",
+        "quote": "Incendiary"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "balles-et-poudre-pierrier",
@@ -29010,7 +29095,15 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 25,
+        "note": "EW 19 l.45",
+        "quote": "Bullets and Powder for 1 shot"
+      }
+    ]
   },
   {
     "id": "petites-munitions-et-poudre-pierrier",
@@ -29041,7 +29134,15 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "emperors-wrath",
+        "page": 25,
+        "note": "EW 19 l.46",
+        "quote": "Small Shot and Powder for 1 shot"
+      }
+    ]
   },
   {
     "id": "massue-ogre",

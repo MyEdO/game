@@ -54,7 +54,6 @@ import {
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import {
   conditionSchema,
-  coutEnReserveSchema,
   executeesDe,
   lecturesDuDR,
   porteeDeCotisationSchema,
@@ -164,13 +163,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   /** L'une des munitions du coffre. MDG 12 l.410-424 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
-  /** EW 19 l.7 */
-  cout: coutEnReserveSchema.optional(),
-  /** EW 19 l.5 */
-  unParRound: z.literal(true).optional(),
-  /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
-  station: ref('station').optional(),
-}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" }, cout: { label: "prix du tir" }, unParRound: { label: "un seul tir par Round" }, station: { label: "station" } });
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
 /** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
