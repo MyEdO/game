@@ -731,12 +731,12 @@ export function gearFromEffects(
 type LigneDeDon = Extract<LootGear, { effect: object }>;
 
 /** Les lignes de butin des possessions des vaincus de `combattants` : chaque combattant du camp `vaincu` hors de combat sans `exitReason`
- *  laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige, son armure faite pour lui
- *  (`quitterSonPorteur`). #5201 § 7 ; ADE3 22 l.11 */
+ *  et hors des `rentres`, qui survivent et regagnent leur compagnie, laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige, son armure faite pour lui
+ *  (`quitterSonPorteur`). #5201 § 7 ; ADE3 22 l.11 ; MyEdO/game#7875 */
 export function butinDesVaincus(
-  combattants: readonly Combatant[], vaincu: Camp, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
+  combattants: readonly Combatant[], vaincu: Camp, rentres: ReadonlySet<string>, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
 ): LootGear[] {
-  return combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && isOutOfAction(c, cat)).flatMap((c) => {
+  return combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat)).flatMap((c) => {
     const items = c.items ?? [];
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({

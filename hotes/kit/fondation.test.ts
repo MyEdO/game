@@ -62,19 +62,20 @@ const ENTRER = { id: 'commencer', libelle: 'Entrer', refus: 'Quatre membres de m
 const VIDE = { 'fondation.titre': [TITRE], 'fondation.comptes': [puce('bourse', 'Bourse', '100 CO')], 'fondation.chefs': [], 'fondation.membres': [], 'fondation.recrues': [] };
 
 describe('la bande à lever', () => {
-  it('sans chef : chacun en pied sous son geste, celui que le joueur crée sans figure, et rien qui parte', () => {
-    const { $, $$ } = monter(monterLeGabarit('fondation', { ...VIDE, 'fondation.chefs': [chef('halpern', [portraitDe('halpern')]), chef('sien', [], true)] }, DESSINS, { geste: ENTRER }));
+  it('sans chef : chacun en pied, ce qu’il vaut et son geste, celui que le joueur crée sans figure ni valeurs, et rien qui parte', () => {
+    const { $, $$ } = monter(monterLeGabarit('fondation', { ...VIDE, 'fondation.chefs': [chef('halpern', [portraitDe('halpern'), puce('profil/CC', 'CC', '45'), ligne('faits', 'Blessures 12'), ligne('talents', 'Discret')]), chef('sien', [], true)] }, DESSINS, { geste: ENTRER }));
     expect($$('.chefs button').map((b) => [b.getAttribute('aria-label'), b.classList.contains('armee')])).toEqual([['Prendre la tête, Le halpern', false], ['Prendre la tête, Le sien', true]]);
+    expect($$('.carte-chef').map((c) => [...c.querySelectorAll('.profil div, p')].map((e) => e.textContent))).toEqual([['CC45', 'Blessures 12', 'Discret'], []]);
     expect([$$('.chefs [data-figure]').length, $$('.chefs .neuf').length, $('[data-geste="commencer"]')]).toEqual([1, 1, null]);
   });
 
   it('avec son chef : ses membres en scène de gauche à droite, chacun sa fiche et son renvoi à son nom, le refus dit ; la bande part par son geste', () => {
-    const recrue = entite('recrue/r', 'Voleur halfling', [ligne('reste', '2 à recruter'), ligne('gages', '6 pistoles'), portraitDe('r'), bouton('engager/r', 'Engager', RIEN)]);
+    const recrue = entite('recrue/r', 'Voleur halfling', [ligne('reste', '2 à recruter'), ligne('prix', '8 CO'), ligne('gages', 'puis 6 pistoles la semaine'), portraitDe('r'), bouton('engager/r', 'Engager', RIEN)]);
     const { $, $$ } = monter(monterLeGabarit('fondation', { ...VIDE, 'fondation.membres': [membre('chef', 'Il mène'), membre('un'), membre('deux')], 'fondation.recrues': [recrue] }, DESSINS, { geste: ENTRER }));
     expect($$('.membre [data-figure]').map((e) => [e.dataset.figure, e.dataset.gauche])).toEqual([['un', 'false'], ['chef', 'false'], ['deux', 'true']]);
     expect($$('.nom-du-membre').map((b) => [b.tagName, b.textContent])).toEqual([['BUTTON', 'Le un'], ['BUTTON', 'Le chef'], ['BUTTON', 'Le deux']]);
     expect($$('[data-id^="renvoyer/"]').map((b) => [b.getAttribute('aria-label'), (b as HTMLButtonElement).disabled])).toEqual([['Renvoyer Le un', false], ['Renvoyer Le chef', true], ['Renvoyer Le deux', false]]);
-    expect($('.recrue')!.getAttribute('aria-label')).toBe('Engager, Voleur halfling, 2 à recruter, 6 pistoles');
+    expect($('.recrue')!.getAttribute('aria-label')).toBe('Engager, Voleur halfling, 2 à recruter, 8 CO, puis 6 pistoles la semaine');
     expect(($('[data-geste="commencer"]') as HTMLButtonElement).disabled).toBe(true);
   });
 

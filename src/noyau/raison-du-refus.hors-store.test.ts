@@ -204,6 +204,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   barterRefused: [{ raison: { motif: 'talentMax' } }],
   craftRefused: [{ raison: { motif: 'talentMax' } }],
   orderRefused: [{ raison: { motif: 'talentMax' } }],
+  membresTropCharges: [{ membres: [{ qui: HILDA, porte: 29, max: 9 }] }],
   ordreRefuse: [{ compagnie: MULE, raison: { motif: 'groupeTropCharge' } }],
   bourseSousPlancher: [{ plancher: { gold: 88, silver: 0, brass: 0 } }],
   bradageRefuse: [{ cargaison: { id: 'bois-mer' } }],

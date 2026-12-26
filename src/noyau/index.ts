@@ -1199,6 +1199,7 @@ export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
+export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,

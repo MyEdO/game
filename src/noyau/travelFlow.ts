@@ -207,6 +207,8 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { encumbrancePenalties } from '../engine/encumbrance';
+import { itemsEncumbrance, maxEncumbrance } from '../engine/items';
 import {
   entreeDeDonnee,
   entreeDeGeste,
@@ -642,7 +644,11 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   if (parLesAirs !== estUnAeronef(mode, cat) || (parLesAirs && voyageurs !== 'groupe')) return { motif: 'modeNonDesservi' };
   if (parLesAirs) return refusDePrendreLAir(s, route, fromId, mode);
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
-  if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  if (!devis.coqueFluviale && devis.kmh <= 0) {
+    const marcheurs = marcheursDe(s, voyageurs);
+    const membres = marcheurs.filter((c) => encumbrancePenalties(c, cat).immobile).map((c) => ({ qui: nomDe(c), porte: itemsEncumbrance(c.items ?? [], cat, c), max: maxEncumbrance(c, cat) }));
+    return membres.length ? { motif: 'membresTropCharges', membres } : { motif: marcheurs.length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  }
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
   if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: fromBrass(toBrass(devis.passage.cost) + devis.peages) };
   if (devis.peages) return refusDuMontant(s, fromBrass(devis.peages), voyageurs === 'groupe' ? undefined : voyageurs);

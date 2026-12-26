@@ -178,7 +178,7 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }

@@ -1660,7 +1660,7 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
-import { herosPlaces, porteurDuFlow } from './compagnies';
+import { herosPlaces, porteurDuFlow, survivantsPlaces } from './compagnies';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { avecSesAcquis, effetAgissant, effetsAgissants, sansSesAcquis, suspendSource, suspensionDe, tempsSuspendu } from '../engine/suspension';
 import { mirrorPools } from '../engine/advantagePool';
@@ -14691,7 +14691,7 @@ export function finishVictory(get: Get, set: SetFn): void {
   // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
   const receveur = get().party.length ? undefined : receveurDeLaBande(get(), 'groupe');
-  const depouilles = battle.butinDesVaincus && (receveur || get().party.length) ? butinDesVaincus(get().battle!.combatants, 'hostile', get().forgerUnId, get().catalogue) : [];
+  const depouilles = battle.butinDesVaincus && (receveur || get().party.length) ? butinDesVaincus(get().battle!.combatants, 'hostile', survivantsPlaces(get()), get().forgerUnId, get().catalogue) : [];
   const gear = [...dons, ...depouilles];
   payerLesVictoires(get, set);
   const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
@@ -14755,7 +14755,7 @@ export function finishCombatEnd(get: Get, set: SetFn, issue: IssueDuGroupe): voi
   poserLIssueDuCombat(get, set, issue, reporterLaBataille(get, set));
   const receveur = receveurDeLaBande(get(), 'hostile');
   if (!receveur) return;
-  const gear = battle.butinDesVaincus ? butinDesVaincus(get().battle!.combatants, 'groupe', get().forgerUnId, get().catalogue) : [];
+  const gear = battle.butinDesVaincus ? butinDesVaincus(get().battle!.combatants, 'groupe', survivantsPlaces(get()), get().forgerUnId, get().catalogue) : [];
   set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, 'groupe'), destinataires: destinees(gear, receveur) } });
 }
 

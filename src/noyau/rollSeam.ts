@@ -2110,6 +2110,9 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
+ * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. MyEdO/game#7875
+ *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
  * sans borne peut se résoudre sur place. Les bornes de repos passent par `openRestNight` → `startCascade`.
  *
@@ -2135,8 +2138,9 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  if (borne === undefined && surfaceDesEtapes(get, steps) === 'I') {
-    return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: 'tenues' });
+  const dOffice = sequence.purpose === 'upkeep' && !!get().reglageDuTour?.entretienDOffice;
+  if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
+    return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }
   startCascade(get, set, { ...sequence, steps, ...(typeof borne === 'string' ? { [borne]: true } : borne) });
   return undefined;

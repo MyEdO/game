@@ -42,8 +42,9 @@ const premierRefus = (offres: readonly CandidatOffert[], ids: readonly string[])
 const refusDeLesAdmettre = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, heros: readonly Combatant[]): RaisonDuRefus | null =>
   refusDeLaBande(compagnieParId(s, id)?.faction, [...effectifDeLaCompagnie(s, id), ...heros], catalogueDu(s));
 
-/** Le groupe de `s` part-il avec une autre compagnie : non à la table où chaque joueur mène sa bande (`bandesDesJoueurs`). PUR. MyEdO/game#5325 */
-const seLoue = (s: Jeu): boolean => bandesDesJoueurs(s).length < 2;
+/** Le groupe de `s` part-il avec une autre compagnie : non au jeu qui l'exclut (`ReglageDuTour.sansLouage`), ni à la table où chaque joueur mène sa
+ *  bande (`bandesDesJoueurs`). PUR. MyEdO/game#5325 ; MyEdO/game#7875 */
+const seLoue = (s: Jeu): boolean => !s.reglageDuTour?.sansLouage && bandesDesJoueurs(s).length < 2;
 
 /** La compagnie `id` ne quitte-t-elle jamais son lieu : son profil n'y a d'autre but que de le défendre. PUR. */
 function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {

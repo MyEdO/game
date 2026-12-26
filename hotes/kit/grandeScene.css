@@ -107,6 +107,8 @@
 .gs-conversation { position: absolute; left: calc(330 * var(--u)); right: calc(120 * var(--u)); bottom: calc(44 * var(--u)); }
 .gs-conversation.sans-visage { left: calc(120 * var(--u)); }
 .gs-conversation > .gs-panneau { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.12fr); min-height: calc(392 * var(--u)); padding-top: 0; }
+/* sans interlocuteur : la hauteur de ce qui se dit, le décor au-dessus */
+.gs-conversation.sans-visage > .gs-panneau { min-height: 0; padding-bottom: calc(24 * var(--u)); }
 .gs-conversation .gs-panneau > h2 { padding-top: calc(32 * var(--u)); }
 .gs-conversation .gs-corps { grid-area: 2 / 1; margin-top: 0; }
 .gs-conversation .gs-lisere + .gs-corps { grid-row: 1 / 3; padding-top: calc(24 * var(--u)); }

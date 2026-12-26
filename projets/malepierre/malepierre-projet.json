@@ -6511,8 +6511,17 @@
           "qui": "hedda"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -6563,6 +6572,23 @@
         }
        }
       ]
+     }
+    },
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 9,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
      }
     }
    ],
@@ -19065,8 +19091,17 @@
           "qui": "kratch"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -22588,8 +22623,17 @@
           "qui": "joost"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -33690,8 +33734,17 @@
           "qui": "ambros"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -46978,8 +47031,17 @@
           "qui": "hiltrud"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -51188,8 +51250,17 @@
           "qui": "grozag"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -79740,8 +79811,17 @@
           "qui": "eberhart"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -83644,8 +83724,17 @@
           "qui": "casimir"
          },
          "quand": {
-          "kind": "flag",
-          "expr": "premiere-semaine"
+          "kind": "any",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "recruteur-vu"
+           },
+           {
+            "kind": "flag",
+            "expr": "premiere-semaine"
+           }
+          ]
          },
          "auSolde": {
           "kind": "effet",
@@ -148693,7 +148782,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 13,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -150307,7 +150414,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 14,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -151794,7 +151919,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 13,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -153443,7 +153586,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 13,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -154944,7 +155105,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 13,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -156591,7 +156770,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 14,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
@@ -158183,7 +158380,25 @@
      ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "recruteur",
+     "rect": {
+      "x": 15,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     },
+     "once": true,
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "recruteur-vu"
+      }
+     }
+    }
+   ],
    "encounters": [],
    "flags": {},
    "zoneJouable": {
