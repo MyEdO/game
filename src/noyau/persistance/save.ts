@@ -749,6 +749,7 @@ const champsDeLEtatDEtape = {
   extendedProgress: z.number().nonnegative().optional(),
   diseasesAtStart: z.array(z.string()).optional(),
   vivresGates: z.literal(true).optional(),
+  etapeDesBetes: z.literal(true).optional(),
   montureEnFuite: z.strictObject({ possessionUid: z.string(), cause: z.looseObject({ category: z.string(), id: z.string() }) }).optional(),
 };
 
@@ -1018,7 +1019,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (![...data.objectives, ...data.objectifsSoldes].every((o) => parserSousCatalogue(intrigueSchema, o.intrigue, cat).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
-      || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success) return true;
+      || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success
+      || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats, compagnie.garde].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success

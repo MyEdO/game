@@ -467,7 +467,7 @@ function sectionDuFeu(feu: EntreeDuDataset<'tablesDeCoque'>['feu'], lieu: (ref: 
           f.acces && tr('codex.feu.acces', { test: test(f.acces) }),
           f.auDe && tr('codex.feu.auDe', { mod: avecSigne(f.auDe) }),
           f.gagne && (f.gagne.pions ? tr('codex.feu.gagneEtats', { lieu: lieu(f.gagne.localisation), n: f.gagne.pions }) : tr('codex.feu.gagne', { lieu: lieu(f.gagne.localisation) })),
-          f.gate && tr('codex.feu.gate', { enc: typeof f.gate.parPion === 'number' ? f.gate.parPion : formatDice(f.gate.parPion.dice), bien: f.gate.bien ? refLabelAuCatalogue('cargoes', f.gate.bien, undefined, cat) : tr('codex.feu.touteMarchandise') }),
+          f.gate && tr('codex.feu.gate', { enc: typeof f.gate.parPion === 'number' ? f.gate.parPion : formatDice(f.gate.parPion.dice) }),
         ].filter(Boolean).join(' · '),
       } as CodexRow)),
     ],
@@ -1916,6 +1916,7 @@ const CODEX_SPECS = {
           fact(tr('codex.air.decollageEtAtterrissage'), difficulte(n.decollageEtAtterrissage.difficulty)),
           fact(tr('codex.air.tenirLAir'), difficulte(n.tenirLAir.difficulty)),
           fact(tr('codex.air.guet'), difficulte(n.guet.difficulty)),
+          fact(tr('codex.air.hauteAltitude'), tr('codex.air.charbonDAltitude', { enc: n.hauteAltitude.encParHeure, tranche: n.hauteAltitude.tranche, seuil: n.hauteAltitude.audelaDe })),
         ),
         sections: sections(
           {

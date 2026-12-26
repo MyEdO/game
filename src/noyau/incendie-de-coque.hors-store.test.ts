@@ -174,12 +174,12 @@ describe('la cale (MDG 13 l.592 ; EER 014 l.68)', () => {
     expect(cale()).toEqual({ metaux: 30 });
   });
 
-  it('à bord du dirigeable, autant de charbon que l’intensité de la coque, et lui seul', () => {
-    lancer('ballon-de-guerre', LOTS(['laine-terre', 10], ['charbon', 30]));
+  it('à bord du dirigeable, autant d’Enc que l’intensité de la coque, de ce qui ne résiste pas au feu', () => {
+    lancer('ballon-de-guerre', LOTS(['metaux', 20], ['bois-terre', 5], ['charbon', 30]));
     bruler('coque', 7);
     bruler('pont', 2);
     passerLeRound(2, 3);
-    expect(cale()).toEqual({ 'laine-terre': 10, charbon: 23 });
+    expect(cale()).toEqual({ metaux: 20, charbon: 28 });
   });
 });
 
@@ -300,8 +300,9 @@ describe('le coup qui enflamme (MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105)'
 
   // Le héros frappe de l'arrière : le dé inversé s'y lit 01-50 moteur, 51-60 pont, 61-70 coque, 71-00 ballon.
   it.each<[string, number, string | null, () => void, CampaignVessel['cargo']]>([
-    ['la coque ennemie, son charbon supposé à bord', 16, 'coque', () => {}, []],
-    ['la coque du groupe, sa cale sans charbon', 16, null, auGroupe, LOTS(['laine-terre', 10])],
+    ['la coque ennemie, sa cargaison supposée à bord', 16, 'coque', () => {}, []],
+    ['la coque du groupe, des métaux en cale', 16, null, auGroupe, LOTS(['metaux', 10])],
+    ['la coque du groupe, du bois en cale', 16, 'coque', auGroupe, LOTS(['bois-terre', 10])],
     ['la coque du groupe, du charbon en cale', 16, 'coque', auGroupe, LOTS(['charbon', 10])],
     ['le pont, quoi qu’il y ait en cale', 25, 'pont', auGroupe, []],
     ['le ballon intact', 17, null, () => {}, []],

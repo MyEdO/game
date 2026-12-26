@@ -191,7 +191,7 @@ import {
   displayLabelForSex,
   refLabel,
   sexeDuPorteur,
-  trappingRefLabel,
+  nomAuDeDeLaDotation,
 } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, niveauVise, niveauxDeCompetence, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -244,8 +244,9 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
-import type { TableStepDef } from './cascade';
+import { purposeDeLaCascadeEnCours, pushStep, type TableStepDef } from './cascade';
 import {
+  choiceStep,
   dieStep,
   idDansLaSequence,
   openSequence,
@@ -309,6 +310,7 @@ import {
   type PlaceDuHeros,
   herosPlaces,
   nommesPlaces,
+  alliesDuHeros,
 } from './compagnies';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
 import { installerLeMembre } from './lieuDeLaReserve';
@@ -1788,8 +1790,11 @@ function verserLaRichesse(get: Get, set: Set, heros: Combatant, montant: Money):
 /** Le genre du dé d'une dotation d'un héros engagé. LDB 05 l.574 ; EDOC 16 l.421 ; #7589 */
 const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 
+/** Le genre du choix de l'allié qui disparaît (`perdreUnAllie`). Lustria 83 l.116 */
+const ALLIE_PERDU = 'allieADesigner';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE] as const;
+export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU] as const;
 
 /** Les jets de la dotation `ref`, dans l'ordre où `resoudreLesDotations` les lit : une somme se jette dé par dé, comme la
  *  bourse de la création (`facesDeLaBourse`), un nombre d'objets d'un seul jet ; aucun d'une dotation fixe. LDB 05 l.574-580 */
@@ -1828,7 +1833,7 @@ function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: 
     const grappe = idDansLaSequence(get, `${DOTATION_DE_L_ENGAGE}-${heros.id}-${d + 1}`, 'test');
     return jets.flatMap((spec, i) => dieStep({
       id: `${grappe}-${i + 1}`, kind: DOTATION_DE_L_ENGAGE, actorId: heros.id, spec,
-      label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : trappingRefLabel(ref, cat),
+      label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : nomAuDeDeLaDotation(ref, cat),
       meta: { dotationDeLEngage: [structuredClone(ref)], opsDeGroupe: grappe, opsDeCle: String(i + 1) },
     }) ?? []);
   });
@@ -1854,6 +1859,7 @@ export const TABLES = {
       else retirerLesConsentements(get, set, hero.id);
       return { applique, dejaDites: true };
     },
+    [ALLIE_PERDU]: (get, set, step) => ({ applique: perdreUnAllie(get, set, garanti(step.actorId, step.id, 'héros qui perd un allié'), step.chosen) }),
     /** Le dernier dé d'une dotation tombé (`desDeLaGrappe`), elle se donne (`donnerLaDotation`). LDB 05 l.552, l.574 */
     [DOTATION_DE_L_ENGAGE]: (get, set, step, _heros, ctx) => {
       const heros = placeDuHeros(get(), garanti(step.actorId, step.id, 'porteur de la dotation'))?.heros;
@@ -2082,6 +2088,25 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+}
+
+/** Un allié du héros `heroId` (`alliesDuHeros`) quitte la partie avec sa bourse et ses biens (`laisserPartirLeHeros`) : son seul, ou
+ *  celui que désigne `choisi` ; sinon le joueur le désigne. Rien sans allié. Lustria 83 l.116 ; MyEdO/game#7441 */
+export function perdreUnAllie(get: Get, set: Set, heroId: string, choisi?: string): EntreeDuJournal[] {
+  const allies = alliesDuHeros(get(), heroId);
+  const perdu = allies.length > 1 ? allies.find((h) => h.id === choisi) : allies[0];
+  if (perdu) {
+    const heros = garanti(placeDuHeros(get(), heroId), heroId, 'héros qui perd un allié').heros;
+    laisserPartirLeHeros(get, set, perdu.id);
+    return [{ sorte: 'alliePerdu', nom: nomDe(heros), allie: nomDe(perdu) }];
+  }
+  if (allies.length) {
+    pushStep(set, (i) => choiceStep({
+      id: `${ALLIE_PERDU}-${heroId}-${i}`, kind: ALLIE_PERDU, actorId: heroId, label: t('step.choisirUnAllie'),
+      options: allies.map((h) => ({ key: h.id, label: nomDe(h) })), defaultChoice: allies[0].id,
+    }), purposeDeLaCascadeEnCours);
+  }
+  return [];
 }
 
 /** Le membre à gages `h` quitte la partie pour `cause` (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit.

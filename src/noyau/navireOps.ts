@@ -217,7 +217,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
       }
       if (o.perduePct !== undefined || o.perdueEnc !== undefined) {
         const { auFeu } = 'auFeu' in o ? o : {};
-        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, auFeu.bien?.id, cat)));
+        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, cat)));
         set({ vessel: { ...vessel, cargo: lots } });
         peserLaCoque(get);
         return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);

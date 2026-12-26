@@ -830,6 +830,10 @@ export interface Compagnie {
    *  l'IA qui y cherchent un de ses héros le lui proposent (`AfficheDeRecrutement.propose`) ; retiré par `avecLaPosition`.
    *  MyEdO/game#7781 */
   readonly disponible?: true;
+  /** Absent : aucune région vue. Les maladies que faisait éprouver à l'arrivée la dernière région où elle s'est tenue
+   *  (`maladiesALArrivee`) : relevées et comparées par `noyau/maladiesDeRegion.ts`, levées au lancement d'une partie. Lustria 79 l.111,
+   *  l.126 ; MyEdO/game#7441 */
+  readonly maladiesDeLaRegion?: readonly Id<'maladie'>[];
   /** Absent : aucun homme en nombre. Les hommes de la compagnie qui n'ont pas de fiche, comptés comme ceux d'un lieu
    *  (`MapPlace.effectif`) : ils la mettent en lice (`enLice`) et se battent en Puissance (`resumerLaRencontre`).
    *  MyEdO/game#7672 */

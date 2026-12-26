@@ -8,6 +8,8 @@ import type * as incidentsDeMonte from '../data/schemas/defs/incidents-monture';
 import type * as problemesDeVehicule from '../data/schemas/defs/problemes-vehicule';
 import type { champsDeRangeeDeVoyage, sequelleDeMonteSchema } from '../data/schemas/grammaire/tablesDeVoyage';
 import type { z } from 'zod';
+import type { Allure } from './mountTravel';
+import type { Possession } from './possession';
 
 /** Les champs communs d'une rangée de table de voyage (`champsDeRangeeDeVoyage`). */
 export type RangeeDeVoyage = z.output<z.ZodObject<typeof champsDeRangeeDeVoyage>>;
@@ -33,8 +35,20 @@ const problemesDeVehiculeDe = (cat: Catalogue) => {
   return garanti(document, 'problemes-vehicule.json', 'document problemes-vehicule.json');
 };
 
-/** SÉQUELLE déclarée par l'Incident de monte d'id `injuryId` (l'état persistant `mountInjury` d'une
- *  Possession EST l'id de son incident) — lookup par id STABLE, jamais un branchement. */
-export function mountIncidentEffects(injuryId: string | undefined, cat: Catalogue = catalogueDuProcessus()): MountIncidentEffects | undefined {
-  return entreeDe('incidentsMonture', injuryId, cat)?.mount;
+/** Ce que les séquelles d'une bête lisent d'elle : leurs ids et l'ordre de son maître. */
+type BeteAuxSequelles = Pick<Extract<Possession, { nature: 'bete' }>, 'mountInjuries' | 'forcage'>;
+
+/** Les Incidents de monte dont la bête `p` porte la séquelle, dans l'ordre où ils sont venus. EDOC 07 l.157-174 */
+export const sequellesDeLaBete = (p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): IncidentDeMonte[] =>
+  (p.mountInjuries ?? []).flatMap((id) => entreeDe('incidentsMonture', id, cat) ?? []);
+
+/** Ce que les séquelles de la bête `p` lui interdisent ensemble : un cavalier, une charge, plus que la moitié de la marche,
+ *  plus que chacune des `allures` imposées. Une séquelle à prix ou à suite (`siForcee`) n'interdit rien à la bête forcée.
+ *  EDOC 07 l.157-174 */
+export function interditsDesSequelles(p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): { cavalier: boolean; charge: boolean; moitieDeLaMarche: boolean; allures: Allure[] } {
+  const pesent = sequellesDeLaBete(p, cat).flatMap(({ mount }) => (mount && !(p.forcage?.ordre && mount.siForcee) ? [mount] : []));
+  return {
+    cavalier: pesent.some((m) => m.preventsMount), charge: pesent.some((m) => m.preventsLoad),
+    moitieDeLaMarche: pesent.some((m) => m.halfWalkPace), allures: pesent.flatMap((m) => m.forcedAllure ?? []),
+  };
 }

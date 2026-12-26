@@ -1108,7 +1108,7 @@ import {
   prendreLeMouvementDuPilote,
   tirerALaVapeur,
 } from './airVoyageFlow';
-import { estUnAeronef } from '../engine/airNavigation';
+import { estUnAeronef, PIEDS_PAR_YARD } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
@@ -1863,9 +1863,6 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   }
   return null;
 }
-
-/** Les pieds d'un yard, l'unité de la Portée d'une bombe larguée. DPG 27 l.115 */
-const PIEDS_PAR_YARD = 3;
 
 /** La hauteur d'où `c` largue, à l'unité de la Portée de sa pièce. DPG 27 l.115 */
 const hauteurDeLargage = (c: Pick<Combatant, 'altitude'>): number => (c.altitude ?? 0) / PIEDS_PAR_YARD;
@@ -9853,6 +9850,24 @@ export function casesDeLaPose(get: Get<JeuAvecCatalogue>): Map<string, number> {
   return cases;
 }
 
+/** Les cases et les visés du sort jeté `pc`, sa zone `forme` posée en `centre`. LDB 47 l.28 */
+function visesDeLaPose(s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SortJoue, forme: FormeDeZdE, centre: PoseDeZone['centre']): { cases: PartDeZone[]; vises: Combatant[] } {
+  const { sl, resistance } = garanti(pc.result, pc.spellId, 'Test du sort en pose');
+  const cases = casesDeLaZdE(forme, garanti(caster.pos, caster.id, 'case du lanceur'), centre, centre.z, echelleDe(s.scene));
+  return { cases, vises: occupantsVises(s.scene, garanti(s.battle, pc.spellId, 'combat du sort en pose').combatants, caster, spell, forme, { centre, cases }, pc.choixDeCibles, { now: s.gameTime, sl, resistance }, catalogueDu(s)) };
+}
+
+/** Ceux que toucherait la zone EN POSE déposée sur `pt` : les visés du sort, les occupants d'un pilonnage. */
+export function touchesDeLaPose(get: Get<JeuAvecCatalogue>, pt: Pt): Combatant[] {
+  const s = get(), cat = catalogueDu(s);
+  const zp = zoneEnPose(s), pz = placingZoneOf(s, cat);
+  const poseur = pz?.forme && inBattleId(s.battle, pz.casterId);
+  if (!zp || !pz?.forme || !poseur?.pos) return [];
+  if (zp.source === 'siege') return occupants(s.scene, s.battle!.combatants, { centre: pt, cases: casesDeLaZdE(pz.forme, poseur.pos, pt, pt.z, echelleDe(s.scene)) }, cat);
+  const spell = effectiveSpellOf(zp.cast, poseur, cat);
+  return spell ? visesDeLaPose(s, zp.cast, poseur, spell, pz.forme, poseDuSort(get, pt)).vises : [];
+}
+
 /** Dépose la zone en cours sur `pt` — dispatch par source (chaque consommateur garde ses gates). */
 export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
   const pz = placingZoneOf(get(), get().catalogue);
@@ -9903,9 +9918,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
     castRefused(get, set, caster, refus);
     return;
   }
-  const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
+  const { cases, vises } = visesDeLaPose(get(), pc, caster, spell, forme, centre);
   const apresSaPose = agitApresSaPose(spell);
-  const vises = occupantsVises(get().scene, battle.combatants, caster, spell, forme, { centre, cases }, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, get().catalogue);
   const coup: CoupRetenu = { mode: 'incantation', ...(ancrage === 'point' ? { pose: { ...pt } } : {}) };
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, vises, spell, get().catalogue, pc.formeChoisie), coup);
   if (passe === 'attend' || passe === 'perdu') {
@@ -9955,7 +9969,7 @@ function renoncerALaPose(get: Get, set: SetFn): void {
   if (!caster || !spell) return;
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['incantation'] }, { enchaine: true });
   const { result } = pc;
-  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, []));
+  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, [], null));
 }
 
 /** Les combattants de `pool` que la ZdE `forme` de `spell` vise à la pose `pose`. LDB 47 l.28 */
@@ -9984,11 +9998,11 @@ export function visesAutourDuLanceur(s: JeuAvecCatalogue, caster: Combatant, spe
 }
 
 /** Résout la tentative d'un Sort de ZONE sur `targets`, vides pour une zone jamais posée ou posée dans le
- *  vide (LDB 47 l.28) : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
+ *  vide (LDB 47 l.28), `pose` nulle quand le lanceur y renonce : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
  *  l'IA reprend au dénouement de la séquence de l'hôte (`dispatchCascadeDone`). */
 export function resoudreLeSortDeZone(
   get: Get, set: SetFn, passe: LaissezPasser, pc: PendingCast, caster: Combatant, spell: NonNullable<ReturnType<typeof effectiveSpellOf>>,
-  res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: Required<PoseDeZone>,
+  res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: Required<PoseDeZone> | null,
 ): void {
   const premiere = targets.find((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue));
   const r1 = pc.missile && res.cast && premiere ? evaluateMissile(caster, premiere, spell, res, undefined, undefined, get().catalogue) : res;
@@ -11389,7 +11403,8 @@ export function applyCast(
     contacts?: PendingCast['contacts'];
     localisations?: PendingCast['localisations'];
     objetsVises?: PendingCast['objetsVises'];
-    pose?: Required<PoseDeZone>;
+    /** La zone posée ; nulle quand le lanceur renonce à son Sort jeté (`renoncerALaPose`). */
+    pose?: Required<PoseDeZone> | null;
     rituel?: RituelEnCours;
     libre?: true;
     /** Ceux qui ont soutenu le Test, chacun pour son Action (`payerLesActions`). ADE3 71 l.11 */
@@ -11486,7 +11501,8 @@ export function applyCast(
     ? null
     : entreeDIncantation(caster, spell, puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, get().catalogue));
   const logLines: EntreeDuJournal[] = [...resistance.lignes, ...(entree ? [entree] : [])];
-  if (res.cast && !targets.length && !agitApresSaPose(spell)) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
+  const renonce = extras?.pose === null;
+  if (res.cast && (renonce || (!targets.length && !agitApresSaPose(spell)))) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: renonce ? 'sortRenonce' : 'zoneSansCible' })); // LDB 47 l.28
   // Le prix des options prises, avant les effets du Sort. LDB 47 l.17
   for (const { prix, source } of res.cast && !res.dispelled ? groupesPris(optionsDuLancement(caster, spell, get().catalogue), extras?.optionsDeSurincantation, drDOption) : []) {
     if (!prix) continue;
@@ -11559,13 +11575,13 @@ export function applyCast(
   });
   if (res.cast && !res.dispelled && extras?.pose?.cases) logLines.push(...toucherLesStructures(get, set, caster, lancer(), { centre: extras.pose.centre, cases: extras.pose.cases }));
   const poserLaZone = (): void => {
-    if (!res.cast || res.dispelled) return;
+    if (!res.cast || res.dispelled || renonce) return;
     if (agitApresSaPose(spell)) {
       poserApresLeLancer(get, set, caster, lancer(), { zone: extras?.overcastZoneSteps ?? 0, range: extras?.overcastRangeSteps ?? 0 }, extras?.pose?.centre ?? (ancre?.pos && { ...ancre.pos, altitude: ancre.altitude }), logLines);
       return;
     }
     poserLaZoneDuSort(get, set, caster, spell, ancre, centreDirect, {
-      pose: extras?.pose,
+      pose: extras?.pose ?? undefined,
       paliers: extras?.overcastZoneSteps ?? 0,
       drs: { issue: issueDeMarge(!extras?.pose && ancre ? slFor(ancre) : res.sl), drDIncantation: res.sl, drDOption },
       rounds: roundsDeLaDuree(get, dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds)),
@@ -15816,12 +15832,24 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
 }
 
+/** L'IA mène la coque `ship` au tour de `meneur` (`manoeuvrerLaCoque`), puis reprend de l'altitude d'un Mouvement encore entier
+ *  quand une perte l'écraserait (`perteSansDanger`), sauf accolé à un adversaire. Rend `true` quand la bordée est partie. DPG 28 l.19 ; EER 014 l.109 */
+function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
+  if (manoeuvrerLaCoque(get, set, ship, meneur)) return true;
+  const { battle, scene, catalogue: cat } = get();
+  const coque = inBattleId(battle, ship.id);
+  if (!coque?.altitude || battle!.movementUsed || combatAdvanceBlocked(get()) || perteSansDanger(get, coque)) return false;
+  const accole = battle!.combatants.some((c) => campOf(c) !== campOf(coque) && !isOutOfAction(c, cat) && !!c.pos && auContact(scene, coque, c, cat));
+  if (!accole) jouerSousLePiloteIA(get, meneur, (a) => a.prendreDeLAltitude());
+  return false;
+}
+
 /** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
  *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), à défaut met sa cible
  *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
  *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Sa cible est de celles que le dieu
  *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
-function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
+function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
   const scene = get().scene!;
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
@@ -15871,9 +15899,10 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   }
   const { net, gameTime } = get();
   if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
-  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(portee, porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
+  if (!virage && !voulue) return false;
+  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   manoeuvrerParLeBarreur(get, set, ship.id, virage, Math.min(voulue, perteSansDanger(get, ship) ? distanceMaximaleEnVol(get, ship) : mouvementEnVol(get, ship)));
   return false;
 }
@@ -17378,14 +17407,14 @@ export const TABLES = {
     reprendreFlowDeCombat: (get, set, c) => {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
-      const cible = actorIn(get(), c.cibleId);
+      const cible = porteurParId(get(), c.cibleId);
       if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'cible')], 'information'); return; }
       const opsCtx = ctxRepris(get, set, c.ctx);
       if (!opsCtx) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')], 'information'); return; }
       runCombatFlow({ get, set, target: cible, caster: opsCtx.caster ?? cible, label, opsCtx, ...(c.freeAttack ? { freeAttack: c.freeAttack } : {}) }, c.flow);
     },
     cloreLeCritique: (get, set, c) => {
-      const cible = actorIn(get(), c.cibleId);
+      const cible = porteurParId(get(), c.cibleId);
       if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(c.label) }, 'cible')], 'information'); return; }
       const log: EntreeDuJournal[] = [];
       finirLeCritique(get, set, cible, c, log);

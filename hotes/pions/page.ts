@@ -19,7 +19,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
-import type { ReglageDePage } from '../kit/saisies';
+import { installerLesListesAChoisir, type ReglageDePage } from '../kit/saisies';
 import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
@@ -102,7 +102,7 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
  *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
- *  livre (`texteDuLivre`), et son signalement (`installerLeSignalement`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
+ *  livre (`texteDuLivre`), son signalement (`installerLeSignalement`) et ses listes à choisir (`installerLesListesAChoisir`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
@@ -113,6 +113,7 @@ export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   installerLesSurvols(texteDuLivre, vie);
   installerLeSignalement(dessinsSansPartie());
+  installerLesListesAChoisir();
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);

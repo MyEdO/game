@@ -33,7 +33,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
 import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
-import type { SourceDeLEdition } from '../edition/adresseDeProse';
+import { estCheminDerive, type SourceDeLEdition } from '../edition/adresseDeProse';
 
 export type FieldKind = 'text' | 'textarea' | 'number' | 'checkbox' | 'stringList' | 'numberList' | 'source' | 'descRef' | 'recordNumber' | 'recordText' | 'object' | 'json' | 'select' | 'selectList';
 
@@ -623,14 +623,15 @@ export function libelleDuChamp(key: string, { meta, noeud, niveau = 'document' }
  *  un tableau, de l'UNION de ses éléments sur toutes les entrées ; libellé par `libelleDuChamp`
  *  (la `meta` du def, quand il en a une, arrive par le registre de schémas).
  *  Au régime `profondeur`, un nœud objet NOMMÉ sous `cat` (`libellesDesCles`) dont les échantillons n'ont que des clés
- *  déclarées offre TOUS ses champs, dans l'ordre de sa déclaration : un champ qu'aucun échantillon ne
+ *  déclarées, ou dérivées d'une adresse de prose (`estCheminDerive`), offre TOUS ses champs, dans l'ordre de sa déclaration : un champ qu'aucun échantillon ne
  *  porte prend son kind de son nœud. */
 export function inferFields(entries: Record<string, unknown>[], regime: RegimeDeLibelle = {}, cat: Catalogue = catalogueDuProcessus()): FieldDesc[] {
   const vues: string[] = [];
   for (const e of entries) for (const k of Object.keys(e)) if (!vues.includes(k)) vues.push(k);
   const ferme = ouverts([regime.noeud]);
   const declares = regime.niveau === 'profondeur' ? ferme.map((n) => libellesDesCles(n, cat)).find((m) => m !== undefined) : undefined;
-  const keys = declares && vues.every((k) => Object.prototype.hasOwnProperty.call(declares, k)) ? Object.keys(declares) : vues;
+  const declaree = (k: string): boolean => Object.prototype.hasOwnProperty.call(declares, k) || entries.some((e) => estCheminDerive(regime.noeud, e, [k]));
+  const keys = declares && vues.every(declaree) ? Object.keys(declares) : vues;
   const enfants = ferme.flatMap(enfantsDe);
   return keys.map((key) => {
     let sample: unknown;

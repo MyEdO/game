@@ -38,6 +38,7 @@ import { navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
 import { dieStep, stepPrecision, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { stationsDOffice } from './stationABord';
 import { holeBoat } from './riverVoyageFlow';
 import { noteSeaLine, VOIE_D_EAU } from './seaVoyageFlow';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
@@ -182,7 +183,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, crochets: crochetsDeBlessure(get, set) }, cat);
+  const offices = !enScene(get(), f.coqueId) && get().travelPlan?.air?.altitude ? stationsDOffice(equipage, coque, cat) : undefined;
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { stationDe: (c) => offices?.get(c.id)?.id ?? c.station, shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, crochets: crochetsDeBlessure(get, set) }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) {
