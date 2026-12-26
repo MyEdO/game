@@ -67,7 +67,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
-import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
+import { jaugesTenues, reglerLesJauges, relacherLesTenues, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -439,6 +439,9 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   );
+  const { vessel, gameTime } = get();
+  const jauges = vessel && relacherLesTenues(vessel.jauges, gameTime);
+  if (vessel && jauges && jauges !== vessel.jauges) set({ vessel: { ...vessel, jauges } });
 }
 
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).

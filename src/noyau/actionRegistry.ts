@@ -72,7 +72,7 @@ import {
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
-import { gestesDesEffets, refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
+import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
@@ -88,7 +88,7 @@ import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
-import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee } from './visee';
+import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
@@ -391,7 +391,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
-  'geste-offert-ouvert': ({ active, args, battle, gameTime }) => verdict(refusDuGesteOffert(active, args?.gesteOffertId, gameTime, battle.round) ?? null),
+  'geste-offert-ouvert': ({ active, args, battle, gameTime }) => verdict(refusDuGesteOffert(gestesAuGreDe(battle.combatants, active), args?.gesteOffertId, gameTime, battle.round) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -672,7 +672,7 @@ const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activa
 interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesDesEffets(ctx.active).filter((g) => g.effet.gesteOffert.cout === cout)
+  gestesAuGreDe(ctx.battle.combatants, ctx.active).filter((g) => g.effet.gesteOffert.cout === cout)
     .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx)).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des

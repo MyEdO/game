@@ -12,7 +12,9 @@ import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
+import type { z } from 'zod';
 import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
+import type { sinPointsSchema } from '../data/schemas/grammaire/valeurs';
 import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -187,6 +189,13 @@ export function cibleNonLiee(): never {
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
 export function valeurNonLiee(t: TermeLie): never {
   throw new Error(`#1652 — valeur liée « ${t.tire} » évaluée hors de la portée d'un Flow qui la tire (lierLesTirages).`);
+}
+
+/** Le nombre `v`, ses Points de Péché déjà liés au lancer (`lierLePeche`, `engine/miscast.ts`) ; non liés, anomalie de portée.
+ *  MDG 10 l.284 */
+export function nombreLie(v: number | z.output<typeof sinPointsSchema>): number {
+  if (typeof v === 'number') return v;
+  throw new Error('MyEdO/game#6255 — Points de Péché évalués hors du lancer qui les lie (lierLePeche).');
 }
 
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */

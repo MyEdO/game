@@ -60,6 +60,7 @@ import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { attendSonDestin } from './hitModifiers';
@@ -510,6 +511,7 @@ export const TABLES = {
         const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
         for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit, aCouvert))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        jouerLesTourbillons(get, set);
       },
     },
     {

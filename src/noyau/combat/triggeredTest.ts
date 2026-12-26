@@ -170,6 +170,7 @@ import {
   openWaterExposure,
 } from '../combatEffects';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
+import { apaiserUnTourbillon } from './tourbillon';
 import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
@@ -328,11 +329,11 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
 };
 
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, la levée d'un
- *  effet durable dont la fin se joue, un Test
+ *  effet durable ou le geste à cumul dont la fin se joue, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
 export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
-  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'leverLEffetDurable') || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert') || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
@@ -946,6 +947,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       if (node.effet.type !== 'ops') return undefined;
       const { on, heroId } = node.effet;
       if (on === 'navire') {
+        if (vivant.caster && ctx.get().battle && node.effet.ops.some((o) => o.op === 'perilDeMer' && o.apaise)) { apaiserUnTourbillon(ctx.get, ctx.set, vivant.caster, oc); return undefined; }
         const avant = comptePorteursDeSuite(ctx.get());
         jouerSurLeNavire(ctx.get, ctx.set, node.effet, oc, (vivant.caster ?? vivant.target)?.id);
         if (comptePorteursDeSuite(ctx.get()) <= avant) return undefined;

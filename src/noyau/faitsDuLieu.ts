@@ -7,6 +7,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
+import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
@@ -17,10 +18,12 @@ import { placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { isFlankOrRear } from './monde/combatGeometry';
-import { cibleDegagee, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
+import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
 import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
+import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase } from './monde/vision';
 import { capEnCombat } from './planDeNavire';
@@ -28,7 +31,7 @@ import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { ouSeTient } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing' | 'vessel'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -39,6 +42,13 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
   const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
   return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
 };
+
+/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 15 l.85 */
+function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
+  const combattants = s.battle?.combatants ?? [];
+  const sienne = shipOfCrew(combattants, c.id) ?? combattants.find((h) => h.bodyShape === 'vehicule' && !!h.pos && !!c.pos && distanceDeCombat(s.scene, h, c, catalogueDu(s)) === 0);
+  return sienne ? estLeNavireDeCampagne(sienne, s.vessel) : !combattants.some((h) => estLeNavireDeCampagne(h, s.vessel)) && s.party.some((h) => h.id === c.id);
+}
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps. LDB 16 l.54-56 ;
@@ -62,6 +72,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
         return milieuxAuSite(s.worldMap, ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie), catalogueDu(s));
@@ -100,6 +111,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cap = capEnCombat(s, c.id);
         return (lanceur ? cibleDegagee(s.scene, pointDeVueDe(c, de), { ...lanceur, pos: but }, clear, cat) : clear(de, but))
           && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));
+      },
+      get jaugesDuBord() {
+        const s = get();
+        const cat = catalogueDu(s);
+        return s.vessel && aBordDuNavire(s, c) ? Object.fromEntries(jaugesDuPorteur('navire', cat).map((j) => [j.id, scoreLu(etatDeLaJauge(s.vessel?.jauges, j))])) : {};
       },
     }),
   };

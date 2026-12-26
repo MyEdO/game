@@ -10,7 +10,6 @@ import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { aurasDuCombat } from './monde/auras';
 import { ventSurLaCoque } from './shipCrew';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
@@ -287,9 +286,7 @@ describe('les navires', () => {
     const marin = (id: string, x: number, groupes: string[]) => pion(id, 'ennemi', x, { groups: groupes as never });
     const b = enMer({}, marin('gob', 9, ['peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['peau-verte']));
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
-    const { scene, battle } = b.getState();
-    const auras = aurasDuCombat(scene, battle!.combatants, [], [], cat(b));
-    const subis = (id: string) => degatsReduits({ ...lu(b, id), passifsProjetes: auras.get(id) }, 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
+    const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect(['gob', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10]);
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {

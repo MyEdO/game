@@ -382,6 +382,7 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
 /** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
 const etatDeJaugeSchema = z.strictObject({
   score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
+  tenue: z.strictObject({ score: z.int(), jusqua: z.number() }).optional(),
 });
 
 /** Les accords en cours et les pourparlers (`engine/accords.ts`) à la frontière de la save. MyEdO/game#7712 */

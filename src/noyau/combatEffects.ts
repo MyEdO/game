@@ -1952,9 +1952,10 @@ function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, nu
 }
 
 /** Joue la feuille `e` (`on: 'navire'`) d'un Flow de combat ou de Sort, sous son contexte `ctx` et au nom de `porteurId`, comme
- *  celle d'une scène (`jouerLaFeuille`), les DR que lisent ses formules liés à ceux de `ctx` (`lierLesDR`). MDG 10 l.284 */
+ *  celle d'une scène (`jouerLaFeuille`), les DR que lisent ses formules liés à ceux de `ctx` (`lierLesDR`), pour sa durée d'horloge.
+ *  MDG 10 l.284 ; MDG 11 l.168 */
 export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx, porteurId: string | undefined): void {
-  jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), porteurId === undefined ? undefined : { heroId: porteurId }), lierLesDR(e, ctx));
+  jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), porteurId === undefined ? undefined : { heroId: porteurId }), { ...lierLesDR(e, ctx), ...(ctx.defaultUntilTime === undefined ? {} : { untilTime: ctx.defaultUntilTime }) });
 }
 
 /** `v` où chaque terme `{sl}` d'une formule vaut le DR qu'il lit dans `drs` (`drLu`), à toute profondeur ; une feuille du navire se

@@ -13,8 +13,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
- *  geste résolu le laisse rejouer (`rouvre`). */
-export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
+ *  geste résolu le laisse rejouer (`rouvre`) ; `coque` : la coque dont l'effet l'offre à son équipage. MDG 02 l.205 */
+export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
 export const viseLesCiblesDuSort = (flow: Flow): boolean =>
@@ -45,7 +45,7 @@ export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffer
 
 /** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
 export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
-  for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
+  for (const e of c.activeEffects ?? []) if (e.gesteOffert?.minutes !== undefined && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
 }
 
 /** Ajoute au total des gestes à cumul de `ref` le pas du Test étendu d'issue `issue` (`extendedTestStep`), sans échec sous 0 ; un geste
@@ -62,15 +62,15 @@ export function cumulerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: C
   });
 }
 
-/** Consigne sur `c` que le geste gratuit de `ref` est joué au Round `round` : un par Round. LDB 13 l.106 */
+/** Consigne sur `c` que le geste gratuit de `ref`, ou celui d'un équipage, est joué au Round `round` : un par Round. LDB 13 l.106 */
 export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, round: number): void {
   for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, joueAuRound: round };
 }
 
-/** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
- *  le peut. MSRC 04 l.211 ; LDB 13 l.106 */
-export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
-  const porte = gestesDesEffets(c).find((r) => r.id === id);
+/** Pourquoi le geste de la source `id`, parmi `portes`, ne se joue pas à la minute `now`, au Round `round` d'un combat ; `undefined` s'il
+ *  se joue. MSRC 04 l.211 ; LDB 13 l.106 */
+export function refusDuGesteOffert(portes: readonly GesteOffertPorte[], id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
+  const porte = portes.find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
   if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'gesteOffertFerme', rouvre: porte.rouvre };
   return round !== undefined && porte.effet.gesteOffert.joueAuRound === round ? { motif: 'gesteOffertJoue' } : undefined;

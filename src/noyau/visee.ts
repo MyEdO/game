@@ -5,7 +5,8 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
-import type { GesteOffertPorte } from '../engine/gesteOffert';
+import { gestesDesEffets, type GesteOffertPorte } from '../engine/gesteOffert';
+import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
@@ -44,6 +45,13 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
 /** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.398 */
 export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
   [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
+
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
+ *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.205 */
+export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant): GesteOffertPorte[] {
+  const coque = shipOfCrew(combattants, c.id);
+  return [...gestesDesEffets(c), ...(coque ? gestesDesEffets(coque).map((g) => ({ ...g, coque })) : [])];
+}
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
  *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue quand il en vise un, aucune hors combat ; lui seul

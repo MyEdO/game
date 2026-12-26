@@ -11,6 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { navalSkillTestDR, navalTestTypeDR } from '../engine/navalTraits';
 import { etatDeLaJauge } from '../engine/jauges';
 import type { Combatant } from '../engine/types';
@@ -51,7 +52,7 @@ const mage = (): Combatant => {
 const embarquer = (vent = 'legere-brise', vehicleId = 'cogue') => {
   banc.setState({
     party: [mage()], battle: null, worldMap: carteDeMer, travelPlan: null, pendingCascade: null, gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId, crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] },
   } as never);
   const plan = planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
   banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather!, vent } } } } as never);

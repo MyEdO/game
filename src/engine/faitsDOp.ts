@@ -7,7 +7,7 @@ import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-import { slBonus, type DrsDuCtx } from './formule';
+import { nombreLie, slBonus, type DrsDuCtx } from './formule';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
 import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -442,7 +442,7 @@ function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
 
 /** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
 const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  nombreLie(o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
 const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);

@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RNG } from './dice';
-import { etatDeLaJauge, jaugeDuCatalogue, type Jauge, type JaugesPortees } from './jauges';
+import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type Jauge, type JaugesPortees } from './jauges';
 import {
   rollTest,
   easeDifficulty,
@@ -44,7 +44,7 @@ export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][numbe
 export const jaugeDuMoral = (cat: Catalogue): Jauge => jaugeDuCatalogue(garanti(cat['crew-morale.json'], 'crew-morale.json', 'Moral d’équipage').jauge.id, cat);
 
 /** Le score de Moral parmi les jauges `portees` d'un navire. */
-export const scoreDuMoral = (portees: JaugesPortees | undefined, cat: Catalogue): number => etatDeLaJauge(portees, jaugeDuMoral(cat)).score;
+export const scoreDuMoral = (portees: JaugesPortees | undefined, cat: Catalogue): number => scoreLu(etatDeLaJauge(portees, jaugeDuMoral(cat)));
 
 const paies = (cat: Catalogue): readonly Paie[] => cat['crew-morale.json']?.paies ?? [];
 const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).find((p) => p.facteur.id === facteur);

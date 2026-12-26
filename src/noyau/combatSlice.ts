@@ -277,7 +277,7 @@ import {
 import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
-import { ciblesDuGesteOffert, gacherLaVisee } from './visee';
+import { ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
@@ -322,7 +322,7 @@ import {
   usageDeLObjet,
   type UsageVise,
 } from '../engine/consumables';
-import { consignerLeGesteGratuit, gestesDesEffets, refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
+import { consignerLeGesteGratuit, refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import {
   payerLUsage,
@@ -700,25 +700,26 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
 }
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
- *  son porteur en état d'agir ; un geste à cumul, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
+ *  son porteur en état d'agir ; un geste à cumul qui prend ses minutes, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
  *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 04 l.211 */
 function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { battle } = s;
-  const offert = gestesDesEffets(porteur).find((g) => g.id === id);
+  const portes = gestesAuGreDe(battle?.combatants ?? [], porteur);
+  const offert = portes.find((g) => g.id === id);
   if (!offert) return { motif: 'effetSansGesteOffert' };
   const cout = offert.effet.gesteOffert.cout ?? 'action';
-  if (battle && offert.effet.gesteOffert.cumul) return { motif: 'gesteHorsCombat' };
+  if (battle && offert.effet.gesteOffert.cumul && offert.effet.gesteOffert.minutes !== undefined) return { motif: 'gesteHorsCombat' };
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
-    : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime) ?? null;
+    : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(portes, id, s.gameTime) ?? null;
   return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, s.party).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
-/** Les gestes que les effets de `porteurId` lui offrent (`gestesDesEffets`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
+/** Les gestes que les effets de `porteurId` et de la coque qui le porte lui offrent (`gestesAuGreDe`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesDesEffets(porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.party).map((cible) => ({
+  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.party).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];
@@ -2828,8 +2829,9 @@ export function createCombatSlice(get: Get, set: Set) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
-      const offert = garanti(gestesDesEffets(porteur).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
+      const offert = garanti(gestesAuGreDe(s.battle?.combatants ?? [], porteur).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
       const { cout } = offert.effet.gesteOffert;
+      if (s.battle && offert.coque) consignerLeGesteGratuit(offert.coque, offert.ref, s.battle.round);
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
       else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });

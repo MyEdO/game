@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
-import { etatDeLaJauge, jaugeDuCatalogue, type JaugesPortees } from './jauges';
+import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import type { AggravationMeteo } from './ops';
@@ -171,7 +171,7 @@ export function overloadMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat
 
 /** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : celui de la jauge que désigne `humeur.jauge`. */
 export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number =>
-  etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)).score;
+  scoreLu(etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)));
 
 // ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
 

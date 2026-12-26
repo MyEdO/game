@@ -35235,11 +35235,11 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "navire",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Apaiser les eaux : L'Indice M (voir p. 112-113) d'un Détroit ou d'un Tourbillon tombe à 0 tant que le Miracle fait effet."
+                "op": "perilDeMer",
+                "apaise": true
               }
             ]
           }
@@ -35319,8 +35319,87 @@
                 "camp": "lanceur"
               },
               {
-                "op": "narrative",
-                "text": "Bénédiction de l'albatros : Si l'albatros est tué, le bateau subit –1d10 au Moral et –2d10 à l'Humeur de Manann"
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "sansEcheance": true,
+                            "effects": [
+                              {
+                                "trigger": "onDeath",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": [
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "navire",
+                                        "ops": [
+                                          {
+                                            "op": "jauge",
+                                            "jauge": {
+                                              "id": "moral-d-equipage"
+                                            },
+                                            "delta": {
+                                              "sign": -1,
+                                              "dice": {
+                                                "n": 1,
+                                                "sides": 10
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "op": "jauge",
+                                            "jauge": {
+                                              "id": "humeur-de-manann"
+                                            },
+                                            "delta": {
+                                              "sign": -1,
+                                              "dice": {
+                                                "n": 2,
+                                                "sides": 10
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "navire",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "sort": {
+                                              "id": "benediction-de-l-albatros"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -35535,27 +35614,98 @@
                 "op": "aura",
                 "rangeMeters": 0,
                 "affects": "allies",
-                "groupes": [
-                  "chaos",
-                  "cultiste",
-                  "mutants",
-                  "stromfelsien",
-                  "peau-verte",
-                  "skaven",
-                  "homme-bete",
-                  "demon"
-                ],
                 "passive": [
                   {
-                    "op": "mitigateIncoming",
-                    "mode": "degats",
-                    "amount": -2
+                    "op": "tantQue",
+                    "si": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "chaos"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "cultiste"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "mutants"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "stromfelsien"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "peau-verte"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "skaven"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "homme-bete"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        },
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "jauge": {
+                              "id": "humeur-de-manann"
+                            }
+                          },
+                          "op": "<",
+                          "value": 0
+                        }
+                      ]
+                    },
+                    "passive": [
+                      {
+                        "op": "mitigateIncoming",
+                        "mode": "degats",
+                        "amount": -2
+                      }
+                    ]
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Malédiction de la mer : des membres d'équipage dont le score d'Humeur de Manann est négatif"
               }
             ]
           }
@@ -35600,54 +35750,38 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "navire",
-            "ops": [
-              {
-                "op": "jauge",
-                "jauge": {
-                  "id": "humeur-de-manann"
-                },
-                "delta": {
-                  "sign": 1,
-                  "dice": {
-                    "n": 2,
-                    "sides": 10
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Navigation bénie : Ce Miracle peut être accompli chaque fois qu'un navire doit calculer l'Humeur de Manann."
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "navire",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "humeur-de-manann"
+            },
+            "delta": {
+              "sign": 1,
+              "dice": {
+                "n": 2,
+                "sides": 10
               },
-              {
-                "op": "narrative",
-                "text": "Navigation bénie : –1 par Point de Péché que vous avez actuellement."
+              "moins": {
+                "sinPoints": true
               }
-            ]
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "mer-des-griffes",
       "page": 87
     },
-    "family": "invocation"
+    "family": "invocation",
+    "conditionDeLancement": {
+      "kind": "calculDHumeur"
+    }
   },
   {
     "id": "repousser-une-creature-marine",
@@ -35887,11 +36021,76 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "navire",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Faire fi de l'Humeur de Manann : Une fois que le Miracle fait effet, lancez le dé dans le tableau qui suit et appliquez le résultat au score d'Humeur de Manann pour le navire à bord duquel vous vous trouvez actuellement (voir page 130). Ajoutez 1 au résultat du jet par Point de Péché que vous possédez."
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "mod": {
+                  "sinPoints": true
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 4,
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "humeur-de-manann"
+                        },
+                        "score": 0,
+                        "tenue": true
+                      }
+                    ]
+                  },
+                  {
+                    "min": 5,
+                    "max": 8,
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "humeur-de-manann"
+                        },
+                        "delta": {
+                          "sign": "versZero",
+                          "dice": {
+                            "n": 5,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 9,
+                    "max": 9,
+                    "ops": []
+                  },
+                  {
+                    "min": 10,
+                    "max": 99,
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "humeur-de-manann"
+                        },
+                        "delta": {
+                          "sign": -1,
+                          "dice": {
+                            "n": 5,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -36384,8 +36583,78 @@
                 "bonus": -3
               },
               {
-                "op": "narrative",
-                "text": "Bourbier vivant : Il est possible d'ordonner à l'équipage de couper les algues pour dégager la coque avec un Test étendu de **Navigation Intermédiaire (+0)** sur un nombre de cibles égal au Bonus de Force Mentale + DR du lanceur du sort."
+                "op": "gesteOffert",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "navire",
+                    "who": "target",
+                    "voiles": true
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "voile"
+                      },
+                      "difficulty": "intermediaire",
+                      "jeteur": "auteur"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  },
+                  "sinon": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "ramer"
+                      },
+                      "difficulty": "intermediaire",
+                      "jeteur": "auteur"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                "cumul": {
+                  "cible": {
+                    "sum": [
+                      {
+                        "bonusOf": "force-mentale"
+                      },
+                      {
+                        "sl": "incantation"
+                      }
+                    ]
+                  },
+                  "atteint": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "bourbier-vivant"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -36479,8 +36748,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (Force Mentale) mètres"
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "charOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -36511,11 +36783,14 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Tourbillon : L'eau se met à bouillonner et un tourbillon se forme dans la zone ciblée. Les tourbillons sont décrits en page 113. Ce Sort crée une zone de rotation lente, mais des DR peuvent être dépensés pour agrandir le tourbillon en suivant les règles de Surincantation."
+                "op": "zone",
+                "shape": "disc",
+                "tourbillon": {
+                  "id": "rotation-lente"
+                }
               }
             ]
           }
@@ -36529,7 +36804,149 @@
     "family": "arcane",
     "domainId": {
       "id": "vie"
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "tourbillon",
+            "label": "Tourbillon",
+            "dr": 5,
+            "remplace": true,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "radius",
+                "meters": 30
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "tourbillon": {
+                          "id": "tourbillon"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "puissant-vortex",
+            "label": "Puissant vortex",
+            "dr": 8,
+            "remplace": true,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "radius",
+                "meters": 45
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "tourbillon": {
+                          "id": "puissant-vortex"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "maelstrom",
+            "label": "Maelstrom",
+            "dr": 13,
+            "remplace": true,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "radius",
+                "meters": 60
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "tourbillon": {
+                          "id": "maelstrom"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "maelstrom-primordial",
+            "label": "Maelstrom primordial",
+            "dr": 21,
+            "remplace": true,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "radius",
+                "meters": 100
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "tourbillon": {
+                          "id": "maelstrom-primordial"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bienfait-de-bel-shanaar",
