@@ -57,6 +57,9 @@ import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { entiteDeLaLigne } from './combatLog';
 import type { BattleState } from './etat';
 import { isVehicle } from '../engine/coque';
+import { structureCombatant } from '../engine/structures';
+import { vehicleCombatant } from '../engine/vehicle';
+import { VOIE_D_EAU } from './seaVoyageFlow';
 import { STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
@@ -159,6 +162,12 @@ function situationsSous(cat: Catalogue) {
   const desarme = (c: Combatant): Combatant => { c.items = []; recomputeLoadout(c, cat); return c; };
   /** `c` porte les Groupes et les Traits que lisent les Conditions du sort. */
   const nomme = (e: Exigences, c: Combatant): Combatant => ({ ...c, groups: [...c.groups ?? [], ...e.groupes], traits: [...c.traits ?? [], ...e.traits.map((id) => ({ id }))] });
+  /** La coque d'un voilier qui prend l'eau, que son équipage monte. */
+  const coque = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, crewIds: string[]): Combatant => {
+    const c = { ...garanti(vehicleCombatant(garanti(entreeDe('vehicles', 'cogue', cat), 'cogue', 'véhicule'), id, 'maritime', cat), 'cogue', 'coque'), kind, pos: { x, y }, crewIds };
+    poserLEtat(c, VOIE_D_EAU, 1, cat, { auteur: null });
+    return c;
+  };
   const auContact = (a: Combatant, b: Combatant, ...reste: Combatant[]) => { engage(a, b); return [a, b, ...reste]; };
   const vise = (e: Exigences): SurchargeDeCombattant => ({ groups: [...new Set(['mort-vivant', 'demon', ...e.groupes])], traits: [{ id: 'mort-vivant' }, { id: 'demoniaque', value: 8 }, ...e.traits.map((id) => ({ id }))], corruption: 3 });
   const BETE: SurchargeDeCombattant = { groups: ['bete'], characteristics: { ...PROFIL, intelligence: 10, 'force-mentale': 15 } };
@@ -215,6 +224,8 @@ function situationsSous(cat: Catalogue) {
     porteurArcher: (e) => [porteur(e, {}, ARC), adversaire(1, 8, 5), adversaire(2, 8, 6)],
     adversaireEnchante: (e) => { const a = adversaire(1, 8, 5); a.items![0].qualities = [...a.items![0].qualities ?? [], { id: 'magique' }]; recomputeLoadout(a, cat); return [porteur(e), allie(2, 7), a]; },
     allieAgonisant: (e) => [porteur(e), blesse(allie(3, 6, { criticalWounds: 5 }), 0, COND.aTerre, COND.inconscient, COND.hemorragique), adversaire(1, 9, 5)],
+    aBord: (e) => [porteur(e), allie(3, 6), nomme(e, adversaire(1, 8, 5)), coque('navire-allie', 'ennemi', 3, 5, [PORTEUR, 'allie']), coque('navire-adverse', 'heros', 8, 5, ['adversaire-1'])],
+    devantUnePorte: (e) => [porteur(e), { ...structureCombatant(garanti(entreeDe('structures', 'porte', cat), 'porte', 'structure'), 'porte', cat), kind: 'heros', pos: { x: 6, y: 5 } }, adversaire(1, 9, 5)],
   } satisfies Record<string, Situation>;
   /** Les autres Compétences, qu'aucune situation de sort ne donne au porteur. */
   const savoirs = collectionDuCatalogue('skills', cat).filter((k) => !competences.some((c) => c.id === k.id)).map((k) => ({ id: k.id, characteristic: k.characteristic, advances: 30 }));
@@ -488,9 +499,10 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
   const cat = banc.getState().catalogue;
   const { situations, competences, porteur, allie, adversaire, blesse, auContact } = situationsSous(cat);
   const FORT = { ...PROFIL, force: 80, 'capacite-de-combat': 70 };
-  /** Les adversaires qu'une manœuvre vise au défaut de leur cuirasse ou de leurs coups. */
+  /** Les adversaires qu'une manœuvre vise au défaut de leur cuirasse ou de leurs coups, et le meneur dont la voix porte les siens. */
   const faceA: Record<string, Situation> = {
     unBlinde: (e) => { const c = adversaire(1, 4, 5); c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return auContact(porteur(e), c, allie(1, 7)); },
+    unMeneur: (e) => auContact(porteur(e, { skills: [...competences, ...e.skills!, { id: 'commandement', characteristic: 'sociabilite', advances: 40 }] }), adversaire(1, 4, 5), allie(1, 7)),
     unFort: (e) => auContact(blesse(porteur(e, { characteristics: { ...PROFIL, agilite: 90, 'capacite-de-combat': 40 } }), 10), adversaire(1, 4, 5, { characteristics: FORT, wounds: blessuresDeBase(40) }), allie(1, 7)),
   };
   return manoeuvres.flatMap((m) => {
