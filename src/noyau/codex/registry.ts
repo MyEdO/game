@@ -818,10 +818,10 @@ const valeurFR = (fichier: string, champ: string, valeur: string): string =>
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
- *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 */
+ *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 ; Lustria 83 l.40 */
 const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
-    ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
+    ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
     : null;
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
@@ -2976,19 +2976,18 @@ const CODEX_SPECS = {
       if (!cat[fichierOups]) return [];
       const de = oupsDie(cat);
       const incidentTire = tableDIncidentDeTir(cat);
-      // CRB 036 l.108-113
-      const issuesDIncident = incidentTire ? incidentTire.entries.map((o) => depuisEnveloppe(o, {
-        sub: bandeAuDe(deDeLaTableTiree(incidentTire), o.min, o.max),
-        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', 'misfire'))),
-      }, cat)) : [];
-      const lignes = collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire');
-      return [...lignes.map((o) => {
-        const range = o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire');
-        return depuisEnveloppe(o, {
-          sub: range,
-          meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', o.kind))),
-        }, cat);
-      }), ...issuesDIncident];
+      return collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire').map((o) => depuisEnveloppe(o, {
+        sub: o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire'),
+        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', o.kind))),
+      }, cat));
+    },
+  },
+  issuesDIncidentDeTir: {
+    ordre: 'livre', label: 'codex.fiche.issuesDIncidentDeTir', group: 'tables',
+    // CRB 036 l.108-113 ; DPG 27 l.14-18
+    build: (_bibliotheque, cat) => {
+      const table = cat[fichierOups] && tableDIncidentDeTir(cat);
+      return table ? table.entries.map((o) => depuisEnveloppe(o, { sub: bandeAuDe(deDeLaTableTiree(table), o.min, o.max) }, cat)) : [];
     },
   },
   activities: {
@@ -3268,7 +3267,7 @@ const CODEX_SPECS = {
         signedFact(tr('codex.fiche.manoeuvrabilite2'), v.manoeuvre || undefined, ' DR'), fact(tr('codex.fiche.capacite'), v.ship?.capacity),
         fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
         // DPG 29 l.58
-        ...(v.propulsions ?? []).map((p) => fact(tr('codex.vehicule.pointe'), 'pointe' in p && p.pointe && tr('codex.vehicule.pointeDe', { facteur: p.pointe }))),
+        ...(v.propulsions ?? []).map((p) => fact(tr('codex.vehicule.pointe'), 'pointe' in p && p.pointe ? tr('codex.vehicule.pointeDe', { facteur: p.pointe }) : null)),
         // EER 014 l.7
         fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
           dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),

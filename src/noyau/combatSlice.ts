@@ -1997,7 +1997,7 @@ export function createCombatSlice(get: Get, set: Set) {
     // non servi (arme octroyée, taguée mountSide ; tire au tour suivant via l'option 'poste'), sinon SUPPORT (Arme
     // d'équipe : occupe la pièce, compte dans l'Indice contre le sous-effectif, mais ne tire pas). MÊME mutation
     // KIND-AGNOSTIQUE (`serveAtPoste`) que l'IA et l'author-time ; `recomputeLoadout` canonicalise l'arme du chef.
-    // GRATUIT (LDB 13 l.106), sauf la pièce qui nomme sa station : sa place et le Mouvement (EW 16 l.31). « Tout le monde peut servir une arme de siège » (cf. l'IA `manPoste`).
+    // GRATUIT (LDB 13 l.106), sauf la pièce qui nomme sa station : sa place et le Mouvement (EW 16 l.31). IA : `manPoste`.
     servirLePoste: (posteUid?: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;

@@ -21,7 +21,7 @@ import { t } from '../i18n';
 import { objetSourceDeLArme } from './weaponLoad';
 
 export interface OupsResolved {
-  /** Sa rangée, dans la catégorie Codex `oups`. */
+  /** Sa rangée, dans la catégorie Codex `oups`, ou `issuesDIncidentDeTir` sous une table de l'Incident de Tir. */
   id: string;
   roll: number;
   kind: OupsKind | 'misfire';

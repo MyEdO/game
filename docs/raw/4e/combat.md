@@ -8592,13 +8592,13 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 
 #### Le char › Les modèles
 
-| Char | Prix | Bêtes | Porte |
-|---|---|---|---|
-| Léger | 80 CO | 2 | 16 |
-| Moyen | 110 CO | 2 à 4 | 24 |
-| De Tiranoc | 440 CO | 2 | 24 |
-| Des Lions blancs | 440 CO | 2 | 24 |
-| Lourd | 150 CO | 4 | 32 |
+| Char | Prix | Bêtes | Porte | End. | Bless. | Choc | Enc. |
+|---|---|---|---|---|---|---|---|
+| Char léger | = | 2 | = | = | = | = | = |
+| Char moyen | = | 2 à 4 | = | = | = | = | = |
+| Char de Tiranoc | = | 2 | = | = | = | = | = |
+| Char des Lions blancs | = | 2 | = | = | = | = | = |
+| Char lourd | = | 4 | = | = | = | = | = |
 
 (SWC 05 l.25-29)
 
@@ -8606,11 +8606,6 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 
 | Véhicule | End. | Bless. | Choc | Enc. |
 |---|---|---|---|---|
-| Char léger | 35 | 10 | M ÷ 2 | 10 |
-| Char moyen | 50 | 20 | M | 20 |
-| Char de Tiranoc | 50 | 20 | M + 1 | 15 |
-| Char des Lions blancs | 50 | 20 | M + 1 | 25 |
-| Char lourd | 50 | 30 | M | 50 |
 | Charrette | 25 | 10 | M ÷ 2 | 10 |
 | Chariot léger | 50 | 35 | M ÷ 2 | 30 |
 | Chariot moyen | 50 | 60 | M | 50 |

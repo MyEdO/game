@@ -4990,30 +4990,6 @@
     }
   },
   {
-    "id": "degagement-debris-marins",
-    "type": "regles",
-    "label": "Débris marins — Empêtrement et dégagement",
-    "descRef": {
-      "book": "mer-des-griffes",
-      "ch": "13",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "debris-marins",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 3,
-          "sum": "b28f3659dc46ff42"
-        }
-      ]
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 112,
-      "note": "MDG 13 l.487-491"
-    }
-  },
-  {
     "id": "salissures-navire",
     "type": "regles",
     "label": "Salissures",

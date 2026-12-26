@@ -433,9 +433,9 @@ export {
 export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schemas/grammaire/valeurs';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
-export { mouvementDuTour } from './mount';
+export { corpsQuiPorte, mouvementDuTour } from './mount';
 export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
-export { coteDeLEmpreinte, entiteFootTiles, footprintN, rayonDuCorps } from './monde/footprint';
+export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
 export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,

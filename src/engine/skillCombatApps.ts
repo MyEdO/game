@@ -1,17 +1,7 @@
 /**
- * Applications de COMBAT des Compétences (Livre de base, Compétences, LDB 09 l.60) — « De nombreuses
- * Compétences peuvent également avoir certaines applications en combat. » Deux familles data-driven
- * (métadonnées `SkillData.combatAdvantage` / `SkillData.combatSubstitute`, aucune Compétence nommée en
- * dur) :
- *
- *  A) CUMULER l'AVANTAGE (l.305-308) : passer son tour à réussir un Test de la Compétence donne +1
- *     Avantage, jusqu'à un maximum = Bonus de la Caractéristique `cap` — Intuition/Savoir/Survie en
- *     extérieur (Int, l.308/493/556), Prière (Soc, l.419). `skillAdvantageCap` renvoie ce plafond.
- *
- *  B) SUBSTITUER une Compétence à la Compétence de COMBAT (LDB 09 l.103-108, l.207, l.287 ; EDOC 07 l.314), selon son `combatSubstitute`.
- *
- * PUR : lit la Compétence dans le catalogue + `bonusDe` ; ne mute rien. La couche combat/UI consomme
- * ces primitives (surface d'attaque/défense) — cette FEUILLE ne connaît ni le store ni le rendu.
+ * Applications de combat des Compétences, lues au catalogue (`SkillData.combatAdvantage`, `SkillData.combatSubstitute`) :
+ * le plafond d'Avantage d'une Compétence (`skillAdvantageCap`) et les Compétences qui se substituent à celle de combat.
+ * PUR. LDB 09 l.60, l.103-108, l.207, l.287, l.305-308, l.419, l.493, l.556 ; EDOC 07 l.314
  */
 import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

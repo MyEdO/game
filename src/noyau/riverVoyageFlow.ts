@@ -258,9 +258,7 @@ export function coqueDeDescente(
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { propulsion, m, avarie } = riverPropulsion(coque, cat);
   const { mMod } = avarieDeLaPropulsion(propulsion, { conditions: coque.conditions }, cat);
-  const pose = route.speed?.[mode];
-  if (pose !== undefined) return Math.max(0, pose + mMod);
-  const normale = m + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  const normale = route.speed?.[mode] ?? m + navalMoveMod(hullNavalTraits(coque, cat), cat);
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 

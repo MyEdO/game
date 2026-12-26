@@ -18,9 +18,11 @@ import { replier } from '../../lib/ordre.mjs';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { isEditableCategory } from '../../data/schemas/catalogue/atelier';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDuCoeurDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, composer, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
+import { garanti } from '../../lib/garanti';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { charAbr } from '../../data/schemas/catalogue/libelles';
+import { charAbr, refLabel } from '../../data/schemas/catalogue/libelles';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
 import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
@@ -76,11 +78,10 @@ describe('Codex registry', () => {
     }
   });
 
-  it('a des catégories, toutes peuplées, à clés uniques', () => {
+  it('a des catégories, à clés uniques', () => {
     expect(CODEX.length).toBeGreaterThan(0);
     const keys = CODEX.map((c) => c.key);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const c of CODEX) expect(c.items.length).toBeGreaterThan(0);
   });
 
   it('chaque catégorie appartient à un groupe connu', () => {
@@ -903,5 +904,37 @@ describe('Codex — disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () =
       expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Rapace)' }),
     ]);
     expect(rangees('Trait conféré')).toEqual([expect.objectContaining({ category: 'traits', id: FLAIR, label: 'Flair de test' })]);
+  });
+});
+
+describe('les issues de l’Incident de Tir (CRB 036 l.108-113)', () => {
+  it('ont leur catégorie, chaque rangée de leur table, hors des Oups que le catalogue édite ; aucune sans table', () => {
+    const quatrieme = catalogueDuProcessus();
+    const cinquieme = composer(bibliothequeDe(quatrieme), { ...quatrieme.composition, coeur: '5e' });
+    const ids = (cle: string, cat: Catalogue) => categoryByKey(cle, bibliothequeDe(cat), cat)!.items.map((x) => x.id);
+    const table = garanti(tableDIncidentDeTir(cinquieme), 'oups', 'table de l’Incident de Tir').entries;
+    expect(ids('issuesDIncidentDeTir', cinquieme)).toEqual(table.map((x) => x.id));
+    expect(ids('oups', cinquieme).filter((id) => table.some((x) => x.id === id))).toEqual([]);
+    for (const { id, label } of table) expect(refLabel('issuesDIncidentDeTir', { id }, undefined, cinquieme)).toBe(label);
+    expect(isEditableCategory('issuesDIncidentDeTir')).toBe(false);
+    expect(ids('issuesDIncidentDeTir', quatrieme)).toEqual([]);
+  });
+});
+
+describe('la fiche d’un véhicule de la route', () => {
+  it('ne montre une pointe de vitesse qu’à qui en a une, et dit son Choc en clair (#7491)', () => {
+    const fiches = categoryByKey('vehicles')!.items;
+    const faits = (id: string) => garanti(fiches.find((f) => f.id === id), id, 'véhicule').meta ?? [];
+    expect(faits('char-leger').map((f) => f.label)).not.toContain(t('codex.vehicule.pointe'));
+    expect(faits('char-leger')).toContainEqual({ label: t('codex.fiche.choc'), value: '1 par tranche de 2 dans le Mouvement' });
+    expect(faits('gyrocoptere')).toContainEqual({ label: t('codex.vehicule.pointe'), value: t('codex.vehicule.pointeDe', { facteur: 5 }) });
+  });
+});
+
+describe('le Test d’Exposition d’une température (Lustria 83 l.40)', () => {
+  it('dit sa cadence, ou l’ouverture de l’Étape de qui n’en a pas', () => {
+    const test = (id: string) => garanti(categoryByKey('weatherTemperatures')!.items.find((f) => f.id === id), id, 'température').meta?.map((f) => f.value).join(' ');
+    expect(test('moiteur')).toMatch(/^Test dès l’ouverture de l’Étape/);
+    expect(test('glaciale')).toMatch(/^Test toutes les 2 h/);
   });
 });
