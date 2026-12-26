@@ -407,6 +407,9 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
   | { genre: 'contrat-offert'; contrat: Designe; etablissement: Designe; lieu: Designe }
   | { genre: 'bras-de-fer'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]]; dr: readonly [number, number]; vainqueurs: readonly Designe[] | null }
+  /** Les compagnies `compagnies`, qui se battent d'ordinaire, se croisent au lieu `lieu` sans combat ; `fouilles`, celles qui y
+   *  fouillent, absentes : aucune (`noyau/croisement.ts`). MyEdO/game#7875 */
+  | { genre: 'croisement'; lieu: Designe; compagnies: readonly Designe[]; fouilles?: readonly Designe[] }
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
   | { genre: 'bande-partie'; compagnie: Designe }

@@ -506,6 +506,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'crenelage'
   | 'critique'
   | 'critiques'
+  | 'croisement'
   | 'culte'
   | 'cumuls'
   | 'curseur'

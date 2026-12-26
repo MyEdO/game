@@ -913,7 +913,7 @@ const pionsDuPlan = (plan: PlanMisEnPage): PionDuPlan[] => {
   const pieds = plan.niveaux.map((_, n) => piedsDesPions(plan, n, 1));
   const auPlan = (p: { x: number; y: number }) => ({ x: p.x / plan.cadre.w, y: p.y / plan.cadre.h });
   return plan.compagnies.map((c) => ({
-    id: c.id, nom: c.nom, teinte: teinte(c.faction), effectif: c.membres.length,
+    id: c.id, nom: c.nom, teinte: teinte(c.faction), effectif: c.effectif,
     ...(c.faction?.embleme && { embleme: c.faction.embleme }),
     largeur: plan.symbole * LARGEUR_DU_PION,
     auNiveau: pieds.map((p) => auPlan(garanti(p.get(c.id), c.id, 'pion de compagnie'))),
