@@ -79,6 +79,8 @@ const doc = document(
     aLaSortie: executeesDe().optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
+    /** LDB 43 l.281 */
+    delitDeLeFrapper: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
     /** EDOC 12 l.170-192 ; #3045 */
@@ -117,6 +119,7 @@ const doc = document(
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
+    delitDeLeFrapper: { label: 'Le frapper est un délit', hint: 'Attaquer un porteur de l’État est un délit de l’attaquant et de l’auteur de l’État' },
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },

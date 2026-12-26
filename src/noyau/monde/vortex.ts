@@ -80,6 +80,6 @@ export function meilleurePose(
   };
   const choix = choixDuLancement(spell.effects);
   if (!choix) return estimer(spell);
-  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
+  const poses = optionsAdmises(choix.noeud.options, caster, caster, cat, ctx.lieu).map((o) => ({ option: o.id, ...estimer({ ...spell, effects: choix.sous(o.flow) as SpellData['effects'] }) }));
   return maxBy(poses, (p) => p.valeur)!.item;
 }

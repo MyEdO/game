@@ -238,7 +238,7 @@ describe('La grammaire et l’IA', () => {
   it('l’IA prend la meilleure entrée de la source', () => {
     const { qui } = auCombat(armer());
     const e = sort('forge-de-chamon').effects;
-    const options = optionsAdmises(e?.kind === 'choix' ? e.options : [], qui('l'), qui('l'), CAT);
+    const options = optionsAdmises(e?.kind === 'choix' ? e.options : [], qui('l'), qui('l'), CAT, undefined);
     expect(options.map((o) => o.id)).toContain(meilleureOption(qui('l'), options, (o) => o.flow, [qui('l')], { refEnemy: null, horizon: 3, catalogue: CAT }).id);
   });
 
