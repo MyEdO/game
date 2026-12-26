@@ -11,6 +11,7 @@ import { cretesDesFacades } from '../monde/volume/creneaux';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
 import { composerLeJeu } from '../../hote/catalogue';
+import { stepReady } from '../cascade';
 import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
@@ -42,8 +43,10 @@ function jouerPassif(graine: number, fini: (p: Partie) => boolean): Partie {
     if (file.length) suivre(partie.reprendre(file.shift()!));
     else if (s.pendingCascade) {
       const { participants, cursor } = s.pendingCascade;
-      const aJeter = participants[cursor].participants?.find((r) => !r.result);
-      suivre(partie.envoyer(aJeter ? { type: 'jetLancer', args: ['cascadeEnBande', aJeter.id] } : { type: 'jetValider', args: ['cascade'] }));
+      const etape = cursor < participants.length ? participants[cursor] : undefined;
+      const aJeter = etape?.participants?.find((r) => !r.result);
+      suivre(partie.envoyer(aJeter ? { type: 'jetLancer', args: ['cascadeEnBande', aJeter.id] }
+        : { type: !etape ? 'fenetreFermer' : stepReady(etape, s) ? 'jetValider' : 'jetLancer', args: ['cascade'] }));
     }
     else if (s.pendingRoundStart) suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
     else if (activeCombatant(s.battle)?.kind === 'heros' && !activeCombatant(s.battle)?.aiControlled) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));

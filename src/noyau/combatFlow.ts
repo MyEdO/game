@@ -11428,20 +11428,22 @@ export function aiOvercastPlan(
   if (!castAfterCrit(res, critChoice)) return {};
   const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu };
+  const cible = pool.find((c) => c.id === pc.targetId);
+  // Un Sort bénéfique donné à un adversaire de son lanceur sert le camp de cette cible.
+  const sens = cible && !spellIsOffensive(spell, cat) && effectivelyHostile(caster, cible) ? -1 : 1;
   const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat)
-    .filter((t) => !(viseAutrui(sort) && effectivelyHostile(caster, t)) && spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat) && !interdite(sort, t))
+    .filter((t) => !(viseAutrui(sort) && effectivelyHostile(caster, t)) && sens * spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat) && !interdite(sort, t))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0)
     .slice(0, capacite));
 
-  const groupes = surincantationFermee(pc, cat) ? [] : optionsDuLancement(caster, spell, cat, pc.formeChoisie, pool.find((c) => c.id === pc.targetId));
+  const groupes = surincantationFermee(pc, cat) ? [] : optionsDuLancement(caster, spell, cat, pc.formeChoisie, cible);
   const sousOptions = (prises: readonly OptionDuLancement[]): SortJoue => (prises.length ? choixDuLanceur(spell, {}, prises) : spell);
   const clesDe = (prises: readonly OptionDuLancement[]) => prises.map((o) => o.cle);
   const survitAuPrix = (prises: readonly OptionDuLancement[], drDOption = 0): boolean => {
     const prix = groupesPris(groupes, clesDe(prises), drDOption).flatMap((g) => g.prix ?? []);
     return !prix.length || cloneSousLesOps(caster, prix, undefined, cat, {}, (de) => plageNaturelle(de).max).wounds.current > 0;
   };
-  const cible = pool.find((c) => c.id === pc.targetId);
   const valeurDuSort = (sort: SortJoue, extras: readonly Combatant[], drDOption?: number): number => {
     const ctx = drDOption === undefined ? evalCtx : { ...evalCtx, drDOption };
     if (pc.zone) {
@@ -11453,7 +11455,7 @@ export function aiOvercastPlan(
       return valeurNetteDeZone(caster, sortDansSaZone(sort), couverts.filter(visee), couverts.filter((c) => !visee(c)), ctx);
     }
     return [...(cible && !(extras.length && viseAutrui(sort)) ? [cible] : []), ...extras]
-      .reduce((n, c) => n + spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
+      .reduce((n, c) => n + sens * spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
   };
   const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.prix ?? [], cat, lieu), 0);
   const valeur = (prises: readonly OptionDuLancement[]): number => {

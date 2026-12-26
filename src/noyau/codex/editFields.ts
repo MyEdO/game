@@ -542,11 +542,16 @@ function kindDuChampVu(key: string, noeud: unknown, echantillon: unknown): Field
 /** L'absence qu'admet le NŒUD : `{ vide: undefined }` s'il admet `undefined`, `{ vide: null }` s'il
  *  n'admet que `null`, `false` s'il n'admet ni l'un ni l'autre ; `undefined` sans nœud. */
 export function absenceDuNoeud(noeud: unknown): { vide: null | undefined } | false | undefined {
-  const n = noeud as { safeParse?: (v: unknown) => { success: boolean } } | undefined;
-  if (!n?.safeParse) return undefined;
+  return noeud !== null && typeof noeud === 'object' ? absenceRetenue(noeud) : undefined;
+}
+
+/** L'absence qu'admet chaque nœud (`absenceDuNoeud`) : un schéma construit ne change plus. */
+const absenceRetenue = memoParIdentite((noeud: object): { vide: null | undefined } | false | undefined => {
+  const n = noeud as { safeParse?: (v: unknown) => { success: boolean } };
+  if (!n.safeParse) return undefined;
   if (n.safeParse(undefined).success) return { vide: undefined };
   return n.safeParse(null).success ? { vide: null } : false;
-}
+});
 
 /** Valeur qu'émet un champ VIDÉ : `undefined` quand son nœud l'admet, `null` sinon (nœud qui n'admet
  *  que `null`, ou champ hors schéma). */
@@ -561,13 +566,16 @@ export function admetLAbsence(noeud: unknown): boolean | undefined {
   return absence === undefined ? undefined : absence !== false;
 }
 
+/** Les Tests fixes que déclare la fermeture de chaque nœud (`ouverts`, `declarationDeTestFixe`). */
+const testsFixesSous = memoParIdentite((noeud: object) => ouverts([noeud]).flatMap((n) => declarationDeTestFixe(n) ?? []));
+
 /** Le champ au bout du chemin de longueur `longueur`, dont `noeudsDuPrefixe(j)` sont les nœuds du préfixe de longueur
  *  `j` (`longueur` : ceux du champ), est-il EXIGÉ par le porteur de son Test : le grand-parent déclare un Test fixe
  *  (`declarationDeTestFixe`), le parent ouvre ce Test, et le champ est l'un de ceux qu'il exige, chacun lu à son nœud
  *  (`ouverts`) ? Son absence n'est alors pas admise, quoi qu'en dise son nœud (`admetLAbsence`). */
 export function exigeParSonPorteur(noeudsDuPrefixe: (j: number) => readonly unknown[], longueur: number): boolean {
   if (longueur < 2) return false;
-  const fixes = ouverts(noeudsDuPrefixe(longueur - 2)).flatMap((n) => declarationDeTestFixe(n) ?? []);
+  const fixes = noeudsDuPrefixe(longueur - 2).flatMap((n) => (n !== null && typeof n === 'object' ? testsFixesSous(n) : []));
   if (!fixes.length) return false;
   const [tests, champs] = [longueur - 1, longueur].map((j) => ouverts(noeudsDuPrefixe(j)));
   return fixes.some((fixe) => tests.includes(fixe.test) && ouverts(fixe.exiges).some((e) => champs.includes(e)));

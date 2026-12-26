@@ -336,11 +336,11 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
 
   it('en cadence auto, chaque graine mène à sa victoire en son nombre de pas', () => {
     expect([1, 3, 7, 11, 19].map((g) => jouer(g, 'auto'))).toEqual([
-      { issue: 'victoire', pas: 17, vidages: [1, 71, 1] },
-      { issue: 'victoire', pas: 20, vidages: [1, 83, 1] },
-      { issue: 'victoire', pas: 13, vidages: [1, 53, 1] },
-      { issue: 'victoire', pas: 13, vidages: [1, 53, 1] },
-      { issue: 'victoire', pas: 20, vidages: [1, 84, 1] },
+      { issue: 'victoire', pas: 17, vidages: [1, 69, 1] },
+      { issue: 'victoire', pas: 21, vidages: [1, 81, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 51, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 51, 1] },
+      { issue: 'victoire', pas: 25, vidages: [1, 113, 1] },
     ]);
   });
 
@@ -380,10 +380,10 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   };
 
   it('le camp allié vaincu, sans groupe : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, tels que le jeu les montre au dernier pas', () => {
-    const issue = combattre(2, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
+    const issue = combattre(5, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
     expect(issue.issue).toBe('defaite');
     const etat = (kind: Combatant['kind']) => issue.combattants.filter((c) => c.kind === kind).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
-    expect([etat('ennemi'), etat('heros')], 'l’état des deux camps à la fin de la bataille').toEqual([[[19, 20, false], [20, 20, false]], [[0, 6, false]]]);
+    expect([etat('ennemi'), etat('heros')], 'l’état des deux camps à la fin de la bataille').toEqual([[[14, 20, false], [20, 20, false]], [[0, 6, false]]]);
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
       .toEqual(parId(issue.pas[issue.pas.length - 1].plateau).map((c) => [c.id, ...c.pb, c.sorti]));

@@ -186,12 +186,21 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   throw new Error('le tour ne se clôt pas')
 }
 
-/** Engage des recrues jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+/** La recrue la moins chère qu'une bourse paie, à l'écran de la fondation ; `null` : aucune. */
+const moinsChere = (page) => page.evaluate((sel) => {
+  const prix = (b) => {
+    const [, co = 0, pistoles = 0, sous = 0] = /, (?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?, puis/.exec(b.getAttribute('aria-label')) ?? []
+    return Number(co) * 240 + Number(pistoles) * 12 + (Number(sous) || 0)
+  }
+  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.id]).sort(([a], [b]) => a - b)[0]?.[1] ?? null
+}, `${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`)
+
+/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
   const membres = page.locator(`${JOUEUR} .membre`)
-  while (await membres.count() < n && await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).count() > 0) {
+  for (let recrue; await membres.count() < n && (recrue = await moinsChere(page)) !== null;) {
     const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).first().click()
+    await page.locator(`${JOUEUR} [data-id="${recrue}"]`).click()
     if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
@@ -530,14 +539,17 @@ async function enLigne() {
     const nouveau = await hote.heberger()
     await hote.attendre('Semaine 3')
     await hote.ecran('reprise-table')
+    // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
+    const attendu = await hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: 'Marc' }).count() > 0
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
-    await invite.choisir('repurgateurs')
+    if (attendu) await invite.choisir('repurgateurs')
+    else await assert.rejects(invite.choisir('repurgateurs'), ({ actual }) => /^Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée/.test(actual?.[0]))
     await hote.presser(confier)
     await hote.presser('Jouer ma semaine')
     await hote.ordonner()
-    await invite.ordonner()
-    await finirLeTour(hote, invite)
+    if (attendu) await invite.ordonner()
+    await finirLeTour(hote, ...attendu ? [invite] : [])
     await hote.photo('reprise-semaine-suivante')
     await chacunLaSienne([[hote, dAnna], [invite, deMarc]])
     sansErreur(erreurs)

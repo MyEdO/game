@@ -4,7 +4,7 @@ import {
   traitCharMods, wardSaves,
   traitAuras,
   immunityTypes,
-  bellicosePsychImmune, isMindless, isBestial, isColdBlooded, isStupid,
+  bellicosePsychImmune, isMindless, traitCapability, isColdBlooded, isStupid,
   isTerritorial, flyMeters, runMultiplier, traitSeesInDark, mutationsAtSpawn,
 } from './dispatch';
 import { contreSurDefenseGagnee } from '../combatFeatures/dispatch';
@@ -62,7 +62,7 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(immunityTypes([{ id: 'immunite', arg: 'poison' }])).toEqual(['poison']);
   });
   it('psy/IA : Bestial, À sang-froid, Stupide, Territorial, Fabriqué', () => {
-    expect(isBestial([{ id: 'bestial' }])).toBe(true);
+    expect(traitCapability([{ id: 'bestial' }], 'bestial')).toBe(true);
     expect(isColdBlooded([{ id: 'a-sang-froid' }])).toBe(true); // casse de la donnée
     expect(isStupid([{ id: 'stupide' }])).toBe(true);
     expect(isTerritorial([{ id: 'territorial' }])).toBe(true);

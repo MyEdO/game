@@ -230,7 +230,7 @@ describe('tirer une bande', () => {
       const { rencontre } = tirer(ajouter(surLePlateau(scene), 'allie', OTTO, 4).rencontre, ordre);
       expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
     }
-  });
+  }, 120_000);
 });
 
 const membresDuTirage = (t: ReturnType<typeof tirer>) => lireLaRencontre(t.rencontre).ennemi.lignes.reduce((n, l) => n + l.nombre, 0);

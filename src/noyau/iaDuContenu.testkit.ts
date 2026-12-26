@@ -38,6 +38,7 @@ import { PSY } from '../engine/psych/registry';
 import { campOf } from '../engine/relations';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { offresDeLActif, type Offre } from './actionRegistry';
 import type { Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
@@ -524,7 +525,7 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
   }
   if (battle && acteur) for (const [id, joue] of Object.entries(GESTE_A_L_ETAT)) if (joue(battle, acteur, depuis)) releve.servi.add(`actions/${id}`);
   banc.abandonner();
-  banc.setState({ ...Object.fromEntries(Object.keys(g()).map((cle) => [cle, undefined])), ...depart });
+  banc.setState({ ...tableTotale(Object.keys(g()), () => undefined), ...depart });
   return releve;
 }
 

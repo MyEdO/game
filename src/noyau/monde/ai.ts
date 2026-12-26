@@ -134,7 +134,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import {
   hasAutoClimb,
-  isBestial,
+  traitCapability,
   isTerritorial,
   isMindless,
   isStupid,
@@ -447,7 +447,7 @@ function doctrineDe(id: Id<'doctrine'>, cat: Catalogue): DoctrineData {
  * Priorité : (1) la doctrine POSÉE sur le combattant (`enemy.aiDoctrine`, la consigne qu'un hôte donne à un
  * héros) ; (2) le SIGNAL D'EMBUSCADE (État Surpris du camp adverse, cf. ci-dessous) ; (3) la classification par
  * traits/Intelligence/groups/équipement. DÉFAUT NEUTRE `standard` dès qu'aucun signal n'est franc. AUCUN nom de
- * créature/carrière en dur : on lit des capacités (`isBestial`…), une Caractéristique (`Int`), des `groups` et un
+ * créature/carrière en dur : on lit des capacités (`traitCapability`), une Caractéristique (`Int`), des `groups` et un
  * État (`Surpris`).
  *
  * @param enemy l'ennemi qui agit (traits/characteristics/groups/spells/weapons/conditions).
@@ -470,7 +470,7 @@ function classerLaDoctrine(enemy: Combatant, heroes: Combatant[], cat: Catalogue
   if (heroes.some((h) => hasCondition(h, COND.surpris, cat)) && !hasCondition(enemy, COND.surpris, cat)) return 'embuscade';
 
   const traits = enemy.traits;
-  const bestial = isBestial(traits, cat);
+  const bestial = traitCapability(traits, 'bestial', cat);
   const mindless = isMindless(traits, cat);
   const stupid = isStupid(traits, cat);
   // Intelligence effective (garde NaN : caractéristiques absentes sur un combattant de test → on traite
@@ -1007,7 +1007,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
   const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged, input.catalogue);
-  const bestial = isBestial(enemy.traits, cat);
+  const bestial = traitCapability(enemy.traits, 'bestial', cat);
 
   // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
   const aPied = (terrain: Scene, buts: readonly Pt[], env = envDeMarche): Approche | null => {
