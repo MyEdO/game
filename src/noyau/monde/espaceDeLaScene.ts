@@ -1,6 +1,6 @@
 /**
  * L'ESPACE D'UNE SCÈNE (MyEdO/game#7456, conception D5) : où un corps tient et par où il passe, dedans et dehors, sans
- * case. Il lit le bâti que la 3D dessine (`atelierDuMonde`), déposé par l'hôte qui l'a calculé (`deposerLeBati`), ou
+ * case. Il lit le bâti que la 3D dessine, relevé (`releverLeBati`), déposé par l'hôte qui l'a calculé (`deposerLeBati`), ou
  * calculé ici. Points et caps au plan de la scène, cotes en mètres ; `Pt.z` est l'étage du plan, 0 dehors, fractionnaire
  * sur une volée.
  */
@@ -10,7 +10,7 @@ import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour, seCoup
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
 import { altitudeDeLaScene } from './altitude';
-import { atelierDuMonde } from './bati/atelierDuMonde';
+import { releverLeBati, type BatiDUnMorceau } from './bati/atelierDuMonde';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/charniere';
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
@@ -39,7 +39,7 @@ import { contourAuNiveau, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/p
 import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, obstaclesDesDecors, passagesDuCorps } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
-export type BatiDeLaScene = ReturnType<typeof atelierDuMonde>;
+export type BatiDeLaScene = Omit<BatiDUnMorceau, 'lots'>;
 
 /** La plus haute marche (m) franchie à pied hors d'un escalier. */
 const FRANCHISSEMENT_MAX_M = 0.43;
@@ -82,7 +82,7 @@ export function deposerLeBati(scene: Scene, cat: Catalogue, bati: BatiDeLaScene)
 }
 /** Le bâti de `scene`, déposé ou calculé. */
 export const batiDeLaScene = (scene: Scene, cat: Catalogue): BatiDeLaScene =>
-  batis(cleDe(scene), appuis(scene, cat), () => atelierDuMonde(scene, decorsDuBati(scene, cat)));
+  batis(cleDe(scene), appuis(scene, cat), () => releverLeBati(scene, decorsDuBati(scene, cat)));
 
 /** Les marches basses des vis extérieures, chacune un segment au sol et les deux limons qui la joignent à la précédente. */
 function marchesDesVis(escaliers: readonly EscalierDuBati[], oeilM: number): [Point, Point][] {
