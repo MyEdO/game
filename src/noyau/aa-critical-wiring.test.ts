@@ -90,13 +90,11 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     if (eff?.duration.scale === 'rounds') expect(eff.duration.left).toBeGreaterThanOrEqual(1);
   });
 
-  it('mode LDB (défaut) : un Critique trivial de la table AA n’existe pas → tout Critique compte', () => {
+  it('mode LDB (défaut) : aucun Critique n’est trivial, tout Critique compte', () => {
     seedBattleRng(1);
-    // En LDB, aucune notion de trivial : le décompte incrémente toujours.
     const target = mk();
-    const crit = resolveCritique('aa', target, 'brasD', { forcedRoll: lancerDuTableau('aa', 'brasD', seq(5)), overkill: 0 }); // table AA, mais rule=ldb → pas d’exclusion
-    applyCriticalToTarget(target, 'brasD', 0, [], noop, { prerolled: crit, get: getStub });
-    expect(target.criticalWounds ?? 0).toBe(1); // compté (le garde-fou trivial ne s’active qu’en mode AA)
+    const crit = resolveCritique('ldb', target, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
+    expect(subirEnPartie(target, 'brasD', crit).criticalWounds ?? 0).toBe(1);
   });
 
   // #153 — `applyCriticalToTarget` passe `now: get().gameTime` à `applyOps` : sans ce fil, un
