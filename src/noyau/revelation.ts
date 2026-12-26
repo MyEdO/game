@@ -12,7 +12,7 @@ import { caracteristiquesEffectives } from '../engine/characteristics';
 import { estUnPoison, usageDePoison } from '../engine/consumables';
 import { degresDExposition, mutationsComptees } from '../engine/corruption';
 import { niveauDeLEtablissement } from '../engine/croissances';
-import { lancerDe, sortsActifs } from '../engine/dispel';
+import { estUnMalefice, lancerDe, sortsActifs } from '../engine/dispel';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
 import { rangDuMois } from '../engine/clock';
@@ -25,7 +25,7 @@ import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, obje
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { GameOp, OpsCtx, RevelationAuLanceur } from '../engine/ops';
-import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../engine/polariteDesOps';
+import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { effectivelyHostile } from '../engine/relations';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { semble } from '../engine/trauma';
@@ -81,12 +81,6 @@ function intentionDe(s: Jeu, lanceur: Combatant, c: Combatant): IntentionRevelee
   if (!opsRetenues(dialogueDe(s, c.id), (n) => n.type === 'startCombat').next().done) return { nature: 'attaque' };
   const motif = compagnieTenante(s, c.id)?.pilotage?.motif;
   return motif ? { nature: 'but', but: motif.but, lieu: nomDuLieu(s.worldMap, motif.cible.lieu) } : { nature: 'rien' };
-}
-
-/** Le Sort `spellId` nuit-il à qui le subit, sur sa personne et non sur un objet ? RM 48 l.49-51 */
-export function estUnMalefice(spellId: string, cat: Catalogue): boolean {
-  const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort subi');
-  return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat);
 }
 
 /** Les événements qui lèvent un des effets du Sort `spellId` : ceux dont le Flow joue `leverLEffetDurable`. RM 48 l.51 */

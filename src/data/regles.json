@@ -1452,6 +1452,40 @@
         "valeur": 20,
         "famille": "jet"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "034",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "on-the-defensive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "020145e93731896e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 162,
+          "note": "CRB 034 l.43"
+        },
+        "rangees": [
+          {
+            "id": "sur-la-defensive",
+            "label": "Sur la défensive",
+            "dr": 2,
+            "famille": "jet"
+          }
+        ]
+      }
     ]
   },
   {

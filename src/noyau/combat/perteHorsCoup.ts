@@ -7,13 +7,10 @@
  * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68
  */
 import type { OpsCtx } from '../../engine/ops';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import {
-  dispellableSpellsOn,
   dissiperLesPrieres,
-  isFromSpell,
-  type DispellableSpell,
+  sortsQueDissipe,
 } from '../../engine/dispel';
 import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
@@ -29,7 +26,6 @@ import {
 import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
-import { estUnMalefice } from '../revelation';
 import { rattraperLaChute, revealPurpose } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
@@ -45,12 +41,10 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       : perdreDesBlessures(get, set, cible, perte, sortie, coupDeLaPerte(cible) ?? instantaneAvantLeCoup(cible)))),
     martyrDe: (cible) => martyrGuardOf(get(), cible, get().catalogue),
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
-    onDissiper: (cible, { sorts, prieres, domaines, chaos, essai }, sortie, auteur) => {
+    onDissiper: (cible, op, sortie, auteur) => {
       const cat = get().catalogue;
-      const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
-        || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
-      const vises = sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => duDomaine(s) && (sorts === 'tous' || estUnMalefice(s.spellId, cat))) : [];
-      if (essai) {
+      const vises = sortsQueDissipe(op, cible, cat);
+      if (op.essai) {
         for (const s of auteur ? vises : []) {
           const etape = etapeDeDissipation(get, garanti(auteur, s.spellId, 'auteur de la dissipation'), s, { gratuite: true });
           if (etape) pushStep(set, etape, revealPurpose('sequence', false));
@@ -58,7 +52,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         return;
       }
       for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
-      for (const { porteur, echus } of prieres ? dissiperLesPrieres(cible, sortie, cat) : []) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
+      for (const { porteur, echus } of op.prieres ? dissiperLesPrieres(cible, sortie, cat) : []) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
     },
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),

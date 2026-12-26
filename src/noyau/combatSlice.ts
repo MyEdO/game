@@ -316,14 +316,11 @@ import {
   castBlockedBy,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
-import {
-  ligneSansJet,
-  ISSUE_AVANT_LE_JET,
-} from '../engine/tests';
+import { ligneSansJet } from '../engine/tests';
 import { issueDeLaCible, type IssueDeTest } from '../engine/issueDeTest';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, ciblesDAnimositeAcquise } from '../engine/psychology';
 import {
   recomputeLoadout,
@@ -337,13 +334,14 @@ import {
   refusDuMecanisme,
   retirerLesUnites,
   allongeDeLaPrise,
+  tenirEnMainLibre,
 } from '../engine/items';
 import { itemCapability } from '../engine/capabilities';
 import { batimentDeLArete } from './batimentDeplace';
 import { portesDuMobile } from './marcheDuGroupe';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
-import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
 import {
   consommableDe,
   usagePayeDuMouvement,
@@ -382,17 +380,17 @@ import { applyActiveEffect } from '../engine/effetsActifs';
 import { applyHealWounds } from '../engine/healing';
 import {
   estUneOuverture,
-  ouvertureDeLActe,
   ouvertureDuSoin,
   refusDeLaFourniture,
   refusDuModeDuSoin,
   refusDuSoigneur,
   refusDuTestDuSoin,
-  rouvreLeSoin,
   soinDuTest,
+  soinOuvert,
+  soinSousLActe,
   soinSousLaFourniture,
 } from './soin';
-import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
+import { parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { avecSesAcquis, suspendSource, effetsAgissants } from '../engine/suspension';
 import { armeAuPalier } from '../engine/manoeuvreDuCoup';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
@@ -2110,7 +2108,7 @@ export function createCombatSlice(get: Get, set: Set) {
         onSuccess = {
           kind: 'sequence',
           etapes: ordre.map((c, i): Flow => {
-            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: 10, contexte: 'psych', durationRounds: 2 }] } };
+            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: BONUS_DE_LENCOURAGEMENT, contexte: 'psych', durationRounds: 2 }] } };
             return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
           }),
         };
@@ -2458,6 +2456,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active.pos || !aPorteeDe(get().scene, { ...active.pos, altitude: active.altitude }, ent, get().catalogue, allongeDeLaPrise(active, s.objetsAuSol[entityId]?.[0].enc ?? 0, get().catalogue))) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
+        set((s) => ecrireActeur(s, active.id, (c) => { const clone = structuredClone(c); tenirEnMainLibre(clone, key, get().catalogue); return clone; }));
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, faits.map((e) => evDAction('objet', 'ramassage', e, active.id))) } });
         bus.emit(EVT.SCENE_DIRTY);
         return;
@@ -2793,13 +2792,8 @@ export function createCombatSlice(get: Get, set: Set) {
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const ouverture = ouvertureDuSoin(get(), healer, target);
       if (!estUneOuverture(ouverture)) return void refuserGesteDuSiege(get, set, ouverture);
-      const { mode, test, fourniture, remede } = ouverture;
       set({
-        pendingHeal: {
-          healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
-          mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
-          fourniture, roll: null, ...ISSUE_AVANT_LE_JET, ...soinDuTest(get(), healer, test, mode, target, undefined, remede),
-        },
+        pendingHeal: soinOuvert(get(), healer, target, ouverture),
         battle: { ...battle, action: null },
       });
     },
@@ -3299,13 +3293,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const raison = refusDuModeDuSoin(get(), mode);
         if (raison) return void refuserGesteDuSiege(get, set, raison);
         if (!get().battle) return void set({ pendingHeal: soinDeLActe(get(), mode, ph.fourniture) });
-        const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
-        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
-        // CRB 038 l.31. Le passage entre un acte sans Test et un Test change aussi la Compétence.
-        const ouverture = rouvreLeSoin(ph.mode, mode) ? ouvertureDeLActe(get(), soigneur, mode, patient) : null;
-        const { test, fourniture, remede } = ouverture && estUneOuverture(ouverture) ? ouverture
-          : { test: ph.test, fourniture: bandagesRepris(get(), mode, ph.fourniture, get().catalogue), remede: parametresDuSoin(get(), ph).remede };
-        set({ pendingHeal: { ...ph, mode, fourniture, ...soinDuTest(get(), soigneur, test, mode, patient, ph.support, remede) } });
+        set({ pendingHeal: soinSousLActe(get(), mode) });
       },
       /** Jugé par `refusDuTestDuSoin` ; valeur, Difficulté et ligne re-dérivées du soigneur combattant (un PNJ soigneur
        *  ne jette que sa Guérison). */

@@ -40,6 +40,7 @@ import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
   defenseValue,
+  esquiveSeule,
   defenseBaseValue,
   DEFENSE_LABEL,
   baseTestModLines,
@@ -71,11 +72,10 @@ import {
   stacks,
   COND,
   cannotDefend,
-  effetActif,
 } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
-import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
 import {
@@ -134,7 +134,6 @@ import { effectiveSize, sizeGap } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
-import { EFFET_BATTU } from '../engine/effetsActifs';
 import { effetsAgissants, suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
@@ -174,6 +173,7 @@ import {
   distanceDeCombat,
 } from './monde/lineOfSight';
 import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
+import type { faitsDuLieu } from './faitsDuLieu';
 import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone } from './monde/zones';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
@@ -821,20 +821,20 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
 }
 
 /** Les Rounds de la fumée que pose la manœuvre `def`, 0 sans fumée. LDB 85 l.329 ; CRB 070 l.453 ; CRB 115 l.48 */
-const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catalogue): number =>
+export const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catalogue): number =>
   (def.fumee ? def.roundsDeFumee ?? bonus(effectiveChar(attacker, 'endurance', cat)) : 0);
 
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas
- *  sur `cible`. Lu par l'IA, du Trait comme du Sort. LDB 85 l.318-331 ; CRB 115 l.41 */
-export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
+ *  sur `cible`. Lu par l'IA, du Souffle d'un Sort. LDB 85 l.318-331 ; CRB 115 l.41 */
+export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): number | undefined {
   const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
   const attaque = combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
-  return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat)
-    * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat) : 0)), 0);
+  return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat, lieu)
+    * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat, lieu) : 0)), 0);
 }
 
 /** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque, ou les Dégâts contre `tgt` du
@@ -1087,9 +1087,6 @@ export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], at
   const competence = feinteOfferte(battle, attacker, defender, cat);
   return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
 }
-
-/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
-const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
  *  CRB 115 l.23 ; CRB 021 l.63 */
@@ -1397,7 +1394,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
 }
 
 /** La Spécialisation de Dressage de l'animal `c` que `mover` possède, absente sinon. LDB 09 l.200-204 */
-function dressageContre(mover: Combatant, c: Combatant, cat: Catalogue): string | undefined {
+export function dressageContre(mover: Combatant, c: Combatant, cat: Catalogue): string | undefined {
   const spec = profilDuPorteur(c.porteurDeFiche, cat)?.specialisationDeDressage;
   return spec !== undefined && possesses(mover, { id: DRESSAGE, spec }, cat) ? spec : undefined;
 }

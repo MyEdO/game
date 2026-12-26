@@ -192,6 +192,7 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
     const [m, r, h2, h1] = [mk('m', 'ennemi', 10, 10), mk('r', 'ennemi', 10, 10), mk('h2', 'heros', 10, 11), mk('h1', 'heros', 11, 10)];
     mountUp(r, m, []);
     engage(m, h1);
+    for (const h of [h1, h2]) h.psychState = [{ type: 'peur', sourceId: 'm', indice: 1 }] as never; // déjà intimidés : la frappe est le meilleur geste
     const b = arene(cat, [m, r, h2, h1]);
     runEnemyAI(b.getState, b.setState, 'm');
     const geste = b.getState().battle!.tourEnCours?.suite?.geste;

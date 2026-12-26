@@ -1362,6 +1362,8 @@ export interface CastTestModsContext {
   niMods?: readonly CastingNumberMod[];
   /** Le Soutien du lanceur, que son estimation compte. LDB 12 l.187-200 ; CRB 024 l.144 */
   soutien?: SupportDetail;
+  /** La chance que le Contre-sort attendu laisse aboutir cette incantation réussie, que son estimation compte. LDB 46 l.156 */
+  passeLeContreSort?: (incante: CastResult) => number;
 }
 
 /** Les robes de sorcier que porte `c`, chacune avec le Domaine auquel elle est liée. VDM 12 l.23-25 */
@@ -1507,7 +1509,7 @@ export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: Tes
 }
 
 /** `withCastTestDRMods` pour tous les jets d'un même Test : ses lignes se lisent une fois, celles d'une réussite à la première. */
-function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
+export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
   const policy = getTestPolicy(cat);
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
   let surReussite: number | undefined;
@@ -1605,7 +1607,8 @@ export function castLandProbability(
   for (let r = 1; r <= 100; r++) {
     const t = moduler(issueModulee(r, cible, modulation, undefined, policy, cat));
     const double = t.success ? malepierreDR(Math.max(0, t.sl), reserve) : 0;
-    if (juger(double ? bumpSL(t, double, policy) : t).cast) lands++;
+    const incante = juger(double ? bumpSL(t, double, policy) : t);
+    if (incante.cast) lands += ctx.passeLeContreSort?.(incante) ?? 1;
   }
   return lands / 100;
 }

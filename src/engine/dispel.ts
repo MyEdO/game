@@ -12,10 +12,15 @@
  */
 import type { ActiveEffect, Combatant, ConditionInstance } from './types';
 import type { Applique } from './faits';
+import type { GameOp } from './ops';
 import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retirerLesPions } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
+import { spellEffectOps, spellOpsVisees } from './flowCore';
+import { opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from './polariteDesOps';
+import type { SpellData } from '../data/schemas/types-derives';
+import { garanti } from '../lib/garanti';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 /** Ce qu'un lancement laisse en jeu et qui le nomme : un effet porté, un pion d'État, une zone. */
@@ -135,6 +140,26 @@ export function dissipateSpell(combatants: Combatant[], spellId: string, casterI
 /** Retire de `porteur` les effets des Bénédictions et Miracles qu'il porte, comme `dissipateSpell` ceux d'un Sort. HEPG 42 l.95 */
 export const dissiperLesPrieres = (porteur: Combatant, recueil: Applique, cat: Catalogue): EffetsRetires[] =>
   retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.family), recueil, cat);
+
+/** Le Sort `sort`, lancé sur autrui sans rien lui donner, lui nuit-il plus tard (`effetsDeclenches`) ? RM 48 l.49-51 */
+function nuitApresCoup(sort: SpellData, cat: Catalogue): boolean {
+  const subies = spellOpsVisees(sort.effects, 'target');
+  return sort.target?.kind !== 'self' && !subies.some((op) => opIsBeneficial(op, cat)) && subies.some((op) =>
+    op.op === 'effetsDeclenches' && op.effects.some((e) => e.on === 'soi' && spellEffectOps(e.flow).some((x) => opIsDamage(x) || opIsHostileControl(x, cat))));
+}
+
+/** Le Sort `spellId` nuit-il à qui le subit, sur sa personne et non sur un objet ? RM 48 l.49-51 */
+export function estUnMalefice(spellId: string, cat: Catalogue): boolean {
+  const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort subi');
+  return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && (spellIsOffensive(sort, cat) || nuitApresCoup(sort, cat));
+}
+
+/** Les Sorts de `cible` que vise l'op `dissiper`. RM 48 l.49-51 ; HEPG 42 l.93, l.151 ; VDM 02 l.196 */
+export function sortsQueDissipe({ sorts, domaines, chaos }: Extract<GameOp, { op: 'dissiper' }>, cible: Combatant, cat: Catalogue): DispellableSpell[] {
+  const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
+    || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
+  return sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => duDomaine(s) && (sorts === 'tous' || estUnMalefice(s.spellId, cat))) : [];
+}
 
 function retirer(porteur: Combatant, vise: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue, ensuite?: (local: Applique) => void): EffetsRetires[] {
   const local: Applique = [];

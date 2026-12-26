@@ -18,6 +18,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentsPossedes';
+import { collecteDeLaFiche } from './fichesFigees';
 import { prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
@@ -76,6 +77,10 @@ function sortsDuTalentBorne(c: Combatant, talent: RefDesignee, cat: Catalogue): 
 /** Talents de lanceur du porteur — lus du REGISTRE de talents (castingKind), specs = `spec` de l'instance
  *  (« Invocation (Sigmar) » → 'Sigmar'), jamais un name-match : ajouter un Talent de lanceur = une def. */
 export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessus()): CasterTalent[] {
+  return collecteDeLaFiche(c, 'talentsDeLanceur', cat, () => collecterLesTalentsDeLanceur(c, cat));
+}
+
+function collecterLesTalentsDeLanceur(c: Combatant, cat: Catalogue): CasterTalent[] {
   const out: CasterTalent[] = [];
   for (const t of effectiveTalents(c, cat)) {
     const combat = entreeDe('talents', t.talentId, cat)?.combat;
@@ -295,6 +300,10 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
 export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const sp = entreeDe('spells', spell.id, cat);
   if (sp?.family !== 'arcane' || sp.ritual) return [];
+  return collecteDeLaFiche(c, `domaines|${sp.id}`, cat, () => collecterLesDomaines(c, sp, cat));
+}
+
+function collecterLesDomaines(c: Combatant, sp: SpellData, cat: Catalogue): string[] {
   const ouvrants = domainesOuvrant(c, sp, cat);
   const admis = arcaneDomainsOf(sp, cat);
   if (admis) return admis.filter((d) => ouvrants.includes(d));

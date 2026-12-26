@@ -13,8 +13,9 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { combatAdvanceBlocked } from './combatGate';
-import { buildAiInput, consommableVoulu } from './combatFlow';
-import { chooseEnemyAction } from './monde/ai';
+import { buildAiInput } from './combatFlow';
+import { gesteVoulu } from './gestesDeLIA';
+import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
@@ -107,7 +108,14 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
 const objetDe = (E: Combatant, uid: string) => reluDans(g, E).items?.find((i) => i.uid === uid);
 
 describe('le consommable qui sert', () => {
-  const buveur = (id: string, manque: number) => duel((e) => { e.items = [porter(id)]; e.wounds.current = e.wounds.max - manque; }, { cases: 1 });
+  /** Le buveur, l'épée en main : son paquetage relu après la gorgée la lui garde. */
+  const buveur = (id: string, manque: number) => duel((e) => {
+    e.items = [porter(id), porter('epee')];
+    e.loadouts = [{ id: 'main', main: 'epee' }];
+    e.activeLoadoutId = 'main';
+    recomputeLoadout(e, CAT);
+    e.wounds.current = e.wounds.max - manque;
+  }, { cases: 1 });
 
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
     const d = buveur(POTION, 5);
@@ -130,9 +138,13 @@ describe('le consommable qui sert', () => {
     expect(tour(buveur(DROGUE, 5)).usages).toEqual([DROGUE]);
     const { E } = buveur(DROGUE, 5);
     E.kind = 'heros';
-    const voulu = consommableVoulu(g, E, buildAiInput(E, g));
+    const avale = () => {
+      const input = buildAiInput(E, g);
+      return gesteVoulu({ get: g, moi: E, input, decision: decisionNotee(input) })?.actionId === 'usage-objet';
+    };
+    const voulu = avale();
     E.kind = 'ennemi';
-    expect([voulu, consommableVoulu(g, E, buildAiInput(E, g))?.itemUid]).toEqual([undefined, DROGUE]);
+    expect([voulu, avale()]).toEqual([false, true]);
   });
   it('il ne reprend pas la dose que la rencontre lui refuse (LDB 72 l.24)', () => {
     const d = buveur(POTION, 9);

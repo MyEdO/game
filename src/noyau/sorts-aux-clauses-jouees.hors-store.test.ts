@@ -426,6 +426,7 @@ describe('Les clauses sous un choix', () => {
     const { banc, qui } = choisir(cuirasse(), 'inscription', 'c');
     mettreLeMJ(banc, false);
     qui('c').movement = 0;
+    for (const id of ['c', 'l']) qui(id).weapons = [];
     qui('l').pos = { x: 12, y: 4 };
     qui('c').skills = [{ id: 'athletisme', characteristic: 'agilite', advances: 90 }];
     jouerLeTourDeLIA(banc, 'l', 'c');

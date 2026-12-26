@@ -54,7 +54,6 @@ const doc = document(
     effects: z.array(triggeredEffectSchema).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
-    aiThreat: z.number().optional(),
     perStack: z.boolean().optional(),
 
     restrictsAction: z.boolean().optional(),
@@ -97,7 +96,6 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     severity: { label: 'Sévérité' },
-    aiThreat: { label: 'Menace pour l’IA', hint: 'Poids pris en compte par l’IA pour évaluer la dangerosité de l’État' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
     nonCumulable: { label: 'Ne se cumule pas', hint: 'Un seul pion, quelle que soit la cause — le porteur l’a ou ne l’a pas' },
     restrictsAction: {
