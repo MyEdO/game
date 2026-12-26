@@ -52914,38 +52914,41 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "calme"
-            },
-            "difficulty": "intermediaire",
-            "menace": "magie"
+      "kind": "si",
+      "condition": {
+        "kind": "woundsDealt",
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
-                  }
+          "difficulty": "intermediaire",
+          "menace": "magie"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "sonne"
                 }
-              ]
-            }
+              }
+            ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "empire-en-ruine",
@@ -52956,6 +52959,33 @@
       {
         "book": "guide-frenchy",
         "page": 449
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-tt-petite-waaagh"
+        },
+        "cn": 7,
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "duration-instant",
+              "secOcc": 3,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0dec53cb0cc21c02"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 99,
+          "note": "TT 11 l.260"
+        }
       }
     ]
   },
@@ -53043,7 +53073,59 @@
       "book": "empire-en-ruine",
       "page": 140,
       "note": "EER 079 l.81"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-tt-petite-waaagh"
+        },
+        "cn": 8,
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "bonusOf": "force-mentale"
+          },
+          "affects": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "allie"
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "orcs-et-gobelins"
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "duration-willpower-bonus-rounds",
+              "secOcc": 4,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4f742d99d0780b5a"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 99,
+          "note": "TT 11 l.250"
+        }
+      }
+    ]
   },
   {
     "id": "gork-va-t-avoir",
@@ -53118,7 +53200,50 @@
       "book": "empire-en-ruine",
       "page": 140,
       "note": "EER 079 l.93"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-tt-petite-waaagh"
+        },
+        "cn": 5,
+        "effects": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "carried": true
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "target-1",
+              "secOcc": 2,
+              "b0": 1,
+              "b1": 1,
+              "sum": "4aa95e87f341d7c2"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 98,
+          "note": "TT 11 l.178"
+        }
+      }
+    ]
   },
   {
     "id": "linceul-de-nuit",
@@ -53270,7 +53395,157 @@
       "book": "empire-en-ruine",
       "page": 140,
       "note": "EER 079 l.105"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-tt-petite-waaagh"
+        },
+        "range": {
+          "kind": "distance",
+          "value": {
+            "bonusOf": "force"
+          },
+          "unit": "m"
+        },
+        "descRef": {
+          "book": "tribes-and-tribulations",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "duration-willpower-bonus-rounds",
+              "secOcc": 3,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2f0dfa164a6ac3e7"
+            }
+          ]
+        },
+        "source": {
+          "book": "tribes-and-tribulations",
+          "page": 99,
+          "note": "TT 11 l.226"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "vision-nocturne"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "vision-nocturne"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "infravision"
+                      }
+                    }
+                  ]
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "aveugle"
+                      },
+                      "carried": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "onCross": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ],
+                    "crossTest": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Linceul de nuit",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "talent",
+                              "ref": {
+                                "id": "vision-nocturne"
+                              }
+                            },
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "trait",
+                              "ref": {
+                                "id": "vision-nocturne"
+                              }
+                            },
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "trait",
+                              "ref": {
+                                "id": "infravision"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "menace": "magie"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "lune-de-malheur",
@@ -53282,54 +53557,76 @@
     "domainId": {
       "id": "waaagh-mineure"
     },
-    "cn": 8,
+    "cn": 9,
     "range": {
       "kind": "distance",
-      "value": 6,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 6
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      }
     },
     "duration": {
       "kind": "rounds",
-      "value": 6
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
-    "desc": "Le shaman invoque une lune grimaçante qui flotte dans les airs. Les personnes ou créatures dans la zone sont maudites : elles subissent 1 État « Fatigue » et elles ne peuvent pas utiliser de Points de détermination pendant la durée du sort.",
-    "effects": {
-      "kind": "sequence",
-      "etapes": [
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "elles ne peuvent pas utiliser de Points de détermination pendant la durée du sort."
-              }
-            ]
-          }
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bf9625d8dafc21bb"
         }
       ]
     },
-    "source": {
-      "book": "guide-frenchy",
-      "page": 456
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            }
+          },
+          {
+            "op": "chanceInterdite"
+          }
+        ]
+      }
     },
-    "titreVO": "Curse of da Bad Moon",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.150"
+    },
+    "titreVO": "Curse of Da Bad Moon",
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 456
+      }
+    ]
   },
   {
     "id": "prise-de-tete",
@@ -53341,10 +53638,12 @@
     "domainId": {
       "id": "waaagh-majeure"
     },
-    "cn": 4,
+    "cn": 5,
     "range": {
       "kind": "distance",
-      "value": 5,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -53354,7 +53653,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le sort fait bouillir la cervelle de la cible qui subit immédiatement 1 État « À Terre » + 1 État « Étourdi ». Pour chaque +1 DR au-dessus de +0, on ajoute +1 État « Étourdi ». Si le nombre d’État « Étourdi » subis dépasse le Bonus d’Endurance de la cible, elle effectue un Test de Calme (+20). En cas d’échec, la cible encaisse un Coup Critique à la Tête.",
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cd6047150fd905a6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53378,7 +53690,8 @@
                 "value": 1,
                 "valuePerSL": {
                   "every": 1,
-                  "amount": 1
+                  "amount": 1,
+                  "de": "incantation"
                 }
               }
             ]
@@ -53419,8 +53732,8 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "En cas d’échec, la cible encaisse un Coup Critique à la Tête."
+                    "op": "blessureCritique",
+                    "lieu": "tete"
                   }
                 ]
               }
@@ -53430,13 +53743,17 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 473
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.324"
     },
     "titreVO": "Brainbursta",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 473
+      }
+    ]
   },
   {
     "id": "z-oeils-de-mork",
@@ -53448,24 +53765,79 @@
     "domainId": {
       "id": "waaagh-majeure"
     },
-    "cn": 4,
+    "cn": 5,
     "range": {
-      "kind": "distance",
-      "value": 55,
-      "unit": "m"
+      "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
-    },
-    "duration": {
-      "kind": "instant"
-    },
-    "desc": "Un rayon vert surgit des yeux du shaman. Toute personne ou créature sur la trajectoire du rayon encaisse 4 PB. Les structures dont l’Endurance est inférieure à 65 peuvent également être endommagées.",
-    "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
+      "kind": "area",
+      "span": "ligne-longueur",
+      "meters": {
+        "charOf": "force-mentale"
+      },
+      "largeur": 1,
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "ouvrage",
+                "who": "target",
+                "sortes": [
+                  "engin"
+                ]
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "characteristic": "endurance"
+                },
+                "op": "<=",
+                "value": 65
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "ouvrage",
+                  "who": "target",
+                  "sortes": [
+                    "structure",
+                    "engin"
+                  ]
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "vivant"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "structures": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "characteristic": "endurance"
+          },
+          "op": "<=",
+          "value": 65
+        },
+        "alors": {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -53473,27 +53845,59 @@
             "ops": [
               {
                 "op": "wounds",
-                "amount": 4,
-                "ignoreTB": true,
-                "ignoreAP": true
-              },
-              {
-                "op": "narrative",
-                "text": "Les structures dont l’Endurance est inférieure à 65 peuvent également être endommagées."
+                "amount": {
+                  "sum": [
+                    4,
+                    {
+                      "bonusOf": "force-mentale"
+                    }
+                  ]
+                },
+                "perSL": {
+                  "every": 1,
+                  "amount": 1,
+                  "de": "incantation"
+                },
+                "ignoreTB": false,
+                "ignoreAP": false
               }
             ]
           }
         }
+      },
+      "maison": "Le livre ne chiffre pas la largeur du rayon : 1 mètre, celle de l’Appel fissurant (LRCC 23 l.195). Valeur maison révisable (#7695)."
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 4,
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 7,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a50c197ac63f76e3"
+        }
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 473
+      "book": "tribes-and-tribulations",
+      "page": 101,
+      "note": "TT 11 l.396"
     },
     "titreVO": "Gaze of Mork",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 473
+      }
+    ]
   },
   {
     "id": "coup-d-boule",
@@ -53505,10 +53909,12 @@
     "domainId": {
       "id": "waaagh-majeure"
     },
-    "cn": 5,
+    "cn": 6,
     "range": {
       "kind": "distance",
-      "value": 5,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -53520,37 +53926,66 @@
     },
     "missile": true,
     "damage": 1,
-    "desc": "Projectile magique qui touche _TOUJOURS_ la tête de la cible en infligeant +1 PB. Si la cible est un mage, les Dégâts montent à +6 !",
-    "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Projectile magique qui touche _TOUJOURS_ la tête de la cible"
-              },
-              {
-                "op": "narrative",
-                "text": "Si la cible est un mage, les Dégâts montent à +6 !"
+    "degatsContre": [
+      {
+        "contre": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "harmonisation-aethyrique"
               }
-            ]
-          }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "seconde-vue"
+              }
+            }
+          ]
+        },
+        "damage": 6
+      }
+    ],
+    "localisation": "tete",
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-you",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "45b25aa5a627da32"
         }
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 473
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.336"
     },
-    "titreVO": "’Eadbutt !",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "titreVO": "'Eadbutt",
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 183,
+        "note": "Lustria 78 l.71",
+        "quote": "The Shaman thrusts his head forward, projecting a force of malign green energy that assails those sensitive to magic."
+      },
+      {
+        "book": "guide-frenchy",
+        "page": 473
+      }
+    ],
+    "maison": "« Target: You » et la Durée en Rounds (TT 11 l.342) sont des coquilles : Lustria imprime une cible et un Sort instantané. Lecture révisable (#7695)."
   },
   {
     "id": "soleil-noir",
@@ -53562,35 +53997,54 @@
     "domainId": {
       "id": "waaagh-majeure"
     },
-    "cn": 11,
+    "cn": 12,
     "range": {
       "kind": "distance",
-      "value": 8,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 8
+      "meters": {
+        "charOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
-      "value": 8
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
-    "desc": "Un soleil grimaçant apparaît. Les cibles dans la zone encaisse 8 Points de Dégâts à chaque Tour (armure OK). Les cibles effectue également, à chaque Tour, un Test Résistance (+0) VS 1 État « En Feu ».",
-    "effects": {
-      "kind": "sequence",
-      "etapes": [
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "zone",
-                "shape": "disc",
-                "perRound": {
+          "kind": "blocs",
+          "sec": "range-willpower-bonus-yards",
+          "secOcc": 4,
+          "b0": 2,
+          "b1": 2,
+          "sum": "152b61572a432f0a"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "perRound": {
+              "kind": "sequence",
+              "etapes": [
+                {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
@@ -53599,6 +54053,11 @@
                       {
                         "op": "wounds",
                         "amount": 8,
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        },
                         "ignoreTB": false,
                         "ignoreAP": false,
                         "typeDeDegats": {
@@ -53607,34 +54066,54 @@
                       }
                     ]
                   }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "en-flammes"
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Les cibles effectue également, à chaque Tour, un Test Résistance (+0) VS 1 État « En Feu »."
-              }
-            ]
-          }
-        }
-      ]
+        ]
+      }
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 481
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.360"
     },
     "titreVO": "The Evil Sun",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 481
+      }
+    ]
   },
   {
     "id": "waaagh",
@@ -53646,25 +54125,45 @@
     "domainId": {
       "id": "waaagh-majeure"
     },
-    "cn": 11,
+    "cn": 12,
     "range": {
       "kind": "self"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 85,
+      "meters": {
+        "charOf": "force-mentale"
+      },
       "affects": {
-        "kind": "relation",
+        "kind": "has",
         "who": "target",
-        "is": "allie"
+        "what": "group",
+        "ref": {
+          "id": "orcs-et-gobelins"
+        }
       }
     },
     "duration": {
       "kind": "rounds",
-      "value": 8
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
-    "desc": "Chaque cible dans la zone ajoute +1 Avantage dans la Réserve des Peaux-Vertes. Les alliés du shaman dans la zone perdent leurs États « En Déroute » et gagnent un Bonus de +2 DR pour les Tests de Calme et de Résistance.",
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "range-you",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a5bcbe68c0d2ee03"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53694,10 +54193,286 @@
                   "id": "resistance"
                 },
                 "bonus": 2
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "combat-aa-avantage-groupe"
+            },
+            "valeur": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "gainAdvantage",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "avantageCompte",
+                  "amount": 1,
+                  "attaque": "all"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 101,
+      "note": "TT 11 l.432"
+    },
+    "titreVO": "WAAAGH!",
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 481
+      }
+    ],
+    "maison": "Avec l’Avantage de groupe, chaque peau-verte en donne un à la réserve de son propre camp. Lecture révisable (#7695)."
+  },
+  {
+    "id": "main-de-gork",
+    "type": "spells",
+    "label": "La Main de Gork",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8249fb9384afcfbe"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "repartition",
+      "nombre": {
+        "tire": "cibles",
+        "de": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "distinctes": true,
+      "dispersion": {
+        "bonusOf": "force-mentale"
+      },
+      "effets": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "teleport",
+                  "meters": {
+                    "charOf": "force-mentale"
+                  },
+                  "depuisLeLanceur": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "combat-aa-avantage-groupe"
               },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainAdvantage",
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avantageCompte",
+                    "amount": 1,
+                    "attaque": "melee",
+                    "auProchainTour": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 101,
+      "note": "TT 11 l.408"
+    },
+    "titreVO": "The Hand of Gork",
+    "maison": "Le lanceur choisit chaque cible et la case où elle se pose. « If they enter Melee immediately » : l’Avantage compte à ses Tests de Corps à corps jusqu’à la fin de son prochain Tour. Lecture révisable (#7695)."
+  },
+  {
+    "id": "pied-de-gork",
+    "type": "spells",
+    "label": "Pied de Gork",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2649ef2b5faf58d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "difficile",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 4,
+                  "ignoreTB": false,
+                  "ignoreAP": true,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 8,
+                  "ignoreTB": false,
+                  "ignoreAP": true,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
-                "op": "gainAdvantage",
-                "amount": 1
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                }
               }
             ]
           }
@@ -53705,13 +54480,1015 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 481
+      "book": "tribes-and-tribulations",
+      "page": 101,
+      "note": "TT 11 l.384"
     },
-    "titreVO": "WAAAGH !",
-    "livreVO": {
-      "id": "tribes-and-tribulations"
-    }
+    "titreVO": "Foot of Gork",
+    "maison": "L’Esquive se joue avant l’État À Terre. Réussie, elle ramène les Dégâts à 4, sans épargner ni la Localisation tirée ni l’armure ignorée. Lecture révisable (#7695)."
+  },
+  {
+    "id": "poings-de-gork",
+    "type": "spells",
+    "label": "Poings de Gork",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 2,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-you",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "e5a38710fd724ce3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "disarm",
+            "loc": "brasD"
+          },
+          {
+            "op": "disarm",
+            "loc": "brasG"
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 0
+          },
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Poings de Gork",
+            "damage": 9,
+            "plusBF": false,
+            "subType": {
+              "id": "bagarre"
+            },
+            "valeur": 55
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.372"
+    },
+    "titreVO": "Fists of Gork",
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 183,
+        "note": "Lustria 78 l.85",
+        "quote": "In a fit of fury, the Shaman's gnarled fists grow large, and hard as iron."
+      }
+    ],
+    "maison": "« Counts as having Melee (Brawling) 55 » : au moins 55, sa propre valeur restant si elle est meilleure. Lecture révisable (#7695)."
+  },
+  {
+    "id": "on-y-va",
+    "type": "spells",
+    "label": "On y va !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "group",
+                    "ref": {
+                      "id": "hobgobelins"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "hobgobelins"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "hobgobelins"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "orcs"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "58e46e423fd5c705"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "regle",
+        "regle": {
+          "id": "combat-aa-avantage-groupe"
+        },
+        "valeur": true
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "gainAdvantage",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "avantageCompte",
+              "amount": 2,
+              "attaque": "melee"
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.348"
+    },
+    "titreVO": "'Ere We Go!",
+    "maison": "« +2 Advantage for all Melee Tests » : un Avantage compté à chaque Test de Corps à corps tant que dure le Sort, et non un gain qui se perd. Lecture révisable (#7695)."
+  },
+  {
+    "id": "dur-comme-l-acier",
+    "type": "spells",
+    "label": "Dur comme l’acier",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1",
+          "secOcc": 6,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2f67f676dd38fdc3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "cible": {
+              "id": "tout"
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          },
+          {
+            "op": "ignoreStatePenalties",
+            "toutEffet": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "endurance",
+            "bonus": 2
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 100,
+      "note": "TT 11 l.300"
+    },
+    "titreVO": "'Ard as Nails",
+    "maison": "« May ignore the negative effects of any Conditions or Diseases » : la cible les porte encore, sans rien en subir ; Inconsciente, elle reste hors de combat. Lecture révisable (#7695)."
+  },
+  {
+    "id": "pique-moi-ca",
+    "type": "spells",
+    "label": "Pique-moi ça !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9cda6480fccb3239"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "escamotage"
+        },
+        "jeteur": "auteur",
+        "valeur": 55,
+        "difficulty": "intermediaire",
+        "label": "Faire les poches"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auChoix",
+                  "aLaTire": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "perception"
+              },
+              "difficulty": "intermediaire",
+              "label": "Voir filer les mains vertes et leur butin"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.238"
+    },
+    "titreVO": "Nikkit!",
+    "maison": "Les mains vertes prennent un seul objet porté, ni tenu ni revêtu, ou la bourse, au choix du lanceur. Lecture révisable (#7695)."
+  },
+  {
+    "id": "mork-te-veut",
+    "type": "spells",
+    "label": "Mork te veut !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f3e405cdd1fc321"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "characteristic": "force",
+        "opposed": {
+          "attacker": "force",
+          "valeur": 80
+        },
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 10,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisation": "corps"
+            },
+            {
+              "op": "fall",
+              "hauteur": {
+                "metres": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.214"
+    },
+    "titreVO": "Mork Wants Ya!",
+    "maison": "Les 10 Dégâts sont une touche au corps, que l’Endurance et l’armure réduisent, puis vient la chute. Lecture révisable (#7695)."
+  },
+  {
+    "id": "demangeaisons",
+    "type": "spells",
+    "label": "Démangeaisons",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e529aa787e590d65"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "armureDeMetal"
+        },
+        "op": ">=",
+        "value": 1
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": -2,
+              "unite": "dr"
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": -1,
+              "unite": "dr"
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.202"
+    },
+    "titreVO": "Itchy Nuisance"
+  },
+  {
+    "id": "grande-rancune-verte",
+    "type": "spells",
+    "label": "La Grande Rancune Verte",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 20,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-20",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "500f6f66a7cc9167"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "caster",
+        "what": "group",
+        "ref": {
+          "id": "hobgobelins"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "passive": [
+                {
+                  "op": "critOnRoll",
+                  "mod": 1,
+                  "equals": 0,
+                  "subi": [
+                    "hobgobelins"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "passive": [
+                {
+                  "op": "critOnRoll",
+                  "mod": 1,
+                  "equals": 0,
+                  "subi": [
+                    "gobelins"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.190"
+    },
+    "titreVO": "The Great Green Spite"
+  },
+  {
+    "id": "don-du-dieu-araignee",
+    "type": "spells",
+    "label": "Don du Dieu-Araignée",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 3,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "gobelins-des-forets"
+            }
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "range-you",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b185376f0947177a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "range-you",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "26d0be1170068f50"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "trait",
+        "ref": {
+          "id": "venin"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "venin",
+                "arg": "difficile"
+              },
+              "remplace": true
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "venin",
+                "arg": "intermediaire"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.164"
+    },
+    "titreVO": "Gift of the Spider-God"
+  },
+  {
+    "id": "mots-agiles",
+    "type": "spells",
+    "label": "Mots agiles",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mots-agiles",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9cb934787e68ba81"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue"
+            },
+            "contreLePorteur": true
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 140,
+      "note": "EER 079 l.117"
+    },
+    "alsoIn": [
+      {
+        "book": "tribes-and-tribulations",
+        "page": 98,
+        "note": "TT 11 l.138",
+        "quote": "The Shaman calls on Mork to trick a listener into hearing cogent, civilised discourse rather than the mad babble he usually utters."
+      }
+    ]
+  },
+  {
+    "id": "au-pied",
+    "type": "spells",
+    "label": "Au pied !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Petite Waaagh !",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
+    "cn": 2,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1,
+      "maximum": true
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1-maximum",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1c61e0ec33f6d027"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "squigs"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "loups-geants"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "araignees"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "snotlings"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "obeissante"
+            }
+          ]
+        }
+      }
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.126"
+    },
+    "titreVO": "Behave!",
+    "maison": "« A creature accompanying him » : une alliée du lanceur, que son joueur mène tant que dure le Sort ; elle ne change pas de camp. Lecture révisable (#7695)."
   },
   {
     "id": "algues-cruelles",
@@ -60501,7 +62278,7 @@
             "who": "target",
             "what": "group",
             "ref": {
-              "id": "peau-verte"
+              "id": "orcs-et-gobelins"
             }
           }
         ]
@@ -60524,7 +62301,15 @@
       "book": "lustria",
       "page": 183,
       "note": "Lustria 78 l.69"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "tribes-and-tribulations",
+        "page": 100,
+        "note": "TT 11 l.312",
+        "quote": "The Shaman's encouraging yawps fill his allies with fighting fervour."
+      }
+    ]
   },
   {
     "id": "mork-sauve-nous",
@@ -60588,7 +62373,7 @@
             "who": "target",
             "what": "group",
             "ref": {
-              "id": "peau-verte"
+              "id": "orcs-et-gobelins"
             }
           }
         ]
@@ -60642,7 +62427,16 @@
       "book": "lustria",
       "page": 183,
       "note": "Lustria 78 l.95"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "tribes-and-tribulations",
+        "page": 101,
+        "note": "TT 11 l.420",
+        "quote": "The Shaman beseeches Mork to provide protection to his allies."
+      }
+    ],
+    "maison": "Lustria laisse la Protection descendre jusqu’à 7+ (Lustria 78 l.95), quand TT 11 l.430 l’arrête avant : la limite de Lustria, livre de l’entrée, prévaut. Lecture révisable (#7695)."
   },
   {
     "id": "marche-conclu",

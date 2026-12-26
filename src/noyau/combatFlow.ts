@@ -500,6 +500,7 @@ import {
   type DeclencheurDAttaqueGratuite,
   flowHasImpureOp,
   flattenFlow,
+  reecrireFlow,
   reecrireLesOps,
   EMPTY_FLOW,
   testFlow,
@@ -5056,7 +5057,7 @@ export function subirUneBlessureCritique(
   if (porteur.dead) return;
   if (severite === 'prixDeLObjet') throw new Error(`Blessure critique de « ${porteur.label} » au prix d’un objet qu’aucune composition n’a figé (flowDeLActivite).`);
   const voulu: CritiqueVoulu = { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }), ...(illusoire ? { illusion: { ...illusoire, sort } } : {}) };
-  ouvrirAuSlotLibre(get, set, () => (lieu === 'corps'
+  ouvrirAuSlotLibre(get, set, () => (lieu === 'corps' || lieu === 'tete'
     ? imposerLeCritique(get, set, porteur, lieu, voulu, log)
     : pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', voulu, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu])));
 }
@@ -9387,7 +9388,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   }
   const pose = { centre: { ...centre }, cases };
   poser({ center: { ...centre } });
-  if (!apresSaPose && !zoneDuSort(spell)) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
+  if (!apresSaPose && !zoneDuSort(spell, caster, get().catalogue)) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
   resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
 }
 
@@ -10254,7 +10255,7 @@ function lierLesDesDuSort(spell: SortJoue, caster: Combatant, cat: Catalogue): {
  *  valeur liée de ses effets ; `garanti`, d'abord celui de la Localisation d'un Projectile, que nul jet ne donne.
  *  VDM 05 l.302 ; HEPG 42 l.163 ; LDB 46 l.101 */
 export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, garanti = false): { cle: string; spec: DiceSpec; label: PlayerText } | undefined {
-  if (garanti && toucheSansJet(spell) && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
+  if (garanti && toucheSansJet(spell) && !spell.localisation && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
   const duree = vortexDuSort(spell.effects)?.duree ?? spell.duration;
   if (duree?.kind === 'clock' && duree.de && spell.desDuSort?.duree === undefined) return { cle: 'duree', spec: duree.de, label: tr('sort.dureeDuSort', { sort: spell.label }) };
   const lie = lierLesDesDuSort({ ...spell }, caster, cat);
@@ -10382,7 +10383,7 @@ const toucheSansJet = (spell: SortJoue): boolean => toucheParLIncantation(spell)
 /** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.101 */
 function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: readonly Combatant[], spell: SortJoue, sl: number): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const roll = garanti(spell.desDuSort?.localisation, spell.id, 'dé de Localisation du Projectile garanti');
+  const roll = spell.localisation ? 0 : garanti(spell.desDuSort?.localisation, spell.id, 'dé de Localisation du Projectile garanti');
   const res: CastResult = { cast: true, sansTest: true, roll, target: 0, base: 0, sl: issueAgregee(sl, true).sl, isCritical: false, isFumble: false };
   const sourceSpell = sourceDissipableDe(get(), spell, caster, 0, cat);
   return toucherLesCouverts(get, set, caster, {
@@ -10596,7 +10597,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
  *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
 function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
   const coup = { coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current };
-  return { critLocation: relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
+  return { critLocation: !touche.spell.localisation && relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
 }
 
 /**
@@ -11381,9 +11382,13 @@ function guiderLImpact(get: Get, set: SetFn, zoneId: string, sl: number): BuiltC
   return step;
 }
 
-/** L'op `zone` du sort, la première de ses feuilles `on: caster` : la grammaire n'en admet qu'une (`defs/spells.ts`). */
-const zoneDuSort = (spell: SortJoue): Extract<GameOp, { op: 'zone' }> | undefined =>
-  spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
+/** L'op `zone` du sort que lance `caster`, la première de ses feuilles `on: caster` : la grammaire n'en admet qu'une
+ *  (`defs/spells.ts`), sauf aux branches d'un `si` jugé sur le lanceur. TT 11 l.200 */
+const zoneDuSort = (spell: SortJoue, caster: Combatant, cat: Catalogue): Extract<GameOp, { op: 'zone' }> | undefined => {
+  const zoneDe = (flow: Flow | undefined) => spellOps(flow, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
+  return zoneDe(spell.effects && reecrireFlow(spell.effects, (n) => (n.kind === 'si' && zoneDe(n)
+    ? (evalCondition(n.condition, combatConditionCtx(caster, { caster, catalogue: cat }), cat) ? n.alors : n.sinon ?? EMPTY_FLOW) : n)));
+};
 
 /** Pose la zone du sort (`zoneDuSort`) à la pose choisie ou au centre direct de son ancrage, pour `rounds`. Seul
  *  poseur d'une zone sans durée : `applyLeafOps` ne la joue pas. #5676 */
@@ -11391,7 +11396,7 @@ function poserLaZoneDuSort(
   get: Get, set: SetFn, caster: Combatant, spell: SortJoue, ancre: Combatant | undefined, centreDirect: Pt | undefined,
   opts: { pose?: PoseDeZone; paliers: number; drs: DrsDuCtx; rounds: number; jet?: number }, logLines: EntreeDuJournal[],
 ): void {
-  const pz = zoneDuSort(spell);
+  const pz = zoneDuSort(spell, caster, get().catalogue);
   if (!pz) return;
   const pose = opts.pose ?? poseDirecte(get, caster, spell, centreDirect, opts.paliers);
   if (pose || (ancre && (ancreDeLaZdE(spell) !== 'point' || !get().battle))) placeSpellZone(get, set, caster, pose, spell, pz, opts.drs, opts.rounds, logLines, opts.jet);
@@ -11517,7 +11522,7 @@ function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: Lan
 /** L'op `zone` du lancer `lancer` et la forme de sa Zone d'Effet, surincantée de `paliers` pas. */
 function zoneDuLancer(get: Get, caster: Combatant, { spell, drDOption }: LancerDuSort, paliers: number): { pz: Extract<GameOp, { op: 'zone' }> | undefined; forme: FormeDeZdE | null } {
   return {
-    pz: structuredClone(zoneDuSort(spell)), // #2097
+    pz: structuredClone(zoneDuSort(spell, caster, get().catalogue)), // #2097
     forme: formeDeLaZdE(spell, caster, { zone: paliers, range: 0, option: drDOption }, echelleDe(get().scene), get().catalogue),
   };
 }
@@ -11857,7 +11862,8 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       if (!battle || !scene || !cible.pos) return true;
       if (isOutOfAction(cible, get().catalogue)) return false;
       const file = battle.teleportes ?? [];
-      const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op, label: nomDeSource(ctx), source: ctx.source })]; // #2097
+      const origine = op.depuisLeLanceur ? { ...garanti(ctx.caster?.pos, cible.id, 'case du lanceur') } : undefined;
+      const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op, label: nomDeSource(ctx), source: ctx.source, ...(origine ? { origine } : {}) })]; // #2097
       set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
       const lanceur = ctx.caster ?? cible;
       if (!file.length && aiDriven(get(), lanceur)) while (get().battle?.teleportes) poserLeTeleporte(get, set, arriveeDuMoteur(get, lanceur));
@@ -11874,14 +11880,17 @@ export function teleportationEnTete(scene: Scene, b: BattleState, cat: Catalogue
   if (!tete) return { action: null, reachable: new Map(), teleportes: undefined };
   const c = inBattleId(b, tete.id);
   if (!c?.pos || isOutOfAction(c, cat)) return teleportationEnTete(scene, { ...b, teleportes: reste }, cat);
-  return { action: 'teleportation', reachable: arriveesPossibles(scene, b, c, tete.op, tete.cases, cat), teleportes: b.teleportes };
+  return { action: 'teleportation', reachable: arriveesPossibles(scene, b, c, tete.op, tete.cases, cat, tete.origine), teleportes: b.teleportes };
 }
 
-/** Les cases où l'op `op` peut faire arriver `c`, à `cases` cases au plus, à la marche quand elle suit le `terrain` ; celles d'autrui comprises quand l'op dit ce
+/** Les cases où l'op `op` peut faire arriver `c`, à `cases` cases au plus de la sienne ou d'`origine`, à la marche quand elle suit le `terrain` ; celles d'autrui comprises quand l'op dit ce
  *  qu'elle fait de leur occupant. LDB 47 l.519 ; CRB 071 l.319 ; HEPG 30 */
-function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeTeleportation, cases: number, cat: Catalogue): Map<string, number> {
+function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeTeleportation, cases: number, cat: Catalogue, origine?: Pt): Map<string, number> {
   const env = moveEnv(scene, b, c, cat);
-  return (op.terrain ? reachable : flyReachable)(scene, garanti(c.pos, c.id, 'case du téléporté'), cases, op.surLOccupant ? { ...env, blocked: occupied(scene, { combatants: [], zones: b.zones }, c, cat), noStop: undefined, corps: undefined, corpsTraverses: undefined } : env, cat);
+  const ici = garanti(c.pos, c.id, 'case du téléporté');
+  const arrivees = (op.terrain ? reachable : flyReachable)(scene, origine ?? ici, cases, op.surLOccupant ? { ...env, blocked: occupied(scene, { combatants: [], zones: b.zones }, c, cat), noStop: undefined, corps: undefined, corpsTraverses: undefined } : env, cat);
+  if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z)) arrivees.delete(tileKey(origine.x, origine.y, origine.z));
+  return arrivees;
 }
 
 type OpDeTeleportation = Teleportation['op'];
@@ -12012,7 +12021,7 @@ const estDisparu = (battle: BattleState | null, id: string): boolean => !!battle
 });
 
 /** Ce que vaut pour `c` d'arriver en `p` par l'op `op` : les États qu'elle pose à ses hostiles, moins ceux qu'elle pose à
- *  son camp et les coups de qui reste à son contact. LDB 48 l.679, l.725 ; CRB 071 l.319 */
+ *  son camp et les coups de qui reste à son contact, et, porté là par autrui (`depuisLeLanceur`), son meilleur coup. LDB 48 l.679, l.725 ; CRB 071 l.319 */
 function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: OpDeTeleportation, p: Pt, cat: Catalogue): number {
   const { surLOccupant, surLesEngages } = op;
   const menace = (etats: OpEtats): number => etats.reduce((n, id) => n + (entreeDe('etats', id, cat)?.aiThreat ?? 0), 0);
@@ -12021,6 +12030,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   return (surLesEngages?.depart ? menace(surLesEngages.etats) * hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat)).length : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats) * auContact.length : 0)
     + (occupant ? menace(surLOccupant.etats) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
+    + (op.depuisLeLanceur ? Math.max(0, ...auContact.map((o) => bestAttackEV(c, o, cat))) : 0)
     - (surLesEngages?.arrivee ? 0 : auContact.reduce((n, o) => n + bestAttackEV(o, c, cat), 0));
 }
 
@@ -12028,7 +12038,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
 function meilleureArrivee(scene: Scene, battle: BattleState, lanceur: Combatant, c: Combatant, op: OpDeTeleportation, possibles: ReadonlyMap<string, number>, cat: Catalogue): { item: Pt; value: number } | null {
   const signe = effectivelyHostile(lanceur, c) ? -1 : 1;
   const ici = garanti(c.pos, c.id, 'case du téléporté');
-  const reste = valeurDeLArrivee(scene, battle, c, { op: 'teleport', meters: 0 }, ici, cat);
+  const reste = valeurDeLArrivee(scene, battle, c, { op: 'teleport', meters: 0, ...(op.depuisLeLanceur ? { depuisLeLanceur: true } : {}) }, ici, cat);
   const ailleurs = [...possibles.keys()].filter((k) => k !== tileKey(ici.x, ici.y, ici.z));
   return maxBy((ailleurs.length ? ailleurs : [...possibles.keys()]).map(tileFromKey), (p) => signe * (valeurDeLArrivee(scene, battle, c, op, p, cat) - reste));
 }

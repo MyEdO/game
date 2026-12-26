@@ -53,7 +53,7 @@ import { desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } 
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
-import { weaponSkillId } from './combat';
+import { avantageCompteAuTest, weaponSkillId } from './combat';
 import { competenceDeGain } from './careerSlots';
 import { groupMatch } from './groups';
 import { passiveMods, passivePartLine } from './trauma';
@@ -241,7 +241,8 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
 /** Le solde net des sources d'Avantage et de Désavantage de `c` à son Test `q` contre `cible`, et ses jetons de chaque
  *  polarité ; Avantage et Désavantage s'annulent source pour source. Les sources sont les jetons à `sens`
  *  (`JetonDInversion`), ceux d'inversion illimités là où inverser est l'Avantage du jet (`PolitiqueDuCoeur.inversion`), le
- *  Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), sauf celui que son geste dépense (`elanEngage`), ses privations, ses
+ *  Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), sauf celui que son geste dépense (`elanEngage`), ou
+ *  compté sans être gagné (`avantageCompteAuTest`), ses privations, ses
  *  États et celles que porte la cible (`Cible.sources`, où `sourcesDAvantage` verse les siennes), seules comptées sans
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
@@ -250,7 +251,8 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
   const inverseParAvantage = getTestPolicy(cat).inversion === 'avantage';
   const pour = sources.filter(({ reverseToken: j }) => j!.sens === 'avantage' || (!j!.sens && inverseParAvantage));
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
-  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > (q.elanEngage ?? 0) ? 1 : 0;
+  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat)
+    && ((q.skill?.id === weaponSkillId('melee') && elanDe(c) > (q.elanEngage ?? 0)) || avantageCompteAuTest(c, { skill: q.skill?.id }, cat) > 0) ? 1 : 0;
   const distrait = !!c && estDistrait(c);
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67

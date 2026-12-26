@@ -228,6 +228,8 @@ export interface SpellLike {
   missile?: boolean;
   damage?: number;
   degatsContre?: readonly { contre: Condition; damage: number }[];
+  /** TT 11 l.346 */
+  localisation?: HitLocation;
   bypass?: ArmourBypass;
   ignoreBE?: boolean;
   severiteDesCritiques?: number;
@@ -1881,7 +1883,7 @@ export function evaluateMissile(
   }
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
-  const loc = locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
+  const loc = spell.localisation ?? locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
   const spellDmg = missileDamage(spell, { caster, target, cat });
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.

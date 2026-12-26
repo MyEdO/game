@@ -251,6 +251,7 @@ import {
   objetsMagiques,
   objetsADelester,
   prisesEntieres,
+  isolerDuLot,
   retirerLesUnites,
   unitesDeLObjet,
   estLieAUnDomaine,
@@ -1748,6 +1749,8 @@ export type RaisonSansObjet =
   | { op: 'entrerEnCarriere' }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
+  /** Rien dans les poches (`objetsDesPoches`). TT 11 l.248 */
+  | { op: 'objetPerdu' }
   /** Aucune armure portée où ajouter des PA (`surLArmure`). */
   | { op: 'ap' }
   /** Aucune divinité à qui rattacher l'interdit (#6733). LDB 40 l.64 ; Lustria 86 l.82 */
@@ -2638,11 +2641,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'objetPerdu': {
         if (o.objet !== undefined) {
-          if (target.items?.some((i) => i.uid === o.objet)) retirerLesUnites(target, { [o.objet]: 1 }, sortie, sourceDuLot(ctx), cat);
+          if (!target.items?.some((i) => i.uid === o.objet)) break;
+          const pris = isolerDuLot(target, o.objet, ctx.idNeuf, cat);
+          retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
+          if (o.aLaTire) {
+            const voleur = garanti(ctx.caster, o.op, 'auteur qui reçoit l’objet');
+            recevoirLObjet(voleur, { ...pris, inside: undefined }, cat);
+            emettre(voleur, faitDePossession(voleur, objetPossede(pris, cat), unitesDeLObjet(pris)));
+          }
           break;
         }
         if (estOpAChoix(o)) {
           const options = objetsAPerdre(target, o, cat).map((i): ChoixDOp => ({ key: i.uid, label: dataLabel(i.label) }));
+          if (o.aLaTire && !options.length) lines.push(entreeSansObjet(target, { op: o.op }));
           if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
           break;
         }
@@ -2775,7 +2786,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.activeEffects.push({
             label: nomDeSource(ctx), bonus: 0,
             duration: { ...duree },
-            grantedTrait: structuredClone(accorde),
+            grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}),
           });
           appliquer({ op: 'grantTrait', trait: { ...chargeDuTrait(inst), id: o.trait.id } }, duree);
         }
@@ -3077,7 +3088,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: duree,
           // `count` (Les dames de L'Anguille, MDG 09 l.244 : « peut ignorer UN État ») → n'ignore que
           // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
-          ...(o.etats ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true }),
+          ...(o.etats ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
         });
         appliquer(o, duree);
         break;
@@ -3881,9 +3892,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'drDeFocalisationDouble':
       case 'relanceTenue':
       case 'fouleComptee':
+      case 'avantageCompte':
       case 'incomingTestMod':
       case 'incomingAttackMod': {
-        const duree = durationFromCtx(ctx);
+        const duree = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o],
           ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op') } } : {}) });

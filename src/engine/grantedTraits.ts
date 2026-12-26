@@ -15,7 +15,7 @@
  */
 import { Combatant, effectRef, type EffectSource } from './types';
 import type { CodexTarget } from './ruleRefs';
-import { memeSource as memeEntite } from './suspension';
+import { effetsAgissants, memeSource as memeEntite } from './suspension';
 import type { PsychTrait } from './psychology';
 import { parsePsychTraits } from './psych/registry';
 import { identiteDeCiblage, type CiblePsy } from './psych/ciblage';
@@ -47,6 +47,10 @@ export const sameInstance = (a: TraitInstance, b: TraitInstance): boolean =>
   // PROVENANCE comprise : deux instances identiques de sources différentes (Haine (Elfes) d'une
   // mutation et d'une prière) ne sont pas la même — sans elle, le retrait tirerait au hasard.
   && memeSource(a.src, b.src) && a.objet === b.objet;
+
+/** L'instance `t` de `c` se tait-elle, un effet accordant le même Trait à sa place (`ActiveEffect.traitRemplace`) ? TT 11 l.176 */
+export const traitTu = (c: Combatant, t: TraitInstance): boolean =>
+  effetsAgissants(c).some((e) => e.traitRemplace && e.grantedTrait?.id === t.id && !sameInstance(e.grantedTrait, t));
 
 /** Index du DERNIER élément de `list` qui satisfait `pred` (l'instance accordée suit la native), ou -1. */
 export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): number {

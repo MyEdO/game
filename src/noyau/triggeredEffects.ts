@@ -86,6 +86,8 @@ import {
 } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { pionsIgnores } from '../engine/combatFeatures/dispatch';
+import { hasActiveFlag } from '../engine/activeFlags';
+import { traitTu } from '../engine/grantedTraits';
 import {
   isOutOfAction,
   combatTestPenalty,
@@ -239,7 +241,7 @@ export function effectSourcesOf(
   }
   // Traits du porteur que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
+  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme));
@@ -676,7 +678,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
-  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' && viseParLePassif(op, { attaquant: e, cible: actor }, cat) ? op.amount : 0), elanDe(e));
+  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' && !op.attaque && viseParLePassif(op, { attaquant: e, cible: actor }, cat) ? op.amount : 0), elanDe(e));
   return Math.max(0, Math.max(...foes.map(compte)) - elanDe(actor));
 }
 
@@ -1136,6 +1138,7 @@ function fireStatusEffects(
  */
 export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
   const out: TriggerSource[] = [];
+  const sansEffet = hasActiveFlag(actor, 'sansEffetDEtat');
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
     const blessent = pionsQuiBlessent(actor, cond.id, cat);
@@ -1150,8 +1153,9 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     // CRB 042 l.73, l.103
     const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
-    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
-      trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
+    const leLeve = ({ flow }: (typeof aSonRound)[number]): boolean => flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id);
+    const agissants = sansEffet ? aSonRound.filter(leLeve) : aSonRound; // TT 11 l.310
+    const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? agissants : agissants.filter((e) => e.trigger !== 'onRoundEnd' || !leLeve(e));
     if (!effects.length) continue;
     out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }

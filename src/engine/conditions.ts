@@ -121,7 +121,7 @@ import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
 import { effetChangeLesArmes, rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
-import { hasActiveFlag } from './activeFlags';
+import { etatsQuiAgissent, hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
 import { isVehicle } from './coque';
@@ -1587,7 +1587,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
-  for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating);
+  for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }
@@ -1625,7 +1625,7 @@ export function peutEntrerEnFrenesie(c: Combatant, cat: Catalogue): boolean {
  *  pour fuir/se cacher, LDB 16 l.52) — lus en DONNÉES (etats.json), JAMAIS par-nom. `stacks` = pions portés. */
 export function restrictingConditions(c: Combatant, cat: Catalogue): { id: string; stacks: number }[] {
   const out: { id: string; stacks: number }[] = [];
-  for (const cond of c.conditions ?? []) {
+  for (const cond of etatsQuiAgissent(c)) {
     if (entreeDe('etats', cond.id, cat)?.restrictsAction) out.push({ id: cond.id, stacks: cond.value });
   }
   return out;

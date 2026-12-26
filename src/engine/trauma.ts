@@ -57,6 +57,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
+import { etatsQuiAgissent } from './activeFlags';
 import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
@@ -1245,7 +1246,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
-  for (const cond of c.conditions ?? []) {
+  for (const cond of etatsQuiAgissent(c)) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187

@@ -116,19 +116,28 @@ function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | 
 
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
  *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
- *  niveau, ou d'une option du choix fait au lancement (`choixDuLancement`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+ *  niveau, d'une option du choix fait au lancement (`choixDuLancement`), ou, pour la zone, de chaque branche d'un « si » sur le lanceur
+ *  (`zoneDuSort`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 ; TT 11 l.200 */
 function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
-  const vues = { zone: 0, chain: 0 };
+  const vues: Record<'zone' | 'chain', (readonly (string | number)[])[]> = { zone: [], chain: [] };
+  const estBranche = (cle: string | number | undefined): boolean => cle === 'alors' || cle === 'sinon';
+  const exclusifs = (a: readonly (string | number)[], b: readonly (string | number)[]): boolean => {
+    const i = a.findIndex((cle, k) => cle !== b[k]);
+    return i >= 0 && estBranche(a[i]) && estBranche(b[i]);
+  };
   const nom = { zone: 'la zone', chain: 'le rebond' } as const;
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     const feuille = noeud.effet;
     const sous = sousLeChoixDuLancement(flow, chemin);
-    const premierNiveau = sous.length === 0 || (sous.length === 2 && sous[0] === 'etapes');
     feuille.ops.forEach((o, i) => {
       if (o.op !== 'zone' && o.op !== 'chain') return;
       const path = [...chemin, 'effet', 'ops', i];
-      if (++vues[o.op] > 1) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
+      const niveau = o.op === 'zone' && estBranche(sous[sous.length - 1]) ? sous.slice(0, -1) : sous;
+      const premierNiveau = niveau.length === 0 || (niveau.length === 2 && niveau[0] === 'etapes');
+      const doublon = vues[o.op].some((autre) => !exclusifs(autre, chemin));
+      vues[o.op].push(chemin);
+      if (doublon) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
       if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
       if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
     });

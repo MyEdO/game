@@ -342,6 +342,11 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'confereDesQualites', qualites: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
     expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
     expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
+    expect(dit({ op: 'avantageCompte', amount: 2, attaque: 'melee' })).toBe('compte 2 Avantage de plus à ses Tests de Corps à corps');
+    expect(dit({ op: 'avantageCompte', amount: 1, attaque: 'all', auProchainTour: true })).toBe('compte 1 Avantage de plus à ses Tests de Corps à corps et de Projectiles, jusqu’à la fin de son prochain Tour');
+    expect(dit({ op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true })).toBe('laisse l’auteur user de langue comme d’une Compétence de base face à lui');
+    expect(dit({ op: 'objetPerdu', tirage: 'auChoix', aLaTire: true })).toBe('se fait voler un objet de ses poches, au choix du lanceur, qui le reçoit');
+    expect(dit({ op: 'teleport', meters: 6, depuisLeLanceur: true })).toBe("se téléporte jusqu'à 6 m du lanceur");
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts de toute attaque subie ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: 'distanceOuSort' })).toBe('réduit de 2 les Dégâts des attaques à distance et des Sorts subis ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, typeDeDegats: { id: 'feu' } })).toBe('réduit de 4 les Dégâts subis de ce Type : feu');
@@ -354,7 +359,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'aura', affects: 'servants', groupes: ['nain'], passive: [{ op: 'testMod', amount: 10 }] })).toBe('donne à qui sert la pièce (Groupes : Nain) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', groupes: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
       .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (Groupes : le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');
-    expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
+    expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie »');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');
     expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');

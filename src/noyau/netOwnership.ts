@@ -18,7 +18,7 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
-import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
+import { meneurDe, nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
@@ -336,7 +336,7 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
 /** Pilotage partagé par l'hôte et ses miroirs. */
 export function aiDriven(s: Jeu, c: Combatant): boolean {
   if (c.kind === 'ennemi') return s.net.gmSeat == null || !!compagnieTenante(s, c.id);
-  return c.kind === 'heros' && (!!c.aiControlled || cadenceDeTable(s) === 'auto' || !!compagnieTenante(s, c.id));
+  return c.kind === 'heros' && (cadenceDeTable(s) === 'auto' || (!meneurDe(s, c) && (!!c.aiControlled || !!compagnieTenante(s, c.id))));
 }
 
 /**

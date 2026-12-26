@@ -21,6 +21,7 @@ import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type Id
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
+import { effetAgissant } from '../engine/suspension';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /**
@@ -358,12 +359,22 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compag
 /** Ce que lit la tenue d'un combattant par un siège (`siegeDe`). */
 type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
-/** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
+/** Celui que `c` suit en combat : l'auteur du Sort qui la rend obéissante (`obeissante`), quand un siège joue ses jets.
+ *  TT 11 l.136 */
+export function meneurDe(s: TenueDesCombattants, c: Combatant): Combatant | undefined {
+  const auteur = inBattleId(s.battle, effetAgissant(c, 'obeissante')?.spell?.casterId);
+  return auteur && auteur.id !== c.id && jetSurfaced(s, auteur) ? auteur : undefined;
+}
+
+/** Le siège qui possède ce combattant : celle qu'un meneur mène (`meneurDe`) au sien ; une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
  *  MyEdO/game#7015) ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
+  const enCombat = inBattleId(s.battle, combatantId);
+  const meneur = enCombat && meneurDe(s, enCombat);
+  if (meneur) return siegeDe(s, meneur.id);
   const place = placeDuPorteur(s, combatantId);
   if (!place) return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? worldSeat(s);
   const compagnie = compagnieDeTenue(s, place);
@@ -384,11 +395,12 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
  * Un membre hors du groupe (`estMembreHorsGroupe`) roule en silence, sauf s'il est tenu par la compagnie du groupe
- * (`compagnieDeTenue`, un détaché, MyEdO/game#7015).
+ * (`compagnieDeTenue`, un détaché, MyEdO/game#7015). Ce qu'un meneur mène (`meneurDe`) se surface comme lui.
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
  * déclarations de Contre-sort comprises (#1028).
  */
-export function jetSurfaced(s: Jeu, c: Combatant): boolean {
+export function jetSurfaced(s: TenueDesCombattants, c: Combatant): boolean {
+  if (meneurDe(s, c)) return true;
   if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuPorteur(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;

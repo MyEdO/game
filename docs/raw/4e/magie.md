@@ -1797,7 +1797,7 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 
 ## Magie de la Waaagh (TT)
 
-**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.25-57` ; `TT 11 l.61-84` ; `TT 11 l.86-120` ; `TT 11 l.122-124` ; `TT 11 l.272-294` ; `TT 11 l.298` ; `TT 11 l.440-444`
+**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.25-57` ; `TT 11 l.61-84` ; `TT 11 l.86-120` ; `TT 11 l.122-268` ; `TT 11 l.272-294` ; `TT 11 l.298-438` ; `TT 11 l.440-444`
 
 Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec ces ajouts, quel que soit le Sort lancé, Magie mineure comprise :
 
@@ -1837,6 +1837,13 @@ Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec
 > **Verbatim** (TT 11 l.276) : « For the next 2d10 Rounds, they make Channelling Tests and Casting Tests as if there are 2d10 additional Goblins within Willpower Bonus yards. »
 > **Verbatim** (TT 11 l.294) : « the Shaman may also reroll any results they generate on the Waaagh! Miscast Table. »
 > **Verbatim** (TT 11 l.444) : « may benefit from +1 SL to any Casting and Channelling Tests they make. »
+
+**Les Sorts** (`src/data/spells.json`, Domaines `waaagh-mineure` et `waaagh-majeure`) : douze de la Petite Waaagh (`l.126-268`), douze de la Grande (`l.300-438`). La fiche de TT fait foi, celle du guide français passe en source jumelle ; les quatre qu'imprime aussi `EER 079 l.71-129` gardent la fiche d'EER, celle de TT ne valant que sous la règle optionnelle `magie-tt-petite-waaagh`. Ce que le livre laisse ouvert se lit au champ `maison` de chaque Sort :
+
+- **À qui obéit la bête envoûtée** (`l.136`) : au joueur du lanceur, sans changer de camp.
+- **L'Avantage compté « pour tous les Tests de Corps à corps »** (`l.358`, `l.418`, `l.438`) : il s'ajoute au Test sans se gagner ni se perdre ; sous l'Avantage de groupe, il va à la réserve.
+- **« Compte comme ayant Corps à corps 55 »** (`l.382`) : au moins 55.
+- **Le rayon sans largeur** (`l.396-406`) : 1 mètre.
 
 Le livre ne dit pas si le Chaman se compte, ni si l'ennemi compte, ni l'arrondi d'une paire incomplète **[lacune]** : lectures au champ `maison` des Domaines `waaagh-mineure` et `waaagh-majeure`.
 
@@ -3132,6 +3139,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Magie Naturelle (composants obligatoires) | LDB 48 l.792-798 | OK |
 | Magie de la Waaagh — foule, isolement, tableau d'Imparfaites | TT 11 l.21-23, l.61-84 | OK — `noyau/fouleDuDomaine.ts` |
 | Magie de la Waaagh — Domaines par peuple, objets des Chamans, champichaman, idoles | TT 11 l.25-57, l.86-120, l.272-294, l.440-444 | OK — `engine/relanceTenue.ts`, `engine/energieEtrangere.ts`, `noyau/magieDuLieu.ts` |
+| Magie de la Waaagh — les Sorts des deux Domaines | TT 11 l.126-268, l.300-438 | OK — `src/data/spells.json` |
 
 ### Tables d100 transcrites
 

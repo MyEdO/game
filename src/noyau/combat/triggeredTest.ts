@@ -222,6 +222,7 @@ import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
 import { corpsDuCouple } from '../monde/combatants';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { distanceDeContact } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { reachTiles } from '../../engine/engagement';
@@ -473,7 +474,7 @@ function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: Wh
  *  sinon. #7491 ; HEPG 30 l.51 */
 function jetDeLAuteurOppose({ jetDeLAuteur: jet }: Pick<OpsCtx, 'jetDeLAuteur'>, opp: NonNullable<FlowTest['opposed']>): TestResult | undefined {
   const memeTest = opp.attackerSkill ? refCouvre(opp.attackerSkill, jet?.teste.skill ?? {}) : jet?.teste.characteristic === opp.attacker;
-  return jet?.success && memeTest ? jet : undefined;
+  return jet?.success && memeTest && opp.valeur === undefined ? jet : undefined;
 }
 
 /** Le Test `ft` de `c` réduit à la voie que la porte lui présélectionne : celle d'un jet sans fenêtre. LDB 12 l.195 */
@@ -557,6 +558,11 @@ export function figerLeJet(jeteur: Combatant, sujet: SujetContextualise, line: R
 export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetDuJet {
   return { skill: opp.attackerSkill, characteristic: opp.attacker };
 }
+
+/** La ligne du jet qui s'oppose à un Test de donnée : `surLaCible`, et la valeur que l'opposition pose quand elle n'est pas
+ *  celle de la fiche de l'attaquant (`opposed.valeur`). TT 11 l.224 */
+export const ligneDeLOpposition = ({ valeur }: NonNullable<FlowTest['opposed']>, surLaCible: ModLine[]): BandLigne =>
+  (valeur === undefined ? { surLaCible } : { surLaCible, valeur, valeurEtrangere: true });
 
 /** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence. VDM 04 l.428 */
 export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): { contexte?: 'influence' } => {
@@ -1073,7 +1079,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, { ...sujetDeLOpposition(opp), adversaire: c, ...contexteDeQuiSOppose(ft, cat) }, decision.declaree, whenHolds, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
+    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, { ...sujetDeLOpposition(opp), adversaire: c, ...contexteDeQuiSOppose(ft, cat) }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat))))
     : undefined;
   const selonLaTaille = opp?.attacker === 'force' && ft.characteristic === 'force' && attacker ? issuesSelonLaTaille(attacker, c, cat) : undefined;
   if (surface) {
@@ -1304,20 +1310,22 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
   return fluxDEnvers(effet, auto, !!auto && sontAmis(cible, auto));
 }
 
-/** Les combattants que le lanceur peut désigner : encore en jeu, admis par la condition du nœud, et dont le groupe a encore
- *  quelqu'un à toucher. */
-function ciblesADesigner(ctx: ExecCtx, { noeud, ids, groupes }: RepartitionEnCours): Combatant[] {
-  const { catalogue } = ctx.get();
+/** Les combattants que le lanceur peut désigner : encore en jeu, admis par la condition du nœud, à `dispersion` mètres de
+ *  chaque cible désignée, et dont le groupe a encore quelqu'un à toucher. */
+function ciblesADesigner(ctx: ExecCtx, { noeud, ids, groupes, reperes = [] }: RepartitionEnCours): Combatant[] {
+  const { catalogue, scene } = ctx.get();
+  const metres = noeud.dispersion === undefined ? Infinity : valeurSansTirage(noeud.dispersion, garanti(ctx.caster, undefined, 'lanceur de la répartition'), catalogue);
+  const proche = (c: Combatant): boolean => reperes.every((r) => distanceDeCombat(scene, r, c, catalogue) * sceneMetresPerTile(scene) <= metres);
   return ids.flatMap((id) => {
     const c = actorIn(ctx.get(), id);
-    return c && !c.dead && !c.outOfRencontre && (!groupes || groupes.couverts[id].length > 0) && (!noeud.parmi || evalCondition(noeud.parmi, conditionsDuFlow({ ...ctx, target: c }, catalogue), catalogue)) ? [c] : [];
+    return c && !c.dead && !c.outOfRencontre && proche(c) && (!groupes || groupes.couverts[id].length > 0) && (!noeud.parmi || evalCondition(noeud.parmi, conditionsDuFlow({ ...ctx, target: c }, catalogue), catalogue)) ? [c] : [];
   });
 }
 
 /** La répartition une fois `id` désigné : le rang suivant, `id` retiré si les cibles sont distinctes, et ceux que son groupe a
  *  touchés retirés de tous les autres. */
-const repartitionSuivante = (e: RepartitionEnCours, id: string): RepartitionEnCours => ({
-  ...e, rang: e.rang + 1, ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids,
+const repartitionSuivante = (e: RepartitionEnCours, { id, pos, kind, size, footprint }: Combatant): RepartitionEnCours => ({
+  ...e, rang: e.rang + 1, ...(e.noeud.dispersion === undefined || !pos ? {} : { reperes: [...e.reperes ?? [], structuredClone({ pos, kind, size, footprint })] }), ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids,
   ...(e.groupes ? { groupes: { ...e.groupes, couverts: tableTotale(Object.keys(e.groupes.couverts), (x) => e.groupes!.couverts[x].filter((c) => !e.groupes!.couverts[id].includes(c))) } } : {}),
 });
 
@@ -1365,7 +1373,7 @@ export function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, aft
     if (!cible) break;
     jouerLaDesignation(ctx, e, cible);
     servies.push(cible.id);
-    e = repartitionSuivante(e, cible.id);
+    e = repartitionSuivante(e, cible);
   }
   if (after !== EMPTY_FLOW) runCombatFlow(ctx, after);
 }
@@ -1709,7 +1717,7 @@ export const TABLES = {
       const ctx: ExecCtx = { get, set, target: lanceur, caster: lanceur, label: nomDeSource(oc), opsCtx: oc };
       const cible = ciblesADesigner(ctx, e).find((c) => c.id === step.chosen);
       if (cible) jouerLaDesignation(ctx, e, cible);
-      jouerLaRepartition(ctx, cible ? repartitionSuivante(e, cible.id) : { ...e, rang: e.total + 1 }, step.meta?.after ?? EMPTY_FLOW);
+      jouerLaRepartition(ctx, cible ? repartitionSuivante(e, cible) : { ...e, rang: e.total + 1 }, step.meta?.after ?? EMPTY_FLOW);
       return { applique: drainPendingLog(get, set).map((entree) => entree.entree) };
     },
     // L'adversaire que l'auteur d'une manœuvre désigne : le suivant s'il en reste, sinon le sous-Flow contre chacun. HEPG 30

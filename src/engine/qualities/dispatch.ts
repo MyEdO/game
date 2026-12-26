@@ -321,7 +321,7 @@ export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Ca
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
 export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && roll % op.mod === op.equals) return true;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && !op.subi && roll % op.mod === op.equals) return true;
   return false;
 }
 

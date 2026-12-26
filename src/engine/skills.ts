@@ -130,19 +130,23 @@ const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: Paired
   ({ ...contexteDesEtats(c, sujet, sense, cat), movement: isMovementSkill(sujet.skill?.id, cat) });
 
 /** Le niveau de `c` au `sujet` : sa valeur nue (`skillBaseValue`) et les modificateurs de Test de sa Caractéristique. */
-function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
+function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, contexte, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
 
+/** Les passifs des Sorts de `c` que porte l'`adversaire` face à qui il teste : ceux que lit une op `contreLePorteur`.
+ *  VDM 13 l.469-485 */
+const passifsDesSortsDe = (c: Combatant, adversaire: Combatant | undefined): PassiveMod[] =>
+  effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
+    .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
+
 /** Les remplacements de Compétence ouverts à `c` : ceux de ses passifs, et ceux que son Sort lui ouvre face à
  *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 13 l.469-485 ; HEPG 37 l.101 */
 export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undefined, cat: Catalogue) {
-  const deLAdversaire = effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
-    .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
   const retenus = (passifs: readonly PassiveMod[], contreLePorteur: boolean) => passifs.flatMap((passif) =>
     (passif.op.op === 'competenceALaPlace' && !!passif.op.contreLePorteur === contreLePorteur ? [{ op: passif.op, passif }] : []));
-  return [...retenus(passiveMods(c, cat), false), ...retenus(deLAdversaire, true)];
+  return [...retenus(passiveMods(c, cat), false), ...retenus(passifsDesSortsDe(c, adversaire), true)];
 }
 
 /** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
@@ -157,7 +161,7 @@ export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat:
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
   const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
-  return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
+  return meilleure && ((skill && !tientEnPropre(c, skill, cat, sujet.contexte, adversaire)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
 }
 
 /** Ce que `c` teste vraiment au `sujet` : la Compétence qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
@@ -241,7 +245,7 @@ type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGro
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace });
 
 /** `adversaire` : la fiche face à qui le Test se joue. */
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'> & { adversaire?: Combatant };
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus' | 'valeur'> & Pick<ConditionCtx, 'monde'> & { adversaire?: Combatant };
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -316,14 +320,14 @@ export function skillToolMod(
  *  `magic.castingBaseValue`), jamais un recalcul parallèle de la formule. `skill` absent = Test de
  *  PURE Caractéristique (`explicitChar` seule, aucune Augmentation) — même porte que `testValue`,
  *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). `lire` : la valeur effective d'une
- *  Caractéristique de `c` (défaut : `effectiveChar`). */
+ *  Caractéristique de `c` (défaut : `effectiveChar`). `sujet.valeur` : celle que le Test prête au jeteur, au moins. */
 export function skillBaseValue(
-  c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
+  c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
 ): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   const adv = ref ? augmentationsDe(c, ref, cat) : 0;
-  return lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv;
+  return Math.max(sujet.valeur ?? 0, lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv);
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -344,7 +348,7 @@ export function actorHasSkill(c: Pick<Combatant, 'skills' | 'activeEffects'>, re
 /** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test, contre `adversaire` : il la tient en propre (`tientEnPropre`), ou
  *  en emploie une autre à sa place (`competenceEmployee`) ? */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus(), contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
-  return tientEnPropre(c, ref, cat, contexte) || competenceEmployee(c, { skill: ref, contexte, adversaire }, cat) !== undefined;
+  return tientEnPropre(c, ref, cat, contexte, adversaire) || competenceEmployee(c, { skill: ref, contexte, adversaire }, cat) !== undefined;
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
@@ -353,7 +357,7 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
-function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): boolean {
+function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const tenues = competencesTenues(c);
@@ -361,15 +365,18 @@ function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?
   if (augmentee) return true;
   const soeurAugmentee = sd.specsSoeursDeBase === true && tenues.some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
   const deBase = sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
-  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte).length > 0;
+  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte, adversaire).length > 0;
 }
 
 type CompetenceDeBase = Extract<GameOp, { op: 'competenceDeBase' }>;
 
 /** Les ops `competenceDeBase` du porteur, Trait, Talent ou effet, qui lui donnent la Compétence `ref` ; celles d'un
- *  `contexte` au seul Test de ce contexte. Lustria 86 l.82 ; CRB 115 l.33, l.280, l.288 ; CRB 021 l.688, l.744 */
-export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest): CompetenceDeBase[] {
-  return passifsAvecLesTraits(c, cat)
+ *  `contexte` au seul Test de ce contexte, celles de ses Sorts que porte l'`adversaire` (`contreLePorteur`) face à lui seul.
+ *  Lustria 86 l.82 ; CRB 115 l.33, l.280, l.288 ; CRB 021 l.688, l.744 ; TT 11 l.148 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): CompetenceDeBase[] {
+  const retenus = [...passifsAvecLesTraits(c, cat).filter(({ op }) => !(op.op === 'competenceDeBase' && op.contreLePorteur)),
+    ...passifsDesSortsDe(c, adversaire).filter(({ op }) => op.op === 'competenceDeBase' && op.contreLePorteur)];
+  return retenus
     .flatMap(({ op }) => (op.op === 'competenceDeBase' && (!op.contexte || op.contexte === contexte) ? auxVentsDesSorts(c, op, cat) : []))
     .filter((op) => competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat));
 }
@@ -405,9 +412,9 @@ const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat
  *  le Test (`peutLancerLeTest` : un objet inanimé ne lance que celui de sa Caractéristique d'objet) ; sans
  *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. Une op `testInterdit` ferme sa
  *  Compétence. DPG 34 l.301 */
-export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<PorteeDuSujet, 'contexte'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextualise, 'contexte' | 'adversaire'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte) && !testInterdit(c, sujet.skill, cat)));
+  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat)));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter

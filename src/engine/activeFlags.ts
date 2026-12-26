@@ -15,12 +15,16 @@ import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant } from './types';
 import { effetsAgissants } from './suspension';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
-export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
+export function hasActiveFlag(c: { readonly activeEffects?: readonly ActiveEffect[]; readonly pos?: ActiveEffect['surPlace'] }, flag: ActiveFlag): boolean {
   return effetsAgissants(c).some((e) => e[flag]);
 }
+
+/** Les États de `c` qui agissent : aucun quand un effet les lui fait tous ignorer. Ce qu'un État donne, chiffre, blocage ou
+ *  effet, se lit ici. TT 11 l.310 */
+export const etatsQuiAgissent = (c: Combatant): NonNullable<Combatant['conditions']> => (hasActiveFlag(c, 'sansEffetDEtat') ? [] : c.conditions ?? []);
 
 /** Consomme UNE instance du drapeau (retire l'effet porteur) ; retourne son label, ou null. */
 export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null {

@@ -28,7 +28,7 @@ import type {
 } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
-export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
+export type SujetDeLaLigneTests = SujetDuJet & { valeur?: number; contexte?: ContexteDeTest; menace?: MenaceId };
 
 /** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
  *  borne l'achat (`refusDeLaPrise`). CRB 021 l.5, l.13 */

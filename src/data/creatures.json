@@ -5613,7 +5613,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "squigs"
     ],
     "milieux": [
       "souterrain"
@@ -110276,6 +110277,9 @@
     "genre": {
       "id": "grand-loup"
     },
+    "grantGroups": [
+      "loups-geants"
+    ],
     "char": {
       "M": 9,
       "capacite-de-combat": 45,

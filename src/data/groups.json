@@ -1258,6 +1258,28 @@
     "maison": "Groupe composite (#7695) : les Orcs, les Hobgobelins et les Gobelins que nomme la magie de la Waaagh, ni Snotling ni Gnoblar. Lecture révisable."
   },
   {
+    "id": "squigs",
+    "type": "groups",
+    "label": "Squigs",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.126"
+    },
+    "maison": "Porté par le squig des cavernes et tout ce qui en descend. Lecture révisable (#7695)."
+  },
+  {
+    "id": "loups-geants",
+    "type": "groups",
+    "label": "Loups géants",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98,
+      "note": "TT 11 l.126"
+    },
+    "maison": "Porté par le loup géant, ni par le grand loup ni par le loup funeste. Lecture révisable (#7695)."
+  },
+  {
     "id": "demons-de-tzeentch",
     "type": "groups",
     "label": "Démons de Tzeentch",
