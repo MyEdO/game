@@ -52,8 +52,11 @@ export function vieEnScene([courant, max]: MembreEnScene['vie']): string {
   return `<span class="gs-vie"><i class="${part < 50 ? 'bas' : ''}" style="width:${part}%"></i></span>`;
 }
 
+/** Le premier mot d'un nom, que porte le portrait ; sa bulle le dit entier. */
+const prenom = (nom: string): string => nom.split(' ')[0];
+
 const membre = ({ id, nom, vie, etats, attrs }: MembreEnScene, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-membre" ${attrs} data-bulle="${esc(`${nom} : ${vie.join(' / ')} Blessures${etats.length ? `, ${etats.join(', ')}` : ''}`)}"><span class="gs-rond">${d.portrait(id, 'grand')}</span>${vieEnScene(vie)}${esc(nom)}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}</button>`;
+  `<button type="button" class="gs-membre" ${attrs} data-bulle="${esc(`${nom} : ${vie.join(' / ')} Blessures${etats.length ? `, ${etats.join(', ')}` : ''}`)}"><span class="gs-rond">${d.portrait(id, 'grand')}</span>${vieEnScene(vie)}${esc(prenom(nom))}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}</button>`;
 
 const marque = ({ genre, texte }: MarqueDeReponse): string => `<em class="gs-marque-${genre}">${esc(texte)}</em>`;
 
@@ -68,8 +71,8 @@ const replique = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
   return vu ? `<p class="gs-vu">${esc(vu[1])}</p>` : `<p>${enLigne(p)}</p>`;
 }).join('');
 
-const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene['conversation']>, d: DessinsDeLHote): string => `<section class="gs-conversation${orateur ? '' : ' sans-visage'}" aria-label="${esc(orateur?.nom ?? '')}">
-  ${orateur ? `<div class="gs-visage">${d.portrait(orateur.id, 'affiche')}</div>` : ''}
+const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene['conversation']>, d: DessinsDeLHote): string => `<section class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}" aria-label="${esc(orateur?.nom ?? '')}">
+  ${orateur?.visage ? `<div class="gs-visage">${d.portrait(orateur.id, 'affiche')}</div>` : ''}
   <div class="gs-dit"><i class="gs-rayure"></i>${orateur ? `<h2>${esc(orateur.nom)}</h2>` : ''}<div class="gs-replique">${replique(dit)}</div></div>
   <div class="gs-reponses">${reponses.map(reponse).join('')}</div>
 </section>`;
@@ -87,11 +90,12 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const parle = scene.conversation;
   if (v.chapitre) return `<div class="gs-chrome parle">${finDeChapitre(scene, v.chapitre)}</div>`;
   const libre = !parle && !v.fenetre;
+  const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
     ${libre ? `<nav class="gs-outils">${outils.map(gesteDeScene).join('')}</nav>` : ''}
-    <div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
-    ${parle ? conversation(parle, d) : libre ? `<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(gesteDeScene).join('')}</div></div>` : ''}
+    ${libre ? '' : recentes}
+    ${parle ? conversation(parle, d) : libre ? `<div class="gs-au-pied">${recentes}<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(gesteDeScene).join('')}</div></div></div>` : ''}
   </div>`;
 }

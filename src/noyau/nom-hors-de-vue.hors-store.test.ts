@@ -21,6 +21,7 @@ import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { texteOuNomDe } from '../engine/journal.testkit';
+import { desDe } from '../engine/dice.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -44,7 +45,7 @@ function siege() {
 function desDUneTouche(attaquant: Combatant, cible: Combatant): number[] {
   for (let a = 2; a < 100; a += 3) for (let d = 3; d < 100; d += 4) {
     imposerLesD100(a, d);
-    const res = resolveMelee(attaquant, cible, attaquant.weapons[0], battleRng());
+    const res = resolveMelee(attaquant, cible, attaquant.weapons[0], desDe(battleRng()));
     if (res.hit && !res.critical && (res.woundsLost ?? 0) > 0 && res.woundsLost! < cible.wounds.current) return [a, d];
   }
   throw new Error(`aucune touche légère de ${attaquant.id} sur ${cible.id}`);

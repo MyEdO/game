@@ -74,7 +74,7 @@ import { ouvrirDialogue } from '../noyau/dialogue';
 import type { Dialogue } from '../noyau/monde/scene';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { craftCatalog, learnableTalents, orderCatalog } from '../engine/activities';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, formatMoney, fromBrass, toBrass } from '../engine/money';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { reglerLaPartie, retablirLaPartie } from '../noyau/reglesDeLaPartie.testkit';
 import type { Choix } from './elements';
@@ -762,6 +762,19 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 
+  it('la table d’un PNJ qui a proposé la partie se joue contre lui, sans adversaire à choisir', () => {
+    const [hero] = tousLesHerosDeScenario(idsDeTest);
+    const joueuse = { id: 'joueuse', kind: 'personnage' as const, pos: { x: 2, y: 2 }, label: 'La joueuse', tavernGame: { id: 'dominos' }, statblock: { type: 'statblock' as const, label: 'La joueuse', char: { ...hero.characteristics } } };
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero], scene: { ...emptyScene('salle'), entities: [joueuse] } } });
+    banc.actions.ouvrirLesJeux(joueuse.id);
+    const s = banc.getState();
+    const z = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, []);
+    const table = z['fenetre.corps'].find((e) => e.id === 'taverne/jeu/dominos');
+    expect(table?.type === 'entite' && table.elements[0]).toMatchObject({ type: 'formulaire', libelle: `${hero.label} joue contre La joueuse`, champs: [{}, { champs: [
+      { nom: 'gameId' }, { nom: 'opponent', type: 'fixe', valeur: { kind: 'pnj', id: joueuse.id } }, { nom: 'stakeBrass' },
+    ] }] });
+  });
+
   it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
     expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],
@@ -800,7 +813,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
-      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5/–.'],
+      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5 pistoles.'],
       ['reponse/partir', 'Partir', null],
     ]);
   });
@@ -875,7 +888,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
       const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, null, []);
       const enMonnaie = formatMoney({ gold: 1, silver: 2, brass: 3 });
       const z = zones(bourse.uid);
-      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: enMonnaie });
+      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: argentEnMots({ gold: 1, silver: 2, brass: 3 }) });
       expect(z['fiche.objet'][0].elements.find((e) => e.id === 'argent'), 'l’argent de la Bourse').toMatchObject({ libelle: enMonnaie });
       expect(zones(dague.uid)['fiche.objet'][0].elements.find((e) => e.id === 'contenant'), 'le contenant de la dague')
         .toMatchObject({ libelle: t('ecran.objet.contenant', { contenant: itemLabel(besace) }) });

@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { resolveMelee } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../../engine/dice.testkit';
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
@@ -191,7 +190,7 @@ describe('ce que donne chaque Don', () => {
   it.each([['parade', 'toucher-de-khaine'], ['esquive', 'danse-funeste-de-khaine']] as const)('en %s, « %s » renverse le coup que les mêmes dés font toucher', (defense, id) => {
     const touche = () => {
       const [h, e] = [reluDans(g, H), { ...reluDans(g, E), characteristics: { ...E.characteristics, 'capacite-de-combat': 60 } }];
-      return resolveMelee(e, h, e.weapons[0], desEnSuite([31, 42], { boucle: true }), { defense }, cat()).hit;
+      return resolveMelee(e, h, e.weapons[0], { attaque: 31, defense: 42 }, { defense }, cat()).hit;
     };
     dresser([id]);
     H.characteristics = { ...H.characteristics, agilite: 60 };
@@ -279,6 +278,7 @@ describe('ce que donne chaque Don', () => {
     g().armerLAttaque('lame-cachee-de-khaine');
     cliquerSurLeCombattant(g, 'E', { confirm: true });
     lesDesA(5, 20, () => { g().jetRegler('cascade', 'choix', 'oui', etape()!.id); g().jetValider('cascade'); });
+    finir(20);
     fin();
     expect(armes).toEqual(['dague']);
   });

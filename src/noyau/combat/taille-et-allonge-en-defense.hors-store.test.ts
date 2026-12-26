@@ -11,6 +11,7 @@ import { attackModifiers, weaponReachPenalty, type AttackResult } from '../../en
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../../engine/types';
+import { jeterLeD100 } from '../battleRng.testkit';
 
 /**
  * La Parade contre un adversaire plus grand (`defense-contre-les-grosses-creatures`, posée par `defenseEnv`) et
@@ -49,7 +50,7 @@ const resoudre = (cat: Catalogue, attaquant: Combatant, cible: Combatant, w: Wea
   const rng = battleRng();
   poserBattleRng({ ...desEnSuite(des, { borne: true, ensuite: 1 }), graine: () => 0 });
   try {
-    return resolveAttack(etat(cat, [attaquant, cible]), attaquant, cible, w)!.res;
+    return resolveAttack(etat(cat, [attaquant, cible]), attaquant, cible, w, jeterLeD100)!.res;
   } finally { poserBattleRng(rng); }
 };
 /** Les lignes d'Allonge de l'aperçu de défense `mode` de `defenseur`, parant de `parade` contre `contre`. */

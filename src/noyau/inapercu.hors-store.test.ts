@@ -25,9 +25,10 @@ import {
   counterspellCandidates,
   defenseEnv,
   lancerLAttaque,
-  maybeOpenDefense,
+  doAttack,
   runPreemptShots,
 } from './combatFlow';
+import { jeterLeD100 } from './battleRng.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { adversairesDe, decisionNotee } from './monde/ai';
@@ -137,7 +138,7 @@ describe('le coup de l’invisible, et son repérage', () => {
   /** `h1`, invisible, frappe `e1` par le geste du joueur. */
   const frapper = (): void => {
     s().cliquerLeCombattant(e1, { confirm: true });
-    lancerLAttaque(banc.getState, banc.setState);
+    lancerLAttaque(banc.getState, banc.setState, jeterLeD100);
   };
   it('surprend sa cible, une seule fois mémorisée', () => {
     poserSur('h1', INVISIBLE);
@@ -152,16 +153,19 @@ describe('le coup de l’invisible, et son repérage', () => {
   });
   it('surprend aussi le héros que frappe un ennemi invisible', () => {
     poserSur(e1, INVISIBLE);
-    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE, { passe: PASSE });
-    expect(surpris('h1')).toBe(true);
-    expect(s().pendingDefense).toBeNull();
+    const lignes = s().battle!.log.length;
+    doAttack(banc.getState, banc.setState, PASSE, lu(e1), lu('h1'));
+    expect(lu('h1').activeEffects?.filter((e) => e.source?.id === 'adversaire-invisible')).toHaveLength(1);
+    expect(JSON.stringify(s().battle!.log.slice(lignes))).toContain('surpris');
+    expect(s().pendingDefense, 'une cible Surprise ne s’oppose pas').toBeNull();
   });
 
   /** `victime` se souvient du coup de `invisible`, puis son tour s'ouvre `rounds` Rounds plus tard, tous ses dés à `de`. */
   const auTourDe = (victime: string, invisible: string, rounds: number, de: number): void => {
-    maybeOpenDefense(banc.getState, banc.setState, lu(invisible), lu(victime), MELEE, { passe: PASSE });
+    if (invisible === 'h1') frapper();
+    else doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
-    banc.setState({ pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
+    banc.setState({ pendingAttack: null, pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, invisible, victime);
   };

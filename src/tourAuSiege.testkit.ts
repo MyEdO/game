@@ -30,6 +30,9 @@ export function draineLeTour(o: PartieAuGroupe, max?: number, poser?: Parameters
   return vues;
 }
 
+/** Le choix d'une bande qui attaque toute autre qu'elle croise (`ReglageDuTour.croisement`), aucun aux autres étapes. MyEdO/game#7875 */
+export const attaquerAuCroisement: Parameters<typeof draineCascade>[3] = (etape) => (etape.kind === 'croisement' ? 'attaquer' : undefined);
+
 /** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée et la suite du tour
  *  jouée (`draineLeTour`), chaque dé de table d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les
  *  autres et les Tests tirés. MyEdO/game#7221 */

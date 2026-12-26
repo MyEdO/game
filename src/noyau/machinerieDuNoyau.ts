@@ -171,8 +171,6 @@ export interface MachinerieDuNoyau {
   /** Avance la coque `shipId` ET son équipage (à bord, formation rigide) de `cases` tuiles le long du cap
    *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.524). Clampe aux bornes de scène. Renvoie les cases réellement parcourues. */
   avancerLeNavire: (shipId: IdDeCombattant, cases: number, vers?: Dir8) => number;
-  /** Bordée HEADLESS (auto-pilote navire, couche Mer) : Test d'équipage des Artilleurs résolu sans modale → volée sur `targetId`. */
-  tirerLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => boolean;
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */

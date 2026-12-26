@@ -175,7 +175,7 @@ describe('les têtes multiples', () => {
   const tetes = () => reluDans(g, H[0]).traits!.find((t) => t.id === 'tetes-multiples')!.value;
   const perception = () => skillDRBonus(reluDans(g, H[0]), { id: 'perception' }, undefined, g().catalogue);
   const critique = (over: Partial<CriticalResolved> = {}, mortelle = false, localisation: 'tete' | 'corps' = 'tete'): CriticalResolved => ({
-    critique: { localisation, rangee: { category: 'critCrbHead', id: 'essai' } as never, mortelle }, label: 'Essai', ops: [], traumas: [], roll: 1, ...over,
+    critique: { localisation, rangee: { category: 'critCrbHead', id: `crb-${localisation}-01` } as never, mortelle }, label: 'Essai', ops: [], traumas: [], roll: 1, ...over,
   });
   const blesser = (c: CriticalResolved) => applyCriticalToTarget(reluDans(g, H[0]), c.critique.localisation, 0, [], banc.setState, { get: banc.getState, prerolled: c });
 

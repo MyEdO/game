@@ -1126,7 +1126,7 @@ const METEO_PREVUE_KIND = 'meteoPrevue';
 
 /** L'étape `spec` au tirage déjà tombé `prevue`, relu à sa table. */
 function etapeDuTempsPrevu(get: Get, spec: Omit<TableSpec, 'table'>, { roll, ...table }: NonNullable<TravelPlan['meteosPrevues']>[string]): BuiltCascadeStep | undefined {
-  return tableStepDone({ ...spec, table, result: lireEnTable(table, { roll, total: roll + (table.mod ?? 0) }, { get }) }, get().catalogue);
+  return tableStepDone({ ...spec, table }, lireEnTable(table, { roll, total: roll + (table.mod ?? 0) }, { get }), get().catalogue);
 }
 
 /** Fait tomber d'avance, pour `lanceur`, la Météo des Étapes à venir du trajet terrestre du groupe qui s'ouvrent dans les `jours`

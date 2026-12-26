@@ -184,6 +184,8 @@
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
 .pion-de-compagnie .fond-d-embleme, .ecu-de-compagnie .fond-d-embleme { fill: var(--ivoire); }
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.hors-de-vue :is(.ecu, .fond-d-embleme, .embleme, .effectif) { opacity: .45; }
+.pion-de-compagnie .vue-le { font-family: "Chiffres", sans-serif; fill: var(--ivoire); text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -215,6 +217,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }
+.appel-de-la-carte .plaque[data-touche]::after { content: attr(data-touche); position: absolute; right: 8px; top: 4px; font: 700 12px "Alegreya Sans", sans-serif; opacity: .75; }
 .mini-carte > .fond { padding: 6px !important; }
 .mini-carte-du-monde { display: block; width: 100%; height: 100%; cursor: crosshair; background: var(--carte-terre); border-radius: 2px; }
 .mini-carte-du-monde .routes polyline { stroke: var(--laiton); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .7; }

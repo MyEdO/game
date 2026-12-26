@@ -97,8 +97,8 @@ import {
   lancerLAttaque,
   lancerLIncantation,
   renoncerALIncantation,
-  resolveDualSecond,
-  resoudreLAttaqueEnAttente,
+  jeterLAttaqueEnAttente,
+  jeterLIncantation,
   attackWeaponOf,
   firedWeapon,
   effectiveSpellOf,
@@ -111,7 +111,7 @@ import {
   previewAttack,
   previewCast,
   ligneDeDefense,
-  victimeDuTir,
+  corpsACorpsFige,
 } from './combatFlow';
 import {
   bestDefenseMode,
@@ -173,6 +173,7 @@ import {
   jeterLeDe,
   type CeQueTeste,
   type JetDeTest,
+  type Jeteur,
   type Cible,
   type DR,
   type Verdict,
@@ -230,8 +231,6 @@ import {
 } from '../engine/skills';
 import { candidatsDeLEtape } from './rollSeam';
 import {
-  resolveMagicMissile,
-  resolveCasting,
   rederiveCastSL,
   testDuLancement,
   withCastTestDRMods,
@@ -268,28 +267,22 @@ import {
 } from './soldeDuJet';
 import type { EntreeDuJournal } from '../engine/journal';
 
-/** L'échange de `p` contre la cible visée, d'où part toute re-dérivation de l'attaque. LDB 14 l.116 */
-export const echangeDe = (p: Pick<PendingAttack, 'result'>): AttackResult | null => p.result?.echangeVise ?? p.result;
-
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
  *  La Difficulté VOYAGE avec le résultat d'origine (`frozenDifficulty`) : ce re-jet n'a plus le
- *  contexte (distance, env, flanc/dos) qui l'a composée, et dépenser un point ne la change pas. Rend `vise`, l'échange
- *  contre la cible visée (`echangeDe`), sans dé, et `patch`, qui rend sa victime (`victimeDuTir`) au RNG de bataille : à
- *  n'appeler que du geste joué. LDB 14 l.106, l.116 */
-export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): { vise: AttackResult; patch: () => Pick<PendingAttack, 'victimId'> & { result: AttackResult } } {
+ *  contexte (distance, env, flanc/dos) qui l'a composée, et dépenser un point ne la change pas. */
+export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): AttackResult {
   const { scene } = s;
   const combatants = s.battle?.combatants;
   const provenance = provenanceDuCoup(s, attacker, target);
   // L'arme FIGÉE au jet prime : `Combatant.weapons` ne porte que le loadout ACTIF, donc un uid seul
   // peut être introuvable et rendre la main à l'auto-choix (un tir au contact redeviendrait une frappe).
   const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
-  const r = echangeDe(p)!;
+  const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
   const retenu = p.withhold || s.battle?.coupsRetenus;
   const lieu = p.localisationAuPalier ?? p.location ?? undefined;
-  let vise: AttackResult;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté
     // transportée ne peut pas être SILENCIEUSE (patron `REDERIVATIONS`).
@@ -310,15 +303,12 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
-    vise = weapon.type === 'distance'
+    return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat)
       : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat);
-  } else vise = rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
+  }
+  return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
     { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);
-  return { vise, patch: () => {
-    const { res, victim } = victimeDuTir(s, attacker, target, weapon, vise, { dansLeTas: p.dansLeTas, siege: p.siege, withhold: retenu, lieu: p.localisationAuPalier, posee: p });
-    return { result: res, victimId: victim?.id };
-  } };
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon celle de `defaultParryWeapon`. Lue par le jet et par sa fenêtre,
@@ -382,20 +372,6 @@ export function coupNonOppose(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'camp
   const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, defender, p, p.weapon, cat) : 'melee';
   const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat) ? { ...res, autoKill: true } : res;
-}
-
-/** Le tir de `p`, qu'aucune défense n'oppose, rejeté sur `visee`, qu'il visait : il la touche, la manque ou dévie de nouveau.
- *  LDB 48 l.197 ; LDB 14 l.116 */
-function rejeterLeTir(get: Get, p: PendingDefense, attacker: Combatant, visee: Combatant): Partial<PendingDefense> {
-  const { catalogue: cat } = get();
-  const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, p.weapon, 'distance', { cat }), attaque: { mode: 'distance', contre: visee.id } };
-  const { res, victim, defenseEnv: lignes } = relancer(() =>
-    resolveDualSecond(get, attacker, visee, p.weapon, jeterLeD100(jet, cibleDe(p.atk), battleRng(), cat)));
-  const { attackerDetail: ad, defenderDetail: dd } = res;
-  return {
-    defenderId: (victim ?? visee).id, atk: ad ? hydrateAttackTR(ad, cat) : p.atk, atkCompo: frozenDifficulty(ad), defenseEnv: lignes, result: res,
-    critLocation: res.critLocation, def: dd ? hydrateAttackTR(dd, cat) : null,
-  };
 }
 
 /** La portée du tir de `attaquant` sur `cible` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
@@ -474,18 +450,6 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */
 const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack, actor: Combatant, target: Combatant): Weapon =>
   p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
-
-/** L'échange de l'attaque en attente `p`, jeté en entier ; `null` hors combat ou attaque refusée. */
-function resoudreLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack, actor: Combatant, target: Combatant, get: Get): Partial<PendingAttack> | null {
-  const { battle } = s;
-  if (!battle) return null;
-  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, actor, target, p, get().catalogue);
-  const r = resoudreLAttaqueEnAttente(get, actor, target, arme, p);
-  // MÊME gel que `jetLancer('attaque')` : l'OBJET arme réellement tiré (jamais l'uid, qui porte le choix du
-  // joueur et discrimine l'attaque naturelle) — sans lui, toute re-dérivation re-passe par
-  // `pickAttackWeaponList`, qui reprend la MÊLÉE dès qu'elle est à portée (`mount.ts`).
-  return r ? { result: r.res, victimId: r.victim?.id, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined } : null;
-}
 
 /** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
 const testeDuSoin = (test: TestDeSoin): TestDesigne => designeGaranti(IDS_DU_TEST_DE_SOIN[test], test);
@@ -805,9 +769,10 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   putActorTR: (tr: TestResult) => Partial<P>;
   /** Jet FIGÉ du foe (`p.atk`) : lecture et pose, son porteur, et ce qu'il teste. */
   foeTR: (p: P) => TestResult | null | undefined;
+  /** Pose le jet figé du foe, rejeté. */
   putFoeTR: (tr: TestResult) => Partial<P>;
-  foeId: (p: P) => string;
-  foeTeste: (foe: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>) => CeQueTeste;
+  /** Le foe et ce que teste son jet figé. */
+  foe: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => { id: string; teste: CeQueTeste } | undefined;
   /** Le jet a-t-il été lancé ? Défaut : le jet de l'acteur est posé. */
   rolled?: (p: P) => boolean;
   /** Refus de l'annulation (`RollFlowSpec.refusDAnnuler`). */
@@ -815,8 +780,8 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   /** L'acte se choisit sans jet, et ce qui ferme alors sa clôture (`RollFlowSpec`). */
   sansJet?: RollFlowSpec<P>['sansJet'];
   cloture?: RollFlowSpec<P>['cloture'];
-  /** Garde et patch du jet INITIAL (phase ouverte au jet), `null` quand le jet est refusé ; absent, le jet se
-   *  joue dès que le foe a jeté. Le jet lui-même reste `rollActor` + `opposedPatch`. */
+  /** Garde et patch du jet INITIAL (phase ouverte au jet, dé du foe tombé puis figé), `null` quand le jet est refusé ;
+   *  absent, le jet se joue dès que le foe a jeté. Le jet lui-même reste `rollActor` + `opposedPatch`. */
   ouvrirLeJet?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Partial<P> | null;
 }): RollFlowHandlers {
   const opposedPatch = (p: P, tr: TestResult): Partial<P> => {
@@ -830,9 +795,10 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
     ...(cfg.cloture ? { cloture: cfg.cloture } : {}),
     ...(cfg.ouvrirLeJet ? {
       onRoll: (get: Get, set: Set, p: P) => {
-        const s = get(); const ouverture = cfg.ouvrirLeJet!(s, p); const actor = porteurParId(s, cfg.actorId(p));
-        if (!ouverture || !actor || cfg.foeTR(p) == null) return;
-        set({ [cfg.key]: { ...p, ...ouverture, ...opposedPatch(p, cfg.rollActor(s, actor)) } } as PatchDeFlux);
+        const s = get(); const actor = porteurParId(s, cfg.actorId(p)); const ouverture = actor && cfg.ouvrirLeJet!(s, p);
+        if (!actor || !ouverture) return;
+        const ouvert = { ...p, ...ouverture };
+        set({ [cfg.key]: { ...ouvert, ...opposedPatch(ouvert, cfg.rollActor(s, actor)) } } as PatchDeFlux);
       },
     } : {}),
     rolled: cfg.rolled ?? ((p) => cfg.actorTR(p) != null),
@@ -841,21 +807,28 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
     resolve: (s, p, actor) => (actor && cfg.foeTR(p) != null ? opposedPatch(p, cfg.rollActor(s, actor)) : null),
     outcome: (p) => testOutcome(cfg.actorTR(p)),
     jetEnFace: (s, p) => {
-      const foe = cfg.foeTR(p);
-      const { foeId } = cfg;
-      if (!foe) return null;
+      const fige = cfg.foeTR(p);
+      const foe = cfg.foe(s, p);
+      if (!fige || !foe) return null;
       return {
-        porteur: foeId(p), fermeture: null,
+        porteur: foe.id, fermeture: null,
         rejeter: () => {
-          const adversaire = porteurParId(s, foeId(p));
-          if (!adversaire) return null;
-          const patch = cfg.putFoeTR(rejeter({ porteur: adversaire.id, teste: cfg.foeTeste(adversaire, s) }, foe, catalogueDu(s)));
+          const patch = cfg.putFoeTR(rejeter({ porteur: foe.id, teste: foe.teste }, fige, catalogueDu(s)));
           const jet = cfg.actorTR(p);
           return { ...patch, ...(jet ? opposedPatch({ ...p, ...patch }, jet) : {}) };
         },
       };
     },
     perdu: (p) => p.result != null && p.result !== 'reussite',
+    issuesOpposees: (s, p) => {
+      const acteur = porteurParId(s, cfg.actorId(p));
+      const foe = cfg.foe(s, p);
+      const [tr, fige] = [cfg.actorTR(p), cfg.foeTR(p)];
+      if (!acteur || !foe || !tr || !fige || !p.result || p.result === 'egalite') return [];
+      const issue = (id: string, teste: CeQueTeste, reussi: boolean, { sl, roll }: TestResult) =>
+        ({ verbe: 'issueDuTest' as const, actorId: id, reussi, sl, de: roll, peche: porteurParId(s, id)?.sinPoints ?? 0, jet: { porteur: id, teste } });
+      return [issue(acteur.id, cfg.teste(acteur, s), p.result === 'reussite', tr), issue(foe.id, foe.teste, p.result !== 'reussite', fige)];
+    },
     lens: {
       actorTR: (p) => cfg.actorTR(p) ?? null,
       applyRoll: (_s, slot, _actor, _get, tr) => opposedPatch(slot, tr),
@@ -1037,12 +1010,13 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
 }
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
- *  (LDB 10 l.767-773) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500) ; la frappe d'un héros qu'un autre
- *  conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
+ *  (LDB 10 l.767-773) ; un coup au prix payé (`PendingAttack.suite`) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500) ; la frappe
+ *  d'un héros qu'un autre conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
 export function refusDAnnulerLAttaque(s: Jeu, pa: PendingAttack): RaisonDuRefus | null {
   if (pa.result) return null;
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
+  if (pa.suite) return { motif: 'coupEngage' };
   if (pa.fromCharge && !pa.chargeUndo) return { motif: 'chargeEngagee' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
   if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
@@ -1062,6 +1036,9 @@ export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalog
  *  celle du jet. */
 const jetDeLaLigne = (jet: JetDeTest, ligne: RollLineParts): TestResult => jeterLeTest(jet, cibleDe(ligne), battleRng());
 
+/** Le d100 du jeteur, dans sa fenêtre. */
+const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100(jet, cible, battleRng(), cat);
+
 /** Le jet du Test que nomme une fiche (`TestNomme`), jeté par `actor`. */
 const jetDuTestNomme = (actor: Combatant, test: TestNomme, menace?: MenaceId): JetDeTest => ({ porteur: actor.id, teste: designeGaranti(test, test.label), ...contexteDuJet({ contexte: test.contexte, menace }) });
 
@@ -1079,15 +1056,15 @@ export const FLOWS = paresseux({
     issueDejaJouee: () => true,
     malus: (s, p, actor, _p, get) => {
       const cible = actor && actorIn(s, p.targetId);
-      return cible && s.battle ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
+      return cible ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
         dansLeTas: p.dansLeTas, tirImmobile: p.tirImmobile, weaponUid: p.weaponUid, harpoonRopeCut: p.harpoonRopeCut, tirIndirect: p.siege, emplacement: p.emplacement,
         weapon: attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, actor, cible, p, catalogueDu(s)),
       }), catalogueDu(s)) : undefined;
     },
-    onRoll: lancerLAttaque,
+    onRoll: (get, set) => lancerLAttaque(get, set, jeterAuDe(get().catalogue)),
     rolled: (p) => !!p.result,
     actor: (s, p) => porteurParId(s, p.attackerId),
-    // Résolveur UNIQUE (`caps.forced`) : jet normal (`resoudreLAttaque`) OU Résilience (LDB 17 l.68) selon `forced`.
+    // Résolveur UNIQUE (`caps.forced`) : jet normal (`jeterLAttaqueEnAttente`) OU Résilience (LDB 17 l.68) selon `forced`.
     // Dé choisi (`picker`) : le d100 de l'attaquant — son inverse donne la localisation (LDB 13 l.142).
     caps: {
       forcer: true,
@@ -1095,16 +1072,16 @@ export const FLOWS = paresseux({
     // ACCESSEUR DE DÉ : le d100 de l'attaquant (son inverse donne la localisation, LDB 13 l.142).
     die: {
       read: (p, _a, _p, s) => {
-        const ad = echangeDe(p)?.attackerDetail;
+        const ad = p.result?.attackerDetail;
         return ad ? { ...deDuJet(hydrateAttackTR(ad, catalogueDu(s ?? {}))), roll: p.result!.attackerRoll } : null;
       },
       write: (s, p, actor, get, tr) => {
         const t = actorIn(s, p.targetId);
-        return actor && t ? rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, t, p, tr, get().catalogue).patch() : null;
+        return actor && t ? { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, t, p, tr, get().catalogue) } : null;
       },
       // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
-      floorSL: (p) => plancherOpposeForce(echangeDe(p)?.defenderDetail?.sl ?? 0, false)
-        - sommeDesModificateursDR(echangeDe(p)?.attackerDetail?.modsDR),
+      floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
+        - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
       teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
       contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' } } : {}; },
       jetRelance: 'attaque',
@@ -1119,7 +1096,7 @@ export const FLOWS = paresseux({
       const target = actorIn(s, p.targetId);
       if (!actor || !target) return null;
       if (forced) {
-        const { attackerDetail: ad, defenderDetail } = echangeDe(p) ?? {};
+        const { attackerDetail: ad, defenderDetail } = p.result ?? {};
         if (!ad) return null; // rien à forcer sans jet d'attaque
         // INVARIANT (#1000) : ce forçage-ci porte TOUJOURS sa garantie, car un `pendingAttack` ne vit
         // jamais face à une défense déjà forcée — `jetValider('defense')` résout le coup sans reposer le slot
@@ -1131,38 +1108,39 @@ export const FLOWS = paresseux({
         const aDie = bestForcedRoll(ad.target);
         const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
         const atk2 = forcedTR({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
-        return rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue).patch();
+        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
       }
-      return resoudreLAttaque(s, p, actor, target, get);
+      return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue), jeterAuDe(get().catalogue));
     },
     // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.116
     reresolve: (s, p, actor, get) => {
       const target = actorIn(s, p.targetId);
-      if (!target || !s.battle) return null;
-      const { attackerDetail, defenderDetail } = echangeDe(p) ?? {};
-      if (!attackerDetail || !defenderDetail) return resoudreLAttaque(s, p, actor, target, get);
+      if (!target) return null;
       const cat = catalogueDu(s);
+      const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+      const { attackerDetail, defenderDetail } = p.result ?? {};
+      if (!attackerDetail || !defenderDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
       const pose = hydrateAttackTR(attackerDetail, cat);
       const atk2 = jeterLeTest({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, cibleDe(pose), battleRng(), pose.base, undefined, cat);
-      return { ...rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, actor, target, { ...p, victimId: undefined, localisationAuPalier: undefined }, atk2, cat).patch(), localisationAuPalier: undefined };
+      return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
     },
     // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
     // LDB 10 l.767-773
     jetImpose: (p) => !!p.dualSecond,
     // Issue CANONIQUE : l'attaquant l'emporte (`attackerDetail.success`) contre la cible visée (LDB 17 l.23) ; le jet imposé compte réussi.
     outcome: (p) => {
-      const ad = echangeDe(p)?.attackerDetail;
+      const ad = p.result?.attackerDetail;
       return sealOutcome(!!p.dualSecond || !!ad?.success, ad?.sl ?? 0, ad?.roll ?? 0, ad?.target ?? 0, ad);
     },
-    perdu: (p) => !!p.result && !echangeDe(p)!.hit,
+    perdu: (p) => !!p.result && !p.result.hit,
     bonus: {
       guard: (p) => !!p.result?.attackerDetail,
       derive: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor) => {
         const target = actorIn(s, p.targetId);
         if (!target) return null;
-        const ad = echangeDe(p)!.attackerDetail!;
+        const ad = p.result!.attackerDetail!;
         const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
-        return rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)).patch();
+        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)) };
       },
     },
     // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
@@ -1176,18 +1154,18 @@ export const FLOWS = paresseux({
         return { ...testeDeLAttaque(s, p, actor, target), parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
       },
       current: (p, _p, s) => {
-        const ad = echangeDe(p)?.attackerDetail;
+        const ad = p.result?.attackerDetail;
         return ad ? hydrateAttackTR(ad, catalogueDu(s)) : null;
       },
       evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor, _get, tr) => {
         const target = actorIn(s, p.targetId); if (!target) return null;
-        const ad = echangeDe(p)!.attackerDetail!;
+        const ad = p.result!.attackerDetail!;
         // `tr.success` = issue RÉELLE du dé renversé (le jeton, libre, peut ne PAS convertir un échec
         // — ni forcer un succès, `forcedTR`) ; seule la voie Talent (gate stricte échec→succès dans
         // `applyReverse`) garantit `tr.success:true` par construction.
         const atk2 = { ...tr, base: hydrateAttackTR(ad, catalogueDu(s)).base };
-        const { vise, patch } = rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s));
-        return { patch, issue: { ...tr, sl: vise.attackerDetail?.sl ?? tr.sl } };
+        const result = rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s));
+        return { patch: () => ({ result }), issue: { ...tr, sl: result.attackerDetail?.sl ?? tr.sl } };
       },
     },
     refusDAnnuler: refusDAnnulerLAttaque,
@@ -1286,11 +1264,11 @@ export const FLOWS = paresseux({
       }
       // LDB 62 l.298-302
       const cat = get().catalogue;
-      const def = rollMeleeDefender(actor, p.mode, battleRng(), p.defenseEnv, parryWeaponOf(actor, p, cat), p.weapon, defenseSubOf(s, actor, p), cat);
+      const def = rollMeleeDefender(actor, p.mode, jeterAuDe(cat), p.defenseEnv, parryWeaponOf(actor, p, cat), p.weapon, defenseSubOf(s, actor, p), cat);
       return { def, result: finishDefenseResult(s, attacker, actor, p, def) };
     },
     outcome: (p) => testOutcome(p.def),
-    jetEnFace: (s, p, _p, get) => {
+    jetEnFace: (s, p) => {
       const cat = catalogueDu(s);
       const [att, def] = [porteurParId(s, p.attackerId), porteurParId(s, p.defenderId)];
       return {
@@ -1298,8 +1276,6 @@ export const FLOWS = paresseux({
         fermeture: attaquantForce(p) ? 'jetImpose' : p.suite.mode === 'pilotee' && p.suite.pa.rerolled ? 'dejaRelance' : null,
         rejeter: () => {
           if (!att || !def) return null;
-          const visee = p.viseeId ? porteurParId(s, p.viseeId) : undefined;
-          if (visee) return rejeterLeTir(get, p, att, visee);
           const mode = p.weapon.type === 'distance' ? 'distance' : 'melee';
           const suite: PendingDefense = { ...p, atk: rejeter({ porteur: att.id, teste: attackTestOf(att, p.weapon, mode, { cat }), attaque: { mode, contre: def.id } }, p.atk, cat) };
           const result = p.def ? finishDefenseResult(s, att, def, suite, p.def) : p.result ? coupNonOppose(s, att, def, suite) : null;
@@ -1358,7 +1334,7 @@ export const FLOWS = paresseux({
       return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea, env }, cat)) };
     },
     onRoll: (get, set) => {
-      lancerLIncantation(get, set);
+      lancerLIncantation(get, set, jeterAuDe(get().catalogue));
       blessuresDuMoteurContreDR(get, set);
     },
     onCancel: renoncerALIncantation,
@@ -1416,8 +1392,8 @@ export const FLOWS = paresseux({
       const spell = sortDuJet(s, p); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
+        const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castInfo(spell).requireNI ? garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
@@ -1437,10 +1413,7 @@ export const FLOWS = paresseux({
         return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s), p.rituel?.niMods));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
-      const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, env, catalogueDu(s), sources)
-        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, catalogueDu(s), sources);
-      return castRelance(s, p, res);
+      return castRelance(s, p, jeterLIncantation(s, p, actor, target, spell, jeterAuDe(catalogueDu(s)), catalogueDu(s)));
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
     outcome: (p) => cleanRollOutcome(p.result),
@@ -1834,7 +1807,7 @@ export const FLOWS = paresseux({
 
   /**
    * Désengagement — Test opposé d'Esquive, ou de Représentation (Acrobaties) (LDB 15 l.43-68 ; CRB 035 l.49). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
-   * choice → esquive) ; le jet du foe (`p.atk`) reste figé.
+   * choice → esquive) et fait tomber le jet du foe (`p.atk`), qui reste figé.
    * Issue BINAIRE (success/tie/fail) → pas de choix du dé.
    */
   desengagement: () => opposedBinaryFlow<PendingDisengage>({
@@ -1850,7 +1823,7 @@ export const FLOWS = paresseux({
       const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
       if (!s.pendingDisengage?.parAcrobaties) {
         const { parade, esquive } = defenseEnv(s, actor, undefined, undefined);
-        return rollMeleeDefender(actor, 'esquive', battleRng(), { parade, esquive: [...esquive, ...sources] }, undefined, undefined, undefined, cat);
+        return rollMeleeDefender(actor, 'esquive', jeterAuDe(cat), { parade, esquive: [...esquive, ...sources] }, undefined, undefined, undefined, cat);
       }
       const sujet = { skill: ACROBATIES };
       return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat, sources), base: skillBaseValue(actor, sujet, cat) };
@@ -1858,10 +1831,17 @@ export const FLOWS = paresseux({
     teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
     foeTR: (p) => p.atk, // jet du foe FIGÉ (LDB 15 l.43-68)
-    putFoeTR: (tr) => ({ atk: tr }), foeId: (p) => p.foeId,
-    foeTeste: (foe, s) => attackTestOf(foe, foe.weapons[0], 'melee', { cat: catalogueDu(s) }),
-    // « Esquiver » : au menu seulement, option fermée par `refusDEsquiveDeDesengagement`.
-    ouvrirLeJet: (s, p) => (s.battle && p.phase === 'choix' && !p.refusEsquive ? { phase: 'esquive' } : null),
+    putFoeTR: (tr) => ({ atk: tr }),
+    foe: (s, p) => {
+      const foe = porteurParId(s, p.foeId);
+      return foe && { id: foe.id, teste: attackTestOf(foe, foe.weapons[0], 'melee', { cat: catalogueDu(s) }) };
+    },
+    // « Esquiver » : au menu seulement, option fermée par `refusDEsquiveDeDesengagement` et par la Fuite dont le coup est
+    // tranché (`coup`).
+    ouvrirLeJet: (s, p) => {
+      const foe = porteurParId(s, p.foeId);
+      return s.battle && foe && p.phase === 'choix' && !p.refusEsquive && !p.coup ? { phase: 'esquive', atk: corpsACorpsFige({ ...s, catalogue: catalogueDu(s) }, foe).aT } : null;
+    },
     // L'Esquive fermée, restent le sacrifice et la Fuite, que règle `jetRegler`. LDB 15 l.47, l.49, l.61
     sansJet: (p) => p.phase === 'choix' && p.refusEsquive !== undefined,
     cloture: (p) => (p.phase === 'choix' ? 'jetNonLance' : null),
@@ -1935,7 +1915,7 @@ export const FLOWS = paresseux({
         return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee',
           { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad), slot.result?.dmgProxy) };
       }
-      return { result: resolveBackstabAttack(actor, target, battleRng(), get().catalogue) };
+      return { result: resolveBackstabAttack(actor, target, jeterAuDe(get().catalogue), get().catalogue) };
     },
     outcome: (slot) => (slot.kind === 'backstab' ? testOutcome(slot.result?.attackerDetail) : testOutcome(slot.jet)),
     bonus: {

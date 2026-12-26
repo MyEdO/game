@@ -481,6 +481,10 @@ export interface Objective {
   mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
   /** Où il mène : le lieu de la carte, et le personnage de sa scène à y voir (`qui`, `SceneEntity.id`). MyEdO/game#7827 */
   vers?: { lieu: { id: IdDeLieu }; qui?: string };
+  /** Posé par `setObjective` : il attend derrière ceux qui sont déjà ouverts (`objectifEnTete`). MyEdO/game#7898 */
+  enRetrait?: true;
+  /** Celui que le joueur suit, un seul à la fois ; seul écrivain, `epinglerLObjectif`. MyEdO/game#7898 */
+  epingle?: true;
   /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
    *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
   intrigue?: EtatDIntrigue & { demasque?: Flow };
@@ -506,6 +510,10 @@ export const memeCleDObjectif = (a: Pick<Objective, 'id' | 'porteur'>, b: Pick<O
 /** Les objectifs de la partie parmi `objectifs` : ceux sans porteur, dans leur ordre, leur échéance comprise. Vue UNIQUE de
  *  la partie sur la pile ou son archive. MyEdO/game#7017 */
 export const objectifsDeLaPartie = <O extends Objective>(objectifs: readonly O[]): O[] => objectifs.filter((o) => o.porteur === undefined);
+
+/** Celui de `pile` que l'on suit : l'épinglé, sinon le dernier posé, un objectif en retrait seulement faute d'un autre. MyEdO/game#7898 */
+export const objectifEnTete = <O extends Objective>(pile: readonly O[]): O | undefined =>
+  pile.find((o) => o.epingle) ?? pile.filter((o) => !o.enRetrait).pop() ?? pile[pile.length - 1];
 
 /** DOCUMENT SOURCE de la partie en cours (#766) — snapshot AUTO-SUFFISANT du paquet de campagne chargé
  *  par `chargerLeProjet` (scènes + carte + narratif + scène d'entrée). Embarqué au save (via `stateFields`)
@@ -894,7 +902,16 @@ export interface Compagnie {
   /** Absent : rien. Ce que la compagnie a décidé de captifs dont les leurs, le gardien ou le lieu se jouent hors de sa partie
    *  (`seJoueAilleurs`), réglé au monde au départ du tour (`reglerLesCaptifs`). MyEdO/game#5325 */
   readonly captifsARegler?: readonly CaptifARegler[];
+  /** Absent : rien vu, et toujours sans `ReglageDuTour.vue`. Ce que la compagnie se rappelle de chaque autre, par id, la dernière
+   *  fois qu'elle l'a vue ; seul écrivain, `bandesVuesNotees` (`noyau/vueDesBandes.ts`). MyEdO/game#7875 */
+  readonly aVu?: Readonly<Record<IdDeCompagnie, BandeVue>>;
+  /** Absent : aucun lieutenant, et toujours sans `ReglageDuTour.lieutenants`. Les ids de ses lieutenants, dans l'ordre où elle les a
+   *  nommés, celui où ils succèdent à son chef (`noyau/lieutenants.ts`). MyEdO/game#7875 */
+  readonly lieutenants?: readonly string[];
 }
+
+/** Une compagnie telle qu'une autre l'a vue : son lieu, la minute, et ses hommes debout alors. MyEdO/game#7875 */
+export interface BandeVue { readonly lieu: IdDeLieu; readonly minute: number; readonly effectif: number }
 
 /** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
  *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */

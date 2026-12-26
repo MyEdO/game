@@ -137,7 +137,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     case 'corruption': return { quoi: champ, nom, points: c.corruption ?? 0, ...(degresDExposition(c, cat).length ? { trait: true as const } : {}) };
     case 'motivation': return { quoi: champ, nom, ...(c.motivation === undefined ? {} : { motivation: c.motivation }) };
     case 'destinee': {
-      const texte = c.destinee && c.destinee.nature !== 'proposee' ? predictionDeLaFiche(c.destinee, s.catalogue).texte : null;
+      const texte = c.destinee && c.destinee.nature !== 'proposee' ? predictionDeLaFiche(s, c.destinee, s.catalogue).texte : null;
       return { quoi: champ, nom, ...(texte === null ? {} : { prediction: texte }) };
     }
     case 'intention': return { quoi: champ, nom, intention: intentionDe(s, lanceur, c) };

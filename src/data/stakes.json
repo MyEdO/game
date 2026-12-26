@@ -2906,7 +2906,7 @@
         "when": {
           "coeur": "5e"
         },
-        "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+        "template": "L’un veut faire peur, l’autre garde son calme, ou son chef le garde pour lui. S’il cède, il a Peur : Indice 1, plus 1 par DR au-delà du premier.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -4756,8 +4756,8 @@
         "when": {
           "coeur": "5e"
         },
-        "label": "Transmettre le Momentum",
-        "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+        "label": "Transmettre l’Élan",
+        "template": "Réussite : l’allié choisi gagne l’Élan. Échec : rien. L’Élan du meneur est perdu dans les deux cas.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -5241,7 +5241,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "stakes",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "cascade": "combat",
     "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
     "form": "descripteur",
@@ -5382,6 +5382,20 @@
       "book": "archives-de-l-empire-2",
       "page": 50,
       "note": "ADE II 03 l.496, l.514"
+    }
+  },
+  {
+    "id": "destinee",
+    "type": "stakes",
+    "label": "Prédiction de sa mort",
+    "cascade": "flux",
+    "template": "Un jet sur la table du Talent : la rangée atteinte est la prédiction de la mort du personnage.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "livre-de-base",
+      "page": 136,
+      "note": "LDB 10 l.315"
     }
   },
   {

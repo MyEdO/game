@@ -1377,7 +1377,7 @@
         "when": {
           "coeur": "5e"
         },
-        "label": "Transmettre le Momentum",
+        "label": "Transmettre l’Élan",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -1546,7 +1546,7 @@
   {
     "id": "momentum-au-rang",
     "type": "actions",
-    "label": "Transmettre le Momentum au rang",
+    "label": "Transmettre l’Élan au rang",
     "icon": "action/commander",
     "surface": "situation",
     "gate": "rang-a-transmettre",

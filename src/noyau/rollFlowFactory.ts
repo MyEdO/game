@@ -571,6 +571,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Le corps de la clôture joue la Colère de ses Tests de Prière (`jouerLaColereDuTest`), sous ses cibles. Absent : leur issue la
    *  joue. LDB 40 l.36, l.64 */
   colereAuCorps?: true;
+  /** Test OPPOSÉ à l'adversaire figé : l'issue des deux Tests, à la place de celle de chaque slot ; vide à l'égalité.
+   *  LDB 12 l.160 */
+  issuesOpposees?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Extract<Cloture, { verbe: 'issueDuTest' }>[];
 }
 
 /** Ce que le jet d'en face rejeté change : le slot qu'il affronte, ou la fenêtre dont il affronte tous les slots. */
@@ -587,7 +590,7 @@ export interface RollFlowHandlers {
   /** Joue au Test du slot le bonus qu'un effet laisse au choix de son porteur (`modificateurAuChoix`), avant le jet, sous
    *  `fermetureDuModificateur`. PDTC 27 l.363 */
   jouerLeModificateur: (get: Get, set: Set, pid?: string) => void;
-  /** Le porteur du slot `pid` et les sources qu'il y a prises avant le jet, levée des malus et bonus joué, que comptera son dé
+  /** Le porteur du slot `pid` et les sources qu'il y a prises avant le jet, levée des malus, bonus joué et avantage de la Chance, que comptera son dé
    *  à venir ; `null` sans elles. */
   prisesEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; sources: LigneDeSource[] } | null;
   relancer: (get: Get, set: Set, pid?: string) => void;
@@ -1287,6 +1290,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     issuesDesTests(get) {
       const s = get(); const p = pendingOf(s);
       if (!p) return [];
+      if (spec.issuesOpposees) return spec.issuesOpposees(s, p);
       return (spec.multi ? spec.multi.slots(p, s) : [p as unknown as Slot]).flatMap((slot) => {
         const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
         const jet = acteur && jetDuDe(s, slot, acteur, p);
@@ -1345,10 +1349,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     prisesEnAttente(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return null;
       const slot = spec.multi ? slotDe(p, s, pid) : p as unknown as Slot;
-      const actor = (slot?.sansMalus || slot?.modificateurJoue) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
-      const jet = slot && actor && jetAVenir(s, slot, actor, p, get as Get);
-      const levee = jet && slot.sansMalus ? leveeDuJet(actor!, jet, cibleDuTest(0), catalogueDu(s)) : null;
-      return jet ? { porteur: actor!.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : [])] } : null;
+      const actor = slot && (slot.sansMalus || slot.modificateurJoue || slot.avantageAchete) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+      if (!slot || !actor) return null;
+      const cat = catalogueDu(s);
+      const jet = slot.sansMalus && jetAVenir(s, slot, actor, p, get as Get);
+      const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0), cat) : null;
+      return { porteur: actor.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : []), ...(slot.avantageAchete ? [sourceDeLAvantageAchete(cat)] : [])] };
     },
     relancer(get, set, pid) {
       const p = pendingInfluencable(get, set, false, pid); const s = get(); if (!p) return;

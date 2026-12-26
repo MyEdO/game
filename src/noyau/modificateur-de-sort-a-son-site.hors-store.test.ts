@@ -19,7 +19,7 @@ import { tirerLesVents } from './combat/roundHooks';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { runFlow } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { etapeDeFrenesie, maybeOpenDefense } from './combatFlow';
+import { etapeDeFrenesie, doAttack } from './combatFlow';
 import { initialNet, type Jeu } from './etat';
 import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';
@@ -147,7 +147,7 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
     poser('h1', { op: 'incomingAttackMod', mode: 'melee', amount: 20, usage: 'prochain' });
     poser('h2', { op: 'incomingAttackMod', mode: 'melee', amount: 20, usage: 'prochain' });
     imposerLesD100(40);
-    maybeOpenDefense(banc.getState, banc.setState, lu(e1), lu('h1'), MELEE, { passe: PASSE });
+    doAttack(banc.getState, banc.setState, PASSE, lu(e1), lu('h1'));
     expect([effets(e1), effets('h1'), effets('h2')]).toEqual([0, 0, 1]);
   });
 

@@ -9,7 +9,7 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
-import type { Jeu } from './etat';
+import { objectifsDeLaPartie, type Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -199,9 +199,13 @@ export type IdDePlaieDeLOperation = string;
 export type IdDePorte = string;
 /** Un indice présent au carnet (`clues`). */
 export type IdDIndice = string;
+/** Un objectif ouvert de la partie (`objectifsDeLaPartie`). */
+export type IdDObjectif = string;
 /** Une Ambition du narratif de la campagne, par son `id`. */
 export type IdDAmbition = string;
 export type IdDEtapeDAmbition = string;
+/** Une origine du narratif de la campagne, par son `id`. */
+export type IdDOrigine = string;
 export type IdDeSorteDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
@@ -939,7 +943,9 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(lesOptionsDEtape(s).map((o) => o.key)),
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
+  IdDObjectif: { mot: 'id d’objectif', lire: (s) => objectifsDeLaPartie(s.objectives).map((o) => o.id), nom: (s) => indexe(objectifsDeLaPartie(s.objectives), (o) => o.id, (o) => o.titre) },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
+  IdDOrigine: { mot: 'id d’origine', lire: (s) => (s.campaignNarratif?.origines ?? []).map((o) => o.id), nom: (s) => indexe(s.campaignNarratif?.origines ?? [], (o) => o.id, (o) => o.titre) },
   IdDAmbition: { mot: 'id d’Ambition', lire: (s) => lesAmbitions(s).map((a) => a.id), nom: (s) => indexe(lesAmbitions(s), (a) => a.id, (a) => a.titre) },
   IdDEtapeDAmbition: {
     mot: 'id d’étape d’Ambition',

@@ -12,6 +12,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { acteursEnJeu, porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
+import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { EXPOSURE_LADDER } from '../engine/corruption';
@@ -84,15 +85,29 @@ export function releverLesCadences(get: Get): void {
   }
 }
 
+/** L'effet `e` d'un objet expose-t-il son porteur à une Influence corruptrice, à une période en minutes ? Il en rend les minutes. PUR. */
+const minutesDExposition = ({ trigger, tousLes, source, flow }: TriggeredEffect): number | undefined =>
+  (trigger === 'onHorloge' && source?.kind === 'objet' && estPeriodeDHorloge(tousLes) && 'minutes' in tousLes && flowPorteUneOp(flow, (o) => o.op === 'corruptionExposure') ? tousLes.minutes : undefined);
+
+/** D'où se compte l'effet `e` de la source `cle` de `h`, parmi ses sources `sources` : son repère (`releverLesCadences`) ; les objets qui
+ *  l'exposent à une même période se comptent ensemble, depuis celui qu'il garde depuis le plus longtemps. LDB 19 l.61 ; CRB 043 l.43 */
+function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSource>, cle: string, e: TriggeredEffect): number | undefined {
+  const { actif } = sources.get(cle)!;
+  if (actif) return actif.cadenceDepuis;
+  const minutes = minutesDExposition(e);
+  if (minutes === undefined) return h.cadences?.[cle];
+  return Math.min(...[...sources].flatMap(([x, { effects }]) => (effects.some((y) => minutesDExposition(y) === minutes) ? h.cadences?.[x] ?? [] : [])));
+}
+
 /** Les échéances que franchit un pas de `minutes` depuis l'heure courante, par date, puis dans l'ordre des porteurs et de
  *  leurs sources. Se lit avant que l'horloge avance. */
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
   return porteursDeLHorloge(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap(({ h, sources }) =>
-    [...sources].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
-      (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
-        ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
+    [...sources].flatMap(([cle, { effects }]) => effects.flatMap((e, rang) =>
+      (e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes)
+        ? echeancesFranchies(gameTime, gameTime + minutes, e.tousLes, repereDeLaSource(h, sources, cle, e), catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
         : [])))).sort((a, b) => a.minute - b.minute);
 }
 

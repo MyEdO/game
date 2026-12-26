@@ -390,12 +390,12 @@ function sousLesPartsDuPorteur(jet: JetDeTest, cible: Cible): { cible: Cible; ra
  *  porteur (`LectureDuPorteur`), que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
  *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
-  jet: JetDeTest, tire: number | DeJete, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  jet: JetDeTest, tire: De, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const impose = deImpose && jet.porteur === deImpose.porteur ? deImpose.de : undefined;
-  const de = typeof tire === 'number' ? { roll: tire } : tire;
-  const rendu = jugerLeDe(jet, impose ?? de.roll, cible, base, policy, cat, impose !== undefined);
-  return sousLaRelanceAuDe(jet, impose === undefined && de.ecarte !== undefined ? { ...rendu, deEcarte: de.ecarte } : rendu, (relance, meme) => jugerLeDe(jet, relance, meme, base, policy, cat));
+  const de: DeJete = impose === undefined ? deTombe(tire, jet, cible) : { roll: impose };
+  const rendu = jugerLeDe(jet, de.roll, cible, base, policy, cat, impose !== undefined);
+  return sousLaRelanceAuDe(jet, de.ecarte !== undefined ? { ...rendu, deEcarte: de.ecarte } : rendu, (relance, meme) => jugerLeDe(jet, relance, meme, base, policy, cat));
 }
 
 /** La `cible` de `jet` avec les sources de la portée de son porteur (`avecLaSourceDuPorteur`). */
@@ -493,6 +493,18 @@ export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalo
 
 /** Le d100 gardé d'un Test neuf, et celui qu'il écarte quand il se jette deux fois. VDM 07 l.422 */
 export interface DeJete { readonly roll: number; readonly ecarte?: number }
+
+/** Le d100 à juger d'un jet : ce que jette son porteur contre sa cible (`jeterLeD100`). */
+export type Jeteur = (jet: JetDeTest, cible: Cible) => number | DeJete;
+
+/** Le d100 d'un jet, tombé, ou que `Jeteur` jette contre sa cible. */
+export type De = number | DeJete | Jeteur;
+
+/** Le d100 que `de` porte pour `jet` contre `cible`. */
+export const deTombe = (de: De, jet: JetDeTest, cible: Cible): DeJete => {
+  const tombe = typeof de === 'function' ? de(jet, cible) : de;
+  return typeof tombe === 'number' ? { roll: tombe } : tombe;
+};
 
 /** Le d100 à juger pour `jet` contre `cible` : un dé, ou le moins bon de deux quand son porteur le jette deux fois
  *  (`LectureDuPorteur`). LDB 12 l.7-13 ; VDM 07 l.422 */

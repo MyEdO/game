@@ -12,7 +12,8 @@ import { hasTrait } from '../engine/traits/dispatch';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyStructureCriticalToTarget, checkBattleOver, commitPlacedZone, leverLeSort } from './combatFlow';
+import { checkBattleOver, commitPlacedZone, leverLeSort } from './combatFlow';
+import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { armeDePosteDeTest, armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -188,7 +189,7 @@ describe('Une zone qui vaut une Structure', () => {
     const c = foret(), { getState, setState } = c.banc;
     for (let i = 0; i < 2; i++) { lancer(c, 'crevasse-lumiere', { en: { x: 14, y: 4 } }); lever(c, 'crevasse-lumiere'); }
     expect([structure(c)!.wounds.current, zones(c).some((z) => z.structure)]).toEqual([0, true]);
-    applyStructureCriticalToTarget(getState, setState, structure(c)!, { attackerId: 'l' }, [], { forcedRoll: 96 });
+    subirLeCritiqueDeStructure(c.banc, structure(c)!, 96, { auteurId: 'l' });
     checkBattleOver(getState, setState);
     expect([structure(c), zones(c).some((z) => z.structure)]).toEqual([undefined, false]);
   });

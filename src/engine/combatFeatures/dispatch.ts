@@ -4,6 +4,7 @@
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
 import type {
+  ActiveEffect,
   Combatant,
   EffectSource,
   LigneDeDR,
@@ -326,10 +327,18 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
- *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 17 l.307 ; AA 13 l.57 */
+export const capaciteDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue): boolean =>
+  featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
+
+/** L'effet actif (op `critTwice`) qui fait lancer deux fois au porteur le dé `genre`. LDB 41 l.170 */
+export const effetDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets): ActiveEffect | undefined =>
+  effetsAgissants(c).find((e) => e.deuxJets?.includes(genre));
+
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif ?
+ *  MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || effetsAgissants(c).some((e) => e.deuxJets?.includes(genre));
+  return capaciteDeDeuxJets(c, genre, cat) || effetDeDeuxJets(c, genre) !== undefined;
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */

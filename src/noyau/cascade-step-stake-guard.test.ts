@@ -171,9 +171,9 @@ export function stepsWithoutStake(src: string): number[] {
   //    (`rollSeam.ts`) — une étape mono qui ne parle pas de son enjeu ne compile pas, et une valeur
   //    muette est refusée bruyamment par `monoStep` (`refusePorte`). Sonde TUEUSE :
   //    `built-brand-lint.test.ts` (« l'ENJEU des étapes MONO »), sur un programme TypeScript réel ;
-  //  - le TIRAGE SUR TABLEAU (`table:`) : DEUX fabriques seulement produisent une étape à table qui
+  //  - le TIRAGE SUR TABLEAU (`table:`) : UNE fabrique seulement produit une étape à table qui
   //    LANCE (marque `BuiltCascadeStep`, lint de forge mesuré par `built-brand-lint`) —
-  //    `tableStep`/`tableStepDone`, dont `TableSpec.stake` est REQUIS (`rollSeam.ts`). La 3ᵉ fabrique
+  //    `tableStep`, dont `TableSpec.stake` est REQUIS (`rollSeam.ts`). L'autre fabrique
   //    exemptée du lint, `revealToStep`, n'en produit aucune : son `opts.table` est une déclaration
   //    RÉSOLUE au type (`CascadeTableDone`, `revealStep.ts`), mesuré par `reveal.hors-store.test.ts`
   //    (« `revealToStep` ne produit jamais un tirage À FAIRE »).

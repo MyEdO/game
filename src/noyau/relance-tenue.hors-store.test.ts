@@ -7,9 +7,10 @@ import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc } from './banc.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { lancerLIncantation, maybeOpenDefense, resolveDualSecond } from './combatFlow';
+import { lancerLIncantation, resolveDualSecond } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
@@ -38,7 +39,7 @@ function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefine
   const acteur = (id: string): Combatant => g().battle!.combatants.find((x) => x.id === id)!;
   const ouvrir: Record<Flux, () => void> = {
     attaque: () => cliquerSurLeCombattant(g, 'c', { confirm: true }),
-    defense: () => { maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], { passe: PASSE }, false); },
+    defense: () => { ouvrirLaDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], { passe: PASSE }); },
     incantation: () => { g().incanterLeSort('h', SORT.id); cliquerSurLeCombattant(g, 'c', { confirm: true }); },
   };
   /** Le jet du flux tombe à `de` ; rend ce qui ferme sa relance, et si elle ne coûte rien. */
@@ -87,7 +88,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
     if (garde) applyOps(ia, [{ op: 'relanceTenue', jets: ['incantation'], surReussiteSeulement: true }], { idNeuf: idsDeTest, auteurId: null });
     banc.setState({ net: { ...g().net, gmSeat: undefined }, pendingCast: { casterId: 'c', targetId: 'h', spellId: CHER.id, missile: false, result: null } as never });
     imposerLesD100(de, 5);
-    lancerLIncantation(g, banc.setState);
+    lancerLIncantation(g, banc.setState, jeterLeD100);
     expect(g().pendingCast!.result!.roll).toBe(retenu);
   });
 
@@ -102,7 +103,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
   it.each([[true, 5], [false, 95]])('l’attaque du moteur qui ouvre la Défense (gardée : %s) retient le dé %i', (garde, retenu) => {
     const { g, banc, acteur, arme } = assaillant(garde);
     imposerLesD100(95, 5);
-    maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), arme, { passe: PASSE }, false);
+    ouvrirLaDefense(g, banc.setState, acteur('c'), acteur('h'), arme, { passe: PASSE });
     expect(g().pendingDefense!.atk.roll).toBe(retenu);
   });
 

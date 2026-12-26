@@ -1319,6 +1319,24 @@
         "when": {
           "coeur": "5e"
         },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "critTwice",
+                    "auProchain": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "066",
@@ -5318,7 +5336,7 @@
                 "ops": [
                   {
                     "op": "grantWeapon",
-                    "label": "Aethyric Arms",
+                    "label": "Arme aethyrique",
                     "chooseForm": true,
                     "profilDeLaForme": true,
                     "formesDe": {
@@ -8320,7 +8338,7 @@
                   },
                   {
                     "op": "grantNaturalWeapon",
-                    "label": "Bite",
+                    "label": "Morsure",
                     "damage": 1,
                     "plusBF": true
                   },
@@ -9353,7 +9371,7 @@
                 "ops": [
                   {
                     "op": "grantWeapon",
-                    "label": "Amber Talons",
+                    "label": "Serres d'ambre",
                     "damage": 4,
                     "plusBF": true,
                     "subType": {
@@ -21520,7 +21538,7 @@
                           "id": "athletisme"
                         },
                         "difficulty": "difficile",
-                        "label": "Forest of Thorns",
+                        "label": "Forêt d'épines",
                         "gate": {
                           "kind": "not",
                           "of": {

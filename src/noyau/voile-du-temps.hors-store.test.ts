@@ -10,7 +10,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, loadWeapon, recomputeLoadout } from '../engine/items';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { ouvrirLeBanc } from './banc.testkit';
-import { buildAiInput, castTargetSightBlocked, gaterLaPoudreAuDebutDuCombat, previewAttack, runEnemyAI, stampEnvWeatherAtCombatStart } from './combatFlow';
+import {
+  buildAiInput,
+  castTargetSightBlocked,
+  gaterLaPoudreAuDebutDuCombat,
+  previewAttack,
+  runEnemyAI,
+  stampEnvWeatherAtCombatStart,
+  tirerLaBordeeDeLIA,
+} from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState, Jeu } from './etat';
@@ -168,7 +176,7 @@ describe('la bordée subit le temps du lieu', () => {
   function bordeeSous(...args: Parameters<typeof coquesSous>) {
     const { banc, c } = coquesSous(...args);
     const [a, b] = [c('tireuse'), c('cible')];
-    return { bloc: batteryBlock(banc.getState, a, b)?.reason ?? null, tire: banc.getState().tirerLaBordee(a.id, b.id) };
+    return { bloc: batteryBlock(banc.getState, a, b)?.reason ?? null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
   }
   it('au-delà de la portée de la vue, ou la poudre mouillée, aucune pièce ne tire', () => {
     expect(bordeeSous('neige', 5)).toEqual({ bloc: null, tire: true });
@@ -181,7 +189,7 @@ describe('la bordée subit le temps du lieu', () => {
   });
   it('seules les pièces dont le chef voit la cible tirent (LDB 13 l.114)', () => {
     const { banc, c } = coquesSous('brume-du-matin', 5, { vigie: true, aveugle: true });
-    expect(banc.getState().tirerLaBordee('tireuse', 'cible')).toBe(true);
+    expect(tirerLaBordeeDeLIA(banc.getState, banc.setState, c('tireuse'), c('tireuse'), 'cible')).toBe(true);
     expect(c('tireuse').postes!.map((p) => [p.item.uid, p.loaded !== false])).toEqual([['piece', false], ['aveugle', true]]);
   });
   it('la fumée entre les coques l’arrête (LDB 13 l.114)', () => {

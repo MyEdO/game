@@ -37,7 +37,6 @@ import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
-import { makeRNG } from '../engine/dice';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -414,7 +413,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   const loc = LOCALISATIONS_DE_COUP.find((l) => critTableKeyFor(l) === table?.localisation);
   if (!table || !rangee?.amputation || !loc) throw new Error(`Porteur d’amputation introuvable pour ${n.entryId}${n.chemin}`);
 
-  const crit = resolveCritique(table.jeu, sujet, loc, makeRNG(1), { forcedRoll: rangee.min ?? 1 });
+  const crit = resolveCritique(table.jeu, sujet, loc, { forcedRoll: rangee.min ?? 1 });
   if (crit.critique.rangee.id !== rangee.id) throw new Error(`Critique « ${crit.critique.rangee.id} » produit pour la rangée « ${rangee.id} »`);
   const testFlow = crit.testFlow;
   const flow = rangee.amputation.timing === 'postEncounter'

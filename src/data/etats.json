@@ -3190,7 +3190,7 @@
   {
     "id": "besmirched",
     "type": "etats",
-    "label": "Besmirched",
+    "label": "Souillé",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "042",

@@ -50,6 +50,7 @@ const livre: LivreDeTest = {
   'reglesOptionnelles.json': [
     { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', ref: 'ADE II 03 l.36', group: 'Création', kind: 'flag', default: false },
+    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', ref: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
   ],
   'classes.json': [{
     id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.',

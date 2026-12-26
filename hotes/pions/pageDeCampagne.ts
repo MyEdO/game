@@ -24,11 +24,13 @@ import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/st
 import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
+import { monterLeVoile } from './voile';
 import type { Retenu } from '../../src/hote/signalement';
 import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
+import type { MotsDesCommandes } from '../kit/commandes';
 import { esc, plaque } from '../kit/kit';
 import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
@@ -188,8 +190,12 @@ interface Campagne {
   depart?: string;
   /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
   theme?: ThemeDuKit;
+  /** Ce que l'écran titre dit sous le nom du jeu ; « La campagne » sans lui. */
+  campagne?: string;
   /** Les couches du paysage derrière l'écran titre et la fondation du groupe ; absent, celui du soir. */
   decor?: Readonly<Paysage['paysage']>;
+  /** Le groupe s'y joue en scène, ses commandes sous ces mots ; absent, à l'écran du lieu. MyEdO/game#7875 */
+  enScene?: MotsDesCommandes;
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -214,7 +220,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
@@ -314,7 +320,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const enLigne = partie.contenu.reglageDuTour !== null && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
@@ -329,11 +335,15 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     derriere.hidden = true;
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
-  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main. */
+  const voile = monterLeVoile(page);
+  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main ; le voile dit l'attente. */
   const mener = (reprise: Sauvegarde | null) => {
-    const { section, fermer } = sectionDuGroupe(seuil);
-    quitterLeTitre();
-    duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+    if (voile.tenu()) return;
+    voile.passer(() => {
+      const { section, fermer } = sectionDuGroupe(seuil);
+      quitterLeTitre();
+      duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+    }, { titre, sous: 'Ouverture de la campagne…' });
   };
   /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
    *  l'héberge. MyEdO/game#5325 */
@@ -372,7 +382,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, enScene, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);

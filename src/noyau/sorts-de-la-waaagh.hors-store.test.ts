@@ -200,7 +200,7 @@ describe('Une valeur que le livre prête (TT 11 l.224, l.248, l.382)', () => {
 
 describe('Toute touche d’un Groupe fait un Coup critique (TT 11 l.200)', () => {
   const critique = (defenseur: Combatant, groupe: string) =>
-    resolveMelee(pion('assaillant', { groups: [groupe], characteristics: { 'capacite-de-combat': 90 } }), defenseur, armeDeTest('arme-simple'), { int: () => 12 } as never, { defense: 'aucune' as never }, CAT).critical;
+    resolveMelee(pion('assaillant', { groups: [groupe], characteristics: { 'capacite-de-combat': 90 } }), defenseur, armeDeTest('arme-simple'), { attaque: 12 }, { defense: 'aucune' }, CAT).critical;
   it('aux coups de ce Groupe seul, contre qui se tient dans la zone', () => {
     const { visee, acteur } = apres(NAPPE, { autres: [pion('dehors', { pos: { x: 1, y: 1 } })] });
     expect([critique(visee, 'gobelins-et-snotlings'), critique(visee, 'orcs'), critique(acteur('dehors'), 'gobelins-et-snotlings')]).toEqual([true, false, false]);

@@ -179,7 +179,7 @@ export type TavernOpponent =
 export interface TavernGamesState {
   result: Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }> | null;
   /** PNJ PROPOSEUR (`SceneEntity.tavernGame`) quand c'est LUI qui ouvre la table : la modale s'ouvre
-   *  alors sur SON offre, pré-sélectionnée. Absent : ouverture GÉNÉRIQUE (l'affordance du lieu), où
+   *  alors sur SON offre, qui se joue contre lui. Absent : ouverture GÉNÉRIQUE (l'affordance du lieu), où
    *  le joueur choisit tout. */
   npcId?: string;
   /** Le seul jeu de la salle, à sa mise de départ (Effet `openTavernGames`) ; absent : tous. */
@@ -2724,8 +2724,7 @@ function finalizeTavernGame(
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: game.id }, joueur, adversaire, resultat,
     ...(fin.abandon ? { abandon: true } : {}), partie: fin.partie,
   };
-  const jeu = get().tavernGames?.jeu;
-  set({ tavernGames: { result, ...(jeu ? { jeu } : {}) } });
+  set({ tavernGames: { ...get().tavernGames, result } });
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
   for (const [heroId, montant] of Object.entries(fin.verse)) {
@@ -2736,7 +2735,7 @@ function finalizeTavernGame(
 }
 
 /** Les tables du catalogue, ou la seule que la salle offre (`TavernGamesState.jeu`), les offres de la salle et le réglage jouable de chaque héros.
- * La table proposée par le PNJ qui a ouvert la fenêtre passe en tête. */
+ * La table proposée par le PNJ qui a ouvert la fenêtre passe en tête, et se joue contre lui. */
 export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
   const salle = s.tavernGames;
   if (!salle || tavernPartieEnCours(s)) return null;
@@ -2752,7 +2751,7 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
     const miseMin = miseMinimale(game);
     const propositions = offres.filter((o) => o.gameId === game.id && !game.team);
     const joueurs = heros.map((h) => {
-      const adversaires: { nom: string; valeur: TavernOpponent }[] = [
+      const adversaires: { nom: string; valeur: TavernOpponent }[] = invite && invite.gameId === game.id && !game.team ? [{ nom: invite.label, valeur: { kind: 'pnj', id: invite.id } }] : [
         ...propositions.map((o) => ({ nom: o.label, valeur: { kind: 'pnj' as const, id: o.id } })),
         ...profils.map((p) => ({ nom: p.nom, valeur: { kind: 'profil' as const, id: p.id } })),
         ...heros.filter((a) => !game.team && a !== h).map((a) => ({ nom: nomDe(a), valeur: { kind: 'heros' as const, id: a.id } })),

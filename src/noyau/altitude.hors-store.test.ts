@@ -480,8 +480,10 @@ describe('l’IA d’un sorcier au sol, face à un groupe en vol et un groupe au
       lu('adversaire').pos = { x: 7, y: 6 };
       lu('s').pos = { x: 8, y: 6 };
       runEnemyAI(banc.getState, banc.setState, 'adversaire');
+      while (!g().pendingCast && banc.reprendreLesEnAttente());
+      const visee = g().pendingCast?.targetId;
       jouer();
-      return g().pendingCast?.targetId;
+      return visee;
     };
     expect([vise(90), vise()]).toEqual(['s', 'ballon']);
   });

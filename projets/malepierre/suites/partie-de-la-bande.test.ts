@@ -31,7 +31,7 @@ import { REGLAGE_DU_TOUR } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
 import { ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
-import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -386,7 +386,9 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
   let menee: SaveGame;
   beforeAll(() => {
     const o = ouvrirLaCampagne(3, [LA_MIENNE]);
-    leverLaBande(o, 6);
+    leverLaBande(o, 1);
+    poser(o, ops({ op: 'money', montant: { brass: 24_000 } }));
+    leverLaBande(o, 5);
     jouerLesGestesAttendus(o, [], {}, () => null);
     menee = sauver(o, QUAND);
     o.partie.fermer();
@@ -413,6 +415,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
     }
     resoudreAuSiege(o);
+    draineLeTour(o, undefined, undefined, attaquerAuCroisement);
     auRepos(o);
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };
@@ -423,7 +426,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
     const derivee = ouvrirLaRencontre(o, jeu);
     expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIOS.find((x) => x.id === id)!.label);
-    const { issue } = jouerLeCombat(derivee, [derivee.lancement], { choisir: choisirSansJoueur });
+    const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
     jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');

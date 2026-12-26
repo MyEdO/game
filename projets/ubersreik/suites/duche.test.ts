@@ -225,7 +225,7 @@ describe('les vies du duché', () => {
   /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, avec ses `machines` ou sans. */
   const assautDeLaTour = (assaillante: string, { machines = true } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 2,
+    graine: 6,
     camps: ({ data }) => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });

@@ -8,7 +8,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
-import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { elanDe } from '../engine/elan';
 import { setEngaged } from '../engine/engagement';
@@ -61,9 +61,9 @@ function auCombat(combatants: Combatant[], de = 50, catalogue = cat): Banc {
 const lu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 const enMelee = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
-  resolveMelee(a, c, a.weapons[0], desEnSuite([jet], { ensuite: 50 }), { defense: 'aucune', location }, cat);
+  resolveMelee(a, c, a.weapons[0], desDe(desEnSuite([jet], { ensuite: 50 })), { defense: 'aucune', location }, cat);
 const auTir = (a: Combatant, c: Combatant, arme: Weapon, jet: number): AttackResult =>
-  resolveRanged(() => undefined, a, c, arme, desEnSuite([jet], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat);
+  resolveRanged(() => undefined, a, c, arme, desDe(desEnSuite([jet], { ensuite: 50 })), 4, 'corps', undefined, undefined, 2, false, undefined, { deFace: false }, cat);
 
 /** Le coup `res` de `a` porté à `c` par `arme`, chaque dé de la suite tombé sur 5 : les étapes tirées, et la partie. */
 function frapper(a: Combatant, c: Combatant, res: AttackResult, arme = a.weapons[0]) {
@@ -91,8 +91,8 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
     const cibles = (n: number) => {
       const c = heros([grave('amulette', 'rune-de-garde', true, n)]);
       return [
-        resolveMelee(epeiste, c, epeiste.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune' }, cat),
-        resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([12], { ensuite: 50 }), 4, undefined, undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat),
+        resolveMelee(epeiste, c, epeiste.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune' }, cat),
+        resolveRanged(() => undefined, archer, c, archer.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), 4, undefined, undefined, undefined, 2, false, undefined, { deFace: false }, cat),
       ].map((r) => r.attackerDetail!.target);
     };
     const nu = cibles(0);
@@ -183,7 +183,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
     const archer = heros([grave('arc')], { id: 'e', kind: 'ennemi', pos: { x: 9, y: 0 } });
     archer.characteristics['capacite-de-tir'] = 70;
     const couverts = (['moyenne', 'totale', 'couvert-ou-a-terre'] as const).flatMap((rangee) => ligneDeRegle('cible-sous-couverture', rangee, { canal: 'distance' }, sous) ?? []);
-    const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([50], { ensuite: 50 }), 6, undefined, env, undefined, 2, false, undefined, undefined, { deFace: false }, sous).attackerDetail!.target);
+    const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desDe(desEnSuite([50], { ensuite: 50 })), 6, undefined, env, undefined, 2, false, undefined, { deFace: false }, sous).attackerDetail!.target);
     const DEFENSE = 'rune-maitresse-de-defense';
     const perte = (env?: LigneDeModificateur[]) => { const nu = cibles(DEFENSE, 0); return cibles(DEFENSE, 1, env).map((v, i) => v - nu[i]); };
     expect(perte()).toEqual([-30, -30, -30, 0]);
@@ -191,7 +191,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
     expect(couverts.map((l) => perte([l]))).toEqual(couverts.map((l) => ('dr' in l ? [-20, -20, -20, 0] : [-30, -30, -30, montantDe(l)])));
     expect(couverts).toHaveLength(coeur === '4e' ? 2 : 1);
     const epeiste = ennemi();
-    const enMelee = (n: number) => chacun(equipage(DEFENSE, n), (c) => resolveMelee(epeiste, c, epeiste.weapons[0], desEnSuite([50], { ensuite: 50 }), { defense: 'aucune' }, sous).attackerDetail!.target);
+    const enMelee = (n: number) => chacun(equipage(DEFENSE, n), (c) => resolveMelee(epeiste, c, epeiste.weapons[0], desDe(desEnSuite([50], { ensuite: 50 })), { defense: 'aucune' }, sous).attackerDetail!.target);
     expect(enMelee(1)).toEqual(enMelee(0));
   });
 });

@@ -4,6 +4,7 @@
  * sa plage. Au-delà de la séquence, chaque dé vaut 1. L'espion se lève par `vi.restoreAllMocks()`.
  */
 import { vi } from 'vitest';
+import { d100 } from '../engine/dice';
 import { battleRng } from './battleRng';
 
 export function imposerLesD100(...des: number[]): void {
@@ -18,3 +19,6 @@ export function lesDesA(d10: number, d100: number, corps: () => void): void {
     (max - min === 9 ? d10 : max - min === 99 ? d100 : min + Math.floor(((d100 - 0.5) / 100) * (max - min + 1))));
   try { corps(); } finally { espion.mockRestore(); }
 }
+
+/** Le d100 du RNG de bataille, tel que le jette la fenêtre du jeteur. */
+export const jeterLeD100 = (): number => d100(battleRng());

@@ -175,7 +175,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
   };
 
   const origines: Chapitre[] = (narratif.origines ?? []).length ? [{
-    id: 'origines', partie: 'joueur', titre: 'Qui êtes-vous ?',
+    id: 'origines', partie: 'joueur', titre: 'Où commence votre histoire ?',
     corps: narratif.origines!.map((o) => [`### ${o.titre}`, `*${o.sousTitre ? `${o.sousTitre.texte}. ` : ''}${o.lieu ? `On commence ${contracter('à', nomDuLieu(o.lieu.id))}.` : ''}*`, o.desc, ...(o.when ? [`**Ouverte à qui remplit ceci :** ${condition(o.when, null)}.`] : ['**Ouverte à tous.**'])].join('\n\n')).join('\n\n'),
   }] : [];
   const ambitions: Chapitre[] = (narratif.ambitions ?? []).length ? [{

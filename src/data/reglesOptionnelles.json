@@ -1369,6 +1369,20 @@
     "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
   },
   {
+    "id": "gages-equipement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Équipement des mercenaires (%)",
+    "ref": "LDB 75 l.5",
+    "maison": "LDB 75 l.5 fixe la paie d’un mercenaire sans dire qui paie l’équipement qu’il apporte. Par défaut, il ne coûte rien.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "hint": "Part de la valeur de son équipement qu’un membre engagé à gages demande en prime, une seule fois, à son engagement. Par défaut : 0 %."
+  },
+  {
     "id": "cout-de-la-guerre",
     "type": "reglesOptionnelles",
     "label": "Le coût de la guerre",
@@ -1688,6 +1702,20 @@
     "kind": "flag",
     "default": false,
     "hint": "À la clôture de l’interlude, tout l’argent restant aux héros est dépensé, hors dépôts ; les Revenus de l’interlude sont remis après, et le gîte et le couvert du repos de clôture sont payés. Désactivée, rien n’est gaspillé, et chaque jour de ce repos la compagnie de chaque héros paie le coût d’un jour de son Statut, ou il passe à l’entretien ordinaire."
+  },
+  {
+    "id": "operations-bancaires",
+    "type": "reglesOptionnelles",
+    "label": "Opérations bancaires",
+    "ref": "LDB 21 l.108-110 / LDB 23 l.164-170 / CRB 048 l.51 / ACE 12 l.45-49",
+    "source": {
+      "book": "livre-de-base",
+      "page": 192
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros place, planque ou engage son argent pendant l’interlude. Désactiver ferme tout nouveau dépôt ; l’argent déjà déposé se retire toujours."
   },
   {
     "id": "interlude-avancement-par-endeavour",
@@ -2232,6 +2260,17 @@
     "kind": "flag",
     "default": false,
     "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+  },
+  {
+    "id": "caractere-des-compagnons",
+    "type": "reglesOptionnelles",
+    "label": "Compagnons à caractère (maison)",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "maison": "GMB 36 l.154-156 offre ces tables à qui veut un personnage ou un groupe plus vivants, sans dire quand on les tire. Un compagnon qu’on engage arrive avec son trait, sa manie et un lien avec un autre engagé, jamais avec le héros d’un joueur (MyEdO/game#7915).",
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Quiconque s’engage à gages arrive avec un trait de caractère et une manie, et connaît déjà un autre engagé de votre compagnie. Rien n’y change les règles. Désactivée, un engagé n’a que ses chiffres."
   },
   {
     "id": "tables-de-personnage",

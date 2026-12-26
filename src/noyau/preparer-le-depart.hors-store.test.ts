@@ -60,6 +60,7 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     poser([etal()]);
     const { min, max } = { min: epargneDuGroupe(s()), max: 24_000 };
     const vises = depart().preparatifs.filter((p) => p.achat);
+    expect(depart().tout !== null, 'un seul achat a déjà son bouton').toBe(vises.length > 1);
     s().fenetreChoisir('preparatifs', 'acheter', TOUT);
     for (const p of vises) expect(depart().preparatifs.find((x) => x.id === p.id)!.present, p.id).toBeGreaterThan(p.present);
     const reste = toBrass(bourseOf(s().party[0]));

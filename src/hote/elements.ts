@@ -9,20 +9,23 @@ import type { IdDeMotif } from '../data/schemas/motifs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
 import {
-  humanizeRefus, type RaisonDuRefus,
+  humanizeRefus,
+  type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
-  entreeDe,
+  fenetreDuJeu,
   formatMoney,
   spellMoney,
   gardeRobe,
   heureImperiale,
   jourImperial,
   memoByRef,
+  rangeesAPoser,
   toDate,
   verbeDeJetDe,
   type Catalogue,
   type Coeur,
+  entreeDe,
 } from '../noyau/index';
 import type {
   CoutDeLaValeur,
@@ -43,10 +46,12 @@ import type {
 } from '../noyau/index';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
+import type { EtatPourLaProjection } from './projection';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 /** Les tons qu'une variation du thème de l'hôte dessine, chacun à son nom. */
 export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
@@ -76,7 +81,7 @@ export interface Ligne {
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
   evenement?: ChampDuKit<{ titre: string; de: string | null }>;
   /** Ce que le récit du groupe tait : un fait du tour où ni lui ni son lieu n'ont part, l'ordre qu'il vient de donner, des
-   *  tirages. MyEdO/game#7827 */
+   *  tirages, ce qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
   horsRecit?: ChampDuKit<true>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
@@ -185,6 +190,8 @@ export interface Jet {
   verdict: string | null;
   /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
   critique?: ChampDuKit<true>;
+  /** les chances d'un Test que le dé attend, dans la scène où l'on marche. Le kit les rend, Godot non (`ChampDuKit`). */
+  chances?: ChampDuKit<string>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -254,7 +261,7 @@ export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuver
 
 /** Un geste de la création : l'ouvrir sur un brouillon neuf, ou sur celui du héros du groupe `heroId` à éditer, jouer
  *  un geste de son brouillon, aller à une page, engager le héros dans le groupe. */
-export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
+export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string, origine?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
 
 /** Un geste sur le roster de l'hôte : recruter au groupe le héros d'une entrée, retirer l'entrée du roster, ou
  *  l'exporter en fichier, chacune par l'id de son héros ; demander le choix d'un fichier d'export à importer
@@ -640,6 +647,18 @@ export const appelDuGeste = (g: GesteDeLaFenetre): Appel => ({ type: g.verbe, ar
 
 /** Au-delà de ce nombre de valeurs, un choix se rend en liste plutôt qu'en rangée de boutons. */
 export const CHOIX_EN_BOUTONS = 7;
+
+/** Une rangée de la table que tire l'étape courante, et l'appel qui la pose. */
+export type RangeePosable = ReturnType<typeof rangeesAPoser>[number] & { jeu: Appel };
+
+/** Les rangées que le geste qui fixe le dé, s'il s'offre parmi `gestes`, laisse poser à l'étape courante de `etat`
+ *  (`rangeesAPoser`). */
+export function rangeesPosables(etat: EtatPourLaProjection, gestes: readonly GesteDeLaFenetre[]): RangeePosable[] {
+  const etape = fenetreDuJeu(etat)?.etape;
+  const fixer = gestes.find((g) => g.verbe === NOM_DE_VERBE.jetImposerLeResultat && g.ouvert && !g.raison);
+  const libre = fixer?.arguments.find((a) => a.saisie === 'nombre');
+  return etape && fixer && libre ? rangeesAPoser(etat, etape).map((r) => ({ ...r, jeu: { type: fixer.verbe, args: argumentsAvec(fixer, libre.nom, r.naturel) } })) : [];
+}
 
 /** La valeur `valeur` de l'argument `a` est-elle retenue : la valeur courante d'un choix ; d'une sélection, celle dont
  *  la liste ôte un membre à la liste courante (le clic qui le retire). */

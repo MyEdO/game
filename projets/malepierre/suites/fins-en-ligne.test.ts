@@ -6,6 +6,7 @@ import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { t } from '../../../src/i18n';
 import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { lire, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
+import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { demarrer } from '../page';
 import { partie } from '../partie';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
@@ -25,7 +26,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
    *  qu'aucun des `autres` ne lit au sien, puis la ferme. */
   const lireSaFin = async (texte: string, lui: Joueur, ...autres: Joueur[]) => {
     for (let n = 0; n < 60 && !lui.dit().includes(texte); n++) {
-      if (!lui.$('.table-en-ligne')) await lui.pas();
+      if (lui.$('[data-tour]:enabled')) await lui.ordonner();
+      else if (!lui.$('.table-en-ligne')) await lui.pas();
       else for (const j of autres) await j.mener();
     }
     expect(lui.dit(), `${lui.nom} lit sa fin`).toContain(texte);
@@ -66,7 +68,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
     await carl.ordonner();
     for (const j of invites) await j.mener();
-    expect([marc.titre(), ...invites.map((j) => j.$('[data-tour]:enabled') !== null)], 'la semaine 4 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 4 }), true, true]);
+    expect([marc.titre(), ...invites.map((j) => j.$(AUX_ORDRES) !== null)], 'la semaine 4 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 4 }), true, true]);
 
     await anna.ordonner();
     changer(monde(), (s) => {
@@ -88,10 +90,10 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     await anna.ordonner();
     await lireSaFin(PERDUE, anna, marc);
     expect(anna.tous('.gestes-de-la-table button').map((b) => b.textContent)).toEqual([]);
-    expect(marc.$('[data-tour]:enabled'), 'la semaine 1 de Marc').not.toBeNull();
+    expect(marc.$(AUX_ORDRES), 'la semaine 1 de Marc').not.toBeNull();
     await marc.ordonner();
     await marc.mener();
-    expect(marc.$('[data-tour]:enabled'), 'la semaine 2 de Marc').not.toBeNull();
+    expect(marc.$(AUX_ORDRES), 'la semaine 2 de Marc').not.toBeNull();
     expect(anna.titre()).toBe(t('ecran.table.semaine', { n: 2 }));
     expect(etats(anna)).toEqual([t('ecran.table.joue'), t('ecran.table.fini')]);
     fermerLesPages();
@@ -107,7 +109,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     await lui.choisir(MORDHEIM);
     await lui.ordonner();
     await lui.mener();
-    expect([lui.$('[data-tour]:enabled') !== null, elle.titre()], 'la semaine 3 de Marc').toEqual([true, t('ecran.table.semaine', { n: 3 })]);
+    expect([lui.$(AUX_ORDRES) !== null, elle.titre()], 'la semaine 3 de Marc').toEqual([true, t('ecran.table.semaine', { n: 3 })]);
     for (const nom of membresDeMarc) expect(elle.dit(), `Anna lit ${nom}`).not.toContain(nom);
     expect(nomDe(MORDHEIM)).toBe(elle.sieges()[1][1]);
   }, 300_000);

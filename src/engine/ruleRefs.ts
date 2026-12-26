@@ -241,6 +241,7 @@ export const TESTS_DE_REGLE = {
   'compagnies-franches': ['commander', 'defier'],
   diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  'suivre-une-bande': ['pister', 'se-cacher'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
   'guerison-des-blessures': ['aide-medicale'],

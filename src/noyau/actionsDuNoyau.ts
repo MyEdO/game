@@ -40,6 +40,7 @@ import type {
   IdDuClic,
   IdDePorte,
   IdDIndice,
+  IdDObjectif,
   IdDAmbition,
   IdDEtapeDAmbition,
   IdDeSorteDAmbition,
@@ -287,6 +288,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
+  /** Suit (`epingle`) l'objectif `objectifId` de la partie à la place d'un autre, ou n'en suit plus ; refusé, et dit, hors de la pile
+   *  (`rangeeInconnue`). MyEdO/game#7898 */
+  epinglerLObjectif: (objectifId: IdDObjectif, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
    *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
    *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
@@ -338,6 +342,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
    *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
   affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
+  /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
+   *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
+  designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
+  fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;

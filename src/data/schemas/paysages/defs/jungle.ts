@@ -1,69 +1,9 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, crete, hauteurEn, massif, n } from '../formes';
+import { alea, crete, feuille, fromager, massif, n, nappe, palme, palmier, rangee } from '../formes';
 import { lueur } from '../lueur';
-
-/** Un palmier, son pied en `(x, y)`, haut de `h`, son stipe qui penche et ses palmes tirées par `r`. */
-function palmier(x: number, y: number, h: number, r: () => number): string {
-  const [ex, tx, ty, lar] = [(r() - 0.5) * h * 0.34, x + (r() - 0.5) * h * 0.2, y - h * 0.5, Math.max(1.6, h * 0.026)];
-  const [cx, cy] = [x + ex, y - h * 0.8];
-  const stipe = `M${n(x - lar)} ${n(y)}Q${n(tx - lar * 0.6)} ${n(ty)} ${n(cx - lar * 0.5)} ${n(cy)}L${n(cx + lar * 0.5)} ${n(cy)}Q${n(tx + lar * 0.6)} ${n(ty)} ${n(x + lar)} ${n(y)}Z`;
-  const palmes = Array.from({ length: 9 }, (_, k) => {
-    const a = Math.PI * (1.08 + (k / 8) * 0.84) + (r() - 0.5) * 0.2;
-    const l = h * (0.34 + r() * 0.16);
-    return palme(cx, cy, l * Math.cos(a), l * Math.sin(a), l * (0.42 + r() * 0.3));
-  }).join('');
-  return stipe + palmes;
-}
-
-/** Une palme qui part de `(x, y)` vers `(dx, dy)` et retombe de `chute`, ses folioles en dents du dessous. */
-function palme(x: number, y: number, dx: number, dy: number, chute: number): string {
-  const point = (t: number) => [x + dx * t * 1.12, y + dy * (1 - (1 - t) ** 2) + chute * t ** 2.2] as const;
-  const long = Math.hypot(dx, dy);
-  const pas = Math.max(5, Math.round(long / 13));
-  const dos: string[] = [];
-  const ventre: string[] = [];
-  for (let k = 0; k <= pas; k++) {
-    const t = k / pas;
-    const [px, py] = point(t);
-    dos.push(`${n(px)} ${n(py)}`);
-    const pend = long * 0.24 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)) * (k % 2 ? 1 : 0.3);
-    ventre.push(`${n(px + Math.sign(dx || 1) * pend * 0.25)} ${n(py + pend + 1)}`);
-  }
-  return `M${dos.join('L')}L${ventre.reverse().join('L')}Z`;
-}
-
-/** Un fromager, son pied en `(x, y)`, haut de `h` : ses contreforts, son fût et sa ramure en étages tirée par `r`. */
-function fromager(x: number, y: number, h: number, r: () => number): string {
-  const l = h * 0.035;
-  const fut = `M${n(x - l * 3.4)} ${n(y)}Q${n(x - l * 1.1)} ${n(y - h * 0.1)} ${n(x - l)} ${n(y - h * 0.3)}L${n(x - l * 0.8)} ${n(y - h * 0.9)}L${n(x + l * 0.8)} ${n(y - h * 0.9)}L${n(x + l)} ${n(y - h * 0.3)}Q${n(x + l * 1.1)} ${n(y - h * 0.1)} ${n(x + l * 3.4)} ${n(y)}Z`;
-  const etages = [[0, 0.86, 0.34], [-0.2, 0.78, 0.22], [0.2, 0.74, 0.24], [0, 0.95, 0.24]].map(([dx, dy, w]) => nappe(x + dx * h, y - dy * h, w * h, h * 0.07, r)).join('');
-  return fut + etages;
-}
-
-/** Une nappe de feuillage, centrée en `(x, y)`, large de `2 l`, haute de `h`, son dessus bosselé par `r`. */
-function nappe(x: number, y: number, l: number, h: number, r: () => number): string {
-  const bosses = 9;
-  let d = `M${n(x - l)} ${n(y)}`;
-  for (let k = 1; k <= bosses; k++) {
-    const [xa, xb] = [x - l + (2 * l * (k - 0.5)) / bosses, x - l + (2 * l * k) / bosses];
-    d += `Q${n(xa)} ${n(y - h * (0.9 + r() * 1.1) * (0.5 + Math.sin((Math.PI * (k - 0.5)) / bosses)))} ${n(xb)} ${n(y - h * 0.6 * Math.sin((Math.PI * k) / bosses))}`;
-  }
-  return `${d}Q${n(x)} ${n(y + h * 0.7)} ${n(x - l)} ${n(y)}Z`;
-}
-
-/** Une grande feuille du premier plan, qui part de `(x, y)` à l'angle `a` (radians), longue de `l`, large de `w`. */
-const feuille = (x: number, y: number, a: number, l: number, w: number): string => {
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  const p = (u: number, v: number) => `${n(x + c * u - s * v)} ${n(y + s * u + c * v)}`;
-  return `M${p(0, 0)}C${p(l * 0.2, -w)} ${p(l * 0.7, -w)} ${p(l, 0)}C${p(l * 0.7, w)} ${p(l * 0.2, w)} ${p(0, 0)}Z`;
-};
 
 /** L'ordonnée où pose le campement. */
 const SOL = 610;
-
-/** Une rangée d'arbres sur la crête `ligne` : `nombre` pieds tirés par `r`, chacun dessiné par `arbre` de `h` à `h + dh`, hors de `trouee`. */
-const rangee = (ligne: [number, number][], nombre: number, h: number, dh: number, r: () => number, arbre: typeof palmier, trouee: [number, number] = [0, 0]): string =>
-  Array.from({ length: nombre }, () => { const x = r() * 1600; return x > trouee[0] && x < trouee[1] ? '' : arbre(x, hauteurEn(ligne, x) + 6, h + r() * dh, r); }).join('');
 
 /** La clairière d'une halte dans la jungle, la nuit : la canopée et ses brumes, les palmiers et les fromagers, le feu, la toile
  *  tendue et les dormeurs, puis les feuilles et les lianes du premier plan. */

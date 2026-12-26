@@ -4685,7 +4685,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     expect(casc.participants[0].participants!.every((r) => r.difficulty === 'intermediaire')).toBe(true);
     expect(casc.participants[0].participants!.every((r) => r.interactive)).toBe(true); // aucun jet hors de portée du joueur
     let guard = 0;
-    while (get().pendingCascade?.purpose === 'seaExposure' && guard++ < 40) stepCascade();
+    while (get().pendingCascade && !get().pendingRest && guard++ < 60) stepCascade(); // une Blessure critique du froid s’ouvre par-dessus
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
   });
 

@@ -32,13 +32,13 @@ import { applyHealWounds, pionsRetiresParSoins, retraitParSoins } from '../../en
 import { rollMeleeAttacker, tueDOffice, type AttackResult } from '../../engine/combat';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { critiquesDuCoup } from '../../engine/critical';
-import { makeRNG } from '../../engine/dice';
+import { makeRNG, d100 } from '../../engine/dice';
 import { elanDe } from '../../engine/elan';
 import { elanFixe } from '../../engine/elan.testkit';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { draineCascade } from '../cascade.testkit';
+import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { TIME_COST } from '../../engine/timeCost';
 import { emptyScene } from '../monde/scene';
 import { jetsEnVue } from '../jetsEnVue';
@@ -327,6 +327,7 @@ describe('la Blessure critique d’une perte hors coup (CRB 038 l.9 ; CRB 042 l.
     const banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({ party: [porteur(cat, etats, { wounds: blessuresDeBase(30, blessures) })], battle: null });
     banc.getState().avancerLeTemps(1);
+    draineEtapes(banc.getState, 200, (e) => (e.target == null ? undefined : 1));
     const h = banc.getState().party.find((c) => c.id === 'porteur')!;
     return [h.criticalWounds ?? 0, h.wounds.current, !!h.dead, h.conditions.map((e) => `${e.id}:${e.value ?? 1}`).sort()];
   };
@@ -438,7 +439,7 @@ describe('heuresParDefaut : la durée d’un pion posé sans durée (CRB 042 l.1
 
 describe('la cible sans défense (CRB 036 l.183-187)', () => {
   const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-  const frappe = (cat: Catalogue) => rollMeleeAttacker(combattantDeTest({ id: 'a', characteristics: { 'capacite-de-combat': 40 } }), porteur(cat, [['inconscient', 1]]), epee, makeRNG(7), undefined, [], undefined, cat);
+  const frappe = (cat: Catalogue) => rollMeleeAttacker(combattantDeTest({ id: 'a', characteristics: { 'capacite-de-combat': 40 } }), porteur(cat, [['inconscient', 1]]), epee, d100(makeRNG(7)), undefined, [], undefined, cat);
   it('au 5e, l’attaquant prend la réussite au meilleur DR, Critique compris', () => {
     const r = frappe(CRB);
     expect([r.roll, r.success, r.isDouble]).toEqual([11, true, true]);
