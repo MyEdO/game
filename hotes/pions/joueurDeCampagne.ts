@@ -34,7 +34,7 @@ import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, HALTE_SLOT, lireLaSauve
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { zonesDeLaFiche } from '../../src/hote/fiche';
 import { enCommun, ficheEnScene } from '../../src/hote/ficheEnScene';
-import { enLettres } from '../../src/lib/enLettres';
+import { enLettres } from '../kit/enLettres';
 import { t } from '../../src/i18n';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
 import { COMMANDES, TOUCHES_DU_LIEU, type MotsDesCommandes } from '../kit/commandes';

@@ -8,7 +8,7 @@
 import type { Choix } from '../../src/hote/elements';
 import type { MarcheurEnScene, NominationsEnScene } from '../../src/hote/enScene';
 import type { CommunDesMembres } from '../../src/hote/ficheEnScene';
-import { enLettres } from '../../src/lib/enLettres';
+import { enLettres } from './enLettres';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import {

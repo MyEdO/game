@@ -3,7 +3,21 @@
  * porteur, sa charge et sa bourse, ce que lui coûte une Augmentation, et la chose ouverte par ce qu'en dit le livre, une arme par ses
  * Atouts, ses Défauts et son Test.
  */
-import { catalogueDu, ficheDuPorteur, humanizeRefus, LOCALISATIONS_DE_COUP, maxEncumbrance, membreParId, porteurEnVue, rangeSpecLabel, totalEncumbrance, type CatalogueDeLaPartie, type FicheDuPorteur, type Jeu, type Renvoyable } from '../noyau/index';
+import {
+  catalogueDu,
+  ficheDuPorteur,
+  humanizeRefus,
+  LOCALISATIONS_DE_COUP,
+  maxEncumbrance,
+  membreParId,
+  porteurEnVue,
+  rangeSpecLabel,
+  totalEncumbrance,
+  type CatalogueDeLaPartie,
+  type FicheDuPorteur,
+  type Jeu,
+  type Renvoyable,
+} from '../noyau/index';
 import { testSkillLabel } from '../data/index';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';

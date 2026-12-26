@@ -1,7 +1,18 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { DessinsDeLHote } from './elements';
-import { appelDeScene, bourseDeScene, ligneDeScene, outilDeScene, piedDeScene, pucesDeScene, rondDeScene, scoresDeScene, tuileDeScene, vieDeScene } from './piecesDeScene';
+import {
+  appelDeScene,
+  bourseDeScene,
+  ligneDeScene,
+  outilDeScene,
+  piedDeScene,
+  pucesDeScene,
+  rondDeScene,
+  scoresDeScene,
+  tuileDeScene,
+  vieDeScene,
+} from './piecesDeScene';
 
 const DESSINS = {
   icone: (id: string) => ({ trace: `<path id="${id}"/>` }), portrait: (id: string) => `<div class="portrait">${id}</div>`, figurine: (id: string) => `<svg class="figurine">${id}</svg>`,
