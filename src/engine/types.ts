@@ -2343,9 +2343,11 @@ export interface Combatant {
   nextActionPenalty?: number;
   /** L'entité qui lui retire sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide,
    *  Soutien), et si cette Action est prise par un autre geste ou perdue. VDM 02 l.139 */
-  loseNextAction?: EffectSource & { cause: 'prise' | 'perdue' };
-  /** L'entité qui lui fait perdre son prochain Mouvement, consommée à l'ouverture de son tour (Oups! 61-70, op `loseTurn`, Tir rapide, poussée d'engin). */
-  loseNextMovement?: EffectSource;
+  loseNextAction?: NonNullable<Combatant['loseNextMovement']> & { cause: 'prise' | 'perdue' };
+  /** L'entité qui lui fait perdre son prochain Mouvement, consommée à l'ouverture de son tour (Oups! 61-70, op `loseTurn`, Tir rapide, poussée d'engin).
+   *  `ceRound` (op `loseTurn`, `ceRound`) : la perte de ce Round, `seule` ou en plus de celle du prochain tour (`aussi`),
+   *  que le crochet `end-of-round` efface. */
+  loseNextMovement?: EffectSource & { ceRound?: 'seule' | 'aussi' };
   /** Agira en dernier au prochain Round (Oups! 21-40). */
   actLastNextRound?: boolean;
   /** Rounds consécutifs passés à 0 PB sans soin (→ Inconscient après BE rounds). */

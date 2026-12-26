@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { attackModifiers } from '../engine/combat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -43,7 +44,7 @@ function combat(bete: Combatant): Combatant {
 }
 const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { kind: 'ennemi' as const });
 const frapper = (bete: Combatant, cle: string) => {
-  appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, margin: 12, indice: 2 });
+  appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, indice: 12, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
   draineEtapes(get, 10);
 };
 

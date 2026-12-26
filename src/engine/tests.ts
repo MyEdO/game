@@ -144,6 +144,9 @@ export interface TestResult {
   forcee?: true;
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
+  /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
+   *  (Menace) (LDB 10 l.1020 ; CRB 021 l.514). Absent d'une réussite achetée ou d'un dé compté. */
+  sansDe?: true;
   /** La seconde lecture d'un Test combiné, jugée sur le même d100 (`combinerLesTests`), absente d'un Test simple.
    *  LDB 12 l.206 */
   secondeLecture?: JetPose;
@@ -309,10 +312,10 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
 }
 
 /** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu, les
- *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou la réussite d'office que le porteur prend à ce DR
- *  (`reussite`, CRB 021 l.514), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
+ *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou sa réussite d'office au DR `reussite.sl`, qui `emporte`
+ *  un Test opposé (CRB 021 l.514) ou s'y compare au DR (LDB 85 l.142 ; LDB 12 l.160), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet) => { roll: number; dr: number; solde: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet) => { roll: number; dr: number; solde: number; echec?: true; reussite?: { sl: number; emporte: boolean }; cible?: Cible } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -409,7 +412,7 @@ function jugerLeDe(
   const module = modulateur?.(jet, roll, cible, enRelance ? { relance: true } : {});
   const m = module && impose ? { ...module, roll } : module;
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
-  if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(jet, 1, m.cible ?? cible, { impose: m.reussite }, base, policy, cat), dOffice: true });
+  if (m?.reussite) return observer(jet, { ...reussiteForcee(jet, 1, m.cible ?? cible, { impose: m.reussite.sl }, base, policy, cat), sansDe: true, ...(m.reussite.emporte ? { dOffice: true as const } : {}) });
   const { cible: c, range } = sousLesPartsDuPorteur(jet, m?.cible ?? cible);
   // CRB 038 l.284+302. Même la bande de réussite automatique ne rend pas la parole.
   if (m?.echec) {
@@ -666,15 +669,17 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
 
 /** Ce qu'un jet neuf reçoit de son porteur, hors de sa cible : le solde net de ses sources d'Avantage et de Désavantage,
  *  ses modificateurs de DR, ceux d'une seule réussite, et le Test jeté deux fois. CRB 024 l.50-54 ; LDB 10 l.19 ; VDM 07 l.422 */
-export interface ModulationDuJet extends Readonly<Pick<ReturnType<LectureDuPorteur>, 'deuxJets'>> { readonly solde: number; readonly dr: number; readonly reussite?: number }
+export interface ModulationDuJet extends Readonly<Pick<ReturnType<LectureDuPorteur>, 'deuxJets'>> { readonly solde: number; readonly dr: number; readonly reussite?: number; readonly office?: number }
 
 /** L'issue du dé `roll` contre `cible`, modulé comme `jeterLeDe` le module (`moduleParLeSolde`), sans porteur ni
  *  observateur : l'atome des probabilités et des espérances. CRB 024 l.50-63 */
 export function issueModulee(
   roll: number, cible: Cible, modulation: ModulationDuJet, base: number | undefined, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
+  const { dr, reussite = 0, office } = modulation;
+  if (office !== undefined) return reussiteForcee({ porteur: null, teste: { puissance: true } }, 1, fabriquerCible({ ...cible, reussite: cible.reussite + dr + reussite }), { impose: office }, base, policy, cat);
   const m = moduleParLeSolde(roll, cible, modulation.solde, policy);
-  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + modulation.dr, reussite: cible.reussite + (modulation.reussite ?? 0) }), base, policy, cat);
+  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr, reussite: cible.reussite + reussite }), base, policy, cat);
 }
 
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
@@ -683,11 +688,11 @@ export function issueModulee(
  *  Test se jette deux fois (`jeterLeD100`). CRB 024 l.50-54 ; VDM 07 l.422 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  { solde = soldeDesSources(cible.sources), dr = 0, deuxJets }: Partial<ModulationDuJet> = {}, requis = 0,
+  { solde = soldeDesSources(cible.sources), dr = 0, deuxJets, office }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
   const des = Array.from({ length: 100 }, (_, i) => i + 1);
-  const reussis = des.filter((r) => auDRRequis(issueModulee(r, cible, { solde, dr }, undefined, p, cat), requis));
+  const reussis = des.filter((r) => auDRRequis(issueModulee(r, cible, { solde, dr, office }, undefined, p, cat), requis));
   if (!deuxJets) return reussis.length / 100;
   const rangs = des.map((r) => rangDeLIssue(evaluateTest(r, cible, undefined, p, cat)));
   const paires = (r: number): number => rangs.reduce((n, x) => n + (x >= rangs[r - 1] ? 1 : 0) + (x > rangs[r - 1] ? 1 : 0), 0);
@@ -718,6 +723,7 @@ export function seuilDeReussite(m: { target: number; drComptes?: number }, polic
 
 /** Le plus haut dé qui réussit contre `cible` (avant bornage), modulé comme `probabiliteDeReussite` (`modulation`). CRB 024 l.50-54 */
 export function seuilModule(cible: Cible, modulation: ModulationDuJet, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  if (modulation.office !== undefined) return 100;
   const p = policy ?? getTestPolicy(cat);
   const { dr } = moduleParLeSolde(100, cible, modulation.solde, p);
   return seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
@@ -739,7 +745,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture' | 'sansDe'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -756,12 +762,13 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.sources?.length ? { sources: t.sources } : {}),
     ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),
     ...(t.forcee ? { forcee: true as const } : {}),
+    ...(t.sansDe ? { sansDe: true as const } : {}),
     ...(t.secondeLecture ? { secondeLecture: t.secondeLecture } : {}),
   };
 }
 
 const COMPOSANTES_MESUREES: readonly string[] = Object.keys({
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
 } satisfies Record<keyof CibleMesuree, true>);
 /** `porteur` sans la cible mesurée du jet qu'il range : le jet qui le remplace n'en garde aucune composante. */
 export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof CibleMesuree> =>
@@ -1026,7 +1033,7 @@ const DE_DE_L_ECHEC_DECIDE = 98;
  *  (`LectureDuPorteur`) : une réussite à son DR (`reussiteForcee`), ou un échec, qu'elles ne changent pas en réussite.
  *  LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export function deciderLeTest(jet: JetDeTest, cible: Cible, { issue, sl }: IssueDecidee, base?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  if (issue === 'reussite') return observer(jet, reussiteForcee(jet, 1, cible, { impose: sl }, base, undefined, cat));
+  if (issue === 'reussite') return observer(jet, { ...reussiteForcee(jet, 1, cible, { impose: sl }, base, undefined, cat), sansDe: true });
   const p = getTestPolicy(cat);
   const { cible: c, range } = sousLesPartsDuPorteur(jet, cible);
   const { drComptes: _dr, ...e } = evaluateTest(DE_DE_L_ECHEC_DECIDE, c, base, p, cat);

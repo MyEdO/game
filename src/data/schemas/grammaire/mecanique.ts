@@ -516,6 +516,15 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
   de: { label: 'Caractéristique remplacée' },
   par: { label: 'Caractéristique testée' },
 }), { raison: 'la Caractéristique substituée aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 6165 });
+/** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
+ *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
+export const reussiteDOfficeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  caracteristiques: listeSansCle(z.array(charKeySchema).min(1)),
+  dr: z.number().int().min(0).optional(),
+}), {
+  caracteristiques: { label: 'Caractéristiques réussies d’office' },
+  dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR' },
+}), { raison: 'la réussite d’office aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 7422 });
 /** La quantité `formule` gagnée à chaque tranche de `every` DR (`quantiteParDR`, `engine/formule.ts`) : les mètres d'une
  *  distance, d'un mur, d'un rayon ou d'une chute, le nombre d'un récit, les cibles d'une répartition, les niveaux d'un Talent. LDB 47 l.17, l.479, l.519 ; VDM 06 l.427, l.518 */
 const formuleParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), formule: formuleSansTirageSchema, de: drLuSchema.optional() }), {
@@ -1195,6 +1204,8 @@ const DECLARATIONS_D_OPS = {
   sansDefense: nommerChamps(z.strictObject({ op: z.literal('sansDefense') }), { op: { label: "opération" } }),
   /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
   conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
+  /** Les Localisations que le porteur n'a pas : le coup d'arme qui y tombe rate (`localisationsAbsentes`). EERC 030 l.39 ; EDOC 12 l.102 */
+  localisationAbsente: nommerChamps(z.strictObject({ op: z.literal('localisationAbsente'), localisations: listeSansCle(z.array(hitLocationSchema).min(1)) }), { op: { label: "opération" }, localisations: { label: "Localisations absentes" } }),
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -2647,7 +2658,8 @@ const DECLARATIONS_D_OPS = {
   echecDExposition: nommerChamps(z.strictObject({ op: z.literal('echecDExposition'), volet: genreDExpositionSchema, retire: z.literal(true).optional() }), { op: { label: "opération"  }, volet: { label: "volet" }, retire: { label: "retranché", hint: "Le dernier Test d’Exposition raté ne compte plus" } }),
   /** LDB 85 l.325, l.447 */
   damageWornGear: nommerChamps(z.strictObject({ op: z.literal('damageWornGear') }), { op: { label: "opération"  } }),
-  loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  } }),
+  /** `ceRound` : ce Round seul, l'actif perdant ce qui lui reste de son tour ; absent, le prochain tour. EERC 022 l.59 */
+  loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional(), ceRound: z.literal(true).optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  }, ceRound: { label: "ce Round seulement" } }),
   noBreath: nommerChamps(z.strictObject({ op: z.literal('noBreath') }), { op: { label: "opération"  } }),
   noHunger: nommerChamps(z.strictObject({ op: z.literal('noHunger') }), { op: { label: "opération"  } }),
   /** LDB 10 l.139 */
@@ -5909,7 +5921,7 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR est touché en mêlée alors que son Test opposé de défense a réussi (`jouerLApresCoup`) ; `elanEnJeu` dit s'il
    *  avait le Momentum avant la touche. CRB 021 l.522 */
   onToucheMalgreLaDefense: 'Touché malgré sa défense réussie',
-  /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.margin` = le
+  /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.issue.sl` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`
    *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 16 l.152-158) réagissent à
    *  `slThreshold(≤-2)`/`(≤-4)`/`(≤-6)`. Émis par `jouerLIssueDuTest` (noyau/triggeredEffects), qui garde
@@ -6340,6 +6352,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   conditionWard: 'Immunité à des États',
   damageArmour: 'Entamer l’armure',
   echecDExposition: 'Échec d’un Test d’Exposition',
+  localisationAbsente: 'Localisations absentes',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',
   banish: 'Bannir (retirer du jeu)',

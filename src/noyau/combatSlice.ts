@@ -315,7 +315,11 @@ import {
   castBlockedBy,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
-import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import {
+  ligneSansJet,
+  ISSUE_AVANT_LE_JET,
+} from '../engine/tests';
+import { issueDeLaCible, type IssueDeTest } from '../engine/issueDeTest';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -1715,7 +1719,7 @@ export function createCombatSlice(get: Get, set: Set) {
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
-        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
+        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? (pose?.ceRound ? { ...pose, ceRound: 'seule' } : undefined);
         if (c.id in snap.visee) c.aiming = snap.visee[c.id]; // CRB 036 l.175
         if (pose && !c.loseNextMovement) {
           rendus.push(ev('detail', entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what: 'movement' }, valeur: -1 }, { entite: pose }), c.id));
@@ -3850,9 +3854,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const pco = get().pendingCastOpposition;
       const pc = get().pendingCast;
       if (!pco || !pc) return;
-      // Issue par cible (résisté + marge de DR) → portée par `pendingCast.opposedOutcome`, lue par applyCast.
-      const outcome: Record<string, { resisted: boolean; margin: number }> = {};
-      for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
+      // Issue par cible → portée par `pendingCast.opposedOutcome`, lue par applyCast.
+      const outcome: Record<string, IssueDeTest> = {};
+      for (const { id, result } of pco.participants) if (result) outcome[id] = issueDeLaCible(result.oppose, { resiste: result.resisted, marge: result.margin }, get().catalogue);
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
       get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
     },

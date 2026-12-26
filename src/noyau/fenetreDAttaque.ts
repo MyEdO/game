@@ -62,6 +62,7 @@ import {
   crowdMod,
   bestRangedDefense,
   locationLabel,
+  localisationsAbsentes,
   peutRetenirSesCoups,
   attackTestOf,
   isHelplessTarget,
@@ -85,7 +86,8 @@ import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tab
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
-import { retraitsDits } from '../engine/weaponDamage';
+import { effectiveWeapon, retraitsDits } from '../engine/weaponDamage';
+import { immuniteAuCoup } from '../engine/immunites';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
@@ -111,11 +113,17 @@ export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, bra
 /** Un lieu qu'une attaque peut viser : la Localisation d'un corps, ou l'emplacement d'une coque. */
 type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
 
+/** Les Localisations que `c` a, dans l'ordre de l'écran. EERC 030 l.39 ; EDOC 12 l.102 */
+const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
+  const absentes = localisationsAbsentes(c, cat);
+  return LOCALISATIONS_A_L_ECRAN.filter((l) => !absentes.has(l));
+};
+
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
  *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire ; aucun sur un autre objet inanimé ni sur
  *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
-  if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  if (!isInanimate(cible)) return localisationsDe(cible, cat).map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
   if (!table) return [];
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
@@ -176,6 +184,8 @@ export interface FenetreDAttaque {
   sansLaCorde: BasculeNommee | null;
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
+  /** L'Immunité de la victime qui annulera le coup (`immuniteAuCoup`), `null` sinon. LDB 85 l.174 ; CRB 115 l.142 */
+  sansEffet: string | null;
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
@@ -310,6 +320,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu, cible);
+  const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
@@ -374,6 +385,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle?.combatants ?? [], cat)
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
+    sansEffet: immunite ? t('attaque.sansEffet', { type: refLabel('damageTypes', { id: immunite }, undefined, cat) }) : null,
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,
@@ -420,7 +432,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     attente: hasard ? t('attaque.toucheAuHasard', { victimes: hasard.map((c) => garanti(nomEnVue(s, c.id), c.id, 'victime possible du tir')).join(', ') })
       : res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
     critiqueALocaliser: aLocaliser
-      ? choix('localisationDuCritique', aLocaliser.lieu, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+      ? choix('localisationDuCritique', aLocaliser.lieu, localisationsDe(victime, cat).map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
     localisationAuPalier: localisationAuPalierOuverte(s, pa, attaquant, cible)
       ? choix('localisationAuPalier', pa.localisationAuPalier ?? lance?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))

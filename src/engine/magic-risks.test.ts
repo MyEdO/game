@@ -24,8 +24,8 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const SORT_DU_TEST = 'sort-de-caracteristique-du-test';
 const PRIERE_DU_TEST = 'priere-de-caracteristique-du-test';
 const GROUPE_D_ARMURE_DU_TEST = 'armure-metallique-de-test';
-const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
-  ...LIVRE_D_INCANTATION,
+const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: LivreDeTest['coeur']) => catalogueDeTest({
+  ...LIVRE_D_INCANTATION, coeur,
   regles,
   'domains.json': [
     { id: 'brume-de-test', label: 'Ombres', type: 'domains', wind: 'Ulgu' },

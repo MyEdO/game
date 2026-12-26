@@ -125,6 +125,7 @@ import {
   jetPose,
   type IssueDecidee,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
@@ -578,7 +579,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 /** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
  *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {
@@ -589,6 +590,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
     roll: b.roll,
     sl: b.sl,
     success: b.success,
+    ...(result.sansDe && b.success ? { sansDe: true as const } : {}),
   };
 }
 
@@ -1531,10 +1533,11 @@ export function startCascade(
  *  figé qui s'y oppose (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ;
  *  LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
+  const { catalogue } = get();
   const pecheDe = (actorId: string): number => porteurParId(get(), actorId)?.sinPoints ?? 0;
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
-      verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
+      verbe: 'issueDuTest', actorId, issue: issueDeTest(result, { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
       ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
     }]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
@@ -1544,7 +1547,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   return [
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
-      verbe: 'issueDuTest' as const, actorId: attackerId, reussi: !result.success, sl: aT.sl, de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
+      verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
       ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
     }] : []),
   ];

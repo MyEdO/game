@@ -6,7 +6,7 @@
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops';
-import type { AttackResult } from '../../engine/combat';
+import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { PendingAttack } from '../pendings';
@@ -221,7 +221,7 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
   const ad = res.attackerDetail;
   const dd = res.defenderDetail;
   if (arme.type !== 'melee' || !dd) return false;
-  return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
+  return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit && !rateSurLocalisationAbsente(res)) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
 }
 
 /** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : un coup `rate`, sans

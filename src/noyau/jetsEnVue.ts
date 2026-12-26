@@ -165,6 +165,8 @@ export interface DeDuTest {
   /** Le palier Stupéfiant du Tableau des Résultats (`palierDuJet`), publié avec le DR d'un Test. LDB 12 l.104-114, l.127 */
   stupefiant?: true;
   forcee?: true;
+  /** Réussi sans que le dé compte (`TestResult.sansDe`). */
+  sansDe?: true;
   /** Le jet est critique : une Incantation Critique (`incantationCritique`) ou une Focalisation critique
    *  (`TablesDuJeu.critiques`). LDB 46 l.26-32, l.136 */
   critique?: true;
@@ -915,6 +917,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
       d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
       ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
       ...(forcee ? { forcee: true } : {}),
+      ...(r.sansDe ? { sansDe: true } : {}),
       ...(critique ? { critique: true } : {}),
     } : null,
     ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: seuilDuDe, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
