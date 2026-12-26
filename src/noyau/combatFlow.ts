@@ -353,6 +353,7 @@ import {
   prixDuTourbillon,
   esquiveDegage,
   chaosDomainOf,
+  knownShanties,
 } from '../engine/combatFeatures/dispatch';
 import {
   runMultiplier,
@@ -632,6 +633,8 @@ import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical'
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import {
+  auditoireDuChant,
+  chanteurDuNavire,
   endShanty,
   membreDuBord,
   porteurDuPoste,
@@ -1208,6 +1211,7 @@ import {
   valeurNetteDeZone,
   FRIENDLY_FIRE_AVERSION,
   bestAttackEV,
+  opValue,
 } from './monde/aiSpellValue';
 import {
   spellIsOffensive,
@@ -7942,17 +7946,11 @@ export function adversaireAuContact(get: Get, c: Combatant): Combatant | undefin
   return maxBy((battle?.combatants ?? []).filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !isInanimate(t) && !!t.pos && !!c.pos && distanceDeContact(scene, c, t, cat) <= 1), (t) => -t.wounds.current)?.item;
 }
 
-/** La manœuvre `def` déplace-t-elle un combattant (op `teleport`) ? L'automate, qui ne choisit pas la case d'arrivée, n'en
- *  joue aucune. HEPG 30 */
-const manoeuvreTeleporte = (def: ManeuverDef | undefined): boolean =>
-  !!def && maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'teleport'));
-
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
  *  pour une manœuvre à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que vise
  *  `resolveManeuver` sans clic ; pour une manœuvre centrée sur une cible, celle où elle vaut le plus (`valeurDeLaZone`), la
  *  plus proche à valeur égale, aucune si elle ferait plus de mal aux siens. LDB 85 l.318 */
 function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): Combatant | undefined {
-  if (offre.def && manoeuvreTeleporte(offre.def)) return undefined;
   if (offre.freeManeuverId) return freeAttackTarget(scene, battle, c, offre.freeManeuverId, cat);
   const foes = battle.combatants.filter((t) => peutPrendrePourCible(c, t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
     && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, voile, c, offre.def, t, cat)));
@@ -9681,6 +9679,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestesDesEffets(enemy).length
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
     : [];
+  const surSoi = ouvertes.flatMap((o) => (o.args.maneuverId ? [o.args.maneuverId] : []));
   // Géométrie porteuse (Combat monté, LDB 14) → empreinte + Mouvement + cases bloquées.
   const geom = mountOf(battle, enemy) ?? enemy;
   const auContact = adversairesEngages({ active: enemy, battle }, get().catalogue).length > 0;
@@ -9765,7 +9764,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
           : 'single';
     spells.push({
       id: data.id, ...(supportUid !== undefined ? { supportUid } : {}), ...(prixDeLaLecture ? { prixDeLaLecture } : {}), data: typeof shape === 'object' ? sortDansSaZone(data) : data, range: porteePropreDuSort(enemy, data, echelleDe(scene), get().catalogue) ?? porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
-      ...arriveeEsperee(get, enemy, data), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
+      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(get, data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0]))) } : {}),
@@ -9809,7 +9808,9 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
     // Les manœuvres sur soi et les gestes de ses effets que la barre du joueur lui offre ouverts, désignés par leur argument
     // (`maneuverId`, `gesteOffertId`) (#5042).
-    manoeuvresSurSoiOffertes: ouvertes.flatMap((o) => (o.args.maneuverId && !manoeuvreTeleporte(entreeDe('maneuvers', o.args.maneuverId, get().catalogue)) ? [o.args.maneuverId] : [])),
+    manoeuvresSurSoiOffertes: surSoi,
+    arriveesDesManoeuvres: Object.fromEntries(selfManeuversOf(enemy, get().catalogue).filter((m) => surSoi.includes(m.id)).map((m) =>
+      [m.id, arriveeEsperee(get, enemy, maneuverEffects(m).flatMap((e) => spellOps(e.flow, 'caster'))).arrivee])),
     gestesOfferts: ouvertes.flatMap(({ args: { gesteOffertId, targetId } }) => {
       const geste = gesteOffertId && gestesDesEffets(enemy).find((g) => g.id === gesteOffertId);
       if (!geste) return [];
@@ -12341,10 +12342,11 @@ function meilleureArrivee(scene: Scene, battle: BattleState, lanceur: Combatant,
   return maxBy((ailleurs.length ? ailleurs : [...possibles.keys()]).map(tileFromKey), (p) => signe * (valeurDeLArrivee(scene, battle, c, op, p, cat) - reste));
 }
 
-/** Ce que vaut pour le lanceur conduit par le moteur l'arrivée où le porte `spell` (`CastableSpell.arrivee`). */
-function arriveeEsperee(get: Get, lanceur: Combatant, spell: SpellData): { arrivee?: number } {
+/** Ce que vaut pour le lanceur conduit par le moteur l'arrivée où le portent les `ops` d'un Sort ou d'une manœuvre qu'il
+ *  joue (`OpEvalCtx.arrivee`). */
+function arriveeEsperee(get: Get, lanceur: Combatant, ops: readonly GameOp[]): { arrivee?: number } {
   const { battle, scene, catalogue: cat } = get();
-  const op = spellOps(spell.effects, 'caster').find((o): o is OpDeTeleportation => o.op === 'teleport');
+  const op = ops.find((o): o is OpDeTeleportation => o.op === 'teleport');
   if (!op || !battle || !scene || !lanceur.pos) return {};
   const cases = casesDansLaPortee(formulaExpectation(op.meters, lanceur, cat), echelleDe(scene));
   return { arrivee: meilleureArrivee(scene, battle, lanceur, lanceur, op, arriveesPossibles(scene, battle, lanceur, op, cases, cat), cat)?.value ?? 0 };
@@ -14064,10 +14066,10 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
  *  son Action de plus (`prendreLActionDePlus`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, un geste gratuit encore voulu se joue
- *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
+ *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus, un véhicule ou un hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
-  if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
+  if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   const battle = get().battle!;
@@ -14221,15 +14223,16 @@ function deplacerPuisSuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<
 
 /** La re-décision du tour de l'IA : quand le geste lui refuse une case ou une cible, elle est écartée
  *  (`TourEnCours.casesRefusees`, `ciblesRefusees`) ; le tour resté sans suite se re-décide tel quel. Au plus
- *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit, comme celui d'un véhicule, que la décision ne conduit pas. */
+ *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit. */
 function redeciderLeTour(get: Get, set: SetFn, enemy: Combatant, refus?: { case: Pt } | { cibleId: string }): void {
   if (tourPasse(get().battle!, enemy)) return;
   const tour = tourEnCoursDe(get().battle!, enemy.id);
-  if (!tour || isVehicle(enemy)) return advanceTurn(get, set);
+  if (!tour) return advanceTurn(get, set);
   if (refus && 'case' in refus) tour.casesRefusees = [...(tour.casesRefusees ?? []), tileKey(refus.case.x, refus.case.y, refus.case.z ?? 0)];
   else if (refus) tour.ciblesRefusees = [...(tour.ciblesRefusees ?? []), refus.cibleId];
   tour.redecisions = (tour.redecisions ?? 0) + 1;
   if (tour.redecisions > REDECISIONS_DU_TOUR_MAX) return advanceTurn(get, set);
+  if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
   deciderLeTour(get, set, enemy);
 }
 
@@ -15439,6 +15442,7 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const bearing = facingToward(shipPos, targetPos);
   const distMetres = chebyshev(shipPos, targetPos) * mpt;
+  entonnerLaChanson(get, ship);
   // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 14 l.37
   for (let recharge = rechargeDuTour(ship, battle, undefined, get().catalogue), chef = ''; recharge && recharge.porteur.id !== chef; recharge = rechargeDuTour(ship, get().battle!, undefined, get().catalogue)) {
     const { arme, porteur } = recharge;
@@ -15460,6 +15464,33 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const desired = inRange && primary ? headingToBear(primary, bearing) : bearing;
   manoeuvrerParLeBarreur(get, set, ship.id, shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired));
   endShipTurn(get, set, ship);
+}
+
+/** Le tour d'un véhicule : celui de la coque (`runShipAI`), rien pour un autre. */
+const conduireLeVehicule = (get: Get, set: SetFn, vehicule: Combatant): void =>
+  (estNavire(vehicule, get().catalogue) ? runShipAI(get, set, vehicule) : endShipTurn(get, set, vehicule));
+
+/** Le chant du navire que conduit l'IA, par les verbes du joueur : la chanson connue qui vaut le plus à qui l'entend, si elle
+ *  vaut quelque chose. MDG 09 l.32-40 */
+function entonnerLaChanson(get: Get, ship: Combatant): void {
+  const { battle, scene, catalogue, net, gameTime } = get();
+  if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue }).ok) return;
+  const chanteur = garanti(chanteurDuNavire(ship, battle, catalogue), ship.id, 'chanteur du navire');
+  const { equipage, officiers } = auditoireDuChant(get, ship);
+  const refEnemy = battle.combatants.find((c) => effectivelyHostile(ship, c) && !isVehicle(c) && !isOutOfAction(c, catalogue)) ?? null;
+  const gain = (ops: readonly GameOp[] | undefined, qui: readonly Combatant[]): number => (ops ?? []).reduce((n, op) =>
+    n + qui.reduce((m, c) => m + opValue(op, chanteur, c, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue, combatants: battle.combatants, scene }), 0), 0);
+  const choix = maxBy(knownShanties(chanteur, catalogue), (id) => {
+    const chanson = entreeDe('seaShanties', id, catalogue);
+    return gain(chanson?.crewOps, equipage) + gain(chanson?.captainOps, officiers);
+  });
+  if (!choix || choix.value <= 0) return;
+  jouerSousLePiloteIA(get, ship, (a) => {
+    a.chanterLaChanson(ship.id);
+    a.jetRegler('chansonDeMarin', 'chanson', choix.item);
+    a.jetLancer('chansonDeMarin');
+    a.jetValider('chansonDeMarin');
+  });
 }
 
 /** `c` marche-t-il jusqu'au contact d'une de `cibles`, debout ou `aTerre` (`terrainsFermesA`) ? */
@@ -15505,7 +15536,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   else battle.tourEnCours = { cle: cleDeTour(battle, enemyId), decide: true, armements: 0 };
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
-  if (isVehicle(enemy)) return estNavire(enemy, get().catalogue) ? runShipAI(get, set, enemy) : endShipTurn(get, set, enemy);
+  if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
   if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);

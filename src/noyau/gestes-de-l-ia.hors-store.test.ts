@@ -1,12 +1,13 @@
 /** Les gestes que l'IA note et joue, par le tour réel (`runEnemyAI`) : chaque offre ouverte de la barre concourt avec la
  *  décision (`gesteVoulu`). #5042 */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   itemFromTrappingById,
+  lacherLaTenue,
   loadWeapon,
   recomputeLoadout,
   unloadWeapon,
@@ -26,12 +27,18 @@ import { echelleDe } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
 import { placeCombatant, spawnEnemy } from './monde/spawn';
 import { applyCast, buildAiInput, runEnemyAI } from './combatFlow';
+import { setCadence } from '../engine/cadence';
 import { offresDeLActif } from './actionRegistry';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
 import { BANDAGES } from '../engine/healing';
 import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
+import { crochetDuSol, lacherAuSol } from './objetsAuSol';
+import { opValue } from './monde/aiSpellValue';
+import { spellOps } from '../engine/flowCore';
+import { poserLElan } from '../engine/elan';
+import { spendResolveForPsychImmunity } from '../engine/psychology';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import type { ActionId, EtatData } from '../data';
@@ -41,6 +48,7 @@ const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: tr
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const POTION = 'potion-de-test';
 const RAYON = 'rayon-de-test';
+const BOND = 'bond-de-test';
 const CAT = catalogueAvec({
   'trappings.json': [{
     id: POTION, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Potion de test', categorie: 'trapping', subType: null, qualities: [], source: { book: 'livre-de-base', page: 1 },
@@ -49,8 +57,12 @@ const CAT = catalogueAvec({
   'maneuvers.json': [{
     id: RAYON, type: 'maneuvers', label: 'Rayon de test', kind: 'regard', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-tir', defense: 'init', ciblage: 'distance', modeDAvantage: 'fixe',
     effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 30, ignoreTB: true, ignoreAP: true }] } } }], source: { book: 'livre-de-base', page: 341 }, rendu: { id: 'regard-petrifiant' },
+  } as never, {
+    id: BOND, type: 'maneuvers', label: 'Bond de test', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', stakeForm: 'descripteur',
+    effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'teleport', meters: 12 }] } } }], source: { book: 'livre-de-base', page: 341 }, rendu: null,
   } as never],
-  'traits.json': [{ id: RAYON, type: 'traits', label: 'Rayon de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: RAYON }] } as never],
+  'traits.json': [{ id: RAYON, type: 'traits', label: 'Rayon de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: RAYON }] } as never,
+    { id: BOND, type: 'traits', label: 'Bond de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: BOND }] } as never],
 });
 const ICI = { x: 10, y: 10 };
 /** L'adversaire que l'Intimidation n'atteint plus. */
@@ -65,6 +77,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   beforeEach(() => {
     banc = ouvrirLeBanc({ catalogue: cat });
   });
+  afterEach(() => setCadence('manuel'));
 
   const fiche = (id: string, kind: 'heros' | 'ennemi', x: number, aussi: Partial<Combatant> = {}, blessures?: number, ref = 'humain'): Combatant => {
     const c = Object.assign(spawnEnemy({ ref }, id, { x, y: ICI.y }, sourceDeLaGraine, undefined, cat), { kind, weapons: [EPEE], talents: [], pos: { x, y: ICI.y } }, aussi);
@@ -169,8 +182,8 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(banc.getState().pendingDefense?.attackerId, 'il frappe').toBe('soigneur');
   });
 
-  function enSelle(brise: number, ecart: number): void {
-    const cavalier = fiche('cavalier', 'ennemi', ICI.x, { skills: [{ id: 'chevaucher', spec: 'cheval', advances: 30 }] as never });
+  function enSelle(brise: number, ecart: number, aussi: Partial<Combatant> = {}): void {
+    const cavalier = fiche('cavalier', 'ennemi', ICI.x, { skills: [{ id: 'chevaucher', spec: 'cheval', advances: 30 }] as never, ...aussi });
     const monture = fiche('monture', 'ennemi', ICI.x, { weapons: [], mountable: true, traits: [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'nerveux' }] as never }, undefined, 'destrier-cheval-de-guerre-lourd');
     bataille(cavalier, monture, fiche('heros', 'heros', ICI.x + ecart));
     mountUp(vif('cavalier'), vif('monture'), [], cat);
@@ -193,6 +206,42 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(stacks(vif('monture'), COND.brise, cat)).toBe(0);
   });
 
+  const FRENETIQUE: Partial<Combatant> = { psychState: [{ type: 'frenesie' }] as never };
+  const PROVOQUE: Partial<Combatant> = { activeEffects: [{ label: 'Provocation', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'tourImpose', geste: 'attaquer', parmi: 'adversaires' }] }] as never };
+
+  it.each([['en Frénésie', '4e', FRENETIQUE, 'frenesie'], ['en Frénésie', '5e', FRENETIQUE, 'frenesie'], ['provoqué', '4e', PROVOQUE, 'cibleImposee']] as const)('le cavalier %s au cœur %s charge en selle : mettre pied à terre ne lève pas ce qui l’y force (LDB 21 l.33)', (_cas, coeur, aussi, cause) => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur }));
+    enSelle(0, 6, aussi);
+    expect(decisionNotee(buildAiInput(vif('cavalier'), banc.getState)).imposee, 'prémisse : la cause').toBe(cause);
+    deDeCombat(50);
+    jouer('cavalier');
+    expect([vif('cavalier').mountId, aJoue('attaque', 'cavalier')]).toEqual(['monture', true]);
+  });
+
+  it('le cavalier en Frénésie au contact frappe et reste en selle : son Action prise n’est pas une impasse', () => {
+    enSelle(0, 2, FRENETIQUE);
+    deDeCombat(50);
+    jouer('cavalier');
+    expect([vif('cavalier').mountId, aJoue('attaque', 'cavalier')]).toEqual(['monture', true]);
+  });
+
+  it.each([['sans Frénésie, la fuite lui est imposée', {}, 'montureEmportee'], ['en Frénésie, il ne peut ni fuir ni charger', FRENETIQUE, undefined]] as const)('sur une monture Brisée qui l’emporte, %s : il met pied à terre (AA 09 l.63 ; LDB 21 l.33)', (_cas, aussi, cause) => {
+    enSelle(9, 5, aussi);
+    expect(decisionNotee(buildAiInput(vif('cavalier'), banc.getState)).imposee, 'prémisse : la cause').toBe(cause);
+    deDeCombat(50);
+    jouer('cavalier');
+    expect(vif('cavalier').mountId).toBeUndefined();
+  });
+
+  it.each([['que son joueur mène, en cadence automatique', false, 3], ['que l’IA mène', true, 2]] as const)('le héros Brisé %s : sa Détermination (LDB 17 l.59-61)', (_cas, aiControlled, reste) => {
+    setCadence('auto');
+    bataille(fiche('brise', 'heros', ICI.x, { resolve: 3, aiControlled, conditions: [{ id: COND.brise, value: 1 }] }), fiche('adverse', 'ennemi', ICI.x + 1));
+    setEngaged(vif('brise'), vif('adverse'));
+    deDeCombat(50);
+    jouer('brise');
+    expect(vif('brise').resolve).toBe(reste);
+  });
+
   it.each([
     ['au bord de tomber, un des siens agit : il se défend', 1, 1, {}, true],
     ['au bord de tomber, seul : il frappe', 1, 1, undefined, false],
@@ -203,6 +252,13 @@ describe('Les gestes de l’IA (#5042)', () => {
     const heros = fiche('heros', 'heros', ICI.x + ecart, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
     bataille(fiche('soigneur', 'ennemi', ICI.x, { weapons: [BATON], skills: [] }, blessures), ...(sien ? [fiche('allie', 'ennemi', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
     if (ecart === 1) setEngaged(vif('soigneur'), vif('heros'));
+    expect(voulu('soigneur') === 'defensive').toBe(garde);
+  });
+
+  it.each([['au bord de tomber', 1, true], ['loin de tomber', 12, false]] as const)('au cœur 5e, %s, un des siens agit : il prend la Défensive ou frappe (CRB 034 l.43)', (_cas, blessures, garde) => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    bataille(fiche('soigneur', 'ennemi', ICI.x, { weapons: [BATON], skills: [] }, blessures), fiche('allie', 'ennemi', ICI.x + 2), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    setEngaged(vif('soigneur'), vif('heros'));
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
@@ -337,7 +393,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
     it('en feu, loin de tout, il se roule au sol avant d’approcher', () => {
       porteur({ conditions: [{ id: COND.enFlammes, value: 1 }] }, 8);
-      expect(stacks(vif('porteur'), COND.enFlammes, cat)).toBe(0);
+      expect([stacks(vif('porteur'), COND.enFlammes, cat), vif('porteur').pos!.x > ICI.x]).toEqual([0, true]);
     });
 
     it('en feu au contact, il se roule au sol avant de frapper : le feu brûlerait un Round de plus', () => {
@@ -379,7 +435,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     setEngaged(vif('soigneur'), vif('heros'));
     deDeCombat(50);
     jouer('soigneur');
-    expect(stacks(vif('soigneur'), COND.aTerre, cat)).toBe(0);
+    expect([stacks(vif('soigneur'), COND.aTerre, cat), banc.getState().pendingDefense?.attackerId]).toEqual([0, 'soigneur']);
   });
 
   it.each([['ouverte, elle se ferme', true], ['fermée, elle le reste', false]])('la visière %s devant l’épée (ADE3 25 l.34)', (_cas, ouverte) => {
@@ -420,8 +476,32 @@ describe('Les gestes de l’IA (#5042)', () => {
     const { order } = banc.getState().battle!;
     banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') } }));
     expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
+    const depuis = { ...vif('cogue-duel').pos! };
+    deDeCombat(5);
     jouer('cogue-duel');
     expect(banc.getState().battle!.log.some((l) => entiteDeLaLigne(l)?.id === 'rechargement-piece')).toBe(true);
+    expect(vif('cogue-duel').pos).not.toEqual(depuis);
+  });
+
+  it('la recharge que jette un chef tenu par un joueur suspend le tour de la coque : close, la coque manœuvre et passe la main (MDG 14 l.37)', () => {
+    const { party, scene } = duelNaval.construire(idsDeTest, cat);
+    ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
+    const chef = banc.getState().battle!.combatants.find((c) => party.some((h) => h.id === c.id))!;
+    const grimm = vif('grimm-duel');
+    grimm.aiControlled = true;
+    const [piece] = grimm.postes!;
+    piece.crewIds = [chef.id];
+    applyShipPostes(banc.getState().battle!.combatants, cat);
+    unloadWeapon(chef, chef.weapons.find((w) => w.uid === piece.item.uid), piece);
+    const { order } = banc.getState().battle!;
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('grimm-duel') } }));
+    const depuis = { ...grimm.pos! };
+    deDeCombat(5);
+    runEnemyAI(banc.getState, banc.setState, 'grimm-duel');
+    expect([banc.getState().pendingCascade !== null, vif('grimm-duel').pos], 'prémisse : la fenêtre du chef est ouverte').toEqual([true, depuis]);
+    draineCascade(banc.getState);
+    banc.jusquA((s) => !!s.battle && s.battle.order[s.battle.turn] !== 'grimm-duel');
+    expect(vif('grimm-duel').pos).not.toEqual(depuis);
   });
 
   it('le geste qu’offre un Sort vaut le mal fait aux cibles de ce Sort (LDB 49 l.43)', () => {
@@ -437,13 +517,24 @@ describe('Les gestes de l’IA (#5042)', () => {
     } finally { setAiTrace(false); }
   });
 
+  it('la Détermination contre la Peur vaut ce que la décision y gagne, à son échelle, quelle que soit la doctrine (LDB 17 l.59-61)', () => {
+    bataille(soigneur({ weapons: [EPEE], aiDoctrine: 'soldats', resolve: 1, psychState: [{ type: 'peur', sourceId: 'heros', indice: 1 }] as never }), fiche('heros', 'heros', ICI.x + 1, {}, 60));
+    setEngaged(vif('soigneur'), vif('heros'));
+    const decision = () => decisionNotee(buildAiInput(vif('soigneur'), banc.getState));
+    const [avant, gain] = [decision(), notes('soigneur').find(({ offre: o }) => o.actionId === 'determination-psychologie')!.gain];
+    expect(avant.poids, 'prémisse : la doctrine pèse les Dégâts').not.toBe(1);
+    spendResolveForPsychImmunity(vif('soigneur'), [], cat);
+    expect(gain).toBeCloseTo(decision().utilite - avant.utilite);
+    expect(gain).toBeGreaterThan(0);
+  });
+
   it('viser le Désarmement vaut moins contre qui esquive bien : ses 4 DR s’éloignent (CRB 021 l.195)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
     const agile = { characteristics: { ...fiche('modele', 'heros', ICI.x).characteristics, 'capacite-de-combat': 10, agilite: 10 } };
     const contre = (esquive: number): number => {
       bataille(soigneur({ skills: [], talents: [{ talentId: 'desarmer', times: 1 }] }), fiche('heros', 'heros', ICI.x + 1, { ...agile, skills: [{ id: 'esquive', advances: esquive }] as never }));
       setEngaged(vif('soigneur'), vif('heros'));
-      return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.valeur;
+      return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.gain;
     };
     expect(contre(60)).toBeLessThan(contre(0));
   });
@@ -451,7 +542,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('à valeur égale, le Rayon va à celui qu’il met à terre', () => {
     bataille(fiche('basilic', 'ennemi', ICI.x, { traits: [{ id: RAYON }] as never, weapons: [] }), fiche('intact', 'heros', ICI.x + 3, IMPASSIBLE, 40), fiche('presque-tombe', 'heros', ICI.x - 3, { ...IMPASSIBLE, weapons: [BATON] }, 10));
     const [intact, presque] = notes('basilic').filter(({ offre: o }) => o.args.attackId === RAYON);
-    expect(presque.valeur, 'prémisse : même valeur').toBe(intact.valeur);
+    expect(presque.gain, 'prémisse : même valeur').toBe(intact.gain);
     deDeCombat(5);
     jouer('basilic');
     expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', RAYON, 'presque-tombe'])]);
@@ -472,7 +563,7 @@ describe('Les gestes de l’IA (#5042)', () => {
       bataille(soigneur({ weapons: [EPEE], talents: [{ talentId: 'battement', times: 1 }] }), fiche('heros', 'heros', ICI.x + 1));
       setEngaged(vif('soigneur'), vif('heros'));
       banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies, adversaires: 0 } } }));
-      return notes('soigneur').find(({ offre: o }) => o.actionId === 'battement')?.valeur;
+      return notes('soigneur').find(({ offre: o }) => o.actionId === 'battement')?.gain;
     };
     expect(battement(0)).toBeUndefined();
     expect(battement(5)).toBeGreaterThan(0);
@@ -528,6 +619,122 @@ describe('Les gestes de l’IA (#5042)', () => {
     };
     expect(aCheval(true)).toContain('pied-a-terre');
     expect(aCheval(false)).not.toContain('pied-a-terre');
+  });
+
+  it('désarmé, au contact ou avant d’approcher, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
+    const lachee = (reste: readonly string[], ecart = 1): void => {
+      const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
+      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      c.loadouts = [{ id: 'set', main: 'arme-0' }];
+      c.activeLoadoutId = 'set';
+      recomputeLoadout(c, cat);
+      bataille(c, fiche('heros', 'heros', ICI.x + ecart));
+      if (ecart === 1) setEngaged(vif('desarme'), vif('heros'));
+      const moi = vif('desarme');
+      lacherLaTenue(moi, moi.weapons.find((w) => w.uid === 'arme-0')!, idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], cat);
+      if (reste.length) { moi.loadouts = [{ id: 'set', main: 'arme-1' }]; recomputeLoadout(moi, cat); }
+    };
+    lachee(['epee']);
+    expect(offre('desarme', 'ramassage'), 'prémisse : la barre l’offre').toBe(true);
+    expect(voulu('desarme')).not.toBe('ramassage');
+    // Le couteau de lancer ne porte pas jusqu'à l'adversaire : il approche, son Action libre.
+    for (const [ecart, reste] of [[1, []], [13, ['couteau-de-lancer']]] as const) {
+      banc.setState({ objetsAuSol: {} });
+      lachee(reste, ecart);
+      jouer('desarme');
+      expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
+    }
+  });
+
+  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
+    const projetee = (reste: readonly string[]): void => {
+      const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
+      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      c.loadouts = [{ id: 'set', main: 'arme-0' }];
+      c.activeLoadoutId = 'set';
+      recomputeLoadout(c, cat);
+      bataille(c, fiche('heros', 'heros', ICI.x + 9));
+      const moi = vif('desarme');
+      lacherLaTenue(moi, moi.weapons.find((w) => w.uid === 'arme-0')!, idsDeTest, (_c, objet) => lacherAuSol(banc.getState, banc.setState, objet, { x: ICI.x - 3, y: ICI.y }), [], cat);
+      if (reste.length) { moi.loadouts = [{ id: 'set', main: 'arme-1' }]; recomputeLoadout(moi, cat); }
+    };
+    projetee(['epee']);
+    expect(gestesNotes('desarme')).not.toContain('mouvement');
+    banc.setState({ objetsAuSol: {} });
+    projetee([]);
+    expect(offre('desarme', 'ramassage'), 'prémisse : hors de portée').toBeFalsy();
+    deDeCombat(50);
+    jouer('desarme');
+    expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
+  });
+
+  it.each([['un chanteur à bord', true], ['aucun', false]])('le navire que mène l’IA entonne la chanson qui sert son équipage, %s (MDG 09 l.32-40)', (_cas, sait) => {
+    const { party, scene } = duelNaval.construire(idsDeTest, cat);
+    ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
+    const [chanteur] = vif('cogue-duel').crewIds!.map(vif);
+    if (sait) chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ talentId: 'chanson-de-marin', spec: id, times: 1 }))];
+    chanteur.skills = [...chanteur.skills ?? [], { id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 60 }];
+    deDeCombat(5);
+    const { order } = banc.getState().battle!;
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') } }));
+    jouer('cogue-duel');
+    expect(vif(chanteur.id).singingShanty !== undefined).toBe(sait);
+  });
+
+  it('l’attaque gratuite d’un Trait que son Avantage paie vaut le mal qu’elle fait, et se joue avant de frapper (LDB 85)', () => {
+    const langue = (avantage: number) => {
+      bataille(fiche('bete', 'ennemi', ICI.x, { traits: [{ id: 'langue-prehensile', value: 9 }] as never }), fiche('heros', 'heros', ICI.x + 1, IMPASSIBLE, 40));
+      poserLElan(vif('bete'), avantage);
+      return notes('bete').find(({ offre: o }) => o.args.attackId === 'langue-prehensile');
+    };
+    expect(langue(0)).toBeUndefined();
+    const notee = langue(2);
+    expect(notee?.gain).toBeGreaterThan(0);
+    deDeCombat(5);
+    jouer('bete');
+    expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', 'langue-prehensile', 'heros'])]);
+  });
+
+  it.each([['un des siens au contact', true], ['seul', false]])('armer le Battement de lame, %s : il ne vaut que par qui en profite (CRB 021 l.63)', (_cas, accompagne) => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    bataille(soigneur({ weapons: [BATON], skills: [], talents: [{ talentId: 'battement', times: 1 }] }), ...(accompagne ? [fiche('allie', 'ennemi', ICI.x + 2, { characteristics: { ...characteristics, force: 80 } })] : []),
+      fiche('heros', 'heros', ICI.x + 1, { ...IMPASSIBLE, characteristics: { ...characteristics, 'capacite-de-combat': 60, agilite: 10 } }, 40));
+    setEngaged(vif('soigneur'), vif('heros'));
+    if (accompagne) setEngaged(vif('allie'), vif('heros'));
+    expect(offre('soigneur', 'battement-de-lame'), 'prémisse : la barre l’offre').toBe(true);
+    expect(gestesNotes('soigneur').includes('battement-de-lame')).toBe(accompagne);
+  });
+
+  it('la Malice de Ranald vaut au prêtre les Caractéristiques qu’il copie : moins face à qui n’a rien de mieux (DSLF 022 l.29)', () => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const face = (cc: number): number => {
+      const sort = entreeDe('spells', 'malice-de-ranald', cat)!;
+      const egal = { ...characteristics, 'capacite-de-combat': cc };
+      bataille(soigneur({ weapons: [EPEE], characteristics: { ...characteristics, 'capacite-de-combat': 30 } }), fiche('heros', 'heros', ICI.x + 1, { characteristics: egal }));
+      return spellOps(sort.effects, 'caster').reduce((n, op) => n + opValue(op, vif('soigneur'), vif('soigneur'), { refEnemy: vif('heros'), horizon: 3, catalogue: cat, combatants: banc.getState().battle!.combatants, scene: banc.getState().scene }), 0);
+    };
+    expect(face(70)).toBeGreaterThan(face(30));
+  });
+
+  it.each([['de l’adversaire', 'heros', true], ['du sien', 'allie', false]])('le Sort %s qui sert son lanceur : le magicien le dissipe, ou le laisse (LDB 46 l.158-162)', (_cas, lanceur, dissipe) => {
+    const magicien = fiche('magicien', 'ennemi', ICI.x, { weapons: [BATON], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], skills: [{ id: 'langue', spec: 'magick', advances: 60 }] as never });
+    bataille(magicien, fiche('allie', 'ennemi', ICI.x + 2), fiche('heros', 'heros', ICI.x + 8));
+    applyCast(banc.getState, banc.setState, vif(lanceur), [vif(lanceur)], entreeDe('spells', 'armure-aethyrique', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
+    draineCascade(banc.getState);
+    donnerUnTourNeuf(banc, 'magicien');
+    expect(offre('magicien', 'dissipation-sort'), 'prémisse : la barre l’offre').toBe(true);
+    expect(gestesNotes('magicien').includes('dissipation-sort')).toBe(dissipe);
+  });
+
+  it('la manœuvre qui le téléporte vaut les coups que son arrivée lui épargne : rien loin de tout, davantage au contact', () => {
+    const face = (ecart: number): number | undefined => {
+      const danseur = fiche('danseur', 'ennemi', ICI.x, { traits: [{ id: BOND }] as never });
+      bataille(danseur, fiche('heros', 'heros', ICI.x + ecart));
+      return buildAiInput(vif('danseur'), banc.getState).arriveesDesManoeuvres?.[BOND];
+    };
+    expect(face(6)).toBe(0);
+    expect(face(1)).toBeGreaterThan(0);
   });
 
   it('la décision ne change rien à l’état et ne tire aucun dé', () => {

@@ -10,7 +10,7 @@ import { COND, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, recomputeLoadout, sertLeMetier, unloadWeapon } from '../engine/items';
+import { hydratePoste, itemFromTrappingById, lacherLaTenue, recomputeLoadout, sertLeMetier, unloadWeapon } from '../engine/items';
 import { OPTIONAL_RULES } from '../engine/policy';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -18,7 +18,15 @@ import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { collectionDuCatalogue, composer, entreeDe, regleOffertePour, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  composer,
+  entreeDe,
+  regleOffertePour,
+  type Catalogue,
+  type Composition,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
@@ -43,6 +51,8 @@ import { placeCombatant } from './monde/spawn';
 import type { Scene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';
 import { casesDeLaZdE } from './monde/zones';
+import { crochetDuSol } from './objetsAuSol';
+import { runCombatHooks } from './combatHooks';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { entiteDeLaLigne } from './combatLog';
 import type { BattleState } from './etat';
@@ -245,7 +255,7 @@ function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, sort: 
   const support = supportDeFrappe(sort, cat);
   const region = { id: 'region', label: 'Région', ...(milieu ? { milieux: [milieu.id] } : {}) };
   return {
-    scene: { ...scene, ...(support ? { entities: [{ id: support.id, kind: 'prop', decor: { id: support.id }, pos: { x: 2, y: 5 } }] } : {}) } as Scene,
+    scene: support ? { ...scene, entities: [{ id: support.id, kind: 'prop', decor: { id: support.id }, pos: { x: 2, y: 5 } }] } as Scene : scene,
     worldMap: { id: 'carte', label: 'Carte', routes: [], regions: [region], places: [{ id: 'site', label: 'Site', scene: { id: scene.id }, region: { id: region.id } }] } as unknown as Jeu['worldMap'],
     possessions: sort.target?.kind === 'bete' ? [{ uid: 'allie', ownerId: PORTEUR, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] as unknown as Jeu['possessions'] : [],
     compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu: 'site' } as unknown as typeof c.position } : c)),
@@ -278,6 +288,13 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   /** Un allié du lanceur touche la cible de sa zone. */
   const allieDansLaZone: Pose = { nom: 'allieAuContact, réserve faite', situation: situations.allieAuContact, reserve: true };
   const ouvreurs = talentsDeLanceur(cat);
+  // Une scène par lumière, dont le noyau retient les mesures d'une pose à l'autre.
+  const eclairees = new Map<Scene['ambientLight'], Scene>();
+  const sousCeJour = (scene: Scene, lumiere: Scene['ambientLight']): Scene => {
+    if (!lumiere) return scene;
+    if (!eclairees.has(lumiere)) eclairees.set(lumiere, { ...scene, ambientLight: lumiere });
+    return eclairees.get(lumiere)!;
+  };
   const nonServis: NonServie[] = [];
   const ecarts: string[] = [];
   const leves: string[] = [];
@@ -290,7 +307,7 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
       const connu = { ...moi, spells: [...moi.spells ?? [], sort.id] };
       banc.actions.ensemencerLeTirage(GRAINES[0]);
       poser(banc, [reserve && sort.cn ? pret(connu, sort) : connu, ...autres], PORTEUR);
-      banc.setState((s) => siteDuSort(s, { ...s.scene!, ...scene }, sort, cat));
+      banc.setState((s) => siteDuSort(s, sousCeJour(s.scene!, scene?.ambientLight), sort, cat));
       preparer?.();
       const avant = etatVivant(banc);
       let pese = false;
@@ -298,7 +315,9 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
       try {
         const complete = buildAiInput(enJeu(banc, PORTEUR), banc.getState);
         const entree = { ...complete, spells: complete.spells!.filter((x) => x.id === sort.id) };
-        offerte ||= entree.spells.length > 0;
+        // Une décision à qui le sort n'est pas offert ne le pèse pas.
+        if (!entree.spells.length) return false;
+        offerte = true;
         decisionNotee(entree);
         pese = consumeAiRanking().some(({ action, utility }) => 'spell' in action && action.spell === sort.id && utility > 0);
       } catch (erreur) {
@@ -318,7 +337,7 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
 
 /** Une situation posée pour un sort : `reserve`, sa réserve de Focalisation faite ; `scene`, ce que son lieu a
  *  de propre ; `preparer` finit la mise en place par le jeu. */
-interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Partial<Scene>; preparer?: () => void }
+interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Pick<Scene, 'ambientLight'>; preparer?: () => void }
 
 const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 
@@ -464,8 +483,8 @@ function chercher(id: string, cle: string, tours: readonly (() => TourReleve)[])
   return servie ? [] : [{ id, offerte }];
 }
 
-/** Les manœuvres du catalogue que l'IA ne joue dans aucune situation, portées par le Trait qui les octroie. */
-function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue: (m: { id: string }) => boolean = () => true): NonServie[] {
+/** Celles des `manoeuvres` que l'IA ne joue dans aucune situation, portées par le Trait ou le symptôme qui les octroie. */
+export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDataset<'maneuvers'>[]): NonServie[] {
   const cat = banc.getState().catalogue;
   const { situations, competences, porteur, allie, adversaire, blesse, auContact } = situationsSous(cat);
   const FORT = { ...PROFIL, force: 80, 'capacite-de-combat': 70 };
@@ -474,7 +493,7 @@ function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue
     unBlinde: (e) => { const c = adversaire(1, 4, 5); c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return auContact(porteur(e), c, allie(1, 7)); },
     unFort: (e) => auContact(blesse(porteur(e, { characteristics: { ...PROFIL, agilite: 90, 'capacite-de-combat': 40 } }), 10), adversaire(1, 4, 5, { characteristics: FORT, wounds: blessuresDeBase(40) }), allie(1, 7)),
   };
-  return collectionDuCatalogue('maneuvers', cat).filter(retenue).flatMap((m) => {
+  return manoeuvres.flatMap((m) => {
     const trait = collectionDuCatalogue('traits', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const symptome = collectionDuCatalogue('symptoms', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const armes = portesParLaCondition(m.ouverte, 'arme');
@@ -495,7 +514,7 @@ function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue
         recomputeLoadout(moi, cat);
       }
       poserLElan(moi, elan);
-      return relever(banc, [moi, ...autres], { graine });
+      return releverLeTour(banc, [moi, ...autres], { graine });
     }))));
   });
 }
@@ -520,7 +539,9 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   const objets = collectionDuCatalogue('trappings', cat);
   const casque = objets.find((o) => o.categorie === 'armor' && o.qualities?.some((q) => q.id === 'visiere'))?.id;
   const soins = objets.filter((o) => valeursDuChamp(o.consumable, 'op').includes('heal')).slice(0, 3).map((o) => o.id);
-  const talents = collectionDuCatalogue('talents', cat).filter((t) => !t.combat?.castingKind).map((t) => ({ talentId: t.id, times: 1 }));
+  const ouvreurs = new Set(collectionDuCatalogue('actions', cat).filter((a) => valeursDuChamp(a, 'type').includes('talent')).flatMap((a) => valeursDuChamp(a, 'id')));
+  /** Les Talents qui servent un geste : ceux du combat, hors l'incantation, et ceux qui ouvrent une action. */
+  const talents = collectionDuCatalogue('talents', cat).filter((t) => (t.combat ? !t.combat.castingKind : ouvreurs.has(t.id))).map((t) => ({ talentId: t.id, times: 1 }));
   /** La première arme de mêlée du catalogue à la Qualité `qualite`. */
   const arsenalDe = (qualite: string): string => garanti(objets.find((o) => o.categorie === 'melee' && o.qualities?.some((q) => q.id === qualite)), qualite, 'arme').id;
   const equiper = (c: Combatant, ids: readonly (string | undefined)[], loadout?: { main: string; secondaire?: string }): Combatant => {
@@ -573,8 +594,16 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     const arc = { ...garanti(itemFromTrappingById('arc', idsDeTest, undefined, undefined, cat), 'arc', 'arme'), uid: 'arc-du-porteur', equipped: true };
     return Object.assign(c, { items: [epee, arc], loadouts: [{ id: 'melee', main: epee.uid }, { id: 'tir', main: arc.uid }], activeLoadoutId: 'tir' });
   };
-  const aRune = (c: Combatant): Combatant => { c.items![0].qualities = [...c.items![0].qualities, { id: 'rune-de-decoupe', rune: { le: 1, defaut: 'latent' } }]; recomputeLoadout(c, cat); return c; };
+  const aRune = (c: Combatant, defaut: 'latent' | 'capricieuse' = 'latent'): Combatant => { c.items![0].qualities = [...c.items![0].qualities, { id: 'rune-de-decoupe', rune: { le: 1, defaut } }]; recomputeLoadout(c, cat); return c; };
+  /** La rune qui se frappe en combat, et l'objet posé où elle se frappe. */
+  const frappee = sortsDuCombat(cat).find((x) => supportDeFrappe(x, cat));
+  const enclume = frappee && supportDeFrappe(frappee, cat);
+  const graveur = (): Combatant => {
+    const e = frappee ? exigencesDuSort(frappee, [], cat) : SANS_EXIGENCE;
+    return equiper(ordinaire({ talents: e.talents, skills: e.skills, spells: frappee ? [frappee.id] : [] }), e.outils);
+  };
   const lisant = (c: Combatant): Combatant => {
+    c.talents = [...c.talents, { talentId: 'lire-ecrire', times: 1 }];
     c.items = [...c.items!, { ...garanti(itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, cat), 'parchemin-de-sort', 'objet'), uid: 'parchemin', spec: projectile.id }];
     return c;
   };
@@ -600,6 +629,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     retouche?.(garanti(combatants.find((c) => c.structureEdge), belierPorte.id, 'porte'));
     return chef.id;
   };
+  const sortNomme = (id: string): SpellData => garanti(entreeDe('spells', id, cat), id, 'sort');
   const durable = sortDurable(cat);
   const projectile = garanti(sortsDuCombat(cat).filter((x) => x.missile).sort((a, b) => (b.cn ?? 0) - (a.cn ?? 0))[0], 'projectile', 'sort');
   const lanceur = (over: SurchargeDeCombattant = {}) => expert({ spells: [projectile.id], talents: [...talents, ...exigencesDuSort(projectile, talentsDeLanceur(cat), cat).talents], ...over });
@@ -669,6 +699,15 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     armePerturbante: { combattants: () => auContact(armer(ordinaire(), perturbante), blinde(adversaire(1, 4, 5)), allie(3, 6)) },
     hybride: { combattants: () => auContact(aDeuxPanoplies(ordinaire()), adversaire(1, 4, 5)) },
     runeDormante: { combattants: () => auContact(aRune(ordinaire({ fortune: 2, groups: ['nain'] })), adversaire(1, 4, 5)) },
+    runeCapricieuse: {
+      combattants: () => auContact(aRune(ordinaire({ fortune: 2, groups: ['nain'] }), 'capricieuse'), adversaire(1, 4, 5)),
+      preparer: () => runCombatHooks('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} }),
+    },
+    graveur: { combattants: () => [graveur(), adversaire(1, 8, 5), allie(2, 7)], scene: { entities: enclume ? [{ id: enclume.id, kind: 'prop', decor: { id: enclume.id }, pos: { x: 2, y: 5 } }] : [] } as Partial<Scene> },
+    armeAuSol: {
+      combattants: () => auContact(ordinaire(), adversaire(1, 4, 5)),
+      preparer: () => { const c = enJeu(banc, PORTEUR); lacherLaTenue(c, c.weapons[0], idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], cat); },
+    },
     lecteur: { combattants: () => [lisant(expert()), adversaire(1, 8, 5)] },
     actionDePlus: { combattants: () => [ordinaire(), adversaire(1, 4, 5)], ...(accelerateur ? { preparer: () => lancer(banc, accelerateur, enJeu(banc, PORTEUR), enJeu(banc, PORTEUR)) } : {}) },
     affutALaMain: { combattants: () => [ordinaire(), affut(3, 6), adversaire(1, 10, 5)], scene: { layers: plaine(12, (x) => (x === 6 ? 'vide' : 'herbe')).layers } },
@@ -718,9 +757,22 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
         return auContact(moi, foe, ...renforts);
       },
     },
+    // Un porteur que sa frappe laisse à l'Avantage qui paie le hurlement.
+    hurleur: { combattants: () => { const c = ordinaire({ traits: [{ id: 'hurlement-fantomatique', value: 40 }] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 5, agilite: 5 } })); } },
+    meneur: { combattants: () => { const c = ordinaire(); poserLElan(c, 1); return auContact(c, adversaire(1, 4, 5), allie(3, 6)); } },
+    devotDeKhaine: { combattants: () => auContact(ordinaire({ traits: [{ id: 'cri-de-guerre-de-khaine' }, { id: 'sang-verse-pour-khaine' }] }), adversaire(1, 4, 5), adversaire(2, 4, 4)) },
+    metamorphe: { combattants: () => auContact(ordinaire({ traits: [{ id: 'metamorphose', value: 40 }] }), adversaire(1, 4, 5)) },
+    sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) },
+    sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
     // Un combat que seul un scénario ouvre : deux navires, un bélier.
     navireAuLarge: { combattants: () => duel() },
     navireABordee: { combattants: () => duel((navire) => { navire.pos = { x: 6, y: 3 }; banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
+    navireChanteur: {
+      combattants: () => duel((_, [chanteur]) => {
+        chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ talentId: 'chanson-de-marin', spec: id, times: 1 }))];
+        chanteur.skills = [...chanteur.skills ?? [], { id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 40 }];
+      }),
+    },
     navireVide: {
       combattants: () => duel((navire, equipage) => {
         const [piece] = navire.postes!;
@@ -746,72 +798,78 @@ function lancer(banc: Banc, sort: SpellData, caster: Combatant, cible: Combatant
   donnerUnTourNeuf(banc, PORTEUR);
 }
 
-/** Les sorts et les objets qui offrent un geste (`gesteOffert`) que l'IA ne joue pas au tour qui suit leur effet, l'objet employé
- *  ou son État déclencheur subi. */
-function gestesOffertsNonServis(banc: Banc, relever: typeof releverLeTour): NonServie[] {
+/** Un adversaire dont le Profil passe de loin celui du porteur. */
+const REDOUTABLE: SurchargeDeCombattant = { characteristics: { ...PROFIL, endurance: 90, 'capacite-de-combat': 80, 'capacite-de-tir': 80 }, wounds: blessuresDeBase(40) };
+
+/** Le porteur sous l'effet de `sort`, qu'il a lancé, les dés du combat à la face `de` ; ou sous celui de l'adversaire
+ *  (`aSaVictime`). */
+function subirLeSort(banc: Banc, sort: SpellData, de?: number, aSaVictime = false): void {
+  const { catalogue: cat } = banc.getState();
+  const { int } = battleRng();
+  if (de) deDeCombat(de);
+  const [moi, foe] = [enJeu(banc, PORTEUR), enJeu(banc, 'adversaire-1')];
+  lancer(banc, sort, aSaVictime ? foe : moi, spellIsOffensive(sort, cat) && !aSaVictime ? foe : moi);
+  battleRng().int = int;
+  // L'adversaire remis des États du lancer, que le geste rejoue.
+  for (const { id } of [...foe.conditions]) retirerLEtat(foe, id, 'tous', cat);
+}
+
+/** Un sort ou un objet qui offre un geste (`gesteOffert`). */
+type SourceDeGeste = { id: string } & ({ sort: SpellData } | { objet: EntreeDuDataset<'trappings'> });
+
+const offreUnGeste = (noeud: unknown): boolean => valeursDuChamp(noeud, 'op').includes('gesteOffert');
+
+/** Les sorts et les objets du catalogue qui offrent un geste. */
+export const sourcesDeGeste = (cat: Catalogue): SourceDeGeste[] => [
+  ...sortsDuCombat(cat).filter((s) => offreUnGeste(s.effects)).map((sort) => ({ id: sort.id, sort })),
+  ...collectionDuCatalogue('trappings', cat).filter((o) => offreUnGeste(o.effects) || offreUnGeste(o.consumable)).map((objet) => ({ id: objet.id, objet })),
+];
+
+/** Celles des `sources` dont l'IA ne joue pas le geste au tour qui suit leur effet, l'objet employé ou son État déclencheur subi. */
+export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGeste[]): NonServie[] {
   const cat = banc.getState().catalogue;
   const { situations: toutes, porteur, adversaire, allie } = situationsSous(cat);
   const cuirasse = (c: Combatant): Combatant => { c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return c; };
-  const situations: Situation[] = [...Object.values(toutes).slice(0, 8), toutes.petitNomme,
-    (e) => [porteur(e), adversaire(1, 9, 5, { characteristics: { ...PROFIL, endurance: 90, 'capacite-de-combat': 80, 'capacite-de-tir': 80 }, wounds: blessuresDeBase(40) }), allie(1, 7)]];
+  const situations: Situation[] = [...Object.values(toutes).slice(0, 8), toutes.petitNomme, (e) => [porteur(e), adversaire(1, 9, 5, REDOUTABLE), allie(1, 7)]];
   /** Rien d'autre à faire : l'adversaire au-delà du vide. */
   const isole: Situation = (e) => { const c = cuirasse(porteur(e, { skills: [] })); poserLElan(c, 10); return [c, adversaire(1, 11, 5)]; };
   const poses = [{ situation: isole, mise: { scene: { layers: plaine(12, (x) => (x > 3 && x < 11 ? 'vide' : 'herbe')).layers } } }, ...situations.map((situation) => ({ situation, mise: {} }))];
-  const offre = (noeud: unknown) => valeursDuChamp(noeud, 'op').includes('gesteOffert');
-  const sorts = sortsDuCombat(cat).filter((s) => offre(s.effects)).flatMap((sort) => {
+  const parLeSort = (sort: SpellData): NonServie[] => {
     // Le geste que le sort offre à celui qu'il blesse se joue au tour de sa victime.
     const aSaVictime = spellIsOffensive(sort, cat) && spellOps(sort.effects, 'target').some((op) => op.op === 'gesteOffert');
     // Un tirage à une table se rejoue à sa plus haute face.
     const des = valeursDuChamp(sort.effects, 'op').includes('rollTable') ? [undefined, 10] : [undefined];
     return chercher(sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => () =>
-      relever(banc, situation(SANS_EXIGENCE), { ...mise, preparer: () => {
-        const { int } = battleRng();
-        if (de) deDeCombat(de);
-        const [moi, foe] = [enJeu(banc, PORTEUR), enJeu(banc, 'adversaire-1')];
-        lancer(banc, sort, aSaVictime ? foe : moi, spellIsOffensive(sort, cat) && !aSaVictime ? foe : moi);
-        battleRng().int = int;
-        // L'adversaire remis des États du lancer, que le geste rejoue.
-        for (const { id } of [...foe.conditions]) retirerLEtat(foe, id, 'tous', cat);
-      } }))));
-  });
-  const objets = collectionDuCatalogue('trappings', cat).filter((o) => offre(o.effects) || offre(o.consumable)).flatMap((objet) => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => () => {
+      releverLeTour(banc, situation(SANS_EXIGENCE), { ...mise, preparer: () => subirLeSort(banc, sort, de, aSaVictime) }))));
+  };
+  const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => () => {
     const [moi, ...autres] = situation(SANS_EXIGENCE);
     moi.items = [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }];
-    return relever(banc, [moi, ...autres], { ...mise, preparer: () => {
+    return releverLeTour(banc, [moi, ...autres], { ...mise, preparer: () => {
       const { int } = battleRng();
       const elan = elanDe(enJeu(banc, PORTEUR));
       deDeCombat(100);
-      if (offre(objet.consumable)) banc.actions.utiliserLObjet(objet.id);
+      if (offreUnGeste(objet.consumable)) banc.actions.utiliserLObjet(objet.id);
       else for (const e of objet.effects ?? []) if (e.condition) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.condition } }] } });
       draineCascade(banc.getState);
       poserLElan(enJeu(banc, PORTEUR), elan);
       donnerUnTourNeuf(banc, PORTEUR);
       battleRng().int = int;
     } });
-  })));
-  return [...sorts, ...objets];
+  }));
+  return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : parLObjet(x.objet)));
 }
 
-/** Ce que l'IA ne sert pas de ses gestes, tour joué : les manœuvres, les gestes que lui offre un effet, et les gestes de la
- *  barre (`actions`), que relèvent aussi les tours des deux premiers. */
-export function gestesNonServis(banc: Banc, scenarios: CombatsDeScenario): { manoeuvres: NonServie[]; gestesOfferts: NonServie[]; gestes: NonServie[] } {
-  const cat = banc.getState().catalogue;
-  const cumul: TourReleve = { servi: new Set(), offert: new Set() };
-  const relever: typeof releverLeTour = (...args) => {
-    const releve = releverLeTour(...args);
-    releve.servi.forEach((x) => cumul.servi.add(x));
-    releve.offert.forEach((x) => cumul.offert.add(x));
-    return releve;
-  };
-  for (const { combattants, ...mise } of Object.values(situationsDesGestes(banc, scenarios))) relever(banc, combattants(), mise);
-  const manoeuvres = manoeuvresNonServies(banc, relever, (m) => !cumul.servi.has(`maneuvers/${m.id}`));
-  const gestesOfferts = gestesOffertsNonServis(banc, relever);
-  const gestes = collectionDuCatalogue('actions', cat).filter((a) => !cumul.servi.has(`actions/${a.id}`)).map((a) => ({ id: a.id, offerte: cumul.offert.has(`actions/${a.id}`) }));
-  return { manoeuvres, gestesOfferts, gestes };
+/** Ceux des `gestes` de la barre que l'IA ne sert dans aucune situation (`situationsDesGestes`), tour joué. */
+export function gestesNonServis(banc: Banc, gestes: readonly { id: string }[], scenarios: CombatsDeScenario): NonServie[] {
+  let restants = gestes.map(({ id }): NonServie => ({ id, offerte: false }));
+  for (const { combattants, ...mise } of Object.values(situationsDesGestes(banc, scenarios))) {
+    if (!restants.length) break;
+    const { servi, offert } = releverLeTour(banc, combattants(), mise);
+    restants = restants.filter(({ id }) => !servi.has(`actions/${id}`)).map(({ id, offerte }) => ({ id, offerte: offerte || offert.has(`actions/${id}`) }));
+  }
+  return restants;
 }
-
-/** Les familles de gestes, que relève un même jeu de tours (`gestesNonServis`). */
-export const FAMILLES_DE_GESTES = ['manoeuvres', 'gestesOfferts', 'gestes'] as const satisfies readonly Famille[];
 
 /** L'écart d'un relevé à son stock : ce que l'IA ne sert pas sans y figurer, et ce qui y figure alors qu'elle le sert ou qu'il
  *  n'est plus au catalogue. `ACCORD` : aucun. */
@@ -819,8 +877,8 @@ export interface EcartAuStock { ignoresHorsDuStock: string[]; auStockMaisServis:
 export const ACCORD: EcartAuStock = { ignoresHorsDuStock: [], auStockMaisServis: [] };
 
 /** Les entrées `nonServis` de la `famille` que le stock du `coeur` ne porte pas. */
-export const nonServisHorsDuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille): string[] =>
-  nonServis.filter(({ id }) => !(id in STOCK[coeur][famille])).map(({ id, offerte }) => `${id}${offerte ? '' : ' (jamais offert)'}`);
+const nonServisHorsDuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille): string[] =>
+  nonServis.filter(({ id }) => horsDuStock(coeur)(famille, id)).map(({ id, offerte }) => `${id}${offerte ? '' : ' (jamais offert)'}`);
 
 /** L'écart de `nonServis` au stock du `coeur`, dont `retenu` choisit les entrées que le relevé juge. */
 export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille, retenu: (id: string) => boolean = () => true): EcartAuStock => ({
@@ -828,5 +886,8 @@ export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
   auStockMaisServis: Object.keys(STOCK[coeur][famille]).filter((id) => retenu(id) && !nonServis.some((x) => x.id === id)),
 });
 
-/** Les `sorts` que le stock du `coeur` ne porte pas : l'IA les sert. */
-export const sortsServis = (sorts: readonly SpellData[], coeur: Coeur): SpellData[] => sorts.filter((s) => !(s.id in STOCK[coeur].sorts));
+/** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
+const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
+
+/** Celles des `entrees` de la `famille` que le stock du `coeur` ne porte pas : l'IA les sert. */
+export const servies = <E extends { id: string }>(entrees: readonly E[], coeur: Coeur, famille: Famille): E[] => entrees.filter(({ id }) => horsDuStock(coeur)(famille, id));

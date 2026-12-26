@@ -2279,15 +2279,21 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
 }
 
-/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
- *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+/** `c` prend l'objet `uid` de son inventaire dans sa main libre qui peut le tenir (`mainLibrePour`), sinon l'y garde.
+ *  CRB 036 l.80 */
+export function tenirEnMainLibre(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): void {
+  const lo = activeLoadout(c);
+  const it = objetDeSlot(c, uid, cat);
+  const libre = it && mainLibrePour(c, it, cat);
+  if (!lo || !libre) return;
+  loadoutSetSlot(c, lo.id, libre, uid, cat);
+  recomputeLoadout(c, cat);
+}
+
+/** `c` reçoit `it` (`recevoirLObjet`) et le prend en main (`tenirEnMainLibre`). CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
-  const lo = activeLoadout(c);
-  const libre = mainLibrePour(c, it, cat);
-  if (!lo || !libre) return;
-  loadoutSetSlot(c, lo.id, libre, it.uid, cat);
-  recomputeLoadout(c, cat);
+  tenirEnMainLibre(c, it.uid, cat);
 }
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur

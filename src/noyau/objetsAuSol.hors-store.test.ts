@@ -16,6 +16,7 @@ import type { BattleState } from './etat';
 import { resolveCritique } from '../engine/critical';
 import { desDuTest } from '../engine/dice.testkit';
 import { applyCriticalToTarget } from './combatFlow';
+import { draineCascade } from './cascade.testkit';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { estUneVraieArme, itemLabel } from '../engine/items';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -174,6 +175,8 @@ describe('en combat', () => {
 
   it('l’arme qu’un Coup Critique fait lâcher tombe au sol, à la case de son porteur', () => {
     const actif = bataille();
+    const adversaire: Combatant = { ...structuredClone(banc.getState().party[1]), kind: 'ennemi', pos: { x: 5, y: 5 } };
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, adversaire], order: [actif.id, adversaire.id] } }));
     const tenue = objetSourceDeLArme(actif, actif.weapons.find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || w.hand !== 'secondaire'))!)!;
     const crit = resolveCritique('ldb', combattant(), 'brasD', desDuTest, { forcedRoll: 5 });
     expect(crit.ops, 'Choc au bras : il lâche ce qu’il tient').toContainEqual({ op: 'disarm' });
@@ -181,5 +184,8 @@ describe('en combat', () => {
     const [decor] = decorsAuSol();
     expect(combattant().items!.some((i) => i.uid === tenue.uid), 'elle quitte son porteur').toBe(false);
     expect([decor?.pos, banc.getState().objetsAuSol[decor?.id]?.map((i) => i.uid)], 'et gît à sa case').toEqual([{ x: 2, y: 2 }, [tenue.uid]]);
+    draineCascade(banc.getState);
+    banc.getState().ramasserLObjet(decor.id, tenue.uid);
+    expect([objetSourceDeLArme(combattant(), combattant().weapons.find((w) => estUneVraieArme(w))!)?.uid, banc.getState().battle!.acted], 'ramassée d’une Action, il la tient (CRB 036 l.80)').toEqual([tenue.uid, true]);
   });
 });

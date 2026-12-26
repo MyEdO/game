@@ -138,7 +138,7 @@ import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZd
 import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE, type PartDeZone } from './zones';
 import { meilleurePose } from './vortex';
 import { ancreDeLaZdE, toucheApresSaPose, viseLesMorts } from '../../engine/spellRange';
-import { determinationDe } from '../../engine/talentEffects';
+import { determinationDe, reserveALIA } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -318,6 +318,8 @@ export interface EnemyTurnInput {
   /** Les manœuvres sur soi que la barre du joueur OFFRE ouvertes au porteur (`offresDeLActif`), par id, posées par
    *  l'appelant : seules celles-là sont candidates. */
   manoeuvresSurSoiOffertes: readonly string[];
+  /** Ce que vaut la meilleure case où chacune d'elles le téléporte, par son id (`OpEvalCtx.arrivee`). */
+  arriveesDesManoeuvres?: Readonly<Record<string, number | undefined>>;
   /** Les gestes que ses effets offrent au porteur (`gestesDesEffets`) et que la barre du joueur OFFRE ouverts, chacun sur sa
    *  cible (`offresDeLActif`) ; `zone` : les adversaires que couvrirait la zone qu'il déplace, et ce qu'elle joue par Round. ABSENT = aucun. */
   gestesOfferts?: readonly { gesteId: string; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
@@ -723,15 +725,22 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
 /** Choisit l'action d'un ennemi pour son tour. Pure et déterministe. */
 export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisionNotee(input).action;
 
+/** Ce qui impose sa décision à l'IA : l'État qui fait fuir l'acteur ou son repli ; celui de la monture qui partage son tour
+ *  (`doitFuir`) ; la Frénésie ; l'attaque qu'un effet impose (`cibleImposee`) ; la prise qui le tient.
+ *  LDB 16 l.52 ; AA 09 l.63 ; LDB 21 l.33 ; LDB 14 l.161 */
+export type CauseDeLaDecision = 'fuite' | 'montureEmportee' | 'frenesie' | 'cibleImposee' | 'empoignade';
+
 /** Une décision de l'IA : l'action, et sa note, l'utilité de l'argmax, 0 pour une action forcée ou faute de candidat. */
 export interface DecisionDeLIA {
   action: EnemyAction;
   utilite: number;
-  /** Une fuite ou une attaque imposée : aucun autre geste ne la remplace. */
-  imposee: boolean;
-  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules, à l'échelle
-   *  d'`utilite`. */
-  peser: (cible: Combatant, valeur: number, blessures?: () => number) => number;
+  /** Ce qui l'impose : seul le geste qui lève cette cause la remplace. */
+  imposee?: CauseDeLaDecision;
+  /** Ce que pèse une Blessure-équivalent dans `utilite`. */
+  poids: number;
+  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules s'il aboutit, à la
+   *  `chance` que compte déjà `valeur` ; à l'échelle d'`utilite`. */
+  peser: (cible: Combatant, valeur: number, blessures?: () => number, chance?: number) => number;
 }
 
 /** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
@@ -777,7 +786,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
   const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes));
   /** Utilité tactique d'une ATTAQUE (mêlée/tir/sort) sur `target` : valeur de l'effet + menace de la cible
-   *  + killSecure − overkill. La mise à mort ne compte que les Blessures. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
+   *  + killSecure − overkill. La mise à mort ne compte que les Blessures, celles d'un sort abouti. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
    *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
   const threatOf = (target: Combatant): number => {
@@ -789,33 +798,34 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   };
   const attackUtility = (
     target: Combatant,
-    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number },
+    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number; chance?: number },
   ): number => {
     const frappe = (weapon: Weapon, nue?: true): number =>
       degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, undefined, nue);
     const dmg = src.kind === 'spell' ? src.value : frappe(src.weapon);
     const threat = threatOf(target);
     const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
-    const securesKill = target.wounds.current > 0 && dmg >= target.wounds.current && blessures() >= target.wounds.current ? Weff.killSecure : 0;
+    const chance = src.kind === 'spell' ? src.chance ?? 1 : 1;
+    const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? Weff.killSecure : 0;
     return Weff.damageDealt * dmg + Weff.threat * threat + securesKill - acharnement(target);
   };
   /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
   const acharnement = (target: Combatant): number => (isNeutralized(target, cat) && heroes.some((h) => !isNeutralized(h, cat)) ? Weff.overkill : 0);
   /** L'utilité d'un effet de `valeur` sur les `adversaires` qu'il atteint ensemble, comme un coup sur chacun (`attackUtility`) :
-   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures ; sans adversaire, comme sur un allié (`peser`). */
-  const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number): number => {
+   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures, l'effet abouti (sa `chance` ôtée de `valeur`) ; sans adversaire, comme sur un allié (`peser`). */
+  const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number, chance = 1): number => {
     if (!atteints.length) return peser(enemy, valeur);
     const vises = atteints.filter((c) => !acharnement(c));
-    const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= c.wounds.current && seul(c) >= c.wounds.current) : [];
+    const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= chance * c.wounds.current && seul(c) >= c.wounds.current) : [];
     return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length ? 0 : Weff.overkill);
   };
 
-  const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures) => (effectivelyHostile(enemy, cible)
-    ? attackUtility(cible, { kind: 'spell', value: valeur, blessures })
+  const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures, chance) => (effectivelyHostile(enemy, cible)
+    ? attackUtility(cible, { kind: 'spell', value: valeur, blessures, chance })
     : Weff.damageDealt * valeur + Weff.threat * Math.max(0, ...heroes.map(threatOf)));
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
-  const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, imposee: false, peser }; };
-  const imposer = (action: EnemyAction): DecisionDeLIA => ({ ...forced(action), imposee: action.kind !== 'fin' });
+  const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, poids: Weff.damageDealt, peser }; };
+  const imposer = (imposee: CauseDeLaDecision, action: EnemyAction): DecisionDeLIA => ({ ...forced(action), ...(action.kind !== 'fin' ? { imposee } : {}) });
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
@@ -1103,7 +1113,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // Sinon, fuir/se cacher reste meilleur → null. DÉTERMINISTE (aucun RNG) ; ne touche QUE la Détermination.
   const planProactiveSpend = (): EnemyAction | null => {
     const resolve = determinationDe(enemy);
-    if (resolve <= 0) return null;
+    if (resolve <= 0 || !reserveALIA(enemy)) return null;
     const clearable = restrictingConditions(enemy, cat).find((rc) => rc.stacks <= resolve);
     if (!clearable) return null;
     const reachableFoe = adjacentFoes.length > 0 || shootableHeroes.length > 0
@@ -1117,7 +1127,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   if (isActionLocked(enemy, cat) || input.doitFuir) {
     const spend = planProactiveSpend();
     if (spend) return forced(spend);
-    return imposer(fleeMove(true)); // fuir hors de vue (cachette prioritaire)
+    return imposer(isActionLocked(enemy, cat) ? 'fuite' : 'montureEmportee', fleeMove(true)); // fuir hors de vue (cachette prioritaire)
   }
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
@@ -1125,7 +1135,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84
   const aRetirer = !input.sansAction && enemy.conditions.some((e) => entreeDe('etats', e.id, cat)?.recover && pionsQuiBlessent(enemy, e.id, cat) > 0 && !raisonVerrouEtat(e, enemy, cat));
   if (bestial && !isTerritorial(enemy.traits) && !frenzied && !aRetirer
-      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return imposer(fleeMove());
+      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return imposer('fuite', fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
   // La doctrine (déduite des signaux de la fiche ou posée par `enemy.aiDoctrine`) donne les POIDS du cœur
@@ -1136,7 +1146,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   if (retreatBelow != null && !bestial && !frenzied && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !aRetirer && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
-    return imposer(fleeMove());
+    return imposer('fuite', fleeMove());
   }
 
   // Un héros est « frappable ce tour » en mêlée s'il est déjà adjacent OU si une
@@ -1218,7 +1228,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
       const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
-      if (resolution === 'briser' || !conditionGating(enemy, cat).interdit.has('melee')) return imposer({ kind: 'empoignade', targetId: foe.id, resolution });
+      if (resolution === 'briser' || !conditionGating(enemy, cat).interdit.has('melee')) return imposer('empoignade', { kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros qui portent une arme de tir (échelle UNIQUE
@@ -1313,7 +1323,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, arrivee: input.arriveesDesManoeuvres?.[def.id] });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
@@ -1409,7 +1419,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       : (sp.pourLesDeuxCamps ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map((c) => c.pos!).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
     const placement = (centre: Pt, adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
       action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
-      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, (c) => v / valeur * seul(c)),
+      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, seul, v / valeur),
     });
     // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
     if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
@@ -1450,7 +1460,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(c);
       if (!aboutit(sp, chance)) return [];
       const { valeur } = abouti(sp, c.id, () => ({ valeur: spellActionValue(enemy, sp.data, surLui(sp, c), evaluation(sp)) }));
-      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => v / valeur * blessuresDuSort(sp, c)) }] : [];
+      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => blessuresDuSort(sp, c), v / valeur) }] : [];
     });
   };
 
@@ -1632,6 +1642,6 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     return cout === 'gratuit' || (cout === 'mouvement' && !!meilleur && !DU_MOUVEMENT.has(meilleur.kind));
   }));
   const chosen = enPlus ?? meilleur;
-  if (chosen) return { action: chosen.action, utilite: chosen.utility, imposee: frenzied, peser };
-  return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0, imposee: false, peser };
+  if (chosen) return { action: chosen.action, utilite: chosen.utility, ...(frenzied ? { imposee: isFrenzied(enemy) ? 'frenesie' : 'cibleImposee' } : {}), poids: Weff.damageDealt, peser };
+  return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0, poids: Weff.damageDealt, peser };
 }

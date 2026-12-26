@@ -156,9 +156,8 @@ import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { chanceInterdite, contexteDesEtats, rawCombatTestBase, skillBaseValue, type SujetContextualise } from '../../engine/skills';
-import { valeurDeLaReserve } from '../../engine/talentEffects';
+import { determinationDe, reserveALIA, valeurDeLaReserve } from '../../engine/talentEffects';
 import { elanDe, poserLElan } from '../../engine/elan';
-import { determinationDe } from '../../engine/talentEffects';
 import { deSaReserve } from '../../data/schemas/grammaire/mecanique';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
@@ -1065,7 +1064,7 @@ export function chanceDuTest(ft: TestAJauger, jeteur: Combatant, auteur: Combata
 /** L'automate paie-t-il de la Chance d'`auteur` l'`option` d'un choix joué sur `cible` : il en a les `points`, et sa valeur
  *  mesurée, ce qui nuit aux siens en moins, passe celle de `repli`, l'option d'office. Un héros la garde à son joueur. #7492 ; LDB 17 l.21 */
 export function vautSaChance(option: { flow?: Flow }, repli: { flow?: Flow }, points: number, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): boolean {
-  if ((auteur.kind === 'heros' && !auteur.aiControlled) || valeurDeLaReserve(auteur, 'fortune') < points || chanceInterdite(auteur, undefined, cat)) return false;
+  if (!reserveALIA(auteur) || valeurDeLaReserve(auteur, 'fortune') < points || chanceInterdite(auteur, undefined, cat)) return false;
   const adversaires = [cible, ...adversairesEngages({ active: auteur, battle: { combatants: plateau.combatants ?? [] } }, cat), ...(plateau.combatants ?? [])];
   const ctx: OpEvalCtx = { ...plateau, catalogue: cat, refEnemy: adversaires.find((c) => effectivelyHostile(auteur, c) && !isOutOfAction(c, cat)) ?? null, horizon: HORIZON_DE_BENEFICE };
   const mesure = valeurDesAttendues(auteur, ctx);

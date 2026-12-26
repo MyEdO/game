@@ -104,7 +104,9 @@ describe('un sort qui interdit d’attaquer', () => {
     lu(e2).dead = true;
     maybeRunEnemyTurn(banc.getState, banc.setState);
     let frappe = false;
-    banc.jusquA((etat) => { frappe ||= !!etat.pendingAttack || !!etat.pendingDefense; return frappe || etat.battle!.order[etat.battle!.turn] !== e1; }, 60);
+    const passe = (): boolean => { frappe ||= !!s().pendingAttack || !!s().pendingDefense; return frappe || s().battle!.order[s().battle!.turn] !== e1; };
+    banc.jusquA(() => passe() || !!s().pendingCascade, 60);
+    for (let i = 0; i < 9 && !passe() && s().pendingCascade; i++) { draineCascade(banc.getState); banc.jusquA(() => passe() || !!s().pendingCascade, 60); }
     return { frappe, refuse: s().refus };
   };
   it('l’ennemi libre frappe', () => { expect(jouerE1().frappe).toBe(true); });
