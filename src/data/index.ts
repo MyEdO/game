@@ -8,7 +8,6 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import type { SourceRef, SpecsSource } from './schemas/grammaire/valeurs';
-import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
   type FeuilleDId,
@@ -1622,7 +1621,7 @@ export const SPEC_SOURCES = tableTotale(
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
       label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
-      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
+      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (idsDeLEspaceSous(decl.univers, catalogueDuProcessus('bibliotheque'))?.has(entree.id) ?? false),
     };
   },
 );

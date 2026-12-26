@@ -46,7 +46,6 @@ import {
 import { conditionLockCtx } from './actorView';
 import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import {
   collectionDuCatalogue,
   depenseOfferteDe,
@@ -159,10 +158,10 @@ export function pionsPortes(c: Combatant, id: ConditionId): number {
   return c.conditions.find((etat) => etat.id === id)?.value ?? 0;
 }
 
-/** L'État `id` est-il connu de `cat` (`etatConnu`) ou de l'index des ids (`lecturesDuProcessus`) : compter les pions d'un
+/** L'État `id` est-il connu de `cat` (`etatConnu`) ou de la bibliothèque vivante (`catalogueDuProcessus`) : compter les pions d'un
  *  État que le catalogue partiel de la partie ne compose pas ne lève pas ; un id hors des deux LÈVE. #5073 ; #1463 LD.1 */
 function exigerUnEtatCompte(id: string, cat: Catalogue): void {
-  if (!etatConnu(id, cat) && !lecturesDuProcessus().idsDe('etat').has(id)) throw new Error(t('etats.inconnu', { id }));
+  if (!etatConnu(id, cat) && !etatConnu(id, catalogueDuProcessus('bibliotheque'))) throw new Error(t('etats.inconnu', { id }));
 }
 
 /** Nombre de pions (cumul) d'un État donné. */

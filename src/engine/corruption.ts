@@ -117,7 +117,7 @@ export interface EtatDeMutation {
   cibles?: string[];
 }
 
-/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
+/** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite à la racine vivante (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
 
 /** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
