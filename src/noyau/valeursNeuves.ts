@@ -411,7 +411,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'relanceImposee': return { op: 'relanceImposee' };
     case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
-    case 'restriction': return { op: 'restriction', gating: { action: 'none' } };
+    case 'restriction': return { op: 'restriction', gating: { movement: 'half' } };
     case 'tourImpose': return { op: 'tourImpose', geste: 'errer' };
     case 'allegeance': return { op: 'allegeance', conduite: 'lanceur' };
     case 'detourneDeLAuteur': return { op: 'detourneDeLAuteur' };
