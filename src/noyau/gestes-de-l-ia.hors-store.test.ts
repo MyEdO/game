@@ -5,7 +5,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, unloadWeapon } from '../engine/items';
+import {
+  itemFromTrappingById,
+  recomputeLoadout,
+  unloadWeapon,
+  unitesDuTrapping,
+} from '../engine/items';
 import { testScene } from '../scenes/test-fixture';
 import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
@@ -22,6 +27,7 @@ import { placeCombatant, spawnEnemy } from './monde/spawn';
 import { applyCast, buildAiInput, runEnemyAI } from './combatFlow';
 import { offresDeLActif } from './actionRegistry';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
+import { BANDAGES } from '../engine/healing';
 import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
@@ -124,6 +130,32 @@ describe('Les gestes de l’IA (#5042)', () => {
     jouer('soigneur');
     expect(distanceEntre(echelleDe(banc.getState().scene), vif('soigneur').pos!, vif('blesse').pos!)).toBe(1);
     expect(vif('blesse').wounds.current).toBeGreaterThan(3);
+  });
+
+  const unitesDe = (id: string): number => unitesDuTrapping([vif(id)], BANDAGES);
+  const auxDoigtsSurs = (kind: 'heros' | 'ennemi'): Combatant => {
+    const c = soigneur({ skills: [], kind, aiControlled: true });
+    c.characteristics.dexterite = 90;
+    return c;
+  };
+  const saignant = (kind: 'heros' | 'ennemi'): Combatant =>
+    fiche('saignant', kind, ICI.x - 1, { conditions: [{ id: 'hemorragique', value: 3 }], items: [0, 1].map((n) => ({ ...itemFromTrappingById(BANDAGES, idsDeTest, undefined, undefined, cat)!, uid: `bandages-${n}` })) });
+
+  it('sans Compétence ni Bandages, il panse l’allié avec les Bandages que celui-ci porte', () => {
+    bataille(auxDoigtsSurs('ennemi'), saignant('ennemi'), fiche('heros', 'heros', ICI.x + 11));
+    deDeCombat(5);
+    jouer('soigneur');
+    expect(aJoue('soins', 'soigneur')).toBe(true);
+    expect(banc.getState().pendingHeal).toBeNull();
+    expect(unitesDe('saignant')).toBe(1);
+  });
+
+  it('les Bandages d’un héros que son joueur conduit ne sont pas à l’IA : elle n’ouvre pas le soin', () => {
+    bataille(auxDoigtsSurs('heros'), saignant('heros'), fiche('adverse', 'ennemi', ICI.x + 11));
+    deDeCombat(5);
+    jouer('soigneur');
+    expect(banc.getState().pendingHeal).toBeNull();
+    expect(unitesDe('saignant')).toBe(2);
   });
 
   it('l’allié à peine égratigné, le même soigneur frappe', () => {

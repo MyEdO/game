@@ -290,10 +290,10 @@ import {
   castBlockedBy,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
-import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { ligneSansJet } from '../engine/tests';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, ciblesDAnimositeAcquise } from '../engine/psychology';
 import {
   recomputeLoadout,
@@ -348,17 +348,17 @@ import { applyActiveEffect } from '../engine/effetsActifs';
 import { applyHealWounds } from '../engine/healing';
 import {
   estUneOuverture,
-  ouvertureDeLActe,
   ouvertureDuSoin,
   refusDeLaFourniture,
   refusDuModeDuSoin,
   refusDuSoigneur,
   refusDuTestDuSoin,
-  rouvreLeSoin,
   soinDuTest,
+  soinOuvert,
+  soinSousLActe,
   soinSousLaFourniture,
 } from './soin';
-import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
+import { parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
@@ -2640,13 +2640,8 @@ export function createCombatSlice(get: Get, set: Set) {
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const ouverture = ouvertureDuSoin(get(), healer, target);
       if (!estUneOuverture(ouverture)) return void refuserGesteDuSiege(get, set, ouverture);
-      const { mode, test, fourniture, remede } = ouverture;
       set({
-        pendingHeal: {
-          healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
-          mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
-          fourniture, roll: null, ...ISSUE_AVANT_LE_JET, ...soinDuTest(get(), healer, test, mode, target, undefined, remede),
-        },
+        pendingHeal: soinOuvert(get(), healer, target, ouverture),
         battle: { ...battle, action: null },
       });
     },
@@ -3121,13 +3116,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const raison = refusDuModeDuSoin(get(), mode);
         if (raison) return void refuserGesteDuSiege(get, set, raison);
         if (!get().battle) return void set({ pendingHeal: soinDeLActe(get(), mode, ph.fourniture) });
-        const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
-        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
-        // CRB 038 l.31. Le passage entre un acte sans Test et un Test change aussi la Compétence.
-        const ouverture = rouvreLeSoin(ph.mode, mode) ? ouvertureDeLActe(get(), soigneur, mode, patient) : null;
-        const { test, fourniture, remede } = ouverture && estUneOuverture(ouverture) ? ouverture
-          : { test: ph.test, fourniture: bandagesRepris(get(), mode, ph.fourniture, get().catalogue), remede: parametresDuSoin(get(), ph).remede };
-        set({ pendingHeal: { ...ph, mode, fourniture, ...soinDuTest(get(), soigneur, test, mode, patient, ph.support, remede) } });
+        set({ pendingHeal: soinSousLActe(get(), mode) });
       },
       /** Jugé par `refusDuTestDuSoin` ; valeur, Difficulté et ligne re-dérivées du soigneur combattant (un PNJ soigneur
        *  ne jette que sa Guérison). */
