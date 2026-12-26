@@ -149,7 +149,7 @@ import {
 import { pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { journalAvec, type JournalTenu } from './journal';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
+import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail, travailOffert } from './travailDesCompagnies';
 import { type MarquePosee } from '../engine/croissances';
 import { conditionCtxDe, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, prixHorsChoix, refusDuMontant } from './bourseFlow';
 import {
@@ -796,7 +796,7 @@ function ordresDApprocher(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie, l
     ...(c.assiege !== undefined && seApproche(s, c, lieu) ? [{ verbe: 'infiltrer' as const, lieu }] : [])];
 }
 
-/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
+/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler (`travailOffert`), rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), approcher une place (`ordresDApprocher`), pister chaque compagnie qu'elle peut suivre (`seSuit`), et voyager par chaque route ouverte de son
  *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente. */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
@@ -804,7 +804,7 @@ function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   if (lieu === undefined) return [TENIR];
   const routes = routesOuvertes(s, compagnie)(lieu);
   const pistes = s.compagnies.filter(seSuit(s, compagnieParId(s, compagnie)!)).map((x): OrdreDeCampagne => ({ verbe: 'pister', proie: x.id }));
-  return [TENIR, TRAVAILLER, ...pistes, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...(peutAssaillir(s, compagnieParId(s, compagnie)!) ? [ASSAILLIR] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, compagnieParId(s, compagnie)!, lieu, routes), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
+  return [TENIR, ...(travailOffert(s, compagnie) ? [TRAVAILLER] : []), ...pistes, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...(peutAssaillir(s, compagnieParId(s, compagnie)!) ? [ASSAILLIR] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, compagnieParId(s, compagnie)!, lieu, routes), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
     .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
 }
 

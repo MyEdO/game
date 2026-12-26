@@ -5129,7 +5129,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "stakes",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "cascade": "combat",
     "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
     "form": "descripteur",

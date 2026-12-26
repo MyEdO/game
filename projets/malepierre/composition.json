@@ -1,5 +1,16 @@
 {
  "modifications": {
+  "activities": {
+   "revenus": {
+    "contexts": []
+   },
+   "revenus-5e": {
+    "contexts": []
+   },
+   "mendier": {
+    "contexts": []
+   }
+  },
   "creatures": {
    "jeune-skaven": {
     "embauche": {

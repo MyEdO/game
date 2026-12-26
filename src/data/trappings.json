@@ -15973,6 +15973,30 @@
       "book": "livre-de-base",
       "page": 182
     },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "majeure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -16024,6 +16048,30 @@
       "book": "livre-de-base",
       "page": 183
     },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
     "consumable": {
       "kind": "effet",
       "effet": {

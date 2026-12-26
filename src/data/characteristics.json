@@ -813,7 +813,7 @@
     "id": "extra-points",
     "type": "characteristics",
     "abr": "",
-    "label": "Extra Points",
+    "label": "Points supplémentaires",
     "nature": "points",
     "descRef": {
       "book": "livre-de-base",

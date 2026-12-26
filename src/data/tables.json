@@ -5709,7 +5709,7 @@
     "id": "evenements-regionaux",
     "type": "tables",
     "kind": "tiree",
-    "label": "Regional Events",
+    "label": "Événements régionaux",
     "source": {
       "book": "core-rulebook-5e",
       "page": 192,
@@ -5724,7 +5724,7 @@
         "id": "grand-procession",
         "min": 1,
         "max": 2,
-        "label": "Grand Procession",
+        "label": "Grande procession",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5826,7 +5826,7 @@
         "id": "auguries-of-the-west-wind",
         "min": 5,
         "max": 7,
-        "label": "Auguries of the West Wind",
+        "label": "Augures du vent d’ouest",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5871,7 +5871,7 @@
         "id": "teacher-teacher",
         "min": 8,
         "max": 12,
-        "label": "Teacher, Teacher!",
+        "label": "Un maître, un maître !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5902,7 +5902,7 @@
         "id": "the-doktor-is-in",
         "min": 13,
         "max": 16,
-        "label": "The Doktor is In",
+        "label": "Le Doktor est là",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5923,7 +5923,7 @@
         "id": "artisan-caravan",
         "min": 17,
         "max": 21,
-        "label": "Artisan Caravan",
+        "label": "Caravane d’artisans",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6053,7 +6053,7 @@
         "id": "marvellous-miracle-cures",
         "min": 36,
         "max": 39,
-        "label": "Marvellous Miracle Cures",
+        "label": "Merveilleux remèdes miracles",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6074,7 +6074,7 @@
         "id": "levy",
         "min": 40,
         "max": 42,
-        "label": "Levy",
+        "label": "Levée de troupes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6106,7 +6106,7 @@
         "id": "travelling-players",
         "min": 43,
         "max": 45,
-        "label": "Travelling Players",
+        "label": "Troupe ambulante",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6171,7 +6171,7 @@
         "id": "religious-mania",
         "min": 53,
         "max": 55,
-        "label": "Religious Mania",
+        "label": "Ferveur religieuse",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6202,7 +6202,7 @@
         "id": "power-vacuum",
         "min": 56,
         "max": 59,
-        "label": "Power Vacuum",
+        "label": "Vacance du pouvoir",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -7299,7 +7299,7 @@
     "id": "evenements-de-personnage",
     "type": "tables",
     "kind": "tiree",
-    "label": "Character Events",
+    "label": "Événements de personnage",
     "source": {
       "book": "core-rulebook-5e",
       "page": 194,
@@ -7314,7 +7314,7 @@
         "id": "inspiration-strikes",
         "min": 1,
         "max": 4,
-        "label": "Inspiration Strikes",
+        "label": "Éclair d’inspiration",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7424,7 +7424,7 @@
         "id": "somebody-else-s-problem",
         "min": 10,
         "max": 14,
-        "label": "Somebody Else's Problem",
+        "label": "Le problème d’un autre",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7450,7 +7450,7 @@
         "id": "a-quiet-week",
         "min": 15,
         "max": 19,
-        "label": "A Quiet Week",
+        "label": "Une semaine tranquille",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7476,7 +7476,7 @@
         "id": "a-good-day-s-work",
         "min": 20,
         "max": 24,
-        "label": "A Good Day's Work",
+        "label": "Une bonne journée de travail",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7502,7 +7502,7 @@
         "id": "is-that-an-original-von-klapper",
         "min": 25,
         "max": 26,
-        "label": "Is that an Original von Klapper?",
+        "label": "Serait-ce un von Klapper original ?",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7602,7 +7602,7 @@
         "id": "what-a-bargain",
         "min": 35,
         "max": 41,
-        "label": "What a Bargain!",
+        "label": "Quelle affaire !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7683,7 +7683,7 @@
         "id": "a-useful-connection",
         "min": 48,
         "max": 51,
-        "label": "A Useful Connection",
+        "label": "Une relation utile",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7721,7 +7721,7 @@
         "id": "soothsayer",
         "min": 52,
         "max": 56,
-        "label": "Soothsayer",
+        "label": "Diseuse de bonne aventure",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7890,7 +7890,7 @@
         "id": "onerous-obligations",
         "min": 68,
         "max": 74,
-        "label": "Onerous Obligations",
+        "label": "Obligations pesantes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7916,7 +7916,7 @@
         "id": "impounded",
         "min": 75,
         "max": 79,
-        "label": "Impounded",
+        "label": "Saisie",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7999,7 +7999,7 @@
         "id": "ranald-s-wrath",
         "min": 80,
         "max": 84,
-        "label": "Ranald's Wrath",
+        "label": "Le courroux de Ranald",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -8027,7 +8027,7 @@
         "id": "scandalous-rumours",
         "min": 85,
         "max": 90,
-        "label": "Scandalous Rumours",
+        "label": "Rumeurs scandaleuses",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -8225,7 +8225,7 @@
         "id": "they-re-a-witch",
         "min": 98,
         "max": 100,
-        "label": "They're a Witch!",
+        "label": "C’est une sorcière !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -12941,21 +12941,21 @@
         "id": "echec-abject",
         "min": 1,
         "max": 55,
-        "label": "Abject Failure",
+        "label": "Échec abject",
         "ops": []
       },
       {
         "id": "echec",
         "min": 56,
         "max": 80,
-        "label": "Failure",
+        "label": "Échec",
         "ops": []
       },
       {
         "id": "succes-modeste",
         "min": 81,
         "max": 95,
-        "label": "Modest Success",
+        "label": "Succès modeste",
         "ops": [
           {
             "op": "money",
