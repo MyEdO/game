@@ -30,7 +30,7 @@ const spawn = (creatureId: string, uid = `${creatureId}-1`) => {
 const poolDe = (skillId: string) => poolDeSpecs(entreeDe('skills', skillId, cat)!, cat);
 
 describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', () => {
-  it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.395)', () => {
+  it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.396)', () => {
     const c = spawn('heomreth-hibou-geant');
     const savoir = c.skills.filter((s) => s.id === 'savoir');
     expect(savoir).toHaveLength(1);
@@ -62,7 +62,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
     expect(vus.size, `40 uids → ${[...vus].join(', ')}`).toBeGreaterThan(1);
   });
 
-  it('Langue à choix : `magick` n’est VRAI que si magick a été RÉELLEMENT désigné (ZI 05 l.373)', () => {
+  it('Langue à choix : `magick` n’est VRAI que si magick a été RÉELLEMENT désigné (ZI 05 l.374)', () => {
     // L'emplacement ne « répond » plus : `actorHasSkill` suit la spec désignée, jamais le choix ouvert.
     for (const uid of ['m-1', 'm-2', 'm-3', 'm-4', 'm-5', 'm-60']) { // m-60 désigne magick
       const c = spawn('grand-aigle', uid);

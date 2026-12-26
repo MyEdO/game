@@ -42,7 +42,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat']>['apprentissage']>;
 
-/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.680-686, l.714 */
+/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.681-687, l.715 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
 export interface CasterTalent {
@@ -188,7 +188,7 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
  * Domaines ADMIS par une entrée d'Arcane — LISTE, jamais un Domaine unique. Un Rituel imprime sa
  * rubrique **Type** (`VDM 02 l.381` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
- * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.404). `null` = aucune
+ * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.409). `null` = aucune
  * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
  * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
  * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
@@ -281,7 +281,7 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
   return spell.vents.every((v) => pratiques.includes(v) && focalisationDuDomaine(c, v, cat) !== undefined);
 }
 
-/** Ids des sorts de Magie mineure que `c` peut apprendre (`sortAccessible`). LDB 10 l.714 ; LRCC 23 l.37 */
+/** Ids des sorts de Magie mineure que `c` peut apprendre (`sortAccessible`). LDB 10 l.715 ; LRCC 23 l.37 */
 export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const groupes = groupesDe(c, cat);
   return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && sortAccessible(groupes, sp, cat)).map((sp) => sp.id);
@@ -289,7 +289,7 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /**
  * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
- * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun se
+ * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.409), son `domainId` d'abord ; un Sort d'Arcane commun se
  * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
  * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */
@@ -323,10 +323,10 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
- *  LDB 10 l.706-708 ; VDM 02 l.381-383 */
+ *  LDB 10 l.707-709 ; VDM 02 l.381-383 */
 export const vautUnePrise = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): boolean => t.apprentissage?.unePrise === true && !spell.ritual;
 
-/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.706-708 ; CRB 021 l.119 */
+/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.707-709 ; CRB 021 l.119 */
 export const corruptionDuSort = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): number => spell.ritual ? 0 : t.apprentissage?.corruption ?? 0;
 
 /**
@@ -360,7 +360,7 @@ function talentDuSort(c: Combatant, talents: readonly CasterTalent[], spell: Spe
 }
 
 /** Les sorts connus de `c`, hors Rituels, que le Talent `talent` lui ouvre ; la Magie du Chaos ne compte que ceux qu'aucun
- *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.706-708 ;
+ *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.707-709 ;
  *  VDM 02 l.381-383 ; CRB 021 l.35 ; HEPG 35 l.27 */
 export function sortsDuTalent(c: Combatant, talent: Pick<CasterTalent, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const talents = casterTalents(c, cat);
@@ -448,7 +448,7 @@ export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catal
 
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
  *  dans l'ordre d'achat : celui qu'un Rituel imprime, sinon le barème du Talent qui l'ouvre (`combat.apprentissage`) ; rien
- *  sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ; LDB 10 l.625, l.680-686, l.704-708, l.714 ;
+ *  sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ; LDB 10 l.625, l.681-687, l.705-709, l.715 ;
  *  CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
   const talent = eligibleTalent(c, spell, cat, domaine);

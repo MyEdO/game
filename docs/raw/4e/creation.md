@@ -599,7 +599,7 @@ Table : talentsAleatoires/talents-aleatoires
 
 `LDB 05 l.534-553`
 
-**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.714` (voir aussi `src/noyau/creation/brouillon.ts`, `pettySpellQuota`)
+**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.715` (voir aussi `src/noyau/creation/brouillon.ts`, `pettySpellQuota`)
 
 ---
 
@@ -1441,7 +1441,7 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 |----------|--------|
 | `LDB 04 l.XX` | Livre de Base VF corrigé, chapitre 04 (Les pouvoirs en place) |
 | `LDB 05 l.XX` | Livre de Base VF corrigé, chapitre 05 (Humains (Reiklanders)) |
-| `LDB 10 l.714` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
+| `LDB 10 l.715` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
 | `Middenheim ANNEXE II l.XX` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |
 | `ADE II 09 l.XX` | Les Archives de l’Empire vol. 2, chapitre 09 — Annexe I |
@@ -1489,7 +1489,7 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 05 l.756-768` |
 | 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 05 l.459/463` |
 | 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
-| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`pettySpellQuota`) — `LDB 10 l.714` |
+| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`pettySpellQuota`) — `LDB 10 l.715` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |
 
 ---

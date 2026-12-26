@@ -1,7 +1,7 @@
 /**
  * La création d'un héros (#4411), un écran à étapes (`../../heros.md`, sections `creation-*`) : Caractéristiques
  * (LDB 05 l.319-464 ; méthodes l.337-341), signe astral (ADE II 03 l.36-63 ; `src/data/stars.json`), Compétences de race
- * (LDB 05 l.484), Compétences de carrière (l.535), Talents (l.484, l.514-531, l.535 ; Magie mineure LDB 10 l.714), possessions
+ * (LDB 05 l.484), Compétences de carrière (l.535), Talents (l.484, l.514-531, l.535 ; Magie mineure LDB 10 l.715), possessions
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
  * La race (LDB 04 l.87-101 ; `src/data/especes-aleatoires.json`), sa variante (LDB 76 l.45) et la carrière (LDB 05 l.204-212 ;
  * `src/data/carrieres-aleatoires.json`) ouvrent la création.

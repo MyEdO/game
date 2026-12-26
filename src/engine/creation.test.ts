@@ -135,7 +135,7 @@ describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉP
     expect(talents).toEqual([{ id: 'chanceux' }]);
   });
 
-  it('un charMod hors des Caractéristiques de l’espèce est ignoré (LDB 77 l.108)', () => {
+  it('un charMod hors des Caractéristiques de l’espèce est ignoré (LDB 77 l.109)', () => {
     const chars = baseChars();
     appliquerLesOpsDeNaissance(opsDuSigne('signe-a-caracteristiques'), chars, ['sociabilite'], () => undefined);
     expect(chars.sociabilite).toBe(32);

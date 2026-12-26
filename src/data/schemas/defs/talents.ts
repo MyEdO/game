@@ -58,7 +58,7 @@ export const donneDuTalentSchema = enumNomme({
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
-/** LDB 10 l.636-644 */
+/** LDB 10 l.637-645 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
@@ -227,7 +227,7 @@ const doc = document(
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
         if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
-          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.680-686, l.714).' });
+          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.681-687, l.715).' });
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);

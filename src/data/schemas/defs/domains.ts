@@ -95,7 +95,7 @@ const doc = document(
     dark: z.boolean().optional(),
     /** VDM 12 l.46-50 */
     famille: castingKindSchema.optional(),
-    /** LRCC 23 l.105 ; VDM 15 l.404. MyEdO/game#5868 */
+    /** LRCC 23 l.105 ; VDM 15 l.409. MyEdO/game#5868 */
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 13 l.606 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),

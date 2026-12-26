@@ -589,7 +589,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
   const passage = c.passifsProjetes?.find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
-  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.972
+  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.973
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
@@ -943,7 +943,7 @@ export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefine
   entite?.kind === 'maladie' || entite?.kind === 'symptome' || (entite?.kind === 'etat' && etatReserveALaMagie(c, entite.id, cat));
 
 /** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
- *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non, ou une armure complète qui résiste à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
+ *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non, ou une armure complète qui résiste à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
   return etatEcarteParLArmure(c, id, undefined, cat) || [
     ...passiveMods(c, cat).map((m) => m.op),

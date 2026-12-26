@@ -232,7 +232,7 @@ export interface ActorView {
   possessions?: string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.676 */
   objetsAgissants?: string[];
   /** Effets durables qui agissent sur l'acteur (`effetsAgissants`), lus par `has what:'effet'`. HEPG 45 l.55 */
   effetsDurables?: { effet: string; surLeSort?: string }[];

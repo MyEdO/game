@@ -1099,7 +1099,7 @@ export function attackModifiers(
   if (target && !attacker.swarm && !target.swarm && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat));
   if (getTestPolicy(cat).inversion === 'avantage') verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
-  // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.460), baké sur l'arme tirée
+  // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.462), baké sur l'arme tirée
   // par `crewedFireWeapon` (≠ le −1 DR d'Imprécise, qui reste sur la qualité).
   if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });
   // Machine de guerre en Équipe incomplète (ADE II 8 l.233), baké par `warMachineFireWeapon`.
@@ -1488,7 +1488,7 @@ export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalo
 }
 
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
- *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 13 l.943 */
+ *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 13 l.944 */
 export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
   const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
   const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
@@ -1951,7 +1951,7 @@ export function porteeDuTir(
 }
 
 /** `arme` au tir `tir`, ses Dégâts ajustés de l'Indice de son Tir de zone : plus à Bout portant, moins à Portée Extrême ; une
- *  arme sans Portée tire à Bout portant. Sans `tir`, l'arme hors de toute bande. AA 08 l.91, l.95 ; MDG 12 l.470-472 */
+ *  arme sans Portée tire à Bout portant. Sans `tir`, l'arme hors de toute bande. AA 08 l.91, l.95 ; MDG 12 l.472-474 */
 export function armeALaBandeDuTir(
   arme: Weapon, tir: { distanceTiles: number | undefined; rangeMeters: number | null; metresPerTile: number; ignorees: ReturnType<typeof reglesIgnorees> } | null, cat: Catalogue,
 ): Weapon {
@@ -2277,7 +2277,7 @@ export const jetPourToucherDe = (res: Pick<AttackResult, 'attackerRoll' | 'criti
   ({ roll: res.attackerRoll, critical: !!res.critical, ...(res.defautsIgnores ? { defautsIgnores: res.defautsIgnores } : {}) });
 
 /** Une touche sans attaque, à ses Dégâts `degats` sur `lieu`, au jet `jet` : son entrée de journal, ses Blessures à perdre.
- *  LDB 14 l.30, l.34 ; LDB 13 l.159 ; MDG 12 l.464 ; AA 10 l.264 */
+ *  LDB 14 l.30, l.34 ; LDB 13 l.159 ; MDG 12 l.466 ; AA 10 l.264 */
 export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant, lieu: HitLocation, degats: number, jet: JetPourToucher, cat: Catalogue): { entree: EntreeDuCoup; blessures: number } {
   const blessures = woundsFromHit(arme, cible, lieu, degats, -paIgnoresParLaTouche(cible, lieu, arme, jet, cat), 1, attaquant, cat);
   const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: mitigationDuCoup(arme, cible, lieu, attaquant, cat), ...(cible.id === attaquant.id ? { surSoi: true } : {}) };
@@ -2417,7 +2417,7 @@ function applyHit(
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.232
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.234
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.

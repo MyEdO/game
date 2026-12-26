@@ -156,7 +156,7 @@ const NOMMES = [
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 04 l.32
   'rentreDansLeRang|seVend|changeDeCamp|donneDesHommes|nObeitPlus',
-  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303 ; MCLB 02 l.2304
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.327 ; MCLB 02 l.2304
   'bas|ordinaire|haut',
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
@@ -242,7 +242,7 @@ const NOMMES = [
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
   'atout|defaut',
-  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
+  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-178).
   'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
@@ -285,7 +285,7 @@ const NOMMES = [
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   'boule|griffon',
-  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
+  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -318,7 +318,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.388-405), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.389-406), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -326,7 +326,7 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.388-394
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.389-395
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
@@ -588,7 +588,7 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.276
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.275
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',

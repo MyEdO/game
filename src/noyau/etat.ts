@@ -755,7 +755,7 @@ export interface Compagnie {
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
-   *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 04 l.318 ; MyEdO/game#7708 */
+   *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 04 l.319 ; MyEdO/game#7708 */
   readonly assiege?: number;
   /** Absent : la compagnie ne se loue pas. Elle s'est dite prête à partir à gages au lieu de sa position, et les compagnies de
    *  l'IA qui y cherchent un de ses héros le lui proposent (`AfficheDeRecrutement.propose`) ; retiré par `avecLaPosition`.

@@ -247,7 +247,7 @@ export function coqueDeDescente(
 }
 
 /** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
- *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
+ *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.295 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { mMod } = navigationSousSesEtats(coque, cat);
   const pose = route.speed?.[mode];
@@ -427,7 +427,7 @@ function etapeDeBarre(
   return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
-/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.133). PUR. */
 function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
   return riverPropulsion(hull, cat).competence;
 }

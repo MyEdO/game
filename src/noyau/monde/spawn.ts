@@ -161,7 +161,7 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
     c.activeEffects = c.activeEffects.filter((e) => !e.aPorteeDeBras || (e.aPorteeDeBras.z ?? 0) === z && distanceEntre(echelle, e.aPorteeDeBras, pose) <= reachTiles(null, echelle));
   }
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
-  // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
+  // Aquatique MSRC 15 l.150) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
@@ -310,7 +310,7 @@ export function competencesDesignees(list: readonly SkillRef[] | undefined, seed
  *  valeur imprimée est la valeur de TEST FINALE (présentation des statblocs de PNJ — ex. Eusapia
  *  Balacañon, MSR Compagnon p.48) → avances = valeur − Caractéristique de la Compétence (inverse
  *  de LDB 09 : Test = Caractéristique + avances). Les avances se calculent sur le profil IMPRIMÉ —
- *  un profil retouché ensuite (carac. aléatoires LDB 77 l.108, Taille) garde les mêmes avances.
+ *  un profil retouché ensuite (carac. aléatoires LDB 77 l.109, Taille) garde les mêmes avances.
  *  Entrée sans valeur chiffrée : ignorée (rien d'inventé). Réf STRUCTURÉE `SkillRef` (id stable +
  *  valeur imprimée), jamais un parsing de chaînes. */
 export function skillsFromBook(list: readonly SkillRef[] | undefined, printedChars: Characteristics, seed: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): SkillInstance[] {
@@ -352,7 +352,7 @@ export interface SpawnExtras {
   optionals?: OptionalEntry[];
   /** Sorts choisis par l'auteur (`combat.spells`), complétés au spawn (`sortsDuPnj`). */
   spells?: string[];
-  /** Caractéristiques aléatoires (LDB 77 l.108), sans objet sur un individu nommé (`isNamed`, LDB 77 l.85). */
+  /** Caractéristiques aléatoires (LDB 77 l.109), sans objet sur un individu nommé (`isNamed`, LDB 77 l.85). */
   randomChars?: boolean;
   /** Graine du tirage de `randomChars`, mêlée à l'id ; absente, l'id seul. MyEdO/game#5815 */
   graineDuTirage?: number;
@@ -450,7 +450,7 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
 };
 
 /** Profil de l'individu au spawn : ses Caractéristiques aléatoires demandées, tirées sur le profil imprimé, `chars` et ses
- *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.108 ; CRB 102 l.19 */
+ *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.109 ; CRB 102 l.19 */
 const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
   charsRolled ? { ...charsRolled } : aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
 
@@ -546,7 +546,7 @@ function posesAuxTalentsInclus(poses: readonly TraitPose[], talents: readonly Ta
  *  (`optPoses`, fusionnés et appliqués en direct) ou notes « swap » (ZI : bonus de Caractéristique sur la base, Compétences
  *  sur le profil final, Taille, Traits retirés, Blessures imposées) ; le joker « all-traits » n'est qu'une indication au
  *  choix ; ses Compétences d'auteur (AA 10 l.142-146) ; son tirage figé ou ses Caractéristiques aléatoires
- *  (LDB 77 l.108) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
+ *  (LDB 77 l.109) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
  *  avances des Compétences imprimées, `imprimes` ce que les Traits et Talents imprimés y ajoutent, et où se lisent, de
  *  plus, celles de l'auteur. */
 function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, number>>, tailleDeBase: SizeCategory, id: string, extras: SpawnExtras | undefined, des: SourceDeDes, cat: Catalogue) {
@@ -931,7 +931,7 @@ export function spawnEnemy(
   const postes = opts?.postes ?? (vehicule && postesDeSerie(vehicule));
   if (postes) c.postes = postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
   if (opts?.upgrades) c.upgrades = opts.upgrades;
-  // Blindage (MDG 12 l.234/236) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations
+  // Blindage (MDG 12 l.236/238) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations
   // d'INSTANCE (`upgrades`). Self-contained → posé ici (pas de post-pass type `applyShipPostes`). Consommé par
   // les dégâts navals (`applyOps` op `wounds` déduit `armour.corps`).
   if (estNavire(c, cat)) {

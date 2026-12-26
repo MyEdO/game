@@ -337,7 +337,7 @@ Les riches marchands sont des passagers que l'on retrouve fréquemment à bord d
 
 **Traits :** Arme (Épée) +7, Préjugé (Pauvres)
 
-**Possessions :** épée, 2d10 Couronnes d'or vêtements
+**Possessions :** épée, 2d10 Couronnes d'or, vêtements ostentatoires
 
 <span id="page-108-0" data-folio="109"></span>
 #### **Négociateur vif d'esprit**
@@ -375,6 +375,18 @@ offensé.
 **Motivations :** profit, statut social.
 
 **Exemple de dialogue :** « *Je ne voudrais pas voyager autrement* » et « *Vous ne vous souvenez probablement pas de la crise de 85* ».
+
+#### COURTIER EXPÉRIMENTÉ - MAÎTRE MARCHAND HUMAIN (OR 1)
+
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 24 | 29 | 35 | 25 | 47 | 39 | 38  | 46  | 39 | 43  | 10 |
+
+**Compétences :** Charme 63, Conduite d'attelage 44, Évaluation 73, Intimidation 45, Langue (Bretonnien 60, Estalien 56, Guilde 60), Marchandage 71, Pari 65, Ragot 63, Résistance à l'alcool 35, Soin aux animaux 56, Subornation 63
+
+**Talents :** Intrigant, Lire/Ecrire, Nanti, Négociateur, Numismate, Savoir-vivre (Guilde, Noblesse)
+
+**Possessions :** suite d'employés, vêtements exquis, d10 × 30 Couronnes d'or
 
 #### **Nobles**
 

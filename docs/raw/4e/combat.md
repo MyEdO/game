@@ -347,7 +347,7 @@ Si vous êtes *Engagé* et ne souhaitez plus échanger de coups, deux options po
 
 Certains actes ne comptent **pas** comme votre Action du Round — « dégainer votre arme ou boire une potion, par exemple. » **C'est le MJ qui décide** de ce qui coûte une Action et de ce qui est gratuit. Règle générale : « si un acte nécessite un Test, c'est que c'est une Action plutôt qu'une Action gratuite. » Être *Engagé* peut **interdire** une Action gratuite « qui nécessite une certaine concentration ou qui pourrait octroyer un bonus à l'ennemi qui vous attaque » (`LDB 13 l.106-107`).
 
-Arbitrage utilisateur (#3595, 2026-11-07) : le critère du livre tranche les pièces d'artillerie. Prendre et quitter une pièce sont des Actions gratuites, *Engagé* compris (`servirLePoste`, `quitterLePoste`, et le tour de l'IA) ; la recharge d'une pièce coûte l'Action de son chef comme celle d'une arme portée (`rechargerLArme`, `MDG 12 l.462` pour le Soutien de l'équipage).
+Arbitrage utilisateur (#3595, 2026-11-07) : le critère du livre tranche les pièces d'artillerie. Prendre et quitter une pièce sont des Actions gratuites, *Engagé* compris (`servirLePoste`, `quitterLePoste`, et le tour de l'IA) ; la recharge d'une pièce coûte l'Action de son chef comme celle d'une arme portée (`rechargerLArme`, `MDG 12 l.464` pour le Soutien de l'équipage).
 
 ### Option : Sur la Défensive
 
@@ -3082,7 +3082,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `ADE II 04 l.218-253` — **tableau d100 complet des Atouts d'armes magiques** (28 entrées) : 01-19 sans particularité, 20-23 Dissimulée dans l'ombre, 24-27 Embrasée, 28-31 Funeste, 32-35 D'argent vif, 36-39 Taillée dans la rage, 40-43 Robuste, 44-47 Liée au destin, 48-51 De colère implacable, 52-54 De sorcellerie inflexible, 55-57 Déroutante, 58-60 D'aplomb, 61-63 De l'immense gueule du loup, 64-66 D'habileté et de ruse, 67-69 De sel et de saumure, 70-72 De plaies atroces, 73-75 De crocs et de griffes, 76-78 Du bannissement le plus profond, 79-81 De matière excessive, 82-84 De mort languissante, 85-87 Du bord le plus tranchant, 88-90 De féau, 91-92 De coupure infinie, 93-94 D'or vif, 95-96 De blessure grave, 97-98 D'apparence évolutive, 99 Lame du givre, 00 Arme légendaire.
 - `ADE II 04 l.278` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 04 l.280-287` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
-- `ZI 13 l.759-844` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
+- `ZI 13 l.760-845` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
 - `NADJ 08 l.170-171` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 4 l.239` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
@@ -3723,8 +3723,8 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 **Partielle, sur une touche sans attaque propre à sa victime** (lectures de l'orchestrateur, révisables, #7547). Le jet « pour vous toucher » est celui du coup dont la touche vient, un allié touché comptant comme un adversaire :
 
 - l'allié d'un *Oups !* 91-00 : le Test d'attaque raté, qui donne aussi la Localisation et, par son dé des unités, le DR (`LDB 14 l.30`) ;
-- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.464` ; `AA 10 l.274-276`) ;
-- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
+- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.466` ; `AA 10 l.274-276`) ;
+- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.473`) ;
 - le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
 
 Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
@@ -4085,7 +4085,7 @@ Traits de créature ajoutés par le Tome 1 (`EDO 11 l.220-243`) :
 
 ### 9. Traits de créature additionnels (Mort sur le Reik Compagnon — `MSRC 15`)
 
-Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, à effet de combat direct, qui n'apparaissent ni au LDB, ni dans ZI, ni dans EDO. Introduction : *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* (`MSRC 15 l.133-135`). Effet mécanique **verbatim** (`MSRC 15 l.138-163`) :
+Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, à effet de combat direct, qui n'apparaissent ni au LDB, ni dans ZI, ni dans EDO. Introduction : *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* (`MSRC 15 l.144-146`). Effet mécanique **verbatim** (`MSRC 15 l.149-174`) :
 
 | Trait | Effet mécanique (RAW) |
 |---|---|
@@ -4098,9 +4098,9 @@ Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, 
 | **Capricieux** | Le tempérament de la créature passe d'un extrême à l'autre. Lorsqu'un Personnage effectue un Test de **Sociabilité** en traitant avec la créature, lancez 1d10 selon le tableau ci-dessous. |
 | **Engloutir** | Si la créature est de taille suffisante, **toute attaque réussie engloutit une victime, même si elle ne cause aucun Dégât**, infligeant l'État **Empêtré d'une Force égale à celle de la créature**. Au début de chaque Round, les victimes englouties **gagnent un État *Empêtré* supplémentaire** et **perdent automatiquement 1 Blessure** alors que de puissantes enzymes commencent la digestion. Si la créature n'est pas de taille suffisante pour engloutir entièrement une victime, elle peut néanmoins être assez grande pour immobiliser un endroit du corps touché. La créature **ne peut plus effectuer d'attaques contre les victimes entièrement englouties**, mais elle peut encore en attaquer d'autres si elles sont suffisamment proches. |
 
-— `MSRC 15 l.138-163` (transcription verbatim ; le bloc « relâchement / retrait par Force / Effrayé » de `MSRC 15 l.145-147` s'applique à **Salive Anticoagulante**)
+— `MSRC 15 l.149-174` (transcription verbatim ; le bloc « relâchement / retrait par Force / Effrayé » de `MSRC 15 l.156-158` s'applique à **Salive Anticoagulante**)
 
-**Tableau de Capricieux** (`MSRC 15 l.153-160`, table verbatim) :
+**Tableau de Capricieux** (`MSRC 15 l.164-171`, table verbatim) :
 
 | 1d10 | Résultat |
 |---|---|
@@ -4110,15 +4110,15 @@ Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, 
 | 8-9 | Ajouter 1 au DR |
 | 10 | Ajouter 2 au DR |
 
-— `MSRC 15 l.153-160`
+— `MSRC 15 l.164-171`
 
-Exemple d'application dans le même chapitre — le **Troll des rivières** (`MSRC 15 l.119-128`) emploie plusieurs de ces Traits standard mêlés (Amphibie, Limicole, Vomissement, Perturbant (Odeur), Increvable, Régénération…) :
+Exemple d'application dans le même chapitre — le **Troll des rivières** (`MSRC 15 l.129-140`) emploie plusieurs de ces Traits standard mêlés (Amphibie, Limicole, Vomissement, Perturbant (Odeur), Increvable, Régénération…) :
 
 | M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|---|---|---|----|-----|-----|----|-----|---|
 | 6 | 30 | 15 | 55 | 45 | 10 | 15 | 15 | 10 | 20 | 5 | 30 |
 
-**Traits :** Amphibie, Arme +9, Armure 2, Coriace, Increvable, Infecté, Limicole, Morsure +8, Perturbant (Odeur), Régénération, Taille (Grande), Stupide, Vision nocturne, Vomissement. **Facultatif :** Affamé, Belliqueux, Bestial, Brutal, Discrétion, Dur à Cuire, Frénésie, Grand, Insensible à la douleur, Mutation, Parasité, Résistance à la Magie, Taille (Énorme), Territorial — `MSRC 15 l.119-128`
+**Traits :** Amphibie, Arme +9, Armure 2, Coriace, Increvable, Infecté, Limicole, Morsure +8, Perturbant (Odeur), Régénération, Taille (Grande), Stupide, Vision nocturne, Vomissement. **Facultatif :** Affamé, Belliqueux, Bestial, Brutal, Discrétion, Dur à Cuire, Frénésie, Grand, Insensible à la douleur, Mutation, Parasité, Résistance à la Magie, Taille (Énorme), Territorial — `MSRC 15 l.129-140`
 
 ### 10. Profils-exemples illustrant le schéma (Traits fixes / Facultatif)
 
@@ -4141,15 +4141,15 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 - `ZI 14 l.1013-1035` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
 - `ZI 14 l.1037-1087` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
 - `EDO 11 l.172-243` — nouveaux Traits (Absorption, Amorphe, Contagieux, Décérébré, Dédoublement, Voleur de Chair) + Mutations à effet de combat (Écailles Épineuses, Chair Nécrosée, Pattes Chèvre, Tête Pointue, Crétin).
-- `MSRC 15 l.133-135` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
-- `MSRC 15 l.138-163` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
-- `MSRC 15 l.153-160` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
-- `MSRC 15 l.119-128` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
+- `MSRC 15 l.144-146` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
+- `MSRC 15 l.149-174` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
+- `MSRC 15 l.164-171` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
+- `MSRC 15 l.129-140` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
 - `EDO 07 l.320-348`, `EDO 09 l.517-574`, `EDO 01 l.271-290` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
 
 > *« Les Traits standard de créature sont ajoutés à la liste Facultative de toutes les créatures. »* — `LDB 76 l.33`
 > *« L'arme inflige Indice Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force. »* — `LDB 85 l.35`
-> *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* — `MSRC 15 l.133-135`
+> *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* — `MSRC 15 l.144-146`
 
 **Voir aussi** : Localisation et Tableaux de Critiques (localisation inversée, Tableau des Bras pour membres sans table) ; Taille et combat (Dévastatrice/Percutante, Frappe Mortelle, Piétinement) ; Psychologie (Peur, Terreur, Frénésie, Animosité, Haine, Préjugé) ; États (Empêtré, Sonné, Inconscient, Hémorragique — infligés par les Traits MSRC) ; Blessures et Bonus de caractéristique (BF+2×BE+BFM) ; Corruption et Mutations ; Attaques gratuites et Avantage.
 
@@ -4173,7 +4173,7 @@ Une Attaque gratuite **ne consomme pas l'Action** du tour ; elle est en plus de 
 
 Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes, gourdin) : **Action normale**, jet de CC, Indice ≈ 4 + BF. C'est la référence pour tous les autres : chaque Indice de Trait inclut déjà BF.
 
-**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.285` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 16 l.305`, `l.325` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 01 l.478`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
+**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.285` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 16 l.307`, `l.327` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 01 l.478`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
 - l'Indice dépasse Bonus de Force imprimé + Dégâts de l'arme : l'excédent, jusqu'au bonus, est déjà compris ; le reste du bonus s'ajoute ;
 - arme sans Dégâts au catalogue (naturelle, unique) : bonus présumé compris, valeur maison ;
 - niveau de Talent acquis après le profil (`LDB 76 l.9`) ou bonus conditionnel (Charge, visée, Avantage) : il s'ajoute.
@@ -4325,9 +4325,9 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 
 | Statbloc | Type imprimé | Lecture |
 |---|---|---|
-| Dragon (`LDB 79 l.51`) | « Souffle +15 (divers) » | le livre laisse le Type ouvert (« Les effets de leur célèbre souffle sont aussi variés que leur apparence », `ZI 03 l.7`) : **Feu** |
-| Géant (`LDB 79 l.82`) | « Souffle (Vomi d'ivrogne) » | Type sans règle propre (aucune dans les livres) : le Souffle seul, par `LDB 85 l.322` |
-| Squig des cavernes (`LDB 79 l.207-209`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
+| Dragon (`LDB 79 l.57`) | « Souffle +15 (divers) » | le livre laisse le Type ouvert (« Les effets de leur célèbre souffle sont aussi variés que leur apparence », `ZI 03 l.7`) : **Feu** |
+| Géant (`LDB 79 l.87`) | « Souffle (Vomi d'ivrogne) » | Type sans règle propre (aucune dans les livres) : le Souffle seul, par `LDB 85 l.322` |
+| Squig des cavernes (`LDB 79 l.209-211`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
 
@@ -4433,7 +4433,7 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 - des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2041` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
 - un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 09 l.52` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 09 l.184` ;
 - un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.698` ;
-- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1504` ;
+- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1505` ;
 - une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.95`.
 
 Lecture du livre (arbitrage du 2026-10-27, #1463) : la parenthèse restreint l'Armure aux Localisations qu'elle désigne, sinon l'Indice vaut à toutes ses Localisations (`LDB 85 l.39`).
@@ -4447,8 +4447,8 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Règles rapides : Légère en cuir, Moyenne en mailles, Lourde en plate (« Les Légères sont principalement en cuir, les Moyennes en maille et les Lourdes en plate » — `LDB 63 l.97`) ; Cuir en cuir ; Plate (Demi-plate, Plate complète) en métal — lecture recommandée, révisable (#1463).
 - Nature du corps (peau, écailles, fourrure, chitine) : ni métal ni cuir, ignorée par Perforante — lecture recommandée, révisable (#1463).
 - Ni pièce ni Aspect de matière (Indice seul, Divers, zones seules) : matière inconnue, qu'aucune règle ne contourne par matière, sauf quand le profil la dit ailleurs, lue par les règles des pièces et des Aspects ci-dessus : une armure nommée (« Un familier de combat commence avec une armure de plates complète » — `VDM 13 l.497`) ; un Aspect des règles rapides en Possessions ; des pièces de métal dont les PA atteignent l'Indice à chaque Localisation (« pansière, cotte de mailles et chausses, coiffe de mailles » — `ADE II 01 l.229`). Des Possessions qui laissent une Localisation sous l'Indice en métal, mêlent les matières ou nomment une armure hors table laissent la matière inconnue si le livre n'identifie aucune matière — lecture recommandée, révisable (#1463).
-- Wulfrik (`MDG 16 l.464`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
-- Vrisk (`MDG 16 l.497/499/506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
+- Wulfrik (`MDG 16 l.466`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
+- Vrisk (`MDG 16 l.499/501/508`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 02 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.150`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 02 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
@@ -4514,7 +4514,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-81`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.101-103`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -4535,7 +4535,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.79-81` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.101-103` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -7720,10 +7720,10 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
-**Attendre ou donner l'assaut** [AA 04 l.318-320] :
+**Attendre ou donner l'assaut** [AA 04 l.319-321] :
 
-- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 04 l.318].
-- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 04 l.320].
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 04 l.319].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 04 l.321].
 - Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
 
 **Les réserves d'une ville** se comptent en jours, et se prolongent :
@@ -7744,7 +7744,7 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 > « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
 
 **Sources RAW** :
-- `AA 04 l.318-320` — le blocus, ses risques, le coût de l'assaut.
+- `AA 04 l.319-321` — le blocus, ses risques, le coût de l'assaut.
 - `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
 - `EERC 102 l.45` — le héraut et ses conditions.
 - `EERC 103 l.7, l.29` — la demande de capitulation, les silos.
@@ -7922,14 +7922,14 @@ Le supplément *La Mer des Griffes* (chapitres 12-13) ajoute un sous-système de
 
 ### Profil défensif d'un navire (E / BE / B / BB)
 
-Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.56-64`, `MDG 13 l.569`) :
+Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.58-66`, `MDG 13 l.569`) :
 
-- **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.58`).
-- **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.60-64`).
+- **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.60`).
+- **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.62-66`).
 
 > « Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.58`
 
-Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dégâts des coups touchant la Coque sont réduits des PA **puis** du BE. Contrairement à une armure personnelle, **le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques** (`MDG 12 l.232`). Bronze = 1 PA à la Coque ; Fer = 2 PA, mais si le vaisseau devient *Sali* les plaques de fer rouillent et les PA sont retirés (`MDG 12 l.234-236`). Un **Bélier** fixé à la proue fournit **5 PA** protégeant contre les Dégâts d'une collision ou d'une attaque venant de l'avant (`MDG 12 l.221`).
+Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dégâts des coups touchant la Coque sont réduits des PA **puis** du BE. Contrairement à une armure personnelle, **le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques** (`MDG 12 l.234`). Bronze = 1 PA à la Coque ; Fer = 2 PA, mais si le vaisseau devient *Sali* les plaques de fer rouillent et les PA sont retirés (`MDG 12 l.236-238`). Un **Bélier** fixé à la proue fournit **5 PA** protégeant contre les Dégâts d'une collision ou d'une attaque venant de l'avant (`MDG 12 l.223`).
 
 ### Localisation des Dégâts sur un bateau
 
@@ -7975,9 +7975,9 @@ Les armes de corps à corps ne sont pas conçues pour endommager un bateau, mais
 Les Dégâts se réparent **définitivement** sur un Test de **Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à −10). Un constructeur naval PNJ répare pour 1 CO par Blessure ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Dégâts à la **Coque** ne se réparent définitivement qu'**en cale sèche / quai sec** (`MDG 13 l.641-643`). Des **réparations temporaires** (sans cale sèche) sont possibles via un Test de **Métier (Constructeur de navires/Charpentier)** de **Complexe (−10)** à **Très Difficile (−30)** : chaque réparation prend 1 h et restaure 1d10 Blessures, mais le navire doit ensuite réussir un **Test d'Endurance** par jour de voyage et avant chaque Test de Manœuvre, chaque échec infligeant **1d10−4 Dégâts** (la réparation cède) (`MDG 13 l.649-651`).
 
 **Sources RAW** :
-- `MDG 12 l.56-64` — Caractéristiques défensives d'un navire : Endurance (1er chiffre = BE déduit de tous les Dégâts), Blessures (dizaines des Blessures restantes = BB, variable en cours de rencontre).
-- `MDG 12 l.221` — Bélier : 5 PA protégeant des Dégâts d'une collision/attaque venant de l'avant (+ bonus à l'Indice de Collision, cf. topic Collisions).
-- `MDG 12 l.232-236` — Blindage de coque : réduit les Dégâts Coque des PA puis du BE ; ne peut pas être sacrifié contre un Critique ; Bronze 1 PA, Fer 2 PA (perdus si Sali).
+- `MDG 12 l.58-66` — Caractéristiques défensives d'un navire : Endurance (1er chiffre = BE déduit de tous les Dégâts), Blessures (dizaines des Blessures restantes = BB, variable en cours de rencontre).
+- `MDG 12 l.223` — Bélier : 5 PA protégeant des Dégâts d'une collision/attaque venant de l'avant (+ bonus à l'Indice de Collision, cf. topic Collisions).
+- `MDG 12 l.234-238` — Blindage de coque : réduit les Dégâts Coque des PA puis du BE ; ne peut pas être sacrifié contre un Critique ; Bronze 1 PA, Fer 2 PA (perdus si Sali).
 - `MDG 13 l.569-571` — Endurance modifie les Dégâts, Blessures = encaisse ; Localisation = jet d'attaque inversé ou 1d100.
 - `MDG 13 l.575-584` — Tableau de Localisation des Dégâts pour un bateau (3 colonnes selon propulsion) ; coup à l'Équipage = matelot exposé sinon Coque ; bateau non ponté → peut toucher la Cargaison.
 - `MDG 13 l.605-607` — Tirs de petites armes : Dégâts insuffisants contre la coque mais peuvent blesser un matelot exposé ; viser un matelot précis vs viser le navire.
@@ -8002,7 +8002,7 @@ Un navire subit un Critique dans **deux cas** (`MDG 13 l.656`) :
 - un **jet d'attaque réussi donne un double** ;
 - **tout coup porté une fois les Blessures du vaisseau tombées à 0** est un Critique.
 
-On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.664`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.656`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.660`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.313`).
+On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.664`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.656`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.660`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.315`).
 
 ### Effet générique : Éclats (Indice)
 
@@ -8068,7 +8068,7 @@ Chaque table donne des **Blessures (T = effet temporaire), un effet et une Répa
 - `MDG 13 l.721-744` — Blessures Critiques sur la Coque (d10), dont les trois paliers de Voie d'eau.
 - `MDG 13 l.747-756` — Blessures Critiques sur les Avirons (d10).
 - `MDG 13 l.758-766` — Blessures Critiques sur les Équipements (d10).
-- `MDG 12 l.313` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
+- `MDG 12 l.315` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
 
 > « Quand un jet d'attaque réussi contre un bateau donne un double, il subit un Critique. De plus, tous les coups qui touchent une fois que le score de Blessures d'un vaisseau est tombé à 0 sont des Critiques. » — `MDG 13 l.656`
 
@@ -8119,7 +8119,7 @@ Plusieurs facteurs modifient les Dégâts d'un choc (`MDG 13 l.448`) :
 
 ### Bélier
 
-Un **Bélier** en métal fixé à l'avant fournit **5 PA** au navire contre tout Dégât d'une collision ou attaque venant de l'avant, **et ajoute 5 au Bonus d'Endurance pour calculer son Indice de Collision** si le bateau au Bélier cause la collision en frappant de sa proue (`MDG 12 l.221`).
+Un **Bélier** en métal fixé à l'avant fournit **5 PA** au navire contre tout Dégât d'une collision ou attaque venant de l'avant, **et ajoute 5 au Bonus d'Endurance pour calculer son Indice de Collision** si le bateau au Bélier cause la collision en frappant de sa proue (`MDG 12 l.223`).
 
 ### Indices de Collision de l'environnement
 
@@ -8130,7 +8130,7 @@ Pour résoudre les Dégâts d'un choc contre un péril, le RAW donne des IC type
 - `MDG 13 l.442-446` — Indice de Collision : BE + Blessures restantes ; Dégâts d'un choc = IC de l'autre + M du navire qui cause la collision.
 - `MDG 13 l.448-462` — Facteurs atténuants/aggravants (éloignement, poupe 2 PA, milieu de coque ×2, manœuvres ± DR sur l'IC des deux, collision frontale + M total).
 - `MDG 13 l.464` — Les coups d'une collision touchent toujours la Coque sauf précision contraire.
-- `MDG 12 l.221` — Bélier : 5 PA à l'avant + 5 au BE pour l'IC quand il cause la collision de sa proue.
+- `MDG 12 l.223` — Bélier : 5 PA à l'avant + 5 au BE pour l'IC quand il cause la collision de sa proue.
 - `MDG 13 l.479` — Iceberg : M1, IC moyen 25.
 - `MDG 13 l.485` — Débris marins : M1, IC 3, 20 % de s'empêtrer.
 - `MDG 13 l.497-499` — Rocher moyen IC 47 (20 % Échouer) ; Bas-fonds IC 10 (40 % Échouer).
@@ -8148,7 +8148,7 @@ L'artillerie de bord (balistes, canons, mortiers, pierriers) est l'arme principa
 
 ### Maniement et compétences
 
-Les pièces d'artillerie suivent **les mêmes principes que les armes plus petites** : un tireur formé à l'arbalète peut charger et tirer une baliste, manier un canon n'est pas plus complexe qu'une arquebuse (`MDG 12 l.373`). **Il est impossible de manier une arme de siège sans la compétence du Groupe d'armes approprié** ; les armes du Groupe **Poudre noire** requièrent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.375`). Cas particulier des balistes : n'importe quel Personnage peut tenter un **Test de Projectiles (Arbalète)** avec sa CT, mais **l'arme perd alors tous ses Atouts tout en conservant ses Défauts** (`MDG 12 l.377`). Les pièces tirent obligatoirement des **munitions spéciales dédiées** : un canon ne tire pas de balle d'arquebuse, une baliste pas de carreau d'arbalète (`MDG 12 l.379`).
+Les pièces d'artillerie suivent **les mêmes principes que les armes plus petites** : un tireur formé à l'arbalète peut charger et tirer une baliste, manier un canon n'est pas plus complexe qu'une arquebuse (`MDG 12 l.375`). **Il est impossible de manier une arme de siège sans la compétence du Groupe d'armes approprié** ; les armes du Groupe **Poudre noire** requièrent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.377`). Cas particulier des balistes : n'importe quel Personnage peut tenter un **Test de Projectiles (Arbalète)** avec sa CT, mais **l'arme perd alors tous ses Atouts tout en conservant ses Défauts** (`MDG 12 l.379`). Les pièces tirent obligatoirement des **munitions spéciales dédiées** : un canon ne tire pas de balle d'arquebuse, une baliste pas de carreau d'arbalète (`MDG 12 l.381`).
 
 > « Il est impossible de manier une arme de siège sans posséder la compétence du Groupe d'armes approprié. » — `MDG 12 l.375`
 
@@ -8163,7 +8163,7 @@ Les pièces d'artillerie suivent **les mêmes principes que les armes plus petit
 | **POUDRE NOIRE** — Mortier | 50 CO | 50 | Exotique | 100 | – | Arme d'équipe 3, Recharge 4 |
 | **POUDRE NOIRE** — Pierrier | 20 CO | 5 | Rare | 30 | +14 | Dangereuse, Recharge 4 |
 
-— `MDG 12 l.401-407`. Note : ces stats sont identiques à celles du tableau d'artillerie d'*Aux Armes !* (cf. topic *AA : Structures et armes de Siège*) — MDG ne reprend que le sous-ensemble naval (sans catapultes ni armes d'Ingénierie). Le **mortier** tire sur trajectoire courbée : moins efficace pour percer une coque qu'un canon, mais mortel pour l'équipage sur le pont et utile pour incendier (`MDG 12 l.391`). Le **pierrier** est un gros tromblon, normalement monté sur pivot ou trépied (`MDG 12 l.395`).
+— `MDG 12 l.403-409`. Note : ces stats sont identiques à celles du tableau d'artillerie d'*Aux Armes !* (cf. topic *AA : Structures et armes de Siège*) — MDG ne reprend que le sous-ensemble naval (sans catapultes ni armes d'Ingénierie). Le **mortier** tire sur trajectoire courbée : moins efficace pour percer une coque qu'un canon, mais mortel pour l'équipage sur le pont et utile pour incendier (`MDG 12 l.393`). Le **pierrier** est un gros tromblon, normalement monté sur pivot ou trépied (`MDG 12 l.397`).
 
 ### Tableau des Munitions pour Pièces d'Artillerie (navales)
 
@@ -8178,28 +8178,28 @@ Les pièces d'artillerie suivent **les mêmes principes que les armes plus petit
 | **PIERRIER** — Balles et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | +1 | Empaleuse, Perforante, Tir de zone 3 |
 | **PIERRIER** — Petites munitions et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | – | Tir de zone 6 |
 
-— `MDG 12 l.413-424`. \* **Bombe incendiaire** : n'inflige pas de Dégâts ; fait subir à toutes les cibles affectées **1 + DR États *En flammes*** (`MDG 12 l.426`).
+— `MDG 12 l.415-426`. \* **Bombe incendiaire** : n'inflige pas de Dégâts ; fait subir à toutes les cibles affectées **1 + DR États *En flammes*** (`MDG 12 l.428`).
 
 ### Recharge
 
-Toutes ces armes portent le Défaut **Recharge (Indice)** : le rechargement complet prend un nombre d'Actions/Tests égal à l'Indice (baliste 3, canon petit/moyen/grand 4/6/8, mortier 4, pierrier 4) (`MDG 12 l.401-407`). Pour recharger une arme à **Arme d'équipe**, un membre peut apporter son **Soutien** sur les Tests déterminant la durée du rechargement (`MDG 12 l.462`) ; un équipage en sous-effectif **double le temps de recharge** (cf. topic Atouts/Défauts d'arme).
+Toutes ces armes portent le Défaut **Recharge (Indice)** : le rechargement complet prend un nombre d'Actions/Tests égal à l'Indice (baliste 3, canon petit/moyen/grand 4/6/8, mortier 4, pierrier 4) (`MDG 12 l.403-409`). Pour recharger une arme à **Arme d'équipe**, un membre peut apporter son **Soutien** sur les Tests déterminant la durée du rechargement (`MDG 12 l.464`) ; un équipage en sous-effectif **double le temps de recharge** (cf. topic Atouts/Défauts d'arme).
 
 ### Placement des canons sur le pont
 
-Concentrer l'artillerie d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement et la manœuvre (`MDG 12 l.430`) :
+Concentrer l'artillerie d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement et la manœuvre (`MDG 12 l.432`) :
 - poids des pièces sur **un côté > 25 % de la Contenance** : **−1 supplémentaire au M et à la Man**, et **−1 DR** aux Tests de Navigation ;
-- poids sur un côté **> 50 % de la Contenance** : **−2 au M et à la Man**, **−2 DR** aux Tests de Navigation (`MDG 12 l.432-433`).
+- poids sur un côté **> 50 % de la Contenance** : **−2 au M et à la Man**, **−2 DR** aux Tests de Navigation (`MDG 12 l.434-435`).
 
-Un placement équilibré (ou compensé par du lest) n'impose aucune pénalité de pilotage (`MDG 12 l.435`). Les **Sabords** (trappes refermables) permettent de tirer à couvert : sans Sabord, les tirs partent du pont, qui ne fournit aucun couvert, alors qu'un Sabord donne une **couverture totale** ; ouvrir/fermer un Sabord est **une seule action** (`MDG 12 l.364`).
+Un placement équilibré (ou compensé par du lest) n'impose aucune pénalité de pilotage (`MDG 12 l.437`). Les **Sabords** (trappes refermables) permettent de tirer à couvert : sans Sabord, les tirs partent du pont, qui ne fournit aucun couvert, alors qu'un Sabord donne une **couverture totale** ; ouvrir/fermer un Sabord est **une seule action** (`MDG 12 l.366`).
 
 **Sources RAW** :
-- `MDG 12 l.369-379` — Généralités d'artillerie navale : suit les principes des armes à main ; Groupe d'armes obligatoire ; Poudre noire = Projectiles (Ingénierie/Poudre noire) ; baliste via Projectiles (Arbalète) perd ses Atouts ; munitions spéciales obligatoires.
-- `MDG 12 l.381-395` — Descriptions : balistes (grandes arbalètes à torsion), canons (Nuln), mortiers (trajectoire courbe, anti-équipage/incendie), pierriers (gros tromblon sur pivot).
-- `MDG 12 l.401-407` — Tableau des Pièces d'Artillerie : Baliste, Canon (petit/moyen/grand), Mortier, Pierrier (Prix/Enc/Disponibilité/Portée/Dégâts/Atouts et Défauts, dont les Indices de Recharge).
-- `MDG 12 l.413-426` — Tableau des Munitions pour Pièces d'Artillerie (Carreau, Carreau nain norse, Boulet, Mitraille, Bombe, Bombe incendiaire, Balles/Petites munitions de pierrier) + note Bombe incendiaire = 1 + DR États *En flammes*.
-- `MDG 12 l.462` — Recharge d'une Arme d'équipe : un membre apporte son Soutien.
-- `MDG 12 l.430-435` — Placement des canons : >25 % Contenance d'un côté → −1 M/Man et −1 DR Navigation ; >50 % → −2 M/Man et −2 DR ; lest de compensation.
-- `MDG 12 l.356-364` — Sabords : tir à couvert (couverture totale) vs tir depuis le pont (aucun couvert) ; ouvrir/fermer = une action.
+- `MDG 12 l.371-381` — Généralités d'artillerie navale : suit les principes des armes à main ; Groupe d'armes obligatoire ; Poudre noire = Projectiles (Ingénierie/Poudre noire) ; baliste via Projectiles (Arbalète) perd ses Atouts ; munitions spéciales obligatoires.
+- `MDG 12 l.383-397` — Descriptions : balistes (grandes arbalètes à torsion), canons (Nuln), mortiers (trajectoire courbe, anti-équipage/incendie), pierriers (gros tromblon sur pivot).
+- `MDG 12 l.403-409` — Tableau des Pièces d'Artillerie : Baliste, Canon (petit/moyen/grand), Mortier, Pierrier (Prix/Enc/Disponibilité/Portée/Dégâts/Atouts et Défauts, dont les Indices de Recharge).
+- `MDG 12 l.415-428` — Tableau des Munitions pour Pièces d'Artillerie (Carreau, Carreau nain norse, Boulet, Mitraille, Bombe, Bombe incendiaire, Balles/Petites munitions de pierrier) + note Bombe incendiaire = 1 + DR États *En flammes*.
+- `MDG 12 l.464` — Recharge d'une Arme d'équipe : un membre apporte son Soutien.
+- `MDG 12 l.432-437` — Placement des canons : >25 % Contenance d'un côté → −1 M/Man et −1 DR Navigation ; >50 % → −2 M/Man et −2 DR ; lest de compensation.
+- `MDG 12 l.358-366` — Sabords : tir à couvert (couverture totale) vs tir depuis le pont (aucun couvert) ; ouvrir/fermer = une action.
 
 > « Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes. » — `MDG 12 l.426`
 
@@ -8213,9 +8213,9 @@ Le chapitre 12 introduit deux qualités d'arme employées par l'artillerie naval
 
 ### Défaut : *Arme d'équipe (Indice)*
 
-Une arme à *Arme d'équipe* est si imposante, lourde et complexe qu'elle **ne fonctionne bien que gérée par une équipe**. Tous les membres de l'équipe doivent posséder la **Compétence Projectiles appropriée** ; ils peuvent **nommer l'un d'eux** pour effectuer le Test de Projectiles déterminant l'efficacité du tir (`MDG 12 l.442`). La plupart des armes ont un équipage de **2, 3 ou 4** ; les membres au-delà de l'Indice n'améliorent pas l'arme mais peuvent la déplacer ou compenser les pertes (`MDG 12 l.444`).
+Une arme à *Arme d'équipe* est si imposante, lourde et complexe qu'elle **ne fonctionne bien que gérée par une équipe**. Tous les membres de l'équipe doivent posséder la **Compétence Projectiles appropriée** ; ils peuvent **nommer l'un d'eux** pour effectuer le Test de Projectiles déterminant l'efficacité du tir (`MDG 12 l.444`). La plupart des armes ont un équipage de **2, 3 ou 4** ; les membres au-delà de l'Indice n'améliorent pas l'arme mais peuvent la déplacer ou compenser les pertes (`MDG 12 l.446`).
 
-Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulatives** (`MDG 12 l.446`, `MDG 12 l.458`) :
+Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulatives** (`MDG 12 l.448`, `MDG 12 l.460`) :
 
 | Équipage présent | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |
 |---|---|---|---|
@@ -8224,29 +8224,29 @@ Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulat
 | 2 | N/A | Temps de recharge doublé | Reçoit le Défaut *Imprécise* |
 | 1 | Temps de recharge doublé | Reçoit le Défaut *Imprécise* | Reçoit le Défaut *Dangereuse* |
 
-— `MDG 12 l.448-456`. Les pénalités se **cumulent** : une Arme d'équipe 4 maniée par une seule personne voit son temps de recharge doublé **et** reçoit *Imprécise* **et** *Dangereuse* (`MDG 12 l.458`). Si l'arme **reçoit un Défaut qu'elle possède déjà**, imposer à la place une **pénalité de −10** sur tous les Tests de Projectiles pour tirer (`MDG 12 l.460`). Pour recharger, un membre peut apporter son **Soutien** sur les Tests de durée de rechargement (`MDG 12 l.462`). Si l'arme subit un **Incident de tir**, **tous les membres de l'équipage sont affectés** (`MDG 12 l.464`).
+— `MDG 12 l.450-458`. Les pénalités se **cumulent** : une Arme d'équipe 4 maniée par une seule personne voit son temps de recharge doublé **et** reçoit *Imprécise* **et** *Dangereuse* (`MDG 12 l.460`). Si l'arme **reçoit un Défaut qu'elle possède déjà**, imposer à la place une **pénalité de −10** sur tous les Tests de Projectiles pour tirer (`MDG 12 l.462`). Pour recharger, un membre peut apporter son **Soutien** sur les Tests de durée de rechargement (`MDG 12 l.464`). Si l'arme subit un **Incident de tir**, **tous les membres de l'équipage sont affectés** (`MDG 12 l.466`).
 
 > « Les pénalités infligées par un équipage réduit sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts *Imprécise* et *Dangereuse*. » — `MDG 12 l.458`
 
 ### Atout : *Tir de zone (Indice)*
 
-Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie et peut frapper plusieurs cibles. Son comportement dépend de la **portée à laquelle se trouve la cible** (`MDG 12 l.468`) :
+Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie et peut frapper plusieurs cibles. Son comportement dépend de la **portée à laquelle se trouve la cible** (`MDG 12 l.470`) :
 
 - **Bout portant** : le tir cible un seul individu — **ajoutez l'Indice aux Dégâts** de l'arme.
 - **Portée Courte à Longue** : le tir cible un individu **et les (Indice) créatures visibles les plus proches** ; deux cibles ne peuvent pas être à plus de **(Indice) mètres** l'une de l'autre.
 - **Portée Extrême** : comme Courte à Longue, mais **réduit les Dégâts de l'arme de (Indice)**.
 
-— `MDG 12 l.470-472`
+— `MDG 12 l.472-474`
 
 **Sources RAW** :
-- `MDG 12 l.442` — *Arme d'équipe* : tous les servants doivent avoir la Compétence Projectiles appropriée ; un seul désigné effectue le Test d'efficacité.
-- `MDG 12 l.444` — Équipage de 2/3/4 ; les membres supplémentaires ne renforcent pas l'arme mais aident à la déplacer/compenser les pertes.
-- `MDG 12 l.446-456` — Table des pénalités d'équipage réduit (recharge doublée → *Imprécise* → *Dangereuse* selon l'Indice et l'effectif présent).
-- `MDG 12 l.458` — Pénalités cumulatives (Arme d'équipe 4 maniée seul = recharge doublée + *Imprécise* + *Dangereuse*).
-- `MDG 12 l.460` — Doublon de Défaut : −10 aux Tests de Projectiles au lieu d'un second exemplaire du Défaut.
-- `MDG 12 l.462` — Recharge : un membre apporte son Soutien sur les Tests de durée.
-- `MDG 12 l.464` — Incident de tir d'une Arme d'équipe : tous les membres affectés.
-- `MDG 12 l.466-472` — *Tir de zone* : bout portant (+Indice aux Dégâts), Courte à Longue (Indice cibles proches, ≤ Indice mètres), Extrême (−Indice aux Dégâts).
+- `MDG 12 l.444` — *Arme d'équipe* : tous les servants doivent avoir la Compétence Projectiles appropriée ; un seul désigné effectue le Test d'efficacité.
+- `MDG 12 l.446` — Équipage de 2/3/4 ; les membres supplémentaires ne renforcent pas l'arme mais aident à la déplacer/compenser les pertes.
+- `MDG 12 l.448-458` — Table des pénalités d'équipage réduit (recharge doublée → *Imprécise* → *Dangereuse* selon l'Indice et l'effectif présent).
+- `MDG 12 l.460` — Pénalités cumulatives (Arme d'équipe 4 maniée seul = recharge doublée + *Imprécise* + *Dangereuse*).
+- `MDG 12 l.462` — Doublon de Défaut : −10 aux Tests de Projectiles au lieu d'un second exemplaire du Défaut.
+- `MDG 12 l.464` — Recharge : un membre apporte son Soutien sur les Tests de durée.
+- `MDG 12 l.466` — Incident de tir d'une Arme d'équipe : tous les membres affectés.
+- `MDG 12 l.468-474` — *Tir de zone* : bout portant (+Indice aux Dégâts), Courte à Longue (Indice cibles proches, ≤ Indice mètres), Extrême (−Indice aux Dégâts).
 
 > « Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. » — `MDG 12 l.468`
 
@@ -8565,7 +8565,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `ADE II 04 l.247` (ADE II) — Atout arme magique Coupure infinie : Dégâts infligent +2 Blessures supplémentaires.
 - `ADE II 04 l.285` (ADE II) — Munition magique Flèche puissance : Dégâts infligés = +1d10 supplémentaires ignorant Armure/Endurance.
 - `EDO 11 l.157-165` (EDO) — Suggestion : deux niveaux de Difficulté supplémentaires — Presque Impossible (-40) et Impossible (-50) — à ajouter au tableau LDB standard. Plafond combiné reste -50. Recommandé d'utiliser avec les règles d'Échec/Réussite automatique (01-05 = succès minimum même sous 0). Ces difficultés s'appliquent aussi aux tests de combat (Calme vs Terreur 3-5, crochetage de serrures ultra-complexes). topicId suggéré : 'difficultes-combat-taille-surnombre' ou 'autre'.
-- `MSRC 15 l.138-163` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
+- `MSRC 15 l.149-174` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
 - `MSRC 12 l.16-48` (MSRC) — Tactiques des naufrageurs : Balisage Trompeur (nuit), Faux Pilote (test Intuition opposé), Dangers Artificiels (récifs, barrières à chaînes) ; dégâts de naufrage décrits p.30 du livre (ref externe).
 - Plat-bord, poids (MSRC) : « +5 Points d'Encombrement (barque) ; +20 Points d'Encombrement (esquif de pêche) ; +35 Points d'Encombrement (barge moyenne ou bateau de patrouille) ; +60 Points d'Encombrement (grande barge). » (`MSRC 12 l.109`)
 - Plat-bord, couvert (MSRC) : « le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont » (`MSRC 12 l.111`)

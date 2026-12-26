@@ -24,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 07 l.25, MDG 13 l.656,
- * MDG 12 l.232, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
+ * MDG 12 l.234, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
  * `applyCriticalToTarget`.
  */
 
@@ -62,7 +62,7 @@ describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
     expect(apres.criticalWounds).toBe(1);
   });
 
-  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 12 l.232)', () => {
+  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 12 l.234)', () => {
     for (let graine = 1; graine <= 12; graine++) {
       const { apres } = bordeeSur(coque(40, 2), graine);
       expect(apres.armour?.corps, `graine ${graine} : Blindage sacrifié`).toBe(2);

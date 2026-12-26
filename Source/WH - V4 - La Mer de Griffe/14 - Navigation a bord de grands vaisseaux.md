@@ -175,8 +175,8 @@ Par ailleurs, le tableau qui suit est calibré sur les coutumes et les attentes 
 | Le capitaine est incompétent et/ou prend de<br>mauvaises décisions                                     | –2d10 |
 | La paie est chiche                                                                                     | –2d10 |
 | Pas de paie                                                                                            | –3d10 |
-|                                                                                                        |       |
 | Moins d'un officier pour 50 membres d'équipage                                                         | –3d10 |
+| L'équipage souffre de la famine                                                                        | –4d10 |
 
 Le prochain tableau résume les effets que le Moral d'un navire a sur les Tests de Compétence de l'équipage et sur la difficulté à le motiver avec des Tests de Commandement.
 
@@ -206,7 +206,7 @@ Le prochain tableau résume les effets que le Moral d'un navire a sur les Tests 
 La maladie peut rapidement se répandre au sein d'un équipage à cause de la promiscuité à bord d'un navire et de la mauvaise qualité de la nourriture et de la boisson pour les marins.
 
 - Si un membre d'équipage souffre d'une maladie comportant le symptôme toux et éternuements, tout le monde à bord y est exposé.
-- Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la vé*role urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle.
+- Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la *vérole urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle.
 
 #### **Mal de mer**
 

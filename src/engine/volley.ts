@@ -1,7 +1,7 @@
 /**
  * VOLÉE DE BORDÉE — « Tir de batterie » (MDG 14 l.128), résolution PURE : ne mute RIEN. Le Test d'équipage
  * (`dr`, `success`, MDG 14 l.13) tient lieu du jet pour toucher de chaque pièce : la volée rend le JET de chaque
- * pièce, et l'appelant fait naître chaque coup (`toucheAuJetPose`, MDG 12 l.375, EDOC 07 l.332) sur la cible
+ * pièce, et l'appelant fait naître chaque coup (`toucheAuJetPose`, MDG 12 l.377, EDOC 07 l.332) sur la cible
  * vivante, juste avant de l'appliquer par la couture du coup (`applyAttackResult`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -25,7 +25,7 @@ export interface VolleyShot {
   jet: JetDePiece;
   /** uid de la pièce (`item.uid`) — pour la décharger après le tir. */
   posteUid: string;
-  /** Munition TIRÉE — consommée par l'appelant (MDG 12 l.410-424). */
+  /** Munition TIRÉE — consommée par l'appelant (MDG 12 l.412-426). */
   ammo?: ItemInstance;
   /** Recharge effective de la pièce. */
   reload: number;

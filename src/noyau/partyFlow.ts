@@ -994,7 +994,7 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
   };
 }
 
-/** LDB 07 l.93, l.103, l.105 ; LDB 10 l.714 ; CRB 045 l.58-62 */
+/** LDB 07 l.93, l.103, l.105 ; LDB 10 l.715 ; CRB 045 l.58-62 */
 function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
@@ -1020,7 +1020,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
 }
 
-/** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 ; VDM 13 l.284 ; CRB 021 l.115-121 */
+/** LDB 46 l.14-20 ; LDB 10 l.705-709, l.715 ; ACE 12 l.55 ; VDM 13 l.284 ; CRB 021 l.115-121 */
 function resoudreAchatDuSort(s: EtatDAvancement, heros: Combatant, cle: string, opts: OptionsDAchat): ResolutionDAchat {
   const cat = catalogueDu(s);
   const conditions = { ...opts, maitre: maitreDuPorteur(s, heros.id) };
@@ -1146,12 +1146,12 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
   get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: auDomaine ? { quoi: 'domaine', objet: objetTenu(it), domaine: { id: designe } } : { quoi: 'composant', objet: objetTenu(it), sort: { id: designe } } }));
 }
 
-/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.548 */
+/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.549 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
   (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
- *  ZI 13 l.548-550 */
+ *  ZI 13 l.549-551 */
 export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
   const horsDEtat = refusHorsDEtatDAgir(hero);
   if (horsDEtat) return horsDEtat;
@@ -1162,7 +1162,7 @@ export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: s
 }
 
 /** Le héros qui porte le solvant `uid` y verse une dose de son poison `doseUid` : le solvant devient l'antidote de ce
- *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.548 */
+ *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.549 */
 export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
   const heroId = herosPorteur(get, set, uid);

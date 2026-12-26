@@ -268,9 +268,9 @@ Si une potion a été élaborée en se servant de la Compétence Métier (Herbor
 |                |                                 |                                                  |                                                   |                                        |  |
 | 91–92          | Verrues                         | Tirez une Instabilité Mineure                    | Tirez une Instabilité Extrême                     | Effectuez deux lancers                 |  |
 | 93–94          | Kystes                          | Tirez une Instabilité Majeure                    | Effectuez deux lancers                            | Effectuez deux lancers                 |  |
-| 95–96<br>97–98 | Kystes<br>Tirez une Instabilité | Effectuez deux lancers<br>Effectuez deux lancers | Effectuez deux lancers<br>Effectuez trois lancers | Effectuez trois lancers<br>Mortel !    |  |
-|                | Modérée                         |                                                  |                                                   |                                        |  |
-
+| 95–96          | Kystes                          | Effectuez deux lancers                           | Effectuez deux lancers                            | Effectuez trois lancers                |  |
+| 97–98          | Tirez une Instabilité<br>Modérée | Effectuez deux lancers                           | Effectuez trois lancers                           | Mortel !                               |  |
+| 99–00          | Effectuez deux lancers          | Effectuez trois lancers                          | Mortel !                                          | Mortel !                               |  |
 
 <span id="page-161-0" data-folio="158"></span>**Fourmillements :** Le buveur s'engourdit. Il bénéficie de +1 DR aux Tests basés sur l'Endurance, mais subit −1 DR aux Tests basés sur l'Agilité ou la Dextérité. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 2d10 heures, l'effet Majeur continue pendant 1d10 jours et 1d10 semaines pour l'effet Extrême.
 

@@ -870,7 +870,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const size = harvestSizeOf(c, cat);
   const [{ difficulty, ...conserver }, ...autrement] = testsDeConservation(c, cat);
   /** Les pièces prélevées au DR `dr` du jet, à conserver aussitôt si le groupe en a le matériel et le veut ; aucune quand la
-   *  quantité tombe à 0. ZI 13 l.316, l.392-394 */
+   *  quantité tombe à 0. ZI 13 l.316, l.393-395 */
   const pieces = (dr: number): Flow => {
     const { enc, total } = harvestYield(p, size, dr, 'conserve', cat);
     const lot = (recolte: 'fraiche' | 'conservee'): Flow =>
@@ -2159,13 +2159,13 @@ export function previsualiserLeTest(
 const DE_DU_TEST_SOCIAL = 'deDuTestSocial';
 
 /** Les dés de table qu'un Test social fait tomber avant lui, par leur total : la Réaction au Statut et le Capricieux de
- *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+ *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
 export type DesDuTestSocial = { reaction?: number; capricieux?: number };
 
 /** Le Test social qu'attend son dé `cle` (`CascadeStepMeta.testSocial`). */
 export type TestSocialEnAttente = { test: FlowTest; actorId?: string; parmi?: string[]; des: DesDuTestSocial; cle: keyof DesDuTestSocial };
 
-/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
 const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } => ({
   ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}),
   ...(isSocialTest(spec, cat) && spec.vsCapricieux ? { capricieux: deDuCapricieux(cat) } : {}),
@@ -2185,7 +2185,7 @@ function preparerLeTestDuPorteur(
 
 /** Ouvre le Test du nœud `node` d'un Flow, jeté par `qui`, sous le contexte `cc` ; ses dés sociaux qui manquent à `des`
  *  tombent d'abord au monde, un par étape (`desDuTestSocial`). `false` : personne ne peut le tenter. LDB 08 l.38-46 ;
- *  MSRC 15 l.149-159 */
+ *  MSRC 15 l.160-170 */
 function ouvrirLeTestDuFlow(
   get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, cc: ConditionCtx, qui: { actorId?: string; parmi?: string[] }, label: string,
   porteur: PorteurDuFlow | undefined, des: DesDuTestSocial = {},
@@ -4874,7 +4874,7 @@ export const TABLES = {
       else jouerLaFeuille(env, effet, desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
     [DE_DU_TEST_SOCIAL]: (get, set, step) => {
       const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;

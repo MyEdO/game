@@ -4,6 +4,23 @@
 
 À l'extérieur du temple se trouve une grande pierre horizontale. Il pourrait s'agir d'une pierre dressée de la foi antique qui est maintenant tombée ou a été renversée. Quelqu'un y a gravé le symbole de Blitzbeil. Il s'agissait de l'ancien centre du village, mais hormis la présence éparse de traces de *Ghur*, elle n'a aucune signification particulière.
 
+#### UNTERFRAUS
+
+1. Le temple d'Ulric
+2. La Pierre
+3. La Pioche et la Pelle
+4. La grange
+5. La mine
+6. Fonderie
+7. Maisons des mineurs
+8. Navets et choux
+9. Fermes
+10. Enclos à bétail
+
+- S1. Éclaireur skaven
+- S2. Embuscade des guerriers des clans
+- S3. Technomage Kassur et équipe de démolition
+
 #### **La pioche et la pelle**
 
 De nombreux mineurs se rendaient dans cette pension de famille sans fioritures qui servait également de lieu de vie du village. Les mineurs ont pu y opposer une certaine résistance aux skavens, en œuvrant ensemble pour créer des barricades de fortune et tenir leurs assaillants en échec pendant un certain temps.

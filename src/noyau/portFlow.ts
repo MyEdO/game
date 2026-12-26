@@ -208,9 +208,9 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
 }
 
 /** Devis d'achat d'une cargaison à l'escale, AVANT Marchandage (après, au Marchandage consigné de l'offre) : Enc retenu (défaut : l'offre dans la place
- *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.75), estimation, PLANCHER
+ *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.77), estimation, PLANCHER
  *  au meilleur Marchandage possible du groupe (`remiseMaximaleDeMarchandage`), entrée en surcharge
- *  (MDG 12 l.70-75), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
+ *  (MDG 12 l.72-77), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
  *  le jet ; entre le plancher et le prix, elle se juge après le jet (`decisionDAchatAuPort`). SOURCE UNIQUE de
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
@@ -314,8 +314,8 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
- *  plafond DUR de surcharge (MDG 12 l.75), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
- *  insuffisante), la surcharge (MDG 12 l.70-75). SOURCE UNIQUE de l'annonce, de l'applier
+ *  plafond DUR de surcharge (MDG 12 l.77), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
+ *  insuffisante), la surcharge (MDG 12 l.72-77). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
 function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;

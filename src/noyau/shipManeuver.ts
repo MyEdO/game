@@ -175,12 +175,12 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship.critEntriesSuffered, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
-  // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
+  // Répartition des pièces (MDG 12 l.434-435) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
   const place = contenance
     ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), contenance)
     : { m: 0, man: 0, navDR: 0 };
-  // SURCHARGE de la cale (MDG 12 l.70-75, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
+  // SURCHARGE de la cale (MDG 12 l.72-77, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
   const overload = contenance ? cargoOverload(ship.cargoEnc ?? 0, contenance, procedureDeLaVoie(voie, cat), cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
@@ -216,7 +216,7 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
 }
 
 /** Manœuvre qu'obtient le Test de Navigation `jet` du barreur de `ship` : la réussite du Test fait le virage, son DR modifié
- *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.50 */
+ *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.52 */
 export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue);
   const navDR = jet.sl + drDuCritiqueDeNavire(ship.critEntriesSuffered, params.competence.id, cat);
@@ -225,7 +225,7 @@ export function deriveManeuver(ship: Combatant, jet: { sl: number; success: bool
 }
 
 /** Manœuvre d'un navire que personne ne peut barrer : la Progression au DR d'`ECHEC_SANS_JET`, sans aucun modificateur de
- *  Test. PUR. MDG 12 l.50 ; MDG 13 l.68-75, l.119 ; LDB 09 l.30 ; #2588 Q1 */
+ *  Test. PUR. MDG 12 l.52 ; MDG 13 l.68-75, l.119 ; LDB 09 l.30 ; #2588 Q1 */
 export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
   const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
   return { ...out, success: ECHEC_SANS_JET.success };

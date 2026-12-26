@@ -319,10 +319,10 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   menace?: MenaceId;
   /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
   vsGroups?: readonly string[];
-  /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
+  /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.160-170), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
-  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
+  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.160-170) : appliqué au DR du Test
    *  RÉSOLU (`FLOWS.test.resolve`), jamais à `skillValue`/`target`. */
   capriciousDR?: number;
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
@@ -782,7 +782,7 @@ export type CoupDeTouche =
  *  à l'Équipage, la cible secondaire d'une aire, celle d'un Oups, d'un `weaponHit`, d'une Empoignade ; `attackerId` nul
  *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et la marge que lisent les effets de touche de
  *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. MDG 13 l.584 ; LDB 85 l.360-361 ;
- *  LDB 62 l.254 ; AA 08 l.93 ; LDB 14 l.30, l.34, l.163 ; MDG 12 l.349-352 */
+ *  LDB 62 l.254 ; AA 08 l.93 ; LDB 14 l.30, l.34, l.163 ; MDG 12 l.351-354 */
 export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
   targetId: string;
@@ -1982,7 +1982,7 @@ export type Cloture =
   }
   | { verbe: 'reprendreLeRepos'; reprise: import('./restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
-  /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.349-352 */
+  /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.351-354 */
   | { verbe: 'cloreLaPanne'; panneId: string }
   /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
   | { verbe: 'persisterLeHeros'; heroId: string }
@@ -2018,7 +2018,7 @@ export type Cloture =
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; regenerable?: string; duree: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
-   *  MDG 15 l.254 ; MDG 12 l.230, l.293 */
+   *  MDG 15 l.254 ; MDG 12 l.232, l.295 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
@@ -2546,7 +2546,7 @@ export interface CascadeStepMeta {
   /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
   seuilDAgonie?: number;
   /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
-   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.160-170 */
   testSocial?: import('./combatEffects').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
@@ -2877,7 +2877,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
-  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.58), une armée (ADE II 08 l.120), un artisan. */
+  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.60), une armée (ADE II 08 l.120), un artisan. */
   porteurDuMonde?: string;
   /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */

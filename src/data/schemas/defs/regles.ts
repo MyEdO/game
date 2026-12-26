@@ -214,7 +214,7 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
-    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
+    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.879 */
     creationDArtefact: creationDArtefactSchema.optional(),
     /** DPG 33 l.17, l.37, l.43 */
     runesNaines: runesNainesSchema.optional(),

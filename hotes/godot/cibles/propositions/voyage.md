@@ -352,7 +352,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   plaque « Payer ». À droite « Bourses du groupe » : la part de chaque héros, réglable (#3004,
   `bourse({ parts, total })`).
 - Fenêtre : `fC('conseil', 'paie', id)` puis `fF('conseil')` (`src/noyau/shipCrew.ts:402-605`).
-- Règle montrée : la paie et le Moral (MDG 14 l.139, l.147-179, `src/data/crew-morale.json`, `src/data/jauges.json`). Soldes, parts et
+- Règle montrée : la paie et le Moral (MDG 14 l.139, l.147-178, `src/data/crew-morale.json`, `src/data/jauges.json`). Soldes, parts et
   avoirs sont des exemples.
 - À valider : la part de chacun avant « Payer » ; le noyau ne la reçoit pas : `fC('conseil', 'paie', id)` débite
   sans répartition. Choix à créer, `fC('conseil', 'parts', { [heroId]: sous })`, sur le modèle de
@@ -363,11 +363,11 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   entière ; dessous, le bandeau du jet avant le dé : Aldric, au moteur, Test d'Initiative, l'enjeu au centre,
   « Lancer » et ses réserves.
 - Étape `mer-fuite-de-vapeur` de la journée en mer (`etapeDeLaFuiteDeVapeur`, `src/noyau/seaVoyageFlow.ts`).
-- Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 12 l.322-328). Seuil et dé
+- Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 12 l.324-330). Seuil et dé
   d'exemple.
 - Le décor porte la cogue à vapeur, au large à droite du contenant : cheminée, fumée et jet de vapeur
   (`vapeur` de l'état) ; la Propulsion à vapeur est une Amélioration posée sur
-  un bateau (MDG 12 l.305-311).
+  un bateau (MDG 12 l.307-313).
 - À valider : la panne dans le contenant d'événement de la route ; le navire petit et hors du contenant, qui tient
   le centre.
 

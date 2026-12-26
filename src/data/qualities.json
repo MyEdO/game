@@ -4799,7 +4799,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 44,
-      "note": "MDG 06 l.164"
+      "note": "MDG 06 l.166"
     }
   },
   {
@@ -4831,7 +4831,7 @@
       {
         "book": "mer-des-griffes",
         "page": 157,
-        "note": "MDG 16 l.515 ; MDG 16 l.534"
+        "note": "MDG 16 l.517 ; MDG 16 l.536"
       },
       {
         "book": "rat-cornu",
@@ -4919,7 +4919,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.506 ; #4372"
+      "note": "MDG 16 l.508 ; #4372"
     },
     "effects": [
       {
@@ -4965,7 +4965,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.536"
+      "note": "MDG 16 l.538"
     },
     "alsoIn": [
       {
@@ -7838,7 +7838,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.808-818, l.855"
+      "note": "ZI 13 l.809-819, l.856"
     },
     "confere": [
       {
@@ -7858,7 +7858,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 13 l.812, l.855 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 13 l.813, l.856 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -7883,7 +7883,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 13 l.763-773"
+      "note": "ZI 13 l.764-774"
     },
     "capabilities": {
       "encDelta": -1
@@ -7900,7 +7900,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 13 l.773 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 13 l.774 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -7925,7 +7925,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 116,
-      "note": "ZI 13 l.907"
+      "note": "ZI 13 l.908"
     },
     "passive": [
       {
@@ -7938,7 +7938,7 @@
       }
     ],
     "agit": "fourreau",
-    "maison": "ZI 13 l.907 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+    "maison": "ZI 13 l.908 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
   },
   {
     "id": "ramure-prise-de-force",
@@ -7963,7 +7963,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.800-804"
+      "note": "ZI 13 l.801-805"
     },
     "effects": [
       {
@@ -8006,7 +8006,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.804 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 13 l.805 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",
@@ -9114,7 +9114,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.249-251"
+      "note": "MDG 06 l.251-253"
     },
     "alsoIn": [
       {
@@ -9165,7 +9165,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.253-255"
+      "note": "MDG 06 l.255-257"
     },
     "alsoIn": [
       {
@@ -9902,7 +9902,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.257-259"
+      "note": "MDG 06 l.259-261"
     },
     "alsoIn": [
       {
@@ -10014,7 +10014,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.261-263"
+      "note": "MDG 06 l.263-265"
     },
     "alsoIn": [
       {
@@ -10940,7 +10940,7 @@
       {
         "book": "mer-des-griffes",
         "page": 45,
-        "note": "MDG 06 l.173",
+        "note": "MDG 06 l.175",
         "quote": "Détection des Ennemis"
       }
     ],

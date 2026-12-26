@@ -21,7 +21,7 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
   ({ id, size: id, lengthM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
-/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
+/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.125-131). */
 const cat = catalogueDeTest({
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
@@ -48,12 +48,12 @@ const cat = catalogueDeTest({
 
 /**
  * #25 — COQUE EN COMBAT PERSONNEL (MDG 13 « Infliger des Dégâts aux navires ») :
- *  - Taille du navire dérivée de la longueur (MDG 12 l.123-129) ;
+ *  - Taille du navire dérivée de la longueur (MDG 12 l.125-131) ;
  *  - corps à corps : TABLEAU DE COMPARAISON DES TAILLES (ch.13 l.618-637) — BE ajusté, « – » = aucun Dégât ;
  *  - « les tirs de petites armes […] n'infligent pas assez de Dégâts pour avoir un effet sur un vaisseau » (l.605).
  */
 describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé', () => {
-  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.123-129)', () => {
+  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.125-131)', () => {
     expect(hullShipSize(hull('barque-temoin'), cat)).toBe('minuscule'); // 3 m
     expect(hullShipSize(hull('navire-temoin'), cat)).toBe('moyenne'); // 25 m
     expect(hullShipSize(hull('galion-temoin'), cat)).toBe('enorme'); // 60 m

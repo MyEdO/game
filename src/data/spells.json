@@ -2014,7 +2014,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
+    "maison": "ZI 13 l.408 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",
@@ -41374,7 +41374,7 @@
       "id": "feu"
     },
     "family": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548)."
   },
   {
     "id": "cognat-de-l-atre",

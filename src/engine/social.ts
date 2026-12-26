@@ -207,7 +207,7 @@ export type StatutDesGains = Status & { impose?: true };
  *  deux (`statutAuMoins`). PUR. LSS 41 l.9 */
 export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
 
-/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.151-159 */
+/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.162-170 */
 export const drDuCapricieux = (de: number, cat: Catalogue = catalogueDuProcessus()): number =>
   findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), de).dr;
 

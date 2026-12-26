@@ -1,6 +1,6 @@
 /**
  * L'Atout ZAP ! et la décharge de la malelame à deux mains jouent par l'arme de CATALOGUE que désigne l'`arg`
- * d'un Trait Arme de statbloc, et la décharge du technomage par celle de son Trait À distance. MDG 16 l.536 ;
+ * d'un Trait Arme de statbloc, et la décharge du technomage par celle de son Trait À distance. MDG 16 l.538 ;
  * ZI 13 l.199 ; ZI 13 l.222 ; LDB 85 l.9, l.31-35 ; #4202.
  */
 import { describe, it, expect } from 'vitest';
@@ -33,7 +33,7 @@ const PEAU: TraitInstance = { id: 'armure', arg: 'Peau', value: 3, matiere: 'pea
 const blessures = (arg: string, c: Combatant): number =>
   woundsFromHit(weaponFromTrait({ id: 'arme', value: 8, arg }, undefined, undefined, catalogueDuProcessus()) ?? undefined, c, 'corps', 100, 0, 1, undefined);
 
-describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.536)', () => {
+describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.538)', () => {
   it('ignore les PA d’une armure en métal', () => {
     const c = cible(MAILLES);
     expect(blessures('malelame-a-une-main', c)).toBe(100 - bonus(c.characteristics.endurance));

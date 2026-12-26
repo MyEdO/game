@@ -285,6 +285,7 @@ Les créatures ainsi obtenues étaient aussi rapides qu'un hippogriffe : des pé
 **Facultatifs :** Dressé (Dompté, Guerre, Magie, Monture), Mutation
 
 <span id="page-60-0" data-folio="58"></span>
+*« Le Pégase rampant », tableau visible sur le mur d'une maison baronniale dans l'est de la Bretonnie, attribué à un certain Jean Du Blanc.*
 <span id="page-61-0" data-folio="59"></span>
 
 

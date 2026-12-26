@@ -95,7 +95,8 @@ Du moins c'est ainsi que les choses sont censées fonctionner, mais la corruptio
 
 Les prêtres de Myrmidia s'attendent à recevoir quelques couronnes pour leurs services d'intermédiaire, mais ils savent que tous ceux qui en ont besoin ne peuvent pas se permettre de payer leur prix. Si un client n'a pas d'or, ils acceptent un troc : quelques moutons ou têtes de bétail, une part des récoltes ou un serment de service. Voire même quelques sous de cuivre tant que la cause semble noble. Les Myrmidéens font aussi commerce d'informations, donc si un acheteur leur apporte des rapports crédibles sur de nouvelles tactiques ou stratégies, cela peut remplacer l'argent.
 
-<span id="page-46-0" data-folio="44"></span>
+## <span id="page-46-0" data-folio="44"></span>**CAVALIER LÉGER** Elfe sylvain, haut elfe, humain
+
 *Vous comptez sur votre vitesse pour trouver l'ennemi, distinguer vos alliés de ses éclaireurs et frapper sans prévenir là où il s'y attend le moins.*
 
 Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de mercenaires tiléens se reposent sur des cavaliers rapides aux armes légères pour leur fournir une puissance de frappe mobile. Plutôt que de charger frontalement, tête baissée, sur les piques de l'ennemi, les cavaliers légers tiléens, appelés des *stradioti* dans leur langue, préfèrent frapper sur les flancs ou, idéalement, à l'arrière, là où le train de bagages de l'ennemi est une cible très tentante.

@@ -1,6 +1,6 @@
 /**
  * Un véhicule dont la voie et les propulsions n'existent que dans le catalogue de la partie : il voyage, combat, change de
- * propulsion sous ses Critiques et s'immobilise. MDG 12 l.311 ; MDG 13 l.17-24, l.262-298, l.573-582, l.710-756
+ * propulsion sous ses Critiques et s'immobilise. MDG 12 l.313 ; MDG 13 l.17-24, l.262-298, l.573-582, l.710-756
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -192,7 +192,7 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   });
 });
 
-// MDG 12 l.313
+// MDG 12 l.315
 describe('à la vapeur, la panne naît du Test de la propulsion', () => {
   /** Les tirages de panne qu'ouvre la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
   const pannes = (rate: (skill: string | undefined) => boolean, de = 99, catalogue = CAT) => {
@@ -227,7 +227,7 @@ describe('le catalogue livré', () => {
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 
-  // MDG 12 l.293, l.311
+  // MDG 12 l.295, l.313
   it('une cogue à vapeur lissée fait M 5, en croisière comme au combat', () => {
     const upgrades = [{ id: 'propulsion-a-vapeur' as const }, { id: 'lissage' as const }];
     const coque = vehicleCombatant(entreeDe('vehicles', 'cogue', CAT)!, undefined, 'maritime', CAT)!;

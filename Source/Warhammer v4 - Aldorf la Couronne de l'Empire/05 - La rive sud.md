@@ -6,6 +6,22 @@
 
 Ce quartier accueille l'élite d'Altdorf et abrite certains des sites les plus célèbres de l'Empire. Des pans entiers de la Rive Sud sont occupés par des parcs verdoyants, de vastes demeures, des salles capitulaires de l'un ou l'autre des ordres chevaleresques de l'Empire ainsi que des casernes abritant les meilleurs régiments impériaux. C'est là que se trouvent le Palais Impérial et la Grande Cathédrale de Sigmar. À l'extrémité est de cette zone, les habitations sont plus pauvres. Le quartier d'Ogasse est d'ailleurs particulièrement dégradé par rapport à ses voisins.
 
+- S1 Friedhofkreuzung
+- S2 Karnevalsplatz
+- S3 Mauerblumchen
+- S4 Le Palais Impérial et le Quartier du Palast
+- S5 Parc Karl Franz
+- S6 Flottenliegeplatz
+- S7 Hammerpfad
+- S8 Fundgrube
+- S9 Domplatz
+- S10 Zoogarten
+- S11 Markt an der Wand
+- S12 Südküste
+- S13 Großgrundbesitz
+- S14 Zwillingsgrab
+- S15 Krankenfeld
+- S16 Ogasse
 
 <span id="page-57-0" data-folio="55"></span>
 
@@ -28,7 +44,6 @@ Ce quartier semble sombre à cause du cimetière qui domine son ensemble et du s
 - L'entretien de l'immense mausolée de marbre de Ludwig II est financé par un consortium de halflings du clan Pavéderonces. Les prêtres de Morr luttent pour éviter que cette sépulture ne devienne une aire de pique-nique au sein du cimetière, une coutume courante dans le Mootland, que la plupart des Altdorfers considèrent comme indigne. Ces derniers temps, les halflings insistent pour que les humains respectent leurs traditions et la rumeur veut que des membres du clan préparent une occupation du cimetière pour la prochaine Semaine de la Tourte.
 - Les prêtres de Morr ne cessent de sanctifier les tombes, mais une menace morte-vivante persiste dans le jardin de Morr malgré leurs efforts. L'empereur Wilhelm I er, qui a régné au troisième siècle, était un monarque vaniteux. Dans son testament, il a demandé à ce que des pièces d'or soient placées sur ses yeux au lieu des traditionnels sous. Morr a refusé d'emmener un homme aussi orgueilleux dans l'au-delà, et depuis, Wilhelm demeure en ces lieux en tant qu'esprit. Sous sa forme de revenant, il semble défier les méthodes des Morriens, pourtant habitués à traquer et détruire ceux qui résistent à la mort.
 
-
 <span id="page-58-0" data-folio="56"></span># **Sépulcre de la prophétie**
 
 Alors que le terrain sur lequel repose le cimetière est vaste, le sanctuaire de Morr est une structure compacte en pierre grise, offrant aux prêtres et aux gardiens des tombes un lieu pour se rencontrer et entreposer leurs instruments. Les funérailles des plus nantis se déroulent généralement dans la cathédrale de Sigmar ou dans le temple principal de Morr d'Altdorf, à Toteninsel.
@@ -44,6 +59,8 @@ Otho Schlupmann est le prêtre référent. Il passe la plupart de son temps à e
 
 # LA TAUPINIÈRE
 
+- Des agents affiliés à la LAPIN ont concocté un projet sur le long terme, visant à saper les murs ouest du bâtiment en creusant une vaste caverne secrète en dessous. Chaque nuit, une nouvelle équipe continue de creuser un tunnel caché juste au-delà des murs ouest, afin de soulager ceux qui ont creusé la veille. La progression est lente (à peine quelques brouettes de terre boueuse par équipe), mais un jour, ils parviendront à mettre le feu aux piliers dans l'espoir de voir le palais de justice s'effondrer dans la boue.
+
 - Les disciples de Solkan font partie des juges qui officient à la Citadelle du Châtiment, nommés à la demande de Mornan Tybalt. En tant qu'infiltrés, ils ne sont pas très discrets, car l'impitoyable code de la vengeance et du châtiment exigé par leur dieu leur impose secrets et tromperies. Néanmoins, ils pensent mieux le servir en appliquant un code de la justice plus brutal que celui privilégié par les Vérénéens, plus prudents. Afin d'absoudre leurs péchés de subterfuge, ils se réunissent les nuits de Festag au bord du fleuve et se mortifient mutuellement à coups de flagellation. Quiconque observe ce rite pourrait bien découvrir la cellule des Solkanistes.
 
 # **Citadelle du Châtiment**
@@ -53,7 +70,6 @@ Altdorf est réputée pour son excellent système judiciaire. Pendant les interr
 Les grandes cours de justice d'Altdorf sont connues sous le nom de Citadelle du Châtiment. Ce complexe comprend de nombreux bâtiments, mais les plus importants sont le palais de justice impérial et la tour d'Altdorf. Personne en ville ne veut endurer le regard sévère des juges du palais de justice. Bien que des symboles de Verena ornent les murs, promettant une justice équitable, ces juges se montrent impitoyables dans leurs condamnations. Chaque jour, les gardes y traînent leurs captifs depuis les différents sites de la ville. Une fois leur audience achevée, les accusés risquent le pilori sur l'une des places principales d'Altdorf, l'emprisonnement dans le donjon Mundsen, le transport vers l'une des colonies pénitentiaires éloignées de l'Empire ou encore l'exécution publique sur la place de la potence ou la Colline aux crépitements.
 
 Le palais de justice impérial domine les environs. Ses hauts murs sont ceux d'une forteresse, en blocs de granite des Montagnes Grises et patrouillés par des soldats munis de hallebardes et d'arquebuses. À l'intérieur se trouvent plusieurs salles d'audience et offices judiciaires, ainsi que la salle des archives. Le bâtiment abrite également un petit sanctuaire de Verena, bien que les juges exigent que seuls les prêtres vérénéens les plus sévères et les plus inflexibles y soient en fonction. Les juges n'ont pas de bureaux publics, c'est pourquoi ils n'acceptent les visiteurs que sur rendez-vous. Des juristes se rendent régulièrement dans la salle des archives du palais de justice impérial. C'est là qu'ils recherchent des précédents pour les affaires en cours. Sous le palais de justice se trouve un petit complexe pénitentiaire permettant d'accueillir les accusés entre chaque procès.
-
 
 <span id="page-59-0" data-folio="57"></span>Si le palais de justice a l'apparence d'une forteresse, la tour d'Altdorf en est une. Son donjon en pierre grise est dépourvu d'ornements, mais il est robuste et a résisté plusieurs fois aux assauts acharnés des émeutiers. Cette tour sert de commanderie pour la Garde de la ville qui opère dans les quartiers voisins et constitue le poste d'une unité spéciale chargée de surveiller la Citadelle du Châtiment. C'est une fonction prestigieuse : de nombreux aspirants commandants de la Garde ont passé du temps dans les rangs de cette unité.
 
@@ -74,7 +90,6 @@ Bien qu'Altdorf ait la réputation de mettre en place un système judiciaire rel
 
 Peu de personnes cherchent à imiter la chute du prince Oswald, mais il arrive que des individus fortunés paient des dettes, versent des cautions ou libèrent des prisonniers pour s'en servir dans une combine ou une autre. Utilisée avec soin, cette méthode constitue un moyen raisonnable de rassembler un groupe de Personnages. Par exemple, une marchande wastelander nommée Ermine von Kluck cherche à recruter plusieurs personnes compétentes et ayant peu à perdre dans le cadre d'un projet, probablement voué à l'échec, consistant à transférer l'un des Collèges de Magie à Marienburg.
 
-
 <span id="page-60-0" data-folio="58"></span>Des logements de qualité sont disponibles à la location à la Karnevalsplatz pour des prix très raisonnables. Il y a peu de maisons dans ce quartier, car la place du carnaval, le fort de Verena et les jardins en occupent la majeure partie. Pendant les festivités, des groupes de fêtards traînent dans les jardins et rôdent devant les fenêtres des habitants. Les odeurs prédominantes sont alors celles de la tourte à la viande, des pommes cuites, de la bière renversée et de l'urine. Les résidents qui s'abstiennent de participer aux festivités de la place du carnaval n'ont qu'à se boucher les oreilles et essayer de dormir en faisant abstraction.
 
 En dehors des festivités, lorsque la place est vide, ce quartier est d'un calme plat. De temps à autre, des groupes de juristes et de juges vont et viennent depuis l'ancien temple de Verena, la plupart se dirigeant vers la Citadelle du Châtiment, à quelques rues au nord. À l'heure du dîner, les sorciers des Collèges de Magie convergent vers le Festin de Mezzo pour déguster une délicieuse cuisine tiléenne dont les effluves se sentent à des kilomètres à la ronde. Près des ponts, deux bâtiments louches sont connus pour abriter des voleurs.
@@ -87,6 +102,8 @@ Fondés à l'origine lors des croisades en Arabie, les Chevaliers de la Lumière
 
 ### UNE VISITE CHEVALERESQUE
 
+- Le grand maître Sigismund Drak parade dans Altdorf en armure de plate bleu et or. Il garde son air de défi et reste fier, même lorsqu'il glisse sur un tas de fumier. Drak visite les quartiers pauvres escorté par une cohorte de chevaliers juristes, intentant des procès aux propriétaires de taudis et défiant en combat personnel les chefs de gangs locaux. Les nobles les plus dévoués de l'ordre pensent que Drak ignore délibérément la corruption dans les plus hautes sphères de la société et qu'il dissimule à peine sa haine des marchands. Les dons à l'ordre ont diminué depuis qu'il a contribué à la création de l'École d'études religieuses de l'université d'Altdorf.
+
 - Selon une légende, le salut des chevaliers réside dans la compréhension de la raison pour laquelle les Chevaliers Panthères de Middenheim jouissent d'une telle prospérité et d'une telle chance. La rédemption des Chevaliers de la Lumière éternelle pourrait se faire au prix de l'humiliation de leurs pairs de l'Ordre des Chevaliers Panthères.
 
 # **Place du carnaval**
@@ -96,7 +113,6 @@ Au nord du Palais Impérial se trouve une place rectangulaire destinée aux déf
 ## DOUBLE JEU
 
 - Des gardes et des soldats contrôlent les foules lors des festivités, même si Karl Franz ne prend pas part aux événements. Le palais et ses riches quartiers voisins sont des cibles privilégiées pour les espions et les voleurs. La moitié des commerçants qui vendent de la bière et de la nourriture de rue autour de la place sont des informateurs de la Garde, tandis que l'autre moitié travaille pour la Confrérie de Ranald. Certains sont même des agents doubles : si leur secret venait à être découvert, ils seraient prêts à payer une coquette somme pour qu'il ne soit pas divulgué.
-
 
 <span id="page-61-0" data-folio="59"></span>### **Seymour Taungar**
 
@@ -131,7 +147,6 @@ Mezzo est arrivé à Altdorf il y a plus de vingt ans et a acheté la propriét�
 - Les salles privées offrent un lieu de rencontre neutre où les sorciers peuvent discuter et échanger des informations en dehors des Collèges. Les aventuriers qui souhaitent s'entretenir avec eux ont généralement rendez-vous chez Mezzo, loin des oreilles indiscrètes des Collèges de Magie. Dernièrement, des sorciers gris déguisés se sont mis à surveiller la salle de banquet à la recherche de traîtres qu'ils ont par la suite dénoncés. Des apprentis paranoïaques ont même émis l'hypothèse que Mezzo était un sorcier gris.
 - Des composants de sorts rares et même des objets magiques sont échangés entre sorciers derrière les portes closes. Les sorciers aventuriers peuvent faire de gros profits en vendant des crânes, des parties d'animaux et autres babioles qu'ils ont accumulés. Cependant, la prudence est de mise, car la peine de mort attend quiconque apporte son aide à un sorcier du Chaos. De temps en temps, des cultistes de la Couronne rouge obtiennent des ingrédients rituels chez Mezzo en falsifiant des licences de magie.
 
-
 <span id="page-62-0" data-folio="60"></span>### **Rosanna Ophuls, Mystique et enquêteur**
 
 La vingtaine, le visage fin et une tignasse de cheveux roux, Rosanna est techniquement une initiée du Culte de Sigmar, mais elle ne subit aucune pression pour progresser dans la prêtrise et n'a pas de conviction religieuse forte. Elle possède le don de psychométrie, la capacité à lire les émotions et à glaner des faits à partir d'objets matériels. Si elle touche quelqu'un, elle peut lire dans ses pensées.
@@ -162,7 +177,6 @@ Rosanna vit aux deux étages supérieurs. Des journaux et des souvenirs d'ancien
 - Lorsque les affaires de Rosanna impliquent des suspects de premier plan, Johann fait inviter ses cibles à des fêtes prestigieuses dont ils pourront ramener des souvenirs susceptibles d'être examinés ultérieurement. La réputation de Rosanna l'empêche souvent d'enquêter directement. Elle peut demander de l'aide aux Personnages qui font preuve de tact et de talent dans l'investigation.
 - Rosanna avait pour habitude d'envoyer les suspects de crimes de sang à Harald, mais elle trouve que son application de la justice de rue entre en contradiction avec ses notions plus mesurées de réhabilitation. Elle envisage de monter sa propre équipe pour battre le garde à son propre jeu.
 
-
 # NOUVELLE COMPÉTENCE : LA PSYCHOMÉTRIE
 
 <span id="page-63-0" data-folio="61"></span>La Psychométrie est une capacité innée chez une infime minorité d'humains. Il n'est pas évident de maîtriser cette compétence et nombre de ceux qui la possèdent sont rendus fous par leur don. Grâce à cette capacité, une personne peut expérimenter des visions et des sensations relatives à un événement récent ou aux pensées non exprimées par une autre personne. Cette Compétence est basée sur l'Intelligence et pour l'utiliser, la personne doit soit se trouver dans un lieu associé à un événement, soit toucher un objet associé à un événement ou une personne dont elle cherche à lire les pensées.
@@ -192,7 +206,6 @@ Ainsi, pour en représenter la difficulté, cette Compétence peut être acquise
 
 Seuls les Personnages humains peuvent acquérir cette Compétence.
 
-
 <span id="page-64-0" data-folio="62"></span>### **Svenrina Hallovadottir dite « la Grise »**
 
 À première vue, les théâtres d'Altdorf ne semblent pas avoir grand-chose à offrir aux nains. Le métier d'acteur est une profession peu recommandable et les longues tragédies favorisées par les nains ne trouvent pas un public très large (les humains ont souvent du mal à attendre trois heures avant le premier entracte). Pourtant, nombre d'entre eux s'épanouissent dans la création d'accessoires et la construction de décors. Ces activités ne sont pas considérées comme honteuses pour les nains : même si ces objets ne sont que des représentations de véritables bâtiments et artefacts, l'artisanat qui intervient dans leur fabrication est tout aussi ingénieux et complexe. De plus, l'admiration éprouvée par les spectateurs pour les artifices scéniques convaincants est extrêmement gratifiante : peu d'ingénieurs civils peuvent se vanter de faire salle comble, en présentant leurs systèmes de drainage novateurs devant un public ébahi.
@@ -217,7 +230,6 @@ Elle apprécie la compagnie des aventuriers, en particulier ceux qui ont visité
 
 **Traits :** Arme (Marteau) +8, Armure (Bras, Corps) 1 **Possessions :** veste de cuir, arme simple (marteau de charpentier), 1d10 pistoles d'argent
 
-
 <span id="page-65-0" data-folio="63"></span>
 
 # **MAUERBLUMCHEN**
@@ -237,7 +249,6 @@ Malheureusement, un esprit de complaisance artistique dicte les affaires du thé
 - Johann Trister est un véritable inconditionnel de Tarradasch. Récemment, un receleur envoyé par Luigi Palmerio l'a convaincu qu'il possédait une copie d'une pièce perdue de Tarradasch, *Les premiers jours de Didrick l'Injuste*. Bien sûr, ce document n'existe pas, mais Luigi paierait grassement quelques écrivains talentueux et discrets pour en produire une contrefaçon.
 - Wanda Fanck est la charmante petite amie du chef de gang des Poissons, Corin Traut. Elle aspire à devenir une célèbre comédienne, c'est pourquoi une bande de Poissons a convaincu Johann de lui confier le rôle de Myrmidia dans sa prochaine mise en scène des *Amours d'Ottokar et de Myrmidia* par Tarradasch. Bien que douée pour les affaires criminelles, Wanda n'est absolument pas consciente de son manque de talent d'actrice. L'incompétence dont elle a fait preuve lors de son interprétation embarrasse profondément Johann, qui souhaite donc trouver une raison valable pour lui refuser le rôle.
 - Des spectateurs du théâtre ont été témoins de l'apparition d'un énorme chat vert rôdant dans des loges inoccupées. Le gérant souhaite engager des enquêteurs afin de confirmer cette apparition. Ce chat est en réalité le familier d'Hannelore Brisz, grande amatrice de théâtre et sorcière de l'Ordre de Jade, qui se vengerait de quiconque oserait maltraiter son animal bien-aimé.
-
 
 <span id="page-66-0" data-folio="64"></span># **Temple sud d'Ulric**
 
@@ -266,7 +277,6 @@ En 2429 CI , le premier empereur Holswig Schliestein, Wilhelm III, a vaincu une 
 # UNE AFFAIRE DE FAMILLE
 
 - L'empereur Karl Franz ne peut pas effacer cette amère querelle de lignée, aussi préfère-t-il apaiser les Holzkrug en leur accordant des nominations et des privilèges. En réalité, il les soupçonne de vouloir renverser sa dynastie. La famille Holzkrug a de bonnes relations dans le Reikland : elle entretient notamment des liens matrimoniaux avec les Wallenstein d'Auerswald et est soutenue par de fidèles partisans au sein du conseil municipal de Kemperbad. Par l'intermédiaire de ses maîtres espions, l'Empereur cherche discrètement des preuves de la conspiration des Holzkrug pour justifier la suppression des titres de la famille.
-
 
 <span id="page-67-0" data-folio="65"></span>### **Gravin Luciana von Eckstein**
 
@@ -297,7 +307,6 @@ Le territoire ancestral des Eckstein couvre une partie indomptée de la forêt d
 - La famille Eckstein a épuisé sa richesse pour obtenir son statut à Altdorf. Ils ont des dettes considérables envers les prêteurs de Marienburg. Le graf Hildemund a fait valoir le club de la Gorgone comme un actif à céder, mais ses créanciers accepteront uniquement des territoires boisés de premier choix en guise de remboursement. Cependant, Hildemund refuse de se séparer des terres familiales. L'un de ses créanciers a tenté d'engager des mercenaires pour récupérer son or en échange d'un tiers de la somme, mais cette tentative a échoué.
 - Le graf Eckstein a engagé un sorcier à sa cour, le magister Hollobach du Collège d'Améthyste. Ce dernier possède une carte menant à une pyramide slann perdue en Lustrie, qui renfermerait des trésors inestimables (ainsi qu'un artefact qu'il souhaite garder pour lui). Si le Graf parvient à trouver un accord avec l'un de ses créanciers de Marienburg pour se rendre en Lustrie, il pourrait sûrement rembourser toutes ses dettes. Le magister Hollobach a seulement besoin d'un petit groupe d'aventuriers pour l'accompagner.
 
-
 <span id="page-68-0" data-folio="66"></span># **La Gorgone**
 
 Ce club réservé aux nobles et aux acteurs tire son nom d'un célèbre drame avant-gardiste du dramaturge Tarradasch. Des soirées somptueuses sont organisées à la Gorgone après chaque représentation au théâtre d'Altdorf. Le terrain sur lequel a été bâti le club appartenait autrefois à l'amateur de théâtre et financier Fornier von Eckstein. Lors du décès de ce dernier, il y a plus de cent ans, sa propriété a été léguée à la communauté théâtrale d'Altdorf à perpétuité. Les serviteurs de la famille Eckstein se chargent encore de l'entretien de ce manoir gothique fortifié.
@@ -318,7 +327,6 @@ L'ambassadeur actuel est un homme d'État perspicace nommé Louis Rochelle. Son 
 
 - Louis Rochelle manœuvre auprès des Comtes Électeurs par l'intermédiaire de leurs représentants aux Grandes Provinces. L'ambassadeur du Reikland, Liepmund Holzkrug, n'apprécie pas le Bretonnien, affirmant qu'il enfreint le protocole. En réalité, Rochelle a soudoyé les Principaux domaines pour qu'ils opposent leur veto à tout décret impérial défavorable à la Bretonnie. Le graf Holzkrug paierait grassement pour des preuves d'ingérence étrangère dans la politique électorale.
 - Les chevaliers bretonniens se lancent parfois dans des quêtes qui les mènent au Reikland. L'ambassade peut demander la reconnaissance officielle de ces nobles, mais le processus est lent et bureaucratique. Pour le moment, les chevaliers en quête qui maltraitent les paysans de l'Empire sans l'approbation du Conseil du Reikland peuvent être jugés selon le droit commun et non le droit noble.
-
 
 ### <span id="page-69-0" data-folio="67"></span>**Deanne L'Isanore**
 
@@ -358,7 +366,6 @@ Cependant, très récemment, un cambriolage a été signalé. Une boucle d'oreil
 
 **Possessions :** crochets de serrures de très bonne qualité, clés de plusieurs dizaines de maisons, cartes de la ville montrant les passages secrets et les maisons mal gardées, objets précieux tels que des bijoux et pièces d'une valeur de 10 CO, une douzaine de cartes de visite montrant la silhouette d'un chat
 
-
 <span id="page-70-0" data-folio="68"></span>**QUARTIER DU PALAST**
 
 Où que l'on se trouve à Altdorf, on peut apercevoir les flèches du Palais Impérial. Les différents bâtiments qui le composent s'étendent sur un quartier fortifié de la taille d'un village et adoptent différents styles d'architectures et de fortifications. Entre les murs de pierre blanche se trouvent des cours et des jardins, où les courtisans conspirent et les serviteurs s'affairent.
@@ -381,7 +388,6 @@ Le Conseil privé se réunit dans la grande chambre d'État. Cette pièce immens
 
 Le noyau dur de la partie nord du palais est une forteresse construite par les nains. Elle contient l'armurerie et les salles de trophées de l'Empereur. Certains des artefacts sont enchantés ou dangereux, comme le heaume de Morkar, le premier Élu du Chaos. Ghal-Maraz lui-même est entreposé ici lorsque l'Empereur ne s'en sert pas pour une bataille ou une cérémonie. Une puissante magie protège l'armurerie, qui est également surveillée par les Intendants des armements, un ordre fermé d'une douzaine de chevaliers qui se consacrent uniquement à cette tâche.
 
-
 <span id="page-71-0" data-folio="69"></span>Les bâtiments du nord et la Résidence renferment de nombreux secrets. Des pièces oubliées et des escaliers encombrés mènent à des greniers poussiéreux, des bibliothèques négligées et des chambres vides. Certains domestiques insistent sur le fait qu'il existerait tout un étage perdu, dont l'accès aurait été interdit par Wilhelm III peu après son couronnement.
 
 Des abeilles ne cessent d'attaquer les résidents du huitième étage, mais aucune ruche n'a été localisée. En réalité, elles pullulent dans un rucher oublié depuis longtemps, un petit plaisir de l'empereur Boris l'Incompétent remontant à il y a plus de 1 000 ans. La sorcière baronne den Linden y a été emmurée, là où les abeilles l'ont tuée. Les insectes continuent d'y prospérer, sans doute possédés par son esprit éternel.
@@ -400,7 +406,6 @@ La salle centrale est dédiée à Sigmar Heldenhammer. On y trouve très peu de 
 
 - La rivière Fangtine, oubliée depuis longtemps, s'écoule sous la Résidence de l'Empereur jusqu'à une sortie cachée sous le pont du Reik. Une bande de contrebandiers Poissons en a découvert l'entrée, a débarrassé des centaines d'années d'accumulation de boue et a commencé à explorer l'endroit. Dans une auberge sur les quais, les Personnages entendent une conversation à demi-mot alors que le gang discute de son passage secret pour entrer dans le palais.
 - Dieter, un jeune chevalier griffon, aborde les Personnages pour leur proposer une mission. La nuit précédente, alors qu'il surveillait la chambre sacrée d'Agnetha I de Nuln, quelqu'un a volé le cerveau argenté de la défunte impératrice. Dieter est terrifié à l'idée que son supérieur l'apprenne et propose de les payer grassement s'ils parviennent à récupérer la relique.
-
 
 <span id="page-72-0" data-folio="70"></span>### **Quartiers des domestiques**
 
@@ -425,7 +430,6 @@ Le Conseil d'État se réunit dans cette salle circulaire lambrissée de chêne.
 ## L'ESPRIT DE L'EMPIRE
 
 - L'esprit d'Eberhardt le Juste hante la salle du Conseil. De son vivant, il avait un sens aigu des responsabilités envers son peuple. Si le Conseil prend une décision qui lui déplaît, il cogne sur les trônes et éparpille des documents dans toute la salle. Incapable d'adopter ses tactiques habituelles, consistant à soudoyer ou à amadouer la partie adverse afin qu'elle se rallie à la politique du jour, le Conseil est à la recherche d'une solution efficace et discrète. Malheureusement pour lui, aucun des temples n'est disposé à exorciser l'esprit d'un Empereur, ce qui l'oblige à chercher des médiateurs moins traditionnels.
-
 
 V
 
@@ -465,7 +469,6 @@ Seize immenses piliers soutiennent le plafond en forme de dôme et une passerell
 
 - Greta Holbeck est une scribe au service de l'Électeur du Stirland. Plus tôt dans la journée, à la Volkshalle, elle a vu l'Électeur du Talabecland passer une note à son chambellan, d'un âge avancé, qui a laissé tomber la lettre. Celle-ci a glissé sous le trône de l'Empereur. L'Électeur semblait furieux. À présent, Greta essaie de trouver un moyen de se procurer cette note.
 
-
 <span id="page-74-0" data-folio="72"></span>### **Helena Bastiat-Hatzburg, Responsable des festivités**
 
 Lorsque l'Empereur organise un bal, il est essentiel que tout se passe comme prévu. Chaque détail doit être examiné, planifié et exécuté avec une précision militaire. Le décor, la disposition des sièges, le choix des musiciens et l'ordre des cérémonies doivent être soigneusement calibrés pour éviter tout incident diplomatique. Âmes sensibles s'abstenir.
@@ -492,7 +495,6 @@ La rumeur veut qu'après le dernier bal d'hiver, l'Empereur ait fait remarquer a
 
 - Helena accuse le Chat (p. 67) afin de se couvrir. Elle a contracté des dettes de jeu en passant trop de temps au Temple de Ranald et a vendu l'une de ses boucles d'oreilles pour les rembourser. Si les Personnages découvrent son secret, elle propose de les payer afin qu'ils commettent quelques cambriolages similaires chez certaines de ses amies. Le but est de blanchir son nom tout en gagnant un peu d'argent.
 
-
 # ÉCHOS DU PALAIS
 
 <span id="page-75-0" data-folio="73"></span>Le Quartier du Palast est unique. Les Personnages qui entrent en son sein peuvent y découvrir des personnes et des situations qui n'existent nulle part ailleurs. Les exemples suivants peuvent être utilisés pour donner du relief à leur expérience.
@@ -513,7 +515,6 @@ La rumeur veut qu'après le dernier bal d'hiver, l'Empereur ait fait remarquer a
 - Le Reikmarshall Helborg assiste à des funérailles à la chapelle des morts, où sont enterrés les héros de l'Empire. Le général a l'air pensif, mais sa moustache est toujours aussi spectaculaire.
 - Une patrouille de cinq pistolkorps du Reikland parcourt le périmètre. L'un d'entre eux montre ses talents en lançant des pistoles et en tirant dessus alors qu'elles sont encore dans les airs. Plein de bravades, il déclare haut et fort que 3 couronnes d'or prouvent qu'il est le meilleur tireur de la ville.
 - Sur les marches de la Résidence de l'Empereur, des serviteurs portent un palanquin dans lequel est assis un lecteur de Sigmar d'un âge avancé. Concentrés sur leur tâche, ils ne remarquent pas que le lecteur s'est endormi et qu'il peut basculer à tout moment !
-
 
 # <span id="page-76-0" data-folio="74"></span>**SIX CÉLÈBRES ORDRES DE CHEVALIERS D'ALTDORF**
 
@@ -564,7 +565,6 @@ Un petit ordre dérivé des Chevaliers Panthères créé par Magnus le Pieux apr
 **Affiliation religieuse :** Sigmarites
 
 **Controverses :** les Chevaliers Griffons sont tristement célèbres pour leur suffisance
-
 
 <span id="page-77-0" data-folio="75"></span># **Les Chevaliers du Soleil Flamboyant**
 
@@ -918,6 +918,7 @@ Les navires de guerre de la Première flotte sont décorés de sculptures en boi
 
 ### BRÛLER LE QUAI PAR LES DEUX BOUTS
 
+- L'empereur Karl Franz a récemment convoqué à Altdorf des marins et des charpentiers expérimentés de tout le Reikland, afin de moderniser la Première flotte. L'affluence a été telle que la ville se retrouve à présent pleine de travailleurs navals sans emploi. Le duc von Bildhofen, de Carroburg, a décidé de mettre cet excédent à profit pour construire une Troisième flotte, et ce, contre la volonté de l'Empereur. Des recruteurs embauchent des marins, des charpentiers, des cuisiniers et des ratiers pour le compte de l'ambitieux duc de Carroburg. Certains ont peur de ce que le duc pourrait faire d'une telle flotte et seraient tout à fait ravis que des pyromanes audacieux mettent le feu à l'ensemble du quai.
 
 <span id="page-89-0" data-folio="87"></span>
 
@@ -945,7 +946,6 @@ Le complexe du temple renferme également une petite bibliothèque. Elle abrite 
 
 - L'un des Personnages est provoqué en duel : quel meilleur endroit pour s'y préparer que le temple de Myrmidia ? Mais comment le groupe parviendra-t-il à convaincre les prêtres et les enseignants que leur cause est juste, noble et digne de l'attention de la déesse de la guerre sans faire un don au temple qui dépasse ce que chacun d'entre eux peut se permettre ?
 - Les prêtres de Myrmidia ont découvert un grand secret : l'emplacement d'une épée légendaire enterrée dans un tombeau oublié accessible par les égouts d'Altdorf. Le culte de Myrmidia a choisi la digne championne Henrietta Finn pour récupérer cette épée. Hélas, aucun entraînement ne l'a préparée à naviguer dans les catacombes nauséabondes. Les prêtres demandent donc aux Personnages de l'aider dans sa quête et de l'escorter jusqu'au lieu de sépulture.
-
 
 <span id="page-90-0" data-folio="88"></span># **Geôle militaire**
 
@@ -1056,7 +1056,7 @@ Les bureaux des étages supérieurs disposant seulement de petites fenêtres, il
 Des rumeurs circulent sur le fait que la Maison de l'Empire sert également de refuge pour les espions et les agents secrets de l'Empereur. Bien que les sources officielles le nient, le mystérieux Schattenkabinett, la police secrète de Karl Franz et une branche de la Chambre noire d'Altdorf, opère depuis ce lieu sous la direction de l'ancien maître espion Franz Gernhein. Ce bureaucrate magistral et joueur d'échecs légendaire dirige l'organisation avec une efficacité redoutable. L'aristocratie méprise Gernhein et les nobles sont à l'affût de tout ce qui pourrait mettre fin à sa carrière, et peut-être même mettre un terme aux enquêtes de son Schattenkabinett.
 
 
-# V
+### LE PORTEUR
 
 <span id="page-94-0" data-folio="92"></span>- Un mystérieux employé de la Maison de l'Empire prend contact avec les Personnages. Une estafette a disparu avec une sacoche qui contenait des informations classifiées. Il était censé partir par la Porte Nord, mais aucune trace de lui n'a été trouvée dans cette zone. La sacoche contient des informations secrètes qui ne doivent en aucun cas tomber entre les mains de puissances étrangères. Le Schattenkabinett veut à tout prix la récupérer.
 - La Maison de l'Empire est toujours à la recherche de nouvelles recrues pour la Garde de la ville. Les Personnages peuvent s'engager de leur plein gré ou être recrutés après avoir prouvé leur valeur aux autorités. Les nouveaux gardes sont affectés à l'un des quartiers, où ils opèrent depuis l'un des postes de garde. Leurs principales tâches consistent à patrouiller dans les rues et les ruelles du quartier, à lutter contre les incendies, à assister les collecteurs de taxes, à escorter les nobles qui font des affaires ou encore à expulser les mendiants et les vagabonds de la ville.
@@ -1432,6 +1432,8 @@ Ce domaine fortifié est le pied-à-terre de la famille Siert à Altdorf, des no
 
 Caractéristique d'une famille noble, influente et riche, le manoir abrite toutes sortes de domestiques, de la plus insignifiante femme de chambre au sénéchal le plus haut placé. Les Siert emploient même un puissant sorcier gris pour faciliter leur espionnage à Marienburg et leurs machinations politiques au plus près de chez eux.
 
+### INCENDIE VOLONTAIRE ET AUTRES CAUSES PERDUES
+
 - Un membre anonyme de la maison Siert est prêt à payer les Personnages pour qu'ils détruisent une caravelle de Marienburg actuellement amarrée au quai de la Bien-aimée de Manann. Le bateau appartenait aux Siert avant d'être saisi par les révolutionnaires, c'est donc une façon pour la famille de se venger de « ces maudits séparatistes ». Ce mystérieux employeur assure aux Personnages qu'ils n'auront aucun problème juridique à ce sujet ; après tout, la cible est la propriété légitime des Siert.
 - La famille Siert dispose d'un certain nombre de contacts favorables à l'Empire dans les bas-fonds de Marienburg. Ils veulent que les Personnages se rendent dans cette ville pour les trouver et les « réactiver » en tant qu'agents secrets de l'Empire. Bien évidemment, tous, à l'exception des plus bornés, se rendent bien compte que la lutte pour reconquérir Marienburg est désormais futile. Mais après tout, pourquoi les Personnages refuseraient-ils un voyage tous frais payés ?
 
@@ -1458,7 +1460,6 @@ En réalité, la bête ne raconte pas que des sottises, mais offre des visions p
 
 **Sorts :** Bonne Volonté, Malédiction de malchance, Mauvais œil
 
-
 <span id="page-108-0" data-folio="106"></span>**MARKT AN DER WAND**
 
 Quartier commercial haut de gamme, Markt an der Wand se trouve près du mur sud qui protège Altdorf. Il est principalement composé de petits magasins et de boutiques proposant des articles de qualité supérieure. Des étals d'épicerie bien entretenus vendent des légumes frais, des fruits, des baies et même de belles fleurs importées des prairies du Haut Gris Mere. Les traiteurs qui déambulent dans les rues proposent des steaks et des saucisses provenant du bétail d'Averland. Chaque week-end, un marché aux puces animé, spécialisé dans les meubles et les vêtements anciens, attire des visiteurs de toute la Rive Sud.
@@ -1474,7 +1475,6 @@ Rausch ne vend ses créations qu'à ceux qui ont les moyens de se les offrir : s
 ### CAPRICES DE STAR
 
 - Halmut Clausewitz, le grand impresario du Grand Opéra, a demandé à Rausch de créer de nouveaux costumes grandioses pour son couple phare. Malheureusement, l'un des concurrents de Rausch, Franz-Heinz Nadel, fait tout ce qu'il peut pour saboter la création des costumes. Il a engagé des voyous pour brûler la boutique et a acheté tout le stock de taffetas rouge d'Altdorf. Comme si tout cela ne suffisait pas, essayer de plaire aux deux divas de l'opéra, Belladonna Firaglio et Maximillian Schloss, met à rude épreuve le pauvre Rickard. Le groupe pourra-t-il l'aider à traverser cette épreuve ?
-
 
 <span id="page-109-0" data-folio="107"></span>### **Salle capitulaire des chevaliers du Griffon de Jade**
 
@@ -1757,6 +1757,7 @@ Sous les ronces se cachent d'innombrables tombes abritant les personnalités les
 
 ### UN HÉRITAGE ANCESTRAL
 
+- Autrefois, les Falkenhayn ont enterré leurs morts dans le cimetière nord. Le graf Heinrich a appris récemment l'existence d'un lointain ancêtre, Bulstromm von Falkenhayn, qui maniait une hache enchantée. Il veut que les Personnages localisent la parcelle de Falkenhayn et récupèrent cette arme. Une fois qu'ils auront trouvé la tombe, il sera facile d'y entrer. Mais comment vont réagir les Personnages lorsqu'ils découvriront un squelette avec trois bras et deux têtes ?
 
 <span id="page-119-0" data-folio="117"></span># **Cimetière sud**
 
@@ -1766,6 +1767,8 @@ Depuis de nombreux siècles, la tradition veut que l'on enterre dans le cimetiè
 
 Sous le mausolée des officiers du 5e régiment du Reikland se trouve un petit réseau de tunnels qui abrite une colonie de goules. Lorsque le régiment du capitaine Wahlmann s'est perdu pendant une campagne à Kislev, ils se sont tournés vers le cannibalisme. Bien qu'ils se soient transformés en goules, les soldats ont retrouvé le chemin d'Altdorf. Ce qu'il reste du régiment vit actuellement sous le cimetière dans un semblant de caserne, forant dans les tunnels, se délectant des cadavres nouvellement enterrés et s'aventurant occasionnellement au « mess » pour se régaler de chair fraîche.
 
+Le cimetière sud de Zwillingsgrab n'est pas réservé aux riches, mais quelques privilégiés y sont tout de même enterrés. Le mausolée au centre de ce cimetière est réservé aux officiers du 5e régiment à pied du Reikland. À mesure que les officiers récemment décédés sont enterrés dans le caveau principal, les corps plus anciens sont déplacés vers des cercueils sur des étagères. Puis ils sont déplacés pour être enterrés dans l'une des parcelles extérieures.
+
 # LE RETOUR DU RÉGIMENT
 
 - Même dans son état de décomposition, le capitaine Wahlmann se sent honteux. Lorsque son régiment s'est perdu, la Compagnie d'honneur d'Altdorf a retrouvé sa bannière et l'a rendue à la ville. À présent, il est bien déterminé à récupérer cette bannière. Les Personnages l'aperçoivent avec ses hommes dans le brouillard du crépuscule, courant en direction de Hammerpfad...
@@ -1773,7 +1776,6 @@ Sous le mausolée des officiers du 5e régiment du Reikland se trouve un petit r
 # **Cadran lunaire**
 
 Les Cinq Voies est un carrefour où cinq petites rues se rencontrent. Au milieu de la place se trouve un élément inhabituel, un dispositif conçu pour indiquer l'heure de la nuit. Le Cadran lunaire est un disque de marbre monté horizontalement sur un socle en calcaire. Son style est composé de métal gris terne et ne projette aucune ombre pendant la journée. Lorsque Morrslieb et Mannslieb se lèvent par une nuit sans nuages, la lumière de chaque lune projette une ombre qui pointe vers une série de symboles entourant le disque. Ceux-ci correspondent aux heures, mais les icônes sont obscures : un visage renfrogné, une tête de serpent, des spirales entrelacées, etc. L'ombre de Morrslieb pointe vers des symboles différents de ceux projetés par Mannslieb.
-
 
 <span id="page-120-0" data-folio="118"></span># **Echt Strasse**
 
@@ -1809,7 +1811,6 @@ L'intérieur du magasin est exigu. Amalie est assise à sa table de travail, scu
 
 Amalie sculpte des jouets directement tirés de ses rêves, qui sont bien plus évocateurs pour elle que n'importe quelle expérience de la réalité. La plupart sont des créations fantaisistes, mais plusieurs dizaines de ses « cauchemars », des monstruosités abominables qu'elle se doit de cacher et de ne jamais montrer au public, sont enfermés dans une arrière-salle. À présent, ils semblent vouloir se libérer...
 
-
 <span id="page-121-0" data-folio="119"></span>
 
 # **KRANKENFELD**
@@ -1837,7 +1838,6 @@ La grande prêtresse Anja Gustavson en a assez de se montrer clémente envers ce
 Les bains publics Smaragd sont une institution à Krankenfeld. Ils appartiennent à Vasile Ceorbu, un Sylvanien qui avait hâte de quitter sa province natale morose pour s'installer dans un endroit plus vivant. Depuis, il s'affaire dans son établissement avec un rire tonitruant, versant de l'eau sur des charbons ardents et jetant des seaux de glace sur ses clients reconnaissants.
 
 Les officiers de la Garde de la Rive Sud fréquentent souvent ces bains publics, il s'agit donc de l'endroit idéal pour recueillir des rumeurs plutôt fiables sur ce qui se passe en ville.
-
 
 <span id="page-122-0" data-folio="120"></span># **Village de tentes**
 

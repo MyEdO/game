@@ -199,7 +199,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   });
 });
 
-describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.179)', () => {
+describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.178)', () => {
   const [POUR_10, POUR_30, POUR_50] = ['un-officier-pour-10', 'moins-un-officier-pour-30', 'moins-un-officier-pour-50'];
   const mousses = (count: number, ...autres: string[]) => [{ roleId: 'mousse', count }, ...autres.map((roleId) => ({ roleId, count: 1 }))];
 
@@ -535,7 +535,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
-    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
+    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
     // même graine → même compte (déterminisme)
     lowVessel();
     relacher(makeRNG(1));

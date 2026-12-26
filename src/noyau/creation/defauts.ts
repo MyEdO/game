@@ -169,7 +169,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   cur = withDefaultCareerTalent(cur, cat);
   if (specialisationsLibres(cur, 'talentDeCarriere', cat).length) return aSpecialiser(cur, 'talentDeCarriere');
 
-  // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.714
+  // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.715
   const quota = pettySpellQuota(cur, cat);
   if (quota && cur.pettySpells.length !== quota) {
     const minors = magieMineureOuverte(probeHero(cur, true, false, cat), cat);

@@ -142,7 +142,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 #### Créer un objet magique › Ce qu'il faut
 
-- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 13 l.878, ZI 13 l.880)
+- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 13 l.879, ZI 13 l.881)
 - **À deux** : un sorcier et un artisan font chacun leur part. Les deux y passent une Activité *Artisanat*. (ADE II 04 l.96)
 - **Des matières brutes.** On n'enchante pas pour toujours une arme ou une armure déjà faite. (ADE II 04 l.100)
 - **Souvent un ingrédient rare**, à aller chercher. (ADE II 04 l.92)
@@ -154,7 +154,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 3. **Ajoute au total le plus faible des deux DR.** (ADE II 04 l.98)
 4. **À 20 DR, l'objet est fait.** Il reste à voir le produit fini. (ADE II 04 l.98)
 
-**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 13 l.868, ZI 13 l.884)
+**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 13 l.869, ZI 13 l.885)
 
 ### Preuves
 
@@ -1687,7 +1687,7 @@ Tables et profils : `VDM 12 l.798`, `VDM 12 l.829`, `VDM 12 l.837`, `VDM 12 l.92
 
 #### Créer un objet magique › Quelques recettes de monstre
 
-Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.884)
+Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.885)
 
 | Objet | DR | Composant |
 |---|---|---|
@@ -1698,14 +1698,14 @@ Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.8
 | Gants de l'étrangleur | 19 | Ligaments de géant (1 Enc) |
 | Dernière gorgée, tasse | 18 | Crâne d'une chose du Bois mort (1 Enc) |
 
-(ZI 13 l.888, ZI 13 l.890, ZI 13 l.899, ZI 13 l.901, ZI 13 l.911, ZI 13 l.913, ZI 13 l.927, ZI 13 l.929, ZI 13 l.939, ZI 13 l.941, ZI 13 l.954, ZI 13 l.956)
+(ZI 13 l.889, ZI 13 l.891, ZI 13 l.900, ZI 13 l.902, ZI 13 l.912, ZI 13 l.914, ZI 13 l.928, ZI 13 l.930, ZI 13 l.940, ZI 13 l.942, ZI 13 l.955, ZI 13 l.957)
 
-- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 13 l.892)
-- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 13 l.905, ZI 13 l.907)
-- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 13 l.915, ZI 13 l.917)
-- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 13 l.933)
-- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 13 l.943)
-- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 13 l.960)
+- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 13 l.893)
+- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 13 l.906, ZI 13 l.908)
+- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 13 l.916, ZI 13 l.918)
+- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 13 l.934)
+- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 13 l.944)
+- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 13 l.961)
 
 ### Preuves
 
@@ -1727,7 +1727,7 @@ Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.8
 
 > « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 13 l.960`
 
-Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, `ZI 13 l.911`, `ZI 13 l.913`, `ZI 13 l.927`, `ZI 13 l.929`, `ZI 13 l.939`, `ZI 13 l.941`, `ZI 13 l.954`, `ZI 13 l.956`.
+Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, `ZI 13 l.912`, `ZI 13 l.914`, `ZI 13 l.928`, `ZI 13 l.930`, `ZI 13 l.940`, `ZI 13 l.942`, `ZI 13 l.955`, `ZI 13 l.957`.
 
 ---
 
@@ -1737,7 +1737,7 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 
 #### Les armes de monstre › Prix et composants
 
-**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 13 l.761)
+**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 13 l.762)
 
 | Objet | Prix | Disponibilité | Composant |
 |---|---|---|---|
@@ -1750,30 +1750,30 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 | 12 pointes barbelées | 3 CO | Rare | Écailles de dragon barbelé (1 Enc) |
 | 6 traits à la sève de trégara | 4 CO | Rare | Sève de trégara (1 Enc) |
 
-(ZI 13 l.769, ZI 13 l.779, ZI 13 l.792, ZI 13 l.804, ZI 13 l.812, ZI 13 l.827, ZI 13 l.835, ZI 13 l.843, ZI 13 l.849-859)
+(ZI 13 l.770, ZI 13 l.780, ZI 13 l.793, ZI 13 l.805, ZI 13 l.813, ZI 13 l.828, ZI 13 l.836, ZI 13 l.844, ZI 13 l.850-860)
 
 #### Les armes de monstre › Ce qu'elles font
 
-- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 13 l.783)
-- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 13 l.796)
-- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 13 l.798)
-- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 13 l.806)
-- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 13 l.814)
-- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 13 l.773)
-- **Empennage de griffon** : comme une flèche elfique. (ZI 13 l.829)
-- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 13 l.837)
-- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 13 l.845)
+- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 13 l.784)
+- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 13 l.797)
+- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 13 l.799)
+- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 13 l.807)
+- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 13 l.815)
+- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 13 l.774)
+- **Empennage de griffon** : comme une flèche elfique. (ZI 13 l.830)
+- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 13 l.838)
+- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 13 l.846)
 
 ### Preuves
 
-- `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
-- `ZI 13 l.386-405` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
-- `ZI 13 l.407` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
-- `ZI 13 l.459-462` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
-- `ZI 13 l.763-773`, `ZI 13 l.808-818`, `ZI 13 l.855` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 13 l.438-469` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 13 l.387-406` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 13 l.408` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 13 l.460-463` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 13 l.764-774`, `ZI 13 l.809-819`, `ZI 13 l.856` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
 - `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
-- `ZI 13 l.761` : composants que fournissent les Personnages.
-- `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
+- `ZI 13 l.762` : composants que fournissent les Personnages.
+- `ZI 13 l.865-885` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
 > « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.783`
 
@@ -1789,6 +1789,6 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 
 > « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.845`
 
-Tables et profils : `ZI 13 l.769`, `ZI 13 l.779`, `ZI 13 l.792`, `ZI 13 l.804`, `ZI 13 l.812`, `ZI 13 l.827`, `ZI 13 l.835`, `ZI 13 l.843`, `ZI 13 l.849-859`.
+Tables et profils : `ZI 13 l.770`, `ZI 13 l.780`, `ZI 13 l.793`, `ZI 13 l.805`, `ZI 13 l.813`, `ZI 13 l.828`, `ZI 13 l.836`, `ZI 13 l.844`, `ZI 13 l.850-860`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-13)

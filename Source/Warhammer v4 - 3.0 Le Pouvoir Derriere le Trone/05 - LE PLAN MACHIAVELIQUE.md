@@ -104,6 +104,10 @@ Le Champion du Graf se remarque peu, hormis pendant le Carnaval, où il défie t
 
 Le Ménestrel de la Cour se trouve souvent en ville, à boire et jouer à peu près n'importe où, selon son bon vouloir. Il a la réputation de jouer des sérénades aux promeneurs qui profitent des parcs. Il est populaire (« *pas snob comme certains elfes, là !* »), mais n'a que quelques amis proches, dont Dieter Schmiedehammer.
 
+### **Katarina Todbringer**
+
+Connue comme « la Princesse » à travers toute la ville, Katarina est aimée de tous pour sa beauté, sa grâce et son innocence. Bien qu'elle ne soit que la fille d'un Graf, elle a tous les attributs d'une princesse de conte de fées. Les jeunes filles nobles imitent tous ses moindres choix vestimentaires, tandis que les garçons rêvent d'obtenir sa main. Tout le monde ne fait que spéculer sur son potentiel futur mari et la date de leur mariage, rumeurs qui ne font que s'intensifier devant l'absence d'annonce officielle à ce sujet.
+
 ### **Dame Hildegarde Zimperlich**
 
 Les avis sur dame Hildegarde, chaperon de la « Princesse », sont divisés. Ses détracteurs (principalement des jeunes) pensent qu'elle se met en travers du chemin de l'amour parfait et du mariage idéal qui, à n'en pas douter, doit être imminent. En revanche, ses admirateurs (principalement âgés) la félicitent d'avoir préservé la réputation de cette jeune femme et de la guider sur le chemin de la droiture et de la morale.
@@ -115,7 +119,6 @@ Tout le monde sait que les trois Middenmarshalls sont les commandants militaires
 ### **Le Grand Sorcier et sa Suppléante**
 
 Les sorciers ont joué un rôle majeur dans le maintien des défenses de Middenheim depuis les premiers jours, et la Grande Guilde des Sorciers profite de l'influence dont elle jouit sur la ville. Le grand sorcier Albrecht Helseher et sa suppléante Janna Eberhauer sont les visages de la guilde. Le Graf les consulte sur les sujets touchant à la magie, mais en règle générale, ils ne sont pas considérés comme des membres de la cour. Helseher est un homme calme et réservé, ce qui amène certains citoyens à le croire très sage, mais aussi un peu prude. Eberhauer est plus jeune, plus belle et plus extravertie, ce qui la rend plus populaire. Elle est plus facile à approcher que son supérieur et en sait presque autant que lui.
-
 
 ### INFLUENCER LE GRAF
 
@@ -169,7 +172,6 @@ Tout le monde sait qu'il y en a trois, et qu'ils conseillent le Graf sur les suj
 
 On les voit rarement hors du Palais ou des quartiers nobles de la ville.
 
-
 ### POUR LES GROGNARDS : L'ANTAGONISTE
 
 <span id="page-43-0" data-folio="41"></span>Les Joueurs vétérans savent déjà que Wasmeier est l'antagoniste de l'histoire. Vous pouvez donc décider de corser les choses pour eux et de donner ce rôle à un autre PNJ. Voici quelques possibilités.
@@ -198,8 +200,9 @@ Fatiguées de ne servir qu'un but ornemental à la cour du Graf, une, deux, ou t
 
 Peu importe votre choix en tant que MJ, vous devrez procéder à quelques ajustements au niveau des lieux utilisés au **Chapitre 6,** pour remplacer la maison de Wasmeier par celle de l'antagoniste choisi.
 
-
 ### <span id="page-44-0" data-folio="42"></span>POUR LES GROGNARDS : SECRETS MORTELS
+
+Plusieurs des PNJ principaux ont des secrets mortels, dont l'antagoniste se sert pour les manipuler. Tout comme l'identité de l'antagoniste, ces secrets peuvent être rattachés à des PNJ différents pour que rien ne soit trop facile pour les Joueurs vétérans.
 
 Le comportement et l'attitude d'un PNJ peuvent être affectés par son secret mortel, n'oubliez pas de modifier la description du personnage si nécessaire. Pour s'assurer la victoire, l'antagoniste doit contrôler des PNJ qui totaliseront au moins 9 « votes d'influence » (voir *Influencer le Graf*, p. 40). Gardez également en tête qu'il ou elle ne doit pas contrôler Luigi Pavarotti, le Médecin du Baron. Les Personnages peuvent le suspecter dans un premier temps, mais il peut devenir un puissant allié, et représente également leur seule chance de rompre l'enchantement qui hypnotise Dieter. S'il venait à être contrôlé par l'antagoniste, le jeu deviendrait très difficile, voire impossible.
 
@@ -246,7 +249,6 @@ Les fiançailles de Kirsten et Dieter laisseraient également place à une possi
 **Premier choix :** Le Seigneur des Lois Joachim Hoflich. **Alternatives :** Le Chancelier Josef Sparsam, la « Princesse » Katarina Todbringer, l'un des Middenmarshalls, Emmanuelle Schlagen (le déclin du Graf l'empêcherait de remarquer quoi que ce soit), l'un des deux autres Seigneurs des Lois.
 
 Notez bien que si vous choisissez Katarina Todbringer ou Ulrich Schutzmann comme remplaçant de Joachim Hoflich, vous devez faire en sorte qu'il survive d'une manière ou d'une autre. Ils auront un rôle à jouer dans **le** *Rat Cornu*, la suite de *L'Ennemi Intérieur*.
-
 
 # POUR LES VÉTÉRANS : LE DOPPELGÄNGER
 

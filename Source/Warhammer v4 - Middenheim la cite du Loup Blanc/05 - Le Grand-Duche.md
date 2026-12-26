@@ -47,7 +47,9 @@ La majeure partie du sol de la région environnante est constitué d'une glaise 
 Malgré le caractère sauvage de la Drakwald, les routes qui partent du Fauschlag sont généralement en bon état. Des équipes de travailleurs, souvent aidées par la Compagnie minière du Middenland, s'assurent que les routes restent planes et pavées. La Vieille Route de la forêt commence au viaduc sud, traverse les baronnies d'Immelscheid et d'Holzbek avant de poursuivre jusqu'à Hergig, puis plus au sud vers Talabheim et Wurtbad. La Grande Route du Nord part du viaduc ouest, suit une longue courbe à travers la Drakwald jusqu'à atteindre Marienburg. La route de Salzenmund est également une route principale, bien que moins fréquentée. Elle connecte Middenheim au Nordland. Le viaduc est traverse les contreforts des Monts du Milieu, établissant la connexion avec le duché de Sohk et les domaines Kärzburdger.
 
 
-### <span id="page-123-0" data-folio="121"></span>**Anciennes fortifications**
+<span id="page-123-0" data-folio="121"></span>Les routes autour de Middenheim sont relativement sûres pour les voyageurs. La présence de patrouilleurs routiers bien équipés est importante, et il n'est pas rare de croiser des bandes de chevaliers en campagne et leurs suites en provenance de la cité. On compte également plusieurs auberges pour diligences bien aménagées, en particulier sur la Vieille Route de la Forêt et la Grande Route du Nord.
+
+### **Anciennes fortifications**
 
 On trouve plusieurs forts et châteaux en ruine autour de Middenheim. La plupart sont des vestiges de guerres pratiquement oubliées. Solzheimschloss est un sinistre souvenir du conflit de 1812 CI avec Middenheim, et marquait jadis l'étendue des terres que le Graf pouvait contrôler qui étaient sous la menace de ses ennemis ici. Le château en ruines sans nom situé à proximité est encore plus ancien ; il s'agit de l'un des nombreux forts de taille plus réduite placés aux abords de la frontière qui furent construits au cours des premières années des Guerres des Trois Empereurs. Au sud, les restes calcinés du palais Fahndorf datent également de cette époque.
 
@@ -78,7 +80,6 @@ Consultez les **Archives de l'Empire Volume I** pour plus d'informations sur la 
 - La reine Marrisith de la Laurelorn a pressenti un potentiel cataclysme à venir, ayant trait à la destruction du monde par des forces magiques. Elle n'a fait part à personne de ses visions, mais a envoyé ses agents dans toute la partie nord de l'Empire pour surveiller les phénomènes magiques. Les Personnages capables d'utiliser la magie pourraient se retrouver sous surveillance elfique.
 - La reine Marrisith s'intéresse particulièrement à ce qui alimente la Flamme éternelle de Middenheim. Elle recherche des Personnages disposant de connaissances sur le feu et ses secrets. Quiconque prévoit une expédition dans la cité souterraine de Middenheim découvre bien vite que des elfes talentueux, les espions de la reine, sont très enclins à y prendre part.
 
-
 ### **Les nains dans le Grand-Duché**
 
 <span id="page-124-0" data-folio="122"></span>V
@@ -99,7 +100,8 @@ Un géant solitaire a été aperçu en train de rôder au niveau des contreforts
 
 ### MENACES FURTIVES
 
-de manière autonome la majeure partie du temps.
+- Les gobelins des forêts de la tribu des Toilenoire hantent la Drakwald autour de la baronnie d'Holzbek : plusieurs escouades et bandes de pilleurs liées entre elles et qui jurent fidélité à un petit groupe constamment renouvelé de chefs et de chamanes. Les Toilenoire sont assujetties à une tribu plus importante de gobelins des forêts établie au sud, les Crocs sombres, mais fonctionnent de manière autonome la majeure partie du temps.
+- Les fans traditionalistes de Middenball se souviennent d'un temps où l'on jouait avec un snotling attaché plutôt qu'avec une balle de cuir rembourrée. Cette pratique est désormais réprouvée par les moralisateurs fidèles de Shallya et les nobles délicats, mais les habitants les plus pauvres de Middenheim apprécient encore de disputer un vrai match de snotball comme on le jouait à l'origine. Auprès du bon client, un snotling suffisamment coriace pour survivre à un match ou deux vaut 4 pistoles.
 
 ### **Les hommes-bêtes dans le Grand-Duché**
 
@@ -111,7 +113,6 @@ Le caractère des hommes-bêtes dans la région peut être scindé en deux caté
 
 Le second groupe est plus sauvage et plus assoiffé de sang. Les rares fois où des agents de la Couronne Rouge ont essayé de recruter ces hommes-bêtes, ils ont pu s'estimer heureux de s'en tirer vivants. Ils se rassemblent au sud de la province et vénèrent Khorne, le dieu du Sang. Ces hommes-bêtes sont attirés dans la zone par les énergies maléfiques émises par le tombeau de Kazron Crachesang (voir p. 125).
 
-
 ### <span id="page-125-0" data-folio="123"></span>**Remblais et tumulus**
 
 Le Grand-Duché contient remarquablement peu de sites liés à des habitations humaines datant d'avant Sigmar. Les Teutogen affirment que cela est dû au fait qu'aucun humain ne s'était établi dans la région avant l'arrivée d'Artur. Cependant, les érudits considèrent cette affirmation comme douteuse, dans la mesure où il n'y a pas de véritable raison expliquant qu'aucune tribu humaine ancienne n'aurait vécu dans la région. Quoi qu'il en soit, le fait est que l'on trouve peu de sites druidiques anciens ou d'oghams en pierre dans le Grand-Duché.
@@ -120,7 +121,7 @@ Le Grand-Duché contient remarquablement peu de sites liés à des habitations h
 
 ### LES SECRETS DES PIERRES
 
-- Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de
+- Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de la liche de revenir à la non-vie.
 
 ### **Héritages oubliés**
 
@@ -131,7 +132,6 @@ Les érudits du Collège de Théologie estiment que la Drakwald n'a pas toujours
 Peu de ces bâtiments existent encore aujourd'hui, et même le mieux préservé d'entre eux est en ruines, mais ils sont construits à partir de grandes dalles en ardoise, trop lourdes et imposantes pour avoir été placées par des mains humaines.
 
 Les érudits supposent que les terres ont jadis été occupées par les monstrueux fimirs (**WFJDR** p. 319), dont on dit qu'ils hantent encore les bourbiers du Schadensumph à l'ouest. Leurs ambitions ne sont pas connues des humains, mais les gens méfiants peuvent facilement supposer qu'ils éprouvent du ressentiment à cause de leurs conditions de vie actuelles et chercheront un jour à reprendre possession de leurs territoires perdus.
-
 
 ### **Les temples de la Griffe Rouge**
 

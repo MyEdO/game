@@ -141,7 +141,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     expect(spellCost(c, ulric, CAT)).toBeNull(); // autre culte
   });
 
-  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.706-708)', () => {
+  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.707-709)', () => {
     const tzeentch = dieuDeTest('tzeentch').chaosSpells!.map(sp);
     expect(tzeentch.length).toBeGreaterThan(1);
     const neuf = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
