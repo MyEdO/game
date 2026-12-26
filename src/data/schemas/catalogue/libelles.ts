@@ -334,6 +334,9 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   const libelle = base + count + quality;
   return 'valeur' in ref && ref.valeur ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.valeur) }) : dataLabel(libelle);
 }
+/** Le nom de la dotation `ref` au jet de son dé, qui se dit à part (`trappingRefLabel` sans son nombre) ; une somme garde sa formule. */
+export const nomAuDeDeLaDotation = (ref: BrancheDeDotation, cat: Catalogue): PlayerText =>
+  trappingRefLabel('count' in ref && !estDotationDArgent(ref) ? { ...ref, count: undefined } : ref, cat);
 /** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
 const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
 

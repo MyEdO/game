@@ -208,11 +208,10 @@ export interface TargetingMode {
   id: IdDeModeDeCiblage;
   /** Nom d'AFFICHAGE de la phase de ciblage, quand ce mode est un INTERLUDE (ciblage par la carte
    *  sans modale : Frappe Mortelle, 2ᵉ frappe, Surincantation, pose de zone, bordée, téléportation).
-   *  Rendu par le bandeau de phase de la console — la SORTIE, elle, vit au registre des actions
+   *  Rendu avec sa consigne (`consigneDuCiblage`) — la SORTIE, elle, vit au registre des actions
    *  (`surface: 'interlude'`). Absent = mode ordinaire, aucun bandeau. */
   label?: string;
-  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`), rendue par
-   *  le MÊME bandeau que `label`. Absente = mode sans bandeau. */
+  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`). Absente = mode ordinaire. */
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
@@ -1068,6 +1067,12 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
   if (action === 'teleportation') return TELEPORT_MODE;
   if (action === 'poussee') return PUSH_MODE;
   return ATTACK_MODE;
+}
+
+/** Ce que la carte attend du joueur sous le mode de ciblage en cours : la phase et sa consigne ; `null` sous un mode ordinaire. */
+export function consigneDuCiblage(get: Get<Jeu>): { phase: string; consigne: MsgKey } | null {
+  const { label, consigne } = currentTargetingMode(get);
+  return label && consigne ? { phase: label, consigne } : null;
 }
 
 /**

@@ -285,6 +285,15 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(offert()).toBeUndefined();
     } finally { o.partie.fermer(); }
   });
+
+  it('un Miracle s’apprend sous les Prières du prêtre, jamais sous ses Sorts', () => {
+    const o = partie({ ...sorcier(), spells: [], xp: 500, talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }] });
+    try {
+      const offerts = (id: string) => section(o.partie.etat(), id).filter((e) => e.id.startsWith('sort/offert/')).map((e) => e.id);
+      expect(offerts('prieres')).toContain('sort/offert/comete-a-deux-queues');
+      expect(offerts('sorts')).toEqual([]);
+    } finally { o.partie.fermer(); }
+  });
 });
 
 describe('ce que le héros sait déjà : le composant d’un sort, l’emplacement à choix qu’il peut tenir', () => {

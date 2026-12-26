@@ -40,7 +40,7 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant, touchesDeLaPose, zoneSousLeCurseur } from './combatFlow';
 
 export {
   AVAILABILITIES,
@@ -58,6 +58,7 @@ export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } fr
 export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
+export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -506,7 +507,7 @@ export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
-export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
+export { apercuDuPreview, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';

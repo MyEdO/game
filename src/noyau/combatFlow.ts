@@ -9853,6 +9853,24 @@ export function casesDeLaPose(get: Get<JeuAvecCatalogue>): Map<string, number> {
   return cases;
 }
 
+/** Les cases et les visés du sort jeté `pc`, sa zone `forme` posée en `centre`. LDB 47 l.28 */
+function visesDeLaPose(s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SortJoue, forme: FormeDeZdE, centre: PoseDeZone['centre']): { cases: PartDeZone[]; vises: Combatant[] } {
+  const { sl, resistance } = garanti(pc.result, pc.spellId, 'Test du sort en pose');
+  const cases = casesDeLaZdE(forme, garanti(caster.pos, caster.id, 'case du lanceur'), centre, centre.z, echelleDe(s.scene));
+  return { cases, vises: occupantsVises(s.scene, garanti(s.battle, pc.spellId, 'combat du sort en pose').combatants, caster, spell, forme, { centre, cases }, pc.choixDeCibles, { now: s.gameTime, sl, resistance }, catalogueDu(s)) };
+}
+
+/** Ceux que toucherait la zone EN POSE déposée sur `pt` : les visés du sort, les occupants d'un pilonnage. */
+export function touchesDeLaPose(get: Get<JeuAvecCatalogue>, pt: Pt): Combatant[] {
+  const s = get(), cat = catalogueDu(s);
+  const zp = zoneEnPose(s), pz = placingZoneOf(s, cat);
+  const poseur = pz?.forme && inBattleId(s.battle, pz.casterId);
+  if (!zp || !pz?.forme || !poseur?.pos) return [];
+  if (zp.source === 'siege') return occupants(s.scene, s.battle!.combatants, { centre: pt, cases: casesDeLaZdE(pz.forme, poseur.pos, pt, pt.z, echelleDe(s.scene)) }, cat);
+  const spell = effectiveSpellOf(zp.cast, poseur, cat);
+  return spell ? visesDeLaPose(s, zp.cast, poseur, spell, pz.forme, poseDuSort(get, pt)).vises : [];
+}
+
 /** Dépose la zone en cours sur `pt` — dispatch par source (chaque consommateur garde ses gates). */
 export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
   const pz = placingZoneOf(get(), get().catalogue);
@@ -9903,9 +9921,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
     castRefused(get, set, caster, refus);
     return;
   }
-  const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
+  const { cases, vises } = visesDeLaPose(get(), pc, caster, spell, forme, centre);
   const apresSaPose = agitApresSaPose(spell);
-  const vises = occupantsVises(get().scene, battle.combatants, caster, spell, forme, { centre, cases }, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, get().catalogue);
   const coup: CoupRetenu = { mode: 'incantation', ...(ancrage === 'point' ? { pose: { ...pt } } : {}) };
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, vises, spell, get().catalogue, pc.formeChoisie), coup);
   if (passe === 'attend' || passe === 'perdu') {
@@ -9955,7 +9972,7 @@ function renoncerALaPose(get: Get, set: SetFn): void {
   if (!caster || !spell) return;
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['incantation'] }, { enchaine: true });
   const { result } = pc;
-  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, []));
+  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, [], null));
 }
 
 /** Les combattants de `pool` que la ZdE `forme` de `spell` vise à la pose `pose`. LDB 47 l.28 */
@@ -9984,11 +10001,11 @@ export function visesAutourDuLanceur(s: JeuAvecCatalogue, caster: Combatant, spe
 }
 
 /** Résout la tentative d'un Sort de ZONE sur `targets`, vides pour une zone jamais posée ou posée dans le
- *  vide (LDB 47 l.28) : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
+ *  vide (LDB 47 l.28), `pose` nulle quand le lanceur y renonce : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
  *  l'IA reprend au dénouement de la séquence de l'hôte (`dispatchCascadeDone`). */
 export function resoudreLeSortDeZone(
   get: Get, set: SetFn, passe: LaissezPasser, pc: PendingCast, caster: Combatant, spell: NonNullable<ReturnType<typeof effectiveSpellOf>>,
-  res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: Required<PoseDeZone>,
+  res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: Required<PoseDeZone> | null,
 ): void {
   const premiere = targets.find((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue));
   const r1 = pc.missile && res.cast && premiere ? evaluateMissile(caster, premiere, spell, res, undefined, undefined, get().catalogue) : res;
@@ -11389,7 +11406,8 @@ export function applyCast(
     contacts?: PendingCast['contacts'];
     localisations?: PendingCast['localisations'];
     objetsVises?: PendingCast['objetsVises'];
-    pose?: Required<PoseDeZone>;
+    /** La zone posée ; nulle quand le lanceur renonce à son Sort jeté (`renoncerALaPose`). */
+    pose?: Required<PoseDeZone> | null;
     rituel?: RituelEnCours;
     libre?: true;
     /** Ceux qui ont soutenu le Test, chacun pour son Action (`payerLesActions`). ADE3 71 l.11 */
@@ -11486,7 +11504,8 @@ export function applyCast(
     ? null
     : entreeDIncantation(caster, spell, puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, get().catalogue));
   const logLines: EntreeDuJournal[] = [...resistance.lignes, ...(entree ? [entree] : [])];
-  if (res.cast && !targets.length && !agitApresSaPose(spell)) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
+  const renonce = extras?.pose === null;
+  if (res.cast && (renonce || (!targets.length && !agitApresSaPose(spell)))) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: renonce ? 'sortRenonce' : 'zoneSansCible' })); // LDB 47 l.28
   // Le prix des options prises, avant les effets du Sort. LDB 47 l.17
   for (const { prix, source } of res.cast && !res.dispelled ? groupesPris(optionsDuLancement(caster, spell, get().catalogue), extras?.optionsDeSurincantation, drDOption) : []) {
     if (!prix) continue;
@@ -11559,13 +11578,13 @@ export function applyCast(
   });
   if (res.cast && !res.dispelled && extras?.pose?.cases) logLines.push(...toucherLesStructures(get, set, caster, lancer(), { centre: extras.pose.centre, cases: extras.pose.cases }));
   const poserLaZone = (): void => {
-    if (!res.cast || res.dispelled) return;
+    if (!res.cast || res.dispelled || renonce) return;
     if (agitApresSaPose(spell)) {
       poserApresLeLancer(get, set, caster, lancer(), { zone: extras?.overcastZoneSteps ?? 0, range: extras?.overcastRangeSteps ?? 0 }, extras?.pose?.centre ?? (ancre?.pos && { ...ancre.pos, altitude: ancre.altitude }), logLines);
       return;
     }
     poserLaZoneDuSort(get, set, caster, spell, ancre, centreDirect, {
-      pose: extras?.pose,
+      pose: extras?.pose ?? undefined,
       paliers: extras?.overcastZoneSteps ?? 0,
       drs: { issue: issueDeMarge(!extras?.pose && ancre ? slFor(ancre) : res.sl), drDIncantation: res.sl, drDOption },
       rounds: roundsDeLaDuree(get, dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds)),
