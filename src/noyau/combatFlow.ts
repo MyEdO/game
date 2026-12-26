@@ -1239,7 +1239,7 @@ import {
 } from '../engine/consumables';
 import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, vortexDuSort } from '../engine/spellRange';
 import { meilleurePose } from './monde/vortex';
-import { dissiperLeVortex, invoquerLesVortex, lancerVers, obstaclesNus, ouvrirLeDeplacementDesVortex } from './combat/vortex';
+import { dirigerVers, dissiperLeVortex, invoquerLesVortex, lancerVers, obstaclesNus, ouvrirLeDeplacementDesVortex } from './combat/vortex';
 import { sautsDeLaScene } from './monde/jumpMove';
 import { refusDeSaut, sautsDuTour, type SautDuTour } from './saut';
 import { bus, EVT } from './bus';
@@ -7459,6 +7459,9 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     }
     case 'vortex':
       journaliser(get, set, passe ? lancerVers(get, set, coup.zoneId, coup.cap) : dissiperLeVortex(get, set, coup.zoneId), 'sort', { actorId: acteur.id });
+      return undefined;
+    case 'vortexDirige':
+      if (passe) journaliser(get, set, dirigerVers(get, set, coup.zoneId, coup.choix), 'sort', { actorId: acteur.id });
       return undefined;
   }
 }

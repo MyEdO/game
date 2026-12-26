@@ -290,9 +290,36 @@ function porterLAire(get: Get, set: SetFn, { zone, lanceur }: { zone: ZoneVortex
   return lignes;
 }
 
+/** Où `choix` d'`etapeDuCap` porte la zone de `v` ; `undefined` : elle reste, ou un dé en décide. HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
+function arriveeDe(get: Get, { zone, lanceur }: { zone: ZoneVortex; lanceur: Combatant }, choix: string): Pt | undefined {
+  const { centre, mouvement: { dirige } } = zone.vortex;
+  const { metres, action } = garanti(dirige, zone.id, 'direction de la zone');
+  if (choix === LAISSER) return undefined;
+  if (action) {
+    const [x, y] = choix.split(',').map(Number);
+    return lanceur.pos && { ...lanceur.pos, x, y };
+  }
+  if (typeof metres === 'object' && 'sides' in metres) return undefined;
+  const echelle = echelleDe(get().scene);
+  const trajet = trajetDuVortex(centre, dir8Schema.parse(choix), casesDansLaPortee(valeurSansTirage(metres, lanceur, get().catalogue), echelle), echelle);
+  return trajet[trajet.length - 1];
+}
+
+/** Ceux que `choix` d'`etapeDuCap` porte sous la zone de `v` et à qui son Sort s'en prend. LDB 40 l.25-31 */
+function agressesPar(get: Get, v: { zone: ZoneVortex; lanceur: Combatant }, choix: string): Combatant[] {
+  const centre = arriveeDe(get, v, choix);
+  if (!centre) return [];
+  const { zone, lanceur } = v;
+  const { rayon, lancer: { spell } } = zone.vortex;
+  const dedans = occupantsDe(get, zone);
+  const sort = sortDansSaZone(spell);
+  return occupantsDe(get, { tiles: discTiles(centre, rayon, centre.z, echelleDe(get().scene)), altitude: zone.altitude, vortex: { centre } })
+    .filter((c) => !dedans.includes(c) && sortSEnPrendA(lanceur, c, sort, get().catalogue));
+}
+
 /** L'étape où `lanceur`, qui peut agir, met la zone `zone` qu'il dirige : un cap, ou un emplacement pour son Action
  *  (`issuesDImpact`), à défaut le hasard de son Tableau ou la place qu'elle a ; `undefined` : rien ne se choisit. Une zone qui blesse
- *  va par défaut au plus proche adversaire. HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
+ *  va par défaut au plus proche adversaire, si aucun dieu ne l'y réprouve. HEPG 46 l.133, l.243 ; LRCC 23 l.269 ; LDB 40 l.25-31 */
 function etapeDuCap(get: Get, zone: ZoneVortex, lanceur: Combatant): BuiltCascadeStep | undefined {
   const { battle, scene, catalogue: cat } = get();
   const { rayon, centre, mouvement: { mouvements, dirige }, lancer: { spell } } = zone.vortex;
@@ -302,25 +329,33 @@ function etapeDuCap(get: Get, zone: ZoneVortex, lanceur: Combatant): BuiltCascad
   if (fixes === 0 || (action && (acted || !lanceur.pos))) return undefined;
   const echelle = echelleDe(scene);
   const offensif = spellIsOffensive(sortDansSaZone(spell), cat);
+  const faits = (choix: string) => agressesPar(get, { zone, lanceur }, choix).map(agressionDe);
   const issues = action && lanceur.pos ? issuesDImpact(get, lanceur, lanceur.pos, porteeEnCases(fixes ?? 0, echelle),
-    (p) => occupantsDe(get, { tiles: discTiles(p, rayon, p.z, echelle), altitude: zone.altitude, vortex: { centre: p } })) : [];
+    (p) => occupantsDe(get, { tiles: discTiles(p, rayon, p.z, echelle), altitude: zone.altitude, vortex: { centre: p } }), (p) => faits(cleDuPoint(p))) : [];
+  const permise = issues.find((i) => !i.reprouvee);
   const [proche] = combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) && effectivelyHostile(lanceur, c) ? [c.pos] : []))
     .sort((a, b) => distanceEntre(echelle, centre, a) - distanceEntre(echelle, centre, b));
   const mieux = action
-    ? issues[0]?.adverses.length && !occupantsDe(get, zone).some((c) => campOf(c) !== campOf(lanceur)) ? cleDuPoint(issues[0].point) : undefined
+    ? permise?.adverses.length && !occupantsDe(get, zone).some((c) => campOf(c) !== campOf(lanceur)) ? cleDuPoint(permise.point) : undefined
     : offensif && proche ? secteurDe({ x: proche.x - centre.x, y: proche.y - centre.y }) : undefined;
+  const caps = (action ? [] : DIR8_ORDER).reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(get(), lanceur, choix, [c], faits(c), LAISSER, cat), {
+    options: DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) })), defaultChoice: mieux ?? LAISSER,
+  });
   return choiceStep({
     id: `vortexCap-${zone.id}-${round}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.dirige', { sort: dataLabel(zone.label) }),
     options: [
-      ...(action ? choixDUneIssue(get, lanceur, issues).options : DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) }))),
+      ...(action ? choixDUneIssue(get, lanceur, issues, (p) => faits(cleDuPoint(p))).options : caps.options),
       { key: LAISSER, label: t(mouvements ? 'step.vortex.laisserFaire' : 'step.vortex.laisser') },
     ],
-    defaultChoice: mieux ?? LAISSER, meta: { differeLaSuite: true, vortex: { zoneId: zone.id } },
+    defaultChoice: caps.defaultChoice, meta: { differeLaSuite: true, vortex: { zoneId: zone.id } },
   });
 }
 
-/** Joue le choix `choix` d'`etapeDuCap` : un cap, l'emplacement que paie l'Action du lanceur, ou `LAISSER`. */
-function dirigerVers(get: Get, set: SetFn, v: { zone: ZoneVortex; lanceur: Combatant }, choix: string): EntreeDuJournal[] {
+/** Joue le choix `choix` d'`etapeDuCap` pour la zone `zoneId` : un cap, l'emplacement que paie l'Action du lanceur, ou `LAISSER`. La
+ *  porte ne l'admet pas : la zone reste. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function dirigerVers(get: Get, set: SetFn, zoneId: string, choix: string): EntreeDuJournal[] {
+  const v = vortexDe(get, zoneId);
+  if (!v) return [];
   const { zone, lanceur } = v;
   const { mouvements, dirige } = zone.vortex.mouvement;
   const { metres, action } = garanti(dirige, zone.id, 'direction de la zone');
@@ -328,16 +363,20 @@ function dirigerVers(get: Get, set: SetFn, v: { zone: ZoneVortex; lanceur: Comba
     if (mouvements) pushStep(set, () => etapeDeDirection(get, zone), revealPurpose('combat', false));
     return [];
   }
+  if (action && (get().battle?.acted || !lanceur.pos)) return [];
+  const agresses = agressesPar(get, v, choix);
+  const passe = franchirLaPorte(get, set, lanceur, agresses.map(agressionDe), { mode: 'vortexDirige', zoneId, choix }, { enchaine: true });
+  if (passe === 'attend' || passe === 'perdu') return [];
+  const centre = arriveeDe(get, v, choix);
+  const lignes = agresses.flatMap((c) => jouerLAgression(get, set, passe, lanceur, c));
   if (action) {
-    if (get().battle?.acted || !lanceur.pos) return [];
-    const [x, y] = choix.split(',').map(Number);
     set({ battle: markActed(get, set) });
-    return porterLAire(get, set, v, { ...lanceur.pos, x, y });
+    return [...lignes, ...porterLAire(get, set, v, garanti(centre, zoneId, 'emplacement de la zone'))];
   }
   const cap = dir8Schema.parse(choix);
-  if (typeof metres !== 'object' || !('sides' in metres)) return deplacer(get, set, zone.id, cap, valeurSansTirage(metres, lanceur, get().catalogue));
+  if (typeof metres !== 'object' || !('sides' in metres)) return [...lignes, ...deplacer(get, set, zone.id, cap, valeurSansTirage(metres, lanceur, get().catalogue))];
   ouvrirLaDistance(get, set, zone.id, cap, metres);
-  return [];
+  return lignes;
 }
 
 /** La zone `zone` que `lanceur` ne tient plus tombe, les effets de son Sort avec elle. HEPG 46 l.243 */
@@ -398,7 +437,12 @@ export const TABLES = {
     vortexCap: (get, set, step) => {
       const { zoneId } = etapeDe(step);
       const v = vortexDe(get, zoneId);
-      if (v?.zone.vortex.mouvement.dirige) return step.chosen === undefined ? {} : { applique: dirigerVers(get, set, v, String(step.chosen)) };
+      if (v?.zone.vortex.mouvement.dirige) {
+        if (step.chosen === undefined) return {};
+        const choix = String(step.chosen);
+        consentir(v.lanceur, agressesPar(get, v, choix).map(agressionDe), get().gameTime, get().catalogue);
+        return { applique: dirigerVers(get, set, zoneId, choix) };
+      }
       const cap = DIR8_ORDER.find((c) => c === step.chosen);
       if (!cap || !v) return {};
       consentir(v.lanceur, departDuVortex(get, v.zone, v.lanceur, cap).agresses.map(agressionDe), get().gameTime, get().catalogue);
