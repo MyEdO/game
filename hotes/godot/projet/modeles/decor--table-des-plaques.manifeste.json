@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-des-plaques"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
+    },
+    {
+      "nom": "faience",
+      "palette": "vet2",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    }
+  ],
+  "glb": {
+    "sha256": "0fec44cc4cfe5c46baaaf65845c44f161919e77f7b20bd230948eb9f491c650b",
+    "octets": 172596
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etagere-aux-fromages"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    }
+  ],
+  "glb": {
+    "sha256": "dde94d5570e7c2daf4a8eeff8e01048f255d554013c88a3d37b7d338322e0795",
+    "octets": 133584
+  }
+}

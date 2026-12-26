@@ -18,9 +18,10 @@ import {
   type OpDAngle,
   type PlanDeCoupe,
 } from './angles';
-import { parer, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { matiereParee, parer, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { EscalierDeTour } from './escaliersDuBati';
 import { appareilDe, couleur, G, N, type Plan, W } from './lot';
+import { enTerrasse } from './comble';
 import type { Menuiserie } from './menuiserie';
 import { poserLaFigure } from './pilierNoble';
 import type { TourelleDeToit } from './tracerEmprise';
@@ -76,6 +77,19 @@ export function octogoneDeTourelle(e: Emprise, scene: Releve, tour: TourelleDeTo
   return Array.from({ length: 8 }, (_, j): Plan => {
     const a = e.repere!.a + (j - 0.5) * pas;
     return [x + tour.rayonM * Math.cos(a), z + tour.rayonM * Math.sin(a)];
+  });
+}
+
+/** La porte d'une tourelle, de plain-pied avec sa terrasse. */
+export const PORTE_DE_TOURELLE = { largeurM: 0.8, hauteurM: 2.1 };
+/** Les tourelles où l'on entre depuis la terrasse de `e` : leur mur en mètres du relevé, le pan de leur porte, tourné vers le milieu de la terrasse, et la hauteur de leur fût. */
+export function tourellesDePlainPied(e: Emprise, scene: Scene) {
+  const b = e.batisseur;
+  if (b?.type !== 'maisonMarchande' || !enTerrasse(b)) return [];
+  const { anneau } = emprisesDuBati({ ...scene, emprises: [e] }).get(e.id)!, milieu = [0, 1].map((k) => anneau.reduce((s, p) => s + p[k] / anneau.length, 0));
+  return (b.tourelles ?? []).map((tour) => {
+    const [x, z] = centre(scene, tour), vers = normales(8, e.repere!.a).map(([u, v]) => (milieu[0] - x) * u + (milieu[1] - z) * v);
+    return { contour: octogoneDeTourelle(e, scene, tour).map(([px, py]) => ({ x: px, y: py })), porte: vers.indexOf(Math.max(...vers)), futM: tour.futM };
   });
 }
 
@@ -189,7 +203,7 @@ function doublageDuFut(a: AtelierDeBati, pans: PieceDeBati[], garni: string, vol
   a.base(x, z);
   const dedans = ([u, y, v]: PointDeBati, k = ratio): PointDeBati => [(u - x) * k, y, (v - z) * k];
   for (const p of pans) {
-    if (p.faces[0].mat !== garni) continue;
+    if (p.faces.length > 1 || p.faces[0].mat !== garni) continue;
     const { pts, uv } = p.faces[0];
     a.face('mortar', 0xe7d5b9, pts.map((q) => dedans(q)).reverse(), 1, 1, 0, 0, [...uv].reverse());
     for (const [j, u] of pts.entries()) {
@@ -236,7 +250,7 @@ function dormant(a: AtelierDeBati, r: number, appui: number, naissance: number, 
 }
 
 /** Un pan du fût, large de `largeur` : de pans de bois garnis d'enduit, ou de pierre sous ses chaînes d'angle quand `mur.taille`. */
-function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: number, largeur: number, mur: MurDuFut, graine: number, combles: Masse[], retrait: number, ratio: number, sol?: number, sansFenetres?: boolean) {
+function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: number, largeur: number, mur: MurDuFut, graine: number, combles: Masse[], retrait: number, ratio: number, sol?: number, sansFenetres?: boolean, porte?: boolean) {
   const { box, rod, panel, face } = a, { garni, teinte } = mur, [chaine, tonDeChaine] = mur.taille === undefined ? ['oak', W] as const : ['ashlar', mur.taille] as const;
   const demi = largeur / 2, bois = Math.min(0.115, largeur * 0.14);
   const remplissage = (x: number, y: number, l: number, H: number) => panel(garni, teinte, x, y, 0, l, H, l / 2, H / 2);
@@ -275,6 +289,17 @@ function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: 
       if (!a.pieces.slice(debut).some((p) => coupesDuLogis(p, combles).some((op) => appliquer(p, [op]).otees.length)))
         return { debut, appui, naissance: haut - r, r };
     }
+  }
+  if (porte) {
+    const debut = a.pieces.length, { largeurM, hauteurM } = PORTE_DE_TOURELLE, joue = (largeur - largeurM) / 2, pierre = mur.taille ?? teinte;
+    for (const s of [-1, 1]) {
+      remplissage(s * (largeurM + joue) / 2, h, joue, hauteurM);
+      box(s * (largeurM / 2 + 0.03), h + hauteurM / 2, -retrait / 2, 0.06, hauteurM, retrait + 0.08, chaine, pierre);
+    }
+    remplissage(0, h + hauteurM, largeur, hauteur - hauteurM);
+    box(0, h + hauteurM + 0.1, -retrait / 2, largeurM + 0.24, 0.2, retrait + 0.12, chaine, pierre);
+    box(0, h + hauteur - bois / 2, 0, largeur, bois, bois * 1.4, chaine, tonDeChaine);
+    return a.pieces.slice(debut);
   }
   const baie = sansFenetres ? undefined : baieEntiere();
   const appui = baie?.appui ?? h + hauteur * 0.30;
@@ -377,7 +402,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
     const contour = emprises.get(e.id)!, h = b.h;
     const murs = massesDe({ ...contour, h: h + 0.01 }, []);
     const combles = massesDe({ ...contour, h: h - 0.01 }, versants.get(e.id) ?? []).slice(murs.length);
-    const ops: Troncon[] = [];
+    const ops: Troncon[] = [], dePlainPied = tourellesDePlainPied(e, scene);
     coupes.set(e.id, ops);
     const { face, cyl } = parer(atelier, b.parement);
     const pierre = couleur(b.pierre), appareil = b.ossatureBois ? undefined : appareilDe(b.genre);
@@ -458,14 +483,14 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       const retrait = Math.min(0.24, largeurPan * 0.34), ratio = 1 - retrait / (r * apotheme);
       const pans = axes.flatMap(([u, v], j) => {
         base(x + r * apotheme * u, z + r * apotheme * v, Math.atan2(-u, v));
-        return panDuFut(parer(atelier, b.parement), menuiserie, h, futM, largeurPan, mur, e.graine + j, combles, retrait, ratio, sol, b.sansFenetres);
+        return panDuFut(parer(atelier, b.parement), menuiserie, h, futM, largeurPan, mur, e.graine + j, combles, retrait, ratio, sol, b.sansFenetres, j === dePlainPied[indice]?.porte);
       });
       const visibles = horsDuLogis(pans, passage).filter((p) => {
         if (p.forme === 'lame') return true;
         const face = p.faces[0], n = normale(face.pts);
         return p.faces.some((f) => f.pts.some((q) => Math.abs(scal(n, sous(q, face.pts[0]))) > EPS));
       });
-      ajouter([...visibles, ...doublageDuFut(atelier, visibles, mur.garni, passage, x, z, ratio, sol)]);
+      ajouter([...visibles, ...doublageDuFut(atelier, visibles, matiereParee(mur.garni, b.parement), passage, x, z, ratio, sol)]);
       if (palier) {
         const p = palier.tour.contour[0];
         if (palier.sol >= couronne || Math.hypot(p.x - x, p.y - z) < r - 0.001) {

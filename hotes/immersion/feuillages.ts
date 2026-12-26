@@ -1,0 +1,154 @@
+/** Les feuilles d'un feuillage servi : ses masses pleines se couvrent de rameaux découpés, que le vent agite. MyEdO/game#7264 */
+import {
+  BufferGeometry,
+  CanvasTexture,
+  Color,
+  DoubleSide,
+  Float32BufferAttribute,
+  MeshLambertMaterial,
+  type MeshStandardMaterial,
+  SRGBColorSpace,
+  Vector3,
+} from 'three';
+import type { Atmosphere } from './atmosphere';
+import { tirage } from './jardin';
+
+/** Le côté (m) d'un rameau, à la racine du rayon (m) du modèle, combien de fois les rameaux couvrent sa surface, la part de ce
+ *  côté dont ils s'en écartent, et celle dont ses masses se retirent sous eux. */
+export const RAMEAUX = { coteM: 0.36, couvert: 3.4, saillie: 0.6, retrait: 0.4 };
+/** L'éclat des masses pleines sous leurs rameaux. */
+export const OMBRE_DES_MASSES = 0.22;
+
+/** Les rameaux de `geometrie`, d'un côté `grossis` fois plus grand. */
+export function rameauxDe(geometrie: BufferGeometry, grossis = 1): BufferGeometry {
+  const source = geometrie.index ? geometrie.toNonIndexed() : geometrie, p = source.getAttribute('position'), rand = tirage(4335);
+  const cote = coteDUnRameau(source) * grossis, { center } = source.boundingSphere!;
+  const positions: number[] = [], normales: number[] = [], images: number[] = [];
+  const [a, b, c, u, v, n, m, face, droite, haut] = Array.from({ length: 10 }, () => new Vector3());
+  let du = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+    n.crossVectors(u.subVectors(b, a), v.subVectors(c, a));
+    const double = n.length();
+    n.divideScalar(double || 1);
+    for (du += RAMEAUX.couvert * double / 2 / cote ** 2; du > 0; du--) {
+      let s = rand(), t = rand();
+      if (s + t > 1) [s, t] = [1 - s, 1 - t];
+      m.copy(a).addScaledVector(u, s).addScaledVector(v, t).addScaledVector(n, cote * RAMEAUX.saillie * rand());
+      // Le plan du rameau s'écarte au hasard de la surface ; la lumière, elle, le prend comme la boule du houppier.
+      face.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(2.4).addScaledVector(n, 0.7).normalize();
+      droite.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).cross(face).normalize();
+      haut.crossVectors(face, droite);
+      const demi = cote * (0.36 + 0.28 * rand()), jour = m.clone().sub(center).normalize().multiplyScalar(0.7).addScaledVector(n, 0.5).add(new Vector3(0, 0.35, 0)).normalize();
+      const image = Math.floor(4 * rand()), x0 = image % 2 / 2, y0 = Math.floor(image / 2) / 2;
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+        const q = m.clone().addScaledVector(droite, x * demi).addScaledVector(haut, y * demi);
+        positions.push(q.x, q.y, q.z);
+        normales.push(jour.x, jour.y, jour.z);
+        images.push(x0 + (x + 1) / 4, y0 + (y + 1) / 4);
+      }
+    }
+  }
+  const rameaux = new BufferGeometry();
+  rameaux.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  rameaux.setAttribute('normal', new Float32BufferAttribute(normales, 3));
+  rameaux.setAttribute('uv', new Float32BufferAttribute(images, 2));
+  return rameaux;
+}
+
+/** Le côté (m) d'un rameau de `geometrie`. */
+function coteDUnRameau(geometrie: BufferGeometry): number {
+  if (!geometrie.boundingSphere) geometrie.computeBoundingSphere();
+  return RAMEAUX.coteM * Math.sqrt(geometrie.boundingSphere!.radius);
+}
+
+/** Les masses pleines de `geometrie`, retirées sous leurs rameaux. */
+export function massesSousLesRameaux(geometrie: BufferGeometry): BufferGeometry {
+  const plans = geometrie.clone(), p = geometrie.getAttribute('position'), index = geometrie.index;
+  const cle = (i: number) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e3)).join(), normales = new Map<string, Vector3>();
+  const [a, b, c] = Array.from({ length: 3 }, () => new Vector3());
+  for (let i = 0; i < (index ?? p).count; i += 3) {
+    const [r, s, t] = [0, 1, 2].map((k) => index ? index.getX(i + k) : i + k);
+    a.fromBufferAttribute(p, r);
+    const n = b.fromBufferAttribute(p, s).sub(a).cross(c.fromBufferAttribute(p, t).sub(a)).clone();
+    for (const k of [r, s, t]) { const du = cle(k), somme = normales.get(du); if (somme) somme.add(n); else normales.set(du, n.clone()); }
+  }
+  const retrait = coteDUnRameau(geometrie) * RAMEAUX.retrait, retirees = new Float32Array(3 * p.count);
+  for (let i = 0; i < p.count; i++) {
+    a.fromBufferAttribute(p, i);
+    const n = normales.get(cle(i));
+    if (n) a.addScaledVector(b.copy(n).normalize(), -retrait);
+    a.toArray(retirees, 3 * i);
+  }
+  plans.setAttribute('position', new Float32BufferAttribute(retirees, 3));
+  return plans;
+}
+
+/** Quatre rameaux sur un canevas, gris clair, que la couleur du feuillage teinte. */
+function planche(): CanvasTexture {
+  const toile = document.createElement('canvas');
+  toile.width = toile.height = 512;
+  const c = toile.getContext('2d')!, rand = tirage(151);
+  const feuille = (x: number, y: number, r: number, cap: number, clarte: number) => {
+    c.save();
+    c.translate(x, y);
+    c.rotate(cap);
+    c.beginPath();
+    c.moveTo(-r * 0.8, 0);
+    c.quadraticCurveTo(-0.2 * r, 0.75 * r, 1.1 * r, 0);
+    c.quadraticCurveTo(-0.2 * r, -0.75 * r, -r * 0.8, 0);
+    c.fillStyle = `hsl(${52 + rand() * 26} ${18 + rand() * 20}% ${clarte}%)`;
+    c.fill();
+    c.restore();
+  };
+  for (const [cx, cy] of [[128, 128], [384, 128], [128, 384], [384, 384]]) for (let i = 0; i < 62; i++) {
+    const cap = rand() * 2 * Math.PI, d = 100 * Math.sqrt(rand()), fond = i / 62;
+    feuille(cx + d * Math.cos(cap), cy + d * Math.sin(cap), 15 + 10 * rand(), cap + (rand() - 0.5) * 1.8, 34 + 46 * fond + 14 * rand());
+  }
+  const map = new CanvasTexture(toile);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+let partagee: CanvasTexture | undefined;
+
+/** L'olive que tient tout feuillage, et sa part ; l'éclat d'un rameau sur la couleur moyenne de ses masses. */
+const OLIVE = new Color('#6d7a3c'), PART_D_OLIVE = 0.18, ECLAT = 1.75;
+
+/** La couleur moyenne d'une matière servie : sa teinte, sur son image. */
+function couleurMoyenne({ color, map }: MeshStandardMaterial): Color {
+  if (!map) return color.clone();
+  const toile = document.createElement('canvas');
+  toile.width = toile.height = 16;
+  const c = toile.getContext('2d', { willReadFrequently: true })!;
+  c.drawImage(map.image as CanvasImageSource, 0, 0, 16, 16);
+  const { data } = c.getImageData(0, 0, 16, 16), somme = new Color(0, 0, 0), un = new Color();
+  for (let i = 0; i < data.length; i += 4) somme.add(un.setRGB(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255, SRGBColorSpace));
+  return somme.multiplyScalar(4 / data.length).multiply(color);
+}
+
+/** Le vent : un sommet s'écarte de sa place `lieu`, en mètres de la scène, de `force` mètres au plus. */
+export const VENT = `
+ uniform float clock;
+ vec3 souffle(vec3 lieu, float force) {
+   float rafale = .55 + .45 * sin(clock * .37 + lieu.x * .031 + lieu.z * .023);
+   return force * rafale * vec3(sin(clock * 1.7 + lieu.x * .8 + lieu.y * .5), .35 * sin(clock * 2.3 + lieu.z * .9), cos(clock * 1.3 + lieu.z * .7 + lieu.y * .4));
+ }
+`;
+
+/** La matière des rameaux d'un feuillage aux masses de matière `masses`, agités par le vent d'`atmosphere`. */
+export function matiereDesRameaux(masses: MeshStandardMaterial, atmosphere: Atmosphere): MeshLambertMaterial {
+  const m = new MeshLambertMaterial({ name: 'rameaux', map: partagee ??= planche(), color: couleurMoyenne(masses).multiplyScalar(ECLAT).lerp(OLIVE, PART_D_OLIVE), side: DoubleSide, alphaTest: 0.42 });
+  m.customProgramCacheKey = () => 'rameaux';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.clock = atmosphere.clock;
+    s.vertexShader = VENT + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        transformed += souffle((instanceMatrix * vec4(position, 1.)).xyz, .035);
+      #endif`);
+    // Une feuille ne s'assombrit pas de se montrer à l'envers.
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;');
+  };
+  return m;
+}

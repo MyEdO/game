@@ -40,6 +40,8 @@ export interface PlancherDuPlan {
   /** L'emprise dont `contour` est la façade ; aucune pour une cave ou une pièce du dehors. */
   emprise?: string;
   comble?: true;
+  /** Une terrasse, que borde un parapet et que rien ne couvre. */
+  aCiel?: true;
   /** Les fûts des tourelles où ce comble se prolonge. */
   tourelles?: Point[][];
   /** Le balcon d'une façade, que ses ajouts bâtissent. */
@@ -52,7 +54,7 @@ export interface AscenseurDuPlan { passage: string; seuil: Point; dehors: Point;
 /** Le plan d'un bâtiment ; `matiere`, celle de ses cloisons, habille aussi le dedans de ses façades et, de pierre, ses sols. */
 export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[]; ascenseurs: AscenseurDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
-export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'tourelles'> & { emprise: string };
+export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'aCiel' | 'tourelles'> & { emprise: string };
 /** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
 export interface BalconDuCorps { id: string; emprise: string; niveau: number; contour: Point[]; baie: Point; largeurM: number; hauteurM: number }
 
@@ -211,7 +213,7 @@ function surLaParoi({ a, b }: Paroi, p: Point) {
 }
 
 /** Perce la paroi la plus proche de `p`, et la façade mitoyenne quand deux emprises s'y touchent ; les parois percées. */
-function percer(parois: readonly Paroi[], p: Point, baie: Omit<BaieDuPlan, 'debut' | 'fin'>, largeur: number, portee = PORTEE_DU_PASSAGE_M): Paroi[] {
+export function percer(parois: readonly Paroi[], p: Point, baie: Omit<BaieDuPlan, 'debut' | 'fin'>, largeur: number, portee = PORTEE_DU_PASSAGE_M): Paroi[] {
   const proches = parois.map((paroi) => ({ paroi, ...surLaParoi(paroi, p) })).filter(({ ecart }) => ecart <= portee).sort((m, n) => m.ecart - n.ecart);
   if (!proches.length) return [];
   const u = direction(proches[0].paroi.a, proches[0].paroi.b);
@@ -287,7 +289,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       const sens = Math.sign(aireOrientee(contour)), r = RETOUR_DE_POSE_M / 2;
       for (const { a, b: q } of cotesDe(contour)) {
         const u = direction(a, q), n = { x: -u.y * sens * r, y: u.x * sens * r };
-        parois.push({ nature: 'facade', a: { x: a.x + n.x, y: a.y + n.y }, b: { x: q.x + n.x, y: q.y + n.y }, epaisseur: 2 * r, bas: sol, haut: plafond, baies: [] });
+        parois.push({ nature: plancher.aCiel ? 'gardeCorps' : 'facade', a: { x: a.x + n.x, y: a.y + n.y }, b: { x: q.x + n.x, y: q.y + n.y }, epaisseur: 2 * r, bas: sol, haut: plafond, baies: [] });
       }
     }
     // Les pièces : leurs bords communs, et ceux qui ne donnent sur aucune autre.

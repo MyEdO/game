@@ -1,6 +1,6 @@
 /** LES VITRES d'un bâti, à plat sur leur mur, et ce qui les bouche. PUR. MyEdO/game#7264 */
 import { normaleDehors, planAuNiveau, type Emprise3 } from './angles';
-import { estUneVitre, type PieceDeBati } from './atelier';
+import { estUneVitre, FENTE, type PieceDeBati } from './atelier';
 
 type Point = { x: number; y: number };
 /** Une vitre sur son mur, entre deux cotes, en mètres du relevé (y = z). */
@@ -8,11 +8,11 @@ export interface Vitre { a: Point; b: Point; bas: number; haut: number }
 /** Un corps droit : son contour convexe en mètres du relevé, entre deux cotes. */
 interface Corps { contour: readonly Point[]; bas: number; haut: number }
 
-/** Les vitres de chaque emprise. */
+/** Les vitres et les meurtrières de chaque emprise. */
 export function releverLesVitres(pieces: readonly PieceDeBati[], plans: Map<string, Emprise3>) {
   const vitres = new Map<string, Vitre[]>();
   for (const p of pieces) {
-    if (p.cote === null || !estUneVitre(p.faces[0]?.mat)) continue;
+    if (p.cote === null || !(estUneVitre(p.faces[0]?.mat) || p.faces[0]?.mat === FENTE)) continue;
     const reference = plans.get(p.emprise);
     if (!reference) continue;
     const liste = vitres.get(p.emprise) ?? [];

@@ -17,21 +17,7 @@ Ce que les textes nomment ou supposent, salle par salle :
   `banc-a-la-comete`, `autel-de-saint-arnold`, `benitier-de-pierre`, `graffitis-orques`, `cachette-de-wendelin`.
 
 Illustrations directrices : la baie percée au soleil et le corps du caporal, l'écu fendu au cerf blanc, les bancs à la comète de la chapelle, le clavecin, le lit aux montants de dragon, le globe et la lunette des mages."""
-
-MATIERES = {
-    "bois": ("bois", "bois-chene"), "clair": ("bois", "bois-blond"), "brun": ("bois", "noyer"), "brule": ("corne", "ombre"), "ombre": ("corne", "ombre"),
-    "fer": ("metal", "fer-noirci"), "acier": ("metal", "acier-battu"), "laiton": ("metal2", "bronze-patine"), "or": ("metal2", "or-fin"),
-    "bronze": ("metal2", "bronze-patine"), "argent": ("metal", "argenterie"), "cuivre": ("metal2", "cuivre"),
-    "verre": ("vitre", "verre"), "vert": ("vitre", "verre-bouteille-vert"), "ambre": ("vitre", "verre-bouteille-ambre"),
-    "granit": ("corps", "pierre-atre"), "pierre": ("corps", "albatre"), "ardoise": ("corps", "prop-ardoise"), "cendre": ("corps", "drap-terne"),
-    "rouge": ("accent", "toile-ecarlate"), "bleu": ("vet1", "toile-bleue"), "nuit": ("vet1", "toile-bleue"), "ecru": ("vet2", "toile-ecrue"),
-    "drap": ("vet2", "soie"), "jute": ("cuir", "toile-de-jute"), "pourpre": ("accent", "toile-chaos"), "noir": ("corne", "encre-noire"),
-    "velours": ("accent", "velours"), "sang": ("accent", "sang-repandu"), "papier": ("vet2", "papier"), "cire": ("vet2", "cire"), "flamme": ("accent", "braises"),
-    "cuir": ("cuir", "cuir-tanne"), "corde": ("cuir", "corde"), "os": ("corps", "os"), "ivoire": ("corps", "os"),
-    "poil": ("cuir", "fourrure"), "ecaille": ("metal", "toile-peinte"), "sel": ("vet2", "soie"), "vegetal": ("vegetal", "feuillage"),
-    "eau": ("vitre", "eau-dormante"), "laque": ("accent", "cire-a-cacheter"), "laque-noire": ("corne", "chitine"), "faience": ("vet2", "os"),
-    "email": ("vet1", "emaille"), "plume": ("accent", "toile-ecarlate"), "terre": ("corps", "terre-cuite"), "jade": ("vegetal", "toile-bleu-vert"),
-}
+from matieres import MATIERES, RONDS
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
@@ -88,8 +74,6 @@ DECORS = {
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}
 BUDGET_TRIANGLES = {id_: budget for id_, (_, budget) in DECORS.items()}
 
-RONDS = {"argent", "verre", "vert", "ambre", "faience", "email", "poil", "ecaille", "drap", "ecru", "velours", "cuir", "ivoire", "bronze", "cuivre",
-         "cire", "corde", "jute", "eau", "terre", "pierre", "acier", "os", "plume", "vegetal", "jade", "sel", "or", "nuit", "rouge", "bleu"}
 ANGLE_LISSE = {**{m: 50 if m in RONDS else 32 for m in MATIERES}, "emet": 50}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 

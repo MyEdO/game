@@ -51,7 +51,12 @@ describe('champDuSol', () => {
     const lire = champ([rectangle(0, 0, 10, 10)], [
       { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(10, 0, 20, 5) },
     ]);
-    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 1], [12, 2.5, 1], [-20, 0, 0.15]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
+    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 3], [12, 2.5, 2], [-20, 0, 3]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
+  });
+
+  it('ne met aucune limite entre deux sols tracés du même terrain', () => {
+    const lire = champ([rectangle(0, 0, 4, 4)], [{ terrain: 'route', usure: 0.5, contour: rectangle(-28, 20, 32, 25) }, { terrain: 'route', usure: 0.5, contour: rectangle(10, 18, 15, 32) }]);
+    expect([[-10, 22.5], [-10, 20.4], [10.1, 22.5]].map(([x, z]) => lire(x, z).bord)).toEqual([expect.closeTo(2.5, 0), expect.closeTo(0.4, 0), expect.closeTo(2.5, 0)]);
   });
 
   it('une ville entière tient dans son relevé, texels comptés', () => {

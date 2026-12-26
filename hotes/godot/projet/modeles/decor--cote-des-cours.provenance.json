@@ -1,0 +1,13 @@
+{
+  "model": "decor--cote-des-cours.glb",
+  "model_sha256": "88af4b476d74aaf56a5c3c9b1e8847e995f2c58ac3b160370f165cadca834310",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

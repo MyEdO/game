@@ -1,16 +1,19 @@
 /** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, grandes arcades,
  *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
-import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
+import { FENTE, JOUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { poserUnPan } from './guerite';
 
 const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
-const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122, JOUR = 0x17130f;
+const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
 /** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
 /** Un ouvrage, la teinte de sa pierre et celle du toit de la maison. */
 export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number }
 type Coin = readonly [number, number];
 
-export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati) {
+export function tailleDePierre(atelier: AtelierDeBati) {
+  const { box, cyl, face, rod, sculpture } = atelier;
   /** Le relief de `contour` (dans le sens direct), du nu `p` au nu `q`. */
   function relief(contour: readonly Coin[], p: number, q: number, mat: string, teinte: number, flanc = teinte) {
     face(mat, teinte, contour.map(([u, v]): PointDeBati => [u, v, q]), 1, 1, 0, 0, contour.map(([u, v]) => [u / 3, v / 3]));
@@ -120,26 +123,32 @@ export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati
       }
       box(x, haut + corniche / 2, z + p / 2 + 0.1, w, corniche, p + 0.2, 'ashlar', claire);
     },
-    /** Une meurtrière, une fente noire à fleur de mur. */
+    /** Une meurtrière, que `ouvrirLeBati` perce. */
     meurtriere({ x, y, z, w, h }: OuvrageDePierre) {
-      face('flat', JOUR, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
+      face(FENTE, JOUR, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
     },
-    /** Une échauguette : son cul-de-lampe, son fût percé de fentes, ses corbeaux et sa flèche. */
+    /** Une échauguette : son cul-de-lampe, sa ronde percée de meurtrières, ses corbeaux et sa flèche. */
     echauguette({ x, y, z, w, h, pierre, toit }: OuvrageDePierre) {
-      const bas = y - h / 2, r = w / 2.4, axe = z + 0.35 * r, pied = bas + 0.17 * h, tete = bas + 0.56 * h, claire = patine(pierre, 1.15), N = 8;
+      const { bas, pied, tete, rayon: r, dedans, ...corps } = corpsDEchauguette({ y, w, h }), axe = z + corps.axe, claire = patine(pierre, 1.15), N = 8;
       const coin = (i: number, rayon: number, v: number): PointDeBati => [x + rayon * sin(((2 * i + 1) * PI) / N), v, max(z, axe + rayon * cos(((2 * i + 1) * PI) / N))];
-      /** Un tronçon à pans, du rayon `a` en `v` au rayon `b` en `V`, et son dessus. */
+      const auSol = (i: number, rayon: number): Coin => [coin(i, rayon, 0)[0], coin(i, rayon, 0)[2]];
+      /** Un tronçon à pans, du rayon `a` en `v` au rayon `b` en `V`. */
       const pans = (v: number, a: number, V: number, b: number, mat: string, teinte: number) => {
         for (let i = -3; i < 2; i++) face(mat, teinte, [coin(i, a, v), coin(i + 1, a, v), coin(i + 1, b, V), coin(i, b, V)], (0.77 * r) / 3, (V - v) / 3);
-        if (mat === 'ashlar') face(mat, teinte, [-3, -2, -1, 0, 1, 2].map((i) => coin(i, b, V)), r / 3, r / 3);
       };
+      const plein = (v: number, teinte: number) => face('ashlar', teinte, [-3, -2, -1, 0, 1, 2].map((i) => coin(i, r, v)), 1, 1, 0, 0, [-3, -2, -1, 0, 1, 2].map((i) => [coin(i, r, v)[0] / 3, coin(i, r, v)[2] / 3]));
       pans(bas, 0.12 * r, bas + 0.09 * h, 0.62 * r, 'ashlar', patine(pierre, 0.7));
       pans(bas + 0.09 * h, 0.62 * r, pied, r, 'ashlar', patine(pierre, 0.85));
-      pans(pied, r, tete, r, 'ashlar', pierre);
-      for (const v of [pied, tete - 0.02 * h]) pans(v, 1.08 * r, v + 0.025 * h, 1.08 * r, 'ashlar', claire);
-      for (const a of [-PI / 4, 0, PI / 4]) {
-        const [u, v] = [sin(a), cos(a)], c = r * cos(PI / N) + 0.01;
-        face('flat', 0x15120f, ([[-1, 0.35], [1, 0.35], [1, 0.8], [-1, 0.8]] as const).map(([s, k]): PointDeBati => [x + u * c + s * 0.09 * r * v, pied + k * (tete - pied), axe + v * c - s * 0.09 * r * u]));
+      plein(pied, patine(pierre, 0.85));
+      plein(tete, pierre);
+      const fente = { seuil: pied + Math.min(0.9, 0.2 * (tete - pied)), linteau: pied + Math.min(2.1, 0.6 * (tete - pied)), dehorsM: 0.09 * r, dedansM: 0.24 * r };
+      for (let i = -3; i < 2; i++) {
+        const cote = (rayon: number): [Coin, Coin] => [auSol(i, rayon), auSol(i + 1, rayon)];
+        poserUnPan(atelier, { dehors: cote(r), dedans: cote(dedans), bas: pied, haut: tete, ...(i > -3 && i < 1 && { fente }) }, 'ashlar', pierre, claire);
+      }
+      for (const v of [pied, tete - 0.02 * h]) {
+        pans(v, 1.08 * r, v + 0.025 * h, 1.08 * r, 'ashlar', claire);
+        pans(v + 0.025 * h, 1.08 * r, v + 0.025 * h, r, 'ashlar', claire);
       }
       pans(tete, 1.2 * r, tete + 0.09 * h, 0.72 * r, 'roof', toit);
       pans(tete + 0.09 * h, 0.72 * r, bas + 0.95 * h, 0.05 * r, 'roof', toit);

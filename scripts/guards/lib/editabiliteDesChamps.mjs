@@ -140,7 +140,8 @@ const AUTHOR_PATH = [
  *  que de la colonne `authors`. */
 const PIPELINE_PATH = [(rel) => norm(rel) === `${dossierDe('noyau')}/mapSpec.ts`, sous(dossierDe('scenes'))];
 
-const isPipelinePath = (rel) => PIPELINE_PATH.some((dans) => dans(rel));
+/** Un document `.json` importé n'a ni annotation ni appel : ses littéraux ne créditent aucun champ. */
+const isPipelinePath = (rel) => !rel.endsWith('.json') && PIPELINE_PATH.some((dans) => dans(rel));
 const isAuthorPath = (rel) => AUTHOR_PATH.some((dans) => dans(rel));
 const isTestFile = (rel) => estFichierVitest(rel) || estKitDeTest(rel);
 
