@@ -586,6 +586,23 @@
     }
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "stakes",
+    "label": "Voleurs de la chambre commune",
+    "cascade": "nuit",
+    "template": "les invités qui dorment dans des chambres communes doivent se méfier des voleurs.",
+    "form": "verbatim",
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.26"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
     "id": "soin-des-animaux",
     "type": "stakes",
     "label": "Soin des animaux",
@@ -1499,7 +1516,7 @@
     "type": "stakes",
     "label": "Prédateurs à l’affût — les tenir à distance",
     "cascade": "voyage",
-    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, ou perd son bien le plus précieux, au choix.",
+    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, perd son bien le plus précieux ou un allié, au choix.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",
@@ -1765,6 +1782,24 @@
       "page": 25,
       "note": "EDOC 07 l.146"
     }
+  },
+  {
+    "id": "route-monture-forcee",
+    "type": "stakes",
+    "label": "Bête forcée malgré sa patte",
+    "cascade": "voyage",
+    "template": "Sur un jet de 8+, l'animal doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir une Blessure Critique aux pattes.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.159"
+    },
+    "entryCategory": "incidentsMonture"
   },
   {
     "id": "route-incident-de-monte",

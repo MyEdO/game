@@ -166,7 +166,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'entrer' | 'epingler' | 'equiper' | 'eteindre' | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner'
   | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'passer' | 'perdre' | 'peser' | 'pivoter' | 'poser' | 'pousser'
+  | 'menager' | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'passer' | 'perdre' | 'peser' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'rendre' | 'resoudre' | 'restaurer' | 'retirer' | 'reveiller' | 'rompre' | 'servir' | 'solder' | 'sommer' | 'suivre' | 'supprimer' | 'tenter'

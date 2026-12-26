@@ -196,13 +196,6 @@
     "bloque": "Jouée : EDOC 09 l.21. Non jouées : EDOC 09 l.19, l.23."
   },
   {
-    "id": "4e/equipement#chambre-commune-voleurs",
-    "type": "raw.manifest",
-    "label": "Chambre commune — voleurs",
-    "ticket": "#7698",
-    "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
-  },
-  {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
     "label": "Cités-temples : butin et conséquences",
@@ -269,13 +262,6 @@
     "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
     "ticket": "#6516",
     "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#7441",
-    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",

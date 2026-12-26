@@ -88987,6 +88987,16 @@
     "id": "lustrie",
     "label": "Lustrie",
     "nouveauMonde": true,
+    "maladiesALArrivee": [
+     "brouillard-des-pensees"
+    ],
+    "provenanceDesMaladiesALArrivee": {
+     "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.111, l.126"
+     }
+    },
     "merChaude": true,
     "savoir": "lustrie",
     "provenanceDuSavoir": {

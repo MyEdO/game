@@ -199,6 +199,167 @@
     ]
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Voleurs de la chambre commune",
+    "maison": "LDB 66 l.26 affirme les voleurs de la chambre commune sans chiffrer ni chance, ni Test, ni perte. Valeur maison (arbitrage du 2026-12-25 sur #7698), révisable : chaque nuit où un héros y dort, 1-10 un voleur vise un dormeur au hasard, 11-100 rien de plus. Chance : TAV 21, un groupe de clients est criminel sur 8 ou 14 (2d10, +5 au rang Argent), soit 10 % ; TAV 22, ce criminel est un coupe-bourse sur 9 à 13 (1d10, +5), soit 50 % ; pour deux groupes de clients, 9,75 %. Test : Perception Intermédiaire (+0) du dormeur opposée à l'Escamotage du voleur (DSLF 027 l.19), à +20 la nuit (LRCC 74 l.55). Perte : des pièces à hauteur du Statut, au plus la bourse (DSLF 027 l.31). Règle `voleurs-de-la-chambre-commune`.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.26"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "nuit",
+        "kind": "voleurs-de-la-chambre-commune"
+      }
+    },
+    "entries": [
+      {
+        "id": "chambre-commune-voleur",
+        "min": 1,
+        "max": 10,
+        "label": "Un voleur",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "dexterite",
+              "attackerSkill": {
+                "id": "escamotage"
+              },
+              "attackerLabel": "Le voleur",
+              "adversaire": {
+                "id": "voleur"
+              },
+              "modificateurs": [
+                {
+                  "label": "La nuit",
+                  "mod": 20
+                }
+              ]
+            },
+            "stake": {
+              "key": {
+                "dataset": "nuit",
+                "kind": "voleurs-de-la-chambre-commune",
+                "entryId": "chambre-commune-voleur",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "or",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "standing": true
+                          },
+                          "factor": -240
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "standing": true
+                            },
+                            "factor": -12
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "standing": true
+                            },
+                            "factor": -1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "chambre-commune-rien",
+        "min": 11,
+        "max": 100,
+        "label": "Rien de plus",
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "allure-demoniaque-nurgle",
     "type": "tables",
     "kind": "tiree",
@@ -11877,11 +12038,11 @@
           },
           "echec": {
             "kind": "choix",
-            "invite": "Le prédateur bondit. Encaisser son attaque plutôt que de lui laisser ton bien le plus précieux ?",
+            "invite": "Le prédateur bondit. Que lui laisses-tu ?",
             "options": [
               {
-                "id": "oui",
-                "label": "Encaisser l’attaque",
+                "id": "encaisser",
+                "label": "Rien : encaisser son attaque",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11901,8 +12062,8 @@
                 }
               },
               {
-                "id": "non",
-                "label": "Lui laisser l’objet",
+                "id": "laisser-son-bien",
+                "label": "Ton bien le plus précieux",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11916,11 +12077,27 @@
                     ]
                   }
                 }
+              },
+              {
+                "id": "perdre-un-allie",
+                "label": "Un allié",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "alliePerdu"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
         },
-        "maison": "Lustria 83 l.116 laisse aussi un allié PNJ disparaître : ce choix n’est pas offert. Le bien perdu est le plus précieux du Personnage"
+        "maison": "Le bien perdu est le plus précieux du Personnage. Son allié est l’un de ceux qui se tiennent auprès de lui : son Homme de main, ou un membre à gages de sa compagnie. Il disparaît avec sa bourse et ses biens ; de plusieurs, le joueur désigne lequel"
       },
       {
         "min": 26,

@@ -17,10 +17,11 @@ import type {
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
+import { COND } from './conditions';
 import { itemLabel, itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
-import { mountIncidentEffects } from './travelTables';
+import { interditsDesSequelles } from './travelTables';
 import type { CrewHire } from './crewMorale';
 import type { JaugesPortees } from './jauges';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -74,7 +75,8 @@ export type Possession = PossessionCommon &
         | {
             nature: 'bete';
             charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
-            mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
+            mountInjuries?: MountInjury[]; // chaque séquelle une fois, dans l'ordre où elle est venue. EDOC 07 l.157-174 ; MyEdO/game#7478
+            forcage?: { ordre?: true; paye?: number }; // l'ordre de la forcer malgré ses séquelles, le jour du dernier prix payé. EDOC 07 l.159, l.167
             convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
             sansCavalier?: true; // LDB 85 l.112, #4804
             learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
@@ -127,13 +129,15 @@ type Distribute<U> = U extends { nature: 'engin' } ? Omit<U, 'uid' | 'exemplaire
  *  SOURCE UNIQUE (#617/#618 Lot 1) — `noyau/possessionsFlow.ts` la ré-exporte pour ses appelants. */
 export type PossessionInput = Distribute<Possession>;
 
-/** Capacité de PORT (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
+/** Capacité de PORT, nulle quand une séquelle interdit la charge (EDOC 07 l.159) (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
  *  ne porte que son propre sac). PUR. */
 export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
-    case 'bete':
-      return 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined;
+    case 'bete': {
+      const profil = 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined;
+      return profil && (interditsDesSequelles(p, cat).charge ? 0 : profil.encPortee);
+    }
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
@@ -145,14 +149,14 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
   }
 }
 
-/** Cette bête peut-elle être montée ? Non détruite, sans séquelle d'Incident de monte DÉCLARÉE
+/** Cette bête peut-elle être montée ? Non détruite ni Inconsciente (LDB 16 l.113), sans séquelle d'Incident de monte DÉCLARÉE
  *  bloquante (`preventsMount` — « Boiteux » : « ni monté, ni porter ou tirer de charge »,
  *  EDOC 07 l.159 ; « Patte brisée » : « demeure immobile », l.161). Seule la nature `bete` est montable
  *  (véhicule/navire se conduisent, ne se chevauchent pas). PUR. */
 export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (p.nature !== 'bete') return false;
-  if (p.destroyed) return false;
-  return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
+  if (p.destroyed || p.corps?.conditions?.some((c) => c.id === COND.inconscient)) return false;
+  return !interditsDesSequelles(p, cat).cavalier;
 }
 
 /** La Taille de la bête ou du serviteur `p` : celle de son corps de Personnage (`naitreEnPersonnage`), sinon celle de son profil. PUR. */

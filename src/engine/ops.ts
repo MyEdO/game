@@ -420,6 +420,7 @@ export {
   estOpDeTirageCommun,
   estOpDeLaJustice,
   estOpDePiste,
+  estOpDeLAlliePerdu,
   estOpDeLevee,
   estOpDeRangeeDeTable,
   estOpDuTrajet,
@@ -3622,6 +3623,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'liberer':
       case 'mandat':
       case 'pister':
+      case 'alliePerdu':
       case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':

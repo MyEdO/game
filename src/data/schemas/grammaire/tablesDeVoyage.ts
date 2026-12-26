@@ -6,7 +6,8 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { flowSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité. */
@@ -25,6 +26,13 @@ const testDuCavalierSchema = structureDuDomaine(porteurDeTestFixe(nommerChamps(z
   fallM: z.number(),
 }), { test: { label: 'Test' }, fallM: { label: 'hauteur de chute' } }), 'skill', 'difficulty'), DE_LA_MONTE);
 
+/** Ce que coûte la bête forcée par son maître malgré la séquelle, ou menée chargée : le Flow joué sur elle, au plus une fois
+ *  par jour (`prix`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 07 l.159, l.167 */
+const siForceeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  prix: flowSchema.optional(),
+  devient: ref('incidentDeMonte').optional(),
+}), { prix: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } }), DE_LA_MONTE);
+
 /** Séquelle d'un Incident de monte (`MountIncidentEffects`, `src/engine/travelTables.ts`). EDOC 07 l.157-174 */
 export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   riderTest: testDuCavalierSchema.optional(),
@@ -32,11 +40,16 @@ export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObj
   ridingPenalty: z.number().optional(),
   forcedAllure: z.enum(['pas', 'trot', 'galop']).optional(),
   preventsMount: z.boolean().optional(),
+  /** EDOC 07 l.159 */
+  preventsLoad: z.boolean().optional(),
   notHealedByCare: z.boolean().optional(),
   /** Menée à pied, la bête bride le groupe à la moitié de sa vitesse de marche. EDOC 07 l.159 */
   halfWalkPace: z.boolean().optional(),
+  /** Emmenée sur un trajet, la bête l'allonge d'une Étape. EDOC 07 l.159 */
+  etapeDePlus: z.boolean().optional(),
+  siForcee: siForceeSchema.optional(),
 }), {
   riderTest: { label: 'Test du cavalier' }, ridingPenalty: { label: 'malus de Chevaucher' }, forcedAllure: { label: 'allure imposée' },
-  preventsMount: { label: 'monture inutilisable' }, notHealedByCare: { label: 'sans récupération par soins' },
-  halfWalkPace: { label: 'moitié de la vitesse de marche' },
+  preventsMount: { label: 'monture inutilisable' }, preventsLoad: { label: 'charge interdite' }, notHealedByCare: { label: 'sans récupération par soins' },
+  halfWalkPace: { label: 'moitié de la vitesse de marche' }, etapeDePlus: { label: 'une Étape de plus au trajet' }, siForcee: { label: 'bête forcée' },
 }), DE_LA_MONTE);

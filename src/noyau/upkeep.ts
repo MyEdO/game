@@ -123,6 +123,7 @@ import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
 import {
   applyRecoveryDay,
+  cureDiseases,
   cloreLEtapeDeRepos,
   reposeDepuisLAube,
   dailyDiseaseUpkeep,
@@ -146,6 +147,7 @@ import { harmoniserLesBetes } from './dressageDInterlude';
 import { apportsEffectifs, entrepriseDe, entrepriseEnFonction, etablissementsDEntreprise } from './entreprises';
 import { estALOeuvre, marquesActives } from '../engine/croissances';
 import { memeVille } from '../engine/factions';
+import { eprouverLaRegion, finitHorsDeSaRegion } from './maladiesDeRegion';
 import {
   compagnieAuMonde,
   compagnieParId,
@@ -667,9 +669,17 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d`, sinon à celui de la minute où il est dû (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test
  *  d'un membre hors du groupe, que personne ne voit (`estMembreHorsGroupe`), s'ouvre à son instant par la porte des
- *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
+ *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. La maladie dont la région est quittée
+ *  finit sans son Test (`finitHorsDeSaRegion`). MyEdO/game#5803 ; Lustria 79 l.126 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
+    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, String(spec.meta?.diseaseName))) {
+      const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
+      set(touchActors(get()));
+      ecrireLesLignes(get, lignes);
+      dissipationsEnAttente(get).push(...lignes);
+      return;
+    }
     const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
@@ -1444,8 +1454,9 @@ export function runDailyUpkeep(
     }))), today, depensesDatees));
   }
   ecrireLesLignes(get, lines);
+  if (entretienDu) for (const id of compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...(entretienDu ? purged : []), ...lines].filter(({ actorId }) => actorId === undefined
+  return [...(entretienDu ? [...purged, ...(dissipationsDHorloge.get(get)?.splice(0) ?? [])] : []), ...lines].filter(({ actorId }) => actorId === undefined
     || !(compagnieParId(etat, actorId) ? actorId !== etat.compagnieDuGroupe : estMembreHorsGroupe(etat, actorId)));
 }

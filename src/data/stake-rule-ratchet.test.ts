@@ -213,6 +213,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,
       methodesDIntrigue,
+      incidentsMonture: collectionDuCatalogue('incidentsMonture', catalogueDuProcessus()),
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

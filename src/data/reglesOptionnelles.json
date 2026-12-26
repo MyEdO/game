@@ -2675,6 +2675,17 @@
     "hint": "Chaque jour calendaire franchi SANS nuit de sommeil jouée inflige 1 État Exténué (« privation de sommeil ») à chaque héros vivant. Il se dissipe au prochain vrai repos. Débrayable ici."
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "reglesOptionnelles",
+    "label": "Voleurs de la chambre commune",
+    "ref": "LDB 66 l.26",
+    "maison": "LDB 66 l.26 affirme les voleurs de la chambre commune sans les chiffrer : la table maison `voleurs-de-la-chambre-commune` les tire (arbitrage du 2026-12-25 sur #7698). Activée par défaut : le livre affirme les voleurs, seule leur fréquence est maison.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Chaque nuit où au moins un héros dort en chambre commune, 10 % de chance qu’un voleur vise l’un des dormeurs, au hasard : Test de Perception Intermédiaire (+0) du dormeur opposé à l’Escamotage du voleur, à +20 la nuit. Le voleur l’emporte : le dormeur perd des pièces à hauteur de son Statut, au plus sa bourse. Désactivée, une nuit en chambre commune ne coûte que son prix."
+  },
+  {
     "id": "mer-voguer-de-nuit",
     "type": "reglesOptionnelles",
     "label": "Voguer de nuit (équipage & installations)",

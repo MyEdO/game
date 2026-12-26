@@ -406,6 +406,11 @@ export function aupresDe(s: EtatDesPlaces, id: string): Combatant[] {
   return reserve.filter((m) => !m.heros.dead && noeud(m) === sien).map((m) => m.heros);
 }
 
+/** Les alliés PNJ du héros placé `id` : ceux qui se tiennent auprès de lui (`aupresDe`), vivants, ses Hommes de main ou les membres
+ *  à gages. Lustria 83 l.116 ; LDB 75 l.5, l.11 ; MyEdO/game#7441 */
+export const alliesDuHeros = (s: EtatDesPlaces, id: string): Combatant[] =>
+  (placeDuHeros(s, id) ? aupresDe(s, id).filter((h) => h.id !== id && !h.dead && (h.patron === id || h.gages !== undefined)) : []);
+
 /** La place du porteur `id` : celle du héros (`placeDuHeros`), ou, pour une possession, celle de son propriétaire. LDB 75 l.11 ; #7726 */
 export const placeDuPorteur = (s: EtatDesPlaces & Pick<Jeu, 'possessions'>, id: string): PlaceDuHeros | undefined =>
   placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);

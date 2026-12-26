@@ -630,6 +630,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   monterLaBete: (possessionUid: IdDePossession) => void;
   /** Descend de la monture hors combat : elle reste sans cavalier (#4804). */
   quitterLaSelle: (possessionUid: IdDePossession) => void;
+  /** Force la bête malgré ses séquelles : elle se monte, porte et suit l'allure du groupe, à leur prix. EDOC 07 l.159, l.167 */
+  forcerLaBete: (possessionUid: IdDePossession) => void;
+  /** Cesse de forcer la bête. EDOC 07 l.159, l.167 */
+  menagerLaBete: (possessionUid: IdDePossession) => void;
   /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
   cederLaPossession: (possessionUid: IdDePossession) => void;
   /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */
