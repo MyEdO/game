@@ -124,7 +124,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   const dalles = planchers.flatMap((c) => {
     const lieu = [c.contour, ...(c.tourelles ?? [])].flat(), dalle = (h: number, trous: Point[][]) => [boiteDe(lieu), { h, perce: (p: Point) => !surLePlancher(p, c) || dansUn(p, trous) }] as const;
     const couvert = solsDe.get(c.emprise)!.some((sol) => Math.abs(sol - c.plafond) < EPSILON);
-    return [dalle(c.sol, c.trous), ...(c.emprise && !couvert ? [dalle(c.plafond, [])] : [])];
+    return [dalle(c.sol, c.trous), ...(c.emprise && !c.aCiel && !couvert ? [dalle(c.plafond, [])] : [])];
   });
 
   const sommetDe = (e: Emprise) => {

@@ -218,7 +218,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
       'sarcophage', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
-      'arbre', 'grand-chene', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
+      'arbre', 'grand-chene', 'grand-hetre', 'tilleul', 'bouleau', 'pommier', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
@@ -230,7 +230,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       // #6477 — les décors qui manquaient aux plateaux de combat de Chroniques.
       'bitte-d-amarrage', 'grue-de-quai', 'statue-d-ancetre-nain', 'colonne', 'portail-de-tombeau', 'calvaire',
       'borne-milliaire', 'cairn', 'epouvantail', 'haie-vive', 'tronc-couche', 'tas-de-bois', 'bruyere',
-      'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
+      'oie', 'poule', 'meule-de-foin', 'carre-de-ble', 'rang-de-choux', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
       // #7142 — l'étagère et le lampadaire d'Ubersreik.
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
       // #7260 — la Boulangerie des Deux Sœurs.
@@ -269,7 +269,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
@@ -294,6 +294,10 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.
     'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
+    'charrette-de-choux': { ns: [2, 1], eo: [1, 2] },
+    // #7264 — les deux arbres dont les branches descendent au sol.
+    'epicea': { ns: [4, 4], eo: [4, 4] },
+    'aubepine': { ns: [2, 2], eo: [2, 2] },
     'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
     // #7264, #7374 — le mobilier des forteresses d'Ubersreik.

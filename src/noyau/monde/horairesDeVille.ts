@@ -1,8 +1,8 @@
 import { dayIndex, MINUTES_PER_DAY } from '../../engine/clock';
 
 type Position = { x: number; z: number; lacet?: number };
-/** Une étape de tournée ; `solM`, la cote (m) au-dessus de la rue du plancher d'un poste à l'étage. */
-type Etape = Position & { adresse?: string } & ({ poste?: never; solM?: never } | { poste: true; lacet: number; solM?: number });
+/** Une étape de tournée ; `solM`, la cote (m) au-dessus de la rue du plancher d'un poste à l'étage ; `selleM`, la hauteur (m) de la selle où le poste se tient à cheval. */
+type Etape = Position & { adresse?: string } & ({ poste?: never; solM?: never; selleM?: never } | { poste: true; lacet: number; solM?: number; selleM?: number });
 export interface HoraireDeVille {
   debut: number;
   fin: number;
@@ -15,6 +15,8 @@ function estUnePosition(valeur: unknown): valeur is Position {
     && 'z' in valeur && Number.isFinite(valeur.z)
     && (!('lacet' in valeur) || Number.isFinite(valeur.lacet));
 }
+
+const estUneHauteur = (valeur: unknown): valeur is number | undefined => valeur === undefined || (typeof valeur === 'number' && Number.isFinite(valeur));
 
 export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: ReadonlyMap<string, { arrivee: Position }>): HoraireDeVille[] {
   if (!Array.isArray(horaires) || !horaires.length) throw new Error('Horaires absents pour ' + id);
@@ -39,13 +41,13 @@ export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: 
         const pose = adresse === undefined ? etape : adresses.get(adresse)?.arrivee;
         if (!estUnePosition(pose)) throw new Error('Étape invalide pour ' + id + ' : ' + JSON.stringify(etape));
         if (adresse === undefined && 'poste' in pose) {
-          const lieu = 'adresse' in pose ? pose.adresse : undefined, solM = 'solM' in pose ? pose.solM : undefined;
+          const lieu = 'adresse' in pose ? pose.adresse : undefined, { solM, selleM } = pose as { solM?: unknown; selleM?: unknown };
           if (pose.poste !== true || pose.lacet === undefined
             || (lieu !== undefined && (typeof lieu !== 'string' || !adresses.has(lieu)))
-            || (solM !== undefined && !(typeof solM === 'number' && Number.isFinite(solM)))) {
+            || !estUneHauteur(solM) || !estUneHauteur(selleM)) {
             throw new Error('Poste invalide pour ' + id + ' : ' + JSON.stringify(etape));
           }
-          return { x: pose.x, z: pose.z, lacet: pose.lacet, poste: true, adresse: lieu, ...(solM !== undefined && { solM }) };
+          return { x: pose.x, z: pose.z, lacet: pose.lacet, poste: true, adresse: lieu, ...(solM !== undefined && { solM }), ...(selleM !== undefined && { selleM }) };
         }
         return { x: pose.x, z: pose.z, lacet: pose.lacet, adresse };
       }),

@@ -16,7 +16,7 @@ let vie: AbortController;
 let instant = 0;
 
 const HABITANT = JSON.stringify({
-  asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant' }],
+  asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: [0] }], nodes: [{ name: 'thigh_L', translation: [-0.126, 0.84, 0] }],
   animations: ['marche', 'repos'].map((name) => ({ name, channels: [], samplers: [] })),
 });
 
@@ -154,6 +154,14 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     const v = await val(habitant({ x: -16, z: 137.5, lacet: 0, poste: true, solM: 3.4 }), 'place');
     await installer(v);
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
+  });
+
+  it('l’habitant en selle porte ses hanches au-dessus de sa monture, qui occupe déjà la place', async () => {
+    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, selleM: 1.5 }), 'auberge');
+    await installer(v);
+    const corps = v.immersion.scene.getObjectByName('habitant')!, hanche = corps.getObjectByName('thigh_L')!;
+    hanche.updateWorldMatrix(true, false);
+    expect(hanche.matrixWorld.elements[13]).toBeCloseTo(1.6, 1);
   });
 
   it('l’habitant qui s’installe après l’arrivée laisse sa place au visiteur', async () => {

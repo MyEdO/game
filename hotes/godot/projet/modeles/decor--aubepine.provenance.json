@@ -1,0 +1,13 @@
+{
+  "model": "decor--aubepine.glb",
+  "model_sha256": "b1ee491bcee9b6225f18f2313dfbbf5d906f41876fa610bfa0d27f020664a272",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

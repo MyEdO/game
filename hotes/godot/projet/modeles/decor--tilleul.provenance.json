@@ -1,0 +1,13 @@
+{
+  "model": "decor--tilleul.glb",
+  "model_sha256": "f3f00d30213d79616862e28f049547acd2a68b2c1d095417daad9c22a864de4d",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

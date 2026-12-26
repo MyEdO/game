@@ -11,7 +11,7 @@ import { couleurHexSchema, emblemeSchema, enumNomme, plageEntiereSchema, plageSc
 import { variante } from './mecanique';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
-import { encombrementDePorte, estHabillageDeMur, seRecouvrent, type HabillageDeMur } from './encombrementDesAjouts';
+import { corpsDEchauguette, encombrementDePorte, estHabillageDeMur, seRecouvrent, type HabillageDeMur, PORTE_D_ECHAUGUETTE } from './encombrementDesAjouts';
 import { structureDuDomaine } from './interne/domaine';
 import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
@@ -242,7 +242,7 @@ export const champsDesValeursDeMaison = {
   floors: z.number().int().min(1),
   story: z.number().positive(),
   h: z.number().positive(),
-  rise: z.number().positive(),
+  rise: z.number().nonnegative(),
   couleurDuToit: couleurHexSchema,
   couverture: enumNomme({ planchesARecouvrement: 'Planches à recouvrement', tuiles: 'Tuiles avec faîtières' }).optional(),
   girouette: enumNomme({ cometeDoree: 'Comète dorée', cometeBrunie: 'Comète brunie', marteauDore: 'Marteau doré' }).optional(),
@@ -273,7 +273,7 @@ export const champsDesValeursDeMaison = {
   couronne: enumNomme({ machicoulis: 'Créneaux sur mâchicoulis', hourd: 'Hourd de bois sous un toit évasé', poivriere: 'Tête de pierre sous un toit évasé', parapet: 'Parapet à peine crénelé' }).optional(),
   parement: enumNomme({ lisse: 'Pierre lisse' }).optional(),
 };
-const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, mursDeNiveau: { label: "murs propres à un niveau" }, motifDOssature: { label: "motif de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, lucarnes: { label: "lucarnes imposées" }, fenetres: { label: "modèle des fenêtres" }, auvents: { label: "modèle des auvents" }, faitage: { label: "ornement du faîtage" }, rives: { label: "rives du toit" }, affaissement: { label: "affaissement du faîte" }, cheminees: { label: "modèle des cheminées" }, appuis: { label: "appuis des étages" }, toitRapiece: { label: "toit rapiécé de planches" }, suie: { label: "suie sur les murs et le toit" }, mousse: { label: "mousse sur le toit" }, escalier: { label: "forme imposée à l’escalier" }, parement: { label: "parement de pierre" }, couronne: { label: "tête de la tour" } };
+const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit (0 pour une terrasse)", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, mursDeNiveau: { label: "murs propres à un niveau" }, motifDOssature: { label: "motif de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, lucarnes: { label: "lucarnes imposées" }, fenetres: { label: "modèle des fenêtres" }, auvents: { label: "modèle des auvents" }, faitage: { label: "ornement du faîtage" }, rives: { label: "rives du toit" }, affaissement: { label: "affaissement du faîte" }, cheminees: { label: "modèle des cheminées" }, appuis: { label: "appuis des étages" }, toitRapiece: { label: "toit rapiécé de planches" }, suie: { label: "suie sur les murs et le toit" }, mousse: { label: "mousse sur le toit" }, escalier: { label: "forme imposée à l’escalier" }, parement: { label: "parement de pierre" }, couronne: { label: "tête de la tour" } };
 
 /** Le drap d'une bannière, suspendu à sa hampe au repère d'un mur, la rue en +z. */
 const champsDuDrap = {
@@ -617,6 +617,11 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       if (avance > ajout.d / 2 || avance + ajout.d / 2 < 1.21 || ajout.w < largeurM)
         refuser('La dalle doit toucher le mur, dépasser de 1,21 m au moins et couvrir toute la largeur de la baie.');
     }
+    if (ajout.type === 'applique' && ajout.modele === 'echauguette' && bati?.type === 'maisonMarchande') {
+      const { pied, tete } = corpsDEchauguette(ajout), sol = Math.round(pied / bati.story) * bati.story;
+      if (Math.abs(pied - sol) > 0.05 + 1e-8 || tete < sol + PORTE_D_ECHAUGUETTE.hauteurM || sol + PORTE_D_ECHAUGUETTE.hauteurM > bati.h)
+        ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'y'], message: 'Le plancher de l’échauguette doit affleurer celui d’un étage à 5 cm près, sous un mur où sa porte tient.' });
+    }
     if ((ajout.type === 'fenetre' || ajout.type === 'mascaron' || ajout.type === 'lanterne' || ajout.type === 'portail' || ajout.type === 'enseigneSuspendue') && emprise.batisseur?.type !== 'maisonMarchande') {
       ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `L’ajout ${i} (${ajout.type === 'fenetre' ? 'fenêtre' : ajout.type}) exige une maison marchande.` });
       return;
@@ -655,6 +660,11 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       else ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'parties', k], message: `partie ${partie} nommée deux fois, ${autre === i ? `dans l’ajout ${i}` : `aux ajouts ${autre} et ${i}`}` });
     });
   });
+  if (emprise.batisseur?.type === 'maisonMarchande' && emprise.batisseur.rise === 0) {
+    const { couronne, toit, lucarnes, cheminee } = emprise.batisseur;
+    if (couronne !== 'parapet' && couronne !== 'machicoulis') ctx.addIssue({ code: 'custom', path: ['batisseur', 'couronne'], message: 'Une terrasse se borde d’un parapet ou de créneaux sur mâchicoulis.' });
+    if (toit || lucarnes || cheminee) ctx.addIssue({ code: 'custom', path: ['batisseur', 'rise'], message: 'Une terrasse ne porte ni pans de toit, ni lucarnes, ni cheminée.' });
+  }
   if (emprise.batisseur?.type === 'maisonMarchande' && emprise.batisseur.toit) {
     const { toit, rise } = emprise.batisseur;
     if (!toit.pans.some((pan) => pan.sommets.some((s) => s.t === 1))) ctx.addIssue({ code: 'custom', path: ['batisseur', 'toit', 'pans'], message: 'toit sans sommet au faîte (t = 1)' });

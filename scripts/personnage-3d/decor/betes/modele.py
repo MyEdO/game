@@ -3,8 +3,8 @@ matériau, dans une boîte posée au sol sous l'ancre."""
 import geometrie
 from geometrie import FRONT, HAUT, X, bete
 
-BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT", "cheval": "CHEVAL", "boeuf": "BOEUF", "cochon": "COCHON",
-         "mouton": "MOUTON", "ours": "OURS"}
+BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT", "cheval": "CHEVAL", "cheval-de-selle": "CHEVAL_DE_SELLE",
+         "boeuf": "BOEUF", "cochon": "COCHON", "mouton": "MOUTON", "ours": "OURS"}
 
 
 def batir(D, G, pieces, a):

@@ -1,32 +1,62 @@
 /** Les niveaux et les balcons que les emprises donnent au plan d'un bâtiment, et les plans de toutes les maisons où l'on monte. MyEdO/game#7260 */
+import { corpsDEchauguette, PORTE_D_ECHAUGUETTE } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
-import { tremie } from '../bati/escalierEnBois';
+import { cordesDuContour } from '../../../geometry/contour';
+import { moitiesDeLaTremie } from '../bati/escalierEnBois';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from '../bati/angles';
 import { type Comble, combleDuPlan, interieursDesTourelles } from '../bati/combleHabitable';
 import { toursDeLEnceinte } from '../bati/enceinte';
 import { desservirLesTourelles, type EscalierDeTour, type EscalierDuBati, estTourAVis, tourellesAGravir } from '../bati/escaliersDuBati';
 import { lotDe } from '../bati/lot';
 import type { PorteDuBati } from '../bati/portesDuBati';
-import { HAUTEUR_DE_BAIE_M, PARAPET, type PlanDeRonde } from '../bati/ronde';
+import { HAUTEUR_DE_BAIE_M, PARAPET, type PlanDeRonde, type TraveeDeRonde } from '../bati/ronde';
+import { gueritesDeLaPorte } from '../bati/tetesDePorte';
 import { largeurDeBaie } from '../bati/visExterieure';
+import { enTerrasse, type MaisonMarchande } from '../bati/comble';
+import { PARAPET_M } from '../bati/couronnes';
+import { PORTE_DE_TOURELLE, tourellesDePlainPied } from '../bati/tourelles';
 import type { Vitre } from '../bati/vitres';
 import type { Emprise, Scene } from '../scene';
 import { pendreLesPortesDuRez } from './batir';
-import { type BalconDuCorps, boutsDeVolee, type CorpsDuNiveau, dansUn, planDuBatiment, type PlanDuBatiment, PlanRefuse, type Paroi, tremiesDe } from './plan';
+import {
+  type BalconDuCorps,
+  boutsDeVolee,
+  type CorpsDuNiveau,
+  dansUn,
+  percer,
+  planDuBatiment,
+  type PlancherDuPlan,
+  type PlanDuBatiment,
+  PlanRefuse,
+  type Paroi,
+  tremiesDe,
+} from './plan';
 import { desservir } from './volees';
 
 const enPoints = (plan: Emprise3) => plan.anneau.map(([x, y]) => ({ x, y }));
 
-/** Les balcons des ajouts de `e` où l'on sort, leur dalle au pied de la baie. */
-function balconsDe(e: Emprise, reference: Emprise3): BalconDuCorps[] {
-  return (e.ajouts ?? []).flatMap((dalle, rang) => {
-    if (dalle.type !== 'boite' || !dalle.acces || dalle.cote === undefined) return [];
-    const { niveau, largeurM, hauteurM } = dalle.acces, p = planAuNiveau(reference, niveau);
-    const [x, y] = p.anneau[dalle.cote], [u, v] = p.anneau[(dalle.cote + 1) % p.anneau.length], [nx, , ny] = normaleDehors(p, dalle.cote);
-    const longueur = Math.hypot(u - x, v - y), axe = longueur / 2 - dalle.x, saillie = dalle.z * p.sens + dalle.d / 2;
+type Ajout = NonNullable<Emprise['ajouts']>[number];
+/** La saillie d'un ajout où l'on sort : son étage, sa porte et son sol, en mètres le long du mur puis devant lui. */
+function saillieDe(ajout: Ajout, { story }: MaisonMarchande, sens: number): { niveau: number; largeurM: number; hauteurM: number; sol: [t: number, d: number][] } | undefined {
+  if (ajout.type === 'boite' && ajout.acces) {
+    const demi = ajout.w / 2, d = ajout.z * sens + ajout.d / 2;
+    return { ...ajout.acces, sol: [[-demi, 0], [demi, 0], [demi, d], [-demi, d]] };
+  }
+  if (ajout.type !== 'applique' || ajout.modele !== 'echauguette') return;
+  const { pied, dedans, axe } = corpsDEchauguette(ajout);
+  return { niveau: Math.round(pied / story), ...PORTE_D_ECHAUGUETTE, sol: [-5, -3, -1, 1, 3, 5].map((i) => i * Math.PI / 8).map((a) => [dedans * Math.sin(a), Math.max(0, axe + dedans * Math.cos(a))]) };
+}
+
+/** Les balcons et les échauguettes de `e` où l'on sort, leur dalle au pied de la baie. */
+function balconsDe(e: Emprise, maison: MaisonMarchande, reference: Emprise3): BalconDuCorps[] {
+  return (e.ajouts ?? []).flatMap((ajout, rang) => {
+    const saillie = saillieDe(ajout, maison, reference.sens);
+    if (!saillie || !('cote' in ajout) || ajout.cote === undefined) return [];
+    const { sol, ...acces } = saillie, p = planAuNiveau(reference, acces.niveau);
+    const [x, y] = p.anneau[ajout.cote], [u, v] = p.anneau[(ajout.cote + 1) % p.anneau.length], [nx, , ny] = normaleDehors(p, ajout.cote);
+    const longueur = Math.hypot(u - x, v - y), axe = longueur / 2 - ajout.x;
     const point = (t: number, d = 0) => ({ x: x + (axe + t) * (u - x) / longueur + d * nx, y: y + (axe + t) * (v - y) / longueur + d * ny });
-    return [{ id: `${e.id}|balcon-${rang}`, emprise: e.id, niveau, baie: point(0), largeurM, hauteurM,
-      contour: [point(-dalle.w / 2), point(dalle.w / 2), point(dalle.w / 2, saillie), point(-dalle.w / 2, saillie)] }];
+    return [{ id: `${e.id}|balcon-${rang}`, emprise: e.id, ...acces, baie: point(0), contour: sol.map(([t, d]) => point(t, d)) }];
   });
 }
 
@@ -41,11 +71,12 @@ function maisonDe(e: Emprise, scene: Scene, plan: Emprise3): Maison | undefined 
   const corps = Array.from({ length: maison.floors }, (_, niveau): CorpsDuNiveau => ({
     emprise: e.id, niveau, sol: niveau * maison.story, plafond: niveau === maison.floors - 1 ? maison.h : (niveau + 1) * maison.story, contour: enPoints(planAuNiveau(plan, niveau)),
   }));
+  const terrasse = enTerrasse(maison);
   if (comble) corps.push({
-    emprise: e.id, niveau: maison.floors, sol: maison.h, plafond: maison.h + maison.rise, contour: enPoints(plan), comble: true,
-    ...(tourelles.length && { tourelles: tourelles.map((t) => t.contour) }),
+    emprise: e.id, niveau: maison.floors, sol: maison.h, plafond: maison.h + (terrasse ? PARAPET_M : maison.rise), contour: enPoints(plan), comble: true, ...(terrasse && { aCiel: true }),
+    ...(!terrasse && tourelles.length && { tourelles: tourelles.map((t) => t.contour) }),
   });
-  return { emprise: e, corps, balcons: balconsDe(e, plan), comble };
+  return { emprise: e, corps, balcons: balconsDe(e, maison, plan), comble };
 }
 
 /** Le bâtiment dit-il son dedans ? */
@@ -75,7 +106,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
       const { passages, manque, gondOppose } = desservir({
         base: complet, emprise: e.id, corps, balcons, portes: seuils, vitres: vitres.get(e.id) ?? [], aveugles: e.cotesAveugles ?? [], comble,
         souches: souches.filter((s) => s.emprise === e.id).map(({ centre: [x, y] }) => ({ x, y })),
-        ...(comble && tourellesAGravir(e, scene) && { tourelles: {
+        ...(comble && !niveaux[niveaux.length - 1].aCiel && tourellesAGravir(e, scene) && { tourelles: {
           attendues: tourellesAGravir(e, scene), servies: (arrivee, tremies) => desservirLesTourelles(e, scene, comble, arrivee, tremies).length,
         } }),
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
@@ -88,6 +119,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     if (!complet.passages?.length && !complet.pieces?.length) continue;
     const plan = planDuBatiment(complet, corps, seuils, balcons);
     if (complet.pieces?.length) pendreLesPortesDuRez(plan, seuils.filter((p) => b.emprises.includes(p.emprise)));
+    for (const { emprise } of siennes) ouvrirLesTourelles(plan, emprise, scene);
     batiments.push(complet);
     plans.push(plan);
     for (const { emprise: e, comble } of siennes) {
@@ -97,6 +129,29 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     }
   }
   return { batiments, plans, tourelles, sansAcces };
+}
+
+/** Les tourelles de plain-pied avec la terrasse de `e` : leur sol, leur mur percé d'une porte, et le parapet qu'elles interrompent. */
+function ouvrirLesTourelles(plan: PlanDuBatiment, e: Emprise, scene: Scene) {
+  const terrasse = plan.planchers.find((c) => c.aCiel && c.emprise === e.id);
+  if (terrasse) tourellesDePlainPied(e, scene).forEach(({ contour, porte, futM }, i) => {
+    const { niveau, sol } = terrasse, passage = `${e.id}|tourelle-${i}`, haut = sol + futM, longueurDe = (p: Paroi) => Math.hypot(p.b.x - p.a.x, p.b.y - p.a.y);
+    for (const p of terrasse.parois) for (const [debut, fin] of cordesDuContour(contour, p.a, p.b)) p.baies.push({ passage, debut: debut * longueurDe(p), fin: fin * longueurDe(p), bas: 0, haut: Infinity });
+    const parois = contour.map((a, k): Paroi => ({ nature: 'cloison', a, b: contour[(k + 1) % contour.length], epaisseur: 0.1, bas: sol, haut, baies: [] })), l = longueurDe(parois[porte]);
+    parois[porte].baies.push({ passage, debut: (l - PORTE_DE_TOURELLE.largeurM) / 2, fin: (l + PORTE_DE_TOURELLE.largeurM) / 2, bas: 0, haut: PORTE_DE_TOURELLE.hauteurM });
+    plan.planchers.push({ niveau, sol, plafond: haut, contour, trous: [], pieces: [], parois });
+  });
+}
+
+/** Les guérites d'une porte, leur mur, et l'ouverture de chacune dans les `parapets` de la ronde. */
+function gueritesDeLaTravee(travee: TraveeDeRonde, niveau: number, parapets: readonly Paroi[]): PlancherDuPlan[] {
+  const { sol, centre, angle } = travee, c = Math.cos(angle), s = Math.sin(angle);
+  const auMonde = ([x, z]: readonly [number, number]) => ({ x: centre.x + c * x - s * z, y: centre.z + s * x + c * z });
+  return gueritesDeLaPorte(travee).map(({ x, s: face, largeurM, sol: contourLocal }, i) => {
+    percer(parapets, auMonde([x, face * PARAPET.axeM]), { passage: `${travee.emprise}|guerite-${i}`, bas: 0, haut: Infinity }, largeurM);
+    const contour = contourLocal.map(auMonde), plafond = sol + HAUTEUR_DE_BAIE_M;
+    return { niveau, sol, plafond, contour, trous: [], pieces: [], parois: contour.slice(1).map((b, k): Paroi => ({ nature: 'gardeCorps', a: contour[k], b, epaisseur: 0, bas: sol, haut: plafond, baies: [] })) };
+  });
 }
 
 /** Le plan des tours qu'une vis dessert, une salle par étage ; une ronde tient à l'étage où ses tours s'ouvrent. */
@@ -112,12 +167,13 @@ export function dedansDesTours(scene: Scene, vis: readonly EscalierDuBati[], por
       baies.push({ niveau, x, z, largeurM: largeurDeBaie(2 * demiLargeur) });
     }
     const plan = planDuBatiment({ id, emprises: [id], passages: baies.map((b, i) => ({ type: 'baie', id: `palier-${i}`, hauteurM: HAUTEUR_DE_BAIE_M, ...b })) }, corps, portes.filter((p) => p.emprise === id || p.voisine?.emprise === id));
-    const [centre, ...bord] = tremie(v).map(([x, y]) => ({ x, y })), milieu = bord.length >> 1;
-    for (const c of plan.planchers) if (c.niveau) c.trous.push([centre, ...bord.slice(0, milieu + 1)], [centre, ...bord.slice(milieu)]);
-    for (const { niveau, sol, contour, parapets } of ronde.tabliers.filter((t) => t.emprise === id)) plan.planchers.push({
-      niveau, sol, plafond: corps[niveau].plafond, contour, trous: [], pieces: [],
-      parois: parapets.flatMap((axe) => axe.slice(1).map((b, i): Paroi => ({ nature: 'gardeCorps', a: axe[i], b, epaisseur: PARAPET.epaisseurM, bas: sol, haut: sol + PARAPET.hauteurM, baies: [] }))),
-    });
+    for (const c of plan.planchers) if (c.niveau) c.trous.push(...moitiesDeLaTremie(v).map((moitie) => moitie.map(([x, y]) => ({ x, y }))));
+    ouvrirLesTourelles(plan, parId.get(id)!, scene);
+    for (const { niveau, sol, contour, parapets } of ronde.tabliers.filter((t) => t.emprise === id)) {
+      const parois = parapets.flatMap((axe) => axe.slice(1).map((b, i): Paroi => ({ nature: 'gardeCorps', a: axe[i], b, epaisseur: PARAPET.epaisseurM, bas: sol, haut: sol + PARAPET.hauteurM, baies: [] })));
+      plan.planchers.push({ niveau, sol, plafond: corps[niveau].plafond, contour, trous: [], pieces: [], parois });
+      for (const travee of ronde.travees.filter((t) => t.emprise === id && t.sol === sol)) plan.planchers.push(...gueritesDeLaTravee(travee, niveau, parois));
+    }
     return plan;
   });
 }

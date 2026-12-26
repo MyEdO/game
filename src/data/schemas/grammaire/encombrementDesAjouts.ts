@@ -13,6 +13,14 @@ const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>
 /** Les appliques qui couvrent ce qu'elles usent ou condamnent, et celles qui se dressent devant le mur. */
 const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne']);
 
+/** Une échauguette où l'on se tient : son plancher et la tête de son mur, son rayon et celui de son dedans, et l'axe de sa ronde devant le mur (m). */
+export function corpsDEchauguette({ y, w, h }: { y: number; w: number; h: number }) {
+  const bas = y - h / 2, rayon = w / 2.4;
+  return { bas, pied: bas + 0.17 * h, tete: bas + 0.56 * h, rayon, dedans: rayon - Math.min(0.16, 0.2 * rayon), axe: 0.35 * rayon };
+}
+/** La porte (m) d'une échauguette dans le mur qui la porte. */
+export const PORTE_D_ECHAUGUETTE = { largeurM: 0.9, hauteurM: 2.1 };
+
 /** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
 export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
   ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });

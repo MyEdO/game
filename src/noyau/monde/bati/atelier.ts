@@ -9,6 +9,10 @@ import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 
 /** Les matières des vitres : le verre au plomb d'une croisée et le verre peint d'un vitrail. */
 export const estUneVitre = (mat: string | undefined) => mat === 'lattice' || mat === 'vitrail';
+/** La matière et la teinte d'une fente sans vitre : noire du dehors, à jour du dedans. */
+export const FENTE = 'fente', JOUR = 0x17130f;
+/** La matière d'un trou dans une vitre, que `ouvrirLeBati` découpe : elle ne se dessine jamais. */
+export const BRIS = 'bris';
 
 export type PointDeBati = [number, number, number];
 export type UvDeBati = [number, number];
@@ -106,9 +110,11 @@ export function retoucherLesSurfaces(a: AtelierDeBati, retoucher: (mat: string |
 }
 
 const PIERRES_A_LISSER = new Set(['stone', 'brick', 'fieldstone', 'ashlar']);
+/** La matière `mat` au parement `parement`. */
+export const matiereParee = (mat: string, parement: 'lisse' | undefined) => (parement && PIERRES_A_LISSER.has(mat) ? 'platre' : mat);
 /** L'atelier d'une maçonnerie au parement `parement`. */
 export const parer = (a: AtelierDeBati, parement: 'lisse' | undefined) =>
-  parement ? retoucherLesSurfaces(a, (mat, c) => [mat && PIERRES_A_LISSER.has(mat) ? 'platre' : mat, c]) : a;
+  parement ? retoucherLesSurfaces(a, (mat, c) => [mat && matiereParee(mat, parement), c]) : a;
 
 // three r180, `SRGBToLinear`, `LinearToSRGB` et `Color.getHex` (three.core.min.js)
 export const versLineaire = (c: number) => (c < 0.04045 ? 0.0773993808 * c : Math.pow(0.9478672986 * c + 0.0521327014, 2.4));

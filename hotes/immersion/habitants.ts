@@ -1,5 +1,5 @@
 import {
-  AnimationClip, AnimationMixer, BufferAttribute, BufferGeometry, Color, ColorManagement, Group, Mesh, SkinnedMesh,
+  AnimationClip, AnimationMixer, BufferAttribute, BufferGeometry, Color, ColorManagement, Euler, Group, Mesh, Quaternion, QuaternionKeyframeTrack, SkinnedMesh,
   Texture, Vector3, type Object3D, type PerspectiveCamera,
 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -71,8 +71,8 @@ interface Options {
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
 const RECHERCHE_PAR_IMAGE_MS = 2;
-/** Un point, et la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue. */
-type Lieu = Point & { solM?: number };
+/** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et la hauteur de la selle si l'on y est à cheval. */
+type Lieu = Point & { solM?: number; selleM?: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
@@ -109,7 +109,7 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
         if (pose.poste) {
           if (!disponible(pose)) return undefined;
           const angle = pose.lacet * Math.PI / 180;
-          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
+          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, selleM: pose.selleM, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
           continue;
         }
         const auSeuil = pose.adresse !== undefined && seuils.has(pose.adresse);
@@ -311,6 +311,23 @@ function habiller(corps: Object3D, modele: string, portees: readonly Portee[], c
   }
 }
 
+/** Le demi-angle (rad) de chaque articulation d'un cavalier, autour de x puis de z. */
+const EN_SELLE: Record<string, { x: number; z: number }> = {
+  thigh_L: { x: -0.52, z: -0.3 }, thigh_R: { x: -0.52, z: 0.3 },
+  knee_L: { x: 0.62, z: 0 }, knee_R: { x: 0.62, z: 0 },
+  shoulder_L: { x: -0.2, z: 0 }, shoulder_R: { x: -0.2, z: 0 },
+};
+/** Ce que le bassin (m) garde d'épaisseur entre la selle et la hanche. */
+const ASSIETTE_M = 0.1;
+
+function monter(repos: AnimationClip) {
+  return new AnimationClip('en-selle', repos.duration, repos.tracks.map((piste) => {
+    const articulation = piste.name.endsWith('.quaternion') ? EN_SELLE[piste.name.split('.')[0]] : undefined;
+    return articulation ? new QuaternionKeyframeTrack(piste.name, [0], new Quaternion()
+      .setFromEuler(new Euler(2 * articulation.x, 0, 2 * articulation.z, 'ZXY')).toArray()) : piste;
+  }));
+}
+
 function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, portees: readonly Portee[], cat: Catalogue) {
   const { hauteur = modele.hauteur, largeurRelative = 1, palette, formesDeTete } = fiche;
   const clipMarche = AnimationClip.findByName(glb.animations, 'marche');
@@ -345,11 +362,16 @@ function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, por
   const repos = mouvement.clipAction(clipRepos);
   repos.play();
   repos.time = phase % repos.getClip().duration;
+  const selle = mouvement.clipAction(monter(clipRepos));
+  const hanche = corps.getObjectByName('thigh_L');
+  if (!hanche) throw new Error('Hanche absente du GLB de ' + modele.id);
   let action = repos;
   return {
     corps,
-    jouer(dt: number, pas: number) {
-      const suivante = pas > 0 ? marche : repos;
+    /** Ce que le corps monte (m) pour s'asseoir à `selleM`. */
+    monteeM: (selleM: number) => selleM + (ASSIETTE_M - hanche.position.y) * echelle,
+    jouer(dt: number, pas: number, enSelle: boolean) {
+      const suivante = enSelle ? selle : pas > 0 ? marche : repos;
       if (suivante !== action) {
         action.fadeOut(0.18);
         action = suivante.reset().fadeIn(0.18).play();
@@ -460,7 +482,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74);
   }
   function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
-    return (p.solM !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
+    return (p.solM !== undefined || p.selleM !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
   }
   function placer(v: Voisin, arret: number) {
     v.arret = arret;
@@ -729,7 +751,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       corps.visible = true;
       modifier = true;
       corps.rotation.y = v.orientation;
-      corps.position.set(position.x - origine.x, solSous(position) + altitude(position.x, position.z), position.z - origine.z);
+      corps.position.set(position.x - origine.x, solSous(position) + altitude(position.x, position.z)
+        + (position.selleM === undefined ? 0 : v.acteur.monteeM(position.selleM)), position.z - origine.z);
       if (aPortee && etapes.length) {
         const hauteurBusteM = (fiche.hauteur ?? v.modele.hauteur) * 0.77;
         buste.copy(corps.position);
@@ -741,7 +764,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
           rayon = actuel;
         }
       }
-      v.acteur.jouer(dt, pas);
+      v.acteur.jouer(dt, pas, position.selleM !== undefined);
     }
     avancerUneRecherche();
     proposer(candidat);

@@ -27,7 +27,7 @@ export interface EscalierDuBati {
   visExterieure?: VisExterieure;
   contoursParNiveau?: Point[][];
   ronde?: { niveau: number; contours: Point[][]; voisines: string[] };
-  comble?: { sol: number };
+  comble?: Pick<Comble, 'sol' | 'aCiel'>;
 }
 
 export interface EscalierDeTour extends EscalierDuBati {
@@ -54,9 +54,13 @@ const RAYONS_DE_REPLI_M = [0.95, 0.8, 0.7, 0.62, 0.55] as const;
 type Point = { x: number; y: number };
 
 /** La montée et la descente empruntent le même arc, dans les deux sens. */
-function sousLeToit({ hauteurLibre, trajetDegage }: Comble, centre: Point, rayon: number, angle: number, denivele: number) {
+function sousLeToit({ hauteurLibre, trajetDegage, aCiel }: Comble, centre: Point, rayon: number, angle: number, denivele: number) {
   const libre = (r: number, a: number) => hauteurLibre(centre.x + r * Math.cos(a), centre.y + r * Math.sin(a));
   const tete = EYE_H + MARGE_SOUS_TOIT_M;
+  if (aCiel) {
+    const large = 2 * RAYON_DE_L_OEIL_M, [x, z] = [Math.cos(angle), Math.sin(angle)].map((u) => (rayon + SORTIE_DU_PALIER_M) * u);
+    for (let i = 0; i < 16; i++) if (!hauteurLibre(centre.x + x + large * Math.cos(i * Math.PI / 8), centre.y + z + large * Math.sin(i * Math.PI / 8))) return false;
+  }
   if (libre(rayon + SORTIE_DU_PALIER_M, angle) < tete || hauteurLibre(centre.x, centre.y) < HAUTEUR_RAMPE + 0.13) return false;
   const foulee = ligneDeFoulee({ rayon });
   const sortie = rayon + SORTIE_DU_PALIER_M - foulee;
@@ -231,7 +235,7 @@ function implantation(plan: Emprise3, aveugles: readonly number[], portes: reado
           const pose = { x: centre.x, z: centre.y, angle, rayon };
           if (!comble) return pose;
           repli ??= pose;
-          if (sousLeToit(comble, centre, rayon, angle, denivele)) return { ...pose, comble: { sol: comble.sol } };
+          if (sousLeToit(comble, centre, rayon, angle, denivele)) return { ...pose, comble: { sol: comble.sol, ...(comble.aCiel && { aCiel: true }) } };
         }
       }
     }

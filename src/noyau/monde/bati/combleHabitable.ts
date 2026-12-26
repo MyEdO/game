@@ -5,6 +5,7 @@ import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
 import { emprisesDuBati, type Emprise3 } from './angles';
 import type { PointDeBati } from './atelier';
+import { enTerrasse } from './comble';
 import { lotDe } from './lot';
 import { interieurDeTourelle } from './tourelles';
 
@@ -21,9 +22,11 @@ export function trajetLibre(de: Point, vers: Point, bords: readonly Bord[], marg
     && carreDeLaDistanceAuSegment(a, de, vers) >= r2 && carreDeLaDistanceAuSegment(b, de, vers) >= r2);
 }
 
-/** Le comble où marcher : son sol, la hauteur libre au point du relevé, et la marche libre de `de` à `vers` sous `hauteur`. */
+/** Le comble ou la terrasse où marcher : son sol, la hauteur libre au point du relevé, et la marche libre de `de` à `vers` sous `hauteur`. */
 export interface Comble {
   sol: number;
+  /** Une terrasse. */
+  aCiel?: true;
   /** Les lignes de faîte, au sol. */
   faites: readonly Bord[];
   hauteurLibre: (x: number, z: number) => number;
@@ -94,6 +97,10 @@ export const interieursDesTourelles = (e: Emprise, scene: Scene) =>
   e.batisseur?.type === 'maisonMarchande' ? (e.batisseur.tourelles ?? []).map((t) => interieurDeTourelle(e, scene, t)) : [];
 
 export function combleDuPlan(plan: Emprise3, { maison, repere, comble: toit }: ReturnType<typeof lotDe>, tours: ReturnType<typeof interieurDeTourelle>[]): Comble | undefined {
+  if (enTerrasse(maison)) return {
+    sol: plan.h, aCiel: true, faites: [],
+    hauteurLibre: (x, y) => (tours.some(({ contour }) => dansLeContour({ x, y }, contour)) ? 0 : Infinity),
+  };
   if (plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
   if (maison.rise < EYE_H + MARGE_SOUS_TOIT_M && !tours.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M)) return;
   const rapport = maison.visExterieure?.rapportSommet ?? 1;

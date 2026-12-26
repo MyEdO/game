@@ -1,14 +1,17 @@
 /** LA TÊTE D'UNE TOUR : chemin de ronde crénelé sur mâchicoulis, haut parapet à peine crénelé, hourd de bois ou tête de pierre sous un toit évasé, en encorbellement
  *  du mur ; et le TALUS de son pied. Guide VF, vue générale d'Ubersreik et porte de la ville. MyEdO/game#7264 */
-import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import type { PlanDeCoupe } from './angles';
+import { FENTE, JOUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import type { MaisonMarchande } from './comble';
 import { couleur, type Plan } from './lot';
 
 /** L'encorbellement (m) d'une tête, et le débord du toit évasé. */
 const DEBORD_M = { machicoulis: 0.55, hourd: 0.8, poivriere: 0.5, parapet: 0.18 } as const, EGOUT_M = 0.4;
+/** La hauteur (m) du mur plein d'un parapet, sous ses créneaux. */
+export const PARAPET_M = 0.75;
 /** Ce que le toit évasé couvre (m) de la flèche, depuis le haut du mur. */
 const EVASEMENT_M = 2.6;
-const BOIS = 0x5b4634, JOUR = 0x17130f;
+const BOIS = 0x5b4634;
 type Talus = NonNullable<MaisonMarchande['talus']>;
 
 /** Le contour convexe `ring`, écarté de `d`. */
@@ -54,13 +57,19 @@ export function taluter(atelier: AtelierDeBati, maison: MaisonMarchande, { x, z,
   }
 }
 
-/** Coiffe la tour de `maison`, de contour `ring` au repère (`x`, `z`, `a`). */
-export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, z, a }: { x: number; z: number; a: number }, ring: readonly Plan[]) {
+/** La part de la montée du toit que couvre son évasement. */
+const partEvasee = (rise: number) => Math.min(0.6, EVASEMENT_M / rise);
+/** Le pied de la flèche, que remplace le toit évasé d'un hourd ou d'une poivrière. */
+export const piedDeFleche = ({ couronne, h, rise }: MaisonMarchande): { oter: PlanDeCoupe[] }[] =>
+  couronne === 'hourd' || couronne === 'poivriere' ? [{ oter: [[0, 1, 0, h + rise * partEvasee(rise)]] }] : [];
+
+/** Coiffe la tour `emprise` de `maison`, de contour `ring` au repère (`x`, `z`, `a`). */
+export function couronner(atelier: AtelierDeBati, emprise: string, maison: MaisonMarchande, { x, z, a }: { x: number; z: number; a: number }, ring: readonly Plan[]) {
   const { h, rise } = maison, couronne = maison.couronne!, pierre = couleur(maison.pierre), hourd = couronne === 'hourd', debord = DEBORD_M[couronne];
   const bord = ecarter(ring, debord), n = ring.length;
   const sommets = (maison.toit?.pans ?? []).flatMap((p) => p.sommets).filter((s) => s.t === 1);
   const cime = (sommets.length ? sommets.map((s): Plan => [s.u, s.v]) : ring).reduce((c, [u, v], _, { length }): Plan => [c[0] + u / length, c[1] + v / length], [0, 0]);
-  const part = Math.min(0.6, EVASEMENT_M / rise), fleche = ring.map(([u, v]): Plan => [u + (cime[0] - u) * part, v + (cime[1] - v) * part]);
+  const part = partEvasee(rise), fleche = ring.map(([u, v]): Plan => [u + (cime[0] - u) * part, v + (cime[1] - v) * part]);
   const egout = ecarter(ring, debord + EGOUT_M);
   for (let j = 0; j < n; j++) {
     const k = (j + 1) % n, longueur = Math.hypot(bord[k][0] - bord[j][0], bord[k][1] - bord[j][1]);
@@ -69,6 +78,7 @@ export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, 
       const pts: PointDeBati[] = [[p[j][0], y, p[j][1]], [p[k][0], y, p[k][1]], [q[k][0], Y, q[k][1]], [q[j][0], Y, q[j][1]]];
       atelier.face(mat, c, pts, longueur / echelle, Math.hypot(Y - y, q[j][0] - p[j][0], q[j][1] - p[j][1]) / echelle);
     };
+    atelier.rattacher(emprise, j, 'habillage');
     atelier.base(x, z, a);
     if (hourd) {
       pan('oak', patine(BOIS, 0.6), ring, h - 0.35, bord, h - 0.35);
@@ -81,9 +91,9 @@ export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, 
     } else {
       const nu = ecarter(ring, debord - 0.35), pied = couronne === 'parapet' ? h - 0.75 : h - 0.5;
       pan('stone', patine(pierre, 0.7), ring, pied, bord, pied);
-      pan('stone', pierre, bord, pied, bord, h + 0.75);
-      pan('stone', patine(pierre, 1.15), bord, h + 0.75, nu, h + 0.75);
-      pan('stone', pierre, nu, h, nu, h + 0.75);
+      pan('stone', pierre, bord, pied, bord, h + PARAPET_M);
+      pan('stone', patine(pierre, 1.15), bord, h + PARAPET_M, nu, h + PARAPET_M);
+      pan('stone', pierre, nu, h, nu, h + PARAPET_M);
       pan('stone', patine(pierre, 0.8), ring, h, nu, h);
     }
     const [cx, , cz] = atelier.pt((ring[j][0] + ring[k][0]) / 2, 0, (ring[j][1] + ring[k][1]) / 2);
@@ -96,11 +106,11 @@ export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, 
     if (hourd) {
       semer(1.7, (u) => {
         atelier.rod([u, h - 1.6, 0], [u, h - 0.4, debord - 0.12], 0.15, 0.15, patine(BOIS, 0.75), 'oak');
-        atelier.panel('flat', JOUR, u, h + 0.25, debord + 0.02, 0.36, 0.72);
+        atelier.panel(FENTE, JOUR, u, h + 0.25, debord + 0.02, 0.36, 0.72);
       });
       for (const y of [h - 0.35, h + 1.3]) atelier.box(0, y, debord + 0.03, longueur + 0.16, 0.18, 0.16, 'oak', patine(BOIS, 0.75));
     } else if (couronne === 'poivriere') {
-      semer(1.7, (u) => atelier.panel('flat', JOUR, u, h + 0.05, debord + 0.02, 0.2, 0.9));
+      semer(1.7, (u) => atelier.panel(FENTE, JOUR, u, h + 0.05, debord + 0.02, 0.2, 0.9));
       atelier.box(0, h - 0.2, debord + 0.03, longueur + 0.1, 0.2, 0.14, 'stone', patine(pierre, 1.15));
     } else if (couronne === 'parapet') {
       semer(1.7, (u, l) => atelier.box(u, h + 0.89, debord - 0.175, l * 0.74, 0.28, 0.35, 'stone', patine(pierre, 1.1)));
