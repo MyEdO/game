@@ -92,6 +92,7 @@ import {
   flowPorteUneOp,
   flowHasImpureOp,
   flowHasOpADe,
+  flowHasTest,
   flowJeteParLAuteur,
   isEffectOp,
   isFlowNode,
@@ -6244,6 +6245,9 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
     if (!enFile && flowHasFreeAttack(arbre) && (trigger === 'onCombatEnd') !== flowPorteUneOp(arbre, (o) => o.op === 'grantFreeAttack' && !!o.versLePlusProche))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: 'une attaque gratuite va « versLePlusProche » à « onCombatEnd », qui n’a pas de victime, et à lui seul.' });
+    // #5172
+    if (trigger === 'onRoundEnd' && arbre.kind !== 'test' && flowHasTest(arbre))
+      ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).' });
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });

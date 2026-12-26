@@ -2102,6 +2102,9 @@ export type Cloture =
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; regenerable?: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true; typesDesDegats?: readonly string[] }
+  /** La cible d'une série d'attaques subies rendue à son hôte après les Tests de sa fin (`combatFlow.sortirDeLaSerieSubie`).
+   *  LDB 18 l.171 */
+  | { verbe: 'sortirDeLaSerieSubie' }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }

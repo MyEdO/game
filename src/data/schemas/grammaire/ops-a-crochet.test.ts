@@ -313,6 +313,26 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
   });
 });
 
+/** MUTATION : la garde du flux d’`onRoundEnd` retirée de `mecanique.ts` — rouge. */
+describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre à la racine de son flux', () => {
+  const effets = champ('traits.json', 'effects');
+  const rien = { kind: 'sequence', etapes: [] };
+  const TEST = { kind: 'test', test: { characteristic: 'endurance' }, reussite: rien, echec: rien };
+  const SI = { kind: 'si', condition: { kind: 'always' }, alors: TEST };
+  const effet = (flow: unknown, trigger = 'onRoundEnd') => [{ trigger, on: 'soi', flow }];
+
+  it('à la racine : admis', () => {
+    expect(fautes(effets, effet(TEST))).toEqual([]);
+  });
+
+  it.each([['si', SI], ['séquence', { kind: 'sequence', etapes: [TEST] }]])('sous « %s » : refusé en fin de Round, admis à son début', (_nom, flow) => {
+    expect(fautes(effets, effet(flow))).toEqual([
+      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).',
+    ]);
+    expect(fautes(effets, effet(flow, 'onRoundStart'))).toEqual([]);
+  });
+});
+
 describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));

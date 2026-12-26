@@ -7706,17 +7706,14 @@ function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Co
  *  ouvert (`pendingFateSave`), le coup n'est pas achevé : la série attend. La dernière attaque achevée ou la cible hors
  *  d'action, la série se ferme (`fermerLaSerieSubie`) ; sinon l'assaillant qui perd son Action (`loseNextAction`) la
  *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `attaqueDeLaSerie`. Rend un
- *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand la série s'est fermée.
+ *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand sa cible en est sortie.
  *  MDG 15 l.145, l.149 */
 export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   if (get().pendingFateSave) return MAIN_RENDUE;
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
   const restantes = serie.restantes - 1;
   const cible = garanti(porteurParId(get(), serie.cibleId), serie.cibleId, 'cible de la série d’attaques subies');
-  if (restantes <= 0 || isOutOfAction(cible, get().catalogue)) {
-    fermerLaSerieSubie(get, set);
-    return undefined;
-  }
+  if (restantes <= 0 || isOutOfAction(cible, get().catalogue)) return fermerLaSerieSubie(get, set);
   const { assaillant } = serie;
   if (assaillant.loseNextAction) {
     set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: undefined } } });
@@ -7728,21 +7725,31 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
 
 /** Ferme la série d'attaques subies, sa sortie unique : les mises hors de combat constatées (`constaterLesMisesHorsDeCombat`)
  *  tant que l'assaillant est en jeu et la marque de la cible intacte, puis la fin de rencontre décidée sur ses combattants
- *  (`ouvrirLaFinDeRencontre`) — ses Tests, amputation différée comprise, en étapes de la séquence, que le héros jette
- *  relu par son id —, puis la cible rendue à son hôte et la série vidée, PUIS sa suite jouée (`jouerLesClotures`), qui
- *  n'attend pas les Tests de fin de rencontre. Hôte groupe : la décision porte sur le héros et l'assaillant, le héros
- *  revient au groupe par la couture de retour (`sortieDeRencontre`), la défaite du groupe constatée
- *  (`checkPartyWiped`, qui purge la suite et les Tests ouverts). Hôte série : la décision porte sur l'assaillant seul, le
- *  membre revient à l'équipage (`rendreALEquipage`). Un Test ou un choix poussé par le dernier coup est déjà résolu : il
- *  portait l'après-coup qui ferme la série (`applyAttackResult`, #4011). Dans cet ordre : la décision lit les marqueurs
- *  de rencontre que la sortie efface, la suite s'applique à la cible rendue, que la sortie n'écrase plus, et hors de
- *  toute série, qu'elle peut rouvrir. LDB 18 l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.145 */
-export function fermerLaSerieSubie(get: Get, set: SetFn): void {
+ *  (`ouvrirLaFinDeRencontre`), ses Tests en étapes de la séquence. La cible sort de la série (`sortirDeLaSerieSubie`) après
+ *  ceux dont la conséquence se fait attendre, amputation différée en tête : leurs États sont de la rencontre, comme en
+ *  bataille (`combatEndBoundary`). Hôte groupe : la décision porte sur le héros et l'assaillant ; hôte série, sur
+ *  l'assaillant seul. Un Test ou un choix poussé par le dernier coup est déjà résolu : il portait l'après-coup qui ferme la
+ *  série (`applyAttackResult`, #4011). Rend `MAIN_RENDUE` quand la sortie attend.
+ *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.145 ; #4984 */
+export function fermerLaSerieSubie(get: Get, set: SetFn): SignalDeSuite {
   constaterLesMisesHorsDeCombat(get, set);
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
   const cible = garanti(porteurParId(get(), serie.cibleId), serie.cibleId, 'cible de la série d’attaques subies');
+  const avant = comptePorteursDeSuite(get());
+  ouvrirLaFinDeRencontre(get, set, serie.avant ? [cible, serie.assaillant] : [serie.assaillant]);
+  const enAttente = comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
+  cloturer(get, set, enAttente, [{ verbe: 'sortirDeLaSerieSubie' }]);
+  return enAttente;
+}
+
+/** La cible de la série close rendue à son hôte et la série vidée, PUIS sa suite jouée (`jouerLesClotures`). Le héros revient
+ *  au groupe par la couture de retour (`sortieDeRencontre`), la défaite du groupe constatée (`checkPartyWiped`, qui purge la
+ *  suite et les Tests ouverts) ; le membre revient à l'équipage (`rendreALEquipage`). Dans cet ordre : la suite s'applique à
+ *  la cible rendue, que la sortie n'écrase plus, et hors de toute série, qu'elle peut rouvrir. */
+function sortirDeLaSerieSubie(get: Get, set: SetFn): void {
+  const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
+  const cible = garanti(porteurParId(get(), serie.cibleId), serie.cibleId, 'cible de la série d’attaques subies');
   const { avant, membre } = serie;
-  ouvrirLaFinDeRencontre(get, set, avant ? [cible, serie.assaillant] : [serie.assaillant]);
   const sortieDuReport: Applique = [];
   set((s: Jeu) => ({ ...(avant ? { party: s.party.map((h) => (h.id === serie.cibleId ? sortieDeRencontre(avant, h, sortieDuReport, get().catalogue) : h)) } : {}), serieSubie: null }));
   if (sortieDuReport.length) get().ecrireAuJournal(sortieDuReport);
@@ -17384,6 +17391,7 @@ export const TABLES = {
       if (!opsCtx) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')], 'information'); return; }
       runCombatFlow({ get, set, target: cible, caster: opsCtx.caster ?? cible, label, opsCtx, ...(c.freeAttack ? { freeAttack: c.freeAttack } : {}) }, c.flow);
     },
+    sortirDeLaSerieSubie: (get, set) => sortirDeLaSerieSubie(get, set),
     cloreLeCritique: (get, set, c) => {
       const cible = actorIn(get(), c.cibleId);
       if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(c.label) }, 'cible')], 'information'); return; }
