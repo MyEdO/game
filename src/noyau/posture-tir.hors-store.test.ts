@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findActionById } from '../data/index';
@@ -19,6 +20,7 @@ const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 /**
  * POSTURE DE TIR PRÉ-ARMÉE (spec HUD combat §1a G5) — l'entrée `posture-tir` du registre cesse d'être
@@ -276,9 +278,8 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Tir', 'action/tirer');
     const pa = banc.getState().pendingAttack!;
     expect(pa.tirImmobile, 'le coup part immobile').toBe(true);
-    banc.setState({
-      pendingAttack: { ...pa, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } } as never,
-    });
+    imposerLesD100(30);
+    banc.getState().jetLancer('attaque');
     banc.getState().jetValider('attaque');
 
     expect(banc.getState().battle!.movementUsed, 'le tir immobile a bien payé son Mouvement').toBeGreaterThan(0);

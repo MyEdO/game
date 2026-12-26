@@ -149,8 +149,10 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
   });
 });
 
+/** Le coup jeté contre un ennemi que la machine tient : sa Parade s'est jouée au jet. LDB 14 l.13 */
 const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
+  hit: true, attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
+  defenderDetail: over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
   woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 

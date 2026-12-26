@@ -107,8 +107,7 @@ import {
   previewCast,
   ligneDeDefense,
   attaqueGratuite,
-  engagesDuTirDansLaMelee,
-  tirDevieDansLaMelee,
+  victimeDuTir,
 } from './combatFlow';
 import {
   bestDefenseMode,
@@ -265,8 +264,8 @@ const echangeDe = (p: Pick<PendingAttack, 'result'>): AttackResult | null => p.r
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
  *  La Difficulté VOYAGE avec le résultat d'origine (`frozenDifficulty`) : ce re-jet n'a plus le
  *  contexte (distance, env, flanc/dos) qui l'a composée, et dépenser un point ne la change pas. Rend `vise`, l'échange
- *  contre la cible visée (`echangeDe`), sans dé, et `patch`, qui rejoue sa déviation au RNG de bataille : à n'appeler
- *  que du geste joué. LDB 14 l.116 */
+ *  contre la cible visée (`echangeDe`), sans dé, et `patch`, qui rend sa victime (`victimeDuTir`) au RNG de bataille : à
+ *  n'appeler que du geste joué. LDB 14 l.106, l.116 */
 export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): { vise: AttackResult; patch: () => Pick<PendingAttack, 'result' | 'victimId'> } {
   const { scene } = s;
   const combatants = s.battle?.combatants;
@@ -304,8 +303,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   } else vise = rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
     { fige: r.critLocation, deFace, emplacement: p.emplacement, catalogue: cat }, p.location ?? undefined, retenu, compo, dmgProxy);
   return { vise, patch: () => {
-    if (weapon.type !== 'distance' || p.dansLeTas || !s.battle) return { result: vise };
-    const { res, victim } = tirDevieDansLaMelee(s, attacker, weapon, vise, engagesDuTirDansLaMelee(s.battle, attacker, target, cat), retenu);
+    const { res, victim } = victimeDuTir(s, attacker, target, weapon, vise, { dansLeTas: p.dansLeTas, siege: p.siege, withhold: retenu, posee: p });
     return { result: res, victimId: victim?.id };
   } };
 }
@@ -1047,7 +1045,7 @@ export const FLOWS = paresseux({
       }
       return resoudreLAttaque(s, p, actor, target, get);
     },
-    // LDB 17 l.23 ; LDB 12 l.40
+    // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.116
     reresolve: (s, p, actor, get) => {
       const target = actorIn(s, p.targetId);
       if (!target || !s.battle) return null;
@@ -1056,14 +1054,17 @@ export const FLOWS = paresseux({
       const cat = catalogueDu(s);
       const pose = hydrateAttackTR(attackerDetail, cat);
       const atk2 = jeterLeTest({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, cibleDe(pose), battleRng(), pose.base, undefined, cat);
-      return rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, actor, target, p, atk2, cat).patch();
+      return rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, actor, target, { ...p, victimId: undefined }, atk2, cat).patch();
     },
     // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
     // LDB 10 l.767-773
     jetImpose: (p) => !!p.dualSecond,
-    // Issue CANONIQUE : l'attaquant l'emporte (`attackerDetail.success`) ; le jet imposé compte réussi.
-    outcome: (p) => sealOutcome(!!p.dualSecond || !!p.result?.attackerDetail?.success, p.result?.attackerDetail?.sl ?? 0, p.result?.attackerDetail?.roll ?? 0, p.result?.attackerDetail?.target ?? 0, p.result?.attackerDetail),
-    perdu: (p) => !!p.result && !p.result.hit,
+    // Issue CANONIQUE : l'attaquant l'emporte (`attackerDetail.success`) contre la cible visée (LDB 17 l.23) ; le jet imposé compte réussi.
+    outcome: (p) => {
+      const ad = echangeDe(p)?.attackerDetail;
+      return sealOutcome(!!p.dualSecond || !!ad?.success, ad?.sl ?? 0, ad?.roll ?? 0, ad?.target ?? 0, ad);
+    },
+    perdu: (p) => !!p.result && !echangeDe(p)!.hit,
     bonus: {
       guard: (p) => !!p.result?.attackerDetail,
       derive: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor) => {
