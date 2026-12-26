@@ -297,7 +297,7 @@ describe('les refus nomment le sort', () => {
     places({ h1: [10, 10], [e1]: [11, 10] });
     const pistolet = { label: 'Pistolet', type: 'distance', range: 20, uid: 'pistolet', hand: 'secondaire', damage: { flat: 8 }, qualities: [{ id: 'pistolet' }], loaded: true };
     lu('h1').weapons = [{ ...MELEE, uid: 'epee', hand: 'main' }, pistolet] as never;
-    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
+    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); banc.setState({ pendingAttack: null, pendingCascade: null }); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
     expect(prises()).toBe(1);
     expect(prises()).toBe(2);
     lancer('main-close', 'h1');

@@ -59,12 +59,12 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
 }
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
-interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; de?: number }
+interface Lancer { sur?: (string | Combatant)[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; de?: number }
 /** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
 function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, option, de }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
-  const cibles = sur.map((x) => lu(b, x));
+  const cibles = sur.map((x) => (typeof x === 'string' ? lu(b, x) : x));
   applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
@@ -304,7 +304,7 @@ describe('les navires', () => {
   it('Navigation bénie élève l’Humeur de Manann de 2d10', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     b.setState({ vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), crew: [] } as never, travelPlan: { vehicle: coque({ kind: 'heros' }) } as never });
-    lancer(b, 'navigation-benie', { sur: [] });
+    lancer(b, 'navigation-benie', { sur: [b.getState().travelPlan!.vehicle!] });
     const score = scoreDHumeur(b.getState().vessel!.jauges, cat(b));
     expect([score >= 2, score <= 20]).toEqual([true, true]);
   });
