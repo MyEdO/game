@@ -49974,8 +49974,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.25
           },
           "size": {
@@ -50000,8 +50000,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.235
           },
           "size": {
@@ -50014,8 +50014,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.505
           },
           "size": {
@@ -50040,7 +50040,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 0.235
           },
@@ -50054,8 +50054,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.565
           },
           "size": {
@@ -50080,12 +50080,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.03,
             "hM": 0.87
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.58,
             "hM": 1.74
           },
@@ -50106,7 +50106,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.915
           },
@@ -50120,8 +50120,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 1.895
           },
           "size": {
@@ -50134,12 +50134,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.11,
             "hM": 2.065
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.26,
             "hM": 0.21
           },
@@ -50160,8 +50160,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.85
           },
           "size": {
@@ -50186,7 +50186,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.015,
             "hM": 0.96
           },
@@ -50200,12 +50200,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.14,
             "hM": 1.99
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.14,
             "hM": 0.14
           },
@@ -50226,7 +50226,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.005,
             "hM": 0.24
           },
@@ -50240,7 +50240,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.215,
             "hM": 0.72
           },
@@ -50266,7 +50266,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.265
           },
@@ -50280,7 +50280,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.19,
             "hM": 0.885
           },
@@ -50331,8 +50331,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.235
           },
           "size": {
@@ -50357,8 +50357,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.22
           },
           "size": {
@@ -50383,8 +50383,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.35
           },
           "size": {
@@ -50397,7 +50397,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.18,
             "hM": 0.835
           },
@@ -50423,8 +50423,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.23
           },
           "size": {
@@ -50438,7 +50438,7 @@
           "kind": "box",
           "center": {
             "xM": -0.98,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.58
           },
           "size": {
@@ -50464,7 +50464,7 @@
           "kind": "box",
           "center": {
             "xM": -0.03,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.36
           },
           "size": {
@@ -50478,7 +50478,7 @@
           "kind": "box",
           "center": {
             "xM": -1.085,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 1.15
           },
           "size": {
@@ -50492,7 +50492,7 @@
           "kind": "box",
           "center": {
             "xM": 1.02,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.91
           },
           "size": {
@@ -50518,7 +50518,7 @@
           "kind": "box",
           "center": {
             "xM": -0.03,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.36
           },
           "size": {
@@ -50532,7 +50532,7 @@
           "kind": "box",
           "center": {
             "xM": -1.085,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 1.15
           },
           "size": {
@@ -50546,7 +50546,7 @@
           "kind": "box",
           "center": {
             "xM": 1.02,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.91
           },
           "size": {
@@ -50571,8 +50571,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.383
           },
           "size": {
@@ -50592,7 +50592,7 @@
           "axis": "h",
           "radiusM": 0.1,
           "longueurM": 0.185,
-          "sides": 10,
+          "sides": 16,
           "material": "terre-cuite"
         }
       ]
@@ -50610,8 +50610,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.391
           },
           "size": {
@@ -50631,13 +50631,13 @@
           "axis": "h",
           "radiusM": 0.12,
           "longueurM": 0.168,
-          "sides": 12,
+          "sides": 16,
           "material": "laiton-dore"
         },
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 0.851
           },
@@ -50663,8 +50663,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.37
           },
           "size": {
@@ -50716,8 +50716,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.355
           },
           "size": {
@@ -50783,9 +50783,9 @@
             "hM": 2.395
           },
           "axis": "h",
-          "radiusM": 0.63,
+          "radiusM": 0.638,
           "longueurM": 0.13,
-          "sides": 24,
+          "sides": 16,
           "material": "bois-chene"
         },
         {
@@ -50796,7 +50796,7 @@
             "hM": 2.53
           },
           "axis": "h",
-          "radiusM": 0.62,
+          "radiusM": 0.628,
           "longueurM": 0.14,
           "sides": 16,
           "material": "cire"
@@ -50809,7 +50809,7 @@
             "hM": 2.605
           },
           "axis": "h",
-          "radiusM": 0.62,
+          "radiusM": 0.628,
           "longueurM": 0.17,
           "sides": 16,
           "material": "braises",
@@ -50898,7 +50898,7 @@
           "axis": "h",
           "radiusM": 0.42,
           "longueurM": 0.3,
-          "sides": 12,
+          "sides": 16,
           "material": "laiton-dore"
         }
       ]
@@ -50924,7 +50924,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.182,
             "hM": 1.62
           },
@@ -50938,7 +50938,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.165,
             "hM": 1.655
           },
@@ -50973,7 +50973,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.237,
             "hM": 1.735
           },
@@ -50987,7 +50987,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.148,
             "hM": 1.635
           },
@@ -51001,7 +51001,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.09,
             "hM": 1.785
           },
@@ -51028,8 +51028,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.03
           },
           "size": {
@@ -51042,7 +51042,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 0.82
           },
@@ -51069,8 +51069,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.31
           },
           "size": {
@@ -51083,8 +51083,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.71
           },
           "size": {
@@ -51130,7 +51130,7 @@
           "axis": "h",
           "radiusM": 0.25,
           "longueurM": 0.04,
-          "sides": 12,
+          "sides": 16,
           "material": "toile-rouge"
         }
       ]
@@ -51146,7 +51146,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.225,
             "hM": 1.7
           },
@@ -51170,7 +51170,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.225,
             "hM": 1.7
           },
@@ -51194,7 +51194,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.225,
             "hM": 1.69
           },
@@ -51218,7 +51218,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.225,
             "hM": 1.69
           },
@@ -51244,7 +51244,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.015,
             "hM": 1.135
           },
@@ -51290,8 +51290,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.49
           },
           "size": {
@@ -51304,8 +51304,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 1.15
           },
           "size": {
@@ -51330,12 +51330,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.315
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.64,
             "hM": 0.63
           },
@@ -51344,7 +51344,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.025,
             "hM": 0.775
           },
@@ -51368,8 +51368,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 2.49
           },
           "size": {
@@ -51382,8 +51382,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 2.9
           },
           "size": {
@@ -51408,7 +51408,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 0.905
           },
@@ -51434,8 +51434,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.47
           },
           "size": {
@@ -51464,9 +51464,9 @@
             "hM": 0.41
           },
           "axis": "h",
-          "radiusM": 0.46,
+          "radiusM": 0.466,
           "longueurM": 0.82,
-          "sides": 24,
+          "sides": 16,
           "material": "bois-chene"
         },
         {
@@ -51477,9 +51477,9 @@
             "hM": 1.48
           },
           "axis": "h",
-          "radiusM": 0.69,
+          "radiusM": 0.699,
           "longueurM": 1.32,
-          "sides": 24,
+          "sides": 16,
           "material": "laiton-dore"
         }
       ]
@@ -51500,9 +51500,9 @@
             "hM": 0.01
           },
           "axis": "h",
-          "radiusM": 1.24,
+          "radiusM": 1.265,
           "longueurM": 0.02,
-          "sides": 48,
+          "sides": 16,
           "material": "laiton-dore"
         }
       ]
@@ -51518,7 +51518,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.213,
             "hM": 1.6
           },
@@ -51544,7 +51544,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 1.065
           },
@@ -51570,7 +51570,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.012,
             "hM": 1.105
           },
@@ -51600,8 +51600,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.395
           },
           "size": {
@@ -51626,7 +51626,8 @@
           "material": "papier"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "panier-de-rouleaux",
@@ -51676,7 +51677,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.223,
             "hM": 1.6
           },
@@ -51702,8 +51703,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.815
           },
           "size": {
@@ -51716,8 +51717,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 1.785
           },
           "size": {
@@ -51744,8 +51745,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.35
           },
           "size": {
@@ -51782,7 +51783,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.213,
             "hM": 1.55
           },
@@ -51808,8 +51809,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.395
           },
           "size": {
@@ -51822,7 +51823,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.02,
             "hM": 0.985
           },
@@ -51848,8 +51849,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.35
           },
           "size": {
@@ -51862,8 +51863,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 1.37
           },
           "size": {
@@ -51888,8 +51889,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.46
           },
           "size": {
@@ -51926,7 +51927,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.177,
             "hM": 1.35
           },
@@ -51950,7 +51951,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.163,
             "hM": 1.51
           },
@@ -51976,8 +51977,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.3
           },
           "size": {
@@ -51990,7 +51991,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.175,
             "hM": 0.96
           },
@@ -52004,7 +52005,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.295,
             "hM": 0.69
           },
@@ -52030,8 +52031,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.46
           },
           "size": {
@@ -52072,8 +52073,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.485
           },
           "size": {
@@ -52110,7 +52111,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.045,
             "hM": 2.44
           },
@@ -52124,8 +52125,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 2.9
           },
           "size": {
@@ -52148,7 +52149,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.225,
             "hM": 1.82
           },
@@ -52179,9 +52180,9 @@
             "hM": 0.39
           },
           "axis": "h",
-          "radiusM": 0.4,
+          "radiusM": 0.403,
           "longueurM": 0.78,
-          "sides": 18,
+          "sides": 16,
           "material": "bois-blond"
         },
         {
@@ -52213,9 +52214,9 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.02,
-            "hM": 1.0
+            "hM": 1
           },
           "size": {
             "xM": 2.04,
@@ -52239,8 +52240,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.34
           },
           "size": {
@@ -52268,7 +52269,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 0.43
           },
@@ -52282,7 +52283,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.03,
             "hM": 1.49
           },
@@ -52294,7 +52295,8 @@
           "material": "laiton-dore"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "fresque-de-la-dame",
@@ -52306,7 +52308,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.075,
             "hM": 1.655
           },
@@ -52320,7 +52322,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.025,
             "hM": 3.6
           },
@@ -52334,7 +52336,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.05,
             "hM": 4.605
           },
@@ -52358,7 +52360,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52382,7 +52384,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52406,7 +52408,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52430,7 +52432,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52454,7 +52456,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52478,7 +52480,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.085,
             "hM": 1.655
           },
@@ -52502,7 +52504,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.05,
             "hM": 3.175
           },
@@ -52526,7 +52528,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.035,
             "hM": 1.48
           },
@@ -52612,12 +52614,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.44
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.82,
             "hM": 0.88
           },
@@ -52649,7 +52651,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 3.025
           },
@@ -52673,7 +52675,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.04,
             "hM": 3.025
           },
@@ -52698,8 +52700,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 3.025
           },
           "size": {
@@ -52727,8 +52729,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.47
           },
           "size": {
@@ -52742,7 +52744,7 @@
           "kind": "box",
           "center": {
             "xM": -0.12,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 1.13
           },
           "size": {
@@ -52753,7 +52755,8 @@
           "material": "cire"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : l’autel PORTE des cierges de veille — sous l’étalon de la bougie (LDB 74 l.43 : 10 m), leur flamme abritée par la niche"
   },
   {
     "id": "ecu-aux-fleches",
@@ -52794,12 +52797,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.44
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.82,
             "hM": 0.88
           },
@@ -52819,7 +52822,8 @@
           "material": "cire"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : un grand cierge — un cran au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "table-aux-cierges",
@@ -52836,8 +52840,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.86
           },
           "size": {
@@ -52848,7 +52852,8 @@
           "material": "bois-chene"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : des cierges fondus, au bout de leur mèche — sous l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "ecu-a-l-epee",
@@ -52860,7 +52865,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.05,
             "hM": 3.87
           },
@@ -52885,7 +52890,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.015,
             "hM": 2.1
           },
@@ -52924,7 +52929,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.07,
             "hM": 1.07
           },
@@ -52968,16 +52973,17 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 1.625
+            "hM": 1.04
           },
           "axis": "h",
           "radiusM": 0.86,
-          "longueurM": 2.65,
+          "longueurM": 1.42,
           "sides": 16,
           "material": "fer-noirci"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : aucun folio ne chiffre un feu de temple — au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m), une vasque d’un mètre et demi brûlant à ciel ouvert"
   },
   {
     "id": "tete-de-loup-de-pierre",
@@ -52989,7 +52995,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.177,
             "hM": 2.45
           },
@@ -53013,7 +53019,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.128,
             "hM": 1.685
           },
@@ -53037,7 +53043,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.128,
             "hM": 1.8
           },
@@ -53062,8 +53068,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.465
           },
           "size": {
@@ -53090,8 +53096,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 0.11
           },
           "size": {
@@ -53102,7 +53108,8 @@
           "material": "laiton-dore"
         }
       ]
-    }
+    },
+    "maison": "rayon maison : la rampe PORTE des chandelles — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "rideau-rouge",
@@ -53114,7 +53121,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.05,
             "hM": 1.88
           },
@@ -53138,7 +53145,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.025,
             "hM": 1.75
           },
@@ -53163,7 +53170,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.245,
             "hM": 1.26
           },
@@ -53188,7 +53195,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.53
           },
@@ -53213,7 +53220,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.51
           },
@@ -53238,7 +53245,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.125,
             "hM": 1.34
           },
@@ -53263,7 +53270,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.18
           },
@@ -53288,7 +53295,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.005,
             "hM": 0.36
           },
@@ -53313,8 +53320,8 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
-            "yM": 0.0,
+            "xM": 0,
+            "yM": 0,
             "hM": 1.935
           },
           "size": {
@@ -53337,12 +53344,12 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.12,
             "hM": 2.9
           },
           "size": {
-            "xM": 7.0,
+            "xM": 7,
             "yM": 0.76,
             "hM": 5.8
           },
@@ -53361,7 +53368,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.01,
             "hM": 3.48
           },
@@ -53385,7 +53392,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.188,
             "hM": 1.64
           },
@@ -53413,7 +53420,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.06,
             "hM": 1.23
           },
@@ -53437,7 +53444,7 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": -0.245,
             "hM": 1.425
           },

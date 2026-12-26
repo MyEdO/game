@@ -10,7 +10,7 @@ REFERENCES = ("Livre d’Ubersreik, ch. 05 l.130-137", "prototype de la ville : 
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
-    "flamme-d-ulric": ("granit ardoise fer cendre flamme brule", 6500),
+    "flamme-d-ulric": ("granit ardoise fer cendre braises brule", 6500),
     "tete-de-loup-de-pierre": ("granit pierre ardoise fer brule", 3000),
     "depouille-de-loup-blanc": ("blanc-poil noir ivoire bois fer", 7000),
     "marteaux-du-loup-blanc": ("bois fer acier laiton cuir sel", 2500),

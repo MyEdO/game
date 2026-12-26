@@ -16,7 +16,7 @@ import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe,
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
   mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, planchesClaires: { mat: 'planche', teinte: 0xf2d6a0 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
-  platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
+  ashlar: { mat: 'ashlar', teinte: 0xaeb3b8 }, platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
 };
 /** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
 export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x7d5534, cadre: 0x64432a } as const;
@@ -54,7 +54,7 @@ function selon(a: AtelierDeBati, p: Point, q: Point) {
 
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
 function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi) {
-  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone', bois = 'oak', brun = 0x6b4a30;
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone' || matiere === 'ashlar', bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut > 0.01 && tete - sol > 0.01) a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };

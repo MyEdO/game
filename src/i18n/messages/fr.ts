@@ -1734,6 +1734,7 @@ export const fr = {
   'bati.signalement.meuble-genant': 'Le meuble « {meuble} » gêne une porte qui s’ouvre ou un conduit de cheminée : écartez-le.',
   'bati.signalement.foyer-sans-conduit': 'Le foyer « {meuble} » n’a aucun conduit jusqu’au toit : donnez une cheminée à la maison, adossez-le au mur d’une forteresse, ou dégagez la place au-dessus de lui, hors des portes, des escaliers et des fenêtres.',
   'bati.signalement.fenetre-bouchee': '« {meuble} » bouche une fenêtre : posez-le contre un mur plein.',
+  'bati.signalement.meuble-dans-l-etage': '« {meuble} » traverse le plancher de l’étage du dessus : prenez-en un plus bas, ou ouvrez un vide au-dessus de lui.',
   'bati.signalement.volee-devant-porte': 'L’escalier ou l’échelle « {volee} » gêne le passage « {passage} » : écartez l’un de l’autre.',
   'bati.signalement.recoin': 'Le passage « {passage} » n’ouvre qu’un recoin de la pièce « {piece} » ({id}) : un meuble, une porte ouverte ou un mur la coupe.',
   'bati.signalement.piece-a-personne': 'La pièce « {piece} » ({id}) n’est ni à un local, ni commune.',

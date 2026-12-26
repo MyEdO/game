@@ -116,6 +116,18 @@ describe('les meubles de cave', () => {
     expect(corps.length).toBeGreaterThan(0);
     for (const { bas, haut } of corps) expect([bas, haut > -2.5, haut < 0]).toEqual([-2.6, true, true]);
   });
+
+  it('se signalent quand ils percent le plancher du rez, sauf sous un vide', () => {
+    const jambons = { id: 'jambons', kind: 'prop' as const, decor: { id: 'barre-a-salaisons' as const }, z: -1, pos: { x: 9 / m, y: 14 / m } };
+    const dits = (caveM: number, vides: { x: number; z: number }[][] = []) => {
+      const rez = { id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(4, 10, 14, 18).map(([x, z]) => ({ x, z })), vides };
+      const scene = sceneDe(30, [maison('auberge', rectangle(4, 10, 14, 18))], [jambons], [{ id: 'auberge', emprises: ['auberge'], caveM, pieces: [rez] }]);
+      return signalementsDesMeubles(scene, cat, atelierDuMonde(scene, decorsDuBati(scene, cat)), (id) => id).map((s) => s.decor);
+    };
+    expect(dits(2.4)).toEqual(['jambons']);
+    expect(dits(3.4)).toEqual([]);
+    expect(dits(2.4, [rectangle(6, 12, 12, 16).map(([x, z]) => ({ x, z }))])).toEqual([]);
+  });
 });
 
 describe('les meubles d’une maison à retraits', () => {

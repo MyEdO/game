@@ -29,7 +29,7 @@ def tete_de_loup(g, mat, x, f, z, k, sombre="brule", gueule=1.):
 
 
 def flamme_d_ulric(g):
-    """La flamme qui ne s'éteint pas : deux marches de pierre, un fût à têtes de loup, sa vasque de fer et ses langues de feu."""
+    """La flamme qui ne s'éteint pas : deux marches de pierre, un fût à têtes de loup, sa vasque de fer et son lit de braises."""
     for r, z, h, mat in ((1.12, 0, .16, "ardoise"), (.84, .16, .16, "granit")):
         g.t(mat, 0, 0, z, [(0, r), (h - .03, r), (h, r - .03)], 8)
     g.t("granit", 0, 0, .32, [(0, .5), (.1, .5), (.16, .4), (.62, .34), (.7, .42), (.78, .46)], 8)
@@ -48,16 +48,11 @@ def flamme_d_ulric(g):
     for k in range(9):
         a = g.a.uniform(0, TOUR); r = g.a.uniform(.1, .42); b = a + g.a.uniform(.8, 2.2)
         g.fus("brule", [(r * math.cos(a), r * math.sin(a), 1.47), ((r + .1) * math.cos(b) * .8, (r + .1) * math.sin(b) * .8, 1.56)], [(.05, .05), (.04, .04)], 6)
-    # les langues de feu, chacune torse, écartées à mi-hauteur puis rabattues
-    feu = g.m[NOEUD_EMISSIF]
-    for k in range(17):
-        rang = 0 if k == 0 else 1 if k < 7 else 2
-        a = TOUR * k / (6 if rang < 2 else 10) + .4 * rang; r = (0, .2, .4)[rang]; h = (1.38, .98, .5)[rang] * g.a.uniform(.72, 1.05); l = (.17, .115, .075)[rang]; t0 = g.a.uniform(0, TOUR)
-        pts = []
-        for i in range(9):
-            t = i / 8; ecart = r * (1 + .55 * math.sin(math.pi * min(1, t * 1.15))) * (1 - .3 * t); tw = .13 * h * math.sin(4.2 * t + t0) * t
-            pts.append(P(ecart * math.cos(a) - tw * math.sin(a), ecart * math.sin(a) + tw * math.cos(a), 1.46 + h * t))
-        geometrie.fuselee(feu, pts, [(l * w, l * w) for w in (.55, .95, 1., .82, .6, .42, .27, .14, .02)], 9, "flamme")
+    # le lit de braises, d'où l'hôte lève ses langues (`hotes/immersion/flammes.ts`)
+    lit = g.m[NOEUD_EMISSIF]
+    for k in range(34):
+        a = TOUR * k * .382; r = .56 * math.sqrt((k + .5) / 34); z = 1.45 + .12 * (1 - r / .56); l = g.a.uniform(.06, .1); b = g.a.uniform(0, TOUR)
+        geometrie.fuselee(lit, [P(r * math.cos(a) + s * l * math.cos(b), r * math.sin(a) + s * l * math.sin(b), z + .02 * s) for s in (-1, -.4, .4, 1)], [(l * w, l * w * .8) for w in (.35, .8, .85, .3)], 6, "braises")
 
 
 def tete_de_loup_de_pierre(g):
@@ -106,7 +101,7 @@ def marteaux_du_loup_blanc(g):
 def construire(D, id_):
     def batir(D, G, pieces, a):
         globals()[id_.replace("-", "_")](Gestes(D, pieces, a))
-    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], "flamme"), batir)
+    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], "braises"), batir)
 
 
 def elements(D):

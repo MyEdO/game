@@ -1,4 +1,4 @@
-/** Ce que gênent les décors d'un bâtiment, une porte qui s'ouvre, un conduit ou une fenêtre, et leurs foyers sans conduit. PUR.
+/** Ce que gênent les décors d'un bâtiment, une porte qui s'ouvre, un conduit, une fenêtre ou l'étage du dessus, et leurs foyers sans conduit. PUR.
  *  MyEdO/game#7260 */
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { dansLeContour, seCoupent } from '../../../geometry/contour';
@@ -11,10 +11,14 @@ import { boucheLaVitre, DEVANT_M, type Vitre } from '../bati/vitres';
 import { EYE_H } from '../relief';
 import { reperesDuReleve } from '../reperesDuReleve';
 import type { Scene } from '../scene';
+import type { PlanDuBatiment } from './plan';
 import { decorsDuBati, ecransDesDecors, obstaclesDesDecors } from '../volume/passagesDuCorps';
 
 type CorpsDeMeuble = ReturnType<typeof obstaclesDesDecors>[number];
 type Plein = Omit<CorpsDeMeuble, 'decor'>;
+
+/** Ce qu'un décor peut dépasser (m) d'un plancher sans y paraître. */
+const EPAISSEUR_M = 0.03;
 
 /** Les poses d'un battant, du fermé au presque ouvert. */
 const POSES_D_UN_BATTANT = 19;
@@ -28,9 +32,9 @@ const debattements = (portes: readonly PorteDuBati[]) => portes.filter((p) => !p
   Array.from({ length: POSES_D_UN_BATTANT }, (_, i): Plein => (
     { bas: p.baseM ?? 0, haut: (p.baseM ?? 0) + p.hauteur, contour: battantDePorte(v, i / (POSES_D_UN_BATTANT + 1)).map(({ x, z }) => ({ x, y: z })) })))));
 
-/** Les signalements des décors de `scene` parmi les `portes`, les `conduits` et les `vitres` de son bâti ; `nom` dit un décor par son id. */
-export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, conduits, vitres }: {
-  portes: readonly PorteDuBati[]; conduits: readonly Conduit[]; vitres: ReadonlyMap<string, readonly Vitre[]>;
+/** Les signalements des décors de `scene` parmi les `portes`, les `conduits`, les `vitres` et les `plans` de son bâti ; `nom` dit un décor par son id. */
+export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, conduits, vitres, plans }: {
+  portes: readonly PorteDuBati[]; conduits: readonly Conduit[]; vitres: ReadonlyMap<string, readonly Vitre[]>; plans: readonly Pick<PlanDuBatiment, 'planchers'>[];
 }, nom: (decor: string) => string): { decor: string; dit: string }[] {
   const { enReleve } = reperesDuReleve(scene);
   const touches = <T>(corps: readonly CorpsDeMeuble[], index: ReturnType<typeof indexDeBoites<T>>, touche: (o: T, m: CorpsDeMeuble) => boolean) => [...new Set(corps.filter((m) => {
@@ -38,11 +42,18 @@ export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, c
     return index({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => touche(o, m));
   }).map((m) => m.decor))];
   const genants = touches(obstaclesDesDecors(scene, cat, EYE_H), indexDeBoites([...conduits, ...debattements(portes)].map((o) => [boiteDe(o.contour), o] as const), 1), seTouchent);
-  const bouchent = touches(ecransDesDecors(scene, cat), indexDeBoites([...vitres.values()].flat().map((v) => [boiteDe([v.a, v.b], DEVANT_M), v] as const), 1), boucheLaVitre);
-  const froids = decorsDuBati(scene, cat).foyers.filter((f) => {
+  const ecrans = ecransDesDecors(scene, cat), foyers = decorsDuBati(scene, cat).foyers;
+  const bouchent = touches(ecrans, indexDeBoites([...vitres.values()].flat().map((v) => [boiteDe([v.a, v.b], DEVANT_M), v] as const), 1), boucheLaVitre);
+  const planchers = plans.flatMap((p) => p.planchers);
+  const percent = [...new Set(ecrans.filter(({ decor, bas, haut, contour }) => {
+    const { x0, y0, x1, y1 } = boiteDe(contour), centre = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    return !foyers.some((f) => f.decor === decor) && planchers.some((p) => bas < p.sol - EPAISSEUR_M && haut > p.sol + EPAISSEUR_M
+      && dansLeContour(centre, p.contour) && !p.trous.some((t) => dansLeContour(centre, t)));
+  }).map((e) => e.decor))];
+  const froids = foyers.filter((f) => {
     const { x0, y0, x1, y1 } = boiteDe(f.map(enReleve)), centre = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
     return !conduits.some((c) => Math.abs(c.bas - f.solM - f.sommetM) < 1e-6 && dansLeContour(centre, c.contour));
   }).map((f) => f.decor);
-  return ([['bati.signalement.meuble-genant', genants], ['bati.signalement.fenetre-bouchee', bouchent], ['bati.signalement.foyer-sans-conduit', froids]] as const)
+  return ([['bati.signalement.meuble-genant', genants], ['bati.signalement.fenetre-bouchee', bouchent], ['bati.signalement.meuble-dans-l-etage', percent], ['bati.signalement.foyer-sans-conduit', froids]] as const)
     .flatMap(([cle, ids]) => ids.map((id) => ({ decor: id, dit: t(cle, { meuble: nom(id) }) })));
 }

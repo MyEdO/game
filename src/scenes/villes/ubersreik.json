@@ -63235,7 +63235,7 @@
      "biaisDeg": 33.5,
      "kind": "prop",
      "decor": {
-      "id": "banniere-au-laurier"
+      "id": "etendard"
      }
     },
     {
@@ -63482,7 +63482,7 @@
      "biaisDeg": 33.5,
      "kind": "prop",
      "decor": {
-      "id": "banniere-au-laurier"
+      "id": "etendard"
      }
     },
     {
@@ -274071,7 +274071,8 @@
       ],
       "fenetresManuelles": true,
       "sansFenetres": false,
-      "charpente": "fermes"
+      "charpente": "fermes",
+      "couronne": "machicoulis"
      },
      "label": "Chapelle d’Ulric",
      "ajouts": [
@@ -274990,19 +274991,6 @@
      "biaisDeg": -3.87
     },
     {
-     "id": "chapelle-d-ulric-table-de-pierre-1",
-     "kind": "prop",
-     "decor": {
-      "id": "table-de-pierre"
-     },
-     "facing": "S",
-     "pos": {
-      "x": -113.493,
-      "y": -225.997
-     },
-     "biaisDeg": -3.87
-    },
-    {
      "id": "chapelle-d-ulric-banc-de-pierre-1",
      "kind": "prop",
      "decor": {
@@ -275270,7 +275258,7 @@
       "lieu-62"
      ],
      "cloison": {
-      "matiere": "stone",
+      "matiere": "ashlar",
       "epaisseurM": 0.3
      },
      "pieces": [
@@ -600990,8 +600978,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 7.403,
-      "y": -180.227
+      "x": 7.407,
+      "y": -180.127
      },
      "biaisDeg": -2.28
     },
@@ -601003,8 +600991,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 8.926,
-      "y": -180.293
+      "x": 8.93,
+      "y": -180.193
      },
      "biaisDeg": -2.28
     },
@@ -601016,8 +601004,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 7.805,
-      "y": -180.173
+      "x": 7.808,
+      "y": -180.098
      },
      "biaisDeg": -2.28
     },
@@ -601029,8 +601017,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 9.054,
-      "y": -180.223
+      "x": 9.057,
+      "y": -180.148
      },
      "biaisDeg": -2.28
     },
@@ -601272,20 +601260,6 @@
      "pos": {
       "x": 7.652,
       "y": -179.411
-     },
-     "biaisDeg": -2.28
-    },
-    {
-     "id": "charcuterie-de-satrioli-barre-a-salaisons-4",
-     "kind": "prop",
-     "decor": {
-      "id": "barre-a-salaisons"
-     },
-     "facing": "S",
-     "z": -1,
-     "pos": {
-      "x": 6.979,
-      "y": -180.093
      },
      "biaisDeg": -2.28
     },
@@ -664131,8 +664105,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 93.279,
-      "y": -182.186
+      "x": 93.28,
+      "y": -182.185
      },
      "biaisDeg": 3.59
     },
@@ -850325,10 +850299,10 @@
      "biaisDeg": -27.38
     },
     {
-     "id": "chapelle-de-saint-arnold-torche-plantee-1",
+     "id": "chapelle-de-saint-arnold-chandelier-t",
      "kind": "prop",
      "decor": {
-      "id": "torche-plantee"
+      "id": "chandelier"
      },
      "facing": "O",
      "z": -1,

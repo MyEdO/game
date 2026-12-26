@@ -29,7 +29,7 @@
       "matiere": "prop--drap-terne"
     },
     {
-      "nom": "flamme",
+      "nom": "braises",
       "palette": "accent",
       "matiere": "prop--braises"
     },
@@ -40,7 +40,7 @@
     }
   ],
   "glb": {
-    "sha256": "ed3c76b3af857ccb7da1c7555f14b69832aec44f6e12fb3244db186159402947",
-    "octets": 130140
+    "sha256": "c5851e73464980d3d85680b67828713071ef514c5f9637935992820de436c800",
+    "octets": 103744
   }
 }

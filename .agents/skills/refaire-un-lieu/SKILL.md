@@ -34,6 +34,7 @@ Le lieu doit offrir le recul que ce cadre demande : la place se règle avant les
 
 ## 5. Le dedans se parcourt, puis la photo et la planche
 - Avant toute photo : `npx tsx <dépôt privé>/chantier/outils-trace/habillage/relever-un-dedans.mts <ce dépôt> <secteur> <sortie.json>`, lancé d'ici, dit « rien à dire » : ni pièce coupée, ni porte ou escalier gêné, ni fenêtre bouchée, ni foyer sans conduit. `src/scenes/villes/interieurs-*.test.ts` le rejouent en CI.
+- Puis `degager-les-postes.mts <ce dépôt> --corriger`, du même dossier, après chaque pose d'habitants : une place serrée contre un meuble ne montre jamais personne (`projets/ubersreik/suites/postes.test.ts`). La photo attend que tous les habitants soient arrivés.
 - `registre/photos.mjs --construire`, dans la vraie ville, au cadre de l'illustration écrit à l'étape 3, en vue `.json`. Puis la façade depuis la rue.
 - `registre/planche.py <lieu> … --rendu <toutes les photos>`. L'ouvrir, reprendre la liste ligne par ligne, corriger, refaire.
 
