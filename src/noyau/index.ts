@@ -448,7 +448,7 @@ export {
 export { effectiveMovement } from '../engine/encumbrance';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DE_LA_DETERMINATION } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type TestAnnonce } from './dialogue';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';

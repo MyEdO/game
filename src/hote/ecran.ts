@@ -585,8 +585,8 @@ function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['for
 }
 
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
- *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, les cibles
- *  supplémentaires à désigner sur la carte, l'issue. */
+ *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, le risque de
+ *  surmenage, les cibles supplémentaires à désigner sur la carte, l'issue. */
 function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeJet | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
@@ -604,6 +604,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
+    s && s.surmenage !== null ? puce('surmenage', t('ecran.incantation.surmenage'), t('ecran.incantation.risque', { chance: s.surmenage }), null, s.surmenage > 0 ? 'alerte' : 'neutre') : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
     revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
   ];

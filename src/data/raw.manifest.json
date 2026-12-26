@@ -44,12 +44,6 @@
     "ticket": "#884"
   },
   {
-    "id": "4e/magie#magie-noire-dhar",
-    "type": "raw.manifest",
-    "label": "Magie Noire (Dhar)",
-    "ticket": "#7702"
-  },
-  {
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
@@ -350,13 +344,6 @@
     "label": "Runes nommées par les livres VF",
     "ticket": "#6255",
     "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.349, ACE 08 l.30)."
-  },
-  {
-    "id": "4e/elfes#sanctuaires-et-pretres-elfes",
-    "type": "raw.manifest",
-    "label": "Sanctuaires et prêtres elfes",
-    "ticket": "#7492",
-    "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
   },
   {
     "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",

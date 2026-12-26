@@ -39,6 +39,7 @@ import {
 import {
   evalCondition,
   flowLitLaCondition,
+  reecrireLesOps,
   walkFlow,
   flowPorteUneOp,
 } from './flowCore';
@@ -106,7 +107,15 @@ import {
   contexteTenu,
 } from './tests';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy, surLesIndicesPropres } from './grantedTraits';
+import {
+  dropExpiredGrantedPsych,
+  dropExpiredGrantedTraits,
+  grantPsychTrait,
+  grantTrait,
+  rendreLesOctrois,
+  sansLeTraitPsy,
+  surLesIndicesPropres,
+} from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
@@ -1289,13 +1298,14 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
- *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+ *  (`dropWorst`, MDG 09 l.244), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
 function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   const sansEffet = ctx.attaque ? etatsSansEffetSurLAttaque(c, cat) : undefined; // DPG 21 l.195
+  const ignores = opsDuPorteur(c, 'ignoreStatePenalties', cat).filter((o) => (o.skills || o.contexte) && (!o.enCombat || c.initiative !== undefined) && porteeDuTestMod({ contexte: o.contexte, skills: o.skills?.map((id) => ({ id })) }, ctx, cat)).flatMap((o) => o.etats ?? []);
   for (const m of etatTestMods(c, cat)) {
-    if (m.src && sansEffet?.has(m.src.id)) continue;
+    if (m.src && (sansEffet?.has(m.src.id) || ignores.some((id) => id === m.src?.id))) continue;
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
     if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
@@ -1704,6 +1714,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
     c.activeEffects = restants;
     dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   });
+  for (const { suppressedSource: s } of removed) if (s?.category === 'spells') rendreLesOctrois(c, s, cat); // HEPG 42 l.79
   const sequellesLevees = leverLesSequellesPassageres(c, removed);
   if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed, cat); // Chance/Destin accordés (gainResource) non dépensés
@@ -1899,6 +1910,8 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
     for (const e of c.activeEffects) if (!e.awaitingExtension) e.duration = tickRound(e.duration);
+    // HEPG 42 l.111
+    for (const e of c.activeEffects) if (e.degatsParRound) e.effects = e.effects?.map((x) => ({ ...x, flow: reecrireLesOps(x.flow, (o) => (o.op === 'wounds' ? { ...o, amount: { sum: [o.amount, e.degatsParRound!] } } : o)) }));
     // AA 08 l.236
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
     // LDB 47 l.311 ; LRCC 23 l.107

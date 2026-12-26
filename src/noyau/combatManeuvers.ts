@@ -259,9 +259,9 @@ function acheverLaManoeuvre(
   lines.push(...consequences);
   // LDB 47 l.509 ; LDB 48 l.203 ; CRB 070 l.441-453
   if (sort) {
-    const { id, roll, drDIncantation, ...duLancer } = sort;
+    const { id, roll, marge, drDIncantation, ...duLancer } = sort;
     lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
-      drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
+      margin: marge, woundsDealt: Math.max(0, wl), drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);

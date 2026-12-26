@@ -4,7 +4,7 @@
  * `spells.json`, `talents.json`, `domains.json` et `gods.json`.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import {
   enumNomme,
   formuleSansTirageSchema,
@@ -13,12 +13,14 @@ import {
 } from './valeurs';
 import {
   conditionSchema,
+  effetDeclencheDeManoeuvreSchema,
   executeesDe,
+  flowSchema,
+  flowTestSchema,
   mecaniqueDe,
   REGIMES_DES_EFFETS_DECLENCHES,
   refuserLesLecturesDuDR,
   type Condition,
-  flowSchema,
 } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -27,6 +29,7 @@ import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
+import { estOpABord } from '../../../engine/faitsDOp';
 import {
   attendUnArgument,
   carriedFlows,
@@ -98,7 +101,9 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+    /** Le Sort vise un navire : celui de la cible, sinon le navire de campagne (`noyau/navireOps.ts`). HEPG 46 l.137, l.175 */
+    surUnNavire: z.literal(true).optional(),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' }, surUnNavire: { label: 'Vise un navire' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
@@ -167,23 +172,44 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
   });
 }
 
+/** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : la seule op de navire
+ *  qui s'y joue sur toute coque est `shipCritical`, d'un nombre fixe ; les autres règlent le voyage du navire de campagne.
+ *  HEPG 46 l.123 */
+function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  walkFlow(flow, (noeud, chemin) => {
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
+    noeud.effet.ops.forEach((o, i) => {
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, ou « shipCritical » d’un nombre fixe.' });
+    });
+  });
+}
+
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
+  'grantPsychTrait.auChoix': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
+  'grantPsychTrait.durationRounds': 'admis',
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
   'grantTalent.talent': 'specOuChoixFacultatifs',
   'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
+  opsDuNavire: 'admis',
   opsDuWalkerDeCombat: 'admis',
   poussees: 'admis',
   teleportations: 'admis',
+  meteos: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  parAdversaireEngage: 'admis',
+  attaquesGratuites: 'admis',
+  'grantFreeAttack.aLaRonde': 'admis',
+  'grantFreeAttack.nue': 'admis',
   dureeDeLaSource: 'admis',
   repartitions: 'admis',
 }).flow
@@ -192,9 +218,16 @@ export const effetsDeSortSchema = mecaniqueDe({
     refuserLesOpsDuLancerHorsDuLanceur(v, ctx);
     refuserLeGabaritHorsDUneSource(v, ctx);
     refuserLaRepartitionHorsDuLancer(v, ctx);
+    refuserLesOpsDuVoyage(v, ctx);
   });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
+
+/** Les Dégâts du projectile magique contre certaines cibles, à la place de ceux du Sort : la première rangée que la cible
+ *  remplit. HEPG 42 l.151, l.225 */
+export const degatsContreSchema = listeSansCle(z.array(nommerChamps(z.strictObject({ contre: conditionSchema, damage: z.number() }), {
+  contre: { label: 'Contre', hint: 'Condition sur la cible frappée' }, damage: { label: 'Dégâts' },
+})).min(1));
 
 /** Les valeurs du Sort qu'une option change. */
 const valeursDOptionSchema = nommerChamps(z.strictObject({
@@ -202,6 +235,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   target: spellTargetSchema.optional(),
   duration: spellDurationSchema.optional(),
   damage: z.number().optional(),
+  degatsContre: degatsContreSchema.optional(),
 }).superRefine((v, ctx) => {
   if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
   if (v.target?.kind === 'area' && v.target.choixDeCibles)
@@ -211,6 +245,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   target: { label: 'Cible' },
   duration: { label: 'Durée' },
   damage: { label: 'Dégâts (projectile magique)' },
+  degatsContre: { label: 'Dégâts contre certaines cibles' },
 });
 
 /** Ce que chaque prise d'une option ajoute aux valeurs du Sort. */
@@ -226,22 +261,35 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
 });
 
-/** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`). */
+/** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`) ; à 0 DR, une forme du Sort qui en remplace l'effet, ou l'effet qu'ouvre la marge de son groupe.
+ *  `epreuve` : les valeurs du Sort et les effets que le lanceur n'a qu'en réussissant ce Test, jeté une fois pour tout le lancer.
+ *  `echec` : les effets qu'il joue en le manquant. TOS 28 l.97
+ *  `epargne` : les Points de Corruption que le contrecoup du lancer n'inflige pas au lanceur, ou `tout` ce contrecoup, tirages compris ;
+ *  `attribut` : des effets que le Sort joue avec les attributs de son Domaine (`effetsDesAttributs`).
+ *  HEPG 42 l.69, l.95, l.153, l.163, l.247 ; TOS 27 l.33 ; TOS 28 l.5-15 */
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  dr: z.number().int().min(1),
+  dr: z.number().int().min(0),
   chaque: z.literal(true).optional(),
   max: formuleSansTirageSchema.optional(),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
   ajoute: ajoutsDOptionSchema.optional(),
+  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional(), echec: effetsDeSortSchema.optional() })
+    .refine((v) => v.sort || v.effects, 'le Test d’une option ouvre des valeurs (« sort »), des effets (« effects »), ou les deux.'), {
+    test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' }, echec: { label: 'Effets, à l’échec' },
+  }).optional(),
   effects: effetsDeSortSchema.optional(),
+  epargne: z.union([nommerNoeud(z.number().int().min(1), { label: 'Points de Corruption' }), nommerNoeud(z.literal('tout'), { label: 'tout' })]).optional(),
+  attribut: z.array(effetDeclencheDeManoeuvreSchema).min(1).optional(),
 }).superRefine((v, ctx) => {
-  if (!v.sort && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute ») ou lui ajoute des effets (« effects »).' });
+  if (!v.sort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
   if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
-  if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
+  for (const [i, e] of (v.attribut ?? []).entries())
+    if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
+  if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix', (n) => n.op === 'effetsDeclenches').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
   id: { label: 'Identifiant' },
@@ -255,7 +303,10 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   remplace: { label: 'Remplace les effets du sort' },
   sort: { label: 'Valeurs du sort changées' },
   ajoute: { label: 'Valeurs du sort augmentées', hint: 'Ajoutées par chaque prise, après les valeurs changées' },
+  epreuve: { label: 'Sous un Test du lanceur' },
   effects: { label: 'Effets' },
+  epargne: { label: 'Épargne au lanceur', hint: 'Ce que le contrecoup de ce lancer ne lui inflige pas' },
+  attribut: { label: 'Effets d’attribut', hint: 'Joués avec l’attribut du Domaine' },
 });
 
 /** La feuille de Condition se lit-elle sur le seul lanceur (ou sur les règles de la partie) ? */
@@ -266,23 +317,31 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
   return acteurs.length > 0 && acteurs.every((n) => n.who === 'caster');
 };
 
-/** Des options de même condition et de même prix. */
+/** Des options de même condition et de même prix. `marge` : les DR du Test au-delà du NI qui les ouvrent, une seule de toutes
+ *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts. TOS 28 l.5 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: conditionSchema.optional(),
   prix: executeesDe().optional(),
   echelle: z.literal(true).optional(),
+  marge: z.number().int().min(1).optional(),
+  siDegats: z.literal(true).optional(),
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
+  if (v.marge === undefined) for (const [i, o] of (v.options ?? []).entries())
+    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » de son groupe.' });
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
   });
-  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
-    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
+  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
+  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
+    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
   prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
+  marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
+  siDegats: { label: 'Si le sort inflige des Dégâts' },
   options: { label: 'Options' },
 });
 
@@ -296,13 +355,14 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
   }
 }));
 
-/** Refuse, sous `chemin`, plus d'une zone ou plus d'un rebond joués par les effets `deBase` et les `options` prises
- *  ensemble. */
-export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { chaque?: true; remplace?: true; effects?: unknown }[]): void {
+/** Refuse, sous `chemin`, un rebond en trop entre les effets `deBase` et les `options`, et la zone d'une option qui s'ajoute à
+ *  celle du sort. Deux options à zone, ou qui remplacent l'effet du sort, s'excluent au lancement (`optionsEnTrop`).
+ *  HEPG 42 l.53 ; HEPG 46 l.133 */
+export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { chaque?: true; remplace?: true; effects?: unknown; epreuve?: { effects?: unknown } }[]): void {
   for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
     const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
-    const porteuses = options.filter((o) => porte(o.effects));
-    if (porteuses.length > 1 || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+    const porteuses = options.filter((o) => porte([o.effects, o.epreuve?.effects]));
+    if ((porteuses.length > 1 && op === 'chain') || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
       ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, une fois, avec « remplace » si le sort en pose déjà.` });
   }
 }
@@ -352,3 +412,52 @@ export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   definitif: { label: 'Au double', hint: 'Joué sur le lanceur' },
   marque: { label: 'À la place d’une Marque arcanique', hint: 'Joué sur le lanceur' },
 }), { raison: 'le surmenage magique d’un Domaine : seul le def des Domaines le compose', ticket: 7492 });
+
+/** Ce que coûtent certains résultats du dé d'un Test d'Incantation ou de Focalisation, au d100 lu de 01 à 00 : la première
+ *  rangée qui vaut joue seule. EDOC 13 l.230-232, l.258 ; LDB 46 l.89 ; VDM 02 l.157 ; TOS 27 l.13 */
+export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
+  quand: z.union([
+    nommerChamps(z.strictObject({ double: z.literal(true) }), { double: { label: 'double' } }),
+    nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9) }), { contient: { label: 'l’un des deux dés' } }),
+    nommerChamps(z.strictObject({ unites: z.number().int().min(0).max(9) }), { unites: { label: 'dé des unités' } }),
+    nommerChamps(z.strictObject({ valeur: z.number().int().min(1).max(100) }), { valeur: { label: 'résultat exact' } }),
+    nommerChamps(z.strictObject({ echec: z.literal(true) }), { echec: { label: 'Test raté' } }),
+  ]),
+  zone: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
+    rayon: { label: 'rayon (m)' },
+    onlyGroups: { label: 'Groupes concernés' },
+  }).optional(),
+  ops: executeesDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).optional(),
+  imparfaite: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional(),
+  aggrave: z.literal(true).optional(),
+}).superRefine((v, ctx) => {
+  if (!v.ops && !v.imparfaite) ctx.addIssue({ code: 'custom', message: 'une rangée de chiffres joue des opérations, tire une Incantation Imparfaite, ou les deux.' });
+  if (v.aggrave && !v.imparfaite) ctx.addIssue({ code: 'custom', path: ['aggrave'], message: '« aggrave » relève une Incantation Imparfaite Mineure déjà due : nommer celle que tire la rangée à défaut.' });
+}), {
+  quand: { label: 'Quand le dé donne' },
+  zone: { label: 'Autour du lanceur', hint: 'Lui compris : chacun subit les opérations et le même tirage ; vide : le lanceur seul' },
+  ops: { label: 'Opérations' },
+  imparfaite: { label: 'Incantation Imparfaite' },
+  aggrave: { label: 'Aggrave', hint: 'Une Incantation Imparfaite Mineure déjà due à ce Test devient Majeure, à la place de celle de la rangée' },
+})).min(1));
+
+/** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
+export const contrecoupSchema = nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  toutSortCanalise: z.literal(true).optional(),
+  pasDeSurincantation: z.number().int().min(1).optional(),
+  toutesMajeuresSauf: refs('talent', { min: 1 }).optional(),
+  sansComposant: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional(),
+  composantSansEffet: z.literal(true).optional(),
+  corruptionParTirage: z.number().int().min(1).optional(),
+  chiffres: chiffresDuTestSchema.optional(),
+}), {
+  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le contrecoup ne joue que si cette règle optionnelle est active' },
+  toutSortCanalise: { label: 'Tout Sort canalisé', hint: 'Vaut au lancer de tout Sort que ce Vent canalise ; vide : des seuls Sorts du Domaine' },
+  pasDeSurincantation: { label: 'DR d’un pas de Surincantation' },
+  toutesMajeuresSauf: { label: 'Toute Imparfaite est Majeure, sauf Talent', hint: 'Présent : toute Incantation Imparfaite devient Majeure, sauf pour qui possède l’un de ces Talents' },
+  sansComposant: { label: 'Imparfaite sans composant', hint: 'Due à tout Test de Focalisation ou d’Incantation sans composant' },
+  composantSansEffet: { label: 'Composant sans effet', hint: 'Le composant n’allège aucune Incantation Imparfaite' },
+  corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
+  chiffres: { label: 'Chiffres du dé' },
+});

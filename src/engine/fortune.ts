@@ -11,7 +11,7 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
-import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre } from './conditions';
+import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, rentrerDansLaRencontre, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
 import { garanti } from '../lib/garanti';
 
@@ -104,6 +104,18 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
   c.deces = cause;
   const entite = entiteDeLaCause(cause);
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
+}
+
+/** Les minutes de jeu pendant lesquelles le corps de `c` reste perdu (`corpsPerdu`), `Infinity` à jamais, 0 quand il ne l'est pas. */
+export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
+  (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
+
+/** Le retour de `c` à la vie, l'inverse de `constaterDeces` : au combat, sans État. HEPG 42 l.17 */
+export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  c.dead = false;
+  for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
+  rentrerDansLaRencontre(c);
+  a.push(...purgerLesEtats(c, () => true, cat));
 }
 
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */

@@ -1114,7 +1114,9 @@
           "4e/magie#plusieurs-domaines-hepg",
           "4e/magie#sorts-à-deux-vents-hepg",
           "4e/magie#haute-magie--apprentissage-et-incantation-hepg",
-          "4e/magie#surmenage-magique-hepg"
+          "4e/magie#surmenage-magique-hepg",
+          "4e/magie#runes-des-cadai-hepg",
+          "4e/magie#domaine-de-la-haute-magie-hepg"
         ]
       },
       {
@@ -1122,12 +1124,21 @@
         "sections": [
           "4e/magie#prêtres-mages-des-hauts-elfes--hepg-44-à-47",
           "4e/elfes#sanctuaires-et-prêtres-elfes"
+        ],
+        "dites": [
+          "4e/magie#prêtres-elfes-et-sanctuaires-hepg",
+          "4e/magie#prêtre-forgeron-de-vaul-hepg",
+          "4e/magie#tisseur-de-tempêtes-prêtre-de-mathlann-hepg",
+          "4e/magie#maître-du-savoir-de-hoeth-hepg"
         ]
       },
       {
         "titre": "Magie noire des Elfes",
         "sections": [
           "4e/magie#magie-noire-des-elfes--tos-27-28"
+        ],
+        "dites": [
+          "5e/magie#dark-magic--corruption-complications-et-pactes"
         ]
       },
       {

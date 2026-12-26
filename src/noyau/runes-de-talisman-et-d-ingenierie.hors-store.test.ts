@@ -81,7 +81,7 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
     const rendues = (porte: boolean, n: number) => {
       const banc = ouvrirLeBanc();
       banc.setState({ party: [heros([grave('amulette', 'rune-de-retablissement', porte, n)], { wounds: { ...blessuresDeBase(20), current: 5 } })] });
-      fireWakeTriggers(banc.getState, banc.getState().party);
+      fireWakeTriggers(banc.getState, banc.setState, banc.getState().party);
       return banc.getState().party[0].wounds.current - 5;
     };
     expect([rendues(true, 0), rendues(true, 1), rendues(true, 3), rendues(false, 3)]).toEqual([0, bonus(40), 3 * bonus(40), 0]);

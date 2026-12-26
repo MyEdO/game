@@ -165,17 +165,19 @@ export interface RollInfluenceView {
 /** La Compétence (id) d'un Test, ou `undefined`. */
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
-/** Ce que la relance lit d'un jet : ce qu'il teste et le Trait Psychologique qu'il résiste. */
-export type JetARelancer = Pick<JetDeTest, 'teste' | 'psych'>;
+/** Ce que la relance lit d'un jet : ce qu'il teste, le Trait Psychologique qu'il résiste, le Domaine du Sort qu'il sert, et la
+ *  relance que lui offre l'adversaire (`relanceContreLui`). */
+export type JetARelancer = Pick<JetDeTest, 'teste' | 'psych' | 'domaine' | 'relanceOfferte'>;
 
 const relanceDuJet = (actor: Combatant, jet: JetARelancer | null | undefined, echec: boolean): ActiveEffect | undefined =>
-  relanceGratuite(actor, competenceDuTest(jet?.teste), echec, jet?.psych);
+  relanceGratuite(actor, competenceDuTest(jet?.teste), echec, jet ?? {});
 
 /** Relance GRATUITE armée sur l'acteur pour le Test `jet` : celle d'un Test réussi comme raté, sinon celle d'un
  *  échec seulement. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 */
 export function freeRerollAvailable(actor: Combatant | null | undefined, jet: JetARelancer | null | undefined): RollActorView['freeReroll'] {
   const toujours = actor ? relanceDuJet(actor, jet, false) : undefined;
   const relance = toujours ?? (actor ? relanceDuJet(actor, jet, true) : undefined);
+  if (jet?.relanceOfferte && !toujours) return { surEchecSeulement: true };
   return relance && { ...(toujours ? {} : { surEchecSeulement: true as const }), ...(relance.relanceAVolonte ? { uneFoisParTest: true as const } : {}) };
 }
 
@@ -455,7 +457,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.173 */
     composeSonDR?: true;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine'>;
+    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'relanceOfferte'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => boolean;
@@ -646,11 +648,13 @@ export function opReroll<P extends PendingBase>(
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, jet, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
-  const gratuite = relanceDuJet(actor, jet, failed);
+  const offerte = failed && jet?.relanceOfferte;
+  const gratuite = offerte ? undefined : relanceDuJet(actor, jet, failed);
   const premier = reresolve();
   const second = premier && gratuite?.relanceTrompeuse ? reresolve() : null;
   const patch = premier && second ? pire(premier, second) : premier;
   if (!patch) return;
+  if (offerte) { commit(patch, { rerolled: true, touch: true }); return; }
   if (gratuite && !(gratuite.relanceAVolonte && slot.rerolled)) {
     if (!gratuite.relanceAVolonte) {
       actor.activeEffects = actor.activeEffects?.filter((e) => e !== gratuite);

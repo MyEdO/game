@@ -242,7 +242,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: round + opts.rounds } : {}),
+      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus && !summon.demeure ? { expiresAtRound: round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),

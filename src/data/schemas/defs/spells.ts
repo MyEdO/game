@@ -12,6 +12,7 @@ import {
   enumNomme,
   castingKindSchema,
   castingNumberModSchema,
+  coeurSchema,
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
@@ -29,7 +30,14 @@ import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import {
+  degatsContreSchema,
+  effetsDeSortSchema,
+  refuserLesPosesEnTrop,
+  spellRangeSchema,
+  spellTargetSchema,
+  surincantationSchema,
+} from '../grammaire/sort';
 import { spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
@@ -131,6 +139,8 @@ const champs = {
   duration: spellDurationSchema.nullable(),
   missile: z.boolean().optional(),
   damage: z.number().optional(),
+  /** HEPG 42 l.151 */
+  degatsContre: degatsContreSchema.optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
   bypass: armourBypassSchema.optional(),
@@ -146,6 +156,8 @@ const champs = {
   /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
   cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
   impactDiffere: impactDiffereSchema.optional(),
+  /** Le Sort joué sur le lanceur à la place de l'Incantation Imparfaite. TOS 28 l.33 */
+  imparfaite: ref('spell').optional(),
   breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
   breathType: ref('breathType').optional(),
@@ -172,13 +184,15 @@ const champs = {
   /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
+  /** #7492 */
+  coeur: coeurSchema.optional(),
   /** LDB 48 l.588 ; CRB 071 l.507 */
   protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -209,6 +223,7 @@ const doc = document(
     duration: { label: 'Durée' },
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
+    degatsContre: { label: 'Dégâts contre certaines cibles', hint: 'La première rangée que la cible remplit remplace les Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
@@ -217,6 +232,7 @@ const doc = document(
     voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
     cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    imparfaite: { label: 'Sort de son Incantation Imparfaite', hint: 'Joué sur le lanceur à la place d’un tirage sur la table' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
@@ -232,6 +248,7 @@ const doc = document(
     unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel le Sort est offert, quand son livre ne le dit pas ; vide = celui de son livre' },
   },
   {
     codex: { keys: ['spells'] },
@@ -271,11 +288,14 @@ const doc = document(
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
-        const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
+        const { missile, damagePerSL, degatsContre } = v as { missile?: boolean; degatsContre?: unknown; damagePerSL?: z.output<typeof perSLSchema> };
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
+        if (degatsContre && !missile) ctx.addIssue({ code: 'custom', path: ['degatsContre'], message: 'des Dégâts contre certaines cibles sont ceux d’un Projectile magique (« missile »).' });
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
+        // HEPG 42 l.199 : la zone au lanceur se pose à un point
+        const pose = (forme: Parameters<typeof ancreDeLaZdE>[0]) => { const a = ancreDeLaZdE(forme); return a === 'caster' ? 'point' : a; };
         for (const { sort, ajoute, chemin } of options) {
           const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
@@ -285,11 +305,11 @@ const doc = document(
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
-          if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
+          if (pose({ range: sort.range ?? range, target: sort.target ?? target }) !== pose({ range, target })) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone à la cible, ou zone au lanceur ou à un point.' });
           }
-          if (sort.damage !== undefined && (!missile || breathAttack)) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
+          if ((sort.damage !== undefined || sort.degatsContre) && (!missile || breathAttack)) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.damage === undefined ? 'degatsContre' : 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
           }
           if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
@@ -315,7 +335,7 @@ const doc = document(
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds === undefined).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
           // LRCC 23 l.245 ; VDM 11 l.280 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
-          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && !n.sansEcheance && !n.jusquALaFinDuTourDuPorteur).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».');
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && [n.sansEcheance, n.jusquALaFinDuTourDuPorteur, n.durationRounds, n.durationHours, n.commeLEffet].every((d) => d === undefined)).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf à leur propre échéance.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }
