@@ -20,8 +20,8 @@ import { poserLesInsecables } from '../kit/survols';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
-import { solEnImage } from './solEnImage';
-import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type SolDuCombat } from './plateau';
+import { retirerLeSolEnImage, solEnImage } from './solEnImage';
+import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
 
@@ -59,6 +59,9 @@ const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-aller, .gs-outils, .gs-equip
 /** Un rectangle de l'écran. */
 interface Cadre { x: number; y: number; l: number; h: number }
 const seCroisent = (a: Cadre, b: Cadre): boolean => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Vrai d'un sol dessiné d'un `<svg>` : la ville vue de haut se peint elle-même. */
+const estDessine = (sol: SolDuCombat): sol is Plateau => 'svg' in sol;
 
 /** Un point du plateau et son rang de profondeur. */
 type Pas = readonly [px: number, py: number, rang: number];
@@ -105,8 +108,12 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let nette: ReturnType<typeof setTimeout> | undefined;
   // Un doigt n'a pas de survol : ce qu'il touche dit d'abord son nom, puis agit.
   let auDoigt = false;
-  // Le sol dont l'image est posée, ou se peint.
+  // Le sol dont l'image est posée, la scène qu'elle montre, et vrai pendant qu'une autre se peint.
   let peint: SolDuCombat | null = null;
+  let scenePeinte = '';
+  let sePeint = false;
+  // Le terrain de la scène où l'histoire commence, tant que ses écrans la montrent.
+  let auDepart: { document: Parameters<typeof terrainDeLaScene>[0]; catalogue: Etat['catalogue']; terrain: ReturnType<typeof terrainDeLaScene> } | null = null;
   addEventListener('pointerdown', (ev) => { auDoigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
   // La taille de l'écran, l'unité de ses cotes et la largeur de chaque sortie : relues quand l'un d'eux change, jamais pendant la marche.
   let taille = { l: 0, h: 0, u: 0 };
@@ -212,15 +219,33 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     recadrer();
   });
   const recadrer = () => { mesurer(); viser(); };
-  /** Retire l'image d'un sol que la scène ne montre plus. */
-  const quitterLeSol = () => { if (peint !== sol) plateau.querySelector(':scope > .sol-en-image')?.remove(); };
-  /** Pose l'image du sol montré dès qu'elle est peinte ; un navigateur qui ne peint pas garde le dessin. */
-  const peindreLeSol = async () => {
-    const dessin = plateau.querySelector<SVGSVGElement>(':scope > svg.plateau-sol'), voulu = sol;
-    if (!dessin || peint === voulu || !('decode' in HTMLImageElement.prototype)) return;
-    peint = voulu;
-    const toile = await solEnImage(dessin, zoom() * devicePixelRatio);
-    if (sol === voulu) dessin.before(toile);
+  /** Peint le sol montré, celui de la scène `scene`, une image à la fois, et la pose à la place de la précédente ; celle d'une
+   *  autre scène se retire d'abord, et le plateau attend la sienne. Un navigateur qui n'en peint pas reçoit le dessin. */
+  const peindreLeSol = async (scene: string) => {
+    if (!('decode' in HTMLImageElement.prototype)) return;
+    const quitter = () => {
+      for (const toile of plateau.querySelectorAll<HTMLCanvasElement>(':scope > .sol-en-image')) retirerLeSolEnImage(toile);
+      plateau.querySelector(':scope > .plateau-sol')?.remove();
+    };
+    if (scene !== scenePeinte) {
+      quitter();
+      champ.classList.add('se-peint');
+      scenePeinte = scene;
+    }
+    if (sePeint) return;
+    sePeint = true;
+    while (peint !== sol) {
+      const voulu = sol;
+      if (!voulu || !estDessine(voulu)) break;
+      const image = await solEnImage(voulu, zoom() * devicePixelRatio).catch(() => null);
+      if (sol !== voulu) continue;
+      quitter();
+      if (image) plateau.prepend(image);
+      else plateau.insertAdjacentHTML('afterbegin', voulu.svg);
+      peint = voulu;
+    }
+    sePeint = false;
+    champ.classList.remove('se-peint');
   };
   /** Mène chaque marcheur le long de ses pas, le meneur en tête, la vue avec lui, puis joue `arriver`. */
   const marcher = (marcheurs: readonly Marcheur[], attendue: boolean, arriver: () => void) => {
@@ -351,8 +376,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       const arrivee = racine.hidden !== false || racine.classList.contains('au-depart');
       const vus = plateauEnVue(etat);
       const [chef] = vus;
-      sol = poserLePas(plateau, { plateau: vus, marques: {}, terrain: terrainEnVue(etat), actif: null });
-      quitterLeSol();
+      sol = poserLePas(plateau, { plateau: vus, marques: {}, terrain: terrainEnVue(etat), actif: null }, { dessine: false });
       porteurs = new Map(v.scene.porteurs.map((p) => [p.id, p]));
       dite = '';
       const presDuMeneur = ({ x, y }: { x: number; y: number }) => (chef?.pos && Math.hypot(x - chef.pos[0], y - chef.pos[1]) <= TOUT_PRES ? ' pres' : '');
@@ -429,7 +453,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         montrer(monterLeGabarit('grandeScene', v, dessins), { moment: v.scene.moment, au: 'jeu' });
         racine.classList.toggle('sous-fenetre', v.fenetre);
         recadrer();
-        void peindreLeSol();
+        void peindreLeSol(etat.scene!.id);
       };
       const cases = chemin.map((c): Pas => { const { px, py, rang } = placeDuPion(sol!, c.x, c.y, 1, c.z); return [px, py, rang]; });
       const depuis = parti.get(chef?.id ?? '');
@@ -446,7 +470,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     /** Montre le choix d'un personnage ou d'une origine, devant la scène `scene` où l'histoire commence. */
     montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition }, scene: string): void {
       const document = garanti(etat.campaignDoc?.scenes.find((s) => s.id === scene), scene, 'scène d’une origine');
-      const terrain = terrainDeLaScene(document, etat.catalogue);
+      if (auDepart?.document !== document || auDepart.catalogue !== etat.catalogue) auDepart = { document, catalogue: etat.catalogue, terrain: terrainDeLaScene(document, etat.catalogue) };
+      const { terrain } = auDepart;
       parle = false;
       meneur = '';
       porteurs = new Map();
@@ -456,15 +481,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       etiquettes = [];
       noms.replaceChildren();
       sorties.replaceChildren();
-      sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null });
-      quitterLeSol();
+      sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null }, { dessine: false });
       const { x, y, largeur, hauteur } = sol.cadrage;
       regard = [x + largeur / 2, y + hauteur / 2];
       champ.classList.add('tout-de-suite');
       montrer('origines' in ecran ? monterLeGabarit('origines', ecran.origines, dessins) : 'composition' in ecran ? monterLeGabarit('composition', ecran.composition, dessins)
         : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'depart' });
       recadrer();
-      void peindreLeSol();
+      void peindreLeSol(scene);
     },
   };
 }

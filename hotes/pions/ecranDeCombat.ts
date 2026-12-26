@@ -201,14 +201,19 @@ const cleDuPlateau = (conteneur: HTMLElement): string => {
 };
 
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
- *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
-function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
+ *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`), dont l'écran peint lui-même
+ *  l'image s'il n'en veut pas le dessin (`dessine`). */
+function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined, dessine: boolean): SolDuCombat {
   avant?.demonter?.();
   if (terrain.libre) {
     if (!avant?.libre) conteneur.innerHTML = `${CALQUES_DU_SOL}<div class="pions"></div>`;
     return villeVueDeHaut(terrain);
   }
   const plateau = dessinerLePlateau(terrain);
+  if (!dessine) {
+    if (!avant || avant.libre) conteneur.innerHTML = '<div class="pions"></div>';
+    return plateau;
+  }
   const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
   const svg = auxIdsPropres(plateau.svg, cleDuPlateau(conteneur));
   if (sol) reposerLeSol(sol, svg);
@@ -240,11 +245,11 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
- *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas): SolDuCombat {
+ *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; rend le sol posé. */
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true } = {}): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
-    plateau = poserLeSol(conteneur, pas.terrain, plateau);
+    plateau = poserLeSol(conteneur, pas.terrain, plateau, dessine);
     dessines.set(conteneur, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;

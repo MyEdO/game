@@ -12,12 +12,12 @@
 .grande-scene button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
 .gs-champ { position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .gs-champ.glisse { cursor: grabbing; }
-.gs-champ > .plateau { transition: transform .45s ease-out; }
+.gs-champ > .plateau { transition: transform .45s ease-out, opacity .3s linear; }
 .gs-champ:is(.glisse, .tout-de-suite, .marche) > .plateau, .gs-sorties.marche > .gs-sortie, .gs-champ:is(.glisse, .tout-de-suite) ~ .gs-sorties > .gs-sortie { transition: none; }
 .gs-champ :is(.plateau, .sol-en-image, .pions, .pion, .gs-noms) { will-change: transform; }
 .gs-champ.a-repeindre :is(.plateau, .pions, .pion, .gs-noms) { will-change: auto; }
 .sol-en-image { position: absolute; display: block; }
-.sol-en-image + .plateau-sol { visibility: hidden; }
+.gs-champ.se-peint > .plateau { opacity: 0; }
 .gs-champ .pion.marche .figurine { animation: gs-pas .33s ease-in-out infinite; }
 @keyframes gs-pas { 50% { transform: translateY(-5px); } }
 .gs-champ .pion .pv-fig { display: none; }

@@ -24,6 +24,7 @@ import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/st
 import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
+import { monterLeVoile } from './voile';
 import type { Retenu } from '../../src/hote/signalement';
 import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
@@ -331,11 +332,15 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     derriere.hidden = true;
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
-  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main. */
+  const voile = monterLeVoile(page);
+  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main ; le voile dit l'attente. */
   const mener = (reprise: Sauvegarde | null) => {
-    const { section, fermer } = sectionDuGroupe(seuil);
-    quitterLeTitre();
-    duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+    if (voile.tenu()) return;
+    voile.passer(() => {
+      const { section, fermer } = sectionDuGroupe(seuil);
+      quitterLeTitre();
+      duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+    }, { titre, sous: 'Ouverture de la campagne…' });
   };
   /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
    *  l'héberge. MyEdO/game#5325 */
