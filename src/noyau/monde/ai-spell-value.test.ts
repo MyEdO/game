@@ -57,8 +57,8 @@ const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, ...REGLES_D_INCANTATION],
   'etats.json': [
     ...ETATS_DU_COMBAT,
-    { ...ETAT, id: CONTROLE, label: 'Contrôle de test', aiThreat: 6 },
-    { ...ETAT, id: MINEUR, label: 'Contrôle mineur de test' },
+    { ...ETAT, id: CONTROLE, label: 'Contrôle de test', gating: { action: 'none' } },
+    { ...ETAT, id: MINEUR, label: 'État sans mécanique de test' },
     { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     { ...ETAT, id: 'extenue', label: 'Exténué de test', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },
   ],
@@ -128,12 +128,15 @@ describe('opValue — BUFF de combat = bénéfice marginal (armé > 0, désarmé
   });
 });
 
-describe('opValue — CONTRÔLE (condition) = aiThreat de etats.json', () => {
-  it('condition privée : la menace est la valeur lue dans son document d’État', () => {
-    expect(opValue(op({ op: 'condition', id: { id: CONTROLE } }), combatant(), combatant({ id: 'h' }), ctxOf())).toBe(6);
+describe('opValue — CONTRÔLE (condition) = ce que la donnée de l’État fait', () => {
+  it('un État qui prend l’Action vaut les coups que sa cible ne donne plus, rien contre qui n’en donne pas', () => {
+    const controle = op({ op: 'condition', id: { id: CONTROLE } });
+    const armee = combatant({ id: 'h', kind: 'heros', weapons: [MELEE] });
+    expect(opValue(controle, combatant(), armee, ctxOf())).toBeCloseTo(3 * expectedDamage(armee, combatant(), MELEE, { kind: 'melee' }, CAT), 10);
+    expect(opValue(controle, combatant(), combatant({ id: 'h', kind: 'heros' }), ctxOf())).toBe(0);
   });
-  it('État CONNU sans aiThreat → 1 (contrôle mineur, jamais 0) ; id hors du registre → lève (#1463 LD.1)', () => {
-    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h' }), ctxOf())).toBe(1);
+  it('un État CONNU sans mécanique ne vaut rien ; un id hors du registre lève (#1463 LD.1)', () => {
+    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h', kind: 'heros', weapons: [MELEE] }), ctxOf())).toBe(0);
     expect(() => opValue(op({ op: 'condition', id: { id: 'id-hors-registre' } }), combatant(), combatant({ id: 'h' }), ctxOf())).toThrow(t('etats.inconnu', { id: 'id-hors-registre' }));
   });
 });

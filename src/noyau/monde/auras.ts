@@ -58,7 +58,7 @@ const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
 
 /** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs, sans
  *  celles que ses États suspendent (`horsDesEtats`) ; celles de ses objets, `aurasDeLObjet`. */
-function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
+export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
   const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, porteeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
     ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),

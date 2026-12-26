@@ -920,6 +920,7 @@ import {
   passiveMods,
   passivePartLine,
 } from '../engine/trauma';
+import { surFichesFigees } from '../engine/fichesFigees';
 import {
   effectiveWeaponDamage,
   solideSaveThreshold,
@@ -9664,7 +9665,11 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
   return moveDeFuite ? { zonePosee: casesDuMouvement(scene, { ...battle, moveDeFuite }, enemy, cat) } : {};
 }
 
-export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { resolveTrapping: TrappingResolver } {
+export const buildAiInput = (enemy: Combatant, get: Get): EntreeDeLIA => surFichesFigees([enemy, ...get().battle!.combatants], () => entreeDeLIA(enemy, get));
+
+type EntreeDeLIA = EnemyTurnInput & { resolveTrapping: TrappingResolver };
+
+function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   const battle = get().battle!;
   const scene = get().scene!;
@@ -12317,12 +12322,13 @@ const estDisparu = (battle: BattleState | null, id: string): boolean => !!battle
  *  son camp et les coups de qui reste à son contact. LDB 48 l.679, l.725 ; CRB 071 l.319 */
 function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: OpDeTeleportation, p: Pt, cat: Catalogue): number {
   const { surLOccupant, surLesEngages } = op;
-  const menace = (etats: OpEtats): number => etats.reduce((n, id) => n + (entreeDe('etats', id, cat)?.aiThreat ?? 0), 0);
+  const menace = (etats: OpEtats, sur: readonly Combatant[]): number =>
+    sur.reduce((n, o) => n + harmOfOps(c, o, etats.map((id) => ({ op: 'condition', id: { id } })), cat, undefined), 0);
   const auContact = hostilesAuContactDe(scene, battle, c, p, cat);
   const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
-  return (surLesEngages?.depart ? menace(surLesEngages.etats) * hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat)).length : 0)
-    + (surLesEngages?.arrivee ? menace(surLesEngages.etats) * auContact.length : 0)
-    + (occupant ? menace(surLOccupant.etats) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
+  return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
+    + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
+    + (occupant ? menace(surLOccupant.etats, [occupant]) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
     - (surLesEngages?.arrivee ? 0 : auContact.reduce((n, o) => n + bestAttackEV(o, c, cat), 0));
 }
 
