@@ -2366,7 +2366,8 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "localisation": "corps"
+                  "localisation": "corps",
+                  "degats": true
                 }
               ]
             }
