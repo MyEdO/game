@@ -59,6 +59,7 @@ import {
   tenantEnPersonne,
   viderLePoste,
 } from './garde';
+import { changerDEmployeur, estLibre } from './franches';
 import { spawnEnemy } from './monde/spawn';
 import { passerALaFaction } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
@@ -118,8 +119,9 @@ function sesHommes(s: EnJeu, ref: RefDeChef): EffectifDuLieu {
 const lieuDuChef = (s: EnJeu, ref: RefDeChef): IdDeLieu | undefined =>
   ('lieu' in ref ? ref.lieu : compagnieParId(s, ref.compagnie)?.position?.lieu ?? s.tourDeCampagne?.trajets[ref.compagnie]?.vers.lieu);
 
-/** Le cran entre la faction que sert le chef `ref` et la partie `p` (`cranEntre`). PUR. */
-const cranDuChef = (s: EnJeu, ref: RefDeChef, p: Partie): Attitude => cranEntre(relationsDe(s), { faction: factionDuChef(s, ref) }, p);
+/** Le cran entre qui sert le chef `ref`, une faction ou la compagnie d'un joueur, et la partie `p` (`cranEntre`). PUR. */
+const cranDuChef = (s: EnJeu, ref: RefDeChef, p: Partie): Attitude =>
+  cranEntre(relationsDe(s), 'compagnie' in ref ? compagnieParId(s, ref.compagnie)! : { faction: factionDuChef(s, ref) }, p);
 
 /** Le camp que rejoint de lui-même le chef `ref` : la faction ennemie ou rivale de la sienne qui prend des captifs (`conduiteEnvers`) et compte des hommes au plus proche ; à défaut une
  *  neutre ; `undefined` : aucune. PUR. AA 04 l.32 */
@@ -135,7 +137,7 @@ export function campDAccueil(s: EnJeu, ref: RefDeChef): Camp | undefined {
   return faction === undefined ? undefined : { faction };
 }
 
-/** Le chef `ref` part au camp `camp`, absent : il déserte, avec ce qui le suit de ses hommes (`suivants`, à son Test), fait `defection` au journal. Le chef d'une garnison que suivent plus de
+/** Le chef `ref` part au camp `camp`, absent : il déserte, avec ce qui le suit de ses hommes (`suivants`, à son Test), tous ceux d'une compagnie franche, sous un contrat neuf (`changerDEmployeur`), fait `defection` au journal. Le chef d'une garnison que suivent plus de
  *  la moitié des siens, et que `livrer` n'en empêche pas, livre son lieu à une faction ennemie ou rivale, si nulle compagnie de son ancien camp ne s'y tient. AA 04 l.32 ; ADE II 08 l.56 */
 function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefined, livrer: boolean): void {
   if ('poste' in ref) rappelerLesEquipes(get, set, ref.lieu, [ref.poste]);
@@ -145,7 +147,8 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
   const hommes = sesHommes(s, ref);
   const nombre = nombreDHommes(hommes);
   const { skill, difficulty } = testDeRegle(REGLE_DES_CHEFS.id, 'suivre', cat);
-  const suivent = nombre === 0 ? 0 : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty, battleRng()).sl);
+  const franche = 'compagnie' in ref && compagnieParId(s, ref.compagnie)!.franche !== undefined;
+  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty, battleRng()).sl);
   const fideles = apresLesPertes(hommes, suivent);
   const partis = manquantsEntre(hommes, fideles);
   const servie = factionDuChef(s, ref);
@@ -156,6 +159,10 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
     ...(refuge === undefined ? {} : { refuge: designeLeLieu(s.worldMap, refuge) }),
   } });
   noterLEntente(get, set, [servie], camp?.compagnie !== undefined ? partiesDe(s, [camp.compagnie]) : camp?.faction !== undefined ? [{ faction: camp.faction }] : [], 'chefPerdu');
+  if ('compagnie' in ref && franche) {
+    dire();
+    return changerDEmployeur(get, set, ref.compagnie, camp?.compagnie !== undefined ? { compagnie: camp.compagnie } : { faction: garanti(camp?.faction, ref.compagnie, 'faction rejointe') });
+  }
   if ('compagnie' in ref) return passerAuCamp(get, set, ref.compagnie, garanti(camp?.faction, ref.compagnie, 'faction rejointe'), { fideles, partis, servie, depuis: lieuDuChef(s, ref), dire });
   const { lieu, poste } = ref;
   const chef = chefDuPoste(s, lieu, poste)!;
@@ -206,12 +213,22 @@ function passerAuCamp(get: Get, set: Set, id: IdDeCompagnie, faction: Id<'factio
 }
 
 /** Les chefs à la clôture d'un tour : leur semaine comptée (`compterLesChefs`), puis chacun à la loyauté rompue change de camp (`campDAccueil`), ou déserte ; une compagnie reste, faute de camp ou
- *  tant qu'elle attend un des siens captif. AA 04 l.32 ; AA 02 l.103 */
+ *  tant qu'elle attend un des siens captif. Une compagnie franche à vendre une semaine entière, un ennemi de qui l'emploie l'achète ; libre, elle attend qu'on l'engage.
+ *  AA 04 l.32, l.252 ; AA 02 l.103 */
 export function suivreLesChefs(get: Get, set: Set): void {
+  const aVendre = (s: EnJeu) => new Map(s.compagnies.flatMap((c) => {
+    const vie = c.franche && leChef(s, { compagnie: c.id })?.vie;
+    return vie && loyauteDuChef(vie, s.catalogue).palier.conduite === 'seVend' ? [[c.id, loyauteDuChef(vie, s.catalogue).depuis] as const] : [];
+  }));
+  const avant = aVendre(get());
   compterLesChefs(get, set);
+  const apres = aVendre(get());
+  const achetee = (id: IdDeCompagnie) => avant.has(id) && apres.has(id) && avant.get(id) !== apres.get(id);
   for (const ref of lesChefs(get())) {
     const s = get();
-    if (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite !== 'changeDeCamp') continue;
+    if ('compagnie' in ref && estLibre(compagnieParId(s, ref.compagnie)!)) continue;
+    const vendue = 'compagnie' in ref && achetee(ref.compagnie);
+    if (!vendue && loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite !== 'changeDeCamp') continue;
     const camp = campDAccueil(s, ref);
     if ('compagnie' in ref && (!camp || aDesCaptifs(s, ref.compagnie))) continue;
     changerDeCamp(get, set, ref, camp, true);
@@ -265,7 +282,7 @@ export const seigneurDe = (s: EnJeu, c: Compagnie, ref: RefDeChef): boolean =>
 
 /** Ce qui refuse à la compagnie `id` le geste `geste` envers le chef `chef` : la règle éteinte ; en combat, sous une rencontre révélée ; une compagnie inconnue ou hors carte ; nul chef de ce nom là où elle est. Puis, au
  *  geste : une fois par semaine, personne debout pour parler, une bourse trop courte ; un chef qui ne l'estime pas assez, d'une faction hostile, sans homme à donner, ou dont le poste refuse de servir ; un chef de son propre
- *  camp, encore loyal, ou rival, ou une compagnie qui n'a pas de camp à rejoindre ; un lieu qui n'est pas à elle, un poste supérieur tenu ; `null` : elle le fait. PUR. */
+ *  camp, encore loyal, ou rival, ou une compagnie qui n'a pas de camp à rejoindre, hors d'une franche, qui suit qui la paie ; un lieu qui n'est pas à elle, un poste supérieur tenu ; `null` : elle le fait. PUR. */
 export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, geste: GesteEnversUnChef): RaisonDuRefus | null {
   const cat = s.catalogue;
   if (!chefsLoyaux(s)) return { motif: 'regleEteinte', regle: { id: REGLE_DES_CHEFS.id } };
@@ -280,6 +297,8 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
   const { vie } = leChef(s, ref)!;
   const recent = (quand: number | undefined) => quand !== undefined && s.gameTime - quand < minutesParSemaine(cat);
   const faction = factionDuChef(s, ref);
+  const tenue = 'compagnie' in ref ? compagnieParId(s, ref.compagnie) : undefined;
+  const louee = tenue?.franche && tenue;
   switch (geste) {
     case 'parler': return recent(vie?.gestes?.[id]?.parole) ? { motif: 'dejaParle' } : membresDebout(s, id).length ? null : { motif: 'chefAbsent', compagnie };
     case 'present': return recent(vie?.gestes?.[id]?.present) ? { motif: 'dejaOffert' } : refusDuMontant(s, presentPour(s, ref), { compagnie: id });
@@ -289,10 +308,10 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
       if ('poste' in ref && postesRefuses(s, ref.lieu).includes(ref.poste)) return { motif: 'posteRefuseDeServir', poste: ref.poste };
       return hommesDeLAppel(s, ref) > 0 ? null : { motif: 'sansHommesADonner' };
     case 'debaucher':
-      if (seigneurDe(s, c, ref) || (faction !== undefined && faction === c.faction)) return { motif: 'sonPropreCamp' };
+      if (seigneurDe(s, c, ref) || (faction !== undefined && faction === c.faction) || (louee && (estLibre(louee) || louee.sert === id))) return { motif: 'sonPropreCamp' };
       if (!A_VENDRE.includes(loyauteDuChef(vie, cat).palier.conduite)) return { motif: 'chefLoyal' };
       if (estRival(vie, id, cat)) return { motif: 'chefRival' };
-      if ('compagnie' in ref && (c.faction === undefined || aDesCaptifs(s, ref.compagnie))) return { motif: 'sansCamp' };
+      if ('compagnie' in ref && ((c.faction === undefined && !louee) || aDesCaptifs(s, ref.compagnie))) return { motif: 'sansCamp' };
       return refusDuMontant(s, prixDuChef(s, ref), { compagnie: id });
     case 'promouvoir': return !seigneurDe(s, c, ref) ? { motif: 'lieuNonCommande', compagnie } : posteSuperieur(s, ref) ? null : { motif: 'posteSuperieurTenu' };
     case 'relever': return seigneurDe(s, c, ref) ? null : { motif: 'lieuNonCommande', compagnie };

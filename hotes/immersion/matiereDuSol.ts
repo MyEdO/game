@@ -10,9 +10,11 @@ import {
 import { ABRIS, FORME_DE_LA_RUE, type Atmosphere } from './atmosphere';
 import { BORD_AU_PLUS_M, type ChampDuSol } from './champDuSol';
 import { CHAMP } from './matieres';
+import { CHEMIN, type NatureDuSol, RIVE_M } from './prairie';
 
-/** Ce que la matière peint d'un terrain : ses images, sa teinte, et s'il est dur (`terrains.built`). */
-export interface TerrainPeint { albedo: Texture | null; relief: Texture | null; teinte: string; dur: boolean }
+/** Ce que la matière peint d'un terrain : ses images, sa teinte, s'il est dur (`terrains.built`), et sa nature : une nappe d'eau,
+ *  qui ride et reflète entre ses rives, un chemin, que les roues creusent, un pré, ou une terre battue. */
+export interface TerrainPeint { albedo: Texture | null; relief: Texture | null; teinte: string; dur: boolean; nature?: NatureDuSol }
 
 const COTE_DES_IMAGES = 1024;
 
@@ -69,9 +71,17 @@ const FRAGMENTS = (n: number) => `
  uniform vec3 origine;
  uniform vec3 teintes[${n}];
  uniform float durs[${n}];
+ uniform float nappes[${n}];
+ uniform float chemins[${n}];
+ uniform float pres[${n}];
+ uniform float terres[${n}];
  vec3 couleurDuSol;
  vec3 bosseDuSol;
  float durDuSol;
+ float nappeDuSol;
+ float cheminDuSol;
+ float preDuSol;
+ float terreDuSol;
  /* Le rang du terrain d'un texel, puis la distance (m) à sa limite. */
  vec2 solDuTexel(ivec2 i) {
    return texelFetch(terrainsDuSol,clamp(i,ivec2(0),textureSize(terrainsDuSol,0)-1),0).rg*vec2(255.,${BORD_AU_PLUS_M.toFixed(1)});
@@ -88,6 +98,10 @@ const FRAGMENTS = (n: number) => `
    couleurDuSol+=part*vu*teintes[k];
    bosseDuSol+=part*relief;
    durDuSol+=part*durs[k];
+   nappeDuSol+=part*nappes[k];
+   cheminDuSol+=part*chemins[k];
+   preDuSol+=part*pres[k];
+   terreDuSol+=part*terres[k];
  }
 `;
 const PEINTURE = `
@@ -102,7 +116,7 @@ const PEINTURE = `
  vec2 dehors=versLaRue/max(length(versLaRue),.001);
  float leLong=dot(lieu,vec2(-dehors.y,dehors.x));
  float large=grain(lieu*.17),moyen=grain(lieu*.9),menu=grain(lieu*3.7),fin=grain(lieu*14.);
- couleurDuSol=vec3(0.);bosseDuSol=vec3(0.);durDuSol=0.;
+ couleurDuSol=vec3(0.);bosseDuSol=vec3(0.);durDuSol=0.;nappeDuSol=0.;cheminDuSol=0.;preDuSol=0.;terreDuSol=0.;
  vec2 dansLeChamp=(lieu-cadreDuChamp.xy)/cadreDuChamp.z*vec2(textureSize(terrainsDuSol,0))-.5+(vec2(grain(lieu*1.9),grain(lieu*1.9+17.))-.5)*mix(.3,1.9,smoothstep(.1,.5,use));
  ivec2 coin=ivec2(floor(dansLeChamp));
  vec2 part=fract(dansLeChamp);
@@ -123,6 +137,28 @@ const PEINTURE = `
  vec2 pente=vec2(0.);
  float presDeLOeil=1.-smoothstep(.02,.12,finesse);
  couleurDuSol*=(.56+.34*large+.26*moyen)*(.85+.3*menu);
+ /* Un pré, sous ses touffes et au-delà d'elles : fauché, gras, brûlé de soleil. */
+ float prairial=preDuSol*smoothstep(.3,2.5,mur),sec=smoothstep(.3,.7,grain(lieu*.021)*.7+grain(lieu*.07)*.3);
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.026,.041,.009),vec3(.056,.061,.016),sec)*(.32+.36*moyen+.3*menu+.26*fin),prairial*.94);
+ /* Un chemin : la terre que les roues creusent, la bande d'herbe qu'elles épargnent, ses bords mangés, ses cailloux. */
+ float versLeBord=abs(versLaLimite)+.3*(moyen-.5)+.22*(menu-.5);
+ vec2 ornieres=vec2(versLeBord-.76,versLeBord-2.55)/.2;
+ vec2 creux=exp(-ornieres*ornieres);
+ float roues=cheminDuSol*(creux.x+creux.y)*(.55+.45*large);
+ float enherbe=cheminDuSol*max(1.-smoothstep(${CHEMIN.bordM.toFixed(2)}-.2,${CHEMIN.bordM.toFixed(2)}+.05,versLeBord),smoothstep(${CHEMIN.bandeM[0].toFixed(2)},${CHEMIN.bandeM[0].toFixed(2)}+.2,versLeBord)*(1.-smoothstep(${CHEMIN.bandeM[1].toFixed(2)}-.2,${CHEMIN.bandeM[1].toFixed(2)},versLeBord))*smoothstep(.36,.52,grain(lieu*.23)));
+ couleurDuSol=mix(couleurDuSol,vec3(.085,.057,.032)*(.6+.55*moyen+.4*menu)*(.8+.4*fin),max(cheminDuSol,terreDuSol*.8)*.92);
+ couleurDuSol=mix(couleurDuSol,vec3(.055,.072,.02)*(.55+.6*menu+.4*fin),enherbe*(.55+.45*menu));
+ couleurDuSol*=1.-.62*roues;
+ /* Les galets et les cailloux, un par maille. */
+ float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,terreDuSol*.22*smoothstep(.35,.6,large)),rivage*.8);
+ vec2 roule=vec2(0.);
+ if(cailloute>.01&&finesse<.05) for(int i=0;i<2;i++) {
+   vec2 maille=lieu/(i==0?.13:.071)+float(i)*vec2(.37,.71),carre=floor(maille),au=fract(maille)-.5-.3*(vec2(rand2(carre),rand2(carre+3.))-.5);
+   float sort=rand2(carre+11.),gros=.16+.2*sort,d=length(au*vec2(1.,.8+.6*rand2(carre+5.)))/gros,la=step(rand2(carre+17.),cailloute)*(1.-smoothstep(.85,1.05+finesse*6.,d))*(1.-smoothstep(.02,.05,finesse));
+   couleurDuSol=mix(couleurDuSol,mix(vec3(.2,.185,.155),vec3(.12,.1,.08),fract(sort*9.))*(.7+.5*fin)*(1.-.35*d*d),la);
+   roule+=la*au/gros*.8;
+ }
+ pente+=roule;
  /* La crotte des rues : elle réchauffe la pierre, elle noircit la boue qu'on piétine. */
  float gadoue=(1.-durDuSol)*smoothstep(.55,1.,use);
  couleurDuSol*=mix(vec3(1.),vec3(.78,.66,.5),durDuSol*(.6+.4*use))*mix(vec3(1.),vec3(.42,.32,.23),gadoue);
@@ -151,7 +187,7 @@ const PEINTURE = `
  float ecartRoue=mur+.35*(grain(vec2(leLong*.21,7.))-.5);
  vec2 roue=vec2(ecartRoue-1.6,ecartRoue-2.95)/.14;
  vec2 fond=exp(-roue*roue);
- float orniere=(1.-durDuSol)*net*(fond.x+fond.y)*smoothstep(.3,.55,use)*smoothstep(.25,.5,grain(vec2(leLong*.13,mur*.4)));
+ float orniere=(1.-durDuSol)*(1.-cheminDuSol)*net*(fond.x+fond.y)*smoothstep(.3,.55,use)*smoothstep(.25,.5,grain(vec2(leLong*.13,mur*.4)));
  pente+=versLaRue*orniere*dot(roue,vec2(fond.x>fond.y?1.:0.,fond.x>fond.y?0.:1.))*.3;
  couleurDuSol*=1.-.42*orniere;
  /* La terre et la mousse au pied des murs. */
@@ -172,10 +208,18 @@ const PEINTURE = `
  couleurDuSol*=mix(.42,1.,smoothstep(-.1,1.5,mur));
  float humidite=wet*expositionAuCiel(site-origine);
  float eau=flaque(lieu)*expositionAuCiel(site-origine)*(1.-bordure);
- eau=max(eau,smoothstep(.2,.7,humidite)*smoothstep(.45,.75,orniere+trou*.8+moyen*.25));
+ eau=max(eau,smoothstep(.2,.7,humidite)*smoothstep(.45,.75,orniere+.8*roues+trou*.8+moyen*.25));
  eau=max(eau,gadoue*smoothstep(.45,.62,large)*smoothstep(.35,.7,orniere+.35*moyen)*(1.-pied));
  float moite=clamp(humidite*(.75+.5*large)+.2*rigole+.45*gadoue,0.,1.);
  couleurDuSol*=mix(vec3(1.),vec3(.52,.51,.5),moite)*mix(1.,.55,eau);
+ /* Une nappe : sa rive de vase et de galets, son fond clair au bord, sombre au large, ses rides au fil du temps, plates au loin. */
+ float mouille=nappeDuSol*smoothstep(${RIVE_M.toFixed(2)}-.12,${RIVE_M.toFixed(2)}+.12,versLeBord),profonde=smoothstep(${RIVE_M.toFixed(2)},${RIVE_M.toFixed(2)}+1.1,versLeBord);
+ couleurDuSol=mix(couleurDuSol,mix(terreux*(.5+.4*moyen),couleurDuSol,.35+.5*step(.001,dot(roule,roule))),nappeDuSol*(1.-mouille));
+ couleurDuSol=mix(couleurDuSol,mix(couleurDuSol*vec3(.42,.44,.34),vec3(.044,.038,.024)*(.7+.6*moyen),.35+.65*profonde),mouille);
+ moite=max(moite,nappeDuSol*smoothstep(.2,.7,versLeBord));
+ eau=max(eau,mouille);
+ vec2 onde=lieu*2.3+clock*vec2(.21,.13),onde2=lieu*5.1-clock*vec2(.17,.31);
+ vec2 rides=mouille*(1.-smoothstep(.05,.6,finesse))*(.09*(vec2(grain(onde),grain(onde+31.))-.5)+.05*(vec2(grain(onde2),grain(onde2+17.))-.5));
  diffuseColor.rgb=couleurDuSol;
 `;
 
@@ -193,6 +237,7 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
       terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, humus: { value: humus },
       origine: { value: new Vector3(origine.x, 0, origine.z) },
       teintes: { value: terrains.map((t) => new Color(t.teinte)) }, durs: { value: terrains.map((t) => Number(t.dur)) },
+      ...Object.fromEntries((['nappe', 'chemin', 'pre', 'terre'] as const).map((nature) => [`${nature}s`, { value: terrains.map((t) => Number(t.nature === nature)) }])),
     });
     s.vertexShader = 'uniform vec3 origine;\n' + SOMMETS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n site=(modelMatrix*vec4(transformed,1.)).xyz+origine;');
     s.fragmentShader = 'uniform float wet,clock,rain;\n' + CHAMP + ABRIS + FORME_DE_LA_RUE + FRAGMENTS(terrains.length) + s.fragmentShader
@@ -202,11 +247,13 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
        vec3 debout=inverseTransformDirection(normal,viewMatrix);
        vec3 bosse=normalize(bosseDuSol);
        debout=normalize(debout+vec3(bosse.x*1.1-pente.x,0.,-bosse.y*1.1-pente.y));
-       debout=normalize(mix(debout,vec3(0.,1.,0.),eau*.92));
+       debout=normalize(mix(debout,vec3(0.,1.,0.),eau*.92)+vec3(rides.x,0.,rides.y));
        normal=normalize((viewMatrix*vec4(debout,0.)).xyz);`)
+      // L'herbe et la terre sèche ne renvoient presque rien du ciel, une eau vaseuse la moitié.
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=mix(.12,1.,max(durDuSol,max(eau,moite))*(1.-.55*nappeDuSol));')
       .replace('#include <opaque_fragment>', `
        float rasance=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-       outgoingLight+=vec3(.23,.315,.38)*eau*(.10+.76*rasance)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
+       outgoingLight+=vec3(.23,.315,.38)*eau*mix(.10+.76*rasance,.05+.55*rasance,nappeDuSol)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
        #include <opaque_fragment>`);
   };
   return m;

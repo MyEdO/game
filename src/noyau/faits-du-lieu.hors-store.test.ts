@@ -26,6 +26,7 @@ import { actorIn } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { carteEcrite } from './worldMap';
+import { PASSE } from './laissezPasser.testkit';
 
 const SORT = 'sort-du-lieu-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
@@ -52,7 +53,7 @@ function lance(condition: Condition, etat: Partial<EtatDeJeu> = {}, cible: Parti
   const banc = ouvrirLeBanc({ catalogue: sousLe(condition) });
   banc.setState({ mode: 'battle', scene: dehors(), gameTime: MIDI, lightLevel: 0, party: [], journal: [], battle: bataille(corps('mage', 0), corps('cible', 1, cible, 'ennemi')), ...etat });
   const avant = effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue);
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [lu(banc, 'cible')], entreeDe('spells', SORT, banc.getState().catalogue)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
+  applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'cible')], entreeDe('spells', SORT, banc.getState().catalogue)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
   return effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue) === avant + 30;
 }
 

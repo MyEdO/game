@@ -99,6 +99,8 @@ export const TYPES = {
   crewRole: { espace: 'crew-roles.json', catalogue: 'rôles d’équipage' },
   crewTestType: { espace: 'crew-test-types.json#types', catalogue: 'types de Test d’équipage' },
   table: { espace: 'tables.json', catalogue: 'tables' },
+  // Lustria 84 l.11 ; MyEdO/game#5274
+  tableDeSites: { espace: 'sites.json', catalogue: 'tables de sites' },
   mutation: { espace: 'mutations.json', catalogue: 'mutations' },
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
@@ -136,7 +138,7 @@ export const TYPES = {
   riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
-  // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
+  // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
@@ -199,7 +201,7 @@ export const TYPES = {
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
-  // MDG 12 l.131-133 ; MDG 13 l.17-19 ; #7491
+  // MDG 12 l.133-135 ; MDG 13 l.17-19 ; #7491
   propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
   // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
   localisationDeCoque: { espace: 'localisations-de-coque.json', catalogue: 'localisations de coque' },

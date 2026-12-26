@@ -27,6 +27,7 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 //    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
 //  - `jouerLeGainDeCorruption` (triggeredEffects) : le gain de Corruption, en combat comme hors combat ;
 //  - `jouerLeDelit` (triggeredEffects) : le délit qu'un héros commet ;
+//  - `jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation` (triggeredEffects) : l'acte accompli ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
 //  - `franchirLesAuras` (entreeDansLAura) : l'entrée dans une aura, aux effets de cette aura seule. DPG 34 l.331

@@ -102,8 +102,8 @@ describe('Ghyran, le Domaine de la Vie', () => {
 
   it('Trouver des lignes de force : +2 DR à l’Orientation qui les localise, à elle seule (VDM 06 l.506)', () => {
     const { qui } = lancer(auCombat(), 'trouver-des-lignes-de-force-telluriques');
-    const dr = (contexte?: 'magieLocalisee') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
-    expect([dr('magieLocalisee'), dr()]).toEqual([[2], []]);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 });
 

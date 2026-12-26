@@ -5,8 +5,11 @@ import { estObjet } from './objet.mjs';
 /** Un stockage clé → chaîne, synchrone : le sous-ensemble de `Storage` que lisent et écrivent ses sites (#3041). */
 export type Stockage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/** Un stockage que l'on lit. */
+type Lisible = Pick<Stockage, 'getItem'>;
+
 /** Le texte stocké sous `cle` ; `null` s'il est absent, ou si le stockage est indisponible (absent ou qui lève). */
-export function lireLeTexte(stockage: Stockage | null, cle: string): string | null {
+export function lireLeTexte(stockage: Lisible | null, cle: string): string | null {
   try {
     return stockage?.getItem(cle) ?? null;
   } catch {
@@ -15,7 +18,7 @@ export function lireLeTexte(stockage: Stockage | null, cle: string): string | nu
 }
 
 /** Écrit `texte` sous `cle` ; `false` si le stockage est indisponible (absent, plein ou qui lève). */
-export function ecrireLeTexte(stockage: Stockage | null, cle: string, texte: string): boolean {
+export function ecrireLeTexte(stockage: Pick<Stockage, 'getItem' | 'setItem'> | null, cle: string, texte: string): boolean {
   if (!stockage) return false;
   try {
     stockage.setItem(cle, texte);
@@ -73,7 +76,7 @@ export function quiComprime(stockage: Stockage | null): Stockage | null {
 
 /** La valeur JSON de `cle` dans `stockage` ; `undefined` si elle est absente, illisible, ou si le stockage est
  *  indisponible. */
-function lireLeJson(stockage: Stockage | null, cle: string): unknown {
+function lireLeJson(stockage: Lisible | null, cle: string): unknown {
   const raw = lireLeTexte(stockage, cle);
   try {
     return raw ? (JSON.parse(raw) as unknown) : undefined;
@@ -85,7 +88,7 @@ function lireLeJson(stockage: Stockage | null, cle: string): unknown {
 /** La valeur JSON de `cle` dans `stockage` quand c'est un dictionnaire (objet, hors tableau) ; `null` sinon :
  *  absente, illisible, d'une autre forme, ou stockage indisponible. Ses VALEURS restent à valider par
  *  l'appelant, contre son registre (#2404). */
-export function lireDictionnaire(stockage: Stockage | null, cle: string): Readonly<Record<string, unknown>> | null {
+export function lireDictionnaire(stockage: Lisible | null, cle: string): Readonly<Record<string, unknown>> | null {
   const o = lireLeJson(stockage, cle);
   return estObjet(o) ? o : null;
 }

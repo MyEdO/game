@@ -42,6 +42,7 @@ import { careerTalentAdditions } from '../engine/talentEffects';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -76,7 +77,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2,
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
-  applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
+  applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
@@ -329,7 +330,7 @@ describe('Shallya', () => {
   });
   it.each([[true, true], [false, false]])('Innocence immaculée, Maladresse %s : Corruption au lanceur et à la cible %s', (isFumble, gagnee) => {
     const b = ouvrir('4e', [mage({ corruption: 0 } as never), pion('h', 'heros', 6, { corruption: 1 } as never)]);
-    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'innocence-immaculee'), { ...jet(-3), cast: false, roll: 99, isFumble }, false, undefined, {});
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'innocence-immaculee'), { ...jet(-3), cast: false, roll: 99, isFumble }, false, undefined, {});
     draineCascade(b.getState, 80);
     expect([lu(b, 'mage').corruption! > 0, lu(b, 'h').corruption! > 1]).toEqual([gagnee, gagnee]);
   });

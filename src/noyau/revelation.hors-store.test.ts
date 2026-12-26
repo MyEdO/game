@@ -30,6 +30,7 @@ import { seLitAuSiege, texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { rendreLaCarte } from '../../hotes/texte/vue';
+import { PASSE } from './laissezPasser.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, op: object, champs: object = {}) =>
@@ -77,7 +78,7 @@ const lu = (banc: Banc, id: string): Combatant => {
 const item = (banc: Banc, id: string, uid: string): ItemInstance | undefined => lu(banc, id).items?.find((i) => i.uid === uid);
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 const lancer = (banc: Banc, cible: Combatant, s: { id: string }, objetVise?: string): void => {
-  applyCast(banc.getState, banc.setState, lu(banc, 'mage'), [cible], sort(banc, s), jet(), false, undefined, objetVise === undefined ? {} : { objetsVises: { [cible.id]: objetVise } });
+  applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [cible], sort(banc, s), jet(), false, undefined, objetVise === undefined ? {} : { objetsVises: { [cible.id]: objetVise } });
   draineCascade(banc.getState);
 };
 /** Tout ce que le siège local de `s` lit du journal et du combat. */

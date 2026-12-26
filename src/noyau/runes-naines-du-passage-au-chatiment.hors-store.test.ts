@@ -35,6 +35,7 @@ import { applyShipPostes } from './monde/shipPostes';
 import { depotsDeLaPeriode, revenusDeLaPeriode } from './verdictsDInterlude';
 import { combattantEnVue } from './visionDuGroupe';
 import { spectateurDe } from './visionState';
+import { PASSE } from './laissezPasser.testkit';
 
 const JOUR = 12 * 60;
 const [PASSAGE, VERROU, VERITE, LENTEUR, CACHE, LOIN, CHATIMENT] = ['rune-maitresse-de-passage', 'rune-de-verrouillage', 'rune-de-verite', 'rune-de-lenteur', 'rune-maitresse-de-dissimulation', 'rune-de-vision-lointaine', 'rune-de-chatiment'];
@@ -143,7 +144,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
       const avant = [vu('piece'), vu('servant')];
       const servant = lu(b, 'servant');
       const arme = servant.weapons.find((w) => w.uid === poste.item.uid)!;
-      applyAttackResult(b.getState, b.setState, servant, lu(b, 'h'), arme, { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST });
+      applyAttackResult(b.getState, b.setState, servant, lu(b, 'h'), arme, { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST }, { suite: { passe: PASSE } });
       return [...avant, vu('piece')];
     };
     const [CLAIR, MASQUE] = [[false, true, false], [true, false, true]];
@@ -161,7 +162,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const REUSSIE: CastResult = { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false };
     const lance = (n: number, sort: string, res = REUSSIE, x = 2) => {
       const b = banc([corps('porteur', 0, { items: n ? [grave(CHATIMENT, n)] : [] }), corps('mage', x, { kind: 'ennemi' })]);
-      applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'mage')], entreeDe('spells', sort, cat) as unknown as SpellData, { ...res, niRequired: 6 }, false);
+      applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'mage')], entreeDe('spells', sort, cat) as unknown as SpellData, { ...res, niRequired: 6 }, false);
       return flammes(lu(b, 'mage'));
     };
     it('le Sort de Nécromancie lancé dans l’aura enflamme son lanceur, une fois par rune', () => {

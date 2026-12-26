@@ -271,4 +271,8 @@ describe('losBlockingTiles — seules les zones opaques bloquent la vue', () => 
     ], null);
     expect(tiles).toEqual([{ x: 1, y: 1 }]);
   });
+  it('percée, elle ne bloque plus ; en l’air, chaque case dit son altitude (DPG 34 l.183 ; LDB 85 l.437)', () => {
+    const fumees = [{ label: 'Au sol', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds' as const, left: 2 }, blocksLoS: true }, { label: 'En l’air', tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds' as const, left: 2 }, blocksLoS: true, vapeur: true, altitude: 90 }];
+    expect([losBlockingTiles(fumees, null), losBlockingTiles(fumees, 'toutes')]).toEqual([[{ x: 1, y: 1 }, { x: 2, y: 2, altitude: 90 }], [{ x: 1, y: 1 }]]);
+  });
 });

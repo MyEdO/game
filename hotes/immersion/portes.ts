@@ -93,7 +93,7 @@ export async function poserLesPortes(
     const x = b.x - a.x, z = b.z - a.z;
     return matrice.set(
       x, 0, -z / p.largeur, a.x - origine.x,
-      0, p.hauteur, 0, niveauDe(p) + (p.baseM ?? 0) + (p.leveeM ?? 0) * fraction,
+      0, p.hauteur - (p.repliM ?? 0) * fraction, 0, niveauDe(p) + (p.baseM ?? 0) + (p.leveeM ?? 0) * fraction,
       z, 0, x / p.largeur, a.z - origine.z,
       0, 0, 0, 1,
     );

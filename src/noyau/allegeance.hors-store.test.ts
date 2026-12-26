@@ -27,9 +27,10 @@ import { butinDesVaincus, avantLesPertes, pertesDuCombat } from './combatEffects
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { initialNet } from './etat';
-import { aiDriven, controlsActive, controlsCombatant, intentAllowedFor, pilotedByHuman } from './netOwnership';
+import { aiDriven, controlsCombatant, intentAllowedFor, pilotedByHuman } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { applySummon } from './summonFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -44,7 +45,7 @@ const s = () => banc.getState();
 const lu = (id: string): Combatant => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const lancer = (id: string, de: string, sur: string): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu(de), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu(de), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
 };
 /** Deux héros (`h1`, `h2`) face à deux ennemis, le tour à `h1`. */
 let e1: string;
@@ -160,7 +161,7 @@ describe('la conduite', () => {
     lancer('emprise', 'h2', e1);
     donnerUnTourNeuf(banc, e1);
     expect(siegeDe(s(), e1)).toBe(1);
-    expect([intentAllowedFor(s(), 1, 'terminerLeTour', []), intentAllowedFor(s(), 0, 'terminerLeTour', []), controlsActive(s())]).toEqual([true, false, false]);
+    expect([intentAllowedFor(s(), 1, 'terminerLeTour', []), intentAllowedFor(s(), 0, 'terminerLeTour', []), controlsCombatant(s(), lu(e1))]).toEqual([true, false, false]);
     lancer('emprise', e2, 'h2');
     expect([aiDriven(s(), lu('h2')), siegeDe(s(), 'h2')]).toEqual([true, 1]);
   });
@@ -217,8 +218,8 @@ describe('la fin du combat', () => {
 
   it('le butin et les pertes lisent le camp de nature', () => {
     lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
-    const butin = () => { let n = 0; return butinDesVaincus(s().battle!.combatants, ((p: string) => `${p}-${n++}`) as never, CAT); };
-    const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, CAT);
+    const butin = () => { let n = 0; return butinDesVaincus(s().battle!.combatants, 'hostile', ((p: string) => `${p}-${n++}`) as never, CAT); };
+    const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;
     const avant = [butin(), pertes()];
     expect(avant.map((x) => x.length)).toEqual([1, 1]);

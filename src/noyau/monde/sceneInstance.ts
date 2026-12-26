@@ -146,7 +146,7 @@ export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undef
 
 /** La scène courante `courante` de la scène auteur `auteur` dont les navires deviennent `navires` : sa mutation
  *  (`mutationDeLaScene`) rejouée sur la base aux nouvelles poses (`sceneDeBase`), ce que les ponts d'un navire qui la
- *  quitte y posaient parti avec eux. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
+ *  quitte y posaient parti avec eux, l'état magique du lieu gardé. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
 export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
   const m = mutationDeLaScene(courante, auteur, cat);
   const apres = sceneDeBase(auteur, navires, cat);
@@ -167,7 +167,7 @@ export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navire
       ...navires.filter((e) => !memeJsonCanonique(deLAuteur.get(e.id), e)),
     ],
   };
-  return applyMutation(structuredClone(apres), mutation, undefined, cat);
+  return { ...applyMutation(structuredClone(apres), mutation, undefined, cat), ...(courante.magie && { magie: courante.magie }) };
 }
 
 /** La scène courante `courante` de la scène auteur `auteur`, son navire posé `id` à la pose `vers` (`sceneAuxNavires`) :

@@ -24,7 +24,7 @@ import { idDeFixture } from './idDeFixture.testkit';
  * - `empreint-de-la-magie` (EDOC 13 « Influence Maléfique de Tzeentch » l.248-258) : octroyé comme
  *   effet d'Incantation imparfaite dans une zone influencée par Tzeentch — mécanique de scène de
  *   campagne (« Main pourpre ») non authorée dans `src/scenes/`. `codexOnly:true`.
- * - `magie-du-chaos` (LDB 10 l.702-710 ; carrière concrète EDOC 13 l.137 « Magus du Culte de
+ * - `magie-du-chaos` (LDB 10 l.703-711 ; carrière concrète EDOC 13 l.137 « Magus du Culte de
  *   Tzeentch — destinée uniquement aux PNJ … utilisée par les PJ avec la permission du MJ ») : AUCUNE
  *   carrière/mutation de nos livres ne l'accorde à un PJ (vérifié `careerLevels.json`/mutations table
  *   Physique+Mentale EDOC 12 — aucune entrée « Magie du Chaos », seule « Fuite aethyrique » octroie
@@ -47,7 +47,7 @@ import { idDeFixture } from './idDeFixture.testkit';
  * comme `AdvancementRef` (espèces/carrières).
  *
  * Curation VDM (#734, 2026-07-26) — −7 : les 8 tables « Marques Arcaniques de <Vent> » (`tables.json`,
- * `VDM 04 l.156` … `VDM 11 l.142`) octroient chacune son Talent *Empreint* en rangée 10 (op
+ * `VDM 04 l.156` … `VDM 11 l.144`) octroient chacune son Talent *Empreint* en rangée 10 (op
  * `grantTalent`) → 8 → 1. Le graphe lit `tables.json` comme source d'octroi
  * (`obtainabilityGraph.ts`, tag `table:<id>`) ; câblage prouvé par `vdm-marques-arcaniques.test.ts`.
  * `talent-aleatoire` passe `codexOnly` (cf. ci-dessus) → 1 → 0.

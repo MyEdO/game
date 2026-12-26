@@ -1,0 +1,328 @@
+/** La campagne de Mordheim sans écran (MyEdO/game#5215) : son ouverture au 6 Pflugzeit 2512, chaque lieu de sa carte, une
+ *  semaine où l'IA mène les huit bandes, la garde des menaces, les camps sans bataille, la paie de la Fosse,
+ *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille de chaque camp, chaque fin et leur priorité, et la
+ *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { FaitDuTour, SaveGame } from '../../../src/noyau';
+import { candidatsOfferts, effectifDeLaCompagnie, exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate, totalDesBourses } from '../../../src/noyau';
+import { rollTableStep } from '../../../src/noyau/cascade';
+import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
+import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
+import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
+import { makeRNG } from '../../../src/engine/dice';
+import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { auSiege } from '../../../src/hote/geste.testkit';
+import type { Bouton, Jeu } from '../../../src/hote/elements';
+import { jouerLeJeu, type CoupJoue, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { choisirSansJoueur } from '../../../src/hote/rencontre';
+import { jouerLaPremiereRencontre, jouerLeTourDeCampagne } from '../../../src/hote/tour';
+import type { Id } from '../../../src/data/schemas/grammaire/ref';
+import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
+import { IDS_DES_BANDES, LIVRE } from '../livre';
+import { JEU, partie } from '../partie';
+import { tableTotale } from '../../../src/lib/tableTotale';
+import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+
+const DATE = '2026-01-01T00:00:00.000Z';
+const BANDE = 'bande-de-mordheim';
+const RIVALES: readonly string[] = IDS_DES_BANDES.filter((f) => f !== BANDE);
+/** Les camps hors les murs, et la garde de chaque quartier tenu au départ. */
+const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
+const MENACES = {
+  palais: 'courtisans-mutes', geoles: 'forcats-evades', cimetiere: 'morts-sans-repos', marche: 'la-bete', amphitheatre: 'gladiateurs-mutes', fosse: 'choses-du-bois-mort',
+};
+const GARDES: Readonly<Record<string, string>> = {
+  ...MENACES, executions: 'repurgateurs', 'temple-de-morr': 'morts-vivants', roc: 'soeurs-de-sigmar', quais: 'culte-des-possedes', 'quartier-pauvre': 'clan-eshin',
+  'manoir-des-sorciers': 'mercenaires-de-marienburg', 'porte-ouest': 'peaux-vertes',
+};
+
+type Donnees = SaveGame['data'];
+type Compagnie = Donnees['compagnies'][number];
+
+let base: SaveGame;
+let bande: Compagnie['id'];
+const parties: PartieDeLHote[] = [];
+/** La sauvegarde `save` rouverte, sa partie fermée à la fin de la suite. */
+const rouvrir = (save: SaveGame): PartieDeLHote => {
+  const lue = lireSave(exporterLaSauvegarde(save), null, composerLeJeu(JEU.composition));
+  if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+  const o = recharger(lue);
+  parties.push(o);
+  return o;
+};
+/** Le tenant `faction` d'un lieu, `null` : personne. */
+const tenu = (faction: string | null) => faction && { faction: { id: faction } };
+/** La campagne `depuis` (neuve sans argument) où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, et les seuls tenants
+ *  `tenants`, sans aucune fin hors `avecSesFins`, son tour commencé à la minute `debut` et tiré à la graine `graine`. */
+function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { depuis = base, debut = depuis.data.gameTime as number, graine = depuis.data.tourDeCampagne!.graine, avecSesFins = false }: { depuis?: SaveGame; debut?: number; graine?: number; avecSesFins?: boolean } = {}): PartieDeLHote {
+  const save = structuredClone(depuis);
+  const d = save.data as unknown as Record<string, unknown> & Pick<Donnees, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tourDeCampagne'> & { campaignDoc: { narratif: { clotures: unknown[] } } };
+  d.compagnies = d.compagnies.filter((c) => c.id === d.compagnieDuGroupe || c.candidats || (c.faction !== undefined && c.faction in gardees))
+    .map((c) => (c.id === d.compagnieDuGroupe || c.candidats ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
+  d.tenants = Object.fromEntries(d.worldMap!.places.map((p) => [p.id, tenu(tenants[p.id] ?? null)]));
+  if (!avecSesFins) d.campaignDoc.narratif.clotures = [];
+  const jour = Math.floor(debut / MINUTES_PER_DAY);
+  Object.assign(d, { gameTime: debut, lastUpkeepDay: jour, derniereAubeDeLaReserve: jour, lastNightDay: jour, tourDeCampagne: { ...d.tourDeCampagne!, debut, graine } });
+  return rouvrir(save);
+}
+/** L'instant où se lève le drapeau de Mittherbst, le dernier effet daté de l'ouverture. */
+const jourDuDrapeau = (s: Pick<Donnees, 'scheduledEffects'>) => Math.max(...s.scheduledEffects.map((e) => e.executeAt));
+const SEMAINE = 8 * MINUTES_PER_DAY;
+const jouer = (o: PartieDeLHote) => jouerLeTourDeCampagne(o, JEU, { choisir: choisirSansJoueur });
+const compagnie = (o: PartieDeLHote, faction: string) => o.partie.etat().compagnies.find((c) => c.faction === faction && c.id !== o.partie.etat().compagnieDuGroupe)!;
+const faits = <G extends FaitDuTour['genre']>(o: PartieDeLHote, genre: G) =>
+  o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === genre ? [fait as Extract<FaitDuTour, { genre: G }>] : []));
+
+beforeAll(() => {
+  const { o, bande: id } = campagneSansJoueur(1, BANDE);
+  bande = id;
+  base = sauver(o, DATE);
+  o.partie.fermer();
+  return () => parties.forEach((p) => p.partie.fermer());
+}, 60_000);
+
+describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
+  sousLaCadence('auto');
+
+  it('s’ouvre sans refus sur la carte, au 6 Pflugzeit 2512, la bande à Essen ralliée à sa faction, chaque garde à son quartier, et Mittherbst à venir', () => {
+    const o = ouvrirLaCampagne(1, [BANDE]);
+    parties.push(o);
+    const s = o.partie.etat();
+    expect(toDate(s.gameTime)).toMatchObject({ year: 2512, day: 6, mois: { id: 'pflugzeit' } });
+    expect([s.screen, s.worldMap!.depart?.id, s.tourDeCampagne?.numero]).toEqual(['campaign', 'bourg', 1]);
+    expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)).toMatchObject({ faction: BANDE, position: { lieu: 'bourg' } });
+    expect(Object.fromEntries(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => [c.position!.lieu, c.faction]))).toEqual(GARDES);
+    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ year: 2512, intercalaire: { id: 'mittherbst' } });
+  }, 60_000);
+
+  it('le tour où tombe Mittherbst lève son drapeau', () => {
+    const o = monde({}, {}, { debut: jourDuDrapeau(base.data) - MINUTES_PER_DAY });
+    expect(o.partie.etat().flags.mittherbst).toBeUndefined();
+    jouer(o);
+    expect(o.partie.etat().flags.mittherbst).toBe(true);
+  }, 60_000);
+
+  it('chaque quartier a sa garde, sa paie, son plateau et la table des ruines ; chaque camp est tenu par sa faction, sans paie ni site', () => {
+    const { worldMap } = rouvrir(base).partie.etat();
+    const quartiers = worldMap!.places.filter((p) => !CAMPS.includes(p.id));
+    expect(quartiers).toHaveLength(30);
+    for (const p of quartiers) {
+      expect(p.tenant?.faction.id, `la garde de ${p.id}`).toBe(GARDES[p.id]);
+      expect(p.rapporte, `la paie de ${p.id}`).toBeDefined();
+      expect(p.site, `le site de ${p.id}`).toEqual({ table: { id: 'ruines-de-mordheim' } });
+      expect(p.scene.id, `le plateau de ${p.id}`).toBe(p.id.startsWith('quartier-') ? p.id : `quartier-${p.id}`);
+    }
+    for (const id of CAMPS) {
+      const p = worldMap!.places.find((x) => x.id === id)!;
+      expect([p.rapporte, p.site, p.tenant && !(p.tenant.faction.id in { ...GARDES })], id).toEqual([undefined, undefined, true]);
+    }
+    for (const p of worldMap!.places) expect(sceneDuPaquet(p.scene.id).encounters.map((e) => [e.id, e.adversaire?.id]), p.id).toEqual([['rencontre', 'adverse']]);
+    expect(malepierre.id).toBe('malepierre');
+  }, 60_000);
+
+  it('une semaine se joue, l’IA à la place du joueur : le tour se clôt, la bande agit, et aucune menace ne quitte son quartier', () => {
+    const o = rouvrir(base);
+    const { rencontres } = jouer(o);
+    const s = o.partie.etat();
+    expect(s.tourDeCampagne).toMatchObject({ numero: 2, rencontres: [] });
+    expect(faits(o, 'ordre').filter((f) => f.compagnie.id === bande && f.but !== undefined), 'l’ordre de la bande').toHaveLength(1);
+    expect(rencontres.filter((r) => 'lieu' in r && CAMPS.includes(r.lieu.lieu))).toEqual([]);
+    for (const [lieu, faction] of Object.entries(MENACES)) {
+      const garde = s.compagnies.find((c) => c.faction === faction);
+      if (garde) expect(garde.position, `${faction} garde ${lieu}`).toEqual({ lieu });
+    }
+  }, 120_000);
+
+  it('une menace battue reste à son quartier deux tours durant, vaincue, sans le reprendre au vainqueur', () => {
+    const o = monde({ 'culte-des-possedes': 'marche', 'gladiateurs-mutes': 'marche' }, { marche: 'gladiateurs-mutes' });
+    const { rencontres } = jouer(o);
+    expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu), 'prémisse : la garde est attaquée').toEqual(['marche']);
+    expect(compagnie(o, 'gladiateurs-mutes'), 'prémisse : elle est battue et garde des vivants').toMatchObject({ vaincue: true, position: { lieu: 'marche' } });
+    jouer(o);
+    expect(faits(o, 'ordre').filter((f) => f.compagnie.id === compagnie(o, 'gladiateurs-mutes').id && f.but !== undefined)).toEqual([]);
+    expect(compagnie(o, 'gladiateurs-mutes')).toMatchObject({ vaincue: true, position: { lieu: 'marche' } });
+    expect(o.partie.etat().tenants).toMatchObject({ marche: tenu('culte-des-possedes') });
+  }, 180_000);
+
+  it('deux ennemies au même lieu se battent dans un quartier, jamais dans un camp', () => {
+    const affaires = (lieu: string) => {
+      const o = monde({ 'forcats-evades': lieu, 'la-bete': lieu });
+      resoudreAuSiege(o);
+      return o.partie.etat().tourDeCampagne!.rencontres.length;
+    };
+    expect([affaires('pont'), ...CAMPS.map(affaires)]).toEqual([1, 0, 0, 0, 0]);
+  }, 120_000);
+
+  it('la Fosse rapporte trois éclats de malepierre et une Exposition modérée au même membre de la bande qui la tient', () => {
+    const o = monde({ [BANDE]: 'fosse' }, { fosse: BANDE });
+    const { journal } = jouer(o);
+    const recus = journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'malepierre-brute' ? [[e.fait.cible, e.fait.valeur]] : []));
+    expect(recus).toEqual([[expect.any(String), 3]]);
+    const [[porteur]] = recus;
+    const { label } = compagnie(o, BANDE).reserve.find((m) => m.heros.id === porteur)!.heros;
+    const i = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible === porteur && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'malepierre-brute');
+    expect(journal[i + 1], 'le Test de l’Exposition, au membre qui a ramassé les éclats').toMatchObject({ sorte: 'jet', camp: { nom: label, sujet: { teste: { skill: { id: 'resistance' } } } } });
+  }, 120_000);
+
+  it('les Sœurs et les répurgateurs laissent la bande en paix, se retournent contre elle dès qu’elle prend le Quartier Pauvre, et la chassent au tour suivant', () => {
+    const avis = (o: PartieDeLHote) => ['soeurs-de-sigmar', 'repurgateurs'].map((f) => attitudeEnvers(relationsDe(o.partie.etat()), f as Id<'faction'>, (BANDE as string) as Id<'faction'>));
+    const buts = (o: PartieDeLHote) => faits(o, 'ordre').filter((f) => f.compagnie.id === compagnie(o, 'repurgateurs').id).map((f) => f.but);
+    const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'pont' });
+    jouer(prise);
+    expect(prise.partie.etat().tenants, 'le quartier libre, pris').toMatchObject({ 'quartier-pauvre': tenu(BANDE) });
+    expect(avis(prise)).toEqual(['hostile', 'hostile']);
+    resoudreAuSiege(prise);
+    expect(buts(prise)).toContain('chasser');
+    const paisible = monde({ repurgateurs: 'pont', 'clan-eshin': 'quartier-pauvre' }, { 'quartier-pauvre': 'clan-eshin' });
+    jouer(paisible);
+    expect(avis(paisible)).toEqual(['neutre', 'neutre']);
+  }, 180_000);
+
+  it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
+    // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
+    const { rencontres, journal } = jouer(o);
+    expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
+    const rangees = journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
+    expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
+    expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
+    const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;
+    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
+  }, 120_000);
+
+  it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
+    // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 11 });
+    resoudreAuSiege(o);
+    const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
+    if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
+    const { camps } = rencontre;
+    const bandes = ['clan-eshin', BANDE].map((f) => compagnie(o, f).id);
+    expect(camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
+    const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
+    const avant = px();
+    jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
+    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0)]));
+    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort]) => [mort, mort ? 0 : vivant]));
+    expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
+    expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
+    expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);
+  }, 120_000);
+
+  it('sans bataille, aucun site ne se fouille', () => {
+    const { journal } = jouer(monde({ [BANDE]: 'pont' }));
+    expect(journal.filter((e) => e.sorte === 'donnee')).toEqual([]);
+  }, 120_000);
+
+  it('la sauvegarde prise une rencontre en attente rouvre le même tour', () => {
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' });
+    resoudreAuSiege(o);
+    const { tourDeCampagne, compagnies, tenants, gameTime } = o.partie.etat();
+    expect(tourDeCampagne!.rencontres, 'prémisse : une rencontre attend').toHaveLength(1);
+    const r = rouvrir(sauver(o, DATE));
+    const s = r.partie.etat();
+    expect({ tourDeCampagne: s.tourDeCampagne, compagnies: s.compagnies, tenants: s.tenants, gameTime: s.gameTime }).toEqual({ tourDeCampagne, compagnies, tenants, gameTime });
+    jouer(r);
+    expect(r.partie.etat().tourDeCampagne!.numero).toBe(2);
+  }, 120_000);
+});
+
+describe('une campagne entière (MyEdO/game#5215)', () => {
+  sousLaCadence('auto');
+
+  it('la bande fondée par son joueur tient son campement puis marche sur la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
+    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, factions: [BANDE] });
+    parties.push(joueur.o);
+    const sansRefus = (coup: CoupJoue) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
+    const poser = (jeu: Jeu) => { sansRefus(jouerLeJeu(joueur.o, jeu, null)); joueur.suivre(jeu, null, sansRefus); };
+    poser((joueur.fondation()['fondation.chefs'].find((e) => joueur.chef(e.id))!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
+    for (let libre; joueur.o.partie.etat().party.length < 8 && (libre = candidatsOfferts(joueur.o.partie.etat()).find((c) => c.refus === null));) poser(libre.engagement);
+    joueur.commencer(sansRefus);
+    const fondee = sauver(joueur.o, DATE);
+    const RIVALES_EN_LICE = { 'clan-eshin': 'quartier-pauvre', 'peaux-vertes': 'porte-ouest' };
+    let o = monde(RIVALES_EN_LICE, { 'quartier-pauvre': 'clan-eshin', 'porte-ouest': 'peaux-vertes' }, { depuis: fondee, debut: jourDuDrapeau(fondee.data) - 7 * SEMAINE, avecSesFins: true });
+    const bilan = (f: string) => {
+      const s = o.partie.etat();
+      const membres = effectifDeLaCompagnie(s, compagnie(o, f).id);
+      return { px: membres.reduce((n, h) => n + (h.xp ?? 0), 0), or: totalDesBourses(membres) };
+    };
+    const depart = tableTotale(Object.keys(RIVALES_EN_LICE), bilan);
+    let tours = 0;
+    while (!o.partie.etat().pendingChapterRecap) {
+      expect(tours, 'la campagne finit').toBeLessThan(9);
+      if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+      const s = o.partie.etat();
+      const { offre } = ordresDuSiege(s, 0).find((x) => x.compagnie === s.compagnieDuGroupe)!;
+      const marche = offre.find((x) => tours === 5 && x.verbe === 'deplacer');
+      auSiege(o, 'ordonner', [s.compagnieDuGroupe, marche ?? { verbe: 'tenir' }]);
+      jouer(o);
+      if (++tours !== 3) continue;
+      o = rouvrir(sauver(o, DATE));
+      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(8).fill(false));
+    }
+    expect(o.partie.etat().finsAtteintes[PARTICIPANT_LOCAL]).toMatch(/^mittherbst-/);
+    expect(tours).toBeGreaterThanOrEqual(6);
+    for (const f of Object.keys(RIVALES_EN_LICE)) expect(bilan(f), f).not.toEqual(depart[f]);
+  }, 300_000);
+});
+
+describe('les fins de la campagne (MyEdO/game#5215)', () => {
+  type Etat = Parameters<typeof termeDUneBande>[0];
+  let neuf: Etat;
+  beforeAll(() => {
+    neuf = rouvrir(base).partie.etat();
+  }, 60_000);
+
+  const TOUS = () => neuf.worldMap!.places.map((p) => p.id).filter((id) => !CAMPS.includes(id) && id !== 'fosse');
+  /** Les quartiers de la carte sans tenant, sauf la Fosse et `n - 1` autres, à la faction `f`. */
+  const domaine = (f: string, n: number): Pick<Etat, 'tenants'> => ({ tenants: Object.fromEntries([...TOUS().map((id, i) => [id, tenu(i < n - 1 ? f : null)]), ['fosse', tenu(f)]]) as Etat['tenants'] });
+  const depuis = (fin: string, jours: number): Pick<Etat, 'finsTenues'> => ({ finsTenues: { [PARTICIPANT_LOCAL]: { [fin]: neuf.gameTime - jours * MINUTES_PER_DAY } } });
+  /** La bande de l'IA réduite à `n` membres. */
+  const reduite = (n: number): Pick<Etat, 'compagnies'> => ({ compagnies: neuf.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.slice(0, n) } : c)) });
+  const sansRivale = (): Pick<Etat, 'compagnies'> => ({ compagnies: neuf.compagnies.map((c) => (RIVALES.includes(c.faction ?? '') ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, dead: true } })) } : c)) });
+  const due = (...patchs: Partial<Etat>[]) => termeDUneBande(Object.assign({}, neuf, ...patchs))?.fin?.id;
+  const MITTHERBST = { flags: { mittherbst: true } } satisfies Partial<Etat>;
+
+  it('une campagne neuve n’a aucune fin due', () => {
+    expect(due()).toBeUndefined();
+  });
+
+  it('le chef mort sans successeur', () => {
+    const [{ heros }] = neuf.compagnies.find((c) => c.id === bande)!.reserve;
+    const { compagnies } = reduite(0);
+    expect(due({ compagnies }, { party: [{ ...heros, dead: true }] })).toBe('plus-de-chef');
+    expect(due({ compagnies }, { party: [heros] }), 'un chef debout').toBeUndefined();
+  });
+
+  it('moins de cinq vivants, deux semaines de suite', () => {
+    expect(due(reduite(4), depuis('bande-reduite', 16))).toBe('bande-reduite');
+    expect(due(reduite(4), depuis('bande-reduite', 15))).toBeUndefined();
+    expect(due(reduite(5), depuis('bande-reduite', 16))).toBeUndefined();
+  });
+
+  it.each([...RIVALES.map((f) => [f, 'cite-perdue'] as const), [BANDE, 'cite-prise'] as const])('douze quartiers dont la Fosse à « %s », une semaine entière', (f, fin) => {
+    expect(due(domaine(f, 12), depuis(fin, 8))).toBe(fin);
+    expect(due(domaine(f, 12), depuis(fin, 7))).toBeUndefined();
+    expect(due(domaine(f, 11), depuis(fin, 8))).toBeUndefined();
+  });
+
+  it('plus aucune rivale', () => {
+    expect(due(sansRivale())).toBe('derniere-bande');
+  });
+
+  it('Mittherbst : la bande en tête gagne, une autre en tête la fait perdre', () => {
+    expect(due(MITTHERBST, domaine(BANDE, 3))).toBe('mittherbst-gagne');
+    expect(due(MITTHERBST, domaine('clan-eshin', 3))).toBe('mittherbst-perdu');
+  });
+
+  it('de deux fins vraies, la défaite passe avant la victoire, puis l’ordre du paquet', () => {
+    const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: tableTotale(fins, () => neuf.gameTime - 16 * MINUTES_PER_DAY) } });
+    expect(due(reduite(4), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
+    expect(due(MITTHERBST, domaine(BANDE, 12), tenues('cite-prise'))).toBe('cite-prise');
+    expect(due(MITTHERBST, sansRivale(), domaine(BANDE, 3))).toBe('derniere-bande');
+  });
+});

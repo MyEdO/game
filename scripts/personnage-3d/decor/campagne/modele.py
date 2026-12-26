@@ -15,7 +15,8 @@ from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apothem
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
-          "tas-de-fumier", "linge-tendu", "filet", "tas-de-charbon", "gibier-pendu", "affut-de-chasse")
+          "tas-de-fumier", "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
+          "carre-de-ble", "rang-de-choux")
 
 
 def motte(m, a, pied, demi, F, mat):
@@ -148,12 +149,22 @@ def bruyere(D, G, pieces, a):
             a.uniform(*E["grosseur"]), portee)
 
 
-def oiseau(D, G, pieces, a):
-    """Un oiseau immobile d'après `OISEAUX` : corps, cou, tête et ailes de plume, bec et pattes de corne."""
-    O, plume, corne = D["OISEAUX"][G.id], pieces["plume"], pieces["corne"]
-    corps = G.primitives[O["corps"]]
-    c, _, long = rond(corps)
-    rayon = apotheme(corps)
+def oiseaux(D, G, pieces, a):
+    """Les oiseaux immobiles du décor (`oiseau`), chacun d'après sa table de `OISEAUX`."""
+    for O in D["OISEAUX"][G.id]:
+        oiseau(G.primitives[O["corps"]], pieces, O)
+
+
+def oiseau(corps, pieces, O):
+    """Un oiseau immobile sur le cylindre ou la boîte `corps` de la recette, d'après `O` : corps, cou, tête et ailes de
+    plume, bec et pattes de corne, yeux d'os."""
+    plume, corne = pieces["plume"], pieces["corne"]
+    if corps["kind"] == "cylinder":
+        c, _, long = rond(corps)
+        rayon = apotheme(corps)
+    else:
+        c, (long, _, haut) = pave(corps)
+        rayon = haut / 2
 
     def lieu(p):
         return c + X * (p[0] * long / 2) + Y * (p[1] * rayon) + HAUT * (p[2] * rayon)
@@ -166,16 +177,21 @@ def oiseau(D, G, pieces, a):
 
     for nom in ("tronc", "cou", "tete"):
         piece(plume, O[nom], "plume")
-    piece(corne, O["bec"], "corne")
+    for nom in ("bec", "bec_du_bas"):
+        if nom in O:
+            piece(corne, O[nom], "corne")
     hanche, r_patte, long_pied, large_pied, cou_de_pied = O["pattes"]
     for cote in COTES:
         piece(plume, O["aile"], "plume", cote)
         haut = lieu((hanche[0], cote * hanche[1], hanche[2]))
-        sol = Vector((haut.x, haut.y, c.z - rayon))
+        sol = Vector((haut.x, haut.y, c.z + rayon * O["sol"]))
         fil(corne, sol, haut, rayon * r_patte, 5, "corne")
-        coque(corne, [[sol - X * (rayon * long_pied) + Y * (rayon * large_pied),
-                       sol - X * (rayon * long_pied) - Y * (rayon * large_pied), sol + X * (rayon * long_pied / 3)]],
+        coque(corne, [[sol + X * (rayon * long_pied) + Y * (rayon * large_pied),
+                       sol + X * (rayon * long_pied) - Y * (rayon * large_pied), sol - X * (rayon * long_pied / 3)]],
               "corne", sol + HAUT * (rayon * cou_de_pied))
+        if "oeil" in O:
+            (x, y, z), r_oeil = O["oeil"]
+            clou(pieces["os"], lieu((x, cote * y, z)), Y * cote, (1.0, 1.0), rayon * r_oeil, "os")
 
 
 def meule(D, G, pieces, a):
@@ -357,10 +373,46 @@ def affut(D, G, pieces, a):
     grume(pieces, *couchee(G.primitives[A["siege"]]), D["TRONC"]["grume"], a)
 
 
+def ble(D, G, pieces, a):
+    """Un carré de blé mûr d'après `BLE` : sa terre, la masse des tiges, ses touffes en rangs, chaque tige sous son épi penché."""
+    B = D["BLE"]
+    profile(pieces["terre"], G.primitives[B["terre"]], "h", B["butte"], "terre")
+    c, (lx, ly, lz) = pave(G.primitives[B["epis"]])
+    m, marge = pieces["paille"], lz * B["penche"]
+    profile(m, G.primitives[B["epis"]], "h", B["masse"], "paille")
+    for r in range(B["rangs"]):
+        for t in range(B["touffes"]):
+            coin = Vector((c.x + (lx - 2 * marge) * ((t + 1 / 2) / B["touffes"] - 1 / 2),
+                           c.y + (ly - 2 * marge) * ((r + 1 / 2) / B["rangs"] - 1 / 2), c.z - lz / 2))
+            for _ in range(B["tiges"]):
+                pied = coin + X * a.uniform(-B["ecart"], B["ecart"]) + Y * a.uniform(-B["ecart"], B["ecart"])
+                tete = pied + HAUT * (lz * a.uniform(*B["hauteur"])) + cap(a.uniform(0, 360)) * (marge * a.random())
+                col = pied.lerp(tete, B["naissance"])
+                coque(m, [[pied + cap(k) * B["tige"] for k in (0, 120, 240)]], "paille", col)
+                coque(m, [[col + cap(k) * B["epi"] for k in (0, 120, 240)]], "paille", tete)
+
+
+def choux(D, G, pieces, a):
+    """Un rang de choux d'après `CHOU` : sa butte, chaque pomme dans sa couronne de feuilles."""
+    C, m = D["CHOU"], pieces["feuillage"]
+    profile(pieces["terre"], G.primitives[C["butte"]], "h", C["profil"], "terre")
+    for rang in C["pieds"]:
+        pied = G.primitives[rang]
+        c, _, haut = rond(pied)
+        rayon, sol = apotheme(pied), c - HAUT * (haut / 2)
+        motte(m, a, sol, (rayon * C["pomme"], rayon * C["pomme"], haut), C["tete"], "feuillage")
+        for k in range(C["feuilles"]):
+            angle = 360 * (k + a.uniform(-0.2, 0.2)) / C["feuilles"]
+            dehors, travers = cap(angle), cap(angle + 90) * (rayon * C["large"])
+            creux, bout = sol + dehors * (rayon * 0.45) + HAUT * (haut * 0.1), sol + dehors * rayon + HAUT * (haut * a.uniform(*C["retombee"]))
+            ventre = creux.lerp(bout, 0.6) - HAUT * (haut * C["galbe"])
+            coque(m, [[creux - travers * 0.4, creux + travers * 0.4, ventre + travers, ventre - travers]], "feuillage", bout)
+
+
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
-         "bruyere": bruyere, "oie": oiseau, "poule": oiseau, "meule-de-foin": meule, "tas-de-fumier": fumier,
+         "bruyere": bruyere, "oie": oiseaux, "poule": oiseaux, "corbeaux": oiseaux, "meule-de-foin": meule, "tas-de-fumier": fumier,
          "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
-         "affut-de-chasse": affut}
+         "affut-de-chasse": affut, "carre-de-ble": ble, "rang-de-choux": choux}
 
 
 def construire(D, id_):

@@ -31,6 +31,7 @@ import { decayZones, type BattleZone } from './monde/zones';
 import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
 import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 
 const GLOBE = 'globe-dore-de-gehenna';
 const TORNADE = 'tornade-de-thorsen';
@@ -327,7 +328,7 @@ describe('Vortex aléatoires : l’IA', () => {
     expect(tenuParUnHumain(banc.getState(), 'sorcier')).toBe(false);
     const sort = entreeDe('spells', CENDRE, banc.getState().catalogue)!;
     imposerLesD100(5, 50, 50);
-    applyCast(banc.getState, banc.setState, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
+    applyCast(banc.getState, banc.setState, PASSE, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
     expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexDistance', true]]);
     expect(vortex()[0].vortex?.centre.x).toBeGreaterThan(7);
     expect(perdu(lu('lanceur'))).toBe(6);
@@ -508,7 +509,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
         skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] as never }), ...cibles);
       banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
       banc.getState().battle!.combatants.find((c) => c.id === 'lanceur')!.pos = { x: 0, y: 23 };
-      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS);
+      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS, null);
       return banc.getState().pendingCast?.effetAuChoix;
     };
     expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');

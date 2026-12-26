@@ -1,0 +1,13 @@
+{
+  "model": "decor--portique-a-fronton.glb",
+  "model_sha256": "87a990401712f252c44f6b63d21ed5aa145e2eaab5b54c1636eb6572f9df0734",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

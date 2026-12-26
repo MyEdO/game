@@ -31,6 +31,7 @@ import { surLOccupant } from './monde/zones.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
+import { PASSE } from './laissezPasser.testkit';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -85,7 +86,7 @@ const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unit: '
 poserLesSorts(SILENCE, HEURE);
 const lancer = (banc: Banc, sort: { id: string }): void => {
   const spell = banc.getState().catalogue['spells.json']!.find((x) => x.id === sort.id) as SpellData;
-  applyCast(banc.getState, banc.setState, qui(banc, 'mage'), [qui(banc, 'mage')], spell, REUSSI, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, qui(banc, 'mage'), [qui(banc, 'mage')], spell, REUSSI, false, undefined, {});
   draineCascade(banc.getState, 20);
 };
 

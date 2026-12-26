@@ -5,11 +5,11 @@
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
+import { libelleOuAbsence, refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
 import { apercoit } from '../../engine/perception';
 import type { NomDeDonnee } from '../../i18n/playerText';
-import { estIdDEtiquetteDObjet, idDEtiquetteDObjet } from '../../lib/entityId';
+import { estIdDEtiquetteDObjet, idDEtiquetteDObjet, sortDeLEtiquette } from '../../lib/entityId';
 import { ficheDObjetPorte, isWearable, itemLabel, type TrappingResolver } from '../../engine/items';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
@@ -60,12 +60,12 @@ export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: T
 
 interface SourcePsyAuCombat {
   id: string;
-  genre: 'combattant' | 'objet';
+  genre: 'combattant' | 'objet' | 'sort';
   nom: NomDeDonnee;
   ancre?: Combatant;
 }
 
-/** #3045 Q4 ; LDB 21 l.27 */
+/** #3045 Q4 ; LDB 21 l.27 ; VDM 08 l.374 */
 export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogue = catalogueDuProcessus()): SourcePsyAuCombat {
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {
@@ -74,6 +74,8 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
     }
     return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id) };
   }
+  const sort = sortDeLEtiquette(id);
+  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat) };
   const ancre = inBattleId(battle, id);
   return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre };
 }

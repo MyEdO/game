@@ -21,6 +21,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 const plaine = (): Scene => ({ ...emptyScene('scene-test', 20, 11), metresPerTile: 1 });
@@ -64,7 +65,7 @@ poserLesSorts(TERTRE, BUTTE, FOSSE, MARE);
 /** `mage` lance le Sort `id` sur lui-même. */
 function jouer(banc: Banc, id: string, mage: Combatant): void {
   const spell = banc.getState().catalogue['spells.json']!.find((s) => s.id === id) as SpellData;
-  applyCast(banc.getState, banc.setState, mage, [mage], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, mage, [mage], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
   draineCascade(banc.getState, 20);
 }
 function lancer(id: string, x = 6): Banc {

@@ -19,6 +19,7 @@ import { humanizeCondition } from './codex/humanize';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 const STRUCTURE = { kind: 'structure', who: 'target' };
@@ -51,7 +52,7 @@ const lu = (b: Banc, id: string) => b.getState().battle!.combatants.find((c) => 
 const PORTE = 'structure-5-5-E-0', MUR = 'structure-8-5-E-0', AILLEURS = 'structure-14-5-E-0';
 function lancer(b: Banc, cible: string, sort: { id: string }, dr = 0): void {
   const spell = b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData;
-  applyCast(b.getState, b.setState, lu(b, 'mage')!, [lu(b, cible)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+  applyCast(b.getState, b.setState, PASSE, lu(b, 'mage')!, [lu(b, cible)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
   draineCascade(b.getState, 20);
 }
 const abattues = (b: Banc) => MURS.filter((w) => structureIsDown(b.getState().scene!, w)).map((w) => idDeLaStructure(w));

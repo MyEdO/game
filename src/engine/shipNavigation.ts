@@ -39,7 +39,7 @@ export interface ShipManeuverOutcome {
 }
 
 /**
- * Test de Manœuvre (MDG 13 l.119 ; MDG 12 l.50) : DR du Test de Navigation déjà résolu (`navTestDR`, RNG en
+ * Test de Manœuvre (MDG 13 l.119 ; MDG 12 l.52) : DR du Test de Navigation déjà résolu (`navTestDR`, RNG en
  * amont) + Man du bateau + `extraDR` (Salissures, météo, Détroit…) ; le déplacement suit la table de
  * Progression (MDG 13 l.68-75). PUR.
  */

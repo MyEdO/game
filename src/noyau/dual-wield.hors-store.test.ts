@@ -27,6 +27,7 @@ import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
 import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -119,7 +120,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { deferAttackerAdvantage: true } });
+    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE, deferAttackerAdvantage: true } });
     expect(h.advantage).toBe(0);
   });
   it('sans defer → incrémente normalement', () => {
@@ -127,7 +128,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE } });
     expect(h.advantage).toBe(1);
   });
 });
@@ -149,8 +150,10 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
   });
 });
 
+/** Le coup jeté contre un ennemi que la machine tient : sa Parade s'est jouée au jet. LDB 14 l.13 */
 const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
+  hit: true, attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
+  defenderDetail: over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
   woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 

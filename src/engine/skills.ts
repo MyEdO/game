@@ -77,6 +77,7 @@ import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
 import {
+  acquisSuspendus,
   effetsAgissants,
   passifsRecus,
   passifsPosesSur,
@@ -231,9 +232,9 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace' | 'autrePartie' | 'vsStatus' | 'monde'>;
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace, autrePartie, vsStatus, monde }: PorteeDuSujet): PorteeDuSujet =>
-  ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace, autrePartie, vsStatus, monde });
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'autrePartie' | 'vsStatus' | 'monde'>;
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, vsStatus, monde }: PorteeDuSujet): PorteeDuSujet =>
+  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, vsStatus, monde });
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs'>;
 
@@ -385,8 +386,10 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
 }
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
- *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
+ *  lui donne une op `competenceDeBase` ; aucune quand ses acquis sont suspendus. LDB 09 l.17 ; CRB 115 l.33, l.182 ;
+ *  AA 12 l.30 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
+  if (acquisSuspendus(c)) return 0;
   const inst = competencesTenues(c).find((s) => competenceCouverte(ref, s, cat));
   return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
@@ -763,7 +766,7 @@ export interface OptionsDuGroupe {
   /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
    *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
   dresses?: readonly string[];
-  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.464 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
    *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */

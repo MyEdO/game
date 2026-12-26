@@ -51,9 +51,10 @@ function edgeExists(scene: Pick<Scene, 'walls'>, x: number, y: number, side: Cel
   return aretesA(scene, c.x, c.y, c.side, z).length > 0;
 }
 
-/** Zones DESCRIPTIVES (nom de pièce, `isDescriptiveZone`) de la scène — sujet des familles de zone. */
+/** Les zones du PLAN de la scène, sujet des familles de zone : ses zones descriptives (`isDescriptiveZone`) dites
+ *  intérieures ou extérieures (`presentation`) ; un lieu nommé sans présentation (`lieuxDuPlateau`) n'en est pas. */
 export function descriptiveZones(scene: Scene): SceneEffectZone[] {
-  return (scene.effectZones ?? []).filter(isDescriptiveZone);
+  return (scene.effectZones ?? []).filter((z) => isDescriptiveZone(z) && z.presentation !== undefined);
 }
 
 /** Index `x,y,z → zone DESCRIPTIVE` pour tout étage — lookup O(1). Se calcule une fois par scène et se

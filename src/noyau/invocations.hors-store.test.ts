@@ -54,6 +54,7 @@ import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow'
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { PASSE } from './laissezPasser.testkit';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
 const source = sourceDuCoeur('4e');
@@ -173,7 +174,7 @@ describe('le nombre et l’Indice par DR', () => {
 
 describe('la place d’arrivée (LDB 50 l.94, l.106)', () => {
   const lancer = (centre?: { x: number; y: number }) =>
-    applyCast(g, banc.setState, lu('lanceur'), [], SORT_DE_ZONE, incantation(), false, undefined, centre ? { pose: { centre, cases: [centre] } } as never : {});
+    applyCast(g, banc.setState, PASSE, lu('lanceur'), [], SORT_DE_ZONE, incantation(), false, undefined, centre ? { pose: { centre, cases: [centre] } } as never : {});
 
   it('le Sort à zone fait sortir les créatures dans la zone visée, son centre compris', () => {
     lancer({ x: 15, y: 10 });
@@ -212,7 +213,7 @@ describe('les Blessures nullifiées', () => {
   it('le Projectile sur l’indestructible se dit sans prise, sans Blessure', () => {
     lu('cible').traits = [{ id: 'indestructible-du-banc' }] as never;
     const missile = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, missile: true, damage: 8, effects: undefined } as never as SpellData;
-    applyCast(g, banc.setState, lu('lanceur'), [lu('cible')], missile, evaluateMissile(lu('lanceur'), lu('cible'), missile, incantation(3), undefined, 0, CAT), true, undefined, {});
+    applyCast(g, banc.setState, PASSE, lu('lanceur'), [lu('cible')], missile, evaluateMissile(lu('lanceur'), lu('cible'), missile, incantation(3), undefined, 0, CAT), true, undefined, {});
     expect(lu('cible').wounds.current).toBe(20);
     expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'coup' && 'sansPrise' in entree ? [entree.sansPrise] : []))).toEqual(['ethere']);
   });
@@ -243,7 +244,7 @@ describe('la perte de Blessures hors coup', () => {
 describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', () => {
   const lancerTout = (qui: string, sur: string): void => {
     const centre = lu(sur).pos!;
-    applyCast(g, banc.setState, lu(qui), [lu(sur)], SORT_COMPLET, incantation(), false, undefined, { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } });
+    applyCast(g, banc.setState, PASSE, lu(qui), [lu(sur)], SORT_COMPLET, incantation(), false, undefined, { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } });
   };
   const tenu = () => [lu('cible').activeEffects?.filter((e) => e.sourceSpellId === SORT_COMPLET.id).length ?? 0, g().battle!.zones?.length ?? 0, invoques().length];
 
@@ -269,7 +270,7 @@ describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
   const lancerHorsCombat = (): number => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
     banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 } } as never);
-    applyCast(g, banc.setState, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
+    applyCast(g, banc.setState, PASSE, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
     return g().gameTime;
   };
 
@@ -312,18 +313,18 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
   };
   const lancerEnScene = (sort: SpellData, op: Partial<OpDInvocation> = {}): void => {
     const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1, ...op }] } };
-    applyCast(g, banc.setState, g().party[0], [], { ...sort, target: { kind: 'self' }, effects } as never, incantation(), false, undefined, {});
+    applyCast(g, banc.setState, PASSE, g().party[0], [], { ...sort, target: { kind: 'self' }, effects } as never, incantation(), false, undefined, {});
   };
   const finir = (): void => { draineCascade(g, 20); lu('brute').dead = true; checkBattleOver(g, banc.setState); draineCascade(g, 20); expect(g().battle!.over).toBe('victoire'); };
 
-  it.each([['lanceur', 'heros', undefined], ['adverse', 'ennemi', undefined], ['lanceur', 'heros', 'soi']] as const)('rejoint le combat de sa scène au camp « %s », sous son lien et sa seule échéance', (camp, kind, conduite) => {
+  it.each([undefined, 'soi'] as const)('rejoint le combat de sa scène au camp du lanceur, conduite %s, sous son lien et sa seule échéance', (conduite) => {
     enExploration();
-    lancerEnScene(HEURE, { camp, ...(conduite ? { conduite } : {}) });
+    lancerEnScene(HEURE, conduite ? { conduite } : {});
     const [{ id, pos }] = posees();
     const jusqua = g().gameTime + 60;
     g().lancerLeCombat('enc');
     const c = lu(id);
-    expect([c.kind, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual([kind, conduite === 'soi', pos.x, pos.y]);
+    expect([c.kind, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual(['heros', conduite === 'soi', pos.x, pos.y]);
     expect(c.summon).toEqual({ byId: 'lanceur', label: 'zone-du-banc', spellId: HEURE.id, expiresAtTime: jusqua });
     expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
   });
@@ -418,9 +419,8 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
       expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => f.fiche.id)).toEqual(ids);
     });
 
-    it('celle d’un cercle et celle du camp adverse restent où elles sont (RM 48 l.435)', () => {
+    it('celle d’un cercle reste où elle est (RM 48 l.435)', () => {
       ouvrirLaCampagne();
-      lancerEnScene(HEURE, { camp: 'adverse' });
       lancerEnScene(HEURE, { cercle: { diametre: 4, sursis: 1 } });
       const depart = g().scene!.id;
       const restent = posees().map((e) => e.id);
@@ -428,7 +428,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
       expect(posees()).toEqual([]);
       partir(depart);
       expect(posees().map((e) => e.id)).toEqual(restent);
-      expect(restent).toHaveLength(2);
+      expect(restent).toHaveLength(1);
     });
   });
 
@@ -542,7 +542,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
 
 describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () => {
   const lancer = (): Combatant => {
-    applyCast(g, banc.setState, lu('lanceur'), [lu('cible')], SORT_DE_PRISE, incantation(), false, undefined, {});
+    applyCast(g, banc.setState, PASSE, lu('lanceur'), [lu('cible')], SORT_DE_PRISE, incantation(), false, undefined, {});
     return garanti(invoques()[0], VER, 'créature invoquée');
   };
   /** Le tour de `actif`, qui gagne le Test opposé d'Empoignade contre `autre`. */

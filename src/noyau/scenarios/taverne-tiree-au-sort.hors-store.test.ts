@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { rumeursDePrix } from '../rumeurs';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { gestesDExploration } from '../gestesDExploration';
@@ -140,7 +141,7 @@ describe('les offres de la taverne', () => {
     const ragot = prendre('parler-clients-convoyeurs-de-betes', 5, d100);
     expect(offre('parler-clients-convoyeurs-de-betes').flow).toMatchObject({ effet: { difficulty: ragot[0].difficulty } });
     expect(ragot[0].difficulty).toBe('accessible');
-    expect(s().tradeRumours.map((r) => r.placeId)).toEqual(Array(rumeurs).fill('bourg-voisin'));
+    expect(rumeursDePrix(s()).map((r) => r.placeId)).toEqual(Array(rumeurs).fill('bourg-voisin'));
   });
 
   it('le guérisseur s’engage aux gages que montre son offre et quitte la taverne ; attendre quatre heures fait venir d’autres clients', () => {
@@ -166,7 +167,7 @@ describe('les offres de la taverne', () => {
     const du = 2 * cout('commune') + cout('repas');
     for (const id of [SOLDAT, CHASSEUR]) jouer(() => s().fenetreChoisir('repos', 'couchage', 'commune', id));
     jouer(() => s().fenetreChoisir('repos', 'pitance', 'rien', SOLDAT));
-    jouer(() => s().fenetreValider('repos'));
+    jouer(() => s().fenetreValider('repos'), 5, 50);
     expect([s().pendingRest, s().gameTime > avant.heure]).toEqual([null, true]);
     expect(avant.bourse - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(du);
     expect([heros(CHASSEUR).hunger?.days ?? 0, heros(SOLDAT).hunger?.days ?? 0]).toEqual([0, 1]);

@@ -15,7 +15,7 @@ import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../d
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
-import { emptyScene, type Dialogue, type EncounterDef, type Scene } from '../monde/scene';
+import { emptyScene, type Dialogue, type EncounterDef, type Scene, type SceneEntity } from '../monde/scene';
 import { addEffectZone, addTrigger, avecLaValeurDuPorteur } from '../sceneEdit';
 import {
   avecLaValeur,
@@ -87,6 +87,7 @@ import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
+import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { estNomDAlteration, estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
@@ -612,8 +613,8 @@ const SCENE_DU_DIALOGUE: Scene = {
 const CADRE_DU_DIALOGUE: CadreDuPorteur = { ...CADRE_VIDE, scene: SCENE_DU_DIALOGUE };
 
 describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
-  it('offre son nœud de départ, ses nœuds et les entrées qu’il couvre', () => {
-    expect(formulaireDe('dialogue', DIALOGUE, CADRE_DU_DIALOGUE).map((c) => c.key)).toEqual(['start', 'nodes', 'couvre']);
+  it('offre son nœud de départ, ses reprises, ses nœuds et les entrées qu’il couvre', () => {
+    expect(formulaireDe('dialogue', DIALOGUE, CADRE_DU_DIALOGUE).map((c) => c.key)).toEqual(['start', 'reprises', 'nodes', 'couvre']);
   });
 
   it('le nœud de départ et le nœud suivant d’une réponse se choisissent parmi ses nœuds, posés `{ id }` ; le locuteur parmi les personnages de la scène (#3606)', () => {
@@ -735,7 +736,8 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
       ['allEnemiesDead', 'Tous les ennemis hors d’action', { type: 'allEnemiesDead' }],
       ['destroyStructure', 'Détruire une structure', { type: 'destroyStructure', edge: { x: 0, y: 0, side: 'N' } }],
       ['surviveRounds', 'Survivre N Rounds', { type: 'surviveRounds', rounds: 1 }],
-      ['reachZone', 'Atteindre une zone', { type: 'reachZone', rect: { x: 0, y: 0, w: 1, h: 1 } }],
+      ['reachZone', 'Atteindre une zone', { type: 'reachZone', arrivees: [] }],
+      ['tenirLesZones', 'Tenir des zones', { type: 'tenirLesZones', zones: [], auRound: 1, egalite: 'groupe' }],
       ['woundsThreshold', 'Sortie à seuil de dommage', { type: 'woundsThreshold', atOrBelowPercent: 0 }],
       ['firstBlood', 'Duel judiciaire — premier sang', { type: 'firstBlood' }],
     ]);
@@ -894,6 +896,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
   objets: [objetDeCampagne({}, CAT)],
   ambitions: [{ id: 'vengeance', titre: 'Se venger.', desc: 'Le récit.', sorte: { id: 'ambition-longue' }, etapes: [{ id: 'premier', desc: 'Le premier.', quand: { kind: 'flag', expr: 'premier' } }] }],
+  origines: [{ id: 'debarque', titre: 'Débarqué.', desc: 'Le récit.', when: { kind: 'flag', expr: 'fini' }, refus: { texte: 'Fermée.' }, selonLePersonnage: [{ when: { kind: 'always' }, desc: 'Le texte.' }], flow: { kind: 'sequence', etapes: [] } }],
   clotures: [{ id: 'fin', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' }],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
@@ -1145,6 +1148,21 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 });
 
+describe('l’établissement qu’une entité tient (`SceneEntity.etablissement`, MyEdO/game#7827)', () => {
+  const lieu = { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: 'ours', kind: { id: 'auberge' }, label: 'L’Ours' }] };
+  const auLieu = (scene: string): CadreDuPorteur => ({ ...CADRE_VIDE, scene: { ...CADRE_VIDE.scene, id: scene }, projet: { ...CADRE_VIDE.projet, worldMap: { id: 'carte', label: 'Carte', places: [lieu], routes: [] } as never } });
+  const homme = { id: 'homme', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 } } as SceneEntity;
+  const offert = (ent: SceneEntity, scene: string) => formulaireDe('entite', ent, auLieu(scene)).some((f) => f.key === 'etablissement');
+
+  it('s’offre dans la scène d’un lieu qui en déclare, parmi les siens, par leur nom ; hors d’elle, et au départ des héros, non', () => {
+    expect([offert(homme, 'place'), offert(homme, 'grotte'), offert({ ...homme, kind: 'heroStart' }, 'place')]).toEqual([true, false, false]);
+    expect(choixDuChamp('entite', homme, ['etablissement'], auLieu('place'))?.map((c) => [c.valeur, c.libelle])).toEqual([[{ id: 'ours' }, 'L’Ours']]);
+    const tenancier = { ...homme, etablissement: { id: 'ours' } } as SceneEntity;
+    expect(choixDuChamp('entite', tenancier, ['etablissement', 'id'], auLieu('place'))?.map((c) => c.valeur)).toEqual(['ours']);
+    expect(avecLaValeurDuPorteur('entite', homme, ['etablissement'], { id: 'ours' }, auLieu('place'))).toEqual({ ok: true, valeur: tenancier });
+  });
+});
+
 describe('les porteurs du narratif : une entrée de chaque registre créable, un écart, le narratif (#3606 M6)', () => {
   const NARRATIF = {
     ...NARRATIF_VIDE,
@@ -1168,16 +1186,27 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
       .toEqual([{ sorte: 'indices', id: 'ind-lettre' }, { sorte: 'ecart', id: 'EDO-01#x' }]);
   });
 
-  it('chaque entrée offre les champs de son schéma hors de son identifiant ; un indice, ses stades par rang ; un écart, son motif ; une fin, sa condition, sa tenue et ses titres ; le narratif, son ouverture', () => {
+  it('chaque entrée offre les champs de son schéma hors de son identifiant ; un indice, ses stades par rang ; un écart, son motif ; une fin, sa condition, sa tenue et ses titres ; le narratif, son ouverture et ses récits de rangée', () => {
     expect(cles(formulaireDe('affaires', NARRATIF.affaires[0], cadre))).toEqual(['titre', 'desc']);
     expect(cles(formulaireDe('documents', NARRATIF.documents[0], cadre))).toEqual(['titre', 'prose', 'source']);
     expect(cles(formulaireDe('indices', lettre, cadre))).toEqual(['affaireId', 'kind', 'titre', 'refs', 'ambitionId', 'couvre', 'stades']);
     expect(cles(formulaireDe('etats', NARRATIF.etats[0], cadre))).toEqual(['label', 'source', 'maison', 'forme']);
     expect(cles(formulaireDe('ecart', NARRATIF.ecartes![0], cadre))).toEqual(['motif']);
-    expect(cles(formulaireDe('clotures', { id: 'fin', when: { kind: 'always' }, titre: 'Fin' }, cadre))).toEqual(['when', 'pendantJours', 'titre', 'sousTitre']);
-    expect(cles(formulaireDe('narratif', NARRATIF, cadre))).toEqual(['ouverture']);
+    expect(cles(formulaireDe('clotures', { id: 'fin', when: { kind: 'always' }, titre: 'Fin' }, cadre))).toEqual(['when', 'pendantJours', 'perdue', 'titre', 'sousTitre']);
+    expect(cles(formulaireDe('narratif', NARRATIF, cadre))).toEqual(['ouverture', 'recits']);
     expect([['stades', 1, 'prose'], ['stades', 1, 'documentId'], ['stades', 1, 'id'], ['stades']].map((c) => avecLaValeurDuPorteur('indices', lettre, c as Segment[], c[2] === 'documentId' ? 'doc-affiche' : 'z', cadre).ok))
       .toEqual([true, true, false, false]);
+  });
+
+  it('le narratif offre à ses récits les rangées de table qu’aucun autre ne raconte, un récit neuf au nom de sa rangée (MyEdO/game#7827)', () => {
+    const [une, autre] = rangeesNommees(cadre.catalogue).map(({ rangee }) => ({ rangee: rangee.id, prose: rangee.label ?? rangee.id }));
+    expect(valeurs('narratif', NARRATIF, ['recits'])).toEqual(expect.arrayContaining([[une], [autre]]));
+    const raconte = { ...NARRATIF, recits: [une] };
+    const suivants = valeurs('narratif', raconte, ['recits', 1])!;
+    expect([suivants.length > 0, suivants].flat()).toEqual(expect.arrayContaining([true, autre]));
+    expect(suivants).not.toContainEqual(une);
+    expect(valeurs('narratif', raconte, ['recits', 0, 'rangee'])).toEqual(expect.arrayContaining([une.rangee, autre.rangee]));
+    expect(avecLaValeurDuPorteur('narratif', raconte, ['recits', 1], autre, cadre)).toMatchObject({ ok: true, valeur: { recits: [une, autre] } });
   });
 
   it('un objet de campagne offre son profil fixe, avec les champs réservés au catalogue absents', () => {

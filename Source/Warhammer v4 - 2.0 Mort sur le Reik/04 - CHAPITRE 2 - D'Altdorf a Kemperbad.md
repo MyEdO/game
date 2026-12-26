@@ -103,6 +103,8 @@ La colonne « Jour » fonctionne comme une montre qui mesure la progression des 
 | 31   | Après une courte pause dans la ville, le groupe part vers le nord en quête de l'observatoire de Dagmar von Wittgenstein.                 |
 | 36   | Les adeptes arrivent à la tour à signaux, de préférence peu de temps avant les aventuriers.                                              |
 
+Heidlemann voyage seul vers le sud<br>… rejoint Herzen et part vers le nord<br>…puis se rend à l'observatoire de Dagmar
+
 <span id="page-26-0" data-folio="27"></span>
 ### **VOYAGE VERS GRISSENWALD**
 
@@ -213,6 +215,8 @@ Le sol de la tour correspond au plafond de l'observatoire. Les nains qui ont dis
 Si les aventuriers décident de passer la nuit ici, la goule les attaquera au petit matin. La trappe s'ouvre sans un bruit et la goule surgit dans la pièce. La créature est tellement rapide qu'elle ne peut pas être attaquée avant d'être complètement sortie de la trappe. Si les aventuriers font l'erreur de ne pas surveiller la trappe, personne ne détecte la présence de la goule avant qu'elle n'attaque. La goule tente de fuir par la trappe si elle tombe à 2 blessures ou moins. Si cela arrive, les aventuriers auront le temps de la suivre, ou de bloquer la trappe avant qu'elle ne se referme.
 
 <span id="page-29-0" data-folio="30"></span>
+*La nouvelle tour à signaux (Construction en bois)*<br>*Ancien observatoire (Construction en pierre)*<br>*Laboratoire, bureau et bibliothèque*<br>*Bibliothèque secrète souterraine*
+
 #### **L'observatoire**
 
 Les aventuriers peuvent entrer dans l'observatoire (voir *La carte de l'observatoire* p. 31) en passant par la trappe à l'intérieur de la tour à signaux ou depuis l'extérieur avec la clef de la goule. (Voir *Les clefs magiques*, p. 29)

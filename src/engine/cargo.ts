@@ -163,15 +163,15 @@ export function removeCargo(lots: CargoLot[], cargoId: string, enc: number): { l
 
 // ── RISQUE sur la marchandise (lot D #327) — avaries, voie d'eau, pillage ─────────────────────────
 
-/** RETIRE un MONTANT d'Enc au fil des lots SANS égard au type de bien (pillage partiel, vol
- *  gradué) — arrondi à l'entier, lots vidés éliminés ; rend la perte de
- *  chaque lot touché, dans l'ordre des lots. PUR (nouvelle liste). */
-export function spoilCargoByEnc(lots: CargoLot[], enc: number): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
+/** RETIRE un MONTANT d'Enc au fil des lots que `prend` admet, tous sans lui (pillage partiel, vol gradué, feu) — arrondi à
+ *  l'entier, lots vidés éliminés ; rend la perte de chaque lot touché, dans l'ordre des lots. MDG 13 l.592. PUR (nouvelle
+ *  liste). */
+export function spoilCargoByEnc(lots: CargoLot[], enc: number, prend: (l: CargoLot) => boolean = () => true): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   let left = Math.max(0, Math.round(enc));
   const remaining: CargoLot[] = [];
   const pertes: { cargoId: string; enc: number }[] = [];
   for (const l of lots) {
-    if (left <= 0) { remaining.push(l); continue; }
+    if (left <= 0 || !prend(l)) { remaining.push(l); continue; }
     const take = Math.min(Math.max(0, l.enc), left);
     left -= take;
     if (take > 0) pertes.push({ cargoId: l.cargoId, enc: take });
@@ -186,6 +186,9 @@ export function gaterLesLotsNonEtanches(lots: readonly CargoLot[], cat: Catalogu
   const etanche = (l: CargoLot) => findCargoById(l.cargoId, cat)?.etanche === true;
   return { lots: lots.filter(etanche), pertes: lots.filter((l) => !etanche(l) && l.enc > 0).map(({ cargoId, enc }) => ({ cargoId, enc })) };
 }
+
+/** Le feu prend-il le lot `l` : il ne lui résiste pas. MDG 13 l.592 ; EER 014 l.68. PUR. */
+export const lotQuiBrule = (l: CargoLot, cat: Catalogue): boolean => findCargoById(l.cargoId, cat)?.resisteAuFeu !== true;
 
 /** RETIRE un POURCENTAGE de l'Enc TOTAL (pillage/vol gradué) — arrondi à l'entier le plus proche, réparti
  *  au fil des lots (`spoilCargoByEnc`). `pct` borné 0..100. PUR (nouvelle liste). */
@@ -237,7 +240,7 @@ export interface CargoCarrier extends PorteurLocalise {
    *  sans véhicule matérialisé : « information, pas plafond », landMarketFlow). */
   capacity: number;
   /** Enc déjà occupé HORS vrac, résolu par la couture d'état : héros, ses objets discrets (`totalEncumbrance`) ; navire de
-   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 12 l.21-35) ; autres porteurs, 0. */
+   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 12 l.21-37) ; autres porteurs, 0. */
   discreteEnc: number;
   /** Cargaison en VRAC (cale/convoi/bât) — canal `CargoLot`. Vide, pas absent, pour l'uniformité. */
   cargo: CargoLot[];

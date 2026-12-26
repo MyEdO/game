@@ -49,7 +49,7 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
   };
   const lancer = (id: string, sur = 'l') => {
     banc.setState({ pendingCast: null });
-    castSpell(banc.getState, banc.setState, qui('l'), qui(sur), id);
+    castSpell(banc.getState, banc.setState, qui('l'), qui(sur), id, null);
     return optionsDuSortEnAttente(banc.getState());
   };
   const choisir = (cle: string) => { expect(etape()?.options?.map((o) => o.key)).toContain(cle); avanceEtapeCascade(banc.getState, undefined, () => cle); };

@@ -13,6 +13,7 @@ import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFo
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import type { Bouton, Choix, Entite, Jeu, Puce } from '../../../src/hote/elements';
+import { nu } from '../../../src/hote/ficheDePnj';
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -94,7 +95,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(heros.elements.some((e) => e.id === 'renvoi'), 'un héros n’instancie aucune créature du bestiaire').toBe(false);
     expect(profil.map((p) => p.jeu), 'chaque colonne, pressée, ouvre la fiche sur elle').toEqual(profil.map((p) => ({ fiche: { porteur: heros.id, objet: p.id } })));
 
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Destinée', 'Sorts', 'Possessions']);
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions', 'Parcours']);
     const competences = puces(s, 'competences').filter((p) => /^\d+$/.test(p.valeur ?? ''));
     expect(competences.length, 'chacune de ses Compétences, une par spécialisation').toBe(18);
     expect(competences.map((p) => p.libelle), 'par nom').toEqual(competences.map((p) => p.libelle).sort((a, b) => a.localeCompare(b, 'fr')));
@@ -117,7 +118,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(descDe(findTalentById('magie-des-arcanes')).startsWith(arcanes.replace(/…$/, '')), 'une description longue : son premier paragraphe, coupé au mot').toBe(true);
     expect(arcanes.length <= 300 && !arcanes.includes('\n'), 'qui se lit d’un coup d’œil').toBe(true);
     const flechette = puces(s, 'sorts').find((p) => p.libelle === 'Fléchette');
-    expect(flechette?.detail, 'un sort se nomme ; sa description au survol').toBe(findSpellById('flechette')?.desc);
+    expect(flechette?.detail, 'un sort se nomme ; sa description au survol').toBe(nu(findSpellById('flechette')!.desc!));
     expect(ouvertSur(flechette!.jeu), 'pressé, il s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée').toBe('Fléchette');
     expect(s.vue.zones['fiche.source'], 'un héros n’a pas de profil sourcé').toEqual([]);
 

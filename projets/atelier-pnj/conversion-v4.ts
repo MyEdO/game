@@ -55,8 +55,8 @@ export function poserLesRanges(rencontres: readonly RencontreGardee[], ranges: r
 }
 
 /** Le document de la version 4 `brut` en document brut de la version 5 : ses PNJ sans leur rencontre, ses rencontres
- *  admises (`lireLesRencontres`) et celles que ses PNJ nomment, où se pose chaque rangé qu'elles ne tiennent pas, et ce
- *  que la conversion dit ; un document qui n'est pas de la version 4 est refusé entier. */
+ *  admises (`lireLesRencontres`) et celles que ses PNJ nomment, où se pose chaque rangé qu'elles ne tiennent pas, ce
+ *  que la conversion dit et les rencontres qu'elle écarte ; un document qui n'est pas de la version 4 est refusé entier. */
 export function convertirLeDocumentV4(brut: unknown): Conversion {
   const doc = z.strictObject({ format: z.literal(FORMAT), version: z.literal(4), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) }).safeParse(brut);
   if (!doc.success) return { erreur: `Document de l’atelier illisible : ${doc.error.issues[0].message}` };
@@ -69,5 +69,5 @@ export function convertirLeDocumentV4(brut: unknown): Conversion {
     return enveloppe;
   });
   const { rencontres, refus } = poserLesRanges(lues.rencontres, ranges.filter((p) => !lues.rencontres.some((r) => r.nom === p.rencontre && tientDeja(r, p.entite))));
-  return { document: { format: FORMAT, version: 5, pnj, rencontres }, refus: [...lues.refus, ...refus] };
+  return { document: { format: FORMAT, version: 5, pnj, rencontres }, refus: [...lues.refus, ...refus], ecartes: { pnj: [], rencontres: lues.ecartees } };
 }

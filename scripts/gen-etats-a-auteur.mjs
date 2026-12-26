@@ -26,7 +26,7 @@ function* opsDe(valeur) {
 }
 
 /** Les ids des États à auteur de la liste `etats`, dans l'ordre de la donnée. PURE. */
-export function etatsAAuteur(etats, horsDeCombat = Object.values(ETATS_HORS_DE_COMBAT)) {
+export function etatsAAuteur(etats, horsDeCombat = Object.values(ETATS_HORS_DE_COMBAT).flat()) {
   const retenus = new Set(horsDeCombat)
   for (let change = true; change;) {
     change = false

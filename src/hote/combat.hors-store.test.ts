@@ -393,7 +393,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 describe('bilanDesCombats', () => {
   it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
-      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
+      ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
     const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
     const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
     const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });

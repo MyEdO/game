@@ -3,9 +3,11 @@ import { fixedJetOpen } from './fixedDieMark';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { bus, EVT } from './bus';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { Jeu } from './etat';
+import { conditionCtxDe } from './bourseFlow';
 import { compagnieTenante, herosDuGroupeEmployes, placeDuHeros } from './compagnies';
+import { visiblePlaces } from './worldMap';
 
 /** Où se tient le héros ou la compagnie `id` pour le groupe de `s` : loin de lui, tenu par une compagnie de l'IA
  *  (`compagnieTenante`) ; auprès de lui, dans la sienne, celle qui emploie l'un des siens (`herosDuGroupeEmployes`) ou celle
@@ -18,11 +20,23 @@ function placePourLeGroupe(s: Jeu, id: string): 'loin' | 'aupres' | undefined {
 
 /** L'entrée `entree` que porte `porteur` (un héros ou une compagnie, celle que rejoint une recrue levée) arrive-t-elle loin
  *  du groupe de `s` : ce que porte ou subit qui se tient loin, sans personne auprès de lui (`placePourLeGroupe`) ;
- *  jamais une nouvelle du monde, fait du tour ou état d'un lieu. MyEdO/game#7574 */
+ *  des nouvelles du monde, seul un secret (`estUnSecret`). MyEdO/game#7574 */
 function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undefined): boolean {
-  if (estUneNouvelle(entree)) return false;
+  if (estUneNouvelle(entree)) return entree.sorte === 'tour' && estUnSecret(s, entree.fait);
   const places = [porteur, entree.sorte === 'fait' ? entree.fait.cible : undefined].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
+}
+
+/** Le fait du tour `fait` est-il un secret pour le groupe : la rumeur qu'apprend une compagnie loin de lui
+ *  (`placePourLeGroupe`), ou un fait qui nomme un lieu hors de son brouillard (`visiblePlaces`) ; aucun sans un héros au
+ *  groupe. MyEdO/game#7128 */
+function estUnSecret(s: Jeu, fait: FaitDuTour): boolean {
+  if (!s.party.length) return false;
+  if (fait.genre === 'rumeur' && placePourLeGroupe(s, fait.compagnie.id) === 'loin') return true;
+  const caches = new Set<string>((s.worldMap?.places ?? []).filter((p) => p.when !== undefined).map((p) => p.id));
+  if (!caches.size) return false;
+  for (const p of visiblePlaces(s.worldMap!, conditionCtxDe(s))) caches.delete(p.id);
+  return Object.values(fait).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && caches.has(String(v.id)));
 }
 
 /** L'entrée est-elle une nouvelle du monde : un fait du tour, l'état d'un lieu ? */
@@ -37,6 +51,19 @@ const anciennesLisibles = (journal: readonly EntreeDuJournal[]): number[] => {
   const dernieres = (nouvelles: boolean) => lisibles.filter((i) => estUneNouvelle(journal[i]) === nouvelles).slice(-LISIBLES_GARDEES);
   return [...dernieres(false), ...dernieres(true)].sort((a, b) => a - b);
 };
+
+/** Le journal d'une partie ou d'une compagnie, ses repères du même ordre. */
+export type JournalTenu = Pick<Jeu, 'journal' | 'reperesDuJournal'>;
+
+/** Le journal `tenu` et les entrées `entrees` qui s'y ajoutent, écrites à l'heure et au rang de `s`, à la borne du journal :
+ *  ses anciennes lisibles (`anciennesLisibles`) et ses 40 dernières lignes gardées. PUR. */
+export function journalAvec({ journal, reperesDuJournal }: JournalTenu, entrees: Jeu['journal'], { gameTime, lignesAuJournal }: Pick<Jeu, 'gameTime' | 'lignesAuJournal'>): JournalTenu {
+  const anciennes = anciennesLisibles(journal);
+  return {
+    journal: [...anciennes.map((i) => journal[i]), ...journal.slice(-40), ...entrees],
+    reperesDuJournal: [...anciennes.map((i) => reperesDuJournal[i]), ...reperesDuJournal.slice(-40), ...entrees.map((_, i) => ({ rang: lignesAuJournal + i, heure: gameTime }))],
+  };
+}
 
 export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
   return {
@@ -55,15 +82,17 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
         return rang;
       }
       const faits = entrees.flatMap((e, i) => (e.sorte === 'tour' ? [{ rang: rang + i, fait: e.fait }] : []));
-      const anciennes = anciennesLisibles(get().journal);
       set((s) => ({
-        journal: [...anciennes.map((i) => s.journal[i]), ...s.journal.slice(-40), ...entrees],
-        reperesDuJournal: [...anciennes.map((i) => s.reperesDuJournal[i]), ...s.reperesDuJournal.slice(-40), ...entrees.map((_, i) => ({ rang: rang + i, heure: s.gameTime }))],
+        ...journalAvec(s, entrees, s),
         lignesAuJournal: s.lignesAuJournal + entrees.length,
         ...(faits.length ? { faitsDuTour: [...s.faitsDuTour, ...faits] } : {}),
       }));
       for (const entree of entrees) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
       return rang;
+    },
+    reprendreLeJournal: ({ journal, reperesDuJournal }) => {
+      const derniere = Math.max(0, get().lignesAuJournal - 1);
+      set({ journal, reperesDuJournal: reperesDuJournal.map(({ rang, heure }) => ({ rang: Math.min(rang, derniere), heure })) });
     },
   } satisfies FabriqueDuNoyau;
 }

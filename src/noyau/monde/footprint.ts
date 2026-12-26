@@ -16,6 +16,7 @@
 import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { decalageDuCalage, empreinteDuProp, offsetAncre, type OrientationDeDecor } from '../../data/schemas/props.types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
+import { pireExposition, type ExposureLevel } from '../../engine/corruption';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
@@ -132,6 +133,18 @@ export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = 
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
 }
 
+/** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une
+ *  case ou une case voisine, à son étage. LDB 19 l.40 ; MyEdO/game#5215 */
+export function expositionDesDecors(scene: Scene, corps: Corps | null, cat: Catalogue = catalogueDuProcessus()): ExposureLevel | null {
+  const mpt = sceneMetresPerTile(scene);
+  const voisin = (e: SceneEntity): boolean => !corps || ((e.z ?? 0) === (corps.pos.z ?? 0)
+    && entiteFootTiles(e, mpt, cat).some((t) => footprintChebyshev(t, 1, corps.pos, footprintN(corps, cat)) <= 1));
+  return pireExposition(scene.entities.map((e) => {
+    const degre = e.kind === 'prop' ? entreeDe('props', e.decor?.id, cat)?.corruptionExposure : undefined;
+    return degre && voisin(e) ? degre : null;
+  }));
+}
+
 /**
  * Géométrie d'un DÉCOR à empreinte rectangulaire (DÉRIVÉE du corps tourné de sa recette, #1509 ;
  * ancre = coin NO) : décalage fractionnaire vers le
@@ -217,6 +230,21 @@ export const estCoqueTerrestrePosee = (scene: Pick<Scene, 'metresPerTile' | 'dim
 /** Un corps posé : son ancre (coin NO) et ce dont `footprintN` tire son côté, lus sur le MÊME objet. */
 export interface Corps { pos: PiedPose; size?: SizeCategory; footprint?: number }
 
+/** La direction du corps `de` vers le corps `vers`, en vecteur : sur une grille, le signe de leur écart d'empreinte par axe,
+ *  celui de leurs `pos` quand elles se chevauchent ; sur une échelle continue, le vecteur de centre à centre. Le sud quand
+ *  leurs `pos` se confondent. LDB 14 l.62 ; EER 014 l.49 */
+export function directionDesCorps(scene: Parameters<typeof echelleDe>[0], de: Corps, vers: Corps, cat: Catalogue = catalogueDuProcessus()): Pt {
+  const x = vers.pos.x - de.pos.x, y = vers.pos.y - de.pos.y;
+  if (!x && !y) return { x: 0, y: 1 };
+  if (estContinue(echelleDe(scene))) return { x, y };
+  const n = footprintN(de, cat), m = footprintN(vers, cat);
+  const chevauche = footprintsOverlap(de.pos, n, vers.pos, m);
+  return {
+    x: chevauche || gapAxis(de.pos.x, n, vers.pos.x, m) ? Math.sign(x) : 0,
+    y: chevauche || gapAxis(de.pos.y, n, vers.pos.y, m) ? Math.sign(y) : 0,
+  };
+}
+
 /** Les points du plan que tient le corps `c` ancré en `pos` : les cases de son empreinte, son centre au déplacement libre. */
 export const pointsDuCorps = (scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
   scene?.deplacement === 'libre' ? [pos] : footprintTiles(pos, footprintN(c, cat)).map((p) => ({ x: p.x, y: p.y, z: pos.z }));
@@ -264,12 +292,12 @@ function empreinteSeparee(scene: Scene, p: Pt, n: number, hHaut: number, cat: Ca
 }
 
 /** Distance de CONTACT, dans l'unité du plan : celle de tout ce qui dit « au contact » (Allonge, adjacence, Surnombre).
- *  `Infinity` quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
+ *  `Infinity` entre deux altitudes (`Combatant.altitude`, LDB 85 l.437), quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
  *  scène), ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
  *  l'échelle `sceneMetresPerTile` de `scene`. Au déplacement libre, `ecartDesCorps`, `Infinity` quand le bâti les sépare
  *  (`Espace.separe`). Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
 export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!a.pos || !b.pos) return Infinity;
+  if (!a.pos || !b.pos || (a.altitude ?? 0) !== (b.altitude ?? 0)) return Infinity;
   if (scene?.deplacement === 'libre') return espaceDeLaScene(scene, cat).separe(a.pos, b.pos) ? Infinity : ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const [bas, posBas, posHaut] = (a.pos.h ?? 0) <= (b.pos.h ?? 0) ? [a, a.pos, b.pos] : [b, b.pos, a.pos];
   if (scene && empreinteSeparee(scene, posBas, footprintN(bas, cat), posHaut.h ?? 0, cat)) return Infinity;

@@ -104,6 +104,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'ecartAvecLInterlocuteur': return cond.kind === kind ? cond : { kind, ecart: 'echelon', op: '>=', value: 1 };
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
+    case 'legitimeDefense': return { kind };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
@@ -196,6 +197,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
     case 'devoirDIntermede':
+    case 'penitenceAFaire':
     case 'intrigue': return { kind };
     case 'ouvrageSansDefaut': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
@@ -208,6 +210,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
       return id === undefined ? undefined : { kind, lese: { id } };
+    }
+    case 'factionDuGroupe': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, faction: { id } };
     }
     case 'lieuxTenus':
     case 'membresVivants': {

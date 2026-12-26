@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RACINE, sourcesSuivies } from '../scripts/guards/lib/modulesFeuilles.mjs';
-import { detectionsDePointDEntree } from '../scripts/guards/lib/pointDEntree.mjs';
+import { detectionsDePointDEntree, peutDetecterLePointDEntree } from '../scripts/guards/lib/pointDEntree.mjs';
 import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
 import { textesDesSourcesSuivies } from '../scripts/guards/lib/sourcesSuiviesLues.mjs';
 import type { CorpusFile } from '../scripts/guards/lib/sourceCorpus.mjs';
@@ -335,7 +335,7 @@ describe('garde de classe — le point d’entrée se lit à import.meta.main', 
     expect(suivies.length, 'le listage des sources suivies est vide').toBeGreaterThan(1000);
     const offenders: string[] = [];
     const fichiers: Pick<CorpusFile, 'rel' | 'text'>[] = textesDesSourcesSuivies(suivies);
-    for (const analyse of analyserCorpus(fichiers)) {
+    for (const analyse of analyserCorpus(fichiers.filter((f) => peutDetecterLePointDEntree(f.text)))) {
       const { fichier: { rel, text } } = analyse;
       for (const { ligne, extrait } of detectionsDePointDEntree(text, rel, analyse)) offenders.push(`${rel}:${ligne} → ${extrait}`);
     }

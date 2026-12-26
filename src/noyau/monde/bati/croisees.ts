@@ -5,7 +5,7 @@
  * pénétrantes comprises. Se lit après la règle d'angle : l'habillage qu'elle lit n'est plus découpé ensuite.
  */
 import type { Scene } from '../scene';
-import { teinteDe, type AtelierDeBati, type FaceDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { estUneVitre, teinteDe, type AtelierDeBati, type FaceDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import {
   appliquer, appui, boite, disjointe, emprisesDuBati, EPS, formesDePiece, massesDe, normale, normaleDehors, norme, penetration,
   PENETRATION, planAuNiveau, scal, sous, unitaire, versantsParEmprise, type Boite, type Convexe, type Emprise3, type Masse, type OpDAngle, type PlanDeCoupe,
@@ -211,12 +211,14 @@ export function poserLesCroisees(
   const habilles = new Set<string>();
   for (const e of scene.emprises ?? []) for (const a of e.ajouts ?? []) {
     if (a.type === 'boite' && a.acces) habilles.add(`${e.id}|${a.cote}|${a.acces.niveau}`);
+    const maison = maisons.get(e.id);
+    if ((a.type === 'porteDeCharge' || a.type === 'guichet') && maison) habilles.add(`${e.id}|${a.cote}|${Math.floor((a.y + a.hauteur / 2) / maison.story)}`);
   }
   const parEmprise = new Map<string, number[]>();
   pieces.forEach((p, i) => {
     (parEmprise.get(p.emprise) ?? parEmprise.set(p.emprise, []).get(p.emprise)!).push(i);
     if (p.role !== 'habillage' || p.seuil) return;
-    for (const f of p.faces) if (f.mat === 'lattice') {
+    for (const f of p.faces) if (estUneVitre(f.mat)) {
       const etage = etageDe(p, f);
       if (etage) habilles.add(etage.cle);
     }

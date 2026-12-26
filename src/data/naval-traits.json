@@ -331,7 +331,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.230) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
           }
         ]
       },
@@ -403,7 +403,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.230) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
           }
         ]
       },
@@ -1859,6 +1859,44 @@
           "b0": 1,
           "b1": 1,
           "sum": "08847bf2447dc4a7"
+        }
+      ]
+    }
+  },
+  {
+    "id": "peinture-de-camouflage",
+    "type": "naval-traits",
+    "label": "Peinture de camouflage",
+    "icon": "interface/oeil",
+    "kind": "trait",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.66"
+    },
+    "passive": [
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "amount": -20
+      }
+    ],
+    "maison": "DPG 29 l.66 décrit la peinture du ballon de guerre sans en faire un Trait nommé. Le jeu l’applique au Test de Perception qui doit repérer le ballon ou ceux qu’il porte. #7421",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "war-balloon",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1e1efb7a06f06e93"
         }
       ]
     }

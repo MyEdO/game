@@ -37,7 +37,7 @@ import {
   possessionsDesBetesTouchees,
   acteursEnJeu,
 } from './monde/combatants';
-import { combatantAtTile } from './monde/combatGeometry';
+import { combatantAtTile, combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
@@ -90,7 +90,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, '
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && !!lanceur.pos && distanceDeCombat(s.scene, w, lanceur, cat) <= porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)))))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
@@ -121,7 +121,7 @@ export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike,
  * frappe) consulte ses `candidates` ; un mode à réticule (attaque/cast/bordée) consulte l'affordance
  * (≠ 'none') ; une pose de zone (commit sans affordance) agit sur la case de tout combattant cliqué.
  * Condition UNIQUE du clic d'un combattant, jouée par `jouerLeClicDuCombattant`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): boolean {
   const battle = get().battle;
@@ -164,7 +164,7 @@ export function cliquerSurLeCombattant(get: Get, id: string, opts?: OptionsDuCli
 /**
  * LE clic d'un combattant — jeton, portrait de frise, structure frappée, occupant d'une case : s'il passe
  * `combatantClickActs`, le joue (`cliquerSurLeCombattant`) et rend `true` ; sinon rien, `false`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function jouerLeClicDuCombattant(get: Get, id: string, confirm: boolean): boolean {
   return combatantClickActs(get, { id }) && cliquerSurLeCombattant(get, id, { confirm });

@@ -18,23 +18,28 @@ import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
+import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { Condition } from '../data/schemas/grammaire/mecanique';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeDifficulte } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { DialogueTurn } from './monde/dialogueHistory';
 import type { EtatDialogue } from './pendings';
-import { condCtx, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
+import { refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
+import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { surfaceTientLaMain } from './modalArbiter';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -56,12 +61,13 @@ import { sourceDeLaGraine } from './rollSeam';
  * relecture (épinglé par `dialogue.test.ts`).
  */
 export function ouvrirDialogue(
-  etat: { dialogueHistory: DialogueTurn[] },
+  etat: EtatDesConditions & Pick<Jeu, 'dialogueHistory'> & Partial<CatalogueDeLaPartie>,
   dialogue: Dialogue,
   speakerId?: string,
 ): EtatDialogue {
+  const { noeud = dialogue.start } = dialogue.reprises?.find((r) => evalCondition(r.when, conditionCtxDe(etat), catalogueDu(etat))) ?? {};
   const session = etat.dialogueHistory.reduce((max, t) => Math.max(max, t.session), 0) + 1;
-  return { dialogue: structuredClone(dialogue), nodeId: dialogue.start.id, ...(speakerId ? { speakerId } : {}), session }; // #2097
+  return { dialogue: structuredClone(dialogue), nodeId: noeud.id, ...(speakerId ? { speakerId } : {}), session }; // #2097
 }
 
 /**
@@ -85,8 +91,20 @@ export interface TestAnnonce {
   characteristic?: CharKey;
   difficulty: Difficulty;
   drCible?: number;
+  /** Les chances du plus apte d'obtenir ce qu'il demande, en pour cent, quand réussir n'y suffit pas ou n'y est pas nécessaire. */
+  chances?: number;
   /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
   interlocuteur?: true;
+  /** Nul du groupe ne peut le tenter (`refusHorsDePortee`). */
+  refus?: RaisonDuRefus;
+}
+
+/** Le refus du Test `test` que nul du groupe de `ctx` ne peut tenter, ni par sa Compétence ni par une autre voie ; `null` sinon, et pour
+ *  le Test que jette l'interlocuteur ou l'équipage, le Test secret et celui de chacun. LDB 09 l.30 ; CRB 020 l.17 */
+function refusHorsDePortee(test: FlowTest, ctx: ContexteDuTest): RaisonDuRefus | null {
+  if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.crewTestType || test.secret || test.chacun) return null;
+  const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.trajet?.savoirs ?? []);
+  return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
 }
 
 /** Une réponse VISIBLE du nœud courant. */
@@ -102,10 +120,51 @@ export interface ReponseDeDialogue {
   /** Motif de refus affiché et appliqué par `dialogue.reponse`. */
   refus?: RaisonDuRefus;
   test?: TestAnnonce;
+  /** Elle ouvre un combat sur-le-champ. */
+  combat?: true;
+  /** Ce que le personnage sait d'avance de la réponse (`DialogueChoice.note`). */
+  note?: string;
+  /** Ce qu'un héros du groupe est, sait ou porte, et qui lui vaut la réponse (`titreDeLaCondition`). MyEdO/game#7827 */
+  titre?: NomDeDonnee;
 }
+
+/** Les catalogues où une Condition reconnaît un héros par ce qu'il est ou ce qu'il sait. */
+const RECONNU_PAR = { career: 'careers', species: 'species', skill: 'skills', talent: 'talents' } as const;
+
+/** Le nom de la première chose que la Condition `when`, vraie, reconnaît à un héros : sa Carrière, son espèce, une
+ *  Compétence ou un Talent ; `undefined` sans elle. PUR. MyEdO/game#7827 */
+function titreDeLaCondition(when: Condition, ctx: ConditionCtx, cat: Catalogue): NomDeDonnee | undefined {
+  if (when.kind === 'all' || when.kind === 'any') {
+    for (const c of when.of) {
+      const titre = evalCondition(c, ctx, cat) ? titreDeLaCondition(c, ctx, cat) : undefined;
+      if (titre) return titre;
+    }
+    return undefined;
+  }
+  if (when.kind !== 'career' && when.kind !== 'species' && when.kind !== 'skill' && when.kind !== 'talent') return undefined;
+  const nom = entreeDe(RECONNU_PAR[when.kind], when.id, cat)?.label;
+  return nom === undefined ? undefined : dataLabel(nom);
+}
+
+/** Le Flow `flow` ouvre-t-il un combat avant tout Test ou choix, par les branches que ses Conditions prennent ? PUR. */
+function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
+  if (flow.kind === 'effet') return flow.effet.type === 'startCombat';
+  if (flow.kind === 'sequence') return flow.etapes.some((e) => ouvreUnCombat(e, ctx, cat));
+  const branche = flow.kind === 'si' ? (evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon) : undefined;
+  return !!branche && ouvreUnCombat(branche, ctx, cat);
+}
+
+/** L'offre d'établissement que la réponse `choix` prend (`DialogueChoice.offre`) ; `undefined` sans elle, ou hors de son lieu. */
+const offreDeLaReponse = (s: Jeu, { offre }: DialogueChoice) =>
+  offre && servicesDuLieu(s).find((x) => x.id === offre.etablissement.id)?.offres.find((o) => o.id === offre.offre);
 
 // LDB 22 l.64 ; CRB 046 l.5, l.89
 export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixResolu; refus?: RaisonDuRefus } {
+  if (choix.offre) {
+    const offre = offreDeLaReponse(s, choix);
+    const refus = refusDeLOffreDuService(s, choix.offre.etablissement.id, choix.offre.offre);
+    return { ...(offre?.prix ? { prix: prixHorsChoix(s, offre.prix) } : {}), ...(refus ? { refus } : {}) };
+  }
   if (!choix.prix) return {};
   const nominal = prixHorsChoix(s, choix.prix);
   const cuivre = toBrass(nominal.montant);
@@ -135,15 +194,21 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
   node.choices.forEach((c) => {
     if (c.when && !evalCondition(c.when, cc, cat)) return;
     const devis = devisDeReponse(s, c);
-    const test = testAnnonce(c.flow, { cc, groupe: s.party, catalogue: cat });
+    const titre = c.when && titreDeLaCondition(c.when, cc, cat);
+    const flow = c.flow ?? offreDeLaReponse(s, c)?.flow;
+    const test = testAnnonce(flow, { cc, groupe: s.party, catalogue: cat });
+    const refus = devis.refus ?? (c.flow ? refusDOuvrirLeFlow(s, c.flow) : null) ?? test?.refus ?? null;
     out.push({
       id: c.id,
       rang: out.length + 1,
       label: c.label,
       ...(c.icon ? { icon: c.icon } : {}),
       ...(devis.prix ? { prix: devis.prix.montant } : {}),
-      ...(devis.refus ? { refus: devis.refus } : {}),
+      ...(refus ? { refus } : {}),
       ...(test ? { test } : {}),
+      ...(flow && ouvreUnCombat(flow, cc, cat) ? { combat: true } : {}),
+      ...(c.note === undefined ? {} : { note: c.note }),
+      ...(titre ? { titre } : {}),
     });
   });
   return out;
@@ -166,7 +231,9 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       return testAnnonce(evalCondition(flow.condition, ctx.cc, catalogueDu(ctx)) ? flow.alors : flow.sinon, ctx);
     case 'test': {
       const decision = resoudreFlowTest(flow.test, ctx);
-      return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.interlocuteur ? { interlocuteur: true } : {}) } : undefined;
+      if (!decision.joue) return undefined;
+      const refus = refusHorsDePortee(flow.test, ctx);
+      return { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.interlocuteur ? { interlocuteur: true } : {}), ...(refus ? { refus } : {}) };
     }
     case 'effet': {
       const e = flow.effet;
@@ -220,10 +287,12 @@ export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneE
   return etat && node ? speakerEntity(s.scene?.entities ?? [], node, etat) : undefined;
 }
 
-/** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`) ; `undefined` sans
- *  interlocuteur nommé. */
+/** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`), ou le héros du groupe que la
+ *  conversation désigne ; `undefined` sans interlocuteur nommé. */
 function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
   const locuteur = entiteInterlocutrice(s);
+  const heros = locuteur ? undefined : s.party.find((h) => h.id === s.dialogue?.speakerId);
+  if (heros) return { id: heros.id, nom: heros.label };
   const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, catalogueDu(s));
   return locuteur && nom ? { id: locuteur.id, nom } : undefined;
 }

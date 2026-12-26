@@ -30,6 +30,7 @@ import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTes
 import { availableAttacks } from './combatManeuvers';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { refusDeCharge } from './refusDuTour';
+import { PASSE } from './laissezPasser.testkit';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
@@ -63,7 +64,7 @@ const s = () => banc.getState();
 const lu = (id: string): Combatant => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const lancer = (id: string, sur: string): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu('h2'), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu('h2'), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
 };
 const dissiper = (id: string) => dissipateSpell(s().battle!.combatants, id, 'h2', [], CAT);
 beforeEach(() => {
@@ -239,10 +240,10 @@ describe('le Test qui garde le tour', () => {
     expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres: ['testDAgir'] });
   });
 
-  it.each([['trouble', true, false], ['hebetude', true, true], ['racine', false, true]] as const)('cadence rapide, %s raté sans fenêtre : Action perdue %s, Mouvement perdu %s', (id, acted, bouge) => {
+  it.each([['trouble', true, false, []], ['hebetude', true, true, []], ['racine', false, true, ['choixDAgir']]] as const)('cadence rapide, %s raté : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, acted, bouge, genres) => {
     lancer(id, 'h1');
     setCadence('rapide');
-    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres: [] });
+    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres });
   });
 
   it('deux voies : la meilleure se propose, l’autre reste offerte', () => {

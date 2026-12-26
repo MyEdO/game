@@ -63,6 +63,13 @@ const inscrireAuCouple = (c: Combatant, n: number): void => {
   if (typeof selle === 'object' && selle.autre) inscrire(selle.autre, n);
 };
 
+/** Ce que `c` garde de l'élan que `auteur` lui fait perdre : le noyau le lit de ses voisins (`poserLeLecteurDElanGarde`) ;
+ *  sans lui, rien. LDB 10 l.279 */
+let elanGarde: (c: Combatant, auteur: string) => number = () => 0;
+export function poserLeLecteurDElanGarde(lire: ((c: Combatant, auteur: string) => number) | undefined): void {
+  elanGarde = lire ?? (() => 0);
+}
+
 export const ELAN_NUL: Elan = enElan(0);
 
 /** L'élan que porte `c`. */
@@ -193,13 +200,14 @@ export function elanApresGain<T extends Elan | number>(avant: T, n: number, plaf
 }
 
 /** L'élan `avant` de `porteur` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne
- *  joue pas ; un camp sans fiche est `undefined`. La réserve partagée en selle garde sa moitié à l'évènement néfaste,
- *  arrondie à l'inférieur : `maison`, lacune (le livre ne dit pas l'arrondi), #6388. LDB 14 l.219 ; AA 09 l.59 */
-export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, porteur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): T {
+ *  joue pas ; un camp sans fiche est `undefined`. `auteur` : qui la lui cause, dont le porteur garde sa part (`elanGarde`). La réserve partagée en selle garde sa moitié à l'évènement néfaste,
+ *  arrondie à l'inférieur : `maison`, lacune (le livre ne dit pas l'arrondi), #6388. LDB 14 l.219 ; AA 09 l.59 ; LDB 10 l.279 */
+export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, porteur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(), auteur: string | null = null): T {
   const de = valeur(avant);
   if (!regleDElanJoue(regle, cat)) return avant;
   const moitie = n === 'tout' && PERTES_NEFASTES.has(regle) && !!porteur && typeof elanEnSelle(porteur) === 'object';
-  return memeForme(moitie ? Math.floor(de / 2) : Math.max(0, de - (n === 'tout' ? de : n)));
+  const reste = moitie ? Math.floor(de / 2) : Math.max(0, de - (n === 'tout' ? de : n));
+  return memeForme(Math.min(de, reste + (porteur && auteur !== null && reste < de ? elanGarde(porteur, auteur) : 0)));
 }
 
 /** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`). LDB 14 l.198 */
@@ -207,10 +215,10 @@ export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Cat
   inscrireAuCouple(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
 }
 
-/** `c` perd `n` d'élan, ou tout, par la règle `regle` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.219 */
-export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
+/** `c` perd `n` d'élan, ou tout, par la règle `regle` et du fait d'`auteur` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.219 */
+export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus(), auteur: string | null = null): FaitDAvantage | null {
   const avant = elanDe(c);
-  inscrireAuCouple(c, elanApresPerte(avant, n, regle, c, cat));
+  inscrireAuCouple(c, elanApresPerte(avant, n, regle, c, cat, auteur));
   const total = elanDe(c);
   return total === avant ? null : faitDElan(c, total - avant, total, cat);
 }

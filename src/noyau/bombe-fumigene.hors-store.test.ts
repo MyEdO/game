@@ -20,6 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -112,14 +113,14 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, false, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, { deFace: false }, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
   const off = bus.on(EVT.ANIM_AOE, (d) => { zones.push(d); });
   try {
-    applyAttackResult(banc.getState, banc.setState, h, e, w, res);
+    applyAttackResult(banc.getState, banc.setState, h, e, w, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 20, poseLaDuree);
   } finally { off(); }
   return { zones, avant };

@@ -32,6 +32,7 @@ import { actionDePlusOfferte } from './endTurnGuard';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { mettreLeMJ, type Banc } from './banc.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -389,7 +390,7 @@ describe('Les clauses sous un choix', () => {
     const brises = (forme: string) => {
       const { banc, qui } = chut(forme);
       qui('loin').traits = [{ id: 'nerveux' }];
-      applyAttackResult(banc.getState, banc.setState, qui('c'), qui('l'), armeDeTest('pistolet'), { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST });
+      applyAttackResult(banc.getState, banc.setState, qui('c'), qui('l'), armeDeTest('pistolet'), { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST }, { suite: { passe: PASSE } });
       draineEtapes(banc.getState);
       return stacks(qui('loin'), COND.brise);
     };

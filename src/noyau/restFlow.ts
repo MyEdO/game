@@ -42,6 +42,7 @@ import { dessouler } from '../engine/drunkenness';
 import { COND, epuiserLesRoundsHorsCombat, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { nomDe } from '../engine/nom';
 import {
   applyRecoveryDay,
   solderLaRecuperation,
@@ -81,7 +82,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
+import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -103,6 +104,7 @@ import {
   appliquerLeTestDePrivation,
   donnerLesRations,
   jourSansSoins,
+  rationsDeLaCale,
   type Besoin,
   nourrirParLeFourrage,
   vivresAssuresParmi,
@@ -121,7 +123,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
+import { caleDuGroupe, differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
@@ -239,7 +241,7 @@ import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
 import type { PlayerText } from '../i18n/playerText';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -379,7 +381,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
   jouerLesClotures(get, set, reprise.suite);
 }
 
-/** La nuit des dormeurs du groupe et de ses bêtes (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
+/** La nuit des dormeurs du groupe, de ses bêtes et de ses serviteurs (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
  *  dit au journal rendu. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.296 ; LDB 21 l.95 ; #4804 */
 function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { party, catalogue } = get();
@@ -525,6 +527,16 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', 'risque-de-contagion': 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
+
+/** La table des suites de la bête négligée (`tables.json`). AA 09 l.15 */
+const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
+/** La table des voleurs de la chambre commune (`tables.json`), et la règle qui l'ouvre. LDB 66 l.26 */
+const VOLEURS = 'voleurs-de-la-chambre-commune';
+/** Le libellé et l'icône de l'étape de chaque table de la nuit (`tirerLaTableDeLaNuit`). */
+const TABLES_DE_LA_NUIT = {
+  [ANIMAL_NEGLIGE_SUITE]: { label: 'step.animalNegligeSuite', icon: 'voyage/en-selle' },
+  [VOLEURS]: { label: 'step.voleursDeLaChambreCommune', icon: 'ressource/bourse' },
+} as const satisfies Record<string, { label: MsgKey; icon: IconId }>;
 
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
@@ -760,16 +772,21 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
   return contagion;
 }
 
-/** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 */
+/** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 ; LDB 66 l.14 */
 function effectuerLEntretienDeLaNuitReglee(
   get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[],
   couvert: Pick<Parameters<typeof runDailyUpkeep>[2], 'fedDaily' | 'nuitPayee'> = {},
 ): BuiltCascadeStep[] {
+  // Le second pas d'une nuit coupée à minuit n'ouvre pas de nuit d'écurie. LDB 66 l.14
+  const nuitOuverte = get().lastNightDay === dayIndex(get().gameTime);
   set({ lastNightDay: dayIndex(get().gameTime) });
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  const jeuneurs = new Set(get().party.filter((h) => p.perHero[h.id]?.food === 'rien').map((h) => h.id));
+  runDailyUpkeep(get, set, { ...couvert, jeuneurs, reposDepuis: pas.debut,
+    maitresALAuberge: nuitOuverte ? [] : get().party.filter((h) => p.perHero[h.id] && toitDuCouchage(p.perHero[h.id].lodging) === 'auberge').map((h) => h.id),
+    onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
@@ -781,6 +798,33 @@ function effectuerLEntretienDeLaNuitReglee(
   steps.push(...deferredUpkeepSteps(s, deferred, steps.length, catalogue), ...camps);
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
   steps.push(...etapesDeContagion(get, set, [...contagion, ...extraContagion]));
+  return steps;
+}
+
+/** L'étape de la table `tableId` de `tables.json` pour `actorId`, sous le jour et la bête liée de `meta`, puis la couture
+ *  derrière laquelle la nuit reprend, le Test qu'une rangée ouvre joué. AA 09 l.15 ; LDB 66 l.26 */
+function tirerLaTableDeLaNuit(
+  tableId: keyof typeof TABLES_DE_LA_NUIT, actorId: string, cat: Catalogue, meta?: CascadeStepMeta,
+): BuiltCascadeStep[] {
+  const { label, icon } = TABLES_DE_LA_NUIT[tableId];
+  const id = `${tableId}-${meta?.beteLiee ?? actorId}`;
+  const table = tableStep({ id, kind: 'tableDuRepos', label: t(label), icon, actorId, table: { tableId }, stake: enjeuDuTirage(tableId, cat), ...(meta ? { meta } : {}) });
+  return table ? [table, coutureStep({ id: `${id}-fin`, kind: 'suiteDuRepos', label: t('rf.nuit') })] : [];
+}
+
+/** Les voleurs de la nuit réglée `p` : leur table pour le dormeur de la chambre commune, le dé qui le désigne d'abord
+ *  quand ils sont plusieurs. LDB 66 l.26 ; TAV 22 l.15 ; MyEdO/game#7698 */
+function voleursDeLaChambreCommune(get: Get, p: PendingRest): BuiltCascadeStep[] {
+  const { catalogue, party } = get();
+  if (!regle(VOLEURS, catalogue)) return [];
+  const dormeurs = party.filter((h) => !h.dead && !attendSonDestin(get(), h) && p.perHero[h.id]?.lodging === 'commune');
+  if (dormeurs.length < 2) return dormeurs.flatMap((h) => tirerLaTableDeLaNuit(VOLEURS, h.id, catalogue));
+  const steps: BuiltCascadeStep[] = [];
+  pousseSi(steps, dieStep({
+    id: 'dormeur-vise', kind: 'cibleDuVol', worldOwner: true, icon: TABLES_DE_LA_NUIT[VOLEURS].icon,
+    label: t('step.dormeurVise', { dormeurs: dormeurs.map((h, i) => `${i + 1} ${nomDe(h)}`).join(', ') }),
+    spec: { n: 1, sides: dormeurs.length }, stake: enjeuDuTirage(VOLEURS, catalogue), meta: { candidats: dormeurs.map((h) => h.id) },
+  }));
   return steps;
 }
 
@@ -804,6 +848,8 @@ function construireLesEtapesDeLaNuitReglee(
     for (const h of campeursVivants(get, p.campAuCoucher?.aResister ?? [])) pousseSi(steps, etapeDeResistanceDuCamp(h, day, catalogue));
     steps.push(...(camp.length ? camp : expositionDuCamp(get, ids, p.campAuCoucher?.abrites ?? [])));
   }
+
+  steps.push(...voleursDeLaChambreCommune(get, p));
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
@@ -953,12 +999,15 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
 export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Extract<RestFood, 'repas' | 'maison'>[] => [...(couchageDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
- *  « ration » seulement si le héros en a une. */
-export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant): RestFood[] {
-  return [...pitancesDuLieu(p), ...((hero.items ?? []).some(isRation) ? ['ration' as const] : []), 'rien'];
+ *  « ration » si le garde-manger de l'état `s` en a une au prochain minuit : la cale à bord en mer (`caleDuGroupe`), sinon
+ *  le sac de l'un de ceux de sa table (`table`, lui compris). MDG 14 l.238 ; LDB 18 l.338 ; LDB 66 l.20 ; #4770 */
+export function foodOptions(s: Pick<Jeu, 'travelPlan' | 'vessel' | 'gameTime'>, p: Pick<PendingRest, 'places' | 'couchages'>, table: readonly Combatant[], cat: Catalogue): RestFood[] {
+  const cale = caleDuGroupe(s);
+  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : table.some((h) => (h.items ?? []).some(isRation));
+  return [...pitancesDuLieu(p), ...(servie ? ['ration' as const] : []), 'rien'];
 }
 
-/** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du sac de chacun. */
+/** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du garde-manger de chacun. */
 export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>): RestFood[] {
   return [...pitancesDuLieu(p), 'rien'];
 }
@@ -1060,10 +1109,11 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
 }
 
-/** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
+/** Le réglage que la nuit propose à chaque héros vivant du groupe, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
  *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
-function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
+function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>): PendingRest['perHero'] {
+  const { party, catalogue: cat } = s;
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
   const chambres = chambre && appariementEnChambres(vivants, chambre);
@@ -1071,7 +1121,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1096,7 +1146,7 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
   const days = Math.max(1, opts.days ?? 1);
-  const perHero = nuitParDefaut({ ...nuit, quality, days }, st.party, st.catalogue);
+  const perHero = nuitParDefaut(st, { ...nuit, quality, days });
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
@@ -1177,7 +1227,11 @@ function servirLaPitance(h: Combatant, food: RestFood): Applique {
  *  validation du repos (`fenetreValider('repos')`), que l'hôte joue au quorum, la note couverte. */
 function dormir(get: Get, set: Set): void {
   const s = get();
-  const p = s.pendingRest!;
+  const reglee = s.pendingRest!;
+  // « rien » ne refuse que la ration offerte (`foodOptions`) : à qui n'en a pas, le garde-manger du jour reste ouvert à ce
+  // que le camp ou un des siens y apporte. LDB 09 l.554 ; LDB 10 l.864, l.915 ; #4770
+  const offerte = foodOptions(s, reglee, s.party, s.catalogue).includes('ration');
+  const p: PendingRest = offerte ? reglee : { ...reglee, perHero: Object.fromEntries(Object.entries(reglee.perHero).map(([id, cfg]) => [id, cfg.food === 'rien' ? { ...cfg, food: 'ration' as const } : cfg])) };
 
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
   //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
@@ -1198,7 +1252,7 @@ function dormir(get: Get, set: Set): void {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
-    // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
+    // La ration se consomme à l'entretien quotidien ; qui n'en veut pas y jeûne (`runDailyUpkeep`, `jeuneurs`).
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);
@@ -1388,15 +1442,12 @@ export function creerActionsDuRepos(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** La table des suites de la bête négligée (`tables.json`), et le genre de son étape. AA 09 l.15 */
-const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim', 'privationDe',
   'plaie-ouverte', 'infection-plaie',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
-  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'campement', 'campement-resistance', 'animal-neglige', 'tableDuRepos', 'cibleDuVol', 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1409,6 +1460,7 @@ export const TABLES = {
   },
   appliers: {
     suiteDuRepos: (get, set, step) => {
+      if (step.couture) return;
       const reprise = garanti(step.meta?.repriseDuRepos, step.id, 'suite du repos');
       if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, reprise);
     },
@@ -1478,20 +1530,20 @@ export const TABLES = {
       const applique = poserLEtat(bete, COND.extenue, 1, cat);
       if (!dejaExtenuee || !regle('entretien-des-animaux-suites', cat)) return { applique };
       const proprietaire = garanti(get().possessions.find((p) => p.uid === bete.id), bete.id, 'possession de la bête négligée').ownerId;
-      const suite = tableStep({
-        id: `${ANIMAL_NEGLIGE_SUITE}-${bete.id}`, kind: ANIMAL_NEGLIGE_SUITE, label: t('step.animalNegligeSuite'), icon: UPKEEP_STEP_ICON['animal-neglige'],
-        actorId: proprietaire, table: { tableId: ANIMAL_NEGLIGE_SUITE }, stake: enjeuDuTirage(ANIMAL_NEGLIGE_SUITE, cat),
-        meta: { beteLiee: bete.id, ...(band.meta?.day !== undefined ? { day: band.meta.day } : {}) },
-      });
-      return { applique, insert: suite ? [suite] : [] };
+      return { applique, insert: tirerLaTableDeLaNuit(ANIMAL_NEGLIGE_SUITE, proprietaire, cat, { beteLiee: bete.id, ...(band.meta?.day !== undefined ? { day: band.meta.day } : {}) }) };
     }),
-    // AA 09 l.15
-    [ANIMAL_NEGLIGE_SUITE]: (get, set, step, proprietaire) => {
-      const rangee = step.table?.result?.id;
-      const bete = step.meta?.beteLiee;
-      if (!proprietaire || !rangee || bete === undefined) return;
-      const ev = garanti(findEffectTableById(ANIMAL_NEGLIGE_SUITE, get().catalogue).entries.find((r) => r.id === rangee), rangee, 'rangée des suites de la négligence');
-      return { applique: jouerLaRangee(get, set, ev, [proprietaire], 'chaqueHeros', bete) };
+    // LDB 66 l.26 ; TAV 22 l.15
+    cibleDuVol: (get, _set, step) => {
+      const face = step.de?.result?.total;
+      const vise = face === undefined ? undefined : step.meta?.candidats?.[face - 1];
+      return vise === undefined ? {} : { insert: tirerLaTableDeLaNuit(VOLEURS, vise, get().catalogue) };
+    },
+    // AA 09 l.15 ; LDB 66 l.26
+    tableDuRepos: (get, set, step, porteur) => {
+      const { tableId, result } = garanti(step.table, step.id, 'table de la nuit');
+      if (!porteur || !result) return;
+      const ev = garanti(findEffectTableById(tableId, get().catalogue).entries.find((r) => r.id === result.id), result.id, 'rangée de la table de la nuit');
+      return { applique: jouerLaRangee(get, set, ev, [porteur], 'chaqueHeros', step.meta?.beteLiee) };
     },
     // AA 09 l.13, l.15
     'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {

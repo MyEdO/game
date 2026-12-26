@@ -570,7 +570,7 @@ export const ECRIT_LU = {
         '`godot:coop` suit `godot:sonde` dans le job `godot` de ci.yml comme dans la lane `types` du rejeu local ' +
         '(`LANE_LOCALE_DE_JOB`), une SÉRIE : il ne lui reste rien à écrire',
       'server/.wrangler/':
-        '`wrangler dev` (`npm run relay:dev`, lancé par `leRelayLocal`, hotes/godot/construire.mjs, #3009) y bâtit le ' +
+        '`wrangler dev` (`npm run relay:dev`, lancé par `leRelayLocal`, scripts/recette/relayLocal.mjs, #3009) y bâtit le ' +
         'Worker sous `tmp/`, qu’il vide à son arrêt ; l’état du Durable Object va au dossier temporaire de ' +
         '`--persist-to`, que le mode efface ; `.wrangler/` est gitignoré (server/.gitignore), et la seule autre gate ' +
         'lectrice de server/, `server:typecheck`, ne compile que `server/src/` (server/tsconfig.json)',
@@ -707,12 +707,26 @@ export const ECRIT_LU = {
   },
   'malepierre:recette': {
     ecrit: [],
-    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
+    ecritFerme: {
+      'dist/recette-malepierre/':
+        'la page des états montrés (`construireUnePage`) et les écrans photographiés de la partie en ligne, sous la ' +
+        'sortie ignorée par git, qu’aucune autre gate ne lit',
+      'dist/malepierre-recette/':
+        'le signalement et l’image de chaque page d’une recette rouge (`jouerLaRecette`, #7804), sous la sortie ignorée par git, qu’aucune gate ne lit',
+      'server/.wrangler/':
+        'le relay local (`npm run relay:dev`) garde son état dans un dossier de `os.tmpdir()` (`--persist-to`), effacé à ' +
+        'son arrêt ; `.wrangler/` est gitignoré (server/.gitignore), et aucune gate ne le lit',
+    },
+    ...lectureDesZones(['malepierre', 'godot'], ['tsconfig.json', 'package.json', 'scripts/', 'server/']),
+    prerequis: [{ chemin: 'server/node_modules', pose: 'npm --prefix server ci' }],
     raison:
-      'La recette (scripts/recette/malepierre.mjs, #5742) prépare ses parties par la façade du noyau construite ' +
-      '(dist/malepierre/noyau.js) et les joue à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
+      'La recette (scripts/recette/malepierre.mjs, #5742) joue la campagne de la page construite ' +
+      '(dist/malepierre/) à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
       '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
-      'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
+      'os.tmpdir(), la page servie par interception (`route`) ; elle construit la page de ses états (scripts/recette/etats-de-malepierre.ts) ' +
+      'sous dist/recette-malepierre/ (`ecritFerme`), puis joue la partie en ligne de deux navigateurs sur le relay local ' +
+      '(`leRelayLocal`, scripts/recette/relayLocal.mjs, MyEdO/game#5325), arrêté à la fin ; rouge, elle écrit ses signalements ' +
+      'sous dist/malepierre-recette/ (`ecritFerme`). Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
       '`roguelite-recette` de ci.yml, une SÉRIE',
   },

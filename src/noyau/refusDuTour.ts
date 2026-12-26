@@ -2,14 +2,14 @@
  * Les REFUS ÉLÉMENTAIRES du tour, purs : chacun rend `null` (ouvert) ou sa raison. Les gates du registre
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
- * `mount.ts` (`mountMovement`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
+ * `infraction.ts` (ce que le dieu d'un combattant lui interdit), `mount.ts` (`mountMovement`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { detourneDe } from '../engine/engagement';
@@ -37,6 +37,7 @@ import {
 } from './mount';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
+import { agressionDe, enfreint } from './infraction';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
@@ -81,16 +82,18 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
   return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
 }
 
-/** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale la plus blessée,
+/** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
+ *  protège pas (`enfreint`), puis la plus blessée,
  *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
-export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
+export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
   const couple = corpsDuCouple(battle, c);
   const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
     && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
-  return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || a.wounds.current - b.wounds.current)[0] ?? null;
+  const protegee = (e: Combatant): number => Number(enfreint(c, [agressionDe(e)], gameTime, cat));
+  return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
 
 /** Le refus de tout autre geste que l'attaque de `cible` (`cibleImposee`) : il nomme l'effet qui l'impose, ou dit la Frénésie
@@ -221,7 +224,7 @@ export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>):
 
 /** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
 export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
+  return (isVehicle(c) ? null : refusSansMouvement(scene, battle, c, cat)) ?? refusMouvementEntame(battle);
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */

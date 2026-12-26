@@ -17,10 +17,11 @@ import type {
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
+import { COND } from './conditions';
 import { itemLabel, itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
-import { mountIncidentEffects } from './travelTables';
+import { interditsDesSequelles } from './travelTables';
 import type { CrewHire } from './crewMorale';
 import type { JaugesPortees } from './jauges';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -64,31 +65,30 @@ interface PossessionCommon {
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
 export type Possession = PossessionCommon &
   (
-    | {
-        nature: 'bete';
-        ref: LivingRef;
-        faces?: FacesDeNaissance; // LDB 77 l.108 ; #7589
-        charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
+    | ({
+        ref: LivingRef; // dont statblocs GÉNÉRÉS carrière+espèce (le générateur produit un CustomStatblock)
+        faces?: FacesDeNaissance; // LDB 77 l.109 ; #7589
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
-        corps?: CorpsDeLaBete; // #6143
-        mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
-        convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
-        sansCavalier?: true; // LDB 85 l.112, #4804
-        learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
-        valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
-        jeune?: true; // ADE3 69 l.5-13
-        dompteurId?: string; // le maître qui l'a léguée, quand elle n'accepte que son dompteur (`dompteurSeul`). AA 09 l.157
-        pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 09 l.167
-        harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
-      }
-    | {
-        // T3 (LDB 75 + AA 09, #453 prérequis)
-        nature: 'serviteur';
-        ref: LivingRef; // dont statblocs GÉNÉRÉS carrière+espèce (le générateur produit un CustomStatblock)
-        appearanceSeed?: string;
-        wounds?: { current: number; max: number };
-      }
+        corps?: CorpsDeLaBete; // #6143 ; #6536
+      } & (
+        | {
+            nature: 'bete';
+            charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
+            mountInjuries?: MountInjury[]; // chaque séquelle une fois, dans l'ordre où elle est venue. EDOC 07 l.157-174 ; MyEdO/game#7478
+            forcage?: { ordre?: true; paye?: number }; // l'ordre de la forcer malgré ses séquelles, le jour du dernier prix payé. EDOC 07 l.159, l.167
+            convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
+            sansCavalier?: true; // LDB 85 l.112, #4804
+            learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
+            valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
+            jeune?: true; // ADE3 69 l.5-13
+            dompteurId?: string; // le maître qui l'a léguée, quand elle n'accepte que son dompteur (`dompteurSeul`). AA 09 l.157
+            pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 09 l.167
+            ecurieJusquAu?: number; // le premier jour que l'écurie d'une nuit sans minuit ne couvre plus, LDB 66 l.14
+            harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
+          }
+        | { nature: 'serviteur' } // T3 (LDB 75 + AA 09, #453 prérequis)
+      ))
     | {
         nature: 'vehicule';
         vehicleId: string; // vehicles.json (catalogue UNIFIÉ post T0-a)
@@ -112,6 +112,12 @@ export type Possession = PossessionCommon &
       }
   );
 
+/** La possession vivante : une bête ou un serviteur, que projette sa fiche (`projeterLaBete`). Lustria 87 l.51 ; #6536 */
+export type PossessionVivante = Extract<Possession, { nature: 'bete' | 'serviteur' }>;
+
+/** La possession `p` est-elle vivante (`PossessionVivante`) ? */
+export const estVivante = <P extends Pick<Possession, 'nature'>>(p: P): p is Extract<P, { nature: 'bete' | 'serviteur' }> => p.nature === 'bete' || p.nature === 'serviteur';
+
 /** Distribution GÉNÉRIQUE (`U` = type param NU, seule forme que TS distribue réellement sur une union
  *  — `Possession extends unknown ? … : …` sans paramètre générique NE distribue PAS, cf. incident
  *  #617/#618 Lot 1 : les literals `{vehicleId}`/`{ref}` échouaient le typecheck, collapsés vers
@@ -123,13 +129,15 @@ type Distribute<U> = U extends { nature: 'engin' } ? Omit<U, 'uid' | 'exemplaire
  *  SOURCE UNIQUE (#617/#618 Lot 1) — `noyau/possessionsFlow.ts` la ré-exporte pour ses appelants. */
 export type PossessionInput = Distribute<Possession>;
 
-/** Capacité de PORT (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
+/** Capacité de PORT, nulle quand une séquelle interdit la charge (EDOC 07 l.159) (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
  *  ne porte que son propre sac). PUR. */
 export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
-    case 'bete':
-      return 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined;
+    case 'bete': {
+      const profil = 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined;
+      return profil && (interditsDesSequelles(p, cat).charge ? 0 : profil.encPortee);
+    }
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
@@ -141,18 +149,18 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
   }
 }
 
-/** Cette bête peut-elle être montée ? Non détruite, sans séquelle d'Incident de monte DÉCLARÉE
+/** Cette bête peut-elle être montée ? Non détruite ni Inconsciente (LDB 16 l.113), sans séquelle d'Incident de monte DÉCLARÉE
  *  bloquante (`preventsMount` — « Boiteux » : « ni monté, ni porter ou tirer de charge »,
  *  EDOC 07 l.159 ; « Patte brisée » : « demeure immobile », l.161). Seule la nature `bete` est montable
  *  (véhicule/navire se conduisent, ne se chevauchent pas). PUR. */
 export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (p.nature !== 'bete') return false;
-  if (p.destroyed) return false;
-  return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
+  if (p.destroyed || p.corps?.conditions?.some((c) => c.id === COND.inconscient)) return false;
+  return !interditsDesSequelles(p, cat).cavalier;
 }
 
-/** La Taille de la bête `p` : celle de son corps de Personnage (`naitreEnPersonnage`), sinon celle de son profil. PUR. */
-const tailleDeLaBete = (p: Possession & { nature: 'bete' }, cat: Catalogue): SizeCategory => p.corps?.size ?? livingSize(p.ref, cat);
+/** La Taille de la bête ou du serviteur `p` : celle de son corps de Personnage (`naitreEnPersonnage`), sinon celle de son profil. PUR. */
+const tailleDeLaBete = (p: PossessionVivante, cat: Catalogue): SizeCategory => p.corps?.size ?? livingSize(p.ref, cat);
 
 /** Les ids de Traits qui s'ajoutent aux `poses` d'une créature : ses Traits `appris`, et celui que confère chaque Trait
  *  posé ou appris (`traits.json › confereTrait`). PUR. LDB 23 l.130 ; LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 */
@@ -198,33 +206,45 @@ export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & {
 export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalogue): Possession =>
   ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability([{ id }], 'lienDeVie', cat)) });
 
-/** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
+/** Les champs de l'état de corps que garde une bête ou un serviteur possédé d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
  *  les gardes de sa mise hors de combat (`slainNotified`, `mortNotifiee`, #5347 ; `zeroNotifie`, #5578), sa faim (`hunger`), ses effets actifs,
- *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, et le soin de
- *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`) et sa mort (`dead`), sous sa cause (`deces`).
+ *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, le soin de
+ *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`), sa mort (`dead`), sous sa cause (`deces`), sa Corruption, ses
+ *  mutations et ses sets d'armes.
  *  Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
- *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
+ *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
-  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens'] as const satisfies readonly (keyof Combatant)[];
+  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',
+  'corruption', 'mutations', 'loadouts', 'activeLoadoutId'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
- *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, armes maîtrisées, échecs d'Apprentissage, sets d'armes, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
+ *  Compétences, Talents, carrière, PX, Résilience, sorts, armes maîtrisées, échecs d'Apprentissage, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
  *  acquis (`traitsPsyAcquis`). Une bête sans espèce de Personnage
  *  (`estNeeEnPersonnage`) n'en écrit aucun : son profil reste celui du bestiaire. ADE3 68 ; ADE3 72 ; #7465 */
 const CHAMPS_DU_PERSONNAGE_DE_LA_BETE = ['species', 'size', 'progression', 'followsCharacterRules', 'charAdvances', 'skills', 'talents', 'career', 'careerLevel', 'careerHistory', 'careerSlotChoices',
-  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'masteredWeapons', 'echecsDApprentissage', 'loadouts', 'activeLoadoutId', 'focus', 'castPenalties', 'dispel', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
+  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'spells', 'masteredWeapons', 'echecsDApprentissage', 'focus', 'castPenalties', 'dispel', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
 
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number] | (typeof CHAMPS_DU_PERSONNAGE_DE_LA_BETE)[number]>>;
 
-/** La bête `p` est-elle née en Personnage (`naitreEnPersonnage`) ? ADE3 68 l.5 */
-export const estNeeEnPersonnage = (p: Possession & { nature: 'bete' }): boolean => p.corps?.species !== undefined;
+/** La bête `p` est-elle née en Personnage (`naitreEnPersonnage`) ; jamais un serviteur ? ADE3 68 l.5 */
+export const estNeeEnPersonnage = (p: PossessionVivante): boolean => p.corps?.species !== undefined;
 
 /** La bête `p` tient-elle son sac : née en Personnage d'une fiche dotée d'objets, elle porte et manie ce que disent ses
- *  `items` ? Toute autre les a en charge. VDM 13 l.495-505 */
-export const tientSonSac = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
+ *  `items` ? VDM 13 l.495-505 */
+export const tientSonSac = (p: Possession, cat: Catalogue): boolean =>
   p.nature === 'bete' && estNeeEnPersonnage(p) && 'id' in p.ref && !!entreeDe('creatures', p.ref.id, cat)?.trappings.some(estDotationDObjet);
+
+/** Les objets que la bête ou le serviteur `p` a sur lui, et qu'il prend en rencontre : tout le sac d'un serviteur, et d'une
+ *  bête qui le tient (`tientSonSac`) ; sinon ceux qu'elle porte (`equipped`), que tient l'un de ses sets d'armes ou qui sont nés avec elle
+ *  (`possessionDeDepart`), et le contenu de leurs contenants. Le reste de ses `items` est son chargement. #6267 ; #6536 */
+export function objetsSurElle(p: PossessionVivante, cat: Catalogue): ItemInstance[] {
+  if (p.nature === 'serviteur' || tientSonSac(p, cat)) return p.items;
+  const enSet = new Set(p.corps?.loadouts?.flatMap((lo) => [lo.main, lo.secondaire]));
+  const siens = new Set(p.items.filter((i) => i.equipped || enSet.has(i.uid) || i.possessionDeDepart === p.uid).map((i) => i.uid));
+  return p.items.filter((i) => siens.has(i.uid) || (i.inside !== undefined && siens.has(i.inside)));
+}
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
@@ -235,22 +255,27 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
   return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
 }
 
-/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
+/** La bête ou le serviteur `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
- *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ;
- *  qui tient son sac (`tientSonSac`), ses objets. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
-export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'traits' | 'items'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): Possession & { nature: 'bete' } {
+ *  une valeur, sa Corruption et ses mutations telles quelles ; née en Personnage, ses champs de Personnage aussi
+ *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; et les objets de `c` à la place de ceux qu'elle avait sur elle
+ *  (`objetsSurElle`), chacun à son rang, son chargement intact. Seul écrivain de la bête et du serviteur depuis leur projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 #6267 #6536 */
+export function ecrireLeCorpsDeLaBete(p: PossessionVivante, c: Pick<Combatant, 'wounds' | 'traits' | 'items'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): PossessionVivante {
   const acquis = estNeeEnPersonnage(p) ? traitsPsyAcquis(c, cat) : [];
   const porte: CorpsDeLaBete = { ...c, psychTraits: acquis.length ? acquis : undefined };
   const corps = tableTotale([
-    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? porte[k] != null : porteUneValeur(porte[k])),
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' || k === 'corruption' || k === 'mutations' ? porte[k] != null : porteUneValeur(porte[k])),
     ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => porte[k] !== undefined) : []),
   ], (k) => structuredClone(porte[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
-  const suivante: Possession & { nature: 'bete' } = {
+  const rendus = new Map((c.items ?? []).map((i) => [i.uid, structuredClone(i)]));
+  const siens = new Set(objetsSurElle(p, cat));
+  const gardes = p.items.flatMap((i) => rendus.get(i.uid) ?? (siens.has(i) ? [] : [i]));
+  for (const { uid } of p.items) rendus.delete(uid);
+  const suivante: PossessionVivante = {
     ...reste,
-    ...(tientSonSac(p, cat) ? { items: structuredClone(c.items ?? []) } : {}),
+    items: [...gardes, ...rendus.values()],
     ...(c.dead ? { destroyed: true } : {}),
     ...(blessures !== undefined ? { blessures } : {}),
     ...(Object.keys(corps).length ? { corps } : {}),
@@ -299,16 +324,15 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : celui de son exemplaire (AA 10 l.175-193). */
+ *  (`sizeShipboardEnc`, MDG 12 l.27-35) ; engin : celui de son exemplaire (AA 10 l.175-193). */
 export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.enc ?? 0;
     case 'bete':
-      return sizeShipboardEnc(cat)[tailleDeLaBete(p, cat)];
     case 'serviteur':
-      return sizeShipboardEnc(cat)[livingSize(p.ref, cat)];
+      return sizeShipboardEnc(cat)[tailleDeLaBete(p, cat)];
     case 'engin':
       return p.exemplaire.enc;
   }
@@ -353,7 +377,7 @@ export function refusDEmbarquer(
 /** Charge PORTÉE par une possession — items + cargaison + embarquées (Σ `possessionTotalEnc` pleine
  *  des enfants), EXCLUT son propre poids (`ownEnc`, le corps). C'est la contenance de BÂT réelle
  *  (LDB 70/EDOC 07/MDG 12) : ce qu'une bête/un véhicule PORTENT, jamais leur propre corps — une bête
- *  VIDE affiche 0 (pas son poids propre, #620 Lot 2 : bug utilisateur « Cheval de trait Grande 18/20
+ *  VIDE, dotée des seuls objets nés avec elle, affiche 0 (pas son poids propre, #620 Lot 2 : bug utilisateur « Cheval de trait Grande 18/20
  *  à vide » — le corps ne compte QUE quand la bête est elle-même embarquée sur un navire, cf.
  *  `embarkedEnc`/`possessionTotalEnc`, INCHANGÉS). Même garde-fou anti-cycle que `possessionTotalEnc`
  *  (les deux partagent `visited` — brique commune, pas de 3e sommation). PUR. */
@@ -361,21 +385,23 @@ export function possessionLoadEnc(p: Possession, all: Possession[], cat: Catalog
   return chargePortee(p, all, new Set(), cat);
 }
 
-/** `possessionLoadEnc`, `visited` partagé avec `encTotal` le long de la descente. */
+/** `possessionLoadEnc`, `visited` partagé avec `encTotal` le long de la descente ; les objets nés avec une bête
+ *  ou un serviteur (`possessionDeDepart`) n'y comptent que pour une bête qui tient son sac (`tientSonSac`). MDG 12 l.37 */
 function chargePortee(p: Possession, all: Possession[], visited: Set<string>, cat: Catalogue): number {
   visited.add(p.uid);
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
   const porteur = p.nature === 'bete' ? { id: p.uid, ...profilDeLaBete(p, cat) } : undefined;
-  return itemsEncumbrance(p.items, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+  const charge = tientSonSac(p, cat) ? p.items : p.items.filter((i) => i.possessionDeDepart !== p.uid);
+  return itemsEncumbrance(charge, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de
  *  l'hôte pour chaque embarquée (§5 de la spec). `visited` = garde-fou ANTI-CYCLE (un registre bien
  *  formé n'en a pas — l'embarquement le valide via `canEmbark`+capacité — mais la sommation ne doit
  *  jamais boucler sur un registre corrompu) : un uid déjà visité n'est pas re-descendu, sa part n'est
- *  pas recomptée. MDG 12 l.35 · #2311 */
+ *  pas recomptée. MDG 12 l.37 · #2311 */
 export function possessionTotalEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
   return encTotal(p, all, new Set(), cat);
 }

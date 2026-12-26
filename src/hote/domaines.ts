@@ -37,8 +37,14 @@ const occupation = ({ tenant, factions }: { tenant: string | null; factions: str
 
 type GardeEnVue = ReturnType<typeof domainesEnVue>[number]['garde'];
 const POSTES: Record<GardeEnVue['postes'][number]['poste'], string> = { garnison: 'Garnison', guet: 'Guet', milice: 'Milice' };
+/** Ce que le groupe sait d'une garde qu'il ne compte pas de ses yeux. MyEdO/game#7710 */
+const gardeSue = ({ hommes, jours, notoire }: NonNullable<GardeEnVue['sue']>): string => [
+  hommes ? `environ ${hommes} ${hommes > 1 ? 'hommes' : 'homme'}, dit-on` : 'personne, dit-on',
+  ...(notoire || !jours ? [] : [`il y a ${jours} ${jours > 1 ? 'jours' : 'jour'}`]),
+].join(', ');
 /** Les hommes d'un lieu, ses travaux et l'humeur de ses habitants. MyEdO/game#7672 */
-const garde = ({ postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] => [
+const garde = ({ sue, postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] => [
+  ...(sue ? [fait('Gardé par', gardeSue(sue))] : []),
   ...postes.map(({ poste, hommes, auTravail, morts, refuse, chef }) => fait(POSTES[poste], [
     `${hommes} ${hommes > 1 ? 'hommes' : 'homme'}`,
     ...(auTravail ? [`${auTravail} aux travaux`] : []), ...(morts ? [`${morts} à remplacer`] : []), ...(refuse ? ['refuse de servir'] : []),

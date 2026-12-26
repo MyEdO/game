@@ -9,47 +9,22 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie) { padding-top: 44px; }
 :is(.vue, .navigation-colonie) > .coin-de-partie { top: -16px; right: 0; }
 :is(.vue, .navigation-colonie) > .onglets { left: 0; top: -14px; }
-.cartes-du-groupe, .vue .ecran-de-la-bande .bande { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.cartes-du-groupe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
 .cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
 .cartes-du-groupe [data-entite] { display: grid; gap: 4px; justify-items: start; min-width: 0; }
-
-/* Les réglages du combat précèdent le départ. Les services suivent la halte. */
-.vue > .compagnie { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 34px 22px; align-items: start; }
-.etapes { display: grid; gap: 34px; min-width: 0; }
-.preparation { display: grid; gap: 14px; }
-.preparation .formation summary { font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
-.preparation .formation > div {
-  display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; align-items: center;
-  padding: 6px 2px; border-bottom: 1px solid var(--filet-or); font: 16px/1.05 "Fell", serif; color: var(--creme); overflow-wrap: anywhere;
-}
-.preparation .formation .segments > button { padding: 5px 7px; min-height: 32px; letter-spacing: .3px; }
-.comptes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.comptes { justify-content: space-between; }
-.renforts { display: flex; justify-content: end; }
-.vue .effectif .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }
-.vue .effectif .rang > .qui { flex: 1 1 160px; }
-.vue .compagnie .plaque:not(.carte, .petite) { max-width: 100%; height: auto; }
-.vue .compagnie .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
-.vue .etapes .gestes { margin-block: 6px 12px; }
 .vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
-/* sur un grand écran, la colonne suit la largeur ; la bande se lit sur deux rangs de front */
+/* sur un grand écran, la colonne suit la largeur */
 @media (min-width: 1500px) {
   main[data-theme="gestion"] { max-width: 90vw; }
   main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein)), .navigation-colonie, .tableau-colonie) { zoom: var(--grandeur); }
-  .vue > .compagnie { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
-  .vue .effectif [data-zone="groupe.heros"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-  /* les gestes d'un membre se rangent ensemble, sous lui */
-  .vue .effectif .rang > .qui { flex-basis: calc(100% - 80px); }
 }
 /* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
 @media (min-width: 1500px) { main[data-theme="gestion"] { --grandeur: 1.2; } }
 @media (min-width: 1800px) { main[data-theme="gestion"] { --grandeur: 1.4; } }
 @media (min-width: 2400px) { main[data-theme="gestion"] { --grandeur: 1.9; } }
 @media (max-width: 899px) {
-  .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
   .navigation-colonie .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }
   .navigation-colonie .de-titre .cartouche .sous-titre { white-space: normal; }
-  .compagnie .etapes { grid-row: 1; }
   :is(.vue, .navigation-colonie) > .onglets { gap: 2px; }
 
   main[data-theme="gestion"] .vue { grid-template-columns: minmax(0, 1fr); }

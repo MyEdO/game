@@ -1,6 +1,6 @@
 /**
  * LES NAISSANCES HORS D'UNE SCÈNE (#7589) : le rival d'un Test opposé, la bête acquise. Dés fixés éteints, rien ne
- * s'ouvre et la fiche est celle de la graine ; allumés, la face posée est celle de la fiche. LDB 77 l.108 ; LDB 12 l.160
+ * s'ouvre et la fiche est celle de la graine ; allumés, la face posée est celle de la fiche. LDB 77 l.109 ; LDB 12 l.160
  */
 import { describe, expect, it } from 'vitest';
 import { ACTIVITIES } from '../data';
@@ -138,11 +138,9 @@ describe('la bête acquise', () => {
 describe('un figurant né sans dé', () => {
   const catalogue = catalogueDuProcessus();
   it('dont la fiche demande un dé est refusé à l’auteur, qui apprend quoi fixer', () => {
-    expect(refusDesFigurants([{ effets: [{ op: 'summon', creature: { id: 'homme-du-guet' } }] }], catalogue)).toEqual([expect.stringMatching(/^Invocation → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
+    expect(refusDesFigurants([{ effets: [{ op: 'navireHostile', equipage: { id: 'homme-du-guet', nombre: 3 } }] }], catalogue)).toEqual([expect.stringMatching(/^Équipage hostile → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
     expect(refusDesFigurants({ type: 'startPursuit', foes: [{ id: 'humain' }, { id: 'homme-du-guet' }] }, catalogue)).toHaveLength(1);
-    expect(refusDesFigurants({ op: 'navireHostile', equipage: { id: 'homme-du-guet', nombre: 3 } }, catalogue)).toHaveLength(1);
-    expect(refusDesFigurants({ op: 'summon', creature: { id: 'loup' } }, catalogue)).toEqual([]);
-    expect(refusDesFigurants({ op: 'summon', creature: { id: 'loup' }, addTraits: [{ id: 'peur', plage: { min: 1, max: 2 } }] }, catalogue), 'le Trait ajouté').toHaveLength(1);
+    expect(refusDesFigurants({ op: 'navireHostile', equipage: { id: 'loup', nombre: 3 } }, catalogue)).toEqual([]);
   });
 
   it('la validation d’une campagne le refuse, à la poursuite d’une scène comme au vendeur d’un billet', () => {
@@ -160,7 +158,7 @@ describe('un figurant né sans dé', () => {
     expect(refus.map(({ scope, refId }) => [scope, refId])).toEqual([['worldMap', 'r'], ['trigger', 'traque']]);
   });
 
-  it('n’existe nulle part dans la donnée : invocations, équipages hostiles, passants, adversaires de garde, bêtes d’attelage, profils standard d’espèce', () => {
+  it('n’existe nulle part dans la donnée : équipages hostiles, passants, adversaires de garde, bêtes d’attelage, profils standard d’espèce', () => {
     const adversaires = ACTIVITIES.flatMap((a) => (a.adversaires ?? []).map(({ id }) => id));
     const standards = profilsStandardDe(collectionDuCatalogue('species', catalogue));
     const attelages = collectionDuCatalogue('vehicles', catalogue).flatMap((v) => (v.travel?.draft ? mountProfileById(v.travel.draft.montureId, catalogue)?.creatureIds.slice(0, 1) ?? [] : []));

@@ -38,6 +38,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -72,7 +73,7 @@ interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x:
 function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, de = 50 }: Lancer = {}): void {
   const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
   lesDesA(de, de, () => {
-    applyCast(b.getState, b.setState, lu(b, 'mage'), cibles, sort(b, id, choix), jet(dr), false, undefined, {
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), cibles, sort(b, id, choix), jet(dr), false, undefined, {
       ...(option ? { drDOption: option } : {}),
       ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
     });
@@ -344,7 +345,7 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
   });
   it('Décrypter une malédiction dit le secret de l’objet visé (VDM 02 l.304)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...itemFromTrappingById('epee-de-retenue', idsDeTest)!, uid: 'epee', identified: false }] }), loin()], {}, false);
-    applyCast(b.getState, b.setState, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'decrypter-une-malediction'), jet(0), false, undefined, { objetsVises: { h: 'epee' } });
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'decrypter-une-malediction'), jet(0), false, undefined, { objetsVises: { h: 'epee' } });
     lesDesA(REUSSIT, REUSSIT, () => draineCascade(b.getState, 40));
     expect(lu(b, 'h').items!.find((i) => i.uid === 'epee')!.identified).not.toBe(false);
   });

@@ -10,7 +10,6 @@ import { distanceEntre } from '../engine/grid';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
-import { directionVers } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { placeDuHeros, porteurDuFlow } from './compagnies';
@@ -99,7 +98,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const { clear } = makeLosMemo(s.scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);
         return (lanceur ? cibleDegagee(s.scene, pointDeVueDe(c, de), { ...lanceur, pos: but }, clear, cat) : clear(de, but))
-          && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));
+          && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
       },
     }),
   };

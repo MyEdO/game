@@ -50,7 +50,9 @@ import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
 import { desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
-import type { Applique } from './faits';
+import { entreeDeFait, type Applique } from './faits';
+import { peutDepenserLaChance } from './fortune';
+import { varierLaReserve } from './talentEffects';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
@@ -92,6 +94,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
+  if (tok.cible && !q.concerne?.(tok.cible.designee)) return false;
   return sujetCouvert(c, tok, q, cat);
 }
 
@@ -120,43 +123,47 @@ export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue)
   return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
 }
 
-/** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
+/** Rang d'un jeton : le payant en dernier, l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
-  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
+  return (tok.coutEnChance === undefined ? 0 : -16) + (tok.illimite ? 8 : 0) + (tok.contexte != null || tok.cible ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
 }
 
 /** Un jeton d'inversion et celui qui le porte. */
 export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
- *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne se brûle pas là où un jeton
- *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement. Lustria 88 l.60 */
-function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, unique = false): JetonPorte | undefined {
+ *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
+ *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement ; `rate` : le Test est raté, ce qu'exige un jeton payant
+ *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.656 */
+function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique = false, rate = false }: { unique?: boolean; rate?: boolean } = {}): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
     for (const effet of effetsAgissants(porteur)) {
       const jeton = effet.reverseToken;
-      if (!jeton || jeton.sens || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible) || !tokenMatches(c, jeton, q, cat)) continue;
+      if (!jeton || jeton.sens || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible)
+        || (jeton.coutEnChance !== undefined && !(rate && peutDepenserLaChance(porteur, jeton.coutEnChance, cat))) || !tokenMatches(c, jeton, q, cat)) continue;
       if (!best || specificite(jeton) > specificite(best.effet.reverseToken!)) best = { porteur, effet };
     }
   }
   return best;
 }
 
-/** Consomme le jeton d'inversion couvrant le Test `q` de `c` (`jetonApplicable`), le retire à son porteur
- *  sauf s'il est illimité (ce que son retrait dit va dans `recueil`), et renvoie `true` — `false` si aucun jeton ne
- *  correspond (rien de consommé). */
-export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const jeton = jetonApplicable(c, q, cat);
-  if (!jeton) return false;
-  const { porteur, effet } = jeton;
-  if (!effet.reverseToken!.illimite) {
+/** Dépense `jeton` : sa Chance payée (`coutEnChance`), son effet retiré sauf s'il est illimité ; ce qui s'en dit va dans `recueil`. */
+function depenserLeJeton({ porteur, effet }: JetonPorte, recueil: Applique, cat: Catalogue): void {
+  const { coutEnChance, illimite } = effet.reverseToken!;
+  const depense = coutEnChance === undefined ? null : varierLaReserve(porteur, 'fortune', -coutEnChance, cat);
+  if (depense) recueil.push(entreeDeFait(porteur, depense));
+  if (!illimite) {
     const portes: Applique = [];
     const echus = removeActiveEffects(porteur, (e) => e === effet, portes, cat);
     recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...portes);
   }
-  return true;
 }
+
+/** Un effet de `c` change-t-il le dé au choix de son joueur là même où inverser est l'Avantage du jet : une inversion payée de
+ *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.656 ; DPG 34 l.447 */
+export const inverseSansAvantage = (c: Combatant): boolean =>
+  effetsAgissants(c).some(({ reverseToken: j }) => j?.coutEnChance !== undefined || j?.comptePour !== undefined);
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
@@ -182,17 +189,25 @@ export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number 
   return des.length ? Math.min(...des) : undefined;
 }
 
-/** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; la capacité `libre` (DPG 21 l.205), un passif du porteur ou de l'arme le sont aussi,
- *  et ne se dépensent pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
-function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; gratuite: boolean } | null {
+/** Le Test naturel que l'inversion pose et sa voie, le `jeton` qu'elle dépense ou une voie gratuite, `null` si aucune n'est
+ *  offerte. Le jeton est LIBRE (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition), sauf le payant, qui veut
+ *  un Test raté ; la capacité `libre` (DPG 21 l.205), un passif du porteur ou de l'arme le sont aussi. Là où inverser est
+ *  l'Avantage du jet, seuls le dé compté et le payant s'offrent ici. DPG 34 l.103, l.249 */
+function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; jeton?: JetonPorte } | null {
   const pol = policy ?? getTestPolicy(cat);
   const de = deCompte(c, q, cat);
-  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol), gratuite: true };
+  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol) };
+  const rate = evaluer(naturel(roll, cible, pol))?.success === false;
+  const inverse = naturel(reverseRoll(roll), cible, pol);
+  if (pol.inversion === 'avantage') {
+    const payant = jetonApplicable(c, q, cat, { rate });
+    return payant?.effet.reverseToken!.coutEnChance === undefined ? null : { tr: inverse, jeton: payant };
+  }
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
-  if (talent) return { tr: talent, gratuite: true };
-  const gratuite = !!q.parLArme || !!capacitePermanente(c, q, cat)?.libre || inversionsPassives(c, q, cat).length > 0;
-  return gratuite || jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), gratuite } : null;
+  if (talent) return { tr: talent };
+  if (q.parLArme || capacitePermanente(c, q, cat)?.libre || inversionsPassives(c, q, cat).length > 0) return { tr: inverse };
+  const jeton = jetonApplicable(c, q, cat, { rate });
+  return jeton ? { tr: inverse, jeton } : null;
 }
 
 /** Issue de la RANGÉE au dé que son effet compte (`deCompte`), sinon inversée par la seule voie TALENT, `null` si aucune n'est
@@ -224,7 +239,7 @@ export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, cibl
 export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, recueil: Applique, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult | null {
   const inv = inversion(c, q, roll, cible, evaluer, policy, cat);
   if (!inv) return null;
-  if (!inv.gratuite) consumeReverseToken(c, q, recueil, cat);
+  if (inv.jeton) depenserLeJeton(inv.jeton, recueil, cat);
   return inv.tr;
 }
 
@@ -236,7 +251,7 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
 export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { net: number; pour: ActiveEffect[]; contre: ActiveEffect[] } {
-  const sources = c ? effetsAgissants(c).filter(({ reverseToken: j }) => j && (j.sens || (j.illimite && j.comptePour === undefined)) && tokenMatches(c, j, q, cat)) : [];
+  const sources = c ? effetsAgissants(c).filter(({ reverseToken: j }) => j && (j.sens || (j.illimite && j.coutEnChance === undefined && j.comptePour === undefined)) && tokenMatches(c, j, q, cat)) : [];
   const inverseParAvantage = getTestPolicy(cat).inversion === 'avantage';
   const pour = sources.filter(({ reverseToken: j }) => j!.sens === 'avantage' || (!j!.sens && inverseParAvantage));
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
@@ -261,7 +276,7 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const { net, pour, contre } = soldeDuTest(c, q, cible, cat);
   const policy = getTestPolicy(cat);
   const reussit = (solde: number) => issueSousLeSolde(roll, avecDR(cible, drPropre), solde, policy).success;
-  const jeton = c && !estDistrait(c) && policy.inversion === 'avantage' && !reussit(net) && reussit(net + 1) ? jetonApplicable(c, q, cat, true) : undefined;
+  const jeton = c && !estDistrait(c) && policy.inversion === 'avantage' && !reussit(net) && reussit(net + 1) ? jetonApplicable(c, q, cat, { unique: true }) : undefined;
   const solde = jeton ? net + 1 : net;
   if (!solde && !jeton) return null;
   const m = moduleParLeSolde(roll, cible, solde, policy);

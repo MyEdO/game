@@ -242,21 +242,23 @@ function contexteDe(cache, files, rootDir, programme = null) {
   }
 }
 
-/** Sites candidats d'un nom de champ, avec leur symbole de propriété résolu (mémoïsé par nom). */
+/** Le nœud qui nomme le champ lu par un accès `x.nom` ou `x['nom']`. */
+const nomLu = (acces) => (ts.isPropertyAccessExpression(acces) ? acces.name : acces.argumentExpression)
+
+/** Sites candidats d'un nom de champ, avec leur symbole de propriété résolu, demandé en un lot (mémoïsé par nom). */
 function sitesDe(ctx, nom) {
   let sites = ctx.sites.get(nom)
   if (sites) return sites
   const { checker } = ctx
-  sites = (ctx.index.get(nom) ?? []).map(({ sf, node }) => {
+  const candidats = ctx.index.get(nom) ?? []
+  const nommes = candidats.filter(({ node }) => !ts.isBindingElement(node))
+  const symboles = new Map(checker.getSymbolAtLocation(nommes.map(({ node }) => nomLu(node))).map((sym, i) => [nommes[i].node, sym]))
+  sites = candidats.map(({ sf, node }) => {
     const props = new Set()
     if (ts.isBindingElement(node)) {
       declarationsDeProp(checker, checker.getTypeAtLocation(node.parent), nom, props)
     } else {
-      const cible = ts.isPropertyAccessExpression(node) ? node.name : node.argumentExpression
-      const sym = checker.getSymbolAtLocation(cible)
-      if (sym) {
-        for (const d of sym.declarations) props.add(d.resolve())
-      }
+      for (const d of symboles.get(node)?.declarations ?? []) props.add(d.resolve())
     }
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
     return {

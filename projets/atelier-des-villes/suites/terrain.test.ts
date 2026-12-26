@@ -18,6 +18,7 @@ function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol', secteurs: Etat['
     fond: { centre: { x: 50, y: 50 }, largeur: 100, url: undefined, matrice: undefined, fortifications: undefined },
     ecriture: { ouvrir() {}, suivre() {}, envoyer() {}, geste: (suite) => { vu = suite as Etat['secteurs']; } },
     voir3d() {},
+    ouvrage: () => ({ nom: 'essai', contenu: '' }),
   });
   const chercher = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const plan = chercher('.ae-sol');

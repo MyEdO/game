@@ -4,12 +4,16 @@
  */
 import { walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
+import { castBlockedBy, TEST_DE_PRIERE } from './magic';
+import { nomDe } from './nom';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
+import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
 import { extendedTestStep } from './tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
@@ -68,10 +72,13 @@ export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref
 }
 
 /** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
- *  le peut. MSRC 04 l.211 ; LDB 13 l.106 */
-export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
+ *  le peut. MSRC 04 l.211 ; LDB 13 l.106 ; LDB 40 l.60-65 */
+export function refusDuGesteOffert(c: Combatant, id: string | undefined, now: number, cat: Catalogue, round?: number): RaisonDuRefus | undefined {
   const porte = gestesDesEffets(c).find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
-  if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'gesteOffertFerme', rouvre: porte.rouvre };
-  return round !== undefined && porte.effet.gesteOffert.joueAuRound === round ? { motif: 'gesteOffertJoue' } : undefined;
+  const { rouvre, effet: { gesteOffert: { flow, joueAuRound } } } = porte;
+  if (rouvre !== undefined && rouvre > now) return { motif: 'gesteOffertFerme', rouvre };
+  if (round !== undefined && joueAuRound === round) return { motif: 'gesteOffertJoue' };
+  const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test, cat) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;
+  return interdit === null ? undefined : { motif: 'priereBloquee', qui: nomDe(c), par: dataLabel(interdit) };
 }

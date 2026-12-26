@@ -64,7 +64,7 @@ beforeEach(() => {
 describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
   it('cible derrière un mur → refus dit à l’écran (ni au feed ni au journal), pas de modale', () => {
     const { w, hidden } = setup();
-    castSpell(banc.getState, banc.setState, w, hidden, 'carreau');
+    castSpell(banc.getState, banc.setState, w, hidden, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
     expect(castTargetBlock(banc.getState, w, entreeDe('spells', 'carreau', banc.getState().catalogue)!, hidden))
@@ -73,7 +73,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
 
   it('ligne dégagée (brèche) → la modale s’ouvre', () => {
     const { w, seen } = setup();
-    castSpell(banc.getState, banc.setState, w, seen, 'carreau');
+    castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
     expect(banc.getState().pendingCast?.targetId).toBe('e-vu');
   });
 
@@ -90,7 +90,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
       banc.setState({ pendingCast: null, pendingCascade: null });
       const { w, seen } = setup();
       w.spells = [...(w.spells ?? []), id];
-      castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id);
+      castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id, null);
       return banc.getState().pendingCast?.spellId ?? null;
     };
 
@@ -105,14 +105,14 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     ally.pos = { x: 16, y: 4 }; // derrière le mur
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, ally] } });
-    castSpell(banc.getState, banc.setState, w, ally, 'carreau');
+    castSpell(banc.getState, banc.setState, w, ally, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
   });
 
   it('sur SOI-MÊME : jamais bloqué par la LdV', () => {
     const { w } = setup();
-    castSpell(banc.getState, banc.setState, w, w, 'carreau');
+    castSpell(banc.getState, banc.setState, w, w, 'carreau', null);
     expect(banc.getState().pendingCast?.targetId).toBe(w.id);
   });
 });
@@ -121,7 +121,7 @@ describe('castSpell — Portée (LDB 47) : refus VISIBLE en combat (B4)', () => 
   it('cible hors de portée → refus dit à l’écran, pas de modale', () => {
     const { w, seen } = setup();
     w.characteristics['force-mentale'] = 2; // Carreau = FM/2 → 1 case ; e-vu est à 14 cases (LdV dégagée en y=0)
-    castSpell(banc.getState, banc.setState, w, seen, 'carreau');
+    castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sortHorsDePortee', sort: { id: 'carreau' }, portee: 1 });
   });

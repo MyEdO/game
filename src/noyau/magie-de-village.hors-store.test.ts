@@ -26,6 +26,7 @@ import type { BattleState } from './etat';
 import { adversairesDe } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { applySummon, purgeExpiredSummons } from './summonFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const modele = findSpellById('alerte')!;
@@ -61,7 +62,7 @@ beforeEach(() => {
 const lancer = (id: string): void => {
   const spell = garanti(SORTS.find((s) => s.id === id), id, 'Sort du banc');
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu('lanceur'), [lu('cible')], spell, res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu('lanceur'), [lu('cible')], spell, res, false, undefined, {});
 };
 const sortsPortes = () => (lu('cible').activeEffects ?? []).map((e) => e.sourceSpellId);
 

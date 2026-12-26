@@ -39,6 +39,7 @@ import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -142,7 +143,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
 
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
 
     const step = parKind('maladieDeFinDeCombat');
     expect(step, 'la bande influençable existe').toBeTruthy();
@@ -169,7 +170,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.wounds.current = 0;
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
 
     expect(parKind('maladieDeFinDeCombat'), 'hors d’action : aucune fenêtre à ce site').toBeUndefined();
     expect(c.tookCriticalThisFight, 'le marqueur a bien été consommé par la voie inline').toBe(false);
@@ -195,7 +196,7 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
     blinde(cible);
     seedBattleRng(5);
 
-    const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'));
+    const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'), { suite: { passe: PASSE } });
 
     expect(suspendu, 'la résolution est suspendue sur le choix').toBe(MAIN_RENDUE);
     expect(parKind('deviation')).toBeTruthy();
@@ -208,7 +209,7 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
     expect(pilotedByHuman(g(), cible), 'chez l’hôte, l’ancien prédicat disait NON…').toBe(false);
     seedBattleRng(5);
 
-    const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'));
+    const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'), { suite: { passe: PASSE } });
 
     expect(suspendu, 'la résolution est suspendue sur SON choix').toBe(MAIN_RENDUE);
     const dev = parKind('deviation');
@@ -267,7 +268,7 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
       setCadence('auto');
       seedBattleRng(5);
 
-      const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'));
+      const suspendu = applyAttackResult(g, banc.setState, E[0], cible, hache, critHit('corps'), { suite: { passe: PASSE } });
 
       expect(suspendu, 'suspendu sur le choix, même en auto').toBe(MAIN_RENDUE);
       const dev = parKind('deviation');

@@ -16,6 +16,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { BattleZone } from './monde/zones';
 import { t } from '../i18n';
 import { lireSave, snapshotSave } from './persistance/save';
+import { PASSE } from './laissezPasser.testkit';
 
 const COMETE = 'comete-de-cassandora';
 poserLeDataset('spells', (livre) => livre.map((s) => (s.id === COMETE ? { ...s, cn: 2 } : s)));
@@ -47,7 +48,7 @@ const etats = (banc: Banc, id: string): string[] => lu(banc, id).conditions.map(
 /** Lance la Comète sur la case (12,10). */
 function lancer(banc: Banc): void {
   const { getState: jeu } = banc;
-  castZoneSpell(jeu, banc.setState, lu(banc, 'lanceur'), COMETE);
+  castZoneSpell(jeu, banc.setState, lu(banc, 'lanceur'), COMETE, null);
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
@@ -241,7 +242,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
     Object.assign(lu(banc, 'sorcier'), { characteristics: magicien('m', 'ennemi', 0, 0).characteristics, spells: [COMETE] });
     banc.setState({ scene: { ...banc.getState().scene!, ...(deplacement && { deplacement }) }, net: { ...banc.getState().net, gmSeat: undefined } });
     const sort = entreeDe('spells', COMETE, banc.getState().catalogue)!;
-    applyCast(banc.getState, banc.setState, lu(banc, 'sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, true, undefined,
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, true, undefined,
       { pose: { centre: { x: 12, y: 10 }, cases: [{ x: 12, y: 10 }] } } as never);
     expect(zones(banc)).toHaveLength(1);
     imposerLesD100(auDR(2), 95, 95, 95, 95, 95, 95, 95, 95);

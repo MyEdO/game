@@ -2,7 +2,7 @@
  * DÉCIDER DU SORT D'UN CAPTIF (MyEdO/game#7707) : ce qu'une compagnie fait d'un prisonnier qu'elle garde, sa rançon, son enrôlement, sa liberté ou la
  * justice, ou un échange contre un des siens ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
  */
-import type { Jeu } from './etat';
+import type { CaptifARegler, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCaptif, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -26,9 +26,16 @@ import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { battleRng } from './battleRng';
-import { captifsEnJeu, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
+import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
 import { oppositionDeLEtape } from './cascade';
-import { compagnieParId, detentionDe, membresDebout, placeDuHeros } from './compagnies';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, sequenceEnAttente } from './combatEffects';
+import {
+  compagnieParId,
+  detentionDe,
+  membresDebout,
+  placeDuHeros,
+  avecLaCompagnie,
+} from './compagnies';
 import { ouvrirLEvasion } from './evasionFlow';
 import { commandeLeLieu, ecrireLesPrisonniers } from './garde';
 import { TABLE_DU_CAPTIF } from './justiceDuTour';
@@ -36,6 +43,7 @@ import { ecrireLeCasier, ecrireLeDetenu, payerLAmende } from './justiceFlow';
 import { spawnEnemy } from './monde/spawn';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import {
+  acheverLeRachat,
   auxMainsDeLIA,
   chefRendu,
   demanderLaRancon,
@@ -86,19 +94,25 @@ export function estDesSiens(s: EnJeu, id: IdDeCompagnie, c: Captif): boolean {
   return c.detenu ? c.detenu.compagnie === id : faction !== undefined && faction === c.faction;
 }
 
+/** La compagnie `compagnie` a-t-elle déjà décidé du captif `id`, au monde de le régler (`Compagnie.captifsARegler`), sans laisser personne captif ? PUR. */
+const dejaRegle = (s: EnJeu, compagnie: IdDeCompagnie, id: string): boolean =>
+  compagnieParId(s, compagnie)?.captifsARegler?.some((a) => 'captif' in a && (a.captif === id || (a.sort === 'echange' && a.contre === id))
+    && (a.sort !== 'enrolement' || a.hommes >= (captifDe(s, id)?.nombre ?? 0))) ?? false;
+
 /** Moins d'une semaine après l'essai `essai`. PUR. */
 const essaiRecent = (s: EnJeu, essai: number | undefined): boolean => essai !== undefined && s.gameTime - essai < minutesParSemaine(catalogueDu(s));
 
 /** Le mandat que le tribunal du lieu `lieu` porte contre le casier `casier`. PUR. */
 export const mandatDuTribunal = (casier: Casier | undefined, lieu: IdDeLieu) => casier?.mandats?.find((m) => m.poseur === undefined && m.lieu === lieu);
 
-/** Ce qui refuse à la compagnie `compagnie` le sort `sort` pour le captif `id` : elle ne le garde pas ; sa rançon déjà demandée, ou que les siens ne peuvent pas payer (`payeurDe`) ; un héros de joueur, qui ne sert que les
+/** Ce qui refuse à la compagnie `compagnie` le sort `sort` pour le captif `id` : elle ne le garde pas ; son sort déjà laissé au monde (`dejaRegle`) ; sa rançon déjà demandée, ou que les siens ne peuvent pas payer (`payeurDe`) ; un héros de joueur, qui ne sert que les
  *  siens, un essai de la semaine, ou personne debout pour l'enrôler ; un captif sans délit ni mandat, ou un lieu sans Guet, pour la justice ; `null` : elle en décide. PUR. */
 export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, sort: SortDUnCaptif): RaisonDuRefus | null {
   const refus = refusDAgir(s, compagnie);
   if (refus) return refus;
   const c = captifDe(s, id);
   if (!c || !decideDuCaptif(s, compagnie, c)) return { motif: 'captifHorsDePortee' };
+  if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
   switch (sort) {
     case 'rancon': return c.rancon !== undefined ? { motif: 'ranconDemandee' } : payeurDe(s, c, prixDuCaptif(s, c)) ? null : { motif: 'siensSansArgent' };
     case 'enrolement':
@@ -122,6 +136,7 @@ export function refusDEchanger(s: EnJeu, compagnie: IdDeCompagnie, rendu: string
   const [a, b] = [captifDe(s, rendu), captifDe(s, recu)];
   if (!a || !decideDuCaptif(s, compagnie, a)) return { motif: 'captifHorsDePortee' };
   if (!b || !estDesSiens(s, compagnie, b)) return { motif: 'captifDesAutres' };
+  if (dejaRegle(s, compagnie, rendu) || dejaRegle(s, compagnie, recu)) return { motif: 'captifARegler' };
   if (!auxMainsDeLIA(s, b)) return { motif: 'captifDUnJoueur' };
   return a.faction !== undefined && a.faction === factionGardienne(s, b) && prixDuCaptif(s, a) >= prixDuCaptif(s, b) ? null : { motif: 'echangeInegal' };
 }
@@ -140,6 +155,7 @@ export function refusDeRacheter(s: EnJeu, compagnie: IdDeCompagnie, id: string):
   if (refus) return refus;
   const sien = leSien(s, compagnie, id);
   if (!sien) return { motif: 'captifDesAutres' };
+  if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
   if (sien.montant === undefined) return { motif: 'sansRancon' };
   return refusDePayer(s, { detenu: detentionDe(s, id) }, sien.montant, compagnie);
 }
@@ -151,6 +167,7 @@ export function refusDeSEvader(s: EnJeu, compagnie: IdDeCompagnie, id: string): 
   if (refus) return refus;
   const detenu = detentionDe(s, id);
   if (detenu?.compagnie !== compagnie) return { motif: 'captifDesAutres' };
+  if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
   if (s.interlude) return { motif: 'interludeDejaOuvert' };
   if (essaiRecent(s, detenu.essai)) return { motif: 'essaiRecent' };
   return evadeursPossibles(s, id, lEvasion(s)).length ? null : { motif: 'unableToAct' };
@@ -158,9 +175,8 @@ export function refusDeSEvader(s: EnJeu, compagnie: IdDeCompagnie, id: string): 
 
 export const lEvasion = (s: EnJeu) => garanti(activityById(EVASION, s.catalogue), EVASION, 'Activité d’évasion');
 
-/** Écrit la minute de l'essai tenté sur le captif, ou par le détenu, `id`. */
-function noterLEssai(get: Get, set: SetFn, id: string): void {
-  const essai = get().gameTime;
+/** Écrit la minute `essai` de l'essai tenté sur le captif, ou par le détenu, `id`. */
+function noterLEssai(get: Get, set: SetFn, id: string, essai = get().gameTime): void {
   const lot = captifDe(get(), id)?.lot;
   if (!lot) return ecrireLeDetenu(set, id, (d) => ({ ...d, essai }));
   ecrireLesPrisonniers(get, set, captifDe(get(), id)!.lieu, (lots) => lots.map((l) => (l.id === id ? { ...l, essai } : l)));
@@ -202,10 +218,14 @@ function jugerLEnrolement(get: Get, set: SetFn, step: CascadeStep): void {
   const [compagnie] = garanti(step.meta?.compagnies, step.id, 'compagnie qui enrôle');
   if (!c || !compagnieParId(s, compagnie)) return;
   const jet = garanti(step.result, step.id, 'jet de l’enrôlement');
-  if (!jet.success || (estJete(jet) && jet.statuQuo)) return direLeSort(get, 'fideles', c, c.nombre);
+  const conclure = (hommes: number): void => decider(get, set, compagnie, { captif: c.id, sort: 'enrolement', hommes, essai: garanti(c.essai, c.id, 'minute de l’essai') });
+  if (!jet.success || (estJete(jet) && jet.statuQuo)) {
+    direLeSort(get, 'fideles', c, c.nombre);
+    return conclure(0);
+  }
   const heros = garanti(placeDuHeros(s, garanti(step.actorId, step.id, 'héros qui enrôle')), step.id, 'héros qui enrôle').heros;
   const dr = (estJete(jet) ? oppositionDeLEtape(step, jet)?.netSL : undefined) ?? jet.sl;
-  enrolerLeCaptif(get, set, c, compagnie, enrolesPar(s, c, heros, dr));
+  conclure(enrolesPar(s, c, heros, dr));
 }
 
 /** La compagnie `compagnie` livre le captif `c` à la justice du lieu : la prime de son mandat lui est versée, il répond de son délit sans plus de mandat, et passe en
@@ -224,27 +244,60 @@ function livrerALaJustice(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Cap
   }, [{ verbe: 'relacherLeCaptif', captif: c.id }]);
 }
 
+/** La compagnie `compagnie` rend sa liberté au captif `c` qu'elle garde, ce dont se souviennent les siens et leur chef. */
+function relacher(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Captif): void {
+  rendreLaLiberte(get, set, c, 'relaches');
+  noterLEntente(get, set, [c.faction], partiesDe(get(), [compagnie]), 'captifsRendus');
+  const ref = chefRendu(get(), c);
+  if (ref) juger(get, set, ref, compagnie, 'relache');
+}
+
+/** Règle `affaire`, que la compagnie `compagnie` a décidée ; rien si le captif n'est plus en jeu. */
+function reglerLeCaptif(get: Get, set: SetFn, compagnie: IdDeCompagnie, affaire: CaptifARegler): void {
+  if ('verse' in affaire) return toucherLaRancon(get, set, affaire, affaire.verse);
+  if (affaire.sort === 'rachat') return acheverLeRachat(get, set, compagnie, affaire);
+  const c = captifDe(get(), affaire.captif);
+  if (!c) return;
+  switch (affaire.sort) {
+    case 'rancon': return demanderLaRancon(get, set, c);
+    case 'liberation': return relacher(get, set, compagnie, c);
+    case 'justice': return livrerALaJustice(get, set, compagnie, c);
+    case 'enrolement':
+      noterLEssai(get, set, c.id, affaire.essai);
+      return affaire.hommes ? enrolerLeCaptif(get, set, c, compagnie, Math.min(affaire.hommes, c.nombre)) : undefined;
+    case 'echange': {
+      const contre = captifDe(get(), affaire.contre);
+      if (contre) for (const x of [c, contre]) rendreLaLiberte(get, set, x, 'echanges');
+    }
+  }
+}
+
+/** Règle `affaire`, que décide la compagnie `compagnie` : tout de suite, ou au départ du tour si l'un de ses captifs est d'ailleurs (`captifDAilleurs`). */
+function decider(get: Get, set: SetFn, compagnie: IdDeCompagnie, affaire: Extract<CaptifARegler, { captif: string }>): void {
+  const enCause = [affaire.captif, ...(affaire.sort === 'echange' ? [affaire.contre] : [])].flatMap((id) => captifDe(get(), id) ?? []);
+  if (enCause.some((c) => captifDAilleurs(get(), c))) laisserAuMonde(set, compagnie, affaire);
+  else reglerLeCaptif(get, set, compagnie, affaire);
+}
+
+/** Règle ce que les compagnies ont laissé au monde (`Compagnie.captifsARegler`), dans leur ordre, chacun à la suite du précédent (`cloturer`). MyEdO/game#5325 */
+function reglerLesCaptifs(get: Get, set: SetFn): void {
+  const c = get().compagnies.find((x) => x.captifsARegler);
+  if (!c) return;
+  const { captifsARegler: [affaire, ...reste] = [], ...sans } = c;
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, c.id, () => (reste.length ? { ...sans, captifsARegler: reste } : sans)) }));
+  const avant = comptePorteursDeSuite(get());
+  if (affaire) reglerLeCaptif(get, set, c.id, affaire);
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'reglerLesCaptifs' }]);
+}
+
 /** Les verbes des captifs. */
 export function creerActionsDesCaptifs(get: Get, set: SetFn) {
   const jouer = (refus: RaisonDuRefus | null, f: () => void): void => (refus ? void refuserGeste(get, set, refus) : f());
   return {
-    deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: SortDUnCaptif) => jouer(refusDeDecider(get(), compagnie, captif, sort), () => {
-      const c = captifDe(get(), captif)!;
-      switch (sort) {
-        case 'rancon': return demanderLaRancon(get, set, c);
-        case 'enrolement': return tenterDEnroler(get, set, compagnie, c);
-        case 'liberation': {
-          rendreLaLiberte(get, set, c, 'relaches');
-          noterLEntente(get, set, [c.faction], partiesDe(get(), [compagnie]), 'captifsRendus');
-          const ref = chefRendu(get(), c);
-          return ref && juger(get, set, ref, compagnie, 'relache');
-        }
-        case 'justice': return livrerALaJustice(get, set, compagnie, c);
-      }
-    }),
-    echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => jouer(refusDEchanger(get(), compagnie, rendu, recu), () => {
-      for (const id of [rendu, recu]) rendreLaLiberte(get, set, captifDe(get(), id)!, 'echanges');
-    }),
+    deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: SortDUnCaptif) => jouer(refusDeDecider(get(), compagnie, captif, sort), () =>
+      (sort === 'enrolement' ? tenterDEnroler(get, set, compagnie, captifDe(get(), captif)!) : decider(get, set, compagnie, { captif, sort }))),
+    echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => jouer(refusDEchanger(get(), compagnie, rendu, recu), () =>
+      decider(get, set, compagnie, { captif: rendu, sort: 'echange', contre: recu })),
     racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => jouer(refusDeRacheter(get(), compagnie, captif), () => {
       const c = captifDe(get(), captif);
       if (c?.lot) racheterLeCaptif(get, set, c, compagnie);
@@ -267,6 +320,9 @@ export const TABLES = {
     enrolement: (get, set, step) => jugerLEnrolement(get, set, step),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    /** Les captifs laissés au monde (`Compagnie.captifsARegler`) — verbe de CLÔTURE (#1508) : tant qu'une séquence
+     *  attend, ils s'y confient. MyEdO/game#5325 */
+    reglerLesCaptifs: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : reglerLesCaptifs(get, set)),
     /** Ce que la justice laisse d'un captif livré (`livrerALaJustice`) : libre, si nulle peine ne le tient — verbe de CLÔTURE (#1508). MyEdO/game#7707 */
     relacherLeCaptif: (get, set, { captif }) => {
       const c = captifDe(get(), captif);

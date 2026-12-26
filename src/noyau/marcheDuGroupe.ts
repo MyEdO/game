@@ -153,7 +153,7 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
 function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene);
   return [
-    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
+    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, undefined, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
     ...scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(s.battle, e.id))
       .map((e) => ({ p: { ...e.pos, z: e.z ?? 0 }, rayonM: rayonDeLEntite(e, mpt, cat) })),
   ];
@@ -171,6 +171,14 @@ export function gesteDuPortail(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene'>, port
   if (s.dialogue || !s.scene) return null;
   if (porteActionnable(s.mode, portail)) return gesteDeLaPorte(portail.id);
   return marcheOuverte(s) ? { verbe: 'cliquerLaCase', args: [portail.to] } : null;
+}
+
+/** Refus du verbe `designerLeMeneur` pour le héros `heroId`. PUR. #4530 */
+export function refusDeDesignerLeMeneur({ battle, party }: Pick<Jeu, 'battle' | 'party'>, heroId: string): RaisonDuRefus | null {
+  if (battle) return { motif: 'meneurEnCombat' };
+  const heros = party.find((h) => h.id === heroId);
+  if (!heros) return { motif: 'herosAbsentDuGroupe' };
+  return estDebout(heros) ? null : { motif: 'meneurPasDebout', qui: nomDe(heros) };
 }
 
 export function creerActionsDeMarche(get: Get, set: Set) {
@@ -191,12 +199,9 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
     },
     designerLeMeneur: (heroId) => {
-      const etat = get();
-      if (etat.battle) return void refuserGeste(get, set, { motif: 'meneurEnCombat' });
-      const heros = etat.party.find((h) => h.id === heroId);
-      if (!heros) return void refuserGeste(get, set, { motif: 'herosAbsentDuGroupe' });
-      if (!estDebout(heros)) return void refuserGeste(get, set, { motif: 'meneurPasDebout', qui: nomDe(heros) });
-      if (etat.meneurChoisi !== heroId) set({ meneurChoisi: heroId });
+      const refus = refusDeDesignerLeMeneur(get(), heroId);
+      if (refus) return void refuserGeste(get, set, refus);
+      if (get().meneurChoisi !== heroId) set({ meneurChoisi: heroId });
     },
     pivoterLeGroupe: (turn) => {
       if (!meneurDuMonde(get())) return; // groupe vide : personne à faire pivoter

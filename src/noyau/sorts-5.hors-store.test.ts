@@ -27,6 +27,7 @@ import { applyOps } from '../engine/ops';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -61,7 +62,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], choix = [], centre, rayon
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix[0] } as never, auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
   const missile = !!spell.missile;
-  applyCast(b.getState, b.setState, auteur, cibles, spell, missile ? evaluateMissile(auteur, cibles[0], spell, jet(dr), undefined, undefined, cat(b)) : jet(dr), missile, undefined, {
+  applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, missile ? evaluateMissile(auteur, cibles[0], spell, jet(dr), undefined, undefined, cat(b)) : jet(dr), missile, undefined, {
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });

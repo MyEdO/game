@@ -11,7 +11,7 @@ import { effectiveSize, SIZE_ORDER } from '../../engine/size';
 import type { GameOp, PassiveMod } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import type { Passage } from '../../data/schemas/grammaire/passage';
+import type { Occupant, Passage } from '../../data/schemas/grammaire/passage';
 import { entreeDe, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { footprintN, footprintTiles, porteParLaScene } from './footprint';
@@ -56,10 +56,10 @@ function passagesSous(scene: Scene, c: Combatant, cat: Catalogue): PassageDeRegl
   return [...parRegle.values()];
 }
 
-/** Ce que `passage` réserve à l'occupant `c` : les lignes dont la Condition tient sur lui. */
-function lignesDe(c: Combatant, { passage }: PassageDeRegle, cat: Catalogue): Passage['occupants'] {
+/** Celles des lignes `occupants` dont la Condition tient sur `c`. */
+export function occupantsVises(occupants: readonly Occupant[], c: Combatant, cat: Catalogue): Occupant[] {
   const vue = conditionLockCtx(c, cat);
-  return passage.occupants.filter(({ si }) => !si || evalCondition(si, vue, cat));
+  return occupants.filter(({ si }) => !si || evalCondition(si, vue, cat));
 }
 
 /** Les passifs que chaque passage projette sur qui s'y tient, par id : ceux de ses lignes, l'Esquive fermée à qui
@@ -72,7 +72,7 @@ export function passifsDesPassages(scene: Scene | null, combatants: readonly Com
     if (isOutOfAction(c, cat)) continue;
     const mods = passagesSous(scene, c, cat).flatMap((p): PassiveMod[] => {
       const ops: PassiveMod['op'][] = [
-        ...lignesDe(c, p, cat).flatMap(({ passive }) => passive ?? []),
+        ...occupantsVises(p.passage.occupants, c, cat).flatMap(({ passive }) => passive ?? []),
         ...(reglesIgnorees(c, undefined, cat).has('espace-clos') ? [] : [{ op: 'esquiveInterdite' as const }]),
         ...(tientDebout(c, p.passage) ? [] : [{ op: 'etatTenace' as const, etat: { id: COND.aTerre }, verrou: true as const }]),
       ];
@@ -87,7 +87,7 @@ export function passifsDesPassages(scene: Scene | null, combatants: readonly Com
  *  `maladresse-en-passage` ; `undefined` ailleurs. LSS 38 l.23 */
 export function maladresseDuPassage(scene: Scene, c: Combatant, cat: Catalogue): { regle: string; ops: GameOp[] } | undefined {
   for (const p of passagesSous(scene, c, cat)) {
-    const ops = lignesDe(c, p, cat).flatMap(({ maladresse }) => maladresse ?? []);
+    const ops = occupantsVises(p.passage.occupants, c, cat).flatMap(({ maladresse }) => maladresse ?? []);
     if (ops.length) return regleActive('maladresse-en-passage', cat) ? { regle: p.id, ops } : undefined;
   }
   return undefined;

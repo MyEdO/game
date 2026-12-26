@@ -15,7 +15,7 @@ export const CLE_DU_STOCKAGE_V2 = 'atelier-des-pnj-v2';
 export const CLE_DU_PNJ_EN_COURS_V2 = 'atelier-des-pnj-v2-en-cours';
 
 /** Le document de la version 2 `brut` en document brut de la version 3 : ses PNJ sans leur camp ni leur rencontre, chaque
- *  rencontre qu'ils nomment remplie (`poserLesRanges`), et ce qui ne se pose pas ; un document qui n'est pas de la
+ *  rencontre qu'ils nomment remplie (`poserLesRanges`), ce qui ne se pose pas et les PNJ écartés ; un document qui n'est pas de la
  *  version 2 est refusé entier. */
 export function convertirLeDocumentV2(brut: unknown): Conversion {
   const doc = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) }).safeParse(brut);
@@ -23,12 +23,14 @@ export function convertirLeDocumentV2(brut: unknown): Conversion {
   const dansLeCamp = z.strictObject({ camp: z.enum(['allies', 'ennemis']), fois: z.number().int().positive() }).default({ camp: 'ennemis', fois: 1 });
   const ranges: PnjRange[] = [];
   const refus: string[] = [];
+  const ecartes: unknown[] = [];
   const pnj = doc.data.pnj.flatMap((x, i) => {
     if (!estObjet(x)) return [x];
     const { dansLeCamp: brutDuCamp, ...enveloppe } = x;
     const camp = dansLeCamp.safeParse(brutDuCamp);
     if (!camp.success) {
       refus.push(`PNJ ${i + 1} : ${camp.error.issues[0].message}`);
+      ecartes.push(x);
       return [];
     }
     const { enveloppe: sansRencontre, range } = sansSaRencontre(enveloppe, camp.data.camp === 'allies' ? 'allie' : 'ennemi', camp.data.fois);
@@ -36,5 +38,5 @@ export function convertirLeDocumentV2(brut: unknown): Conversion {
     return [sansRencontre];
   });
   const posees = poserLesRanges([], ranges);
-  return { document: { format: FORMAT, version: 3, pnj, rencontres: posees.rencontres }, refus: [...refus, ...posees.refus] };
+  return { document: { format: FORMAT, version: 3, pnj, rencontres: posees.rencontres }, refus: [...refus, ...posees.refus], ecartes: { pnj: ecartes, rencontres: [] } };
 }

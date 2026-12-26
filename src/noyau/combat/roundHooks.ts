@@ -10,14 +10,14 @@ import {
   dieStep,
   idDansLaSequence,
   jouerLaSequence,
-  surfaceOf,
   monoStep,
   choiceStep,
   pousseSi,
   type RollRequest,
   surfaceDuJet,
+  surfaceDuChoix,
 } from '../rollSeam';
-import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { purposeDeLaCascadeEnCours, pushStep, stepInteraction } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev, journaliser } from '../combatLog';
@@ -204,12 +204,11 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
  * surface (`interactive`) et la ligne (`rollStep`).
  */
 export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeStep[] {
-  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceDuJet` : un siège humain QUELCONQUE tient
-  // son jet, cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
-  // ses Tests se résolvent sans fenêtre dans les hooks ci-dessus, qui portent le prédicat MIROIR.
+  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ : ses Tests sous `surfaceDuJet`, ses choix sous `surfaceDuChoix`.
+  // Sinon il est auto-résolu COMME un monstre, sans fenêtre, dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
-  if (!surfaceDuJet(get, c.id)) return [];
-  if (vitSesEtats(get, c)) return collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue));
+  const siennes = (etapes: BuiltCascadeStep[]) => etapes.filter((st) => (stepInteraction(st) === 'choix' ? surfaceDuChoix : surfaceDuJet)(get, c.id));
+  if (vitSesEtats(get, c)) return siennes(collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue)));
   if (isOutOfAction(c, catalogue)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
@@ -233,7 +232,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     pousseSi(steps, step);
   }
   if (aSonPilote(get, c)) steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
-  return steps;
+  return siennes(steps);
 }
 
 // (La Résistance à l'Empoisonné passe par l'applier GÉNÉRIQUE : son étape est de kind `testDeclenche`,
@@ -244,10 +243,10 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
 //  résolue par l'applier `testDeclenche` de la brique cadence-aware — la branche `success`/`fail` de la donnée
 //  (retire 1+DR, puis Exténué si vidé) y est rejouée.)
 
-/** Le porteur `c` tranche-t-il lui-même ses offres de fin de Round : un siège humain le tient (`surfaceOf`) et il est en
+/** Le porteur `c` tranche-t-il lui-même ses offres de fin de Round : son choix attend un siège (`surfaceDuChoix`) et il est en
  *  action. Sinon ses offres de prolongation se tranchent sans lui (`prolongerSansPilote`). LDB 16 l.113 */
 function aSonPilote(get: Get, c: Combatant): boolean {
-  return surfaceOf(get, c.id) && !isOutOfAction(c, get().catalogue);
+  return surfaceDuChoix(get, c.id) && !isOutOfAction(c, get().catalogue);
 }
 
 /** Les étapes de CHOIX « Durée + », une par Sort (sort, lanceur) de `offres` ; « Oui » pousse le Test de Force Mentale

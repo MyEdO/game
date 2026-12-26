@@ -60,7 +60,7 @@ import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/lineOfSight';
-import type { CascadeStepMeta, OpposedFreeze, PendingCast } from './pendings';
+import type { CascadeStepMeta, LancerRetenu, OpposedFreeze } from './pendings';
 import { choiceStep, idDansLaSequence, pushMono, type BandLigne, type MonoSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
@@ -115,7 +115,7 @@ function voiesDuContact(get: Get, lanceur: Combatant, cible: Combatant, spell: S
  *  cible sans la toucher (LDB 41 l.27). La voie est celle qui a le plus de chances de réussir. Opposé, le lanceur le jette
  *  contre la défense figée de la cible ; tenue par un joueur contre un lanceur qui ne l'est pas, elle le jette contre le
  *  contact figé du lanceur. LDB 46 l.105 ; LDB 12 l.160 ; CRB 070 l.35-37 */
-function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combatant, spell: SortEffectif): ((index: number) => MonoSpec) | undefined {
+function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combatant, spell: SortEffectif): ((index: number) => MonoSpec) | undefined {
   const { catalogue: cat } = get();
   const genre = testDuContact(lanceur, cible, spell, cat);
   if (!genre) return undefined;
@@ -154,7 +154,7 @@ const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] =>
   [...new Set(Array.from({ length: 100 }, (_, i) => hitLocationByShape(i + 1, c.bodyShape, cat)))];
 
 /** L'étape où `caster` choisit la Localisation que frappe son sort, la moins protégée d'abord. CRB 071 l.65 */
-function etapeDeLocalisation(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant, spell: SortEffectif): BuiltCascadeStep | undefined {
+function etapeDeLocalisation(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const lieux = localisationsDe(cible, cat).map((loc) => {
     const pa = effectiveArmourAt(cible, loc, cat);
@@ -170,7 +170,7 @@ function etapeDeLocalisation(get: Get, pc: PendingCast, caster: Combatant, cible
 
 /** L'étape où `caster` choisit l'objet de `cible` que vise son sort : d'office l'armure dont la frappe abat la cible, sinon le
  *  premier (`objetsDuSort`). `undefined` sans objet. CRB 071 l.444 */
-function etapeDeLObjet(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
+function etapeDeLObjet(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const objets = objetsQueViseLeSort(get(), caster, cible, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: pc.overcast?.option ?? 0 });
   if (!objets.length) return undefined;
@@ -185,7 +185,7 @@ function etapeDeLObjet(get: Get, pc: PendingCast, caster: Combatant, cible: Comb
 
 /** Le choix que le lanceur doit encore faire sur `cible`, touchée du sort figé `res` : la Localisation, puis l'objet visé ;
  *  `undefined` sans choix dû. CRB 071 l.65, l.444 */
-function choixDu(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
+function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   if (spell.localisationAuChoix && !pc.localisations?.[cible.id]) return etapeDeLocalisation(get, pc, caster, cible, spell);
   return pc.objetsVises?.[cible.id] === undefined ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
 }
@@ -193,7 +193,7 @@ function choixDu(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant,
 /** JOUE l'incantation figée `pc`, son hôte clos : le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
  *  choix du lanceur sur celles qu'elle touche, puis son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 ;
  *  CRB 071 l.65, l.444 */
-export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
+export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const { catalogue: cat, battle } = get();
   const enIncantation = { ...get(), pendingCast: pc };
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
@@ -212,7 +212,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     if (choix) return pushStep(set, choix, revealPurpose('sequence', false));
   }
   const duree = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, cat);
-  dansUnEvenement(() => applyCast(get, set, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {
+  dansUnEvenement(() => applyCast(get, set, pc.passe, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {
     durationMult: duree.mult,
     durationBonusRounds: duree.bonusRounds,
     overcastDurationSteps: pc.overcast?.duration ?? 0,

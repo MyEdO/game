@@ -176,7 +176,7 @@ Il est d'ailleurs déjà difficile de déterminer le sexe d'un demigriffon et pl
 
 Le demigriffon décrit en page 318 de **WFJDR** est un jeune spécimen. Une créature qui a passé un certain temps à servir de monture et a connu les réalités de la guerre possède le profil suivant :
 
-| MONT<br>URE DEMIGRIFFON |    |    |    |    |    |    |     |     |        |    |    |  |
+| MONTURE DEMIGRIFFON |    |    |    |    |    |    |     |     |        |    |    |  |
 |-------------------------|----|----|----|----|----|----|-----|-----|--------|----|----|--|
 | M                       | CC | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |  |
 | 7                       | 55 | –  | 55 | 45 | 40 | 55 | –   | 15  | 45     | 15 | 34 |  |

@@ -12,13 +12,13 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, X, Y, apotheme, autour, barre, bosselee, cap, cercle, chaine,
-                       cheville, clou, coque, courbee, decoupee, lisse, normales, partage, pave, planche, profilee,
-                       rampant, rampante, rond, tourne, tournee)
+                       cheville, clou, coque, courbee, decoupee, fil, lisse, normales, partage, pave, planche, profile,
+                       profilee, rampant, rampante, rond, tourne, tournee)
 from gabarit import VERSANTS
 from maille import lineaire, tore
 
 DECORS = ("gibet", "pilori", "cage", "enseigne", "ecu", "epi-de-faite", "girouette", "panneau", "pieu", "etendard",
-          "banniere-chaos")
+          "banniere-chaos", "gibet-a-cage")
 
 
 def poteau(D, m, primitive, P, sol):
@@ -533,8 +533,57 @@ def banniere(D, G, pieces, a):
     tournee(toile, ourlet, ourlet + long * large, *normales(long), r_t, fronces, T["cotes"], "toile")
 
 
+def gibet_a_cage(D, G, pieces, a):
+    """Un gibet à cage d'après `CAGE_PENDUE` : dalle, poteau, potence, aisselier, chaîne, cage de barreaux ceints de
+    trois cercles sous un dôme, squelette affaissé."""
+    C, bois, fer, os = D["CAGE_PENDUE"], pieces[MAT], pieces["fer"], pieces["os"]
+    cd, (dx, dy, dz) = pave(G.primitives[C["dalle"]])
+    planche(pieces["pierre"], cd - HAUT * (dz / 2), cd + HAUT * (dz / 2), X, Y, dx / 2, dy / 2, dz * D["ARETE"] * 2,
+            "pierre")
+    pied, _, demi = poteau(D, bois, G.primitives[C["poteau"]], C["fut"], cd.z)
+    cp, (_, _, hp) = pave(G.primitives[C["potence"]])
+    profile(bois, G.primitives[C["potence"]], "x", D["GIBET"]["bras"]["profil"], MAT)
+    L, dessous = C["lien"], cp.z - hp / 2
+    contrefiche(bois, Vector((pied.x + demi, cp.y, dessous - L["descente"])),
+                Vector((pied.x + demi + L["portee"], cp.y, dessous)), L["piece"], demi, MAT)
+
+    haut, milieu, bas = (rond(G.primitives[rang]) for rang in C["cercles"])
+    axe, rayon, _ = haut
+    plancher = bas[0]
+    for centre, r, h in (haut, milieu, bas):
+        cercle(fer, "z", tuple(centre), r - C["cercle"] / 2, h, C["cercle"], 16, "fer")
+    sommet = axe.z + rayon * C["dome"][-1][1]
+    nombre, tour, brin, segments = C["maillons"]
+    _, rc, _ = rond(G.primitives[C["chaine"]])
+    chaine(fer, axe.x, axe.y, sommet + rc * tour, dessous, nombre, rc * tour, rc * brin, segments, "fer")
+    for rang in C["barreaux"]:
+        cb, rb, _ = rond(G.primitives[rang])
+        dehors = Vector((cb.x - axe.x, cb.y - axe.y, 0))
+        large, dehors = dehors.length, dehors.normalized()
+        fil(fer, Vector((cb.x, cb.y, plancher.z)), Vector((cb.x, cb.y, axe.z)), rb * 0.8, C["cotes"], "fer")
+        courbee(fer, lisse([axe + dehors * (large * r) + HAUT * (rayon * z) for r, z in C["dome"]], C["pas"]),
+                dehors.cross(HAUT), (rb * 0.8, rb * 0.6), C["cotes"], "fer")
+        if dehors.x > 0.5 or dehors.y > 0.5:
+            fil(fer, plancher - dehors * large, plancher + dehors * large, rb * 0.8, C["cotes"], "fer")
+
+    O = C["os"]
+
+    def dedans(p):
+        return plancher + X * (p[0] + O["axe"][0]) + Y * (p[1] + O["axe"][1]) + HAUT * p[2]
+    bas_c, haut_c = O["crane"][0][0], O["crane"][-1][0]
+    tournee(os, dedans((0, 0, bas_c)), dedans((0, 0, haut_c)), X, Y, 1.0,
+            [((z - bas_c) / (haut_c - bas_c), r) for z, r in O["crane"]], 10, "os")
+    for p, cote in O["orbites"]:
+        clou(pieces["ombre"], dedans(p), -Y, (1.0, 0.35), cote, "ombre")
+    for z, r in O["cotes"]:
+        cercle(os, "z", tuple(dedans((0, 0, z))), r, O["cote"] * 1.6, O["cote"], 10, "os")
+    for p0, p1 in O["tiges"]:
+        fil(os, dedans(p0), dedans(p1), O["rayon"], C["cotes"], "os")
+
+
 BATIR = {"gibet": gibet, "pilori": pilori, "cage": cage, "enseigne": enseigne, "ecu": ecu, "epi-de-faite": epi,
-         "girouette": girouette, "panneau": panneau, "pieu": pieu, "etendard": banniere, "banniere-chaos": banniere}
+         "girouette": girouette, "panneau": panneau, "pieu": pieu, "etendard": banniere, "banniere-chaos": banniere,
+         "gibet-a-cage": gibet_a_cage}
 
 
 def construire(D, id_):

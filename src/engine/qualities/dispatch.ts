@@ -427,7 +427,7 @@ export function crewedTeamIndice(w: QualityCarrier | undefined, cat: Catalogue =
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.indice ?? 0;
 }
 
-/** Pénalité par Défaut redoublé de la qualité d'Arme d'équipe de `w` (MDG 12 l.460) ; `undefined` sans elle. */
+/** Pénalité par Défaut redoublé de la qualité d'Arme d'équipe de `w` (MDG 12 l.462) ; `undefined` sans elle. */
 export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities['crewedTeam'] {
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }

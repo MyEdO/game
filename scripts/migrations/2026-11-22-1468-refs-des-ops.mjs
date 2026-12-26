@@ -40,7 +40,7 @@ emboiterLesRefsDOps(racine, documents, {
   contractDisease: { disease: maladie },
   reduceDiseaseDays: { disease: maladie },
   suppressSymptom: { symptomId: { ...symptome, ids: new Set([...symptome.ids, '$arg']) } },
-  summon: { ref: creature },
+  summon: { ref: { ...creature, ids: new Set([...creature.ids, 'serviteur-divin']) } },
   scheduleRespawn: { ref: { ...creature, ids: new Set([...creature.ids, 'self']) } },
   polymorph: { ref: { ...creature, ids: new Set([...creature.ids, '$arg']) } },
   transform: { morphRef: creature },

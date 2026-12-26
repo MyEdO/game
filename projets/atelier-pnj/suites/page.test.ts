@@ -21,6 +21,8 @@ import {
 } from '../../../src/noyau';
 import { brouillonDuPJ, especesDuProfil, ficheDIndividuNomme, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { composerLeJeu } from '../../../src/hote/catalogue';
+import { lireLeSignalement } from '../../../src/hote/signalement';
+import { SIGNALER } from '../../../hotes/pions/signalement';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
@@ -253,7 +255,7 @@ describe('Mes personnages', () => {
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
-    const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 5, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
+    const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 6, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
     expect(racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
@@ -271,7 +273,7 @@ describe('Mes personnages', () => {
     expect(racine.querySelectorAll('.mes-personnages [data-a="choisir"]:checked'), 'la troupe est choisie dans la liste').toHaveLength(4);
   });
 
-  it('exporte la sélection, que l’import rend à l’identique ; refuse un document v1', async () => {
+  it('exporte la sélection, que l’import rend à l’identique, comme l’ouvrage d’un problème signalé ; refuse un document v1', async () => {
     let exporte = '';
     const lienDeFichier = URL.createObjectURL;
     URL.createObjectURL = (b: Blob | MediaSource) => { void (b as Blob).text().then((t) => { exporte = t; }); return 'blob:'; };
@@ -290,6 +292,16 @@ describe('Mes personnages', () => {
     };
     await importer(exporte);
     expect(gardes()).toEqual(avant);
+    exporte = '';
+    racine.querySelector<HTMLElement>(`[data-geste="${SIGNALER}"]`)!.click();
+    document.querySelector<HTMLElement>('[data-signalement="enregistrer"]')!.click();
+    document.querySelector<HTMLElement>('[data-signalement="fermer"]')!.click();
+    await expect.poll(() => exporte).not.toBe('');
+    const { ouvrage } = lireLeSignalement(exporte);
+    localStorage.clear();
+    racine = page();
+    await importer(ouvrage!.contenu);
+    expect(gardes(), 'l’ouvrage d’un problème signalé').toEqual(avant);
     await importer(JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [] }));
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(REFUS_DE_LA_VERSION_1);
     URL.createObjectURL = lienDeFichier;

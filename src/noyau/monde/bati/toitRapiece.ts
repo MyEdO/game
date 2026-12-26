@@ -1,16 +1,20 @@
-/** Un toit rapiécé : des planches clouées sur la couverture, et des trous d'où sortent les lattes. MyEdO/game#7652 */
-import { aireOrientee, dansLeContour } from '../../../geometry/contour';
+/** Un toit rapiécé : des planches clouées sur la couverture, et des trous à jour d'où sortent les lattes. MyEdO/game#7652 */
+import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
+import { prismeVertical, type OpDAngle } from './angles';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import type { MaisonMarchande } from './comble';
 
 type Coin = [number, number];
 const PLANCHE = 0x8f7a5c;
+/** L'épaisseur (m) d'une couverture, de la tuile au lambris du comble. */
+export const COUVERTURE_M = 0.045;
 /** Une pièce pour tant de m² de pan au sol. */
 const AIRE_PAR_PIECE = { legere: 34, forte: 12 };
 
-/** Rapièce les `pans` du toit, au repère de l'emprise. */
-export function rapiecer({ face }: AtelierDeBati, pans: readonly { pts: readonly PointDeBati[] }[], degre: NonNullable<MaisonMarchande['toitRapiece']>, graine: number) {
+/** Rapièce les `pans` du toit, au repère de l'emprise ; rend ses trous, à ôter de la couverture. */
+export function rapiecer({ face }: AtelierDeBati, pans: readonly { pts: readonly PointDeBati[] }[], degre: NonNullable<MaisonMarchande['toitRapiece']>, graine: number): OpDAngle[] {
+  const trous: OpDAngle[] = [];
   pans.forEach(({ pts }, rang) => {
     const contour = pts.map(([x, , y]) => ({ x, y })), aire = Math.abs(aireOrientee(contour)), de = seedStream(hash32('toit-rapiece', graine, rang));
     const normale = [0, 0, 0];
@@ -40,8 +44,9 @@ export function rapiecer({ face }: AtelierDeBati, pans: readonly { pts: readonly
       };
       const troue = degre === 'forte' && de() < 0.4;
       if (troue) {
-        const bord = Array.from({ length: 9 }, (_, k) => { const t = (2 * Math.PI * k) / 9, r = 0.55 + 0.4 * de(); return place(l * 0.75 * r * Math.cos(t), h * r * Math.sin(t), 0.05); });
-        face('flat', 0x14100d, aLEndroit(bord), 1, 1);
+        const bord = enveloppeConvexe(Array.from({ length: 9 }, (_, k) => { const t = (2 * Math.PI * k) / 9, r = 0.55 + 0.4 * de(); return { x: l * 0.75 * r * Math.cos(t), y: h * r * Math.sin(t) }; })).map((p) => place(p.x, p.y, 0));
+        trous.push({ oter: prismeVertical(bord.map(([px, , pz]) => [px, pz])) });
+        bord.forEach((p, k) => { const q = bord[(k + 1) % bord.length], bas = ([x, y, z]: PointDeBati): PointDeBati => [x, y - COUVERTURE_M, z]; face('worn', patine(PLANCHE, 0.7), [p, q, bas(q), bas(p)], 0.3, 0.03); });
         for (let k = 0; k < 3; k++) planche([-l * 0.8, h * (k - 1) * 0.5], [l * (0.1 + 0.7 * de()), h * (k - 1) * 0.5], 0.07, 0.06, 0.55);
       }
       const planches = troue ? 1 : 2 + Math.floor(3 * de());
@@ -52,6 +57,7 @@ export function rapiecer({ face }: AtelierDeBati, pans: readonly { pts: readonly
       if (planches > 2) planche([-l * 0.4, -h], [l * 0.3, h], 0.17, 0.13, 0.8);
     }
   });
+  return trous;
 }
 
 /** Le tour `pts` d'un pan, tourné pour se voir d'en haut. */

@@ -980,7 +980,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 |---|---|---|
 | Diesdorf | le Baronnet ; sans lui, le conseil | présent, il décide et le conseil l'avise ; absent, la majorité de ceux qui sont dans la chambre [EERC 100 l.63] |
 | Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 05 l.125-143] |
-| Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 04 l.323] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 05 l.110] |
+| Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 04 l.327] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 05 l.110] |
 | Bögenhafen | un conseil de 15 sièges, une fois par mois | 8 aux marchands, 5 à d'autres guildes, 1 à un artisan, 1 au culte de Sigmar ; le Premier magistrat siège sans voter [EDO 10 l.27-34] |
 
 **Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
@@ -1009,7 +1009,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 - `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
 - `LDB 09 l.91-93`, `LDB 10 l.520, l.796, l.866-884` — le discours, le mensonge et leurs Talents.
 - `PDT 05 l.125-143` — les votes d'influence sur le Graf de Middenheim.
-- `MSR 04 l.323-327` — le Conseil des treize et les impôts de Kemperbad.
+- `MSR 04 l.327-331` — le Conseil des treize et les impôts de Kemperbad.
 - `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.
 - `EDOC 05 l.106-114, l.238-240` — seigneurs et villes libres, impôts.
 - `MCLB 02 l.2304` — les travaux publics de Middenheim ; `NADJ 05 l.441` — le Statut des balayeurs.
@@ -1027,7 +1027,15 @@ héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
 
 **Le mariage** renforce deux maisons, marchandes comme nobles [MSR 10 l.243].
 
-**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
+**Louer ses épées.** Des mercenaires se louent à qui les paie, pour la durée d'un contrat [AA 04 l.57] ; des compagnies entières se sont formées un peu partout [AA 04 l.26]. Leur loyauté va souvent à la bourse la mieux remplie, certains changent de camp en pleine campagne, et l'employeur qui viole son contrat s'expose à leur vengeance [AA 04 l.32].
+
+**La licence de recrutement.** Dans l'Empire, qui veut lever plus de quelques hommes d'armes l'achète au dirigeant local, un noble ou le conseil d'une ville franche ; elle vaut sur son territoire [AA 04 l.88-90]. En Tilée, le contrat se signe à la guilde des mercenaires, au temple de Myrmidia, qui en garde un exemplaire [AA 04 l.86].
+
+**Commander des mercenaires.** Un combat peut décider qui mène : à Alteberg, l'ogre Ulfug, insulté de devoir rendre des comptes au capitaine Trott, le défiera s'il entend quoi que ce soit de fâcheux à son sujet [AU2 55 l.83].
+
+**Devoir plutôt que payer.** Les puissants préfèrent souvent qu'on leur doive une Faveur plutôt que de l'argent [LDB 23 l.143] : une Faveur promise emporte un accord refusé, valeur maison. La Faveur elle-même : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
+
+**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut, le terme d'un contrat ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie` ; ni le prix d'une compagnie entière ou d'une licence : valeurs maison, règle optionnelle `compagnies-franches`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
 
 > « La plupart des Domaines du Reikland sont féodaux, composés de plus petits fiefs dirigés par des vassaux, dont beaucoup portent des titres héréditaires séculaires. » — `LDB 54 l.86`
 
@@ -1036,5 +1044,8 @@ héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
 **Sources RAW** :
 - `LDB 54 l.5, l.84-86` — les Domaines du Reikland, leurs vassaux et leurs obligations.
 - `MSR 10 l.243` — un mariage entre deux maisons marchandes.
+- `AA 04 l.26, l.32, l.57, l.86-90` — les mercenaires, leur contrat, leur loyauté et leur licence.
+- `AU2 55 l.83` — un mercenaire qui défie son capitaine.
+- `LDB 23 l.143` — une Faveur plutôt que de l'argent.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticevassaux-fiefs-et-mariages-entre-maisons)

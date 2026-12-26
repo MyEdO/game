@@ -38,6 +38,7 @@ import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { finDeSaison } from '../engine/travelStages';
 import { AVAILABILITIES, type ItemInstance } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -61,7 +62,7 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const frapper = (de: Combatant, sur: Combatant, blessures: number): number => {
     const lu = (c: Combatant) => reluDans(banc.getState, c);
     const avant = lu(sur).wounds.current;
-    applyAttackResult(banc.getState, banc.setState, lu(de), lu(sur), EPEE, touche(blessures));
+    applyAttackResult(banc.getState, banc.setState, lu(de), lu(sur), EPEE, touche(blessures), { suite: { passe: PASSE } });
     return avant - lu(sur).wounds.current;
   };
 
@@ -121,7 +122,7 @@ const JET: CastResult = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCri
 /** `mage` lance `sort` sur `cibles`, hors combat ; ses étapes restent ouvertes. */
 const lancer = (banc: Banc, sort: { id: string }, ...cibles: string[]): void => {
   const fiche = banc.getState().catalogue['spells.json']!.find((x) => x.id === sort.id) as SpellData;
-  applyCast(banc.getState, banc.setState, membre(banc, 'mage'), cibles.map((id) => membre(banc, id)), fiche, JET, false);
+  applyCast(banc.getState, banc.setState, PASSE, membre(banc, 'mage'), cibles.map((id) => membre(banc, id)), fiche, JET, false);
 };
 const groupe = (...autres: Combatant[]): Banc => ouvrirLeBanc({ desFixes: true, etat: { party: [heros('mage'), ...autres] } });
 

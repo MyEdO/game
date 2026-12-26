@@ -21,6 +21,12 @@ export function tremie(e: EscalierDuBati): Plan[] {
   return contour;
 }
 
+/** La trémie en deux convexes : son secteur dépasse le demi-tour. */
+export function moitiesDeLaTremie(e: EscalierDuBati): Plan[][] {
+  const [centre, ...bord] = tremie(e), milieu = bord.length >> 1;
+  return [[centre, ...bord.slice(0, milieu + 1)], [centre, ...bord.slice(milieu)]];
+}
+
 export function escalierEnBois(a: AtelierDeBati, e: EscalierDuBati, sol: number) {
   a.rattacher(e.emprise, null, 'habillage');
   a.base(e.x, e.z);

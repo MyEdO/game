@@ -28,10 +28,11 @@ import { refusHorsDEtatDAgir } from './refusDuTour';
 import {
   jouerLaSequence,
   openSequence,
+  surfaceDuChoix,
   surfaceOf,
   idDansLaSequence,
 } from './rollSeam';
-import { soignerDOffice } from './medicFlow';
+import { offrirLeSoinDuRound, soignerDOffice } from './medicFlow';
 import { attendSonDestin } from './combat/hitModifiers';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { t } from '../i18n';
@@ -40,7 +41,11 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
-import { betesEntretenues, porteurParId } from './monde/combatants';
+import {
+  minuteVecue,
+  porteurParId,
+  betesEntretenues,
+} from './monde/combatants';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
 import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -79,9 +84,10 @@ interface EntretienDuPorteur {
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
- *  sous sa scène (`sceneId`). */
+ *  sous sa scène (`sceneId`) ; les Rounds d'avant la minute `vecu` se sont joués chez son joueur (`minuteVecue`). */
 interface PorteurDesRounds {
   id: string;
+  vecu?: number;
   sceneId?: string;
 }
 
@@ -94,7 +100,9 @@ export interface RepriseEntretienDesRounds {
   roundActif: boolean;
   /** Ceux qui ont déjà agi dans le Round en cours : un soin, ou leur propre État retiré (`etatQueSonActionRetire`). MyEdO/game#7415 */
   soigneurs?: string[];
-  /** Le porteur `index` a eu son soin d'office du Round, dont un dé, ou celui de sa purge, a rendu la main. */
+  /** Ceux dont l'Action du Round ira à leur propre État (`occupes`), à la main rendue. MyEdO/game#7854 */
+  retenus?: string[];
+  /** Le porteur `index` a eu son soin du Round, d'office ou offert, dont l'étape, ou celle de sa purge, a rendu la main. */
   soigne?: true;
   entretien?: EntretienDuPorteur;
 }
@@ -113,6 +121,15 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
  *  (`leverLEffetDurable`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
   return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat');
+}
+
+/** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
+ *  (`fenetreDesSoinsDuRound`) ? MyEdO/game#7415 */
+function sonTestOffreLeSoin(get: Get, c: Combatant): boolean {
+  const { catalogue } = get();
+  return surfaceOf(get, c.id) && effetsDEtatEnFinDeRound(c, catalogue).some(({ effet: { flow, source } }) =>
+    source?.kind === 'etat' && entreeDe('etats', source.id, catalogue)?.retireParSoins && flowHasTest(flow)
+    && spellOps(flow, 'target').some((op) => op.op === 'removeCondition' && op.id?.id === source.id));
 }
 
 /** Le premier État qui blesse `c` en fin de Round (`pionsQuiBlessent`) et que son Action retire par un Test : aucun pour qui
@@ -170,16 +187,14 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 }
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
- *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes suivies (`betesEntretenues`),
+ *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes et serviteurs suivis (`betesEntretenues`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesEntretenues(get()).map(({ heros }) => heros)];
   const porteurs = [
-    ...get().party.map((c) => ({ id: c.id })),
-    ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
-    ...get().detenus.map(({ heros }) => ({ id: heros.id })),
-    ...betesEntretenues(get()).map(({ heros }) => ({ id: heros.id })),
+    ...suivis.map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
   return reprendreEntretienDesRounds(get, set, { rounds, fin, porteurs, index: 0, roundActif: false });
@@ -199,6 +214,10 @@ function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const groupe = party.map((h) => ({ ...h, pos: partyPos }));
   return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue)).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
 }
+
+/** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */
+const roundsAVivre = (p: PorteurDesRounds, rounds: number, fin: number): number =>
+  (p.vecu === undefined ? rounds : Math.max(0, Math.min(rounds, Math.ceil((fin - p.vecu) / TIME_COST.combatRound))));
 
 /** Les porteurs dont l'Action du Round va à leur propre État (`etatQueSonActionRetire`). */
 const occupes = (get: Get, porteurs: readonly PorteurDesRounds[]): string[] => porteurs.flatMap((p) => {
@@ -237,24 +256,29 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       let muets = rounds;
       for (const p of porteurs) {
         if (muets < 2) break;
+        const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
         const lu = porteurDesRounds(get, p);
-        if (lu && !lu.dead && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue, prisesDesZones(get, p).length > 0));
+        if (dejaVecus) muets = Math.min(muets, dejaVecus);
+        else if (lu && !lu.dead && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue, prisesDesZones(get, p).length > 0));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
+          if (roundsAVivre(p, rounds, finDesRounds) === rounds && lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
         }
         rounds -= muets;
         continue;
       }
     }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
-    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'soigne' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
+    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'soigne' | 'entretien'>): RepriseEntretienDesRounds => {
+      const retenus = occupes(get, porteurs).filter((id) => !soigneurs.includes(id));
+      return { rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...(retenus.length ? { retenus } : {}), ...suite };
+    };
     for (; index < porteurs.length; index++, soigne = undefined, entretien = undefined) {
       const p = porteurs[index];
       const debout = porteurDesRounds(get, p);
-      if (!debout || debout.dead || attendSonDestin(get(), debout)) continue;
+      if (roundsAVivre(p, rounds, finDesRounds) < rounds || !debout || debout.dead || attendSonDestin(get(), debout)) continue;
       if (!entretien && !soigne && debout.wounds.current <= 0 && roundsMuetsDevant(debout, finDesRounds, get().catalogue, prisesDesZones(get, p).length > 0) > 0) {
         passerSesRoundsMuets(p, debout, 1);
         roundActif = true;
@@ -288,8 +312,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
         const prisAuRound = (): string[] => [...soigneurs, ...occupes(get, porteurs)];
-        const soigneur = soigne || surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
+        const soigneur = soigne || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
+        else if (!soigne && !sonTestOffreLeSoin(get, c)) offrirLeSoinDuRound(get, set, c, prisAuRound);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));

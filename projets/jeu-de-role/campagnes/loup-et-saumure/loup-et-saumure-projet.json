@@ -12,6 +12,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "origines": [],
   "clotures": [],
   "documents": [
    {
@@ -3703,6 +3704,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "manann"
       },
       "label": "Temple de Manann"
      }

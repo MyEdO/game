@@ -1599,6 +1599,158 @@
     "rendu": null
   },
   {
+    "id": "decollage",
+    "type": "actions",
+    "label": "Décoller",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-au-sol",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "decoller",
+    "coutAction": "mouvement",
+    "maison": "DPG 29 l.58 fait prendre le Mouvement au gyrocoptère pour décoller ou se poser en combat : tout aéronef le suit. Raté, le Test ne coûte au combat que ce Mouvement, l’appareil reste où il est. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rendu": null
+  },
+  {
+    "id": "atterrissage",
+    "type": "actions",
+    "label": "Se poser",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "sePoser",
+    "coutAction": "mouvement",
+    "maison": "DPG 29 l.58 fait prendre le Mouvement au gyrocoptère pour décoller ou se poser en combat : tout aéronef le suit. Raté, le Test ne coûte au combat que ce Mouvement, l’appareil reste où il est. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rendu": null
+  },
+  {
+    "id": "prendre-de-l-altitude",
+    "type": "actions",
+    "label": "Prendre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-prendre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une montée en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jusqu’au plafond en vigueur. Le charbon de l’altitude (EER 014 l.45) ne se compte pas en Rounds. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
+    "id": "perdre-de-l-altitude",
+    "type": "actions",
+    "label": "Perdre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-perdre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "perdreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une descente en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jamais jusqu’à l’altitude où l’on s’écrase (EER 014 l.109) ; plus bas, on se pose. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
+    "id": "eteindre-la-coque",
+    "type": "actions",
+    "label": "Éteindre le feu",
+    "icon": "action/asperger",
+    "surface": "situation",
+    "gate": [
+      "bord-en-flammes",
+      "action-libre"
+    ],
+    "run": "eteindreLaCoque",
+    "coutAction": "action",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "maison": "EER 014 l.79 ne dit pas ce que coûte l’emploi d’un bidon ou d’une bâche : une Action, comme se rouler au sol (LDB 16 l.84), l’escalade du gréement (l.105) comprise. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79, l.105"
+    },
+    "rendu": null
+  },
+  {
+    "id": "manoeuvre-de-l-appareil",
+    "type": "actions",
+    "label": "Manœuvrer l’appareil",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "appareil-a-manoeuvrer",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "manoeuvrerLeNavire",
+    "coutAction": "mouvement",
+    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Avancer au plus de son Mouvement, virage compris, ne demande aucun Test (DPG 28 l.19-21 ; DPG 21 l.31) ; la pointe de vitesse, si. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58, l.52"
+    },
+    "rendu": null
+  },
+  {
     "id": "manoeuvre-du-navire",
     "type": "actions",
     "label": "Manœuvrer",
@@ -1798,6 +1950,20 @@
     "role": "renonce",
     "coutAction": "aucun",
     "maison": "reposer le gabarit — retour à la modale du sort, ou placeur du pilonnage refermé — ne commet aucun acte de jeu : coût nul, arbitrage d’interface.",
+    "rendu": null
+  },
+  {
+    "id": "renoncement-zone",
+    "type": "actions",
+    "label": "Renoncer au sort (il est perdu)",
+    "icon": "interface/interdit",
+    "surface": "interlude",
+    "gate": "toujours",
+    "run": "renoncerAuSortJete",
+    "mode": "poseDeLaZone",
+    "exitSafe": false,
+    "role": "renonce",
+    "coutAction": "aucun",
     "rendu": null
   },
   {

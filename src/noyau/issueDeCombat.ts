@@ -18,7 +18,10 @@ import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import { defaireLeDeces } from '../engine/fortune';
 import type { Applique } from '../engine/faits';
+import { quitterLaPartie } from './bandesDeJoueurs';
+import { termeDUneBande } from './chapitreRecap';
 import type { IssueDuGroupe } from '../engine/combat';
+import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -73,6 +76,13 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
   return {
     /** Ferme l'écran de victoire, au quorum (`sortie: 'quorum'`), et revient à l'exploration. */
     victoire: () => {
+      const over = get().battle?.over;
+      if (over && over !== 'victoire') { // l'adversaire l'emporte, un joueur : son butin, puis le groupe quitte le terrain (MyEdO/game#6358)
+        const { gear = [], destinataires } = garanti(get().pendingVictory, over, 'victoire de l’adversaire');
+        set({ pendingVictory: null });
+        livrerLeButin(get, set, gear, destinataires);
+        return quitterLeTerrain(get, set, over);
+      }
       get().denouerLeVol('victoire'); // combat gagné = le convoi est sauf (0 %), le flag s'éteint (#327)
       const pv = get().pendingVictory;
       const gear = pv?.gear ?? []; // chaque ligne à son destinataire, sinon au 1er héros (`livrerLeButin`)
@@ -88,8 +98,15 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const issue = cont?.length ? applyEffects(get, set, cont) : undefined;
       cloturer(get, set, issue, [{ verbe: 'teardownDeVictoire', kills, batailleDeMasse: inMassBattleCombat }]);
     },
-    /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu. */
+    /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu ;
+     *  dans une partie à plusieurs joueurs, la bande anéantie (`termeDUneBande`) quitte la partie (`quitterLaPartie`), ou, la
+     *  dernière, la ferme (`Jeu.clotureConsommee`). MyEdO/game#5325 */
     aneantissement: () => {
+      const terme = termeDUneBande(get());
+      if (terme && !terme.fin) {
+        set({ partyWiped: false, clotureConsommee: terme.ferme });
+        return terme.ferme ? undefined : quitterLaPartie(get, set, terme.bande);
+      }
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });
     },
@@ -124,7 +141,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pl = get().pendingLoot;
       const leftover = pl?.gear ?? [];
       set({ pendingLoot: null });
-      livrerLeButin(get, set, leftover);
+      livrerLeButin(get, set, leftover, {}, pl?.title);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

@@ -41,5 +41,17 @@
     "color": "#8fc8ff",
     "intensity": 0.85,
     "visuel": "lueur"
+  },
+  {
+    "id": "malepierre",
+    "type": "lightTones",
+    "label": "Malepierre",
+    "color": "#8cff5a",
+    "intensity": 0.7,
+    "flicker": {
+      "amplitude": 0.25,
+      "hz": 0.4
+    },
+    "visuel": "lueur"
   }
 ]

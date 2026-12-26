@@ -12,6 +12,7 @@ paths:
 - Ses outils : `npm run atelier-des-villes:construire` (sa page sous `dist/atelier-des-villes/`, ignoré par git, jouée par le job `roguelite-recette` de la CI) et `npm test -- projets/atelier-des-villes` (sa suite).
 - Le plan du livre n'entre jamais au dépôt public ni dans la page publiée : seule une construction locale le dépose, par `-- --plan-local=<png>`. Sans lui, la page s'ouvre sans fond.
 - La page lit et écrit la ville au dépôt que sert `node hotes/godot/servir.mjs --web dist/atelier-des-villes --statique --depot <racine>` (`--depot=.` : la ville du dépôt) ; sans dépôt servi, elle n'enregistre rien.
+- « Signaler un problème » emporte la ville telle qu'elle est tracée, dépôt servi ou non : `npm run signalement:rejouer -- <fichier>` l'écrit à côté (`<fichier>.ouvrage.json`), à poser en `src/scenes/villes/<id>.json` d'une copie du dépôt, servie par `--depot`.
 - Un lot de tracé se joue par `node scripts/recette/pilote-atelier-des-villes.mjs --ville=<id> --depot=<racine> [--remplacer] <lot.txt>` (format en tête du pilote). Une preuve passe une copie, jamais `--depot=.`.
 - `--remplacer` recrée les emprises du lot depuis le lot seul : une emprise présente ornée depuis l'Atelier (ajouts, portail, intérieur) le refuse, et se corrige dans l'Atelier. Un îlot tracé avant l'écriture directe se corrige aussi dans l'Atelier, jamais en rejouant son lot.
 - Une maison à ossature en bois (`ossatureBois`) ne porte pas de cheminée (`cheminee: false`), sauf exception voulue, vue dans « Voir en 3D ».

@@ -24,6 +24,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 type Retrait = Extract<GameOp, { op: 'retirerDuJeu' }>;
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
@@ -48,7 +49,7 @@ const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Comba
   combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, fate: 0, wounds: blessuresDeBase(20) });
 const lancer = (qui: string, s: SpellData, ...cibles: string[]): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(g, banc.setState, lu(qui), cibles.map(lu), s, res, false, undefined, {});
+  applyCast(g, banc.setState, PASSE, lu(qui), cibles.map(lu), s, res, false, undefined, {});
 };
 const passerLeRound = (): void => { franchirLeRound(banc, g().battle!.order); lancerLeRoundDu(banc); };
 const presences = (id: string): string[] =>
@@ -240,7 +241,7 @@ describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
     const debut = g().gameTime;
     banc.setState({ battle: null, mode: 'exploration' } as never);
     const [mage, ami] = g().party;
-    applyCast(g, banc.setState, mage, [ami], FIN_DU_TOUR, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
+    applyCast(g, banc.setState, PASSE, mage, [ami], FIN_DU_TOUR, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
     expect(retenus()).toEqual([['ami', true, debut + 1]]);
     g().avancerLeTemps(1);
     expect([g().party.map((h) => [h.id, h.wounds.current]), retenus()]).toEqual([[['mage', 20], ['ami', 17]], []]);
@@ -262,7 +263,7 @@ describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
     banc.setState({ battle: null, mode: 'exploration' } as never);
     const [mage, ami] = g().party;
     const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-    applyCast(g, banc.setState, mage, [ami], HEURES, res, false, undefined, {});
+    applyCast(g, banc.setState, PASSE, mage, [ami], HEURES, res, false, undefined, {});
     expect([g().party.map((h) => h.id), retenus()]).toEqual([['mage'], [['ami', true, debut + 180]]]);
     const texte = sauverLeBanc(banc);
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });

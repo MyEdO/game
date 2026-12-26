@@ -46,10 +46,10 @@ const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): Re
 });
 const PROFIL = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } } satisfies ProfilDeCompagnie<Livre>;
 
-/** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
+/** Le banc de graine `graine` sous le profil `pillards`, d'effectif `effectif`, à `renforts` recrues par période parmi `recrues`, et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
-function ouvrir(graine = 1) {
-  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: PROFIL } } });
+function ouvrir(graine = 1, effectif = PROFIL.effectif, renforts?: number, recrues: ProfilDeCompagnie<Livre>['recrues'] = PROFIL.recrues) {
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif, renforts, recrues } } } });
   const g = banc.getState;
   const journal = journalDuBanc(banc);
   g().creerLaCompagnie('Bande', 'pillards');
@@ -92,6 +92,12 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect([pxRecus(journal, a), pxRecus(journal, b)], 'A reçoit les récompenses des 2e et 3e tours, B celle du 3e').toEqual([2 * RECOMPENSE, RECOMPENSE]);
     expect([endurance(a) > enduranceDeA, endurance(b) > 0], 'chacun dépense ses PX par son plan').toEqual([true, true]);
     expect(dernierTour()).toBe(t0 + 3 * PERIODE);
+  });
+
+  it('à l’effectif visé, elle n’engage plus personne de sa liste', () => {
+    const { g, membres } = ouvrir(1, 1);
+    g().avancerLeTemps(3 * PERIODE);
+    expect(fiches(membres())).toEqual([['soldat', PLAN_A]]);
   });
 
   it('une période partielle reste due : le dernier tour avance de périodes entières', () => {
@@ -199,6 +205,20 @@ describe('le tour d’une compagnie de l’IA', () => {
     banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
     g().avancerLeTemps(PERIODE);
     expect(fiches(membres().filter((h) => !h.dead))).toEqual([['chasseur', PLAN_B], ['soldat', PLAN_A]]);
+  });
+
+  it('un profil à plusieurs renforts : en une période, elle remplace toutes ses pertes, sans dépasser son effectif', () => {
+    const { banc, g, membres } = ouvrir(1, 3, 5, [...PROFIL.recrues, ...PROFIL.recrues]);
+    g().avancerLeTemps(PERIODE);
+    expect(fiches(membres()), 'trois places pour quatre recrues').toEqual([['soldat', PLAN_A], ['chasseur', PLAN_B], ['soldat', PLAN_A]]);
+    for (const { id } of membres().slice(0, 2)) banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(PERIODE);
+    expect(membres().filter((h) => h.dead), 'ses deux morts').toHaveLength(2);
+    expect(membres().filter((h) => !h.dead), 'remplacés en une période').toHaveLength(3);
+  });
+
+  it.each([0, 1.5])('un profil à %s renfort est refusé', (renforts) => {
+    expect(refusDuProfil({ ...PROFIL, renforts }, CATALOGUE, null)).toEqual({ motif: 'profilRenforts', renforts });
   });
 
   it('une compagnie que la mort a vidée ne recrute plus (MyEdO/game#5959)', () => {

@@ -27,6 +27,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import { relanceDeLIA } from './rollFlowFactory';
 import { openBand, openSequence } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -47,7 +48,7 @@ const enCombat = (chance = 2, ennemis = 1): void => {
   banc.setState({ battle: { ...battle!, order: battle!.order.map((id) => ids.get(id) ?? id), bandes: {} } } as never);
 };
 const defense = () => fermeturesDuFlux(s(), 'defense').imposerLaRelance;
-const attaquer = (de: number): void => { des(de); maybeOpenDefense(banc.getState, banc.setState, lu('e1'), lu('h2'), MELEE); };
+const attaquer = (de: number): void => { des(de); maybeOpenDefense(banc.getState, banc.setState, lu('e1'), lu('h2'), MELEE, { passe: PASSE }); };
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('la relance imposée à une attaque figée', () => {
@@ -197,7 +198,7 @@ describe('le Test adverse sans fenêtre', () => {
     lu('h2').aiControlled = true;
     des(5, 97);
     const avant = lu('h2').wounds.current;
-    doAttack(banc.getState, banc.setState, lu('e1'), lu('h2'));
+    doAttack(banc.getState, banc.setState, PASSE, lu('e1'), lu('h2'));
     expect(s().pendingDefense!.result!.hit).toBe(true);
     expect(lu('h2').wounds.current).toBe(avant);
     expect(modalOwnerOf(s())).toBe('h1');
@@ -221,7 +222,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
     Object.assign(lu('h2'), { engagedWith: ['e2'], weapons: [] });
     maudire('e1', 'h1');
     des(de, SEUL_ENGAGE);
-    doAttack(banc.getState, banc.setState, lu('e1'), lu('h2'));
+    doAttack(banc.getState, banc.setState, PASSE, lu('e1'), lu('h2'));
   };
   const cible = () => attaqueDuTir().target;
   const attaqueDuTir = () => s().pendingDefense!.result!.attackerDetail!;

@@ -643,7 +643,7 @@
             "tables-de-coque.json",
             "critiques-de-coque.json"
           ],
-          "desc": "Les coups sur une coque : ses localisations (`frappeEquipage`) ; ses tables (`tirage` de la localisation, `parDefaut`, `critiqueAZero`, `shrapnelHit`, `tablesDeChute`), citées par `voies-de-deplacement.json` et `vehicles.json › tableDeCoque` ; ses Critiques, un document par localisation et par table"
+          "desc": "Les coups sur une coque : ses localisations (`frappeEquipage`) ; ses tables (`tirage` de la localisation, `parDefaut`, `critiqueAZero`, `comparaisonDesTailles`, `drDuDefenseurImmobile`, `shrapnelHit`, `tablesDeChute`), citées par `voies-de-deplacement.json` et `vehicles.json › tableDeCoque` ; ses Critiques, un document par localisation et par table"
         },
         {
           "files": [
@@ -705,7 +705,7 @@
           "files": [
             "sites.json"
           ],
-          "desc": "Table des sites à fouiller (Lustria 84) : ses rangées tirées au dé et les fouilles (des Activités) que chacune offre"
+          "desc": "Tables de sites à fouiller (Lustria 84) : leurs rangées tirées au dé et les fouilles (des Activités) que chacune offre"
         },
         {
           "files": [

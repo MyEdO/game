@@ -92,7 +92,7 @@ it('le portail et le trajet mis en cache changent avec la solidité privée du m
   expect(depuisLaSalle(passage)).toContainEqual(dehors);
   expect(afficher(passage)).toHaveLength(1);
   expect(tracer(passage)).toEqual([dedans, dehors]);
-  expect(exploreMovePlan(sc, dehors, cheminsDuGroupe(sc, dedans, [], passage), passage)).toMatchObject({ dest: dehors, portalId: expect.any(String) });
+  expect(exploreMovePlan(sc, dehors, cheminsDuGroupe(sc, dedans, [], passage), () => true, passage)).toMatchObject({ dest: dehors, portalId: expect.any(String) });
   expect(depuisLaSalle(obstacle)).not.toContainEqual(dehors);
   expect(afficher(obstacle)).toEqual([]);
   expect(tracer(obstacle)).toBeNull();

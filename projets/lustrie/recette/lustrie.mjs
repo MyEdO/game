@@ -1,14 +1,13 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, entrer, joueAuPilote, page, polices, recette } from './commun.mjs';
 
 /** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés en ouvre plus de cent. */
 const GESTES_AU_PLUS = 180;
 
 const graines = await joueAuPilote('graines');
-const navigateur = await lancer();
-try {
+await recette('lustrie', async (navigateur) => {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
   p.setDefaultTimeout(30000);
   const clic = (s) => p.locator(s + ':visible').first().click();
@@ -68,6 +67,19 @@ try {
     await choisirSurLaCarte(p, lieu);
     await commande('depart/');
   };
+  const entrerAuxPyramides = async () => {
+    await partir('pyramides-des-lianes');
+    await avancer();
+    await commande('entrerAuSite');
+    await avancer();
+  };
+  const pillerEtPartir = async () => {
+    await commande('fouille/');
+    await avancer();
+    await commande('quitterLeSite');
+    await avancer();
+    await partir('swamp-town');
+  };
   const activites = '[data-service="activites"]:visible';
   const fonder = async (graine) => {
     await p.locator('[data-graine]').fill(String(graine));
@@ -89,106 +101,100 @@ try {
     await avancer(activites);
   };
   const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
-  try {
-    await fonder(graines.expedition);
-    await avancer('.interlude');
-    await capture('semaine');
-    await avancer();
-    await capture('comptoir');
-    await clic('[data-geste="menu"]');
-    await capture('pause');
-    await p.keyboard.press('Escape');
-    await clic('[data-colonie=carte]');
-    assert.ok(await p.locator('.carte-de-la-partie + .gestes [data-jeu]:visible').count(), 'la carte s’ouvre sur le plan où se tient la compagnie, avec sa sortie');
-    await capture('carte');
-    await clic('.carte-de-la-partie + .gestes [data-jeu]');
-    assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
-    await capture('carte-du-monde');
-    await partir('pyramides-des-lianes');
-    await avancer();
-    await commande('entrerAuSite');
-    await avancer();
-    const actions = '[data-commande^="fouille/"]:visible';
-    const fouilles = await p.locator(actions).allTextContents();
-    assert.ok(fouilles.length);
-    await p.reload();
-    await entrer(p);
-    await p.locator(actions).first().waitFor({ timeout: 30000 });
-    assert.deepEqual(await p.locator(actions).allTextContents(), fouilles);
-    await p.setViewportSize({ width: 390, height: 844 });
-    await capture('site-mobile');
-    await p.setViewportSize({ width: 1280, height: 800 });
-    await commande('fouille/');
-    await avancer();
-    await commande('quitterLeSite');
-    await avancer();
-    await partir('swamp-town');
-    await avancer();
-    await commande('ouvrirLeMarche');
-    await avancer('text=Quitter la halle');
-    await capture('marche');
-    await avancer();
-    await partir('colonie-de-lustrie');
-    await avancer('.interlude');
-    await capture('retour');
-    // L’interlude occupe tout l’écran. Revenir au comptoir avant d’ouvrir son menu.
-    await avancer();
-    for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
+  await fonder(graines.expedition);
+  await avancer('.interlude');
+  await capture('semaine');
+  await avancer();
+  await capture('comptoir');
+  await clic('[data-geste="menu"]');
+  await capture('pause');
+  await p.keyboard.press('Escape');
+  await clic('[data-colonie=carte]');
+  assert.ok(await p.locator('.carte-de-la-partie + .gestes [data-jeu]:visible').count(), 'la carte s’ouvre sur le plan où se tient la compagnie, avec sa sortie');
+  await capture('carte');
+  await clic('.carte-de-la-partie + .gestes [data-jeu]');
+  assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
+  await capture('carte-du-monde');
+  await entrerAuxPyramides();
+  const actions = '[data-commande^="fouille/"]:visible';
+  const fouilles = await p.locator(actions).allTextContents();
+  assert.ok(fouilles.length);
+  await p.reload();
+  await entrer(p);
+  await p.locator(actions).first().waitFor({ timeout: 30000 });
+  assert.deepEqual(await p.locator(actions).allTextContents(), fouilles);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await capture('site-mobile');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await pillerEtPartir();
+  await avancer();
+  await commande('ouvrirLeMarche');
+  await avancer('text=Quitter la halle');
+  await capture('marche');
+  await avancer();
+  await partir('colonie-de-lustrie');
+  await avancer('.interlude');
+  await capture('retour');
+  // L’interlude occupe tout l’écran. Revenir au comptoir avant d’ouvrir son menu.
+  await avancer();
+  for (const nom of ['terre', 'nuit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
-    // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(graines.victoire);
-    await travailler(0, 'Déforestation');
-    await travailler(1, 'Courtiser un mécène');
-    await avancer();
-    await partir('swamp-town');
-    await avancer();
-    await partir('colonie-de-lustrie');
-    await avancer(activites);
-    await travailler(2, 'Déforestation');
-    await travailler(0, /^Construction$/, 'Fortification');
-    assert.doesNotMatch(await objectif(), /Victoire/);
-    await travailler(1, /^Construction$/, 'Lieu de divertissement');
-    const victoire = 'Victoire · Colonie établie';
-    assert.equal(await objectif(), victoire);
-    await avancer();
-    await capture('victoire');
-    await p.reload();
-    await entrer(p);
-    await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
-    assert.equal(await objectif(), victoire);
-    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/i);
-    await partir('swamp-town');
-    await avancer();
-    assert.equal(await objectif(), 'Faire commerce');
+  await recommencer(graines.arret);
+  await avancer();
+  await entrerAuxPyramides();
+  await pillerEtPartir();
+  await avancer();
+  assert.ok(vues.has('recit'), 'une compagnie arrêtée en route lit le récit de son voyage');
 
-    // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
-    await recommencer(graines.ruine);
-    const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
-    assert.ok(await menace.isVisible());
-    assert.ok(await menace.evaluate((e) => {
-      const { x, y, width, height } = e.getBoundingClientRect();
-      return e.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-    }));
-    await avancer();
-    await partir('swamp-town');
-    await avancer();
-    await partir('colonie-de-lustrie');
-    const nouvelle = '.tableau-colonie [data-colonie="nouvelle"]';
-    await avancer(nouvelle + ':visible');
-    const defaite = 'Défaite · La colonie est détruite';
-    assert.equal(await objectif(), defaite);
-    await capture('ruine');
-    await p.reload();
-    await entrer(p);
-    await p.locator(nouvelle).waitFor();
-    assert.equal(await objectif(), defaite);
-    assert.equal(await p.locator('[data-commande]').count(), 0);
-    await clic(nouvelle);
-    await p.locator('[data-graine]').waitFor();
-    assert.deepEqual(erreurs, []);
-  } catch (e) {
-    console.error((await vue()).slice(0, 480), erreurs);
-    throw e;
-  }
-} finally { await navigateur.close(); }
+  // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await recommencer(graines.victoire);
+  await travailler(0, 'Déforestation');
+  await travailler(1, 'Courtiser un mécène');
+  await avancer();
+  await partir('swamp-town');
+  await avancer();
+  await partir('colonie-de-lustrie');
+  await avancer(activites);
+  await travailler(2, 'Déforestation');
+  await travailler(0, /^Construction$/, 'Fortification');
+  assert.doesNotMatch(await objectif(), /Victoire/);
+  await travailler(1, /^Construction$/, 'Lieu de divertissement');
+  const victoire = 'Victoire · Colonie établie';
+  assert.equal(await objectif(), victoire);
+  await avancer();
+  await capture('victoire');
+  await p.reload();
+  await entrer(p);
+  await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
+  assert.equal(await objectif(), victoire);
+  assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/i);
+  await partir('swamp-town');
+  await avancer();
+  assert.equal(await objectif(), 'Faire commerce');
+
+  // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
+  await recommencer(graines.ruine);
+  const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
+  assert.ok(await menace.isVisible());
+  assert.ok(await menace.evaluate((e) => {
+    const { x, y, width, height } = e.getBoundingClientRect();
+    return e.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  }));
+  await avancer();
+  await partir('swamp-town');
+  await avancer();
+  await partir('colonie-de-lustrie');
+  const nouvelle = '.tableau-colonie [data-colonie="nouvelle"]';
+  await avancer(nouvelle + ':visible');
+  const defaite = 'Défaite · La colonie est détruite';
+  assert.equal(await objectif(), defaite);
+  await capture('ruine');
+  await p.reload();
+  await entrer(p);
+  await p.locator(nouvelle).waitFor();
+  assert.equal(await objectif(), defaite);
+  assert.equal(await p.locator('[data-commande]').count(), 0);
+  await clic(nouvelle);
+  await p.locator('[data-graine]').waitFor();
+});

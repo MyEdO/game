@@ -1,7 +1,7 @@
 /**
  * Tenue d'un porteur de dé par un siège, lue sur `s.net` (#1426).
  */
-import type { Jeu, NetState } from './etat';
+import type { Compagnie, Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
@@ -10,18 +10,31 @@ import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeCompagnie } from './designations';
 import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { campDeNature, campOf } from '../engine/relations';
 import {
+  avecLaCompagnie,
   compagnieDeTenue,
   compagnieParId,
   compagnieTenante,
   detachesDeLaCompagnie,
   effectifDeLaCompagnie,
   placeDuHeros,
-  placeDuPorteur,
   refusDeLaTenue,
+  avecLesDrapeauxDeLaPartie,
+  compagniesDuParticipant,
+  participantDeLaCompagnie,
+  placeDuPorteur,
 } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
-import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
+import {
+  inscrireLeNouveauParticipant,
+  PARTICIPANT_LOCAL,
+  participantDuSiege,
+  participantsConnus,
+  sansParticipantDuSiege,
+  siegeDuParticipant,
+  type IdParticipantDeCampagne,
+} from './participantsDeCampagne';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -29,7 +42,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 
 /**
  * Le réseau après la FERMETURE définitive d'un siège : ses héros et ses emplacements reviennent à l'hôte
- * (siège 0), chaque héros à son rang (`net.rangs`), ses compagnies au siège du monde (`siegeDeLaCompagnie`), et s'il
+ * (siège 0), chaque héros à son rang (`net.rangs`), son participant quitte la table, ses compagnies avec lui (`siegeDeLaCompagnie`), et s'il
  * portait le rôle MJ, le rôle tombe — `gmSeat` ne désigne jamais un siège absent,
  * sans quoi `pilotedByHuman` rendrait les ennemis à personne. Tout hôte coop l'applique au départ d'un siège.
  */
@@ -39,9 +52,8 @@ export function fermerLeSiege(net: NetState, seat: number): NetState {
   const presence = { ...net.presence };
   delete presence[seat];
   const ownership = Object.fromEntries(Object.entries(net.ownership).map(([h, s]) => [h, s === seat ? 0 : s]));
-  const siegesDesCompagnies = Object.fromEntries(Object.entries(net.siegesDesCompagnies).filter(([, s]) => s !== seat));
   return {
-    ...sansParticipantDuSiege(net, seat), seatNames, presence, ownership, siegesDesCompagnies,
+    ...sansParticipantDuSiege(net, seat), seatNames, presence, ownership,
     slots: net.slots.map((s) => (s === seat ? 0 : s)), gmSeat: net.gmSeat === seat ? undefined : net.gmSeat,
   };
 }
@@ -133,6 +145,10 @@ function refusDuSiegeInconnu(net: NetState, siege: number): RaisonDuRefus | null
   return siegesDeLaTable(net).some((x) => x.seat === siege) ? null : { motif: 'siegeHorsDeLaTable' };
 }
 
+/** Le refus de `siege` comme place d'un participant : un siège absent de la table, ou en cours de reconnexion. */
+const refusDuSiegeInconnuOuAbsent = (net: NetState, siege: number): RaisonDuRefus | null =>
+  refusDuSiegeInconnu(net, siege) ?? (net.presence[siege] === 'absent' ? { motif: 'siegeEnReconnexion' } : null);
+
 /** Le refus d'attribuer le héros `heroId` au siège `siege` : un héros hors du groupe, un Homme de main (le siège de son
  *  patron le tient, `siegeDuHeros`), un siège hors de la table ; `null` s'il s'attribue. */
 export function refusDAttribuerLeHeros(net: NetState, party: GroupeAssis['party'], heroId: string, siege: number): RaisonDuRefus | null {
@@ -165,41 +181,76 @@ export function attribuerLeHeros(net: NetState, party: GroupeAssis['party'], her
   return { ...net, ownership: { ...net.ownership, [heroId]: seat } };
 }
 
-/** Ce que lit l'attribution d'une compagnie : le réseau, les compagnies et ce que tient l'IA (`compagnieTenante`). */
-type CompagniesALaTable = Pick<Jeu, 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
+/** Ce que lit l'attribution d'une compagnie : le réseau et ses participants, les compagnies et ce que tient l'IA (`compagnieTenante`). */
+type CompagniesALaTable = Pick<Jeu, 'net' | 'flags' | 'participantsDeCampagne' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
+
+/** La bande d'un joueur : son participant, son siège (celui du monde s'il n'est pas à la table) et sa compagnie en jeu, celle
+ *  du groupe, sinon la première qu'il tient (`compagniesDuParticipant`). */
+export interface BandeDUnJoueur { participant: IdParticipantDeCampagne; siege: number; compagnie: IdDeCompagnie }
+
+/** Les bandes des joueurs de `s`, une par participant qui tient une compagnie, celle du groupe comprise, dans l'ordre des
+ *  participants. PUR. MyEdO/game#5325 */
+export function bandesDesJoueurs(s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>): BandeDUnJoueur[] {
+  const duGroupe = participantDeLaCompagnie(s, s.compagnieDuGroupe);
+  const participants = new Set([duGroupe, ...s.compagnies.flatMap((c) => (c.participant === undefined ? [] : [c.participant])), PARTICIPANT_LOCAL]);
+  return [...participants].sort((a, b) => a - b).flatMap((participant) => {
+    const compagnie = participant === duGroupe ? s.compagnieDuGroupe : compagniesDuParticipant(s, participant)[0]?.id;
+    return compagnie === undefined ? [] : [{ participant, siege: siegeDuParticipant(s.net, participant) ?? worldSeat(s), compagnie }];
+  });
+}
+
+/** Les drapeaux de la bande de compagnie `compagnie` : ceux de la partie si elle est au groupe, sinon les siens. PUR. */
+export const drapeauxDeLaBande = (s: Pick<Jeu, 'flags' | 'compagnies' | 'compagnieDuGroupe'>, compagnie: IdDeCompagnie): Jeu['flags'] =>
+  (compagnie === s.compagnieDuGroupe ? s.flags : compagnieParId(s, compagnie)?.flags ?? {});
 
 /** Le refus d'attribuer la compagnie `id` au siège `siege` (`null` : la rendre au siège du monde) : une compagnie
  *  inconnue, celle du groupe (chacun de ses héros a son siège, `siegeDuHeros`), une compagnie tenue par l'IA
- *  (`compagnieTenante`), le siège du monde (`worldSeat`, que `null` désigne), un siège hors de la table ; `null` si elle
- *  s'attribue. MyEdO/game#5221 */
+ *  (`compagnieTenante`), le siège du monde (`worldSeat`, que `null` désigne), un siège hors de la table ou en
+ *  reconnexion ; `null` si elle s'attribue. MyEdO/game#5221 */
 export function refusDAttribuerLaCompagnie(s: CompagniesALaTable, id: IdDeCompagnie, siege: number | null): RaisonDuRefus | null {
   if (!compagnieParId(s, id)) return { motif: 'compagnieHorsDeLaPartie' };
   if (id === s.compagnieDuGroupe) return { motif: 'compagnieDuGroupe' };
   const tenue = refusDeLaTenue(compagnieTenante(s, id));
   if (tenue || siege === null) return tenue;
   if (siege === worldSeat(s)) return { motif: 'siegeDuMonde' };
-  return refusDuSiegeInconnu(s.net, siege);
+  return refusDuSiegeInconnuOuAbsent(s.net, siege);
 }
 
-/** Le réseau `net` après l'attribution de la compagnie `id` de `s` au siège `siege`, ou son retour au siège du monde
- *  (`null`) : décidée par l'hôte seul, refusée par `refusDAttribuerLaCompagnie`, sinon `net` inchangé.
- *  MyEdO/game#5221 */
-export function attribuerLaCompagnie(net: NetState, s: CompagniesALaTable, id: IdDeCompagnie, siege: number | null): NetState {
-  if (net.mode !== 'hote' || refusDAttribuerLaCompagnie({ ...s, net }, id, siege)) return net;
-  const { [id]: _retiree, ...autres } = net.siegesDesCompagnies;
-  return { ...net, siegesDesCompagnies: siege === null ? autres : { ...autres, [id]: siege } };
+/** Le patch de l'attribution de la compagnie `id` au participant du siège `siege`, inscrit à la campagne s'il n'en porte
+ *  aucun (`inscrireLeNouveauParticipant`), ou de son retour au siège du monde (`null`) ; la première compagnie d'un
+ *  joueur hérite des drapeaux de la bande qu'elle quitte (`avecLesDrapeauxDeLaPartie`) : décidée par l'hôte seul, refusée par `refusDAttribuerLaCompagnie`, sinon vide. MyEdO/game#5221 ; MyEdO/game#6355 ;
+ *  MyEdO/game#5325 */
+export function attribuerLaCompagnie(s: CompagniesALaTable, id: IdDeCompagnie, siege: number | null): Partial<Pick<Jeu, 'net' | 'participantsDeCampagne' | 'compagnies'>> {
+  if (s.net.mode !== 'hote' || refusDAttribuerLaCompagnie(s, id, siege)) return {};
+  const inscription = siege === null ? undefined : inscrireLeNouveauParticipant(s, siege);
+  const participant = siege === null ? undefined : inscription?.participantId ?? participantDuSiege(s, siege);
+  const premiere = participant !== undefined && s.compagnies.every((c) => c.participant !== participant);
+  const ancien = participantDeLaCompagnie(s, id);
+  const quittee = premiere ? bandesDesJoueurs(s).find((b) => b.participant === ancien) : undefined;
+  return {
+    ...inscription?.patch,
+    compagnies: avecLaCompagnie(s.compagnies, id, ({ participant: _ancien, ...c }) => {
+      const tenue = { ...c, ...(participant === undefined ? {} : { participant }) };
+      return quittee ? avecLesDrapeauxDeLaPartie(tenue, drapeauxDeLaBande(s, quittee.compagnie)) : tenue;
+    }),
+  };
 }
 
-/** Le siège qui tient la compagnie `id` : celui que lui attribue `net.siegesDesCompagnies`, sinon le siège du monde
- *  (`worldSeat`). MyEdO/game#5221 */
-export function siegeDeLaCompagnie(s: Pick<Jeu, 'net'>, id: IdDeCompagnie): number {
-  return s.net.siegesDesCompagnies[id] ?? worldSeat(s);
+/** Le siège du participant (`Compagnie.participant`) qui tient la compagnie `id`, présent ou en reconnexion
+ *  (`siegeDuParticipant`) ; `undefined` : aucun ne la tient à la table. MyEdO/game#6355 */
+function siegeDuTenant(s: Pick<Jeu, 'net' | 'compagnies'>, id: IdDeCompagnie): number | undefined {
+  const participant = compagnieParId(s, id)?.participant;
+  return participant === undefined ? undefined : siegeDuParticipant(s.net, participant);
 }
 
-/** La compagnie `id` est-elle tenue par un siège : celle du groupe, ou une compagnie dont le siège
- *  (`siegeDeLaCompagnie`) n'est pas celui du monde. MyEdO/game#5221, plan du lot B § « Choix de G2 » */
-export const estTenueParUnSiege = (s: Pick<Jeu, 'net' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
-  id === s.compagnieDuGroupe || siegeDeLaCompagnie(s, id) !== worldSeat(s);
+/** Le siège qui tient la compagnie `id` : celui de son participant (`siegeDuTenant`), sinon le siège du monde
+ *  (`worldSeat`). MyEdO/game#5221 ; MyEdO/game#6355 */
+export const siegeDeLaCompagnie = (s: Pick<Jeu, 'net' | 'compagnies'>, id: IdDeCompagnie): number => siegeDuTenant(s, id) ?? worldSeat(s);
+
+/** La compagnie `id` est-elle tenue par un siège : celle du groupe, ou celle d'un participant à la table
+ *  (`siegeDuTenant`). MyEdO/game#5221, plan du lot B § « Choix de G2 » */
+export const estTenueParUnSiege = (s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
+  id === s.compagnieDuGroupe || siegeDuTenant(s, id) !== undefined;
 
 /** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
  *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,
@@ -230,10 +281,12 @@ export function attribuerLEmplacement(s: GroupeALaTable, slot: number, seat: num
 
 type ParticipantsAssis = Pick<Jeu, 'net' | 'participantsDeCampagne'>;
 
+/** Le refus de rattacher le participant `id` au siège `siege` : un participant local ou inconnu, le siège 0, un siège hors
+ *  de la table ou en reconnexion ; `null` s'il se rattache. */
 export function refusDeRattacherUnParticipant(s: ParticipantsAssis, id: IdParticipantDeCampagne, siege: number): RaisonDuRefus | null {
   if (id === 0 || !participantsConnus(s).some((p) => p.id === id)) return { motif: 'participantInconnu' };
   if (siege === 0) return { motif: 'siegeHorsDeLaTable' };
-  return refusDuSiegeInconnu(s.net, siege) ?? (s.net.presence[siege] === 'absent' ? { motif: 'siegeEnReconnexion' } : null);
+  return refusDuSiegeInconnuOuAbsent(s.net, siege);
 }
 
 /** CRB 021 l.203 */
@@ -320,8 +373,8 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
       id: `compagnie/${c.id}`,
       objet: { sorte: 'compagnie', nom: c.label },
       choix: [
-        { siege: null, nom: nomDuSiege(s.net, monde), tenu: s.net.siegesDesCompagnies[c.id] === undefined, intention: { type: 'affecterLaCompagnieAuSiege', args: [c.id, null] } },
-        ...parSiege((seat) => s.net.siegesDesCompagnies[c.id] === seat, (seat) => ({ type: 'affecterLaCompagnieAuSiege', args: [c.id, seat] }))
+        { siege: null, nom: nomDuSiege(s.net, monde), tenu: siegeDeLaCompagnie(s, c.id) === monde, intention: { type: 'affecterLaCompagnieAuSiege', args: [c.id, null] } },
+        ...parSiege((seat) => siegeDeLaCompagnie(s, c.id) === seat, (seat) => ({ type: 'affecterLaCompagnieAuSiege', args: [c.id, seat] }))
           .filter((choix) => choix.siege !== monde),
       ],
     })),
@@ -330,12 +383,51 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
 
 /**
  * LE SIÈGE DU MONDE — celui qui tient l'environnement (météo, périls, marché, désertion) : le siège
- * MJ quand il existe (bac-à-sable), l'hôte (siège 0) sinon. Il existe TOUJOURS, et il est humain :
+ * MJ quand il existe (bac-à-sable) ; dans la bataille des seules bandes d'autres joueurs, le premier siège présent qui s'y bat
+ * (`joueursDeLaRencontre`, MyEdO/game#6358) ; l'hôte (siège 0) sinon. Il existe TOUJOURS, et il est humain :
  * c'est ce qui rend un jet de monde surfaçable au même titre que celui d'un héros (`rollSeam.surfaceOf`).
  */
-export function worldSeat(s: Pick<Jeu, 'net'>): number {
-  return s.net.gmSeat ?? 0;
+export function worldSeat(s: Pick<Jeu, 'net'> & Partial<Pick<Jeu, 'battle' | EtatDeLaRencontre>>): number {
+  if (s.net.gmSeat !== undefined && s.net.gmSeat !== null) return s.net.gmSeat;
+  return (s.battle ? joueursDeLaRencontre(s)[0] : undefined) ?? 0;
 }
+
+type EtatDeLaRencontre = 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne';
+
+/** Les compagnies de la première rencontre du tour, dans l'ordre des camps, ni de l'IA, ni candidates. */
+function compagniesTenuesDeLaRencontre({ compagnies, tourDeCampagne }: Partial<Pick<Jeu, EtatDeLaRencontre>>): IdDeCompagnie[] {
+  const rencontre = tourDeCampagne?.rencontres[0];
+  if (!compagnies || !rencontre || 'visite' in rencontre) return [];
+  return rencontre.camps.flat().filter((id) => {
+    const c = compagnieParId({ compagnies }, id);
+    return !c?.pilotage && !c?.candidats;
+  });
+}
+
+/** La bataille met-elle aux prises les bandes de plusieurs joueurs, à la table ou non. PUR. MyEdO/game#6358 */
+export const batailleEntreJoueurs = (s: Pick<Jeu, 'battle' | EtatDeLaRencontre>): boolean =>
+  !!s.battle && new Set(compagniesTenuesDeLaRencontre(s).map((id) => participantDeLaCompagnie(s, id))).size > 1;
+
+/** Les bandes de la première rencontre du tour que mène un joueur à la table, présent ou en reconnexion, et son siège, dans
+ *  l'ordre des camps : celui du participant qui tient la compagnie (`siegeDuTenant`), le siège 0 pour celle du groupe
+ *  qu'aucun ne tient ; ni compagnie de l'IA, ni candidats, vivantes ou non. PUR. MyEdO/game#6358 */
+export function bandesDeLaRencontre({ net, compagnies, compagnieDuGroupe, tourDeCampagne }: Partial<Pick<Jeu, 'net' | EtatDeLaRencontre>>): { compagnie: IdDeCompagnie; siege: number }[] {
+  if (!net || !compagnies) return [];
+  return compagniesTenuesDeLaRencontre({ compagnies, tourDeCampagne }).flatMap((compagnie) => {
+    const siege = siegeDuTenant({ net, compagnies }, compagnie) ?? (compagnie === compagnieDuGroupe ? 0 : undefined);
+    return siege === undefined ? [] : [{ compagnie, siege }];
+  });
+}
+
+/** Les sièges présents qui mènent une bande de la première rencontre du tour (`bandesDeLaRencontre`), dans leur ordre. PUR.
+ *  MyEdO/game#6358 */
+export const joueursDeLaRencontre = (s: Partial<Pick<Jeu, 'net' | EtatDeLaRencontre>>): number[] =>
+  [...new Set(bandesDeLaRencontre(s).map((b) => b.siege).filter((siege) => s.net!.presence[siege] !== 'absent'))].sort((a, b) => a - b);
+
+/** La bataille attend-elle un de ses joueurs : aucun n'est présent, et l'un, en reconnexion, tient encore son siège ? Fermé
+ *  (`fermerLeSiege`), l'ordinateur joue sa bande. PUR. MyEdO/game#6358 */
+export const enAttenteDUnRetour = (s: Partial<Pick<Jeu, 'net' | 'battle' | EtatDeLaRencontre>>): boolean =>
+  !!s.battle && bandesDeLaRencontre(s).length > 0 && joueursDeLaRencontre(s).length === 0;
 
 /** Le siège local tient-il le rôle MJ ? */
 export const estLeMJ = ({ net }: Pick<Jeu, 'net'>): boolean => net.gmSeat !== undefined && net.gmSeat === net.mySeat;
@@ -344,7 +436,7 @@ export const estLeMJ = ({ net }: Pick<Jeu, 'net'>): boolean => net.gmSeat !== un
  * LE PORTEUR EST-IL CONDUIT PAR LE SIÈGE DU MONDE ? (#1479) — les deux routes que `seatOwns`
  * distingue depuis toujours, NOMMÉES : un porteur de l'ENVIRONNEMENT (sentinelle `WORLD_STEP_OWNER` :
  * désertion, Moral, météo ; ou la compagnie qu'une étape de monde nomme, `cascade.porteurDe`, MyEdO/game#7138) et un
- * ennemi du bac-à-sable MJ reviennent au `worldSeat` ; tout autre
+ * ennemi du bac-à-sable MJ, que la bande d'un joueur présent ne tient pas (`bandeDuCombattant`), reviennent au `worldSeat` ; tout autre
  * porteur est ATTRIBUÉ à un siège par `net.ownership` (réservé aux héros ; une possession en jeu suit son
  * propriétaire, `siegeDe`).
  *
@@ -352,35 +444,107 @@ export const estLeMJ = ({ net }: Pick<Jeu, 'net'>): boolean => net.gmSeat !== un
  * qui VOIT (un héros dont le siège est aussi le siège MJ — hôte-MJ solo — reste tenu par SON joueur,
  * il n'est pas « conduit par le monde »).
  */
-export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compagnies'>, combatantId: string | undefined): boolean {
+export function conduitParLeSiegeDuMonde(s: TenueDesCombattants, combatantId: string | undefined): boolean {
   if (!combatantId) return false;
   if (combatantId === WORLD_STEP_OWNER || compagnieParId(s, combatantId)) return true;
   const c = inBattleId(s.battle, combatantId);
-  return !!c && c.kind === 'ennemi' && s.net.gmSeat != null;
+  return !!c && campDeNature(c) === 'hostile' && s.net.gmSeat != null && !bandeDuCombattant(s, c);
 }
 
 /** Ce que lit la tenue d'un combattant par un siège (`siegeDe`). */
-type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
+type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<Pick<Jeu, 'tourDeCampagne'>>;
+
+/** La compagnie du combattant `c` : celle qui tient sa place (`compagnieDeTenue`), celle de son propriétaire, ou celle de qui
+ *  l'a invoqué (`Combatant.summon`) ; `undefined` sans elle. PUR. */
+function compagnieDuCombattant(s: TenueDesCombattants, c: Pick<Combatant, 'id' | 'summon'>): Compagnie | undefined {
+  const porteur = c.summon?.byId ?? c.id;
+  const place = placeDuHeros(s, possessionEnJeu(s, porteur)?.ownerId ?? porteur);
+  return place && compagnieParId(s, compagnieDeTenue(s, place));
+}
+
+/** La bande du combattant `c` que tient un joueur, à la table ou non (`Compagnie.participant`) ; aucune sans elle. PUR. MyEdO/game#6358 */
+export function bandeTenue(s: TenueDesCombattants, c: Combatant): Compagnie | undefined {
+  const compagnie = compagnieDuCombattant(s, c);
+  return compagnie?.participant === undefined ? undefined : compagnie;
+}
+
+/** La bande du combattant `c` qu'un joueur présent (`tenantPresent`) mène hors du camp du groupe ou de sa compagnie : une autre
+ *  compagnie, ou celle du groupe à l'autre camp, la bataille vue par ce joueur (`partieVueDuSiege`) ; aucune hors
+ *  d'un tour de campagne. PUR. MyEdO/game#6358 */
+export function bandeDuCombattant(s: TenueDesCombattants, c: Combatant): Compagnie | undefined {
+  if (!s.tourDeCampagne) return undefined;
+  const compagnie = compagnieDuCombattant(s, c);
+  return compagnie && tenantPresent(s, compagnie.id) && (compagnie.id !== s.compagnieDuGroupe || campDeNature(c) === 'hostile') ? compagnie : undefined;
+}
+
+/** Le combattant `c` est-il de la bande d'un joueur qui n'est pas à la table (`tenantPresent`), aucun siège MJ ne menant
+ *  l'adverse : l'IA le conduit, et nul autre siège ne tient ses gestes (`seatOwns`). PUR. MyEdO/game#6358 */
+export function sansSonJoueur(s: TenueDesCombattants, c: Combatant): boolean {
+  const compagnie = bandeTenue(s, c);
+  if (!compagnie || tenantPresent(s, compagnie.id)) return false;
+  return campDeNature(c) === 'hostile' ? s.net.gmSeat == null : compagnie.id !== s.compagnieDuGroupe;
+}
+
+/** Le combattant `c` suit-il les choix qu'un joueur a en combat : il est du camp du groupe, ou de la bande d'un joueur présent
+ *  (`bandeDuCombattant`). PUR. MyEdO/game#6358 */
+export const agitEnHeros = (s: TenueDesCombattants, c: Combatant): boolean => campOf(c) === 'groupe' || bandeDuCombattant(s, c) !== undefined;
+
+/** LE SIÈGE DONT LE JOUEUR MÈNE le combattant `c` et tient ses jets, quel que soit son camp de nature (`campDeNature`) ; `null` :
+ *  aucun, il est à l'IA. Celui de la bande
+ *  d'un joueur présent (`bandeDuCombattant`) ; sinon le siège MJ (`gmSeat`) pour un hostile ; sinon le sien (`siegeDe`), hors
+ *  d'un neutre, d'un allié `aiControlled`, d'une compagnie qu'aucun siège ne mène ou dont le joueur n'est pas là, et d'un membre
+ *  hors du groupe (`estMembreHorsGroupe`) que nul n'a sous les yeux (`estVueDUnSiege`). Qui n'a pas de siège à soi et qu'un héros
+ *  en action conduit (`ActiveEffect.allegeance`) est au siège de ce héros. PUR. MyEdO/game#6358 */
+export function siegeDuCombattant(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): number | null {
+  if (bandeDuCombattant(s, c)) return siegeDe(s, c.id);
+  if (c.aiControlled) return null;
+  const camp = campDeNature(c);
+  if (camp === 'neutre' || (camp === 'hostile' && s.net.gmSeat == null)) {
+    const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
+    return conducteur && campDeNature(conducteur) === 'groupe' && !isOutOfAction(conducteur, catalogueDu(s)) ? siegeDuCombattant(s, conducteur) : null;
+  }
+  const compagnie = compagnieDuCombattant(s, c);
+  if (compagnie?.pilotage || compagnie?.candidats) return null;
+  if (camp === 'hostile') return s.net.gmSeat!;
+  if (sansSonJoueur(s, c) || (estMembreHorsGroupe(s, c.id) && !estVueDUnSiege(s, compagnie!.id))) return null;
+  return siegeDe(s, c.id);
+}
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
- *  MyEdO/game#7015) ; un combattant que personne ne possède et qu'un héros conduit (`ActiveEffect.allegeance`) au siège de
- *  ce héros ; personne, ou ce que personne ne possède ni ne conduit (PNJ, équipage), au siège du monde (#5287). */
+ *  MyEdO/game#7015) ; une invocation au siège de la compagnie de qui l'a invoquée ; un combattant que personne ne possède et
+ *  qu'un héros conduit (`ActiveEffect.allegeance`) au siège de ce héros ; personne, ou ce que personne ne possède ni ne
+ *  conduit (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
   const porteur = inBattleId(s.battle, combatantId);
   const conducteur = porteur && effetAgissant(porteur, 'allegeance')?.allegeance?.conducteur;
   const place = placeDuPorteur(s, combatantId) ?? (conducteur === undefined ? undefined : placeDuHeros(s, conducteur));
-  if (!place) return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? worldSeat(s);
+  if (!place) {
+    const c = inBattleId(s.battle, combatantId);
+    const invocatrice = c?.summon && compagnieDuCombattant(s, c);
+    return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? (invocatrice ? siegeDeLaCompagnie(s, invocatrice.id) : worldSeat(s));
+  }
   const compagnie = compagnieDeTenue(s, place);
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);
 }
 
-/** Le siège possède-t-il ce combattant ? */
+/** Le siège possède-t-il ce combattant ? Aucun, en bataille, celui d'un joueur parti (`sansSonJoueur`). */
 export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: string | undefined): boolean {
-  return siegeDe(s, combatantId) === seat;
+  const c = s.tourDeCampagne && combatantId ? inBattleId(s.battle, combatantId) : undefined;
+  return siegeDe(s, combatantId) === seat && !(c && sansSonJoueur(s, c));
 }
+
+/** Le participant qui tient la compagnie `id` est-il présent à la table (`siegeDuTenant`, `net.presence`) ? */
+export function tenantPresent(s: Pick<Jeu, 'net' | 'compagnies'>, id: IdDeCompagnie): boolean {
+  const siege = siegeDuTenant(s, id);
+  return siege !== undefined && s.net.presence[siege] !== 'absent';
+}
+
+/** La compagnie `id` a-t-elle un joueur devant ses jets : celle du groupe, ou celle d'un participant présent. */
+const estVueDUnSiege = (s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
+  id === s.compagnieDuGroupe || tenantPresent(s, id);
 
 /**
  * Le JET de ce combattant doit-il être SURFACÉ (fenêtre influençable) plutôt que roulé en silence ?
@@ -390,18 +554,15 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
- * Un membre hors du groupe (`estMembreHorsGroupe`) roule en silence, sauf s'il est tenu par la compagnie du groupe
- * (`compagnieDeTenue`, un détaché, MyEdO/game#7015).
+ * Qui le possède se lit à `siegeDuCombattant` : un membre hors du groupe roule en silence, sauf tenu par la compagnie du
+ * groupe (un détaché, MyEdO/game#7015) ou par celle d'un participant présent (MyEdO/game#6356), adversaire compris.
  * Un combattant qu'aucun siège ne tient et qu'un héros en action conduit (`ActiveEffect.allegeance`) surface au siège de ce
  * héros ; un héros retourné garde ses jets.
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuPorteur(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
-  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !c.aiControlled && !compagnieTenante(s, c.id);
-  const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
-  return conducteur?.kind === 'heros' && !isOutOfAction(conducteur, catalogueDu(s)) && jetSurfaced(s, conducteur);
+  return siegeDuCombattant(s, c) !== null;
 }
 
 /**
@@ -415,8 +576,8 @@ export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant)
  * et hors de la création en cours ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
  * Le MONDE fait exception par construction : `worldSeat` existe TOUJOURS et est humain — la
  * résolution de ce siège reste ici (`seatOwns` route déjà la sentinelle vers lui), jamais recopiée
- * chez un appelant. Une COMPAGNIE est tenue quand un siège présent autre que celui du monde la tient
- * (`siegesDeLaRencontre`) ou que la compagnie du groupe tient un de ses membres vivants (`compagnieDeTenue`) : l'étape
+ * chez un appelant. Une COMPAGNIE est tenue quand un participant présent la tient (`tenantPresent`), un siège présent
+ * autre que celui du monde (`siegesDeLaRencontre`) ou que la compagnie du groupe tient un de ses membres vivants (`compagnieDeTenue`) : l'étape
  * de monde qui la nomme se montre au siège du monde (`conduitParLeSiegeDuMonde`), sinon se joue d'office, comme
  * l'affaire qui la nomme (`rencontreAuxDesDuMonde`). MyEdO/game#7015 ; MyEdO/game#7138
  */
@@ -426,7 +587,7 @@ export function tenuParUnHumain(s: Jeu, porteurId: string | undefined): boolean 
   const c = porteurParId(s, porteurId);
   if (c) return jetSurfaced(s, c);
   if (!compagnieParId(s, porteurId)) return porteurDeLaCreation(s, porteurId);
-  return siegesDeLaRencontre(s, [porteurId]).length > 0
+  return tenantPresent(s, porteurId) || siegesDeLaRencontre(s, [porteurId]).length > 0
     || effectifDeLaCompagnie(s, porteurId).some((h) => !h.dead && compagnieDeTenue(s, placeDuHeros(s, h.id)!) === s.compagnieDuGroupe);
 }
 

@@ -169,7 +169,7 @@ describe('Les Dégâts nés du DR du lancer', () => {
 
   it('la traversée du mur : Dégâts du Sort, Bonus de Force Mentale et DR, réduits par le Bonus d’Endurance', () => {
     const banc = ouvrirLeCombat();
-    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id);
+    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', JET);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });

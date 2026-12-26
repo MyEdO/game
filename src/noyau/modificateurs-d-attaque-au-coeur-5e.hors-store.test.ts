@@ -172,7 +172,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   });
 
   it('les lignes de DR font le jet : la cible du d100 ne bouge pas, son DR en reçoit la somme (CRB 024 l.58-75)', () => {
-    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, false, CAT_5E).attackerDetail!;
+    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, { deFace: false }, CAT_5E).attackerDetail!;
     const [courte, moyenne] = [jet(10), jet(40)];
     expect(courte.modsDR, 'le jet porte la composition de l’attaque').toEqual(composeAttack(attaque(mk('t', 5), mk('c', 15), ARC), CAT_5E).modsDR);
     expect(courte.modsDR?.map((l) => l.dr)).toEqual([1]);
@@ -182,7 +182,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
 
   it('le DR fait la réussite : au tir passif, « échec −1 DR » manque et « réussite +2 DR » touche ; l’attaque figée se lit pareil (CRB 024 l.58-75 ; CRB 036 l.158, l.160)', () => {
     const tir = (tireur: Combatant, cases: number, d: number) =>
-      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, false, CAT_5E);
+      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, { deFace: false }, CAT_5E);
     const longue = tir(mk('t', 5), 80, 40);
     expect([longue.attackerDetail?.success, longue.attackerDetail?.sl, longue.hit], 'Longue, 40 sur 40').toEqual([false, -1, false]);
     const viseeCourte = tir(mk('t', 5, { aiming: true }), 10, 45);
@@ -296,10 +296,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
   const etat = (cat: Catalogue, combattants: Combatant[], gameTime = 12 * 60, sc: Scene = scene()) =>
     (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
   const deLaRegle = (env: readonly LigneDeModificateur[], id: RegleChiffree) => env.filter((l) => l.ref?.id === id);
-  /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`. */
-  function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false) {
+  /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`, celui de sa défense `defense`. */
+  function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false, defense = 1) {
     const rng = battleRng();
-    poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: 1 }), graine: () => 0 });
+    poserBattleRng({ ...desEnSuite([d, defense], { borne: true, ensuite: 1 }), graine: () => 0 });
     try { return resolveAttack(get, a, c, ARC, undefined, undefined, dansLeTas, true)!; } finally { poserBattleRng(rng); }
   }
 
@@ -356,9 +356,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const c = mk('c', 9, { engagedWith: ['tiers'] });
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const lu = (cat: Catalogue) => attackEnv(etat(cat, [t, c, tiers]), t, c, ARC, { tirImmobile: true });
-    expect(lu(CAT_5E).inMelee.map((x) => x.id)).toEqual(['tiers']);
+    const engages = (cat: Catalogue) => engagesDuTirDansLaMelee({ combatants: [t, c, tiers] } as unknown as BattleState, t, c, cat).map((x) => x.id);
+    expect(engages(CAT_5E)).toEqual(['tiers']);
     expect(deLaRegle(lu(CAT_5E).env, 'tir-dans-un-combat-au-corps-a-corps').map((l) => 'sens' in l && l.sens)).toEqual(['desavantage']);
-    expect(lu(CAT_4E).inMelee, '4e : le tiers n’est pas un allié du tireur').toEqual([]);
+    expect(engages(CAT_4E), '4e : le tiers n’est pas un allié du tireur').toEqual([]);
     expect(attackEnv(etat(CAT_5E, [t, c, tiers]), t, c, ARC, { tirImmobile: true, dansLeTas: true }).env.filter((l) => l.ref?.id === 'tir-dans-un-combat-au-corps-a-corps'), 'traitée en groupe (CRB 036 l.205)').toEqual([]);
   });
 
@@ -369,10 +370,22 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const tir = tirer(etat(CAT_5E, [t, c, tiers]), t, c, 19);
     expect(tir.victim?.id).toBe('tiers');
-    expect(tir.res.incidents).toEqual([{ id: 'tirDevieDansLaMelee' }]);
+    expect([tir.res.incidents, tir.res.echangeVise?.cibleId]).toEqual([[{ id: 'tirDevieDansLaMelee' }], 'c']);
     expect([tir.res.attackerDetail?.roll, tir.res.attackerDetail?.success, tir.res.attackerDetail?.sources], 'le jet sans la source').toEqual([19, true, undefined]);
     const rate = tirer(etat(CAT_5E, [t, c, tiers]), t, c, 60);
     expect([rate.victim, rate.res.hit], 'raté sans le Désavantage aussi : aucun dévié').toEqual([undefined, false]);
+  });
+
+  it('le tir défendu, manqué par le seul Désavantage : la défense figée retient ou laisse la déviation (CRB 036 l.187, l.203)', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
+    const c = mk('c', 7, { engagedWith: ['tiers'], skills: [{ id: 'esquive', characteristic: 'agilite', advances: 60 }] });
+    const tiers = mk('tiers', 8, { kind: 'pnj', engagedWith: ['c'] });
+    const tir = (defense: number) => tirer(etat(CAT_5E, [t, c, tiers]), t, c, 19, false, defense);
+    const [pare, perdu] = [tir(1), tir(89)];
+    for (const res of [pare.res, perdu.res.echangeVise!]) expect([res.hit, res.attackerDetail!.success, res.defenderDetail!.success], 'prémisse').toEqual([false, false, true]);
+    expect(pare.victim, 'paré même sans le Désavantage').toBeUndefined();
+    expect(perdu.victim?.id).toBe('tiers');
   });
 
   it('le groupe : une source d’Advantage à six, rien à cinq ; la posture s’arme à six et non à cinq (CRB 036 l.199)', () => {
@@ -431,14 +444,16 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
   });
 
   /** Les victimes des tirs de `a` sur `c` manqués par la seule ligne du tir dans la mêlée (au 5e, 19 que le Désavantage
-   *  fait 91 ; au 4e, le d100 juste au-dessus de la cible qu'elle abaisse), chaque tirage suivant imposé à chaque rang. */
+   *  fait 91 ; au 4e, le d100 juste au-dessus de la cible qu'elle abaisse), la défense à 1 DR, chaque tirage suivant imposé à chaque rang. */
   function victimesDuTirDevie(cat: Catalogue, a: Combatant, c: Combatant, combattants: Combatant[]): Set<string | undefined> {
     ouvrirLeBanc({ catalogue: cat });
     const get = etat(cat, combattants);
-    const d = coeurDeLaPartie(cat) === '5e' ? 19 : tirer(get, a, c, 100).res.attackerDetail!.target + 1;
+    const franc = tirer(get, a, c, 100).res;
+    const d = coeurDeLaPartie(cat) === '5e' ? 19 : franc.attackerDetail!.target + 1;
+    const jets = franc.defenderDetail ? [d, franc.defenderDetail.target - 10] : [d];
     return new Set(combattants.map((_, tirage) => {
       const rng = battleRng();
-      poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: tirage }), graine: () => 0 });
+      poserBattleRng({ ...desEnSuite(jets, { borne: true, ensuite: tirage }), graine: () => 0 });
       try { return resolveAttack(get, a, c, ARC, undefined, undefined, false, true)!.victim?.id; } finally { poserBattleRng(rng); }
     }));
   }
@@ -459,7 +474,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const lu = (cat: Catalogue) => attackEnv(etat(cat, [tireur, c]), tireur, c, ARC, { tirImmobile: true });
     expect(deLaRegle(lu(CAT_5E).env, 'tir-dans-un-combat-au-corps-a-corps').map((l) => 'sens' in l && l.sens)).toEqual(['desavantage']);
     expect(victimesDuTirDevie(CAT_5E, tireur, c, [tireur, c]), 'nul autre engagé').toEqual(new Set([undefined]));
-    expect(lu(CAT_4E).inMelee).toEqual([]);
+    expect(engagesDuTirDansLaMelee({ combatants: [tireur, c] } as unknown as BattleState, tireur, c, CAT_4E)).toEqual([]);
     expect(deLaRegle(lu(CAT_4E).env, 'tir-dans-un-combat-au-corps-a-corps')).toEqual([]);
   });
 

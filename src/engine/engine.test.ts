@@ -28,12 +28,12 @@ import {
 describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
     const R = 50; // Arc : Portée 50 m
-    expect(rangeBandId(2, R, 2)).toBe('bout-portant'); // 4 m ≤ 5 (÷10) — Bout portant
-    expect(rangeBandId(10, R, 2)).toBe('courte'); // 20 m ≤ 25 (÷2) — Courte
-    expect(rangeBandId(24, R, 2)).toBe('moyenne'); // 48 m ≤ 50 (×1) — Moyenne
-    expect(rangeBandId(40, R, 2)).toBe('longue'); // 80 m ≤ 100 (×2) — Longue (l.99)
-    expect(rangeBandId(70, R, 2)).toBe('extreme'); // 140 m ≤ 150 (×3) — Extrême (l.118)
-    expect(rangeBandId(80, R, 2)).toBeNull(); // 160 m > 150 → hors de portée
+    expect(rangeBandId(2, R, 2, {}, {})).toBe('bout-portant'); // 4 m ≤ 5 (÷10) — Bout portant
+    expect(rangeBandId(10, R, 2, {}, {})).toBe('courte'); // 20 m ≤ 25 (÷2) — Courte
+    expect(rangeBandId(24, R, 2, {}, {})).toBe('moyenne'); // 48 m ≤ 50 (×1) — Moyenne
+    expect(rangeBandId(40, R, 2, {}, {})).toBe('longue'); // 80 m ≤ 100 (×2) — Longue (l.99)
+    expect(rangeBandId(70, R, 2, {}, {})).toBe('extreme'); // 140 m ≤ 150 (×3) — Extrême (l.118)
+    expect(rangeBandId(80, R, 2, {}, {})).toBeNull(); // 160 m > 150 → hors de portée
   });
 });
 

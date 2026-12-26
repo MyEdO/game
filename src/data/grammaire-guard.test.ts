@@ -343,6 +343,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       .map(({ f, t }) => `${f.rel}:${t.symbole}${t.champ ? '.' + t.champ : ''}|${t.detail}`)
       .sort();
     expect(dansLaGrammaire).toEqual([
+      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.augmentationsPerdues|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.castPenalty|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.competenceALaPlace|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.empriseDeLOccupant|skill',

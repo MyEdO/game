@@ -151,7 +151,7 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
   });
 });
 
-describe('la charge du navire de campagne : surnombre et ce qui embarque avec le groupe (MDG 12 l.21-35, l.77)', () => {
+describe('la charge du navire de campagne : surnombre et ce qui embarque avec le groupe (MDG 12 l.21-37, l.79)', () => {
   const NAVIRE = 'navire-d-equipage-15-du-livre-de-test';
   const BARQUE = 'barque-fluviale-du-livre-de-test';
   const CHARRETTE = 'charrette-du-livre-de-test';
@@ -206,7 +206,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
   });
 
-  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’au plafond dur de la Contenance (MDG 12 l.21, l.72-75)', () => {
+  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’au plafond dur de la Contenance (MDG 12 l.21, l.74-77)', () => {
     const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
     const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
     // Occupants 18 + 3 : 69 places libres et 59 de cale jusqu’à 150 % de 100, soit 128 Enc pour des recrues de 6.
@@ -216,7 +216,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     expect(chargeDuNavireDeCampagne(s(22), CAT)).toBeGreaterThan(150);
   });
 
-  it('recruesSansSurcharge : les recrues que portent les places d’Équipage libres et la Contenance libre, sans surcharge (MDG 12 l.21, l.70-75)', () => {
+  it('recruesSansSurcharge : les recrues que portent les places d’Équipage libres et la Contenance libre, sans surcharge (MDG 12 l.21, l.72-77)', () => {
     const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
     const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
     // Aucun inscrit : 69 places libres et 9 de Contenance libre, 13 recrues de 6.
@@ -228,7 +228,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     expect(postesRecrutables(s(13), CAT)).toBeGreaterThan(0);
   });
 
-  it('recruesSansSurcharge : le seuil de surcharge est le premier palier de la donnée, pas la Contenance (MDG 12 l.70-75)', () => {
+  it('recruesSansSurcharge : le seuil de surcharge est le premier palier de la donnée, pas la Contenance (MDG 12 l.72-77)', () => {
     const livre = livreDe(CAT);
     const seaCargo = livre['sea-cargo.json']!;
     const CAT110 = catalogueDeTest({ ...livre, 'sea-cargo.json': { ...seaCargo, surcharge: { ...seaCargo.surcharge, paliers: seaCargo.surcharge.paliers.map((p, i) => (i === 0 ? { ...p, pctDepuis: 110 } : p)) } } });

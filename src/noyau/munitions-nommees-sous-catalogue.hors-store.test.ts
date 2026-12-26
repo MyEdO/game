@@ -41,7 +41,7 @@ function catalogueDeLaPiece(projectile: typeof boulet) {
 }
 
 describe('munitions nommées d’un poste', () => {
-  // AA 10 l.150, l.198-221 · MDG 12 l.410-424
+  // AA 10 l.150, l.198-221 · MDG 12 l.412-426
   it('juge le même coffre selon la liste nommée de la pièce dans chaque catalogue', () => {
     const a = catalogueDeLaPiece(boulet);
     const b = catalogueDeLaPiece(mitraille);

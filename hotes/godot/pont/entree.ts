@@ -1,7 +1,6 @@
 /**
  * LE DÉMARRAGE DU PONT DU BUNDLE (#2928, `CONTRAT.md`) : `demarrerLePont` expose le pont à Godot en `globalThis.wfrpPont`,
- * sur le stockage de la page (`localStorage`, où vivent les sauvegardes) et sur son réseau (`portsDeLaPage`, sa minuterie
- * écrite ici), avec le choix d'un fichier sur le disque du joueur (`choisirUnFichier`), la pile des couches d'une tenue
+ * sur le stockage de la page (`localStorage`, où vivent les sauvegardes) et sur son réseau (`portsDeLaPage`), avec le choix d'un fichier sur le disque du joueur (`choisirUnFichier`), la pile des couches d'une tenue
  * (`resoudreLaPile`), le téléchargement d'un fichier du serveur du jeu (`telecharger`), et le contenu (`ContenuDUnJeu`)
  * que l'entrée d'un jeu lui remet (#4936). Le bundle se bâtit par `hotes/godot/construire.mjs` depuis cette entrée, après
  * le gel du catalogue (`scripts/entree-d-hote.mjs`) ; l'import de ce module ne démarre rien.
@@ -25,8 +24,5 @@ import type { Livre } from '../../../src/noyau/index';
  *   que les API déclarées, et rougit sur tout écart aux appels qu'y joue `executer` (`construire.mjs`).
  */
 export function demarrerLePont(contenu: ContenuDUnJeu<Livre>): void {
-  (globalThis as typeof globalThis & { wfrpPont: Pont & { choisirUnFichier: typeof choisirUnFichier; resoudreLaPile: typeof resoudreLaPile; telecharger: typeof telecharger } }).wfrpPont = { ...creerPont(stockageWeb('localStorage'), {
-    ...portsDeLaPage(),
-    minuterie: { programmer: (suite, delai) => { const id = setTimeout(suite, delai); return () => clearTimeout(id); } },
-  }, contenu), choisirUnFichier, resoudreLaPile, telecharger };
+  (globalThis as typeof globalThis & { wfrpPont: Pont & { choisirUnFichier: typeof choisirUnFichier; resoudreLaPile: typeof resoudreLaPile; telecharger: typeof telecharger } }).wfrpPont = { ...creerPont(stockageWeb('localStorage'), portsDeLaPage(), contenu), choisirUnFichier, resoudreLaPile, telecharger };
 }

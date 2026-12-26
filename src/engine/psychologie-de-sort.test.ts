@@ -71,12 +71,11 @@ describe('`peurInspiree` posée par un Sort', () => {
 
 describe('`beginPsych` causé par le lanceur', () => {
   const POSE: GameOp = { op: 'beginPsych', type: { id: 'peur' }, indice: 2, source: 'caster' };
-  it('la source en est le lanceur ; rien s’il se vise lui-même : VDM 10 l.556', () => {
-    const lanceur = heros({ id: 'mage' }), c = horreur();
-    lancer(c, [POSE], 2, lanceur);
-    expect(c.psychState).toEqual([expect.objectContaining({ type: 'peur', sourceId: 'mage', indice: 2 })]);
-    lancer(lanceur, [POSE], 2, lanceur);
-    expect(lanceur.psychState ?? []).toEqual([]);
+  it('part au crochet avec sa source, le lanceur : VDM 10 l.556', () => {
+    const c = horreur(), recues: unknown[] = [];
+    applyOps(c, [POSE], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat, source: SORT, onFrayeur: (_cible, frayeur, auteurId) => { recues.push([frayeur, auteurId]); return []; } });
+    expect(recues).toEqual([[{ kind: 'peur', indice: 2, source: 'caster' }, 'mage']]);
+    expect(c.psychState ?? []).toEqual([]);
   });
 });
 

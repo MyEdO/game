@@ -40,31 +40,43 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "any",
+            "kind": "all",
             "of": [
-              {
-                "kind": "compare",
-                "subject": {
-                  "who": "target",
-                  "condition": "sonne"
-                },
-                "op": ">",
-                "value": 0
-              },
-              {
-                "kind": "compare",
-                "subject": {
-                  "who": "target",
-                  "condition": "inconscient"
-                },
-                "op": ">",
-                "value": 0
-              },
               {
                 "kind": "not",
                 "of": {
-                  "kind": "foeInLoS"
+                  "kind": "effetDurable",
+                  "id": "frenesie-tenace"
                 }
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "sonne"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "inconscient"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "foeInLoS"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -96,24 +108,34 @@
         "condition": "sonne",
         "on": "soi",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "endPsych",
-                "type": {
-                  "id": "frenesie"
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "frenesie-tenace"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "frenesie"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  }
                 }
-              },
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                }
-              }
-            ]
+              ]
+            }
           }
         }
       },
@@ -122,24 +144,34 @@
         "condition": "inconscient",
         "on": "soi",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "endPsych",
-                "type": {
-                  "id": "frenesie"
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "frenesie-tenace"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "frenesie"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  }
                 }
-              },
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                }
-              }
-            ]
+              ]
+            }
           }
         }
       }
@@ -189,31 +221,43 @@
             "flow": {
               "kind": "si",
               "condition": {
-                "kind": "any",
+                "kind": "all",
                 "of": [
-                  {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "condition": "sonne"
-                    },
-                    "op": ">",
-                    "value": 0
-                  },
-                  {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "condition": "inconscient"
-                    },
-                    "op": ">",
-                    "value": 0
-                  },
                   {
                     "kind": "not",
                     "of": {
-                      "kind": "foeInLoS"
+                      "kind": "effetDurable",
+                      "id": "frenesie-tenace"
                     }
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "sonne"
+                        },
+                        "op": ">",
+                        "value": 0
+                      },
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "inconscient"
+                        },
+                        "op": ">",
+                        "value": 0
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "foeInLoS"
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -271,51 +315,61 @@
             "condition": "sonne",
             "on": "soi",
             "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "endPsych",
-                        "type": {
-                          "id": "frenesie"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "capability",
-                      "who": "target",
-                      "id": "frenesieMaitrisee"
-                    }
-                  },
-                  "alors": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "frenesie-tenace"
+                }
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
                     "kind": "effet",
                     "effet": {
                       "type": "ops",
                       "on": "target",
                       "ops": [
                         {
-                          "op": "condition",
-                          "id": {
-                            "id": "extenue"
-                          },
-                          "durationMinutes": 5
+                          "op": "endPsych",
+                          "type": {
+                            "id": "frenesie"
+                          }
                         }
                       ]
                     }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "capability",
+                        "who": "target",
+                        "id": "frenesieMaitrisee"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "durationMinutes": 5
+                          }
+                        ]
+                      }
+                    }
                   }
-                }
-              ]
+                ]
+              }
             }
           },
           {
@@ -323,51 +377,61 @@
             "condition": "inconscient",
             "on": "soi",
             "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "endPsych",
-                        "type": {
-                          "id": "frenesie"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "capability",
-                      "who": "target",
-                      "id": "frenesieMaitrisee"
-                    }
-                  },
-                  "alors": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "frenesie-tenace"
+                }
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
                     "kind": "effet",
                     "effet": {
                       "type": "ops",
                       "on": "target",
                       "ops": [
                         {
-                          "op": "condition",
-                          "id": {
-                            "id": "extenue"
-                          },
-                          "durationMinutes": 5
+                          "op": "endPsych",
+                          "type": {
+                            "id": "frenesie"
+                          }
                         }
                       ]
                     }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "capability",
+                        "who": "target",
+                        "id": "frenesieMaitrisee"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "durationMinutes": 5
+                          }
+                        ]
+                      }
+                    }
                   }
-                }
-              ]
+                ]
+              }
             }
           }
         ],

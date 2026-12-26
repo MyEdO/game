@@ -143,7 +143,7 @@ describe('Talents et prix', () => {
     expect(reste[1]).toMatchObject({ spec: 'feu', advances: 10 });
   });
 
-  it('Haute Magie : 200 puis 400 PX ; un Sort d’Arcane reste à 100 (HEPG 38 l.23-31 ; LDB 10 l.680)', () => {
+  it('Haute Magie : 200 puis 400 PX ; un Sort d’Arcane reste à 100 (HEPG 38 l.23-31 ; LDB 10 l.681)', () => {
     const mage = hallor({ characteristics: { intelligence: 10, 'force-mentale': 80 }, spells: [] });
     expect(spellCost(mage, sort('apotheose'), cat())).toBe(200);
     expect(spellCost({ ...mage, spells: [DEFORGEAGE] }, sort('apotheose'), cat())).toBe(200);

@@ -1,0 +1,13 @@
+{
+  "model": "decor--angle-de-mur.glb",
+  "model_sha256": "9396ee75a2449b70d71af1c628265bb9ed0cc0e9ae1e3abcc9bb70204e688846",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

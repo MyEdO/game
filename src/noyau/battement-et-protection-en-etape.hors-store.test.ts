@@ -2,6 +2,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -123,6 +125,23 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     banc.getState().jetRegler('cascade', 'choix', 'e2', choix.id);
     banc.getState().jetValider('cascade');
     expect(etape('battement')?.meta?.adversaire).toBe('e2');
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startBattement` (`noyau/combatManeuvers.ts`) — rouge. */
+  it('en cadence Rapide, le choix de l’adversaire attend le joueur, son Test se joue d’office (#7103)', () => {
+    bataille(heros(), ennemi('e1', 3), ennemi('e2', 1));
+    try {
+      setCadence('rapide');
+      banc.getState().faireUnBattement();
+      banc.reprendreLesEnAttente();
+      const choix = etape('adversaireDuBattement');
+      expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['adversaireDuBattement', undefined, false]);
+      deDeCombat(20);
+      banc.getState().jetRegler('cascade', 'choix', 'e2', choix!.id);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !s.pendingCascade);
+      expect([banc.getState().pendingCascade, elanDe(vif('e1')), elanDe(vif('e2')) < 3]).toEqual([null, 3, true]);
+    } finally { resetCadence(); }
   });
 
   it('Auto-combat : le héros conduit par l’IA bat le fer sans fenêtre, par la même étape', () => {

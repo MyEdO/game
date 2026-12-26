@@ -19,6 +19,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { bus, EVT } from './bus';
+import { PASSE } from './laissezPasser.testkit';
 
 describe('Talents du Momentum', () => {
   let banc: Banc;
@@ -72,7 +73,7 @@ describe('Talents du Momentum', () => {
       if (etatDuCoup) vif(E).traits = [...(vif(E).traits ?? []), { id: ENFLAMMEE }];
       poserLElan(vif(H), elanAvant);
       const avant = vif(H).wounds.current;
-      applyAttackResult(banc.getState, banc.setState, vif(E), vif(H), MELEE, coupPare(paradeReussie));
+      applyAttackResult(banc.getState, banc.setState, vif(E), vif(H), MELEE, coupPare(paradeReussie), { suite: { passe: PASSE } });
       expect(vif(H).wounds.current, 'prémisse : H est touché et blessé').toBeLessThan(avant);
       if (etatDuCoup) expect(vif(H).conditions.map((c) => c.id), 'prémisse : le coup lui inflige un État').toContain(COND.enFlammes);
       return elanDe(vif(H));

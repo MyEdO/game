@@ -2,7 +2,7 @@
  * Bascule de CADENCE en plein combat (retour playtest 2026-06-27) :
  *  1. passer de Manuel/Rapide à AUTO ne doit PAS figer le combat — `reprendreLaCadence` ré-entre la boucle
  *     (l'IA joue le tour de l'acteur courant) ;
- *  2. en AUTO, le joueur n'a AUCUNE affordance sur le héros actif — `controlsActive` est FAUX (la grille de
+ *  2. en AUTO, le joueur n'a AUCUNE affordance sur le héros actif — `controlsCombatant` est FAUX (la grille de
  *     déplacement, le réticule, la barre d'action et les raccourcis se gatent dessus).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
-import { controlsActive } from './netOwnership';
+import { controlsCombatant } from './netOwnership';
 import { setCadence } from '../engine/cadence';
 
 const CAT = catalogueDuBanc();
@@ -32,12 +32,13 @@ describe('Bascule de Cadence en plein combat', () => {
     return hero.id;
   }
 
-  it('AUTO : controlsActive est FAUX sur le héros actif (pas d’affordance joueur) ; MANUEL : vrai', () => {
-    startAtHeroTurn();
+  it('AUTO : controlsCombatant est FAUX sur le héros actif (pas d’affordance joueur) ; MANUEL : vrai', () => {
+    const id = startAtHeroTurn();
+    const mene = () => controlsCombatant(banc.getState(), banc.getState().battle!.combatants.find((c) => c.id === id)!);
     setCadence('manuel');
-    expect(controlsActive(banc.getState())).toBe(true); // manuel → le joueur pilote
+    expect(mene()).toBe(true); // manuel → le joueur pilote
     setCadence('auto');
-    expect(controlsActive(banc.getState())).toBe(false); // auto → l'IA pilote, UI inerte
+    expect(mene()).toBe(false); // auto → l'IA pilote, UI inerte
   });
 
   it('passer en AUTO en plein tour héros NE FIGE PAS : reprendreLaCadence relance l’IA (le tour avance)', () => {

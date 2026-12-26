@@ -35,6 +35,7 @@ import { cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE, refusDeL
 import { castSpell, effectiveSpellOf, etapeDeFocalisation, refusDuLancer } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
+import { alliesDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import { animauxDuHeros } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
@@ -142,7 +143,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   return refusDuLancer({ ...s, catalogue: cat }, lanceur, visee.cible, sort)
     ?? refusDuPrix(s, composantsDuRituel(s, lanceur, sort))
-    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
+    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, alliesDuHeros(s, lanceur.id), cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
 }
 
 type Domaine = NonNullable<RituelEnCours['domaine']>;
@@ -397,7 +398,7 @@ export const TABLES = {
       const reprendre = (etape: 'tour' | 'echec') => poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel, etape });
       if (step.chosen === 'renoncer' || !cible) reprendre('echec');
       else if (isOutOfAction(lanceur, cat) || (step.chosen === 'incanter' ? (rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)) || refusDuLancer(get(), lanceur, cible, sort) : refusDeFocalisation(lanceur, sort, cat))) reprendre('tour');
-      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, undefined, rituel);
+      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, null, undefined, rituel);
       else jouerPuis(get, set, lanceur, sort, sort.ritual?.chaqueRound, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'focalisation' }]);
       return {};
     },

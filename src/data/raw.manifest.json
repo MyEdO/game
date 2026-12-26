@@ -176,36 +176,10 @@
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
-    "id": "4e/activites#semer-la-dissension-citadins-ruraux",
-    "type": "raw.manifest",
-    "label": "Semer la Dissension (Citadins, Ruraux)",
-    "bloque": "Mobiliser la foule pendant la prochaine aventure (LDB 23 l.244, l.246, l.248) : capacité non modélisée, #7084"
-  },
-  {
-    "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
-    "type": "raw.manifest",
-    "label": "Activités de Guerrier — AA Annexe II",
-    "ticket": "#7696",
-    "bloque": "Tir parfait de Fanmaris (AA 12 l.9), Défense de Leitdorf (AA 12 l.28-30) et Méthode Alcatani (AA 12 l.41-43) : leur bénéfice « pour la prochaine aventure » n'est pas appliqué — aucune manœuvre de combat déclarée une fois par aventure (Tir parfait, attaque opposée de Leitdorf) ni octroi temporaire de rangs de Coude-à-coude à d'autres Personnages ; l'Activité se joue et se consomme sans effet"
-  },
-  {
-    "id": "4e/combat#autres-options",
-    "type": "raw.manifest",
-    "label": "Autres options",
-    "ticket": "#7697",
-    "bloque": "Rassemblement : l'aide d'un Personnage à Guérison (Test de Guérison Intermédiaire (+0) qui soigne des Blessures supplémentaires aux autres) et les potions de guérison ou autres possessions (ADE II 08 l.122) : aucun site ne les résout, seul le Test de Résistance du Personnage se joue (`openMassBattleRally`)"
-  },
-  {
     "id": "4e/psychologie#vice-cible-talent-et-trait",
     "type": "raw.manifest",
     "label": "Vice (Cible) (talent et trait)",
     "ticket": "#3257"
-  },
-  {
-    "id": "4e/combat#regles-propres-des-types-de-souffle-du-zoo-imperial",
-    "type": "raw.manifest",
-    "label": "Règles propres des Types de Souffle du Zoo impérial",
-    "ticket": "#6289"
   },
   {
     "id": "4e/deplacement#rencontres-d-etape",
@@ -220,13 +194,6 @@
     "label": "Phase d'arrivée",
     "ticket": "#4155",
     "bloque": "Jouée : EDOC 09 l.21. Non jouées : EDOC 09 l.19, l.23."
-  },
-  {
-    "id": "4e/equipement#chambre-commune-voleurs",
-    "type": "raw.manifest",
-    "label": "Chambre commune — voleurs",
-    "ticket": "#7698",
-    "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
   },
   {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
@@ -295,13 +262,6 @@
     "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
     "ticket": "#6516",
     "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#7441",
-    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
@@ -505,61 +465,6 @@
     "type": "raw.manifest",
     "label": "Épine de Verre : agents et espions",
     "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "4e/aeronefs#s-ecraser",
-    "type": "raw.manifest",
-    "label": "S'écraser",
-    "ticket": "#7421"
-  },
-  {
-    "id": "4e/aeronefs#vent-tres-fort-de-cote-ou-de-face",
-    "type": "raw.manifest",
-    "label": "Vent très fort de côté ou de face",
-    "ticket": "#7421",
-    "bloque": "Non joué : le Coup Critique à une Localisation du dirigeable après un Test raté (EER 014 l.29)."
-  },
-  {
-    "id": "4e/aeronefs#localisations-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Localisations d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joué : la Localisation touchée selon le côté de l'attaque (EER 014 l.49-58), qui attend la visée d'une partie de véhicule (#7491)."
-  },
-  {
-    "id": "4e/aeronefs#critiques-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Critiques d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joués : les Coups Critiques de la Coque, du Pont, du Moteur et du Ballon (EER 014 l.62-66, l.83-93, l.99, l.103)."
-  },
-  {
-    "id": "4e/aeronefs#incendie-a-bord-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Incendie à bord d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joués : le feu, son évolution et son extinction (EER 014 l.68-79, l.95, l.99, l.105)."
-  },
-  {
-    "id": "4e/aeronefs#reparer-un-aeronef",
-    "type": "raw.manifest",
-    "label": "Réparer un aéronef",
-    "ticket": "#7421",
-    "bloque": "Non jouées : la réparation d'un Coup Critique (EER 014 l.115) et la réparation de fortune (DPG 28 l.25)."
-  },
-  {
-    "id": "4e/aeronefs#gyrocopteres-pointe-de-vitesse-et-variantes",
-    "type": "raw.manifest",
-    "label": "Gyrocoptères : pointe de vitesse et variantes",
-    "ticket": "#7421",
-    "bloque": "Non jouées : la pointe de vitesse au combat et les variantes « rapide » et « Pack Mule » (DPG 29 l.54-60)."
-  },
-  {
-    "id": "4e/aeronefs#bombes-aeriennes",
-    "type": "raw.manifest",
-    "label": "Bombes aériennes",
-    "ticket": "#7421",
-    "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
   },
   {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",

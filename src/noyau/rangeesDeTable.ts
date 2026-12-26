@@ -2,8 +2,8 @@
  * Le joueur UNIQUE d'une rangée tirée d'une table d'effets (`tables.json`) : ses ops du MONDE une fois
  * (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête, sur elle, puis sa
  * `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par l'intermède
- * (`noyau/interludeFlow.ts`), par les suites de la bête négligée (`noyau/restFlow.ts`) et par les rencontres de voyage
- * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
+ * (`noyau/interludeFlow.ts`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
+ * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
  */
 import type { Applique } from '../engine/faits';
 import type { GameOp } from '../engine/ops';

@@ -36,6 +36,7 @@ import { seedBattleRng } from './battleRng';
 import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -100,7 +101,6 @@ function bodyOf(src: string, name: string): string {
 /** Sites de surfaçage connus (B1/B2 + Famille A) → prédicat de contrôleur qu'ils DOIVENT référencer. */
 const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combatFlow', fn: 'verdictDeDefenseReactive', pred: /defenseSurfaced/ }, // la porte de `maybeOpenDefense`
-  { file: 'combatFlow', fn: 'surfacedDefensePending', pred: /defenseSurfaced/ },
   { file: 'combatFlow', fn: 'openSurfacedDefense', pred: /surfacedDefensePending/ },
   { file: 'combatFlow', fn: 'resolveDualSecond', pred: /defenseSurfaced/ }, // #998 : la 2ᵉ frappe d'un défenseur surfacé passe par SA fenêtre
   { file: 'combatFlow', fn: 'resolveAttack', pred: /defenseSurfaced/ },
@@ -112,10 +112,10 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combatFlow', fn: 'approachFearTrigger', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combatFlow', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceDuJet[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
-  { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceOf/ }, // #5385 : la SURFACE, porteur en action
+  { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
   { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceDuJet/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceDuJet/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
-  { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceOf/ }, // #1262 V1 lot 3 : décider revient au siège du décideur
+  { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceDuChoix/ }, // #1262 V1 lot 3 : décider revient au siège du décideur ; #7854
   { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceDuJet/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)
   { file: 'corruptionFlow', fn: 'recevoirLaCorruption', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
 ];
@@ -217,7 +217,7 @@ function behavioralFloor(): void {
     seedBattleRng(4);
     const { H, E } = freshCombat();
     E.traits = [{ id: 'corruption', arg: 'mineure' }];
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'corruptionDeFinDeCombat' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
   // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.
@@ -236,7 +236,7 @@ function behavioralFloor(): void {
     E.pos = { x: 11, y: 10 };
     E.weapons = [buildWeapon({ label: 'Épée', attackKind: 'arme', damage: { plusBF: true, flat: 4 }, uid: 'epee' })];
     projeterLesEtats(H, []); // pas Surpris → peut se défendre
-    expect(maybeOpenDefense(get, set, E, H, E.weapons[0]), 'attaque IA sur héros doit OUVRIR la défense').toBe(true);
+    expect(maybeOpenDefense(get, set, E, H, E.weapons[0], { passe: PASSE }), 'attaque IA sur héros doit OUVRIR la défense').toBe(true);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'jetDeDefense' && s.actorId === H.id), 'défense réactive doit REMONTER').toBeTruthy();
   }
   // 6) Défense d'une manœuvre de ZONE (Souffle, LDB 85) — gaté `defenseSurfaced` (cadence-agnostique).
@@ -322,7 +322,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(seed, 'une graine de Maladresse existe').toBeGreaterThan(0);
     seedBattleRng(seed);
     const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants))!; // résultat de Maladresse RÉEL (pas fabriqué)
-    set({ pendingAttack: { attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, victimId: r.victim?.id, weaponUid: E.weapons[0].uid } });
+    set({ pendingAttack: { passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, victimId: r.victim?.id, weaponUid: E.weapons[0].uid } });
     get().jetValider('attaque');
     // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.

@@ -1,4 +1,4 @@
-/** `randomizeChars` : les Caractéristiques aléatoires d'un profil, selon le cœur de la partie. LDB 77 l.108 ;
+/** `randomizeChars` : les Caractéristiques aléatoires d'un profil, selon le cœur de la partie. LDB 77 l.109 ;
  *  CRB 102 l.19 ; MyEdO/game#5748, MyEdO/game#5883 */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -18,7 +18,7 @@ function extremes(composition: Parameters<typeof composerLeJeu>[0]) {
   return (k: keyof Characteristics) => [Math.min(...tirages.map((t) => t[k])), Math.max(...tirages.map((t) => t[k]))];
 }
 
-describe('randomizeChars au cœur 4e (LDB 77 l.108, MyEdO/game#5748)', () => {
+describe('randomizeChars au cœur 4e (LDB 77 l.109, MyEdO/game#5748)', () => {
   const de = extremes({ regles: {} });
 
   it('une Caractéristique de 1 à 4 sort inchangée', () => {

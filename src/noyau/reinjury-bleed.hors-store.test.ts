@@ -11,6 +11,7 @@ import type { Trauma } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +53,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
 
   it('nouveau Dégât à la MÊME Localisation → +N États Hémorragique', () => {
     const { H, E } = setup({ uid: 't1', label: 'Dégâts artériels', location: 'corps', bleedOnReinjury: 2, needsSurgery: true });
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('corps'));
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('corps'), { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, 'hemorragique')).toBe(2);
     const hemorragies = banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'hemorragique' ? [e.entree] : []));
@@ -63,7 +64,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
 
   it('Dégât à une AUTRE Localisation → aucun État Hémorragique', () => {
     const { H, E } = setup({ uid: 't2', label: 'Dégâts artériels', location: 'corps', bleedOnReinjury: 2, needsSurgery: true });
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('brasD'));
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('brasD'), { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, 'hemorragique')).toBe(0);
   });
@@ -72,7 +73,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
     const { H, E } = setup({ uid: 't3', label: 'Cuisse lacérée', location: 'jambeD', bleedOnReinjury: 1, needsSurgery: true });
     H.criticalWounds = 1;
     removeSurgicalTrauma(H, 't3');
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('jambeD'));
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('jambeD'), { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, 'hemorragique')).toBe(0);
   });

@@ -122,6 +122,24 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     }
   });
 
+  describe('la cible interdite (`cibleInterdite`, LDB 40 l.25-31)', () => {
+    const e = () => mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+    const cibleInterdite = (id: string) => id === 'nain';
+
+    it('la zone ne s’ancre pas où elle couvrirait un interdit, même au meilleur net', () => {
+      const zone = castable({ id: 'zone', shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, data: spellData({ id: idDeFixture('spell', 'zone'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
+      const groupes = [mk('nain', 'heros', { x: 5, y: 9 }), mk('h2', 'heros', { x: 6, y: 9 }), mk('h3', 'heros', { x: 11, y: 5 })];
+      expect(chooseEnemyAction(input(e(), groupes, { spells: [zone], cibleInterdite }))).toMatchObject({ kind: 'incantationDeZone', center: { x: 11, y: 5 } });
+      expect(chooseEnemyAction(input(e(), groupes.slice(0, 2), { spells: [zone], cibleInterdite })).kind).not.toBe('incantationDeZone');
+    });
+
+    it('la Focalisation ne se prépare pas contre un interdit', () => {
+      const lent = castable({ id: 'lent', range: 20, landProb: () => 0, focusState: { rounds: 1, landProbNI0: () => 1 } as never });
+      const kind = (interdit: boolean) => chooseEnemyAction(input(e(), [mk('nain', 'heros', { x: 5, y: 9 })], { spells: [lent], ...(interdit ? { cibleInterdite } : {}) })).kind;
+      expect([kind(false), kind(true)]).toEqual(['focalisation', expect.not.stringMatching('focalisation')]);
+    });
+  });
+
   // LRCC 23 l.191, l.381 : la ligne part du lanceur, la visée en donne la direction.
   describe('ZdE en ligne : la visée garde la direction qui couvre le plus', () => {
     const ligne = castable({ id: 'ligne', shape: { area: { kind: 'ligne', largeur: 1, longueur: 4 } }, range: 4, data: spellData({ id: idDeFixture('spell', 'ligne'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
@@ -265,6 +283,15 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
     const foes = [foeAt('h1', 1, 0), foeAt('h2', 3, 0)];
     expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 5), foes)).toEqual({}); // surplus 1 < 2
     expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
+  });
+
+  it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
+    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const c = eusapia();
+    const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', sort: zone(8) }] }] } as never as SpellData;
+    const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined, undefined,
+      (_sort, t) => interdits.includes(t.id)).optionsDeSurincantation?.length ?? 0;
+    expect([plan([]), plan(['h2'])]).toEqual([1, 0]);
   });
 
   it('budget plafonné par les adversaires disponibles', () => {

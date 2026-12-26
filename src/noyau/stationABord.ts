@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
-import { leaveChef, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { leaveChef, poserLAltitude, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { nearestFreeFoot } from './mount';
 
@@ -57,7 +57,7 @@ export function stationLibre(combatants: readonly Combatant[], { vehicule, stati
   return exposedCrew(aBord).filter((c) => !isOutOfAction(c, cat)).length < nombre;
 }
 
-/** `c` n'est plus à bord : il quitte l'équipage, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait. */
+/** `c` n'est plus à bord : il quitte l'équipage, l'altitude du véhicule, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait. */
 function quitterLeBord(combatants: Combatant[], c: Combatant, ctx: CtxDeStation): Applique {
   const vehicule = shipOfCrew(combatants, c.id);
   if (!vehicule) return [];
@@ -68,6 +68,7 @@ function quitterLeBord(combatants: Combatant[], c: Combatant, ctx: CtxDeStation)
   }
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
+  poserLAltitude(combatants, c, 0);
   return accorderLaStation(combatants, c, ctx);
 }
 
@@ -75,20 +76,50 @@ function quitterLeBord(combatants: Combatant[], c: Combatant, ctx: CtxDeStation)
 export const emporterHorsDuBord = (combatants: Combatant[], c: Combatant, ctx: CtxDeStation): Applique =>
   vehiculeDeBord(combatants, c, ctx.catalogue) ? quitterLeBord(combatants, c, ctx) : [];
 
-/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage et, sur un véhicule sans ponts, sa case. */
+/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage, l'altitude et, sur un véhicule sans ponts, sa case. */
 export function prendreStation(battle: Pick<BattleState, 'combatants'>, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation): Applique {
   const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle.combatants, c, ctx);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
+  poserLAltitude(battle.combatants, vehicule, vehicule.altitude ?? 0);
   if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue);
   a.push(...accorderLaStation(battle.combatants, c, ctx));
   return a;
 }
 
-/** `c` descend de son véhicule (`vehiculeDeBord`) sur la case libre la plus proche ; `null` sans véhicule ni case. */
+/** La station d'office de chaque membre en état de `equipage`, dans son ordre, à bord de l'appareil en vol `vehicule` sans
+ *  ponts : la première libre et sans couvert, à qui n'y tient pas la sienne ; qui n'en trouve pas en est absent. PUR.
+ *  EER 014 l.83 ; DPG 29 l.52 ; #7421 */
+export function stationsDOffice(equipage: readonly Combatant[], vehicule: Combatant, cat: Catalogue): Map<string, StationData> {
+  const prises = new Map<string, StationData>();
+  if (!isVehicle(vehicule) || isOutOfAction(vehicule, cat) || entreeDe('vehicles', vehicule.creatureId, cat)?.ponts) return prises;
+  const coque = { ...vehicule, crewIds: equipage.map((c) => c.id) };
+  const ouvertes = collectionDuCatalogue('stations', cat).filter((s) => !s.cover && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  for (const c of equipage) {
+    if (isOutOfAction(c, cat) || stationTenue([coque, ...equipage], c, cat)) continue;
+    const loges = equipage.map((x) => ({ ...x, station: prises.get(x.id)?.id ?? x.station }));
+    const libre = ouvertes.find((station) => stationLibre(loges, { vehicule: coque, station }, cat));
+    if (libre) prises.set(c.id, libre);
+  }
+  return prises;
+}
+
+/** Chaque équipier à pied de l'appareil en vol `vehicule` y prend sa station d'office (`stationsDOffice`). DPG 29 l.52 ; #7421 */
+export function logerLEquipageEnVol(combatants: Combatant[], scene: Scene | null, vehicule: Combatant, ctx: CtxDeStation): Applique {
+  if (!vehicule.altitude) return [];
+  const equipage = (vehicule.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id && c.pos && !c.mountId && !c.riderId && campOf(c) === campOf(vehicule)) ?? []);
+  const offices = stationsDOffice(equipage, vehicule, ctx.catalogue);
+  return equipage.flatMap((c) => {
+    const station = offices.get(c.id);
+    return station ? prendreStation({ combatants }, scene, c, { vehicule, station }, ctx) : [];
+  });
+}
+
+/** `c` descend de son véhicule (`vehiculeDeBord`) sur la case libre la plus proche ; `null` sans véhicule ni case, ou
+ *  d'un véhicule en vol (`Combatant.altitude`). */
 export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant, ctx: CtxDeStation): Applique | null {
   const vehicule = vehiculeDeBord(battle.combatants, c, ctx.catalogue);
-  const libre = vehicule && nearestFreeFoot(battle, scene, vehicule, c);
+  const libre = vehicule && !vehicule.altitude && nearestFreeFoot(battle, scene, vehicule, c);
   if (!libre) return null;
   const a = quitterLeBord(battle.combatants, c, ctx);
   placeCombatant(c, scene, libre, ctx.catalogue);

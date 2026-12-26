@@ -22,10 +22,10 @@ import { livrerLeBien, retirerLesBiens } from './biensDEntreprise';
 import { competencesDeLAtelier, entrepriseDe, nombreDInvestisseurs, porteurDuPalier, rangsDe } from './entreprises';
 import type { Get, Set } from './flowTypes';
 import { ecrireLEtablissement, ecrireLesMarques, marquer, pertesDepuis } from './marques';
-import type { CascadeStep } from './pendings';
+import type { BuiltCascadeStep } from './stepBrand';
 import { tirerLesConsciences } from './personnel';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { divinitesABatir } from './verdictsDInterlude';
 import type { PlaceService } from './worldMap';
@@ -174,7 +174,7 @@ function livrerLesDus(get: Get, set: Set, ref: RefDeLieu, heroId: string): Entre
 
 /** Mène les choix de l'établissement `ref` jusqu'au premier qui a une alternative, son atelier à préciser étant celui de
  *  `aPreciser`, puis livre ce qui est dû ; rend les entrées du journal qui le disent et l'étape du choix qui attend. */
-function avancer(get: Get, set: Set, ref: RefDeLieu, aPreciser?: string): { lignes: EntreeDuJournal[]; etape?: CascadeStep } {
+function avancer(get: Get, set: Set, ref: RefDeLieu, aPreciser?: string): { lignes: EntreeDuJournal[]; etape?: BuiltCascadeStep } {
   const lignes = retirerLesPerdus(get, set, ref);
   const heroId = porteurDuPalier(get(), ref, get().party);
   if (heroId === undefined) return { lignes };
@@ -202,7 +202,7 @@ export function amenager(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] 
   const { lignes, etape } = avancer(get, set, ref);
   const { pendingCascade: suite } = get();
   const pose = suite?.participants.slice(suite.cursor).some((x) => x.kind === AMENAGEMENT && x.meta?.bien && cleDuNoeud(x.meta.bien) === cleDuNoeud(ref));
-  if (etape && !pose) ouvrirLEtape(get, set, etape, t('entreprise.amenager', { entreprise: nomDeLEntreprise(get, ref) }));
+  if (etape && !pose) openSequence(get, set, { title: t('entreprise.amenager', { entreprise: nomDeLEntreprise(get, ref) }), purpose: 'test', steps: [etape] });
   return lignes;
 }
 

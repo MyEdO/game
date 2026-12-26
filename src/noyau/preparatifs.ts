@@ -11,7 +11,7 @@ import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type 
 import { unitesDuTrapping } from '../engine/items';
 import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { rationCount, rationsPour } from '../engine/provisions';
+import { manquesDeVivres, rationsPour } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { temperatureDef, weatherCondition, type ProfilDeVoyage, type SaisonDeMeteo } from '../engine/travelStages';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -86,14 +86,15 @@ const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageur
 
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
-/** Les vivres des `jours` jours de route, chaque sac le sien ; aucun quand ils sont tous assurés. LDB 18 l.338 */
+/** Les vivres des `jours` jours de route, les sacs mis en commun ; aucun quand ils sont tous assurés. LDB 18 l.338 */
 function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
   if (jours <= 0) return [];
-  const compte = voyageurs.map((h) => ({ id: h.id, requis: rationsPour(h, jours, cat), porte: rationCount(h) }));
+  const requis = voyageurs.reduce((n, h) => n + rationsPour(h, jours, cat), 0);
+  const manques = manquesDeVivres(voyageurs, jours, cat);
   return [{
     sorte: 'vivres', voies: voiesDuCommerce(cat, (o) => o.capabilities?.isRations === true), duGroupe: false,
-    requis: compte.reduce((n, c) => n + c.requis, 0), present: compte.reduce((n, c) => n + Math.min(c.porte, c.requis), 0),
-    manques: Object.fromEntries(compte.filter((c) => c.porte < c.requis).map((c) => [c.id, c.requis - c.porte])),
+    requis, present: requis - [...manques.values()].reduce((n, m) => n + m, 0),
+    manques: Object.fromEntries([...manques].map(([h, m]) => [h.id, m])),
   }];
 }
 

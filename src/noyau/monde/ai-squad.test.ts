@@ -91,7 +91,7 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
     engage(ally, flanked);
     const estimation = () => frappeEsperee(input(e, [flanked, masque], {
       squad: [ally], combatants: [e, flanked, masque, ally],
-      perceived: new Set(['11,10,0']),
+      perceived: () => new Set(['11,10,0']),
     }), { kind: 'melee', targetId: 'flanked' });
     const enSurnombre = estimation();
     engage(e, masque);

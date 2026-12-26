@@ -42,6 +42,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import { cibleImposee, refusDeCharge, refusDeCourse } from './refusDuTour';
 import { jetSurfaced } from './sieges';
 import { applySummon } from './summonFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
@@ -71,7 +72,7 @@ const s = () => banc.getState();
 const lu = (id: string): Combatant => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const lancer = (id: string, sur: string, de = 'h2'): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, lu(de), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, lu(de), [lu(sur)], garanti(SORTS.find((x) => x.id === id), id, 'Sort du banc'), res, false, undefined, {});
 };
 const places = (p: Record<string, [number, number]>) => { for (const [id, [x, y]] of Object.entries(p)) lu(id).pos = { x, y }; };
 const refusDuClic = (cible: string): unknown => {

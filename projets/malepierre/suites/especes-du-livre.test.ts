@@ -4,7 +4,7 @@
  *  (`leverLeMembre`), puis ce héros dépense des PX par la couture d'achat du noyau (`simulerAchatsDeProgression`) ;
  *  chaque carrière de sa colonne lui est ouverte, et une bande de cette espèce se lève par la levée du projet
  *  (`leverLeMembre`) : un chef sans patron, puis des hommes de main à gages ; et seule une composition qui pose la règle
- *  offre ces espèces à la création. LDB 77 l.110 ; CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
+ *  offre ces espèces à la création. LDB 77 l.111 ; CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
 import { describe, expect, it } from 'vitest';
 import {
   buildAdvancementView,

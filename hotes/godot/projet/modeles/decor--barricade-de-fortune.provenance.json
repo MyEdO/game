@@ -1,0 +1,13 @@
+{
+  "model": "decor--barricade-de-fortune.glb",
+  "model_sha256": "0e5215d67d4beffe1f3c6f5bd9f34eb8c2d11d46e45c7326452c29c2deab8979",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

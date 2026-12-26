@@ -22,6 +22,7 @@ import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { applyCast, franchirLeTour } from './combatFlow';
 import { fireTriggers, sourcesDEtats } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const S = 'sort-de-la-levee';
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
@@ -171,7 +172,7 @@ describe('un Sort dissipé emporte sa zone et ses créatures (LDB 46 l.93, l.160
     const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
     const b = () => banc.getState().battle!;
     const avant = [...b().order];
-    applyCast(banc.getState, banc.setState, H, [H], SORT, res, false, undefined, {});
+    applyCast(banc.getState, banc.setState, PASSE, H, [H], SORT, res, false, undefined, {});
     const invoques = () => b().combatants.filter((c) => c.summon).map((c) => c.id);
     expect([b().zones?.length, invoques().length]).toEqual([1, 1]);
     expect(dispellableSpellsOn(b().combatants, b().zones ?? [], () => 1, CAT)).toMatchObject([{ spellId: S, casterId: H.id, carriers: [...invoques(), H.id] }]);

@@ -297,8 +297,31 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Bénédiction de Conscience : Votre cible doit réussir un Test de **Force Mentale Accessible (+20)** pour briser n'importe quel Commandement de votre divinité."
+                "op": "gardeDesCommandements",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "loseTurn",
+                          "what": "action"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -332,7 +355,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 221,
-          "note": "CRB 066 l.71"
+          "note": "CRB 066 l.71-77"
         },
         "effects": {
           "kind": "sequence",
@@ -344,8 +367,24 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Your target must pass an **Average (+2 SL) Cool** Test to break any of the strictures of your deity. If they fail, they are overcome with shame and do not take the action."
+                    "op": "gardeDesCommandements",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "accessible"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
                   }
                 ]
               }
@@ -2043,7 +2082,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
+    "maison": "ZI 13 l.408 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",
@@ -6555,8 +6594,34 @@
             "bonusOf": "endurance"
           }
         ]
-      }
+      },
+      "types": [
+        {
+          "type": {
+            "id": "feu"
+          },
+          "degats": 0,
+          "domaines": [],
+          "dieux": [
+            "tzeentch"
+          ]
+        },
+        {
+          "type": {
+            "id": "poison"
+          },
+          "degats": 0,
+          "domaines": [
+            "dhar"
+          ],
+          "dieux": [
+            "nurgle",
+            "slaanesh"
+          ]
+        }
+      ]
     },
+    "maison": "Magie du Chaos, dont la règle ne nomme pas le Type : en 4e, Tzeentch souffle le Feu, Nurgle et Slaanesh le Poison ; dans les deux éditions, le lanceur sans dieu lance dans le Dhar et souffle le Poison. Lecture révisable de LDB 47 l.509 (#7056).",
     "variants": [
       {
         "when": {
@@ -6659,7 +6724,8 @@
                 "sorcellerie",
                 "ruine",
                 "peste",
-                "ruse"
+                "ruse",
+                "dhar"
               ],
               "dieux": [
                 "nurgle",
@@ -37694,12 +37760,15 @@
         "on": "target",
         "ops": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "orientation"
-            },
-            "bonus": 2,
-            "contexte": "magieLocalisee"
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "orientation"
+              }
+            ],
+            "contexte": "lieuxMagiques"
           }
         ]
       }
@@ -41134,7 +41203,7 @@
                     "id": "orientation"
                   }
                 ],
-                "contexte": "magieLocalisee"
+                "contexte": "lieuxMagiques"
               },
               {
                 "op": "narrative",
@@ -44277,19 +44346,94 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "beginPsych",
-                "type": {
-                  "id": "peur"
-                },
-                "indice": 1
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 6,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "type": {
+                    "id": "peur"
+                  },
+                  "indice": 4
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 4,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 3
+                  }
+                ]
               }
-            ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 2
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 1
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         {
@@ -44304,19 +44448,94 @@
                 "lumiere": "tenebres",
                 "franchit": "entree",
                 "onCross": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "peur"
-                        },
-                        "indice": 1
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 6,
+                    "de": "option"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "beginPsych",
+                          "type": {
+                            "id": "peur"
+                          },
+                          "indice": 4
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 3
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2,
+                        "de": "option"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 2
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -44332,76 +44551,7 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane",
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "peur-2",
-            "label": "Porter l’indice de Peur à 2",
-            "dr": 2,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 2
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "peur-3",
-            "label": "Porter l’indice de Peur à 3",
-            "dr": 4,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 3
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "peur-4",
-            "label": "Porter l’indice de Peur à 4",
-            "dr": 6,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 4
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ]
+    "family": "arcane"
   },
   {
     "id": "illusion-grandiose",

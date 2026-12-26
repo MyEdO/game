@@ -49,7 +49,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const carte = o.partie.etat().worldMap!;
     const quartiers = carte.places.filter((p) => p.region?.id === VILLE).map((p) => p.id);
     expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id)).toEqual(expect.arrayContaining(quartiers));
-    const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
+    const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction?.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
   });

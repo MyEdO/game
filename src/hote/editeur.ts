@@ -302,7 +302,7 @@ import { apparenceDuCombattant, cleDeLaCase, terrainDeLaScene, type TerrainEnVue
  * 'troupe', nombre }`, refusé en `validation` hors d'un entier de `BORNES_DE_LA_TROUPE` : `nombre` copies
  * (`poserUneTroupe`, `src/noyau/sceneEdit.ts`), chacune d'un id neuf, sur la case la plus proche de l'original, sur sa
  * couche, où toute son empreinte tient debout, joignable à pied depuis lui (`tientDebout`), hors des cases d'une autre
- * entité ou d'une copie posée ; ses Caractéristiques tirées au hasard (`combat.randomChars`, LDB 77 l.108), seedées sur
+ * entité ou d'une copie posée ; ses Caractéristiques tirées au hasard (`combat.randomChars`, LDB 77 l.109), seedées sur
  * son id ; son inventaire, son parcours de carrière, son apparence et son embuscade hérités, et chaque rencontre de
  * l'original au même titre, sans la monture qu'il chevauche ; moins de copies quand la couche manque de cases, la
  * session telle quelle sans aucune ; l'original reste sélectionné, la troupe entière sur un seul cran de l'historique.
@@ -568,7 +568,7 @@ export interface ZonesDeLEditeur {
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
    * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
    * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
-   * (`upgrades`) et ses postes (`postes`), et, d'un membre d'équipage, sa station (`station`),
+   * (`upgrades`), ses postes (`postes`) et, d'un aéronef, son altitude (`altitude`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un

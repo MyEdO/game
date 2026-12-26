@@ -89,7 +89,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     porte.pos = { x: 14, y: 38 };
     porte.structureEdge = { x: 14, y: 38, side: 'N', z: 0 };
     const soldat = mkActor('soldat', 'ennemi', { x: 14, y: 28 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
-    return chooseEnemyAction({ ...input(soldat, [porte]), scene, movement: 4, perceived: new Set(), ...over });
+    return chooseEnemyAction({ ...input(soldat, [porte]), scene, movement: 4, perceived: () => new Set(), ...over });
   };
 
   it('assaillant à pied qui ne perçoit personne et n\'a de route vers personne → marche sur la porte', () => {
@@ -124,12 +124,12 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
   };
 
   it('pièce DÉCHARGÉE, seule la porte en vue et en portée, aucun héros perçu → RECHARGE', () => {
-    const action = chooseEnemyAction({ ...input(unloadedGunner(), [mkGate()]), perceived: new Set() });
+    const action = chooseEnemyAction({ ...input(unloadedGunner(), [mkGate()]), perceived: () => new Set() });
     expect(action).toStrictEqual({ kind: 'rechargement' });
   });
 
   it('pièce DÉCHARGÉE, aucune structure fournie, aucun héros perçu → pas de recharge', () => {
-    const action = chooseEnemyAction({ ...input(unloadedGunner(), []), perceived: new Set() });
+    const action = chooseEnemyAction({ ...input(unloadedGunner(), []), perceived: () => new Set() });
     expect(action.kind).not.toBe('rechargement');
   });
 
@@ -137,7 +137,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
   it('servant ENGAGÉ, sans arme de mêlée, pièce chargée, porte en vue et en portée → ne tire pas', () => {
     const gunner = mkGunner();
     gunner.engagedWith = ['hero'];
-    const action = chooseEnemyAction({ ...input(gunner, [mkGate()]), perceived: new Set() });
+    const action = chooseEnemyAction({ ...input(gunner, [mkGate()]), perceived: () => new Set() });
     expect(action.kind).not.toBe('tir');
   });
 
@@ -145,7 +145,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
   it('servant FRÉNÉTIQUE, seule la porte en vue, adversaire non perçu atteignable → s\'approche', () => {
     const gunner = mkGunner();
     gunner.psychState = [{ type: 'frenesie' }];
-    const action = chooseEnemyAction({ ...input(gunner, [mkGate()]), movement: 4, perceived: new Set() });
+    const action = chooseEnemyAction({ ...input(gunner, [mkGate()]), movement: 4, perceived: () => new Set() });
     expect(action).toMatchObject({ kind: 'deplacement', thenTargetId: 'hero' });
   });
 });

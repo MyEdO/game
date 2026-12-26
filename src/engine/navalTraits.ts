@@ -35,7 +35,7 @@ export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string)
 
 /**
  * FOYER UNIQUE de la concaténation « Traits du TYPE puis Améliorations de l'INSTANCE » que
- * MDG 12 l.81/169 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
+ * MDG 12 l.83/171 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
  * `navalTraitLevel` rend la PREMIÈRE réf trouvée, donc le Trait du type prime sur une Amélioration
  * de même id. Les deux porteurs du repo se réduisent au même couple (id de véhicule, améliorations)
  * et n'ont chacun qu'un ADAPTATEUR ci-dessous — aucun site ne réécrit ce spread. PUR.
@@ -44,7 +44,7 @@ export function navalTraitsDe(vehicleId: string | undefined, upgrades: NavalTrai
   return [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
 }
 
-/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 12 l.70-75 ; SWC 03 l.1154. PUR. */
+/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 12 l.72-77 ; SWC 03 l.1154. PUR. */
 export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const pct = navalTraitsDe(vehicleId, upgrades, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
@@ -98,7 +98,7 @@ export const sauvegardesDeCoque = (hull: Combatant, coup: CoupASauver, cat: Cata
   });
 
 /** PA de coque conférés par l'Amélioration **Blindage** — op `ap` sur la Coque (MÊME op que l'armure naturelle
- *  d'une mutation ; MDG 12 l.234/236 : bronze 1 / fer 2). Sommé puis baké sur `armour.corps` au spawn,
+ *  d'une mutation ; MDG 12 l.236/238 : bronze 1 / fer 2). Sommé puis baké sur `armour.corps` au spawn,
  *  mitigé par les dégâts navals. PUR. */
 export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
@@ -108,7 +108,7 @@ export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalo
 }
 
 /** Bonus de Mouvement conféré par l'Amélioration **Lissage** — op `moveMod` (MÊME op qu'une mutation ;
- *  MDG 12 l.293 : M +1). Ajouté au M de base dans la manœuvre. PUR. */
+ *  MDG 12 l.295 : M +1). Ajouté au M de base dans la manœuvre. PUR. */
 export function navalMoveMod(traits: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce((n, op) => (op.op === 'moveMod' ? n + op.mod : n), 0);
 }
@@ -124,7 +124,7 @@ export function navalMoveMult(traits: PorteurNaval, cat: Catalogue = catalogueDu
 }
 
 /** Bonus de DR (négatif = malus) à un Test de Compétence `skillId` conféré par le Trait **Peu maniable** & co —
- *  op `skillDRBonus` (MÊME op qu'un Trait de personnage ; MDG 12 l.173 : −1 DR/niveau aux Tests de
+ *  op `skillDRBonus` (MÊME op qu'un Trait de personnage ; MDG 12 l.175 : −1 DR/niveau aux Tests de
  *  Voile/Ramer). Lu par la manœuvre comme `extraDR` du Test de Navigation. Ne matche QUE les ops portant un
  *  `skill` (une op `testType`-only, #221, n'a pas de `skill` → exclue naturellement). PUR. */
 export function navalSkillTestDR(traits: PorteurNaval, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
@@ -149,7 +149,7 @@ export function navalTestTypeDR(traits: PorteurNaval, testTypeId: string, cat: C
   return drDuTypeDeTest(navalPassiveOps(traits, cat), testTypeId);
 }
 
-/** Bonus de collision du **Bélier** (MDG 12 l.221 ; valeurs en donnée) : `ic` ajouté à l'Indice de Collision
+/** Bonus de collision du **Bélier** (MDG 12 l.223 ; valeurs en donnée) : `ic` ajouté à l'Indice de Collision
  *  quand le porteur éperonne de sa proue, `ap` = PA frontaux. Champ de DOMAINE `ram` (sous-système collision,
  *  hors vocabulaire combattant) injecté dans `resolveCollision` par l'appelant. PUR — premier porteur trouvé
  *  (un navire ne porte qu'un Bélier). */
@@ -186,7 +186,7 @@ export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle.
- *  MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23. PUR. */
+ *  MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23. PUR. */
 export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   let best: CoverClass = 'none';
   for (const ref of traits ?? []) {
@@ -198,7 +198,7 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
  *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
- *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
+ *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
 export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
   const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];

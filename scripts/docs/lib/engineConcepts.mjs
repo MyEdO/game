@@ -15,13 +15,16 @@
 //     seulement un filet mort : un motif de cette liste sans AUCUNE correspondance est une erreur
 //     (motif obsolète, cf. la même règle sur `CONCEPTS` de `build-vocabulaire.mjs`).
 export const FILE_CONCEPTS = new Map([
+  ['src/engine/actesReconnus.ts', 'Actes reconnus : ce qu\'un fait accompli vérifie (Motivation, commandements d\'un dieu), et sa période'],
   ['src/engine/acquisitionTalents.ts', 'Acquisition et retrait des Talents, Maxi'],
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
   ['src/engine/advancement.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
+  ['src/engine/cibleDesignee.ts', "Cible désignée d'une Activité : sa clé, les Tests qui la concernent"],
   ['src/engine/competencesTenues.ts', 'Les Compétences que tient un combattant sous une forme qui remplace la sienne'],
   ['src/engine/etatsAAuteur.generated.ts', 'États à auteur : dérivés des effets des États (généré)'],
   ['src/engine/etatsHorsDeCombat.ts', 'États qui mettent hors de combat'],
+  ['src/engine/manoeuvreDuCoup.ts', "Manœuvre déclarée sur un coup d'arme : octroi, paliers de DR"],
   ['src/engine/modeleDeProgression.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
   ['src/engine/casesDeCarriere.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
   ['src/engine/elan.ts', "Élan d'un combattant (Avantage) : sa seule porte"],
@@ -209,6 +212,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/seaVoyage.ts', 'Voyage en mer'],
   ['src/engine/seaWeather.ts', 'Météo maritime'],
   ['src/engine/shipBuild.ts', 'Construction de navire'],
+  ['src/engine/feuDeCoque.ts', 'Feu à bord'],
   ['src/engine/shipCritical.ts', 'Coups Critiques de navire'],
   ['src/engine/shipMelee.ts', 'Combat naval au contact'],
   ['src/engine/shipNavigation.ts', 'Navigation de navire'],

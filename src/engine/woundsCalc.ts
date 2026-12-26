@@ -4,6 +4,8 @@
  * `combat.ts` le ré-exporte pour ses importeurs). N'importe QUE des modules feuilles (characteristics,
  * mitigation, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
  */
+import { itemCapability } from './capabilities';
+import { objetSourceDeLArme } from './weaponLoad';
 import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
@@ -98,9 +100,16 @@ export function woundsFromHit(
   return blessuresInfligeesPar(attaquant, target, blessures, cat);
 }
 
+/** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 03 l.752 */
+export function dissoutLObstacle(actor: Combatant, arme: Weapon | undefined): boolean {
+  const objet = arme && objetSourceDeLArme(actor, arme);
+  return !!objet && itemCapability(objet, 'dissoutLObstacle');
+}
+
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de
  *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 11 l.91-95 ; décision de l'orchestrateur
  *  (2026-11-03, #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
-export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number): number {
+export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number): number {
+  if (dissoutLObstacle(actor, arme)) return reste;
   return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) - be);
 }

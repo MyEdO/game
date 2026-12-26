@@ -203,7 +203,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
   const frapper = (): CascadeStep[] => {
     const { E, W } = auCombat(4);
     deDeCombat(5);
-    castSpell(banc.getState, banc.setState, E, W, SORT_QUI_FRAPPE.id);
+    castSpell(banc.getState, banc.setState, E, W, SORT_QUI_FRAPPE.id, null);
     const vues: CascadeStep[] = [];
     while (g().pendingCascade) {
       const p = g().pendingCascade!;
@@ -325,7 +325,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
     expect(refusDe(W, E)).toBeNull();
     suspendre(W);
     expect(refusDe(W, E)).toMatchObject({ motif: 'talentSuspendu', talent: { id: TALENT_ARCANE.id } });
-    castSpell(banc.getState, banc.setState, W, E, SORT_A.id);
+    castSpell(banc.getState, banc.setState, W, E, SORT_A.id, null);
     expect(g().pendingCast).toBeNull();
   });
 

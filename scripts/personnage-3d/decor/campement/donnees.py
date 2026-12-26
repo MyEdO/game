@@ -1,4 +1,4 @@
-"""Données du campement (#4335) : un GLB par décor `charrette`, `charrette-chargee`, `epave-carrosse`, `barque`, `etal-marche`, `tente`,
+"""Données du campement (#4335) : un GLB par décor `charrette`, `charrette-chargee`, `charrette-de-choux`, `epave-carrosse`, `barque`, `etal-marche`, `tente`,
 `tas-foin`, `cargaison-bachee` et `hamac` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive
 qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z
@@ -9,6 +9,7 @@ vers le haut).
   équarri de moyeu à moyeu, une cale sous chaque longeron ; deux roues à douze rais tournés, jante de bois, bandage
   de fer, moyeu de laiton.
 - `charrette-chargee` (#7264) : la même, sous son `CHARGEMENT` de sacs, d'une caisse, d'un tonnelet et d'un rouleau de toile cordé ;
+- `charrette-de-choux` (#7264) : la même, sous son tas de `CHOUX` (Livre d'Ubersreik, illustration de la p. 15) ;
 - `epave-carrosse` : une caisse de planches debout entre quatre poteaux, entières du côté du toit, brisées à des
   hauteurs inégales au-delà de son faîte, comme les deux poteaux de ce bout ; ceintures basse et haute, plancher ;
   la baie de la porte entre deux montants, fermée d'ombre, une allège dessous ; un pan de toit de voliges aux bouts
@@ -44,6 +45,12 @@ montants et la ceinture arrière. L'étal : les poteaux s'arrêtent sous les sab
 la recette. La tente : deux mâts portent la faîtière ; le pignon est en retrait du bout de la toile, la baie
 d'ombre derrière lui, là où la recette la pose. Le tas de foin et la cargaison ne gardent de leurs primitives que
 l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que sa boîte.
+- `barricade-de-fortune` : quatre pieux taillés en pointe, penchés ; trois planches clouées de biais, qui se croisent ;
+  une roue de charrette aux rais manquants, dressée derrière ; un sac lié contre le pied.
+- `etal-effondre` : un étal dont la moitié droite a cédé ; à gauche le coffre de planches et son plateau debout, leurs
+  bouts rompus à droite ; les trois planches du plateau tombé, en pente du coffre au sol ; les deux poteaux du fond, dont
+  un penche, portent la poutre inclinée où pend l'auvent à bandes sur ses chevrons, un lé arraché ; le poteau de devant
+  brisé en échardes, l'autre au sol ; une caisse vide et des fruits gâtés.
 
 Matières : celles des recettes, sauf la tente, qui prend `corde` pour ses haubans, que sa recette ne nomme pas : un
 hauban n'est ni de toile ni de bois. Le carrosse garde `bois-chene` pour ses roues, ses essieux et son timon,
@@ -61,6 +68,8 @@ MATERIAUX = {
     "charrette": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore")},
     "charrette-chargee": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "sac": ("vet2", "toile-de-jute"),
                           **ECRUE, "corde": ("accent", "corde")},
+    "charrette-de-choux": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "chou": ("vegetal", "roseau"),
+                           "feuille": ("accent", "feuillage")},
     "epave-carrosse": {**BOIS, **VIEUX, **OMBRE},
     "barque": {**BOIS, **VIEUX, **CORDE},
     "etal-marche": {**BOIS, "toile": ("vet1", "toile-rouge")},
@@ -68,12 +77,17 @@ MATERIAUX = {
     "tas-foin": {"paille": ("vegetal", "paille")},
     "cargaison-bachee": {**BOIS, "toile": ("vet1", "drap-terne"), **CORDE},
     "hamac": {**BOIS, **ECRUE, **CORDE},
+    "barricade-de-fortune": {**BOIS, **VIEUX, **ECRUE, **CORDE},
+    "etal-effondre": {**BOIS, **VIEUX, **OMBRE, "toile": ("vet1", "toile-rouge"), "ecrue": ("vet2", "toile-ecrue"),
+                      "fruit": ("vegetal", "ecorce")},
 }
 
-BUDGET_TRIANGLES = {"charrette": 4800, "charrette-chargee": 7700, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
-                    "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400}
+BUDGET_TRIANGLES = {"charrette": 4800, "charrette-chargee": 7700, "charrette-de-choux": 11000, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
+                    "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400,
+                    "barricade-de-fortune": 2300, "etal-effondre": 3300}
 
-ANGLE_LISSE = {"sac": 70, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35}
+ANGLE_LISSE = {"sac": 70, "chou": 70, "feuille": 60, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35,
+               "ecrue": 60, "fruit": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une gerbe
 gardent leurs arêtes, une pièce tournée, un cordage et une toile sont ronds."""
 
@@ -88,6 +102,15 @@ CHARGEMENT = {
     "caisse": (-0.12, 0.24, 0.78, 0.5, 0.52), "ais": 0.02, "planches": {"planches": 3, "ecart": 0.12, "jour": 0.004, "bout": (0.0, 0.0)},
     "tonnelet": (-0.14, -0.28, 0.78, 0.22, 0.54), "cercles": (0.08, 0.28, 0.72, 0.92),
     "rouleau": (-0.66, 1.3, 1.12, 0.12), "cordes": (-0.3, 0.32),
+}
+
+# Les choux, en mètres au repère de la recette : chacun (x, y, hauteur du cœur, rayon), son profil du pied à la tête.
+CHOUX = {
+    "pommes": tuple((-1.38 + 0.272 * i + 0.03 * ((i * 7 + j * 5) % 3 - 1), -0.37 + 0.245 * j + 0.02 * ((i * 5 + j * 3) % 3 - 1), 0.91, 0.122 + 0.006 * ((i + j) % 3))
+                    for i in range(6) for j in range(4))
+              + tuple((-1.2 + 0.26 * i, -0.22 + 0.24 * j + 0.03 * (i % 2), 1.1 + 0.015 * ((i + j) % 2), 0.118) for i in range(4) for j in range(3))
+              + ((-0.98, -0.06, 1.28, 0.115), (-0.68, 0.06, 1.28, 0.12)),
+    "profil": ((0.0, 0.4), (0.18, 0.82), (0.5, 1.0), (0.82, 0.74), (1.0, 0.2)), "penche": 0.35, "feuilles": 3,
 }
 
 ARETE = 0.08
@@ -317,4 +340,65 @@ HAMAC = {
     "araignee": {"brin": 0.1, "fin": 0.5, "segments": (10, 5), "brins": (-0.88, -0.44, 0.0, 0.44, 0.88)},
     "lit": {"epais": 0.12, "largeur": 0.9, "ventre": 0.82, "plis": 6, "pas": 3,
             "rangs": ((0.0, 0.03), (0.06, 0.05), (0.25, 0.07), (0.5, 0.08), (0.75, 0.07), (0.94, 0.05), (1.0, 0.03))},
+}
+
+# Barricade de fortune : rang de la roue et du sac dans la recette ; le reste est en mètres, dans le repère de
+# `gabarit.py`.
+# `pieux` : (pied, naissance de la pointe, bout) ; `demi`-côté d'un pieu.
+# `planches` : (bout, bout, demi-largeur, matériau) ; `demi_ais` : leur demi-épaisseur ; `clous` : rayon d'une cheville
+# et parts de la planche où elles se posent.
+# `rais` : ceux qui manquent à la roue ; `moyeu` : rayon et demi-longueur, en parts du rayon et de la largeur.
+# `poche` : profil du sac (part de la hauteur, part du rayon), sa `gueule` ; `bosse`, `cotes` (`geometrie.bosselee`) ;
+# `lien` : (part de la hauteur, part du rayon, rayon du brin).
+BARRICADE = {
+    "roue": 7, "sac": 8, "demi": 0.045,
+    "pieux": (((-0.52, 0.04, 0.0), (-0.72, 0.02, 1.16), (-0.745, 0.02, 1.36)),
+              ((-0.3, 0.05, 0.0), (-0.12, 0.03, 1.1), (-0.09, 0.03, 1.28)),
+              ((0.3, 0.05, 0.0), (0.4, 0.04, 1.06), (0.415, 0.04, 1.23)),
+              ((0.86, 0.05, 0.0), (0.72, 0.05, 0.98), (0.695, 0.05, 1.16))),
+    "planches": (((-0.9, -0.045, 0.5), (0.92, -0.01, 0.2), 0.12, "bois"),
+                 ((-0.8, -0.045, 1.08), (0.93, -0.01, 0.5), 0.105, "bois"),
+                 ((-0.84, -0.087, 0.62), (0.82, -0.053, 0.8), 0.1, "vieux")),
+    "demi_ais": 0.02, "clous": (0.018, (0.14, 0.42, 0.68, 0.9)),
+    "rais": (1, 5, 6), "moyeu": (0.16, 0.8),
+    "poche": ((0.0, 0.72), (0.08, 0.95), (0.35, 1.0), (0.6, 0.82), (0.76, 0.3), (0.86, 0.34)), "gueule": 0.99,
+    "bosse": (0.9, 1.0), "cotes": 12, "lien": (0.76, 0.32, 0.014),
+}
+
+# Étal effondré : rang du coffre, du plateau, du pan tombé, des poteaux et de la caisse dans la recette. Les points
+# sont en mètres, dans le repère de `gabarit.py`.
+# `epais`eur des planches (m) ; `devant`, `derriere` : ce dont chaque planche d'un grand côté du coffre, de bas en
+# haut, passe son bout droit (m) ; `rompu` : échardes d'un bout, (part de la demi-largeur, recul) ;
+# `table` (`geometrie.bordage`) : le plateau debout ; `bout` : le côté gauche du coffre.
+# `tombees` : (y du haut, y du pied, demi-largeur, recul du haut) de chaque planche du pan tombé.
+# `penche` : ce dont la tête du poteau de droite revient vers la gauche ; `retrait` : part du côté du poteau.
+# `brise` : part de la hauteur où le poteau de devant se fend, puis ses échardes, (dx, dy, demi-côté, hauteur).
+# `poutre`, `couche` : (bout, bout, demi-côté) de la poutre du fond et du poteau au sol.
+# `toile` : `x` de ses deux rives ; `rangs` (y, hauteur à la rive gauche, chute jusqu'à la rive droite, ventre) de la
+# poutre au bas ; `pas` entre deux rangs ; `bandes`, `points` par bande ; `epais`eur ; `pli` : creux d'une bande ;
+# `pointe` : ce dont son milieu descend ; `coupes` : part de la longueur gardée par bande ; `lambeau` : `pointe` d'une
+# bande arrachée.
+# `chevrons` : (part de la largeur, part de la longueur) ; `chevron` : demi-côté ; `sous` : son retrait sous la toile.
+# `caisse_ais` : épaisseur des planches de la caisse, leur bordage, hauteur de l'ombre du dedans (part).
+# `fruits` : (x, y, rayon) ; `galbe` : profil d'un fruit ; `cotes`.
+ETAL_EFFONDRE = {
+    "coffre": 0, "plateau": 1, "tombe": 2, "gauche": 3, "droite": 4, "devant_gauche": 5, "caisse": 9,
+    "epais": 0.03, "devant": (0.36, 0.24, 0.15, 0.03, 0.0), "derriere": (0.2, 0.32, 0.1, 0.05, 0.0),
+    "rompu": ((1.0, 0.05), (0.45, 0.0), (0.1, 0.07), (-0.35, 0.015), (-1.0, 0.08)),
+    "bout": {"planches": 5, "ecart": 0.0, "jour": 0.004, "bout": (0.0, 0.0)},
+    "table": {"planches": 3, "ecart": 0.15, "jour": 0.004, "bout": (0.0, 0.1)},
+    "tombees": ((0.27, 0.24, 0.115, 0.0), (0.02, 0.0, 0.115, 0.05), (-0.24, -0.27, 0.115, 0.02)),
+    "penche": 0.06, "retrait": 0.95,
+    "brise": (0.82, ((-0.012, 0.008, 0.017, 1.0), (0.013, -0.01, 0.015, 0.93))),
+    "poutre": ((-0.86, 0.35, 1.865), (0.8, 0.33, 1.57), 0.026),
+    "couche": ((-0.1, -0.61, 0.031), (0.79, -0.6, 0.031), 0.029),
+    "toile": {"x": (-0.89, 0.81), "rangs": ((0.36, 1.93, 0.29, 0.0), (0.0, 1.66, 0.37, 0.03), (-0.34, 1.4, 0.55, 0.04),
+                                           (-0.5, 1.2, 0.62, 0.03)),
+              "pas": 2, "bandes": 7, "points": 2, "epais": 0.01, "pli": 0.018, "pointe": 0.09,
+              "coupes": (1.0, 0.93, 1.0, 0.88, 0.42, 1.0, 0.96), "lambeau": 0.2},
+    "chevrons": ((0.05, 0.72), (0.5, 0.7), (0.93, 0.6)), "chevron": 0.018, "sous": 0.045,
+    "caisse_ais": (0.02, {"planches": 2, "ecart": 0.0, "jour": 0.02, "bout": (0.0, 0.0)}, 0.55),
+    "fruits": ((-0.18, -0.62, 0.05), (-0.08, -0.74, 0.048), (-0.26, -0.76, 0.052), (0.3, -0.76, 0.05),
+               (0.5, -0.52, 0.045)),
+    "galbe": ((0.0, 0.3), (0.12, 0.72), (0.45, 1.0), (0.8, 0.8), (1.0, 0.25)), "cotes": 8,
 }

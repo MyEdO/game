@@ -4,7 +4,15 @@ import { ambitionsDeLaPartie, documentDuNarratif } from './monde/resolveursDuNar
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import { contexteDuPorteur, designeLePorteur, jouerLesClotures, poserLesEtapes, refuserUnSecondGeste, solderLesObjectifs } from './combatEffects';
+import {
+  contexteDuPorteur,
+  designeLePorteur,
+  jouerLesClotures,
+  poserLesEtapes,
+  quitterLesEtapes,
+  refuserUnSecondGeste,
+  solderLesObjectifs,
+} from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
@@ -30,7 +38,9 @@ import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
-import { nomDuLieu, placeById } from './worldMap';
+import { cleDeLaRumeur, rumeursDe } from './rumeurs';
+import { sujetDe } from './rumeursFlow';
+import { designeLeLieu, nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { intrigueEnVue } from './intrigueFlow';
@@ -214,10 +224,9 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
       const ambition = garanti(ambitionsDeLaPartie(avant.campaignNarratif, catalogueDu(avant)).get(ambitionId), ambitionId, 'Ambition de la partie');
       const autreSorte = sorteId === undefined || sorteId === ambition.sorte.id ? {} : { sorte: sorteId };
       const { porteur, tenues, prochaine, recue } = garanti(emplacementDe(avant, ambitionId, heroId, quittee), ambitionId, 'emplacement de l’Ambition choisie');
-      const quittees = prochaine !== undefined ? [] : tenues.flatMap(({ enPile }) => enPile.map((e) => ({ id: e.id, porteur })));
+      if (prochaine === undefined) quitterLesEtapes(set, tenues.flatMap(({ enPile }) => enPile), porteur);
       set((s) => ({
         ...(recue ? { placesDAmbition: s.placesDAmbition.filter((x) => x !== recue) } : {}),
-        objectives: s.objectives.filter((o) => !quittees.some((q) => memeCleDObjectif(o, q))),
         ambitionsPrises: [
           ...s.ambitionsPrises.filter((p) => !(p.sorte && p.ambition === ambitionId && duPorteur(porteur)(p))),
           ...(prochaine === undefined && !autreSorte.sorte ? [] : [{ ambition: ambitionId, ...autreSorte, ...(porteur ? { porteur } : {}), ...(prochaine ? { chance: prochaine } : {}) }]),
@@ -292,9 +301,10 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
 const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('label' in r ? r.label : garanti(r.desc, r.id, 'texte de la rumeur matérialisé'));
 
 /**
- * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a
- * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue, et
- * les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
+ * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs que la compagnie du groupe tient encore pour vraies
+ * (`rumeursDe`), chacune son `id`, son `sujet` et le jour de ce qu'elle rapporte : de prix, son Lieu et ses biens désignés, et son
+ * texte ; de site et de détenteur, ce dont elle parle (`sujetDe`) et où elle est née (`neeA`, absent : en chemin), un site
+ * que la compagnie a vu dit (`vue`), une rumeur fausse jamais ; et les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
  * poseur distingue, ou objectif de scène), à la pile (`en-cours`) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
  * par son titre, son récit (`texte`), son poseur désigné, son échéance au jour et, en cours, les jours qui restent avant
  * elle (`restant`), son montant au solde, le lieu que sa condition de solde vise (`position`), et son intrigue en cours
@@ -303,7 +313,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`), le geste qui déclare celle qui se déclare, et la sorte sous laquelle elle a été prise (`comme`). Les emplacements d'Ambition (`choix`,
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
- * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315
+ * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
@@ -367,11 +377,20 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       })),
     };
   });
-  const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
+  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).filter((r) => r.genre !== 'garnison' || !r.vue).map((r) => (r.genre !== 'prix' ? {
+    id: cleDeLaRumeur(r),
+    genre: r.genre,
+    sujet: sujetDe(s, r),
+    ...(r.neeA === undefined ? {} : { neeA: designeLeLieu(s.worldMap, r.neeA) }),
+    ...(r.genre === 'site' && r.vue ? { vue: r.vue } : {}),
+    jour: r.jour,
+  } : {
+    id: ['prix', r.table, r.rangee, r.sens, r.placeId].join('/'),
+    genre: r.genre,
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
     biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
     texte: texteDeLaRumeur(garanti(rangeeDeRumeur(r.rangee, r.table, cat), r.rangee, 'rangée de la table des rumeurs')),
-    jour: r.heardDay,
+    jour: r.jour,
   }));
   return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions], choix };
 }
@@ -380,7 +399,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
  * Les affaires du carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au
  * document qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
  */
-function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net'>) {
+function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameters<typeof decidingSeat>[0]) {
   const n = s.campaignNarratif;
   if (!n || !Object.keys(s.clues).length) return [];
   const document = documentDuNarratif(n);

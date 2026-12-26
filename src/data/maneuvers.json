@@ -978,6 +978,7 @@
           "note": "CRB 115 l.118"
         },
         "coutEnAvantage": 1,
+        "magic": true,
         "range": {
           "charOf": "force"
         },
@@ -1079,37 +1080,18 @@
         "trigger": "onHit",
         "on": "victime",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "value": 3
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "complexe"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "hurlement-de-la-bete-surmonte"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -1118,15 +1100,54 @@
                     {
                       "op": "condition",
                       "id": {
-                        "id": "brise"
+                        "id": "assourdi"
                       },
                       "value": 3
                     }
                   ]
                 }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "hurlement-de-la-bete-surmonte",
+                        "finDeRencontre": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       }
     ],
@@ -1134,7 +1155,7 @@
       "book": "middenheim",
       "page": 115
     },
-    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé.",
+    "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé ; réussi, il immunise contre ce hurlement jusqu’à la fin de la rencontre.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "hurlement"
@@ -1602,6 +1623,116 @@
     "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "tir-parfait-de-fanmaris",
+    "type": "maneuvers",
+    "label": "Tir parfait de Fanmaris",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "distance",
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "stake": "Selon le DR du Test : Localisation des Dégâts au choix, Atout Perforante, Coup Critique d’office, Atout Dévastatrice.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "visee",
+      "paliers": [
+        {
+          "dr": 1,
+          "localisationAuChoix": true
+        },
+        {
+          "dr": 2,
+          "atout": {
+            "id": "perforante"
+          },
+          "degatsSiDejaPorte": 2
+        },
+        {
+          "dr": 4,
+          "coupCritique": true
+        },
+        {
+          "dr": 6,
+          "atout": {
+            "id": "devastatrice"
+          },
+          "atoutSiDejaPorte": {
+            "id": "percutante"
+          }
+        }
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "defense-de-leitdorf",
+    "type": "maneuvers",
+    "label": "Défense de Leitdorf",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "melee",
+    "difficulty": "complexe",
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "stake": "Test remporté : l’auteur subit 1d10 Dégâts qui ignorent l’Armure. Test perdu : il subit un Coup Critique.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "engagement",
+      "acquisAdversesSuspendus": true
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onAttaquePerdue",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "aleatoire"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "envol-du-phenix",
