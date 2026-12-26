@@ -60,14 +60,19 @@ export function confierAuCoup(get: Get, set: SetFn, avantLeCoup: Combatant, effe
   return true;
 }
 
+/** La fenêtre de Destin `p`, ouverte ou en file, devient `neuve`. */
+export function remplacerLaFenetre(get: Get, set: SetFn, p: Fenetre, neuve: Fenetre): void {
+  const { pendingFateSave: tete, fateSaveQueue: file } = get();
+  set({ pendingFateSave: tete === p ? neuve : tete, fateSaveQueue: file.map((x) => (x === p ? neuve : x)) });
+}
+
 /** Confie `effet` à la fenêtre de Destin d'un coup que `duCoup` reconnaît, si son porteur peut encore l'éviter. */
 export function confierALaFenetre(get: Get, set: SetFn, duCoup: (p: FenetreDuCoup) => boolean, effet: EffetDuCoup): boolean {
   const { pendingFateSave: tete, fateSaveQueue: file, catalogue } = get();
   const porte = (p: Fenetre | null): p is FenetreDuCoup => p?.source === 'hit' && !p.tranchee && evitable(p.avantLeCoup, catalogue) && duCoup(p);
   const recue = [tete, ...file].find(porte);
   if (!recue) return false;
-  const avec: Fenetre = { ...recue, effets: [...(recue.effets ?? []), effet] };
-  set({ pendingFateSave: tete === recue ? avec : tete, fateSaveQueue: file.map((p) => (p === recue ? avec : p)) });
+  remplacerLaFenetre(get, set, recue, { ...recue, effets: [...(recue.effets ?? []), effet] });
   return true;
 }
 
