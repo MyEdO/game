@@ -640,7 +640,7 @@ import {
   estSuspendu,
   aAgiCeRound,
 } from './monde/combatants';
-import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, estVivante, partageLaVie } from '../engine/possession';
 import { detruireLaPossession } from './possessionsFlow';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort, sortARegler, sortInscrit } from './reglagesDIncantation';
@@ -3623,7 +3623,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
 }
 
 /** Le BALAYAGE UNIQUE des mises hors de combat et des morts (#5347) : `notifySlain` sur chaque acteur en jeu
- *  (`acteursEnJeu`), sur chaque héros placé hors de la rencontre (`herosPlaces`) et sur chaque bête suivie (`betesSuivies`, #6143, #7465), sauf le héros dont le Destin est en suspens (`destinEnAttente`, `avantLeCoupEnSuspens`, LDB 17 l.29), ses lignes au
+ *  (`acteursEnJeu`), sur chaque héros placé hors de la rencontre (`herosPlaces`) et sur chaque bête ou serviteur suivi (`betesSuivies`, #6143, #6536, #7465), sauf le héros dont le Destin est en suspens (`destinEnAttente`, `avantLeCoupEnSuspens`, LDB 17 l.29), ses lignes au
  *  journal. Une mort en suspens (`mortEnSuspens`, `hemorragieImmediate`) ouvre sa fenêtre au joueur qui tient son porteur (`jetSurfaced`) ; un
  *  porteur que personne ne tient dépense son Point d'office. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
@@ -12270,7 +12270,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   garderLesFichesDesPnj(get, set, fichesDesPnj);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
-  // voyage, `travelFlow.ts`) ; une bête, vive ou morte, garde son état de corps tel qu'il sort de la rencontre pour un
+  // voyage, `travelFlow.ts`) ; une bête ou un serviteur, vif ou mort, garde son état de corps tel qu'il sort de la rencontre pour un
   // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Focalisation et sa Dissipation d'avant la rencontre ; un engin reprend sa pièce telle que son poste la rend (MyEdO/game#7464) ;
   // une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
   const possessions = get().possessions;
@@ -12279,7 +12279,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const nextPossessions = possessions.map((p) => {
       const c = inBattleId(battle, p.uid);
       if (!c) return p;
-      if (p.nature === 'bete') {
+      if (estVivante(p)) {
         const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), focus: p.corps?.focus, dispel: p.corps?.dispel }, cat);
         if (suivante !== p) changed = true;
         return suivante;

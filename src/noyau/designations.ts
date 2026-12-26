@@ -134,7 +134,7 @@ export type IdDeMembre = string;
 /** Un porteur d'avancement : un membre de la compagnie du groupe, ou la bête d'un membre née en Personnage
  *  (`estNeeEnPersonnage`), le porteur des verbes d'achat de progression. ADE3 68 l.5 ; #7465 */
 export type IdDePorteurDAvancement = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête ou un serviteur qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -142,7 +142,7 @@ export type IdDeHerosPlace = string;
 export type IdDeCompagnie = string;
 /** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
 export type IdDeProfil = string;
-/** La cible d'un Sort incanté : un combattant ou une bête qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
+/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
 export type IdDeCibleDeSort = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;

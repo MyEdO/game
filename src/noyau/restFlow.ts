@@ -379,7 +379,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
   jouerLesClotures(get, set, reprise.suite);
 }
 
-/** La nuit des dormeurs du groupe et de ses bêtes (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
+/** La nuit des dormeurs du groupe, de ses bêtes et de ses serviteurs (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
  *  dit au journal rendu. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.296 ; LDB 21 l.95 ; #4804 */
 function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { party, catalogue } = get();
@@ -760,16 +760,20 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
   return contagion;
 }
 
-/** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 */
+/** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 ; LDB 66 l.14 */
 function effectuerLEntretienDeLaNuitReglee(
   get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[],
   couvert: Pick<Parameters<typeof runDailyUpkeep>[2], 'fedDaily' | 'nuitPayee'> = {},
 ): BuiltCascadeStep[] {
+  // Le second pas d'une nuit coupée à minuit n'ouvre pas de nuit d'écurie. LDB 66 l.14
+  const nuitOuverte = get().lastNightDay === dayIndex(get().gameTime);
   set({ lastNightDay: dayIndex(get().gameTime) });
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut,
+    maitresALAuberge: nuitOuverte ? [] : get().party.filter((h) => p.perHero[h.id] && toitDuCouchage(p.perHero[h.id].lodging) === 'auberge').map((h) => h.id),
+    onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();

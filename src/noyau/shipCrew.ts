@@ -350,7 +350,7 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaP
   ecrire,
 });
 
-/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes que l'entretien suit
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes et serviteurs que l'entretien suit
  *  (`betesEntretenues`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`).
  *  LDB 66 l.5 ; MyEdO/game#5302 ; #6306 */
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
@@ -360,10 +360,10 @@ export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   return [...porteursABord(get, set), ...betesEntretenues(s).filter(({ heros }) => !heros.dead).map(({ heros }) => porteurDeLaBete(get, set, heros)), ...reserve];
 }
 
-/** La bête `b` en porteur de maladies ; hors de la bataille, `touchActors` l'écrit dans sa possession. #6306 */
+/** La bête ou le serviteur `b` en porteur de maladies ; hors de la bataille, `touchActors` l'écrit dans sa possession. #6306 */
 const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get());
 
-/** Les bêtes vivantes qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacune sur sa copie en bataille.
+/** Les bêtes et serviteurs vivants qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacun sur sa copie en bataille.
  *  LDB 20 l.206 ; #6306 */
 export const porteursDesBetes = (get: Get, set: SetFn): PorteurABord[] =>
   betesALEntretien(get()).filter((b) => !b.dead).map((b) => porteurDeLaBete(get, set, b));

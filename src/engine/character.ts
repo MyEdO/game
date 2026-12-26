@@ -916,7 +916,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;
   if (idDeMutation) {
     const mutation = garanti(mutationById(idDeMutation, cat), idDeMutation, 'mutation de la variante');
-    rapprocherDesMutations(hero, () => attachMutation(hero, mutation, tablesDeCiblesDe(mutation).map(refusDuDe), cat), [], cat);
+    rapprocherDesMutations(hero, () => attachMutation(hero, mutation, tablesDeCiblesDe(mutation).map(refusDuDe), cat), null, cat);
   }
   return hero;
 }

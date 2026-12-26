@@ -1333,7 +1333,8 @@
             "standing": 5
           },
           "sousGarde": true,
-          "entretien": true
+          "entretien": true,
+          "ecurie": {}
         },
         "credit": {
           "minimum": 2400,
@@ -3706,7 +3707,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "ecurie": {}
         },
         "credit": {
           "minimum": 1200,
@@ -4297,6 +4299,9 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 1
+          },
+          "ecurie": {
+            "poste": "palefrenier"
           }
         },
         "credit": {
@@ -5101,6 +5106,9 @@
       {
         "id": "attelage",
         "label": "Un cheval de trait et un chariot",
+        "apporte": {
+          "ecurie": {}
+        },
         "biens": [
           {
             "modele": {
@@ -5440,7 +5448,8 @@
                 }
               }
             ]
-          }
+          },
+          "ecurie": {}
         },
         "credit": {
           "minimum": 1200,
@@ -6376,6 +6385,9 @@
       {
         "id": "betes-dressees",
         "label": "Trois bêtes dressées",
+        "apporte": {
+          "ecurie": {}
+        },
         "biens": [
           {
             "modele": {

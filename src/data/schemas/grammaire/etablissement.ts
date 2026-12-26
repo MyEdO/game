@@ -96,11 +96,14 @@ const suiteDeGainSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe(REGIMES_DU_MONDE).gameOp),
 }), { when: { label: 'condition' }, ops: { label: 'opérations' } }), ADMISSION);
 
+/** L'écurie bien approvisionnée d'un établissement, où ceux du poste `poste` soignent les bêtes. AA 09 l.15 ; ADE3 15 l.21 */
+const ecurieDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ poste: z.string().min(1).optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } } }), ADMISSION);
+
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
  *  lieu (`ravitaillementDuLieu`, positif s'il nourrit, négatif s'il consomme), ce que vaut un séjour au lieu
  *  (`auSejour`), les Sources de revenu qu'il ouvre (`sources`) ou relève (`releves`), et le Statut auquel il relève une Source au
  *  choix de qui le développe (`releveAuChoix`), l'atelier qu'il ouvre (`atelier`), l'aide de ses gens (`assistance`), ses avantages (`avantages`), les suites d'un gain
- *  (`auGain`), le seuil du d100 où se trouve une planque de ses investisseurs (`planque`), si ses biens sont à l'abri du vol (`sousGarde`) et réparés à chaque interlude (`entretien`). Lustria 86 l.30, l.82, l.90,
+ *  (`auGain`), le seuil du d100 où se trouve une planque de ses investisseurs (`planque`), si ses biens sont à l'abri du vol (`sousGarde`) et réparés à chaque interlude (`entretien`), et l'écurie qu'il ouvre (`ecurie`). Lustria 86 l.30, l.82, l.90,
  *  l.100 ; ADE3 06 l.40, l.46 ; ADE3 10 l.25 ; ADE3 11 l.19-23 ; ADE3 16 l.25 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
@@ -116,7 +119,8 @@ const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   sousGarde: z.literal(true).optional(),
   planque: z.number().int().min(1).max(100).optional(),
   entretien: z.literal(true).optional(),
-}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' }, atelier: { label: 'atelier' }, assistance: { label: 'Assistance de ses gens' }, avantages: { label: 'avantages' }, auGain: { label: 'à un gain' }, planque: { label: 'découverte d’une planque au d100' }, sousGarde: { label: 'biens à l’abri du vol' }, entretien: { label: 'biens réparés à l’interlude' } }), ADMISSION);
+  ecurie: ecurieDuNiveauSchema.optional(),
+}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' }, atelier: { label: 'atelier' }, assistance: { label: 'Assistance de ses gens' }, avantages: { label: 'avantages' }, auGain: { label: 'à un gain' }, planque: { label: 'découverte d’une planque au d100' }, sousGarde: { label: 'biens à l’abri du vol' }, entretien: { label: 'biens réparés à l’interlude' }, ecurie: { label: 'écurie' } }), ADMISSION);
 export type ApportDuNiveau = z.output<typeof apportDuNiveauSchema>;
 
 /** Le crédit d'un niveau, en sous de cuivre : l'apport minimal des héros qui empruntent le reste de son coût à un
@@ -314,12 +318,14 @@ export function refuserLesMarquesEtrangeres({ marques = [], niveaux = [] }: { ma
     juger(postes, 'un poste', m.poste?.promu === undefined ? [] : [m.poste.promu], ['marques', k, 'poste', 'promu']);
     juger(postes, 'un poste', m.gens?.map((p) => p.id), ['marques', k, 'gens']);
     juger(postes, 'un poste', m.apporte?.assistance && [m.apporte.assistance.poste], ['marques', k, 'apporte', 'assistance', 'poste']);
+    juger(postes, 'un poste', m.apporte?.ecurie?.poste === undefined ? [] : [m.apporte.ecurie.poste], ['marques', k, 'apporte', 'ecurie', 'poste']);
     m.exploitation?.forEach((ligne, i) => juger(ids, 'une marque', ligne.par, ['marques', k, 'exploitation', i, 'par']));
   });
   niveaux.forEach((n, k) => {
     juger(postes, 'un poste', n.personnel?.map((p) => p.id), ['niveaux', k, 'personnel']);
     n.amenagements?.forEach((a, i) => juger(ids, 'une marque', a.parmi, ['niveaux', k, 'amenagements', i, 'parmi']));
     juger(postes, 'un poste', n.apporte?.assistance && [n.apporte.assistance.poste], ['niveaux', k, 'apporte', 'assistance', 'poste']);
+    juger(postes, 'un poste', n.apporte?.ecurie?.poste === undefined ? [] : [n.apporte.ecurie.poste], ['niveaux', k, 'apporte', 'ecurie', 'poste']);
   });
   const portees = [...niveaux.map((n, k) => ({ apporte: n.apporte, path: ['niveaux', k, 'apporte'] })), ...marques.map((m, k) => ({ apporte: m.apporte, path: ['marques', k, 'apporte'] }))];
   const sources = portees.flatMap(({ apporte }) => (apporte?.sources ?? []).map((x) => x.id));

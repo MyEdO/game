@@ -26,7 +26,7 @@ const LOTS: number[][] = [
 ];
 
 function mutate(c: Combatant, rolls: number[], cat: Catalogue): Combatant {
-  for (const r of rolls) attacherLaMutation(c, mutationAt('physique', r, cat), [], [], cat);
+  for (const r of rolls) attacherLaMutation(c, mutationAt('physique', r, cat), [], null, cat);
   return c;
 }
 

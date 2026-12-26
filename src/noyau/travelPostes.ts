@@ -809,7 +809,7 @@ const etatsSoignesAuCamp = ({ camp }: DrARepartir, patient: Combatant, cat: Cata
   (camp?.soigne ? actesDeSoin(cat).filter((acte) => !estActeDuCorps(acte) && raisonDeModeDeSoin(patient, acte, cat) === null) : []);
 
 /** La dépense du `index`-ième camp de `camps`, `restant` retraits ou DR encore à dépenser ; un camp qui offre ses DR et a
- *  retiré un Exténué ne fait qu'en retirer. Les patients sont les voyageurs et les bêtes qui les suivent
+ *  retiré un Exténué ne fait qu'en retirer. Les patients sont les voyageurs, les bêtes et les serviteurs qui les suivent
  *  (`betesHorsRencontre`) ; un blessé que le camp ne soigne pas porte sa raison (`raisonDeModeDeSoin`). EDOC 08 l.180 ;
  *  LDB 09 l.260, l.521 ; VDM 13 l.548 ; Lustria 83 l.88 ; LSS 36 l.27 ; #4158 ; #7465 */
 function choixDuCamp(
