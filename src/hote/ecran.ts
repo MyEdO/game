@@ -204,6 +204,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
+  consigneDeLaCarte,
   etiquetteAuNiveau,
   LARGEUR_DU_PION,
   marqueAuNiveau,
@@ -590,7 +591,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   const s = revele ? f.surincantation : null;
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
-    ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
+    ligne('sort', f.zone?.aPoser ? f.sort : t('ecran.incantation.sort', { sort: f.sort, cible })),
     f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), dimensionsDeLaZone(f.zone.forme, echelleDe(etat.scene)), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
     f.ligne ? null : ligne('sansTest', t('cf.libelleSansTest')),
     l && l.genre !== 'test' ? jetDeLaLigne(etat, 'jet', l) : null,
@@ -2425,11 +2426,13 @@ export function zonesDuTour(
 const TON_DE_LA_FIN: Record<NonNullable<Combat['fin']>, Ton> = { victoire: 'reussite', defaite: 'echec', fuite: 'echec' };
 
 /** Ce que le panneau du combat dit hors de ses jauges, quand aucune fenêtre ne tient la main : pourquoi la barre est
- *  fermée, la fin du tour armée par un premier geste qui laisserait l'Action intacte (`finDeTourArmee`) ; la fin du
+ *  fermée, ce que la carte attend du joueur (`consigneDuCiblage`), la fin du tour armée par un premier geste qui laisserait l'Action intacte (`finDeTourArmee`) ; la fin du
  *  combat. */
-function avisDuCombat(c: Combat, fenetreOuverte: boolean, cat: Catalogue): Ligne[] {
+function avisDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat, fenetreOuverte: boolean, cat: Catalogue): Ligne[] {
+  const attendue = fenetreOuverte || c.fin ? null : consigneDeLaCarte(etat);
   return [
-    ...(c.barre.raison === null || fenetreOuverte ? [] : [ligne('raison', humanizeRefus(c.barre.raison, cat), 'alerte')]),
+    ...(attendue === null ? [] : [ligne('consigne', attendue)]),
+    ...(c.barre.raison === null || fenetreOuverte || attendue !== null ? [] : [ligne('raison', humanizeRefus(c.barre.raison, cat), 'alerte')]),
     ...(c.finDeTourArmee && !fenetreOuverte ? [ligne('finDeTourArmee', t('ecran.finDeTourArmee'), 'alerte')] : []),
     ...(c.fin && !fenetreOuverte ? [ligne('fin', t('ecran.fin', { issue: t(`ecran.fin.${c.fin}`) }), TON_DE_LA_FIN[c.fin])] : []),
   ];
@@ -2731,7 +2734,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     ...zonesDuTour(etat, c, fiche),
     'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
-    'combat.avis': c ? avisDuCombat(c, fenetre !== null, cat) : [],
+    'combat.avis': c ? avisDuCombat(etat, c, fenetre !== null, cat) : [],
     'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [a])) : [],
     'combat.offres': c ? offresDuCombat(etat, c) : [],
     'combat.rapides': rapides,

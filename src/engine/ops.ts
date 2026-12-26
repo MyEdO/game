@@ -1792,6 +1792,8 @@ export type RaisonSansObjet =
   | { motif: 'sortSousLeNi'; sort: string; dr: number; ni: number }
   /** Le Souffle dont le lanceur n'a pas de Type de Souffle (`DomainData.arcane`). LDB 47 l.509 */
   | { motif: 'souffleSansType' }
+  /** Le lanceur renonce à diriger son Sort jeté. LDB 47 l.28 */
+  | { motif: 'sortRenonce' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */

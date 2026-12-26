@@ -457,6 +457,19 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });
 
+  it('une étape de la création remontrée garde le défilement de ses listes', () => {
+    const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
+    const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
+    const racine = document.createElement('div');
+    const { afficher } = monterLaGestion(racine, DESSINS, () => {});
+    const montrer = () => afficher({ type: 'panneau', monde: null, refus: null, zones: zonesDeLEtat(o.partie.etat(), panneau) });
+    const liste = () => racine.querySelector<HTMLElement>('[data-piece="choix"] [data-defile], [data-piece="choix"][data-defile]')!;
+    montrer();
+    liste().scrollTop = 40;
+    montrer();
+    expect(liste().scrollTop).toBe(40);
+  });
+
   it('la page de gestion tient à part la section ouverte de la fiche et ce que le dossier d’un bien tient pressé : « Renommer » pressé au dossier, la fiche rouvre la section quittée (#7160)', () => {
     const { racine, afficher, vue, dossier } = gestionDUnBien();
     const ouverte = () => racine.querySelector('[data-piece="sections-du-heros"] .onglets .ruban')?.textContent?.trim();

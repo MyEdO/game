@@ -108,7 +108,7 @@ import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import { DeSansPorte, sourceAuxFaces, sourceSansDe } from '../rollSeam';
-import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation, refLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
 import {
   detachMutation,
@@ -817,7 +817,7 @@ function equiperDeLInventaire(
   const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
-  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
+  const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   for (const o of fiche.items) o.possessionDeDepart = c.id;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)

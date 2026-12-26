@@ -26,10 +26,9 @@ import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
-import { installerLesListesAChoisir } from '../kit/saisies';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
-import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
@@ -648,7 +647,6 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   scene = ecran;
   zones = new Map();
   brancherLesClics(ecran);
-  installerLesListesAChoisir();
   ecran.hidden = false;
   const vivante = 'partie' in source;
   ecran.innerHTML = `<div class="combat-ecran">
@@ -881,7 +879,8 @@ function viserLeSol(ev: MouseEvent | null) {
 const PRES_DU_POINT = 0.4;
 
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
- *  même point le joue. Sur un sol en cases, la case se dit au survol et le clic y marche ; le toucher, de même. */
+ *  même point le joue. Sur un sol en cases, la case se dit au survol, la zone en pose s'y montre
+ *  (`montrerLaZone`), et le clic la joue ; le toucher, de même. */
 function suivreLeCurseur(champ: HTMLElement) {
   let dernier: PointerEvent | null = null, touchee: Element | null = null;
   const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
@@ -894,6 +893,10 @@ function suivreLeCurseur(champ: HTMLElement) {
       if (ici && auSol()) viserLeSol(ici);
     });
     dernier = ev;
+  });
+  champ.addEventListener('mouseover', (ev) => {
+    const partie = enCours?.scene === scene && !plateau?.libre ? enCours.vivant?.partie : undefined;
+    if (partie) montrerLaZone($('.plateau'), partie.partie.etat(), (ev.target as Element).closest<HTMLElement | SVGElement>('.plateau [data-jeu]'));
   });
   champ.addEventListener('pointerleave', (ev) => {
     dernier = null;

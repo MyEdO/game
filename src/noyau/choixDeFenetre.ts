@@ -67,6 +67,7 @@ import {
 } from '../engine/money';
 import { identitesDuTalent, type SensDuStatut } from '../engine/social';
 import { bourseOf } from '../engine/bourse';
+import { resoudreLePrix } from './bourseFlow';
 import type { FavorLevel } from '../engine/favor';
 import { refKey } from '../engine/careerSlots';
 import { competencesDeLAtelier, entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
@@ -125,6 +126,7 @@ import {
   etablitUneIdentite,
   identitesAEmprunter,
   coutDeLIdentite,
+  coutDeReputation,
   metierDeLOuvrage,
 } from './verdictsDInterlude';
 import {
@@ -1048,33 +1050,38 @@ export const OUVERTS_DU_CHOIX = {
   },
 } as const satisfies OuvertsDuChoix;
 
-/** Les gages d'une semaine que coûte chaque Activité qui engage quelqu'un (Effet `engagerAGages`), l'expert que connaît le
- *  héros `pid` compris. LDB 75 l.5 ; CRB 101 l.13 */
-const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
+/** Ce que coûte chaque Activité au héros `pid` : son prix (`ActivityDef.prix`), sa Réputation (`coutDeReputation`), ou les gages d'une
+ *  semaine de qui elle engage (Effet `engagerAGages`), l'expert qu'il connaît compris. LDB 23 l.228-234 ; LDB 75 l.5 ; CRB 101 l.13 */
+const coutsDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
   const cat = catalogueDu(s);
-  const expert = membreParId(s, pid)?.expertConnu;
+  const h = membreParId(s, pid);
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
+    if (def.prix) return [[def.id, { prix: resoudreLePrix(s, def.prix, pid).montant }] as const];
+    if (h && def.resolver === 'reputation') return [[def.id, { prix: fromBrass(coutDeReputation(s, h, def.id)) }] as const];
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
       if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && 'entite' in n.effet.personne)) return;
-      const personne = n.effet.personne === 'expert' ? expert : n.effet.personne;
+      const personne = n.effet.personne === 'expert' ? h?.expertConnu : n.effet.personne;
       if (personne) engages.push(personne);
     });
     return engages.length ? [[def.id, { prix: gagesDeLaPersonne(engages[0], cat) }] as const] : [];
   }));
 };
 
-/** La Faveur qu'engager la gravure composée par le héros `pid` doit à qui prête son atelier (`metierDeLOuvrage`). DPG 33 l.7 */
-const faveurDeLaGravure = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
+/** Ce que coûte au héros `pid` de pratiquer l'Activité composée : la Faveur due à qui prête l'atelier d'une gravure (`metierDeLOuvrage`), sinon
+ *  le coût de l'Activité (`coutsDesActivites`). DPG 33 l.7 */
+const coutDeLaPratique = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
   const cat = catalogueDu(s);
   const lu = composee(s, pid, aGraver, cat);
   const metier = lu && metierDeLOuvrage({ ...s, catalogue: cat }, lu.h, lu.def, undefined);
-  return new Map(metier && 'faveur' in metier && metier.faveur ? [['true', { faveur: metier.faveur }]] : []);
+  const activite = s.interlude?.perHero[pid]?.composition?.activite;
+  const cout = metier && 'faveur' in metier && metier.faveur ? { faveur: metier.faveur } : activite && coutsDesActivites(s, pid).get(activite);
+  return new Map(cout ? [['true', cout]] : []);
 };
 
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  activite: gagesDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: faveurDeLaGravure,
+  activite: coutsDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée
