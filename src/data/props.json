@@ -51109,12 +51109,12 @@
     "label": "Caisse à claire-voie",
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : une caisse de bois à hauteur de taille — même matière et même hauteur que la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour les lattes espacées de la caisse en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -51155,12 +51155,12 @@
     "label": "Tonneau ouvert",
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : un fût de bois à hauteur de taille EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour les douves du tonneau en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -51336,12 +51336,12 @@
     "searchable": true,
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : un comptoir de bois à hauteur de poitrine EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81) · rayon maison de 10 m calé sur la bougie (LDB 74 l.43)",
     "light": {
       "radiusM": 10,
       "tone": "chandelle"
@@ -51719,12 +51719,12 @@
         }
       ]
     },
-    "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "panier-de-rouleaux",
@@ -51835,12 +51835,12 @@
     "searchable": true,
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : un comptoir de bois à hauteur de poitrine EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -52168,12 +52168,12 @@
     "searchable": true,
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : un comptoir de bois à hauteur de poitrine EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -52418,12 +52418,12 @@
         }
       ]
     },
-    "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "fresque-de-la-dame",
@@ -52898,12 +52898,12 @@
         }
       ]
     },
-    "maison": "rayon maison : l’autel PORTE des cierges de veille — sous l’étalon de la bougie (LDB 74 l.43 : 10 m), leur flamme abritée par la niche",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : l’autel PORTE des cierges de veille — sous l’étalon de la bougie (LDB 74 l.43 : 10 m), leur flamme abritée par la niche"
   },
   {
     "id": "ecu-aux-fleches",
@@ -52985,12 +52985,12 @@
         }
       ]
     },
-    "maison": "rayon maison : un grand cierge — un cran au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : un grand cierge — un cran au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "table-aux-cierges",
@@ -53035,12 +53035,12 @@
         }
       ]
     },
-    "maison": "rayon maison : des cierges fondus, au bout de leur mèche — sous l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : des cierges fondus, au bout de leur mèche — sous l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "ecu-a-l-epee",
@@ -53184,12 +53184,12 @@
         }
       ]
     },
-    "maison": "rayon maison : aucun folio ne chiffre un feu de temple — au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m), une vasque d’un mètre et demi brûlant à ciel ouvert",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : aucun folio ne chiffre un feu de temple — au-dessus de l’étalon de la bougie (LDB 74 l.43 : 10 m), une vasque d’un mètre et demi brûlant à ciel ouvert"
   },
   {
     "id": "tete-de-loup-de-pierre",
@@ -53330,12 +53330,12 @@
         }
       ]
     },
-    "maison": "rayon maison : la rampe PORTE des chandelles — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
       "book": "livre-de-base",
       "page": 308,
       "note": "LDB 74 l.43 « Bougie »"
-    }
+    },
+    "maison": "rayon maison : la rampe PORTE des chandelles — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
     "id": "rideau-rouge",
@@ -53639,12 +53639,12 @@
     "searchable": true,
     "solid": true,
     "cover": "moyenne",
-    "maison": "couvert maison : un comptoir de bois à hauteur de poitrine EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
     "source": {
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
+    "maison": "Couverture moyenne retenue pour le panneau du guichet en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
