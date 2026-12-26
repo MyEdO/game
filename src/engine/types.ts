@@ -1999,7 +1999,7 @@ export interface Combatant {
    *  (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`), et ce qu'elle donne en combat (`stationTenue`,
    *  `noyau/monde/shipPostes.ts`). Jamais inférée d'un rôle ni d'une Compétence : la scène la déclare,
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`) ; sans défaut, sauf à bord d'un appareil en
-   *  vol à l'entrée en combat (`logerLEquipageEnVol`). Orthogonale à `shipRole`. */
+   *  vol (`stationsDOffice`), à l'entrée en combat comme en voyage. Orthogonale à `shipRole`. */
   station?: string;
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */

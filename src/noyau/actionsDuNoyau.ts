@@ -214,6 +214,10 @@ export interface VerbesDeLaBarre {
   decoller: () => void;
   /** Il le pose. DPG 29 l.21, l.58 */
   sePoser: () => void;
+  /** Il le fait monter de son Mouvement, sans Test (`altitudeDuMouvement`). DPG 28 l.19 */
+  prendreDeLAltitude: () => void;
+  /** Il le fait descendre. DPG 28 l.19 */
+  perdreDeLAltitude: () => void;
   /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
   eteindreLaCoque: () => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */

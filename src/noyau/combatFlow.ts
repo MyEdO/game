@@ -1108,7 +1108,7 @@ import {
   prendreLeMouvementDuPilote,
   tirerALaVapeur,
 } from './airVoyageFlow';
-import { estUnAeronef } from '../engine/airNavigation';
+import { estUnAeronef, PIEDS_PAR_YARD } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
@@ -1863,9 +1863,6 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   }
   return null;
 }
-
-/** Les pieds d'un yard, l'unité de la Portée d'une bombe larguée. DPG 27 l.115 */
-const PIEDS_PAR_YARD = 3;
 
 /** La hauteur d'où `c` largue, à l'unité de la Portée de sa pièce. DPG 27 l.115 */
 const hauteurDeLargage = (c: Pick<Combatant, 'altitude'>): number => (c.altitude ?? 0) / PIEDS_PAR_YARD;
@@ -15835,12 +15832,24 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
 }
 
+/** L'IA mène la coque `ship` au tour de `meneur` (`manoeuvrerLaCoque`), puis reprend de l'altitude d'un Mouvement encore entier
+ *  quand une perte l'écraserait (`perteSansDanger`), sauf accolé à un adversaire. Rend `true` quand la bordée est partie. DPG 28 l.19 ; EER 014 l.109 */
+function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
+  if (manoeuvrerLaCoque(get, set, ship, meneur)) return true;
+  const { battle, scene, catalogue: cat } = get();
+  const coque = inBattleId(battle, ship.id);
+  if (!coque?.altitude || battle!.movementUsed || combatAdvanceBlocked(get()) || perteSansDanger(get, coque)) return false;
+  const accole = battle!.combatants.some((c) => campOf(c) !== campOf(coque) && !isOutOfAction(c, cat) && !!c.pos && auContact(scene, coque, c, cat));
+  if (!accole) jouerSousLePiloteIA(get, meneur, (a) => a.prendreDeLAltitude());
+  return false;
+}
+
 /** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
  *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), à défaut met sa cible
  *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
  *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Sa cible est de celles que le dieu
  *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
-function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
+function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
   const scene = get().scene!;
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
@@ -15890,9 +15899,10 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   }
   const { net, gameTime } = get();
   if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
-  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(portee, porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
+  if (!virage && !voulue) return false;
+  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   manoeuvrerParLeBarreur(get, set, ship.id, virage, Math.min(voulue, perteSansDanger(get, ship) ? distanceMaximaleEnVol(get, ship) : mouvementEnVol(get, ship)));
   return false;
 }

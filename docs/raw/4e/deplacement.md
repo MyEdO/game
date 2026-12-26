@@ -3881,7 +3881,8 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 - **CO** : le prix. **Éq.**, l'équipage : combien de gens formés il faut pour bien la conduire. (DPG 28 l.19)
 - **Charge** : l'Encombrement qu'elle porte sans peine. −1 aux Tests de conduite par tranche de 10 % en trop. (DPG 28 l.19)
 - **E**, l'Endurance, et **B**, les Blessures. (DPG 28 l.19)
-- **Mvt** : son Mouvement en combat. En voyage, c'est sa vitesse en milles par heure, 1,6 km chacun. (DPG 28 l.19)
+- **Mvt** : son Mouvement en combat. Le livre le lit aussi en milles par heure, 1,6 km chacun, en voyage. (DPG 28 l.19)
+- **En voyage**, le jeu compte ce Mouvement en kilomètres par heure, comme pour tout véhicule. (LDB 51 l.193)
 
 #### Conduire une machine › Quand faire un Test
 
