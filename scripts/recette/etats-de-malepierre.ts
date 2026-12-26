@@ -53,7 +53,7 @@ function bande({ n, offres }: { n: number; offres: number }) {
     'fondation.membres': figures('clan-eshin', n).map((id, i) => entite(`membre/${i}`, NOM, [
       ligne('metier', i ? `${METIERS[i]} · 1 CO 14/11 la semaine` : 'Votre chef'), portraitDe(id), geste(`fiche/${i}`, 'Ouvrir la fiche'), geste(`renvoyer/${i}`, 'Renvoyer')])),
     'fondation.recrues': figures('bande-de-mordheim', offres).map((id, i) => entite(`recrue/${i}`, METIERS[i]!, [
-      ligne('reste', '12 à recruter'), ligne('gages', '1 CO 14/11 la semaine'), portraitDe(id), geste(`engager/${i}`, 'Engager')])),
+      ligne('reste', '12 à recruter'), ligne('gages', '19 CO 14/11, puis 1 CO 14/11 la semaine'), portraitDe(id), geste(`engager/${i}`, 'Engager')])),
   }, dessins, { decor, geste: { id: 'commencer', libelle: 'Entrer dans la cité', refus: null } });
 }
 
@@ -87,7 +87,7 @@ page.dataset.theme = 'gestion';
 page.classList.add('page-de-campagne');
 page.innerHTML = '<section class="joueur-de-campagne"><div class="vue"></div></section>';
 const vue = page.querySelector<HTMLElement>('.vue')!;
-const poser = installerLaPage();
+const poser = installerLaPage('malepierre');
 const dessins = dessinsDeLaPage(etat);
 const decor = dessins.paysage(['ruine-corrompue']);
 const ECRANS = { faction, bande, table };

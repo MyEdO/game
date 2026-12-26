@@ -341,6 +341,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
    *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
   affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
+  /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
+   *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
+  designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
+  fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;

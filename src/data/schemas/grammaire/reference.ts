@@ -228,10 +228,17 @@ export const francTireurSchema = nommerChamps(z.strictObject({
 });
 export type FrancTireur = z.infer<typeof francTireurSchema>;
 
-/** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), ou un franc-tireur (MyEdO/game#5215). */
+/** Une créature qui n'apporte aucun équipement : sa prime d'engagement, en semaines de ses gages. MyEdO/game#7875 */
+const primeEnSemainesSchema = nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), {
+  semaines: { label: 'prime d’engagement', hint: 'En semaines de ses gages' },
+});
+
+/** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), un franc-tireur (MyEdO/game#5215), ou une prime
+ *  seule (MyEdO/game#7875). */
 export const embaucheSchema = z.union([
   nommerNoeud(baremeDEmbaucheSchema, { nom: 'bareme', label: 'au barème' }),
   nommerNoeud(francTireurSchema, { nom: 'francTireur', label: 'franc-tireur' }),
+  nommerNoeud(primeEnSemainesSchema, { nom: 'prime', label: 'à prime' }),
 ]);
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou

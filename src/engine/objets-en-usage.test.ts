@@ -77,8 +77,8 @@ it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 04
   expect([combatTestPenalty(c, { skill: 'resistance', contexte }, cat), combatTestPenalty(c, { skill: 'resistance' }, cat)]).toEqual([10, 0]);
 });
 
-it('se met en usage l’objet à passif ou à effet, pas les autres', () => {
-  expect(['manteau', 'coupe', 'caillou'].map((id) => seMetEnUsage(recevoir(id), trappingDuCatalogue(cat), cat))).toEqual([true, true, false]);
+it('se met en usage l’objet à passif ou à effet, pas les autres, ni celui dont l’effet joue sans usage', () => {
+  expect(['manteau', 'coupe', 'caillou', 'malepierre-brute'].map((id) => seMetEnUsage(recevoir(id), trappingDuCatalogue(cat), cat))).toEqual([true, true, false, false]);
 });
 
 describe('ce que pose la boisson (ADE II 04 l.503)', () => {

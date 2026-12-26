@@ -871,7 +871,10 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
 };
 
 /** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
-export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+export const objetsAPrix = (c: Pick<Combatant, 'items'>, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+
+/** La valeur de l'équipement de `c` en sous de cuivre (`objetsAPrix`, `valeurDeLObjet`). */
+export const valeurDeLEquipement = (c: Pick<Combatant, 'items'>, cat: Catalogue): number => objetsAPrix(c, cat).reduce((somme, i) => somme + valeurDeLObjet(i, cat), 0);
 
 /** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
 export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && estMagique(i, cat));
@@ -1239,7 +1242,7 @@ export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProces
 /** L'objet se met en usage sur la fiche : il se porte (`isWearable`), ou il sert à son porteur tant qu'il l'emploie, par ses
  *  passifs ou ses effets déclenchés. ADE II 04 l.494-505 */
 export function seMetEnUsage(it: GabaritDObjet, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.length));
+  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.some((e) => !e.memeRange)));
 }
 
 /** L'objet `it` de `c` lui sert-il : ce qui se porte ne vaut que porté, le reste vaut possédé. DSLF 125 l.16 ; MDG 14 l.275 */

@@ -372,7 +372,7 @@ describe('un porteur mort', () => {
 
 describe('le Codex dit la période en français', () => {
   it.each([
-    [{ minutes: 1 }, 'Toutes les minutes'], [{ minutes: 10 }, 'Toutes les 10 minutes'],
+    [{ minutes: 1 }, 'Toutes les minutes'], [{ minutes: 10 }, 'Toutes les 10 minutes'], [{ minutes: 11520 }, 'Tous les 8 jours'],
     [{ jours: 1 }, 'Au début de chaque jour'], [{ jours: 3 }, 'Tous les 3 jours'],
     [{ semaines: 1 }, 'Au début de chaque semaine'], [{ semaines: 2 }, 'Toutes les 2 semaines'],
     [{ mois: 1 }, 'Au début de chaque mois'], [{ mois: 2 }, 'Tous les 2 mois'],

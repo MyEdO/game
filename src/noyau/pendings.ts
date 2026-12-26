@@ -2079,9 +2079,9 @@ export type Cloture =
   | { verbe: 'accueillirEnScene' }
   /** Le combat demandé pendant les naissances de la scène (`confierAuxNaissances`). #7589 */
   | { verbe: 'lancerLeCombat'; rencontre: string; onVictory?: Flow; opts?: Parameters<import('./machinerieDuNoyau').MachinerieDuNoyau['lancerLeCombat']>[2] }
-  /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA.
-   *  #7589 */
-  | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('./monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true }
+  /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA ;
+   *  `pxSeuls` : sans acheter ses objets. #7589 ; MyEdO/game#7875 */
+  | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('./monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true; pxSeuls?: true | undefined }
   /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combatFlow.ts`).
    *  MDG 15 l.161-164, l.176-178 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
@@ -2365,6 +2365,7 @@ export interface CascadeStepMeta {
     | ColonnesDeMutation
     | CoupALocaliser
     | CoupRetenu
+    | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CritiqueDeStructureDu
     | CoutChiffre
@@ -2627,8 +2628,9 @@ export interface CascadeStepMeta {
   /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */
   contact?: import('../engine/contacts').RefDeContact;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
-   *  MyEdO/game#7191 */
+   *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
   compagnies?: string[];
+  allies?: string[];
   /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne.ts`). ADE II 08 l.124 */
   roundDeBataille?: number;
   /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
@@ -2645,6 +2647,8 @@ export interface CascadeStepMeta {
   doit?: boolean;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
+  /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
+  pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
   /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
   transmetteur?: import('../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */

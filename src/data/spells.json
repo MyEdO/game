@@ -4730,7 +4730,7 @@
                 "ops": [
                   {
                     "op": "grantWeapon",
-                    "label": "Aethyric Arms",
+                    "label": "Arme aethyrique",
                     "chooseForm": true,
                     "profilDeLaForme": true,
                     "formesDe": {
@@ -7525,7 +7525,7 @@
                   },
                   {
                     "op": "grantNaturalWeapon",
-                    "label": "Bite",
+                    "label": "Morsure",
                     "damage": 1,
                     "plusBF": true
                   },
@@ -8414,7 +8414,7 @@
                 "ops": [
                   {
                     "op": "grantWeapon",
-                    "label": "Amber Talons",
+                    "label": "Serres d'ambre",
                     "damage": 4,
                     "plusBF": true,
                     "subType": {
@@ -18572,7 +18572,7 @@
                           "id": "athletisme"
                         },
                         "difficulty": "difficile",
-                        "label": "Forest of Thorns",
+                        "label": "Forêt d'épines",
                         "gate": {
                           "kind": "not",
                           "of": {

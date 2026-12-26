@@ -2469,6 +2469,11 @@ export interface Combatant {
   /** PX gagnés en jeu depuis qu'il est joué, dépensés ou non (`crediterLesPx`) : la moitié en revient au prochain héros de
    *  son joueur quand il prend sa retraite, ou à sa mort si une sorte d'Ambition le dit. LDB 05 l.800 ; DPG 22 l.73 */
   xpGagnes?: number;
+  /** Les rencontres du tour de campagne auxquelles il a survécu debout au départ, sous `ReglageDuTour.lieutenants`
+   *  (`compterLaBataille`). MyEdO/game#7875 */
+  batailles?: number;
+  /** Suit-il son plan d'office, sous `ReglageDuTour.planDOffice` ; absent, selon son rang (`suitDOffice`). MyEdO/game#7875 */
+  suitSonPlan?: boolean;
   /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante), d'un
    *  héros comme d'un PNJ (Augmentations d'auteur, de gabarit, de parcours) ; le nombre d'Augmentations achetées s'en
    *  dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine. LDB 07 l.45 ; CRB 045 l.15 ; EDO 11 l.19 */

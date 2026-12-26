@@ -39,9 +39,9 @@ export const MONDE: MondeAMontrer = {
     }),
   ],
   compagnies: [
-    { id: 'lanciers', nom: 'Les Lanciers Gris', faction: { id: GUILDE, nom: 'La Guilde du Sel' }, membres: [{ id: 'l1', nom: 'Ulla', carriere: 'Soldat' }, { id: 'l2', nom: 'Rolf', carriere: null }], ou: { lieu: lieuDeTest('bourg') } },
-    { id: 'garde', nom: 'La Garde', faction: { id: LIGUE, nom: 'La Ligue' }, membres: [{ id: 'g1', nom: 'Hanna', carriere: 'Garde' }], ou: { lieu: lieuDeTest('bourg') } },
-    { id: 'colonne', nom: 'La Colonne', faction: null, membres: [], ou: { marche: { route: 'bourg-gue', de: lieuDeTest('bourg'), vers: lieuDeTest('gue'), depart: 0, arrivee: 600, part: 0.25 } } },
+    { id: 'lanciers', nom: 'Les Lanciers Gris', faction: { id: GUILDE, nom: 'La Guilde du Sel' }, membres: [{ id: 'l1', nom: 'Ulla', carriere: 'Soldat' }, { id: 'l2', nom: 'Rolf', carriere: null }], effectif: 2, ou: { lieu: lieuDeTest('bourg') } },
+    { id: 'garde', nom: 'La Garde', faction: { id: LIGUE, nom: 'La Ligue' }, membres: [{ id: 'g1', nom: 'Hanna', carriere: 'Garde' }], effectif: 1, ou: { lieu: lieuDeTest('bourg') } },
+    { id: 'colonne', nom: 'La Colonne', faction: null, membres: [], effectif: 0, ou: { marche: { route: 'bourg-gue', de: lieuDeTest('bourg'), vers: lieuDeTest('gue'), depart: 0, arrivee: 600, part: 0.25 } } },
   ],
   routes: [
     { route: 'bourg-gue', de: 'bourg', vers: 'gue', trace: [{ x: 0.2, y: 0.3 }, { x: 0.5, y: 0.5 }], depuisIci: false },
