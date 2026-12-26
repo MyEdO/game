@@ -581,17 +581,17 @@ Mouvement 4 Marche 8 Course 16
 
 #### COMP. GROUPÉES ET AVANCÉES
 
-|     |    |              | Aug. Comp. |
-|-----|----|--------------|------------|
-| Int | 47 | 10           | 57         |
-| CC  | 32 | 5            | 37         |
-| Soc | 27 | 5            | 32         |
-| Int | 47 | 5            | 52         |
-| Int | 47 | 5            | 52         |
-| Int | 47 | 5            | 52         |
-| Int |    |              | 50         |
-|     |    |              |            |
-|     |    | Carac.<br>47 | 3          |
+| Nom                        |     | Carac. |    | Aug. Comp. |
+|----------------------------|-----|--------|----|------------|
+| Art (Écriture)             | Int | 47     | 10 | 57         |
+| Corps à corps (Escrime)    | CC  | 32     | 5  | 37         |
+| Divertissement (Narration) | Soc | 27     | 5  | 32         |
+| Langue (Classique)         | Int | 47     | 5  | 52         |
+| Recherche                  | Int | 47     | 5  | 52         |
+| Savoir (Héraldique)        | Int | 47     | 5  | 52         |
+| Savoir (Reikland)          | Int | 47     | 3  | 50         |
+
+
 
 #### POSSESSIONS
 

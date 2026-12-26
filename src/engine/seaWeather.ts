@@ -1,4 +1,4 @@
-/** MDG 13 l.162-306 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
+/** MDG 13 l.162-306 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
 import type { z } from 'zod';
 import type { SeaWeatherData } from '../data';
 import { garanti } from '../lib/garanti';
@@ -93,10 +93,10 @@ export function windAspect(heading: WindDirection, windFrom: WindDirection): Win
 }
 
 /** Gréement du navire modulant l'EFFET DU VENT : `clinfoc` = tableau ALTERNATIF de l'Amélioration Clinfoc
- *  (MDG 12 l.256-264) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
+ *  (MDG 12 l.258-266) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
 export type SailRigging = 'none' | 'clinfoc' | 'greement';
 
-/** MDG 13 l.274-286 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
+/** MDG 13 l.274-286 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
 export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none', cat: Catalogue): WindEffectCell {
   const donnees = meteoDeMer(cat, force);
   const vent = ficheMer('vents', donnees.vents, force);

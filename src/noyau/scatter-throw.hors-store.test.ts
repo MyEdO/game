@@ -12,6 +12,7 @@ import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,13 +62,13 @@ describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.144-151)', ()
 
   it('tir de LANCER raté → ses deux dés de Dispersion, direction puis distance', () => {
     setBattle([hero({ weapons: [thrown] }), enemy({})]);
-    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], thrown, missRes());
+    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], thrown, missRes(), { suite: { passe: PASSE } });
     expect(draineEtapes(banc.getState, 20, poseSurDeNonTombe(4)).map((e) => e.kind)).toEqual(['dispersionDe', 'dispersionDe']);
   });
 
   it('tir d’ARC raté → AUCUNE Dispersion (Groupe Arc, pas une arme lancée)', () => {
     setBattle([hero({ weapons: [bow] }), enemy({})]);
-    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], bow, missRes());
+    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], bow, missRes(), { suite: { passe: PASSE } });
     expect(draineEtapes(banc.getState, 20, poseSurDeNonTombe(4)).map((e) => e.kind)).toEqual([]);
   });
 });

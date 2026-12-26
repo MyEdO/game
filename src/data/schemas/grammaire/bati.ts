@@ -283,6 +283,8 @@ const champsDuDrap = {
   tailleDeLEmbleme: z.number().positive(), orle: enumNomme({ complet: 'Sur tout le tour', bas: 'Au bas seulement' }).optional(),
 };
 const libellesDuDrap: MetaDesChamps<typeof champsDuDrap> = { x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 3.9 }, z: { label: "profondeur de pose", neuve: 0.12 }, w: { label: "largeur", neuve: 0.845 }, h: { label: "hauteur", neuve: 2.724 }, embleme: { label: "emblème" }, couleur: { label: "couleur de l’étoffe", neuve: '#182b48', texte: { regime: 'technique' } }, parti: { label: "couleur de la moitié droite, si l’étoffe est partie", texte: { regime: 'technique' } }, decoupe: { label: "découpe" }, tailleDeLEmbleme: { label: "taille de l’emblème", neuve: 0.78, hint: "Le côté de l’emblème, en mètres, centré à 45 % de la hauteur" }, orle: { label: "orle d’or" } };
+/** Un drap au mur, posé en mètres au repère de son côté. */
+export const drapSchema = nommerChamps(z.strictObject(champsDuDrap), libellesDuDrap);
 
 /** Les champs d'une maison marchande propres à son contour ou à ses liaisons dans la ville : jamais copiés d'un modèle.
  *  Une clé des deux formes ne compile pas. */
@@ -296,7 +298,7 @@ const champsDuContour = {
     vers: z.string().min(1), coude: pointDuReleveSchema.optional(), passageVoute: z.boolean().optional(), largeurDuPassageM: z.number().positive().optional(), sansRonde: z.boolean().optional(),
     faceDesChamps: nommerChamps(z.strictObject({
       cote: enumNomme({ gauche: 'À gauche', droite: 'À droite' }),
-      bannieres: z.array(nommerChamps(z.strictObject(champsDuDrap), libellesDuDrap)).min(1).optional(),
+      bannieres: z.array(drapSchema).min(1).optional(),
     }), { cote: { label: 'côté, en allant vers la tour reliée' }, bannieres: { label: 'bannières, leur abscisse depuis le milieu du mur' } }).optional(),
   }), {
     vers: { label: 'tour reliée', texte: { regime: 'technique' } }, coude: { label: 'coude' }, passageVoute: { label: 'passage voûté' }, largeurDuPassageM: { label: 'largeur de son arche en mètres, d’une tour à l’autre à défaut', neuve: 6 },

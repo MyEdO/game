@@ -91,7 +91,7 @@ export function progresDuRound(
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
- *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
+ *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.464 */
 export function progresDeRecharge(
   jet: { success: boolean; sl: number; isDouble: boolean }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {

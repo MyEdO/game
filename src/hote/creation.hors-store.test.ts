@@ -13,6 +13,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import {
   acquisDuBrouillon,
+  apresLeGeste,
   etatInitialDuJeu,
   pagesAtteignables,
   pagesDeCreation,
@@ -29,7 +30,7 @@ import {
   especesOffertes,
   languesDEspece,
   newDraft,
-  pettySpellQuota,
+  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
@@ -39,7 +40,7 @@ import {
   withEvenCareerSkillAdvances,
   tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
-  withPettySpellToggled,
+  withSortChoisi,
   avecLeSecondLancer,
   withCareer,
   withCareerTalent,
@@ -237,7 +238,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(augmentation.libelle).toMatch(/^Augmenter /);
     expect(de<Choix>(soldat(), 'chars', 'destin').libelle).toBe('Destin');
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
-    expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${pettySpellQuota(sorcier)} sorts)`);
+    expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${choixDeSortsDuBrouillon(sorcier)[0].quota} sorts)`);
   });
 
   it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 05 l.484)', () => {
@@ -286,11 +287,21 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.714)', () => {
+  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 03 l.600)', () => {
+    const d = avecLesTalents(soldat());
+    const [x] = speciesTalentRandomDrawn(d);
+    const echange = de<Choix>(d, 'skills.talents', `echange/${x.adresse}`);
+    expect(echange.libelle).toBe('Abandonner ce Talent');
+    expect(echange.valeurs.map((v) => [v.libelle, v.presse])).toEqual([['Le garder', true], ['Psychométrie (+5)', false]]);
+    const cede = apresLeGeste(d, (echange.valeurs[1].jeu as { creation: GesteDuBrouillon }).creation);
+    expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
+  });
+
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.715)', () => {
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
-    const quota = pettySpellQuota(sorcier);
+    const quota = choixDeSortsDuBrouillon(sorcier)[0].quota;
     const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];
-    const un = withPettySpellToggled(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
+    const un = withSortChoisi(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
     const reste = de<Choix>(un, 'skills.talents', 'sorts').page!.elements.find((e): e is Jauge => e.id === 'reste')!;
     expect([reste.libelle, reste.courant, reste.max]).toEqual([t('crea.vue.aRepartir'), quota - 1, quota]);
   });

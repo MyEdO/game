@@ -52,7 +52,7 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
 
     banc.setState({ battle: { ...jeu().battle!, preview: { kind: 'attaque', targetId: cache.id } } });
     const horsFenetre = sauvegarde();
-    castSpell(jeu, banc.setState, sorcier, soldat, 'colerique');
+    castSpell(jeu, banc.setState, sorcier, soldat, 'colerique', null);
     jeu().jetLancer('incantation');
     const pc = jeu().pendingCast!;
     banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });

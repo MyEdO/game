@@ -232,7 +232,7 @@ La Robe Scintillante produit une série de reflets iridescents étourdissants à
 
 # **LE DOMAINE DU MÉTAL**
 
-<span id="page-77-0" data-folio="74"></span>contre les ennemis qui portent des armures en métal. Les Sorts infligeant des Dégâts ignorent les Points d'Armure des armures métalliques et imposent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée. Donc, si votre Sort frappe un Bras protégé par une armure métallique égale à 2 PA, il inflige +2 Dégâts supplémentaires et ignore les PA.
+<span id="page-77-0" data-folio="74"></span>Le vent de *Chamon* est dense et s'attache aux substances métalliques. Les Sorts issus de ce Domaine s'accompagnent de lumière dorée et de chaleur, et sont particulièrement efficaces contre les ennemis qui portent des armures en métal. Les Sorts infligeant des Dégâts ignorent les Points d'Armure des armures métalliques et imposent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée. Donc, si votre Sort frappe un Bras protégé par une armure métallique égale à 2 PA, il inflige +2 Dégâts supplémentaires et ignore les PA.
 
 **Composants :** les métaux épais et lourds de tous types, incrustés ou sculptés, constituent la majorité des composants, bien que beaucoup de Sorts utilisent aussi des possessions associées à la forge, y compris des sections de soufflets marqués de formules mathématiques, des morceaux gravés d'une enclume ou des fragments de fourneaux.
 

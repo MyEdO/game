@@ -260,6 +260,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ficheTalentInterditALEspece: [{ ref: 'petit' }],
   ficheTalentIncompatible: [{ ref: 'petit' }],
   incompatible: [{ avec: { type: 'talent', id: 'petit' } }, { avec: { type: 'skill', id: 'savoir' } }],
+  carrierePrealable: [{ carrieres: ['devin', 'mystique'] }],
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
@@ -305,6 +306,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
   talentSuspendu: [{ qui: HILDA, talent: { id: 'beni' } }],
   talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
+  gesteFerme: [{ qui: HILDA, culte: { id: 'taal' }, jusqua: 'tour' }, { qui: HILDA, culte: { id: 'taal' }, jusqua: 'jour' }, { qui: HILDA, culte: { id: 'taal' } }],
   rienATraiter: [
     { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'aideMedicale' }, { acte: 'bandage' },
     { acte: 'empoisonne' },

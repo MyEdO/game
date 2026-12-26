@@ -15,7 +15,7 @@
  *    conférés + ×N) sont REMPLACÉES par cet ajustement de BE.
  *
  * La Taille du navire est DÉRIVÉE de sa longueur par `hullShipSize` (`./shipBuild`), qui lit le
- * tableau CARACTÉRISTIQUES DE BATEAU STANDARD en donnée (MDG 12 l.120-129) — aucun champ de donnée
+ * tableau CARACTÉRISTIQUES DE BATEAU STANDARD en donnée (MDG 12 l.122-131) — aucun champ de donnée
  * redondant, et aucune seconde écriture de la même table.
  */
 import type { Combatant, Weapon } from './types';

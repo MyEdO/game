@@ -67,6 +67,10 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
  *  src/hote/elements.ts), jamais un second vocabulaire. */
 export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
+/** Ce qu'une observation apprend de sa cible : d'une personne, son métier ou sa nature, sa force, sa faiblesse ; d'un lieu, un
+ *  établissement, une faction présente, qui le tient. */
+export type FaitDeCible = 'metier' | 'nature' | 'force' | 'faiblesse' | 'etablissement' | 'faction' | 'tenant';
+
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
  *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
  *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472). */
@@ -179,6 +183,8 @@ type DetailDeDonnee =
   /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
    *  ou perdu de vue. DSLF 052 ; DSLF 053 */
   | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu' | 'mort'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
+  /** Ce que le héros `nom` apprend de la cible `cible` qu'il observe : `fait`, la donnée désignée. LDB 23 l.218 ; CRB 048 l.212 */
+  | { nature: 'renseignement'; nom: PlayerText; cible: PlayerText; fait: FaitDeCible }
   /** L'expert `expert` que le héros `nom` vient de connaître, son métier (`cible`, au sexe de l'expert : `metier`).
    *  LDB 23 l.126 ; CRB 048 l.88 */
   | { nature: 'expert'; nom: PlayerText; expert: string; metier: PlayerText }
@@ -220,7 +226,7 @@ type DetailDeDonnee =
   | { nature: 'zoneDeMer'; dr: number; zone: PlayerText; repere: PlayerText }
   /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
   | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; dejaCompte?: true; rangee: PlayerText }
-  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.70-75 */
+  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.72-77 */
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
@@ -339,7 +345,7 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
- *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.318-320 ; MyEdO/game#7708 */
+ *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.319-321 ; MyEdO/game#7708 */
 export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
   | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
@@ -551,6 +557,7 @@ export type RaisonDuRefus =
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
       | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
   | { motif: 'incompatible'; avec: RefTypee<'talent' | 'trait' | 'skill'> }
+  | { motif: 'carrierePrealable'; carrieres: readonly string[] }
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
   | { motif: 'parcoursSansTalent'; talent: { id: string } }
   | { motif: 'interditALEspece' | 'secretDuMetier' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
@@ -643,7 +650,7 @@ export type RaisonDuRefus =
   /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
-      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' }
+      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' | 'cible' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
@@ -689,7 +696,8 @@ export type RaisonDuRefus =
       | 'bourse' | 'planDeCarriere' | 'nom' | 'age' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
-      | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
+      | 'augmentationsDeCarriere'; n: number; actuel: number }
+  | { motif: 'sortsAChoisir'; liste: NomDeDonnee; n: number; actuel: number }
   | { motif: 'optionAChoisir'; option: NomDeDonnee }
   | { motif: 'competencesDEspece'; plus5: number; plus3: number }
   | { motif: 'specialisationAChoisir'; competence: NomDeDonnee }
@@ -710,13 +718,13 @@ export type RaisonDuRefus =
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee'; qui: NomDeDonnee }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
   | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
-  | { motif: 'bordeeHorsPortee'; navire: NomDeDonnee }
+  | { motif: 'bordeeHorsPortee' | 'bordeeSansServant'; navire: NomDeDonnee }
   | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
   | { motif: 'ripostesPortees'; n: number; plafond: number }
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
@@ -739,7 +747,7 @@ export type RaisonDuRefus =
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
-  /** ZI 13 l.548-550 */
+  /** ZI 13 l.549-551 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
   /** LDB 10 ; CRB 021 l.740 */
   | { motif: 'objetPrevuSansTalent' | 'objetPrevuEpuise'; qui: NomDeDonnee }
@@ -782,6 +790,9 @@ export type RaisonDuRefus =
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
+  /** Un geste que retient un Test de Conscience raté, `jusqua` sa fin, ou, sans terme, le culte de qui le ferait.
+   *  LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 */
+  | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua?: 'tour' | 'jour' }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
       | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
@@ -939,7 +950,7 @@ type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'ree
 type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
  *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.718 ;
- *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.343 */
+ *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.345 */
 type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
  *  MDG 13 l.491 */
@@ -1025,7 +1036,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.168-172, l.182, l.191, l.228-234 ; CRB 048 l.188 ;
    *  Middenheim 04 p.115 ; SWC 06 l.85 */
-  | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText }
+  | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
   | { sorte: 'sommeilDeRune'; objet: PlayerText; sommeil: SommeilDeRune | null }
@@ -1050,8 +1061,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'piste'; piste: Piste }
 );
 
-/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, dans `jours` jours ou dans `rounds` Rounds. */
-export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number } | { rounds: number };
+/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, à la prochaine Scène, dans `jours` jours
+ *  ou dans `rounds` Rounds. */
+export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | 'prochaineScene' | { jours: number } | { rounds: number };
 
 /** Une piste du groupe que le journal garde. */
 export type Piste =

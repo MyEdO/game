@@ -251,7 +251,20 @@ Josef Sparsam, Katarina Todbringer, Hildegarde Zimperlich, Siegfried Prunkvoll, 
 Dieter Schmiedehammer, Rallane Lafarel, Johann Schwermutt, Maximillian von Genscher, Albrecht Helseher, Janna Eberhauer, Kirsten Jung, Petra Liebkosen, Natasha Sinnlich, Siegfried Prunkvoll, Gotthard Wallenstein, Luigi Pavarotti
 
 
-### <span id="page-157-0" data-folio="155"></span>INFLUENCER LE GRAF
+
+
+### <span id="page-157-0" data-folio="155"></span>ALTDORF À MIDDENHEIM en diligence rapide
+
+| Jour | Étape                    |
+|------|--------------------------|
+| 1    | Altdorf à Kutenholz      |
+| 2    | Kutenholz à Bröckel      |
+| 3    | Bröckel à Mittelweg      |
+| 4    | Mittelweg à Sotturm      |
+| 5    | Sotturm à Grubentreich   |
+| 6    | Grubentreich à Middenheim |
+
+### INFLUENCER LE GRAF
 
 Le Graf de Middenheim est le seul à pouvoir édicter des lois : les Seigneurs des Lois le conseillent, mais sans son accord, une loi ne peut être instaurée. 11 personnes ou groupes de personnes peuvent influencer le Graf à des degrés variés. Ces groupes et le poids de leur influence, exprimée sous forme de 17 « votes d'influence », sont les suivants :
 
@@ -373,13 +386,15 @@ Elle sera suivie d'une exposition de minéraux inspirants & d'un récital de vie
 |  | Angestag  | 11h – 12h30 | Tournoi de ballon-aquatique               |
 
 
+A L'AID ! J'SUIS PRIZONNIAIR DES ZOME-BAITE
+
 POUR KARL
 
 <span id="page-160-0" data-folio="158"></span>### *Mon cher Karl Heinz,*
 
-*Je te remercie de ta sollicitude quant à la santé de Margaretha. Nous avons consulté un médecin non loin du parc. Ses services étaient très chers. Néanmoins, je préfère le dédommager moi-même. Je peux me le permettre, et ainsi je n'ai pas besoin d'aller à l'Hospice. Enn bref, le médecin nous a conseillé une lotion de caire et rouille mouchetée, ce qui s'est avéré efcace. Je suis positivement rempli de joie de la voir à nouveau courir partout, pleine de vie, comme dans sa jeunesse. Elle aime se dégourdir, et c'est elle qui a fait les petits dessins que tu vois sur les marges.*
+*Je te remercie de ta sollicitude quant à la santé de Margaretha. Nous avons consulté un médecin non loin du parc. Ses services étaient très chers. Néanmoins, je préfère le dédommager moi-même. Je peux me le permettre, et ainsi je n'ai pas besoin d'aller à l'Hospice. Enfin bref, le médecin nous a conseillé une lotion de ficaire et rouille mouchetée, ce qui s'est avéré efficace. Je suis positivement rempli de joie de la voir à nouveau courir partout, pleine de vie, comme dans sa jeunesse. Elle aime se dégourdir, et c'est elle qui a fait les petits dessins que tu vois sur les marges.*
 
-*Une fois le souci réglé, Béatrice et moi avons accouru au théâtre pour fêter ça. Tu nous connais, il n'y a rien qu'on aime plus qu'un bon spectacle. Nous sommes allés voir L'Amour immortel, à Anselmo. Que c'était décevant ! Nous aurions mieux fait de rester chez nous ! Ces idiots ont coupé l'acte III et l'ont remplacé par une n heureuse et niaise. C'était un mélange particulièrement mal venu d'arrogance et de naïveté. Ils auraient dû rester dèles à l'original !*
+*Une fois le souci réglé, Béatrice et moi avons accouru au théâtre pour fêter ça. Tu nous connais, il n'y a rien qu'on aime plus qu'un bon spectacle. Nous sommes allés voir L'Amour immortel, à Anselmo. Que c'était décevant ! Nous aurions mieux fait de rester chez nous ! Ces idiots ont coupé l'acte III et l'ont remplacé par une fin heureuse et niaise. C'était un mélange particulièrement mal venu d'arrogance et de naïveté. Ils auraient dû rester fidèles à l'original !*
 
 *Je regrette notre absence au Carnaval cette année. J'aurais aimé vous voir en personne. Maintenant que Margaretha est rétablie, j'ai bien l'intention de prendre le temps de m'y rendre l'année prochaine.*
 

@@ -147,14 +147,16 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.signalements().filter((s) => s?.includes('gêne une porte'))).toEqual([]);
   });
 
-  it('le foyer d’une maison sans cheminée se signale, et plus une fois la cheminée rendue', () => {
+  it('le foyer d’une maison sans cheminée se signale, et plus une fois la cheminée rendue ; devant une fenêtre, il se signale encore', () => {
     const dePans = { ...maison.batisseur!, genre: 'marchand' };
     m = monte({ ...maison, batisseur: { ...dePans, cheminee: false } } as Emprise);
-    poser('cheminee-interieure', 0.4, 1.5);
+    poser('cheminee-interieure', 0.4, 2.3);
     expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toHaveLength(1);
     m = monte({ ...maison, batisseur: { ...dePans, cheminee: true } } as Emprise);
-    poser('cheminee-interieure', 0.4, 1.5);
+    poser('cheminee-interieure', 0.4, 2.3);
     expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toEqual([]);
+    m.interieur.tirer(0, { x: 0.4, y: 1.5 });
+    expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toHaveLength(1);
   });
 
   it('un contour qui se croise se refuse, et rien ne s’écrit', () => {

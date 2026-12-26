@@ -7,7 +7,7 @@
  * Convention retenue (DOCUMENTÉE, à valider — règle 1 : on n'enferme que le côté que le RAW énonce) :
  * modèle **BORDÉE** — proue et poupe sont des postes de CHASSE étroits (droit devant / droit derrière,
  * 1 octant) ; bâbord et tribord couvrent toute la **bordée** du travers, avant ET arrière de ce bord
- * (3 octants), conforme à « masser les pièces d'un bord pour lâcher une bordée » (MDG 12 l.428) et au
+ * (3 octants), conforme à « masser les pièces d'un bord pour lâcher une bordée » (MDG 12 l.430) et au
  * « canon tourné vers sa poupe » de l'exemple de poursuite (l.410). [Alternative écartée : quadrant 90°.]
  */
 import { facingToward, rotateDir8, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';

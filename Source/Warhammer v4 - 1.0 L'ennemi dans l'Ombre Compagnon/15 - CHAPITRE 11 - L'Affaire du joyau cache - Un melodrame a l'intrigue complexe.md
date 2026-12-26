@@ -92,6 +92,8 @@ Lauengram a 38 ans, maigre, assez grand, ses cheveux bruns sont filasses, et une
 
 Wolfgang a 40 ans, grand, musclé, avec des cheveux noirs bouclés et des yeux durs et bruns. Sa caractéristique la plus visible est sa jambe gauche en bois, qu'il gratte occasionnellement, comme si elle le démangeait. Kellerman est un homme sombre et colérique, pas non plus du genre à supporter volontiers les gens, idiots ou non.
 
+#### **Bruno, l'agent double**
+
 Grand, d'âge mûr, avec un peu d'embonpoint et fort peu enclin à discuter, Bruno est austère, taciturne et, comme il sied à quelqu'un qui gagne sa vie en tant que tortionnaire au service d'un noble, il se méfie de tout le monde. Toute tentative d'amitié est considérée comme une sorte de ruse pour lui faire baisser ses défenses.
 
 WOLFGANG KELLERMAN - CHEF DE BANDE HUMAIN (BRONZE 4)
@@ -119,7 +121,6 @@ BRUNO - ROI DES BANDITS HUMAIN (ARGENT 2)
 **Talents :** Coup puissant, Frappe assommante
 
 **Possessions :** coup-de-poing, gourdin, dague, justaucorps en cuir, 4 pistoles d'argent et 19 sous de cuivre.
-
 
 ### <span id="page-94-0" data-folio="94"></span>**Le Complot s'épaissit**
 
@@ -154,7 +155,6 @@ Le comte von Drakensberg, dans ce cas, est toujours un méchant classique à mou
 Le fait qu'il réclame sa tête peut être de l'esbroufe ou de la mauvaise humeur. Si les Personnages la tuent, il se défoulera sur eux de la manière la plus imaginative qui soit. Il peut aussi s'agir d'une vengeance de sang-froid contre elle et sa famille. Après tout, une femme morte ne peut pas se marier, et sa famille ne doit pas apprendre sa mort avant d'avoir payé la rançon.
 
 En somme, il existe de nombreuses façons de confondre, d'égarer et de désorienter les joueurs qui se croient intelligents. Certaines pourraient les hanter longtemps après la fin de cette aventure. Ils pourraient même envisager de changer de nom pour Kastor Lieberung et ses amis, par exemple.
-
 
 <span id="page-95-0" data-folio="95"></span>L'entretien est fini et les gardes du corps montrent la sortie aux Personnages. Le plateau est en argent massif et vaut 2 couronnes, avec un encombrement de 1.
 

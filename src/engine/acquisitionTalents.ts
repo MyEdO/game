@@ -15,7 +15,7 @@ const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharK
   termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
 
 /** Le nombre de prises que permet le Maxi : du Talent, ou de sa spécialisation `spec` quand il se prend une fois par
- *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.704 ; AA 13 l.55, l.72 ;
+ *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.705 ; AA 13 l.55, l.72 ;
  *  CRB 021 l.13 ; DPG 21 l.165-173. */
 export function talentMaxById(
   hero: PorteurDeTalents,
@@ -106,12 +106,14 @@ export type PorteurDeTalents = Pick<Combatant, 'characteristics' | 'species'> & 
 /** Ce que porte un combattant et qui peut lui fermer une acquisition. */
 export type TenuParLePorteur = RefTypee<'talent' | 'trait' | 'skill'>;
 
-/** Ce que `r` déclare incompatible (`incompatible`), rien pour une Compétence. */
-const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteur[] =>
-  (r.type === 'skill' ? undefined : entreeDe(r.type === 'talent' ? 'talents' : 'traits', r.id, cat)?.incompatible) ?? [];
+/** Le catalogue de chaque sorte d'acquisition. */
+export const DATASET_DU_TENU = { talent: 'talents', trait: 'traits', skill: 'skills' } as const satisfies Record<TenuParLePorteur['type'], string>;
+
+/** Ce que `r` déclare incompatible (`incompatible`). */
+const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteur[] => entreeDe(DATASET_DU_TENU[r.type], r.id, cat)?.incompatible ?? [];
 
 /** Le Talent, le Trait ou la Compétence que tient `porteur` et qui lui ferme l'acquisition de `vise`, que l'un ou l'autre le
- *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 */
+ *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 03 l.523 */
 export function incompatibiliteDe(porteur: Pick<PorteurDeTalents, 'talents' | 'skills' | 'traits'>, vise: RefTypee<'talent' | 'skill'>, cat: Catalogue = catalogueDuProcessus()): TenuParLePorteur | null {
   const tenus: TenuParLePorteur[] = [
     ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.talentId })),

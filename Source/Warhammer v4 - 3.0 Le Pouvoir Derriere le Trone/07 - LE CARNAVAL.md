@@ -492,15 +492,15 @@ Les Charretiers de Bergsburg (3:1)
 
 Les Éreinteurs de la Porte Sud (3:1)
 
-| MIDDENBALL<br>DE<br>TICKETS<br>DES<br>PRIX |  |
-|--------------------------------------------|--|
-|--------------------------------------------|--|
+#### PRIX DES TICKETS DE MIDDENBALL
+
+
 
 | Tour                   | Debout  | Assis    |
 |------------------------|---------|----------|
-| finale<br>de<br>Quarts | 1/<br>- | 6/<br>-  |
-| Demi-finales           | 1/6     | 10/<br>- |
-| Finale                 | 2/6     | CO<br>1  |
+| Quarts de finale       | 1/-     | 6/-      |
+| Demi-finales           | 1/6     | 10/-     |
+| Finale                 | 2/6     | 1 CO     |
 
 # POUR LES GROGNARDS : UN PARI SÛR
 
@@ -877,3 +877,7 @@ La glace fond au cours de la nuit, ce qui aide à la création d'une piscine pou
 #### **Les PNJ suivants assistent à cet événement :**
 
 **Angestag :** Rallane Lafarel, Emmanuelle Schlagen, Kirsten Jung, Petra Liebkosen, Allavandrel Fanmaris
+
+#### LES BLASONS DES GRANDES MAISONS DE MIDDENHEIM
+
+TORLICHELM, VON KOTZBUE, HELSTEIN, VALGEIR, TODBRINGER, KÄRZBURDGER, THUGENHEIM

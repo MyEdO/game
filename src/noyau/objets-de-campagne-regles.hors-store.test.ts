@@ -25,6 +25,7 @@ import { sceneLightSources } from './visionState';
 import { parseProject } from './worldMap';
 import { composerLeJeu } from '../hote/catalogue';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -187,7 +188,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
       hit: perdue, attackerRoll: 20, defenderRoll: perdue ? 75 : 15, netSL: perdue ? 2 : -2,
       location: 'corps', damage: 5, woundsLost: perdue ? 3 : 0, critical: false,
       advantageTo: perdue ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(perdue), parryWeapon: armeDeParade,
-    });
+    }, { suite: { passe: PASSE } });
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)?.advantage).toBe(avantage);
   });
 });

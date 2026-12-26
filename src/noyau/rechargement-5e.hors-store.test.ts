@@ -19,6 +19,7 @@ import type { AttackResult } from '../engine/combat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { BattleState } from './etat';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Le talent de fixture qui réduit la Recharge (`reduitLaRecharge`). */
 const TALENT_RR = 'talent-de-test-recharge-reduite';
@@ -105,12 +106,12 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const avec = tireur('h', 'heros', [arme(1, { loaded: true })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
     const banc = auTour(CAT_5E, avec, tireur('e', 'ennemi', [EPEE]));
     for (let tir = 0; tir < 2; tir++) {
-      applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'h'), enJeu(banc, 'e'), enJeu(banc, 'h').weapons[0], TOUCHE);
+      applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'h'), enJeu(banc, 'e'), enJeu(banc, 'h').weapons[0], TOUCHE, { suite: { passe: PASSE } });
       expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
       tourSuivant(banc);
     }
     const sans = auTour(CAT_5E, tireur('h', 'heros', [arme(1, { loaded: true })]), tireur('e', 'ennemi', [EPEE]));
-    applyAttackResult(sans.getState, sans.setState, enJeu(sans, 'h'), enJeu(sans, 'e'), enJeu(sans, 'h').weapons[0], TOUCHE);
+    applyAttackResult(sans.getState, sans.setState, enJeu(sans, 'h'), enJeu(sans, 'e'), enJeu(sans, 'h').weapons[0], TOUCHE, { suite: { passe: PASSE } });
     expect(weaponLoaded(enJeu(sans, 'h'), enJeu(sans, 'h').weapons[0])).toBe(false);
   });
 
@@ -140,7 +141,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.335)', () => {
     const cumulApresLaBlessure = (cat: Catalogue): number => {
       const banc = auTour(cat, tireur('e', 'ennemi', [EPEE]), tireur('h', 'heros', [arme(3, { loaded: false, reloadProgress: 1 })]));
-      applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'e'), enJeu(banc, 'h'), EPEE, TOUCHE);
+      applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'e'), enJeu(banc, 'h'), EPEE, TOUCHE, { suite: { passe: PASSE } });
       return reloadProgressOf(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0]);
     };
     expect(cumulApresLaBlessure(CAT_5E)).toBe(1);

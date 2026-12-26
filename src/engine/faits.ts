@@ -36,8 +36,8 @@ import type {
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
- *  Round), ou la rencontre. */
-export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+ *  Round), la rencontre, ou un nombre de Pénitences achevées. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true } | { penitences: number };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -244,7 +244,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-37 */
   effectif: number;
   /** La Caractéristique Équipage du navire. */
   nominal: number;
@@ -256,7 +256,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   jusqua?: number;
 }
 
-/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.199 */
 export interface FaitDAmelioration extends FaitSurUneCible {
   genre: 'amelioration';
   /** L'Amélioration installée, entrée de `navalTraits`. */
@@ -286,7 +286,7 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
-  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }

@@ -64,11 +64,13 @@ import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
   drDesEffets,
+  effetsAPenitence,
   srcLabel,
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
+import { conjureFormOptions, type ConjureForm } from './conjuredWeapons';
 import {
   skillDRBonusLines,
   offTerrainTestDRLines,
@@ -82,6 +84,8 @@ import {
   valeurSansTirage,
   valeurAuDR,
 } from './formule';
+import { acteVise, acteDejaPaye, cleDuGesteFerme, portDe, type FaitAccompli } from './actesReconnus';
+import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellData } from '../data';
 import type { SpellDuration } from './spellDuration';
@@ -140,6 +144,7 @@ import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import {
+  type ActiveEffect,
   ALL_MAGIC,
   Combatant,
   DIFFICULTE_PAR_DEFAUT,
@@ -189,6 +194,7 @@ import { passifsAvecLesTraits, passiveMods, passivePartLine } from './trauma';
 import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { effetsAgissants } from './suspension';
 import { sansVoix } from './voix';
 
@@ -382,7 +388,7 @@ export function castPenaltyMod(c: Combatant, skill: string, sort?: string, cat: 
  *  dissipation (`CastPenalty.dissipation`), ou null si rien ne bloque. ADE3 56 l.137 ; MDG 07 l.250
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
  *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort, ni Prière, ni
- *  Contre-sort, ni dissipation. ZI 13 l.905 ; LDB 46 l.117, l.156, l.160 */
+ *  Contre-sort, ni dissipation. ZI 13 l.906 ; LDB 46 l.117, l.156, l.160 */
 export function castBlockedBy(c: Combatant, skill: CompetenceDeMagie | 'dissipation', cat: Catalogue = catalogueDuProcessus(), sort?: string): string | null {
   return allCastPenalties(c, cat).find((p) => p.blocked && (skill === 'dissipation' ? p.dissipation : penaltyMatches(p, skill)) && contrecoupVise(c, cat, p, sort))?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
 }
@@ -435,10 +441,10 @@ export function diviniteDeLaPriere(c: Combatant, spellId: string | undefined, ca
   return sortsOuverts(c, cat).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
 }
 
-/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité
- *  ou sans liste. LDB 40 l.61, l.70 */
+/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité.
+ *  LDB 40 l.61, l.70 */
 export function deitySkills(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (dieu ? entreeDe('gods', dieu, cat)?.associatedSkills : undefined) ?? [];
+  return dieu ? garanti(entreeDe('gods', dieu, cat), dieu, 'dieu').associatedSkills : [];
 }
 
 /** VERROU de Péché du culte (MDG 11 l.148 : « Stromfels retire à un suivant la capacité d'utiliser le
@@ -629,18 +635,18 @@ export function reserveAEvacuer(c: Combatant, cat: Catalogue = catalogueDuProces
   return politiqueDIncantation('reserve', cat) === 'parVentAuNi' && (c.focus?.dr ?? 0) > 0;
 }
 
-/** Ce qui tient la réserve d'un Tour : l'Action de focaliser, ou l'Action perdue. VDM 02 l.139 */
-export type TenueDeLaReserve = 'focalisation' | 'actionPerdue';
+/** Ce que les Actions d'un Tour font d'une réserve : focaliser ou perdre l'Action la tient, une Action close l'a rompue. VDM 02 l.139 */
+export type TenueDeLaReserve = 'focalisation' | 'actionPerdue' | 'rompue';
 
 /** La réserve de `c` exige-t-elle, à la fin de ce Tour, le Test qui la garde : il en a une et n'a pas focalisé, quelle
  *  qu'en soit la raison ? CRB 070 l.59 */
 export const reserveAGarder = (c: Combatant, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue): boolean =>
   reserveGardeeParTest(cat) && (c.focus?.dr ?? 0) > 0 && reserveTenue !== 'focalisation';
 
-/** L'Action dépensée de ce Tour (`actionDepensee`, lue à sa fin) rompt-elle la réserve
- *  de `c`, faute d'avoir été tenue (`reserveTenue` : Focalisation, ou Action perdue) ? VDM 02 l.139 */
+/** Sous `magie-vdm-incantation`, une Action de ce Tour a-t-elle fait autre chose que servir la réserve de `c` : une Action close
+ *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir (`reserveTenue`) ? VDM 02 l.139 */
 export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return reserveAEvacuer(c, cat) && actionDepensee && !reserveTenue;
+  return reserveAEvacuer(c, cat) && (reserveTenue === 'rompue' || (actionDepensee && !reserveTenue));
 }
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme : en points de NI (LDB 46 l.132, illimitée une fois
@@ -890,6 +896,122 @@ export function ciblesDejaPriees(c: PorteurDePrieres, spellId: string, cibleIds:
 /** La Prière `spellId` de `c` sur `cibleId` lui vaudrait-elle du Péché ? Faux pour un sort d'arcane. LDB 41 l.17 ; #5056 */
 export function priereFeraitPecher(c: PorteurDePrieres, spellId: string, cibleId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return regle('priere-repetee-peche', cat) > 0 && ciblesDejaPriees(c, spellId, [cibleId]).length > 0;
+}
+
+/** Le dieu dont `c` a juré les commandements : la spécialisation de son Talent de Prière POSSÉDÉ, fût-il suspendu ; qui
+ *  peut prier se lit à `priestCult`. LDB 40 l.25-31, l.86 */
+export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return c.talents.find(({ talentId, spec }) => {
+    const genre = entreeDe('talents', talentId, cat)?.combat?.castingKind;
+    return !!spec && (genre === 'beni' || genre === 'invocation');
+  })?.spec;
+}
+
+/** Le dieu `dieu`, ou celui dont il est un aspect. DSLF 005 l.3 */
+export const souche = (dieu: string | undefined, cat: Catalogue): string | undefined => entreeDe('gods', dieu, cat)?.aspectDe?.id ?? dieu;
+
+/** Les Groupes qui disent un fidèle du dieu `dieu`, ou du dieu dont il est un aspect : ceux qu'aucun autre dieu n'accorde.
+ *  LDB 40 l.86 */
+export function groupesDesFideles(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const [siens, autres] = [true, false].map((sien) => collectionDuCatalogue('gods', cat).filter((d) => (souche(d.id, cat) === souche(dieu, cat)) === sien).flatMap((d) => d.grantGroups ?? []));
+  return [...new Set(siens)].filter((g) => !autres.includes(g));
+}
+
+/** La Difficulté qu'un passif de `c` impose à son Test face à un interlocuteur fidèle de son dieu, par ses Groupes
+ *  `vsGroups` ou par le dieu `vsCulte` qu'il sert (`culteDe`), et ce qui la porte ; `undefined` sans l'un ni l'autre.
+ *  LDB 40 l.86, l.88 */
+export function difficulteEnversLesFideles(c: Combatant, { vsGroups = [], vsCulte }: { vsGroups?: readonly string[]; vsCulte?: string }, cat: Catalogue): { difficulty: Difficulty; source: ReturnType<typeof passivePartLine> } | undefined {
+  if (!vsGroups.length && vsCulte === undefined) return undefined;
+  for (const mod of passiveMods(c, cat)) {
+    if (mod.op.op !== 'difficulteEnversLesFideles') continue;
+    const sien = culteDe(c, cat);
+    const duMemeCulte = vsCulte !== undefined && souche(vsCulte, cat) === souche(sien, cat);
+    if (!duMemeCulte && !groupesDesFideles(sien, cat).some((g) => groupMatch(g, vsGroups, cat))) return undefined;
+    return { difficulty: mod.op.difficulty, source: passivePartLine(mod, 0, cat) };
+  }
+  return undefined;
+}
+
+/** Un commandement que le jeu reconnaît au dieu `dieu`, sa clé de paiement et la période où il ne pèse qu'une fois. */
+export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
+
+/** La cadence des actes de foi, et les pénitences de tous les cultes (règle `actes-de-foi`). LDB 40 l.29, l.50, l.100 */
+export const actesDeFoiDe = (cat: Catalogue): NonNullable<EntreeDuDataset<'regles'>['actesDeFoi']> =>
+  garanti(entreeDe('regles', 'actes-de-foi', cat)?.actesDeFoi, 'actes-de-foi', 'actes de foi');
+
+/** Le dieu dont `dieu` tient ses actes ou son Serviteur `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
+function dieuQuiPorte(champ: 'commandements' | 'serviteur', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
+  const culte = entreeDe('gods', dieu, cat);
+  return culte?.[champ] ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
+}
+
+/** Les commandements que le jeu reconnaît au dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.25-31 ;
+ *  DSLF 005 l.3 */
+export function commandementsDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
+  const porteur = dieuQuiPorte('commandements', dieu, cat);
+  if (!porteur?.commandements) return [];
+  const uneFoisPar = actesDeFoiDe(cat).commandement;
+  return porteur.commandements.map((c) => ({ ...c, dieu: porteur.id, cle: `gods/${porteur.id}/${c.id}`, uneFoisPar }));
+}
+
+/** La créature dont le Serviteur du dieu `dieu` prend l'apparence, `undefined` s'il n'en a pas ; un aspect a celui de son dieu.
+ *  LDB 40 l.87, l.96 ; DSLF 005 l.3 */
+export const serviteurDe = (dieu: string | undefined, cat: Catalogue): string | undefined => dieuQuiPorte('serviteur', dieu, cat)?.serviteur?.id;
+
+/** Un acte de pénitence du dieu `dieu`, sa clé de paiement et la période où il ne vaut qu'une fois. */
+export type PenitenceReconnue = NonNullable<EntreeDuDataset<'gods'>['penitences']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
+
+/** Les actes de pénitence du dieu `dieu`, les siens et ceux de tout culte qui a des Bénis (règle `actes-de-foi`) ; un aspect
+ *  a ceux de son dieu (`aspectDe`). LDB 40 l.50, l.100 ; DSLF 005 l.3 */
+export function penitencesDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): PenitenceReconnue[] {
+  const porteur = entreeDe('gods', souche(dieu, cat), cat);
+  if (!porteur?.blessings.length) return [];
+  const { penitence: uneFoisPar, penitencesDeTousLesCultes: communes } = actesDeFoiDe(cat);
+  return [...porteur.penitences ?? [], ...communes].map((p) => ({ ...p, dieu: porteur.id, cle: `gods/${porteur.id}/penitence`, uneFoisPar }));
+}
+
+/** `c` a-t-il une Pénitence due, ou un Péché à se faire absoudre ? LDB 40 l.50, l.100 */
+export const aUneFauteARacheter = (c: Combatant): boolean => effetsAPenitence(c).length > 0 || !!c.sinPoints;
+
+/** Un acte de pénitence de `c` lui vaudrait-il à la minute `now` : il a une faute à racheter, et son culte ne lui en a
+ *  compté aucun de la période ? LDB 40 l.50, l.100 */
+export function penitenceAFaire(c: Combatant, now: number, cat: Catalogue): boolean {
+  const [acte] = penitencesDe(culteDe(c, cat), cat);
+  return !!acte && aUneFauteARacheter(c) && !acteDejaPaye(c, acte, now, cat);
+}
+
+/** Les commandements de `dieu` que le geste `fait` de `c` trahirait. LDB 40 l.25-31 ; CRB 065 l.27 */
+export const commandementsTrahis = (c: Combatant, dieu: string | undefined, fait: FaitAccompli, cat: Catalogue): CommandementReconnu[] =>
+  commandementsDe(dieu, cat).filter((k) => acteVise(k, c, fait, cat));
+
+/** Porter l'objet `objet` trahirait-il un commandement du dieu de `c` (`culteDe`) ? LDB 40 l.25-31 */
+export const leDieuReprouveLePort = (c: Combatant, objet: Pick<ItemInstance, 'trappingId' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  commandementsTrahis(c, culteDe(c, cat), { trigger: 'onPort', objets: [objet] }, cat).length > 0;
+
+/** Les gardes que `c` porte sur les commandements d'un dieu, une par dieu, chacune avec l'effet qui la porte.
+ *  LDB 41 l.76 ; CRB 066 l.77 */
+export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow; effet: ActiveEffect }[] {
+  const parDieu = new Map(effetsAgissants(c).flatMap((effet) => (effet.gardeDesCommandements ? [[effet.gardeDesCommandements.dieu, { ...effet.gardeDesCommandements, effet }] as const] : [])));
+  return [...parDieu.values()];
+}
+
+/** Ferme à `c` les gestes de clé `cles` que le Test raté d'une garde lui refuse : jusqu'à la fin de son tour en combat
+ *  (`infractionsConsenties`), sinon pour la période de la règle `actes-de-foi` (`actesReconnus`). LDB 41 l.76 ;
+ *  CRB 066 l.77 */
+export function fermerLesGestes(c: Pick<Combatant, 'actesReconnus' | 'infractionsConsenties'>, cles: readonly string[], now: number, enCombat: boolean): void {
+  const fermes = cles.map(cleDuGesteFerme);
+  if (enCombat) c.infractionsConsenties = [...new Set([...c.infractionsConsenties ?? [], ...fermes])];
+  else c.actesReconnus = { ...c.actesReconnus, ...tableTotale(fermes, () => now) };
+}
+
+/** Le geste de clé `cle` est-il fermé à `c` à la minute `now` (`fermerLesGestes`) ? */
+export const gesteFerme = (c: Pick<Combatant, 'actesReconnus' | 'infractionsConsenties'>, cle: string, now: number, cat: Catalogue): boolean =>
+  !!c.infractionsConsenties?.includes(cleDuGesteFerme(cle)) || acteDejaPaye(c, { cle: cleDuGesteFerme(cle), uneFoisPar: actesDeFoiDe(cat).gesteFerme }, now, cat);
+
+/** Les commandements de `dieu` que le geste `fait` de `c` enfreindrait à la minute `now`, hors ceux qui ont déjà pesé de la
+ *  période. LDB 40 l.25-31 ; CRB 065 l.27 */
+export function infractionsDuGeste(c: Combatant, dieu: string | undefined, fait: FaitAccompli, now: number, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
+  return commandementsTrahis(c, dieu, fait, cat).filter((k) => !acteDejaPaye(c, k, now, cat));
 }
 
 /** Consigne sur `c` les cibles `cibleIds` de sa Prière réussie `spellId`. LDB 41 l.17 ; #5056 */
@@ -1596,6 +1718,9 @@ export function voieDuContreSort(c: Combatant, cat: Catalogue, persistant = fals
   return testValue(c, langue, undefined, cat) + castPenaltyMod(c, 'langue', undefined, cat) >= testValue(c, RESISTANCE_A_LA_MAGIE, undefined, cat) ? langue : RESISTANCE_A_LA_MAGIE;
 }
 
+/** Le Test de Prière. LDB 40 l.36 */
+export const TEST_DE_PRIERE = { skill: { id: 'priere' } } as const satisfies TestDesigne;
+
 /** La Difficulté du Contre-sort. LDB 46 l.156 */
 export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 
@@ -2001,4 +2126,20 @@ export function consumeMalepierre(c: Combatant, drConsumed: number | undefined, 
   if (!it) return;
   const before = it.niReserve ?? it.niPerGram ?? 0;
   it.niReserve = malepierreCharge(before, drConsumed, it.niConsumedPerDR ?? 1);
+}
+
+/** `fait` trahirait-il un commandement du dieu de `c`, ou d'un dieu qui le garde ? LDB 40 l.25-31 ; LDB 41 l.76 */
+export const reprouve = (c: Combatant, fait: FaitAccompli, cat: Catalogue): boolean =>
+  [culteDe(c, cat), ...gardesDesCommandements(c).map(({ dieu }) => dieu)].some((dieu) => commandementsTrahis(c, dieu, fait, cat).length > 0);
+
+/** Le port de l'arme à la forme `forme`, tel que les commandements le jugent. */
+export const portDeLaForme = ({ weapon, group }: ConjureForm): FaitAccompli => portDe([{ trappingId: weapon, subType: group }]);
+
+/** La forme que `ops`, joués par `lanceur`, donnent à l'arme qu'ils invoquent tant qu'il n'en règle pas une autre : la première que
+ *  ni son dieu ni une garde ne réprouve, sinon la première ; aucune quand ils n'en laissent pas choisir. LDB 47 l.321 ; LDB 40 l.25-31 */
+export function formeParDefaut(lanceur: Combatant, ops: readonly GameOp[], cat: Catalogue): { formeChoisie?: string } {
+  const invoquee = ops.find((o) => o.op === 'grantWeapon' && 'chooseForm' in o && o.chooseForm);
+  if (invoquee?.op !== 'grantWeapon') return {};
+  const formes = conjureFormOptions(lanceur, cat, invoquee.formesDe);
+  return { formeChoisie: (formes.find((f) => !reprouve(lanceur, portDeLaForme(f), cat)) ?? formes[0]).weapon };
 }

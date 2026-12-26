@@ -15,7 +15,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
+import { confirmerLeTestDuFlow, faireConnaitreUnLieu, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { runFlow } from './combatEffects';
@@ -65,13 +65,13 @@ describe('Entrée d’offre — le héros qui la pratique la porte et jette son 
     const [a, b] = [heros('A', 11), heros('B', 12)];
     const banc = intermede([a, b]);
     const [avantA, avantB] = [restantes(banc, a.id), restantes(banc, b.id)];
-    pratiquer(banc.getState, b.id, 'observer-une-cible-5e');
+    pratiquer(banc.getState, b.id, 'observer-une-cible-5e', { cible: faireConnaitreUnLieu(banc) });
     expect(banc.getState().pendingTest?.actorId, 'B teste, pas le meilleur du groupe').toBe(b.id);
     expect(banc.getState().pendingTest?.sujet).toEqual({ skill: { id: 'perception' } });
     expect([restantes(banc, a.id), restantes(banc, b.id)]).toEqual([avantA, avantB - 1]);
     confirmerLeTestDuFlow(banc, true, 1);
     const jetons = (id: string) => (banc.getState().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.reverseToken);
-    expect(jetons(b.id).map((e) => e.reverseToken)).toEqual([{ sens: 'avantage' }]);
+    expect(jetons(b.id).map((e) => e.reverseToken)).toEqual([{ cible: { designee: { lieu: { id: 'altdorf' } }, nom: 'Altdorf' } }]);
     expect(jetons(a.id)).toEqual([]);
   });
 
@@ -79,7 +79,7 @@ describe('Entrée d’offre — le héros qui la pratique la porte et jette son 
     const a = heros('A', 11);
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
-    pratiquer(banc.getState, a.id, 'observer-une-cible-5e');
+    pratiquer(banc.getState, a.id, 'observer-une-cible-5e', { cible: faireConnaitreUnLieu(banc) });
     confirmerLeTestDuFlow(banc, false, -1);
     expect((banc.getState().party[0].activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
     expect(restantes(banc, a.id)).toBe(avant - 1);
@@ -185,7 +185,7 @@ describe('Activités de Classe en offre : Test du preneur, plus dur d’un Nivea
   it('Observer une cible réussie par B : le jeton d’inversion tombe sur B, pas sur A, et la note se dit', () => {
     const [a, b] = [heros4e('A', 11, 'charlatan'), heros4e('B', 12, 'charlatan')];
     const banc = intermede([a, b]);
-    pratiquer(banc.getState, b.id, 'observer-une-cible');
+    pratiquer(banc.getState, b.id, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([b.id, 'intermediaire']);
     const n = banc.getState().journal.length;
     confirmerLeTestDuFlow(banc, true, 1);
@@ -198,7 +198,7 @@ describe('Activités de Classe en offre : Test du preneur, plus dur d’un Nivea
     ['leitdorf', false], ['alcatani', false], ['fanmaris', true],
   ] as const)('%s : un Guerrier garde la Difficulté Complexe ; la réussite dit son bénéfice, l’échec rien', (id, arc) => {
     for (const [success, sl, notes] of [[true, 1, [noteDe(id, 'reussite')]], [false, -1, []]] as const) {
-      const a = heros4e('A', 11, 'soldat', arc);
+      const a: Combatant = { ...heros4e('A', 11, 'soldat', arc), talents: [{ talentId: 'coude-a-coude', times: 2 }] };
       const banc = intermede([a]);
       const avant = banc.getState().interlude!.perHero[a.id].left;
       pratiquer(banc.getState, a.id, id);

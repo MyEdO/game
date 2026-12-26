@@ -523,7 +523,7 @@ Un Test réussi de **Savoir (Magick) Intermédiaire (+0)** note qu'il s'agit d'u
 
 Si un Test de **Perception** a également été réussi, et que les Personnages comprennent que d'autres symboles de Vents sont inscrits sur l'appareil, ce Test révèle à quel point un tel acte est profane et hérétique. Un Test d'**Intuition** révèle également les mêmes informations.
 
-Un Test de **Savoir (Science) Intermédiaire (+0)** réussi associé à un Test d'**Orientation** révèle que, si l'héliobolis ne pointe pas directement en direction d'Ubersreik, l'équation parabolique inscrite sur le tableau en
+Un Test de **Savoir (Science) Intermédiaire (+0)** réussi associé à un Test d'**Orientation** révèle que, si l'héliobolis ne pointe pas directement en direction d'Ubersreik, l'équation parabolique inscrite sur le tableau en ardoise à côté de l'appareil décrit un tir qui aurait accidentellement dévié.
 
 
 #### <span id="page-68-0"></span>**Test d**'**Orientation**

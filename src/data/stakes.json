@@ -2379,6 +2379,36 @@
     }
   },
   {
+    "id": "conscience-test",
+    "type": "stakes",
+    "label": "Bénédiction de Conscience",
+    "cascade": "flux",
+    "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, il n’a pas lieu et son auteur perd son Action.",
+    "form": "descripteur",
+    "rule": {
+      "id": "benediction-de-conscience",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 221,
+      "note": "LDB 41 l.76"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, son auteur ne l’accomplit pas.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 221,
+          "note": "CRB 066 l.77"
+        }
+      }
+    ]
+  },
+  {
     "id": "main-ensanglantee-test",
     "type": "stakes",
     "label": "Main ensanglantée",
@@ -2426,7 +2456,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.313-352"
+      "note": "Panne de Vapeur, MDG 12 l.315-354"
     }
   },
   {
@@ -2443,7 +2473,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.329-348"
+      "note": "Panne de Vapeur, MDG 12 l.331-350"
     }
   },
   {
@@ -2460,7 +2490,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.334-342"
+      "note": "Panne de Vapeur, MDG 12 l.336-344"
     }
   },
   {
@@ -2511,7 +2541,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.324-349"
+      "note": "Panne de Vapeur, MDG 12 l.326-351"
     }
   },
   {

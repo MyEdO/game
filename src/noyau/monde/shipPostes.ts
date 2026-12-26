@@ -1,5 +1,5 @@
 /**
- * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.356-364, l.428-435), et la
+ * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.358-366, l.430-437), et la
  * translation de la formation à bord (`translaterFormation`, #6523), et la recharge d'une arme, pièce servie comprise
  * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
@@ -33,8 +33,10 @@ import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
+import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
+import type { LaissezPasser } from '../../engine/actesReconnus';
 import type {
   Combatant,
   ItemInstance,
@@ -62,7 +64,7 @@ export interface PlacementPenalty {
 }
 
 /**
- * Pénalité de PLACEMENT des pièces (MDG 12 l.432-433 / VO l.315-317). Si le poids (Enc) des pièces sur
+ * Pénalité de PLACEMENT des pièces (MDG 12 l.434-435 / VO l.315-317). Si le poids (Enc) des pièces sur
  * UN seul « facing » (proue/poupe/bâbord/tribord) dépasse 25 % de la Contenance → −1 M / −1 Man / −1 DR aux
  * Tests de Navigation ; >50 % → −2. Seuil STRICT ; la pénalité est le PIRE palier atteint par un seul bord
  * (non cumulatif entre les bords). PUR — `capacity` = `ship.capacity` (Contenance, déjà en donnée). */
@@ -413,16 +415,20 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
   }
 }
 
-/** Un combattant REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
+/** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 10 l.232 */
+export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
+  poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
+  actor.mannedPoste = poste;
+}
+
+/** Un combattant, admis (`passe`), REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
  *  devient le CHEF (`crewIds[0]`), seul à TIRER : lien + arme dérivée via `serveChef`. Pièce DÉJÀ servie (chef
  *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 10 l.232) — appendu en queue de `crewIds`, occupe la pièce
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
-export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
-  if (isPosteManned(poste, combatants)) {
-    poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
-    actor.mannedPoste = poste;
-  } else {
+export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  if (isPosteManned(poste, combatants)) renforcerLaPiece(actor, poste);
+  else {
     poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id)];
     serveChef(actor, poste, cat);
   }
@@ -472,6 +478,11 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
   return undefined;
 }
 
+/** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
+ *  celui de la coque. MDG 14 l.37, l.53 */
+export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string): Combatant | undefined =>
+  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull);
+
 /** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
 export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
   const piece = crewPosteOf(c.id, combatants)?.poste.item;
@@ -480,7 +491,7 @@ export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemIn
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
  *  qu'elle est (`mannedPoste`) et l'effectif de `combatants` qui la sert (`servingCrewPresent`). Lue par l'étape du Test,
- *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.448-460 */
+ *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.450-462 */
 export function armeDeLaRecharge(
   resolveTrapping: TrappingResolver, porteur: Combatant, arme: Weapon, combatants: Combatant[] | undefined, cat: Catalogue,
 ): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {

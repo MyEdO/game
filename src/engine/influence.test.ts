@@ -41,7 +41,7 @@ describe('qui est sensible au Charme en combat (LDB 09 l.103)', () => {
     expect(sensible({}, { psychState: [{ type: 'animosite', cible: ciblePsy.groupe('nain'), active: true }] as never })).toBe(false);
   });
 
-  it('un orateur sans voix, ou sous l’aura qui étouffe le son (ZI 13 l.905 ; VDM 08 l.301-303)', () => {
+  it('un orateur sans voix, ou sous l’aura qui étouffe le son (ZI 13 l.906 ; VDM 08 l.301-303)', () => {
     expect(sensible({ activeEffects: [{ label: 'Muet', bonus: 0, duration: { scale: 'rounds', left: 2 }, sansVoix: true }] }, {})).toBe(false);
     const sous = (sens: 'interieur' | 'entree'): Partial<Combatant> => ({ passifsProjetes: [{ op: { op: 'sonEtouffe', sens }, de: 'aura' }] });
     expect([sensible(sous('interieur'), {}), sensible({}, sous('entree'))]).toEqual([false, false]);

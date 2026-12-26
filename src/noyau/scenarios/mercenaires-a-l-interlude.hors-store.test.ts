@@ -61,7 +61,7 @@ describe('de l’offre à la phase d’Activités', () => {
     tirerSansEffet(banc.getState);
     const cout = () => coutDeReputation(banc.getState(), garanti(banc.getState().party.find((h) => h.id === meneur), meneur, 'meneur'), 'reputation');
     const aide = cout();
-    pratiquer(banc.getState, meneur, 'observer-une-cible');
+    pratiquer(banc.getState, meneur, 'observer-une-cible', { cible: 'personne:test-mercenaires-a-l-interlude/marchand' });
     expect(banc.getState().pendingTest).toMatchObject({ actorId: meneur, mods: [{ label: 'Lothar Brandt', value: 20 }] });
     banc.actions.jetLancer('test');
     banc.actions.jetValider('test');

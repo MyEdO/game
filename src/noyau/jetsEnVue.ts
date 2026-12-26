@@ -524,7 +524,7 @@ export interface DetailDeChargement {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `amelioration`. MDG 12 l.197
+ * Le détail d'une conséquence de genre `amelioration`. MDG 12 l.199
  */
 export interface DetailDAmelioration {
   /** L'Amélioration installée : son id (`navalTraits`) et son libellé à la naissance du fait. */

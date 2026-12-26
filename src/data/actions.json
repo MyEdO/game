@@ -1763,6 +1763,20 @@
     "rendu": null
   },
   {
+    "id": "renoncement-zone",
+    "type": "actions",
+    "label": "Renoncer au sort (il est perdu)",
+    "icon": "interface/interdit",
+    "surface": "interlude",
+    "gate": "toujours",
+    "run": "renoncerAuSortJete",
+    "mode": "poseDeLaZone",
+    "exitSafe": false,
+    "role": "renonce",
+    "coutAction": "aucun",
+    "rendu": null
+  },
+  {
     "id": "annulation-bordee",
     "type": "actions",
     "label": "Annuler",
