@@ -24,7 +24,7 @@ import { entreeDeDonnee, entreeDePiste, type RaisonDuRefus } from '../engine/jou
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
-import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
+import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -46,6 +46,7 @@ import {
 } from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { rumeurSurLeSite } from './rumeurs';
+import { chancesDuJet } from './soldeDuJet';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
@@ -130,11 +131,14 @@ function refusDEntrerAuSite(cat: Catalogue, rangee?: string, table?: string, mod
 
 type EtatDeLaBataille = Pick<Jeu, 'reglageDuTour' | 'tourDeCampagne' | 'faitsDuTour' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party'> & Partial<CatalogueDeLaPartie>;
 
-/** La dernière bataille du tour `numero` au lieu `lieu` où s'est battue la compagnie `compagnie` : si l'issue l'y laisse
- *  fouiller (fait `issue`, `fouilles`) et le modificateur que l'issue vaut au dé de sa fouille (`ReglageDuTour.fouille`, nul au vaincu et à l'impasse) ;
+/** La dernière bataille du tour `numero` au lieu `lieu` où s'est battue la compagnie `compagnie`, ou celle qu'elle y a laissé passer
+ *  (fait `croisement`, MyEdO/game#7875) : si le fait l'y laisse fouiller (`fouilles`) et le modificateur qu'il vaut au dé de sa fouille (`ReglageDuTour.fouille`, nul au vaincu, à l'impasse et au croisement) ;
  *  `undefined` : aucune. PUR. MyEdO/game#5215 */
 function batailleAuLieu(s: EtatDeLaBataille, lieu: IdDeLieu, compagnie: IdDeCompagnie, numero: number): { fouille: boolean; modificateur: number } | undefined {
   return s.faitsDuTour.flatMap(({ fait }) => {
+    if (fait.genre === 'croisement' && fait.numero === numero && fait.lieu.id === lieu && fait.compagnies.some((c) => c.id === compagnie)) {
+      return [{ fouille: !!fait.fouilles?.some((c) => c.id === compagnie), modificateur: 0 }];
+    }
     if (fait.genre !== 'issue' || fait.numero !== numero || !('lieu' in fait) || fait.lieu.id !== lieu) return [];
     const rencontre = s.faitsDuTour.find(({ rang }) => rang === fait.origine)?.fait;
     const engagee = rencontre?.genre === 'rencontre' && rencontre.camps.flat().some((c) => c.id === compagnie);
@@ -668,8 +672,8 @@ export interface FouilleEnVue {
   repetable: boolean;
   surPiste: boolean;
   close: boolean;
-  /** `test` : la Compétence du Test et sa cible pour ce héros ; `null` sans jet. */
-  gestes: (GesteFermable & { heros: string; test: { libelle: string; cible: number } | null })[];
+  /** `test` : la Compétence du Test et les chances de ce héros, en pour cent ; `null` sans jet. */
+  gestes: (GesteFermable & { heros: string; test: { libelle: string; chances: number } | null })[];
   combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
 }
 
@@ -684,16 +688,18 @@ export interface SiteEnVue {
   victoire?: FlowDeScene;
 }
 
-function testDuFouilleur(h: Combatant, def: ActivityDef, cat: Catalogue): { libelle: string; cible: number } | null {
+function testDuFouilleur(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, def: ActivityDef): { libelle: string; chances: number } | null {
+  const cat = catalogueDu(s);
   const spec = travelActivitySpec(h, def, {}, cat);
-  return spec && spec.target !== null && !spec.refus ? { libelle: libelleDuTeste(spec.test, cat), cible: spec.target } : null;
+  return spec && spec.target !== null && !spec.refus
+    ? { libelle: libelleDuTeste(spec.test, cat), chances: Math.round(chancesDuJet(s, { porteur: h.id, teste: spec.test }, cibleDe(spec)) * 100) } : null;
 }
 
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(h, def, catalogueDu(s)), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(s, h, def), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),

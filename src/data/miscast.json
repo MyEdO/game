@@ -5804,5 +5804,586 @@
         ]
       }
     ]
+  },
+  {
+    "id": "miscast-complication",
+    "type": "miscast",
+    "label": "Complications de la magie noire",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 63,
+      "note": "TOS 27 l.35-46"
+    },
+    "gravite": "complication",
+    "entries": [
+      {
+        "id": "complication-raies-grises",
+        "min": 1,
+        "max": 11,
+        "label": "Raies grises",
+        "maison": "Décor seul : la décoloration des êtres et des objets ne change aucune règle (TOS 27 l.39). Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "01–11",
+              "col": "Result",
+              "sum": "ad9b673b1ad5d310"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.39"
+        }
+      },
+      {
+        "id": "complication-sentiment-d-anomalie",
+        "min": 12,
+        "max": 24,
+        "label": "Sentiment d’anomalie",
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "onlyGroups": [
+            "vivant"
+          ]
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "haine"
+              },
+              "envers": "porteur"
+            }
+          ],
+          "onFailHard": {
+            "dr": -1,
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "peur"
+                },
+                "indice": 1
+              }
+            ],
+            "remplace": true
+          }
+        },
+        "maison": "Le livre dit la Peur du lanceur sans Indice (TOS 27 l.40) : Indice 1, le plus faible. Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "12–24",
+              "col": "Result",
+              "sum": "5c389d3a8d43ff27"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.40"
+        }
+      },
+      {
+        "id": "complication-gravite-dereglee",
+        "min": 25,
+        "max": 36,
+        "label": "Gravité déréglée",
+        "ops": [
+          {
+            "op": "testMod",
+            "movementOnly": true,
+            "amount": -1,
+            "unite": "dr"
+          }
+        ],
+        "duree": {
+          "durationRounds": 8
+        },
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "maison": "Le malus suit qui se trouvait dans l’aire au tirage (TOS 27 l.41). Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "25–36",
+              "col": "Result",
+              "sum": "310d61c023ad6b2b"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.41"
+        }
+      },
+      {
+        "id": "complication-matiere-defaite",
+        "min": 37,
+        "max": 48,
+        "label": "Matière défaite",
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "damageWornGear"
+            },
+            {
+              "op": "rollTable",
+              "die": {
+                "n": 1,
+                "sides": 10
+              },
+              "entries": [
+                {
+                  "min": 1,
+                  "max": 3,
+                  "ops": [
+                    {
+                      "op": "poserDesQualites",
+                      "qualites": [
+                        {
+                          "id": "laid"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "min": 4,
+                  "max": 7,
+                  "ops": [
+                    {
+                      "op": "poserDesQualites",
+                      "qualites": [
+                        {
+                          "id": "bacle"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "min": 8,
+                  "max": 10,
+                  "ops": [
+                    {
+                      "op": "poserDesQualites",
+                      "qualites": [
+                        {
+                          "id": "peu-fiable"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas l’aire (TOS 27 l.42) : celle des rangées voisines, Bonus de Force Mentale en mètres, lanceur compris. Un seul Défaut est tiré pour tout l’équipement endommagé. Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "37–48",
+              "col": "Result",
+              "sum": "53ac44ded053fd95"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.42"
+        }
+      },
+      {
+        "id": "complication-ichor-noir",
+        "min": 49,
+        "max": 61,
+        "label": "Ichor noir",
+        "ops": [
+          {
+            "op": "testMod",
+            "skills": [
+              {
+                "id": "perception"
+              },
+              {
+                "id": "langue"
+              }
+            ],
+            "amount": -2,
+            "unite": "dr"
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 2,
+              "sides": 10
+            }
+          }
+        },
+        "autour": {
+          "radiusMeters": {
+            "times": {
+              "of": {
+                "bonusOf": "force-mentale"
+              },
+              "factor": 2
+            }
+          },
+          "centreCompris": true,
+          "onlyGroups": [
+            "vivant"
+          ]
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "49–61",
+              "col": "Result",
+              "sum": "f4e3f4405d8b2e3f"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.43"
+        }
+      },
+      {
+        "id": "complication-vent-dominant",
+        "min": 62,
+        "max": 74,
+        "label": "Vent dominant",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 8
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "bete"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "cieux"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "feu"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "lumiere"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "metal"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "mort"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 7,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "ombres"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 8,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "vie"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "maison": "Le livre ne dit pas quel Vent reste (TOS 27 l.44) : un des huit, au 1d8. Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "62–74",
+              "col": "Result",
+              "sum": "421b536245946e2b"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.44"
+        }
+      },
+      {
+        "id": "complication-diablotins-du-chaos",
+        "min": 75,
+        "max": 87,
+        "label": "Diablotins du Chaos",
+        "ops": [
+          {
+            "op": "aura",
+            "rangeChar": "force-mentale",
+            "affects": "tous",
+            "porteurCompris": true,
+            "cibleVivante": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -2,
+                "unite": "dr"
+              }
+            ]
+          }
+        ],
+        "duree": {
+          "durationRounds": 8
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "75–87",
+              "col": "Result",
+              "sum": "7713d85c310763cb"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.45"
+        }
+      },
+      {
+        "id": "complication-eclat-de-malepierre",
+        "min": 88,
+        "max": 100,
+        "label": "Éclat de malepierre",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "radiusMeters": {
+              "bonusOf": "force-mentale"
+            },
+            "durationRounds": 600,
+            "perRound": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "majeure"
+                  },
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "eclat-de-malepierre"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "maison": "Le livre ne dit pas de fin (TOS 27 l.46) : 600 Rounds, une heure, au-delà de tout combat. L’éclat se fiche où se tient le lanceur. Lecture révisable.",
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "dark-magic-complications",
+              "secOcc": 2,
+              "row": "88–00",
+              "col": "Result",
+              "sum": "a9f5c72ae1bc6703"
+            }
+          ]
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.46"
+        }
+      }
+    ]
   }
 ]

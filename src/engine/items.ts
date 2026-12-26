@@ -115,6 +115,7 @@ import {
   secondaireAvecSangle,
   hasQuality,
   estMagique,
+  estUnObjetMagique,
   isUnbreakable,
   qualityIndice,
   resolveQualities,
@@ -869,11 +870,26 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
 };
 
 /** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
-export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+export const objetsAPrix = (c: Pick<Combatant, 'items'>, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
 
-/** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
-export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
+/** La valeur de l'équipement de `c` en sous de cuivre (`objetsAPrix`, `valeurDeLObjet`). */
+export const valeurDeLEquipement = (c: Pick<Combatant, 'items'>, cat: Catalogue): number => objetsAPrix(c, cat).reduce((somme, i) => somme + valeurDeLObjet(i, cat), 0);
+
+/** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
+export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && estMagique(i, cat));
+
+/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ses objets magiques, sinon ceux qui ont un prix ; sous
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 */
+export const objetsAPerdre = (c: Combatant, o: { magiques?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+  if (o.magiques) return objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat));
+  const { valeurMin } = o;
+  const aPrix = objetsAPrix(c, cat, o.encMax);
+  return valeurMin === undefined ? aPrix : aPrix.filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
+};
+
+/** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus(), parmi: readonly ItemInstance[] = objetsAPrix(c, cat)): ItemInstance | undefined {
+  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
@@ -1220,7 +1236,7 @@ export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProces
 /** L'objet se met en usage sur la fiche : il se porte (`isWearable`), ou il sert à son porteur tant qu'il l'emploie, par ses
  *  passifs ou ses effets déclenchés. ADE II 04 l.494-505 */
 export function seMetEnUsage(it: GabaritDObjet, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.length));
+  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.some((e) => !e.memeRange)));
 }
 
 /** L'objet `it` de `c` lui sert-il : ce qui se porte ne vaut que porté, le reste vaut possédé. DSLF 125 l.16 ; MDG 14 l.275 */
@@ -2491,6 +2507,17 @@ function subirLeDommage(c: Combatant, piece: ItemInstance, endommager: () => Fai
 const piecesUsablesA = (c: Combatant, loc: HitLocation, cat: Catalogue): ItemInstance[] =>
   piecesPorteesA(c, loc, cat).filter((i) => !isUnbreakable(pieceEtendue(c.items, i, cat), cat));
 
+/** Les pièces d'armure de `c` à `loc` que `sorte` désigne, métalliques ou sans magie, hors les Incassables. TOS 28 l.57 */
+export const piecesADetruire = (c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): ItemInstance[] =>
+  piecesUsablesA(c, loc, cat).filter((i) => (sorte === 'nonMagic' ? !estUnObjetMagique(i, cat) : matiereDuGroupe(i.subType, cat) === 'metal'));
+
+/** Détruit ces pièces, un fait chacune. TOS 28 l.57 */
+export function detruireLesPieces(c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): FaitDObjet[] {
+  const faits = piecesADetruire(c, loc, sorte, cat).map((piece) => subirLeDommage(c, piece, () => { briserLaPiece(c.items, piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat));
+  if (faits.length) recomputeLoadout(c, cat);
+  return faits;
+}
+
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesUsablesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
@@ -2546,13 +2573,18 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
 }
 
 /** Rend un fait par pièce d'armure et par Localisation endommagées, par objet brisé à leur place, par Localisation usée d'une mutation ou d'un Trait,
- *  par arme portée entamée ou brisée. LDB 85 l.325, l.447 */
-export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
+ *  par arme portée entamée ou brisée, et les `uids` des objets usés. LDB 85 l.325, l.447 ; TOS 27 l.42 */
+export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { faits: FaitDObjet[]; uids: string[] } {
   const faits: FaitDObjet[] = [];
+  const uids = new Set<string>();
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
   for (const { loc } of portees) {
-    for (const piece of piecesUsablesA(c, loc, cat)) faits.push(subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat));
+    for (const piece of piecesUsablesA(c, loc, cat)) {
+      const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
+      faits.push(fait);
+      if (fait.issue === 'usee') uids.add(piece.uid);
+    }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
@@ -2560,6 +2592,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   for (const it of objets) {
     const issue = endommagerLObjetArme(it, cat);
     if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
+    if (issue === 'usee') uids.add(it.uid);
   }
   for (const arme of c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))) {
     const objet = objetTenu(arme);
@@ -2581,7 +2614,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
     }
   }
   if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c, cat);
-  return faits;
+  return { faits, uids: [...uids] };
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */

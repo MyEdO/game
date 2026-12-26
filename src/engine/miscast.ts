@@ -46,13 +46,15 @@ import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
 import type { Surmenage } from './surmenage';
 
-export type MiscastSeverity = 'mineure' | 'majeure' | 'colere';
+/** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. */
+export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication';
 
 /** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-80 ; LDB 40 l.52-89 */
 export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
   mineure: 'step.incantationImparfaiteMineure',
   majeure: 'step.incantationImparfaiteMajeure',
   colere: 'step.colereDesDieux',
+  complication: 'step.complicationMagique',
 };
 
 /** Un tirage sur une table d'Incantation Imparfaite ou de Colère des dieux : sa gravité, son jet effectif (Péché compris),
@@ -156,21 +158,16 @@ export function miscastTableRows(tableId: string, cat: Catalogue): Row[] {
 const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
 /** Construit le nœud de Flow `test` d'une entrée (« Test de X Difficulté ou onFail » ; palier
- *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec — comme Lot 4b). La
+ *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec, en plus d'`onFail` ou à sa place, `remplace`). La
  *  branche `reussite` est vide (le Test réussi = aucun effet). L'ENJEU (#1117) descend à la LIGNE qui
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
  *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
 function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
-  const fail: Flow = t.onFailHard
-    ? {
-        kind: 'sequence',
-        etapes: [
-          doOps(t.onFail),
-          { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) },
-        ],
-      }
-    : doOps(t.onFail);
+  const aggrave = t.onFailHard && { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '<=' as const, value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) };
+  const fail: Flow = !aggrave ? doOps(t.onFail)
+    : t.onFailHard?.remplace ? { ...aggrave, sinon: doOps(t.onFail) }
+      : { kind: 'sequence', etapes: [doOps(t.onFail), aggrave] };
   return {
     kind: 'test',
     test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: CATEGORY_BY_SOURCE_KIND.imparfaite }, cat)),
@@ -193,7 +190,7 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
 export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity | null {
   if (severity === 'majeure') return 'mineure'; // Majeure → Mineure
   if (severity === 'mineure') return null; // Mineure → aucun effet
-  return severity; // Colère : hors périmètre des composants (RAW)
+  return severity; // Colère, complication : hors périmètre des composants (RAW)
 }
 
 /**

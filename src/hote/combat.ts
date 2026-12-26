@@ -38,7 +38,7 @@ import { lignesDuJournal, zonesDuTour, type ZonesDeLaSuite, type ZonesDeLEcran }
 import { bouton, choix, type Choix } from './elements';
 import { titre, type ZonesDuRecit } from './recit';
 import { jusquAuBout } from '../lib/jusquAuBout';
-import { rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`ChargeDAttaque.coup`), dont les incidents disent ce qui a porté le coup sur sa
@@ -246,7 +246,7 @@ export function releveDuCombat(o: PartieAuGroupe): {
 /**
  * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
  * (`jouerLaRencontre`), relevée par le relevé du combat (`releveDuCombat`). `ecoute` répond aux choix sans défaut
- * (`choisir`) et reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
+ * (`choisir`), à défaut `choisirSansJoueur`, et reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
  * (`EcouteDeLaRencontre`).
  */
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
@@ -256,7 +256,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
 /** `jouerLeCombat`, qui cède après chaque reprise de l'horloge virtuelle (`rencontreParReprise`). MyEdO/game#7689 */
 export function* combatParReprise(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>): Generator<void, IssueDuCombat> {
   const releve = releveDuCombat(o);
-  return releve.issue(yield* rencontreParReprise(o, recus, { ...ecoute, ecouter: releve.relever }));
+  return releve.issue(yield* rencontreParReprise(o, recus, { choisir: choisirSansJoueur, ...ecoute, ecouter: releve.relever }));
 }
 
 /** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, son bilan et sa `suite` sous la bannière : le titre

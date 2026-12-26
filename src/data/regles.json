@@ -795,7 +795,6 @@
       "page": 234,
       "note": "LDB 46 « Test d'Incantation »"
     },
-    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris.",
     "puissanceTotale": "lance",
     "forceIneluctableExigeLeNi": true,
     "magieMineureSimple": false,
@@ -833,7 +832,51 @@
       }
     ],
     "grimoireSurincante": true,
-    "influenceCorruptrice": "unitesA8",
+    "influenceCorruptrice": {
+      "chiffres": [
+        {
+          "quand": {
+            "unites": 8
+          },
+          "imparfaite": "mineure",
+          "aggrave": true
+        }
+      ],
+      "lanceurCompris": true
+    },
+    "contrecoupDuChaos": {
+      "gatedByRule": {
+        "id": "sorts-du-chaos"
+      },
+      "composantSansEffet": true,
+      "chiffres": [
+        {
+          "quand": {
+            "double": true
+          },
+          "ops": [
+            {
+              "op": "perdreUnAcquis",
+              "parmi": [
+                "competence",
+                "talent"
+              ],
+              "horsCarriere": true,
+              "aDefaut": {
+                "op": "charDamage",
+                "characteristic": "intelligence",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -861,7 +904,17 @@
         "puissanceTotale": "lanceEtDizaines",
         "forceIneluctableExigeLeNi": false,
         "malepierreEpuisable": true,
-        "influenceCorruptrice": "testRate"
+        "influenceCorruptrice": {
+          "chiffres": [
+            {
+              "quand": {
+                "echec": true
+              },
+              "imparfaite": "mineure",
+              "aggrave": true
+            }
+          ]
+        }
       },
       {
         "when": {
@@ -897,7 +950,9 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
-        "influenceCorruptrice": "tableRelevee",
+        "influenceCorruptrice": {
+          "tableRelevee": true
+        },
         "sansMalepierre": {
           "groupe": "skaven",
           "dr": -4,
@@ -906,7 +961,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 13 l.293-295). Lecture révisable."
   },
   {
     "id": "surincantation",
@@ -8369,7 +8425,7 @@
   {
     "id": "difficulte-et-modificateurs-du-personnage",
     "type": "regles",
-    "label": "Difficulty and Character Modifiers",
+    "label": "Difficulté et modificateurs du personnage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "024",
@@ -8970,7 +9026,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "regles",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -8994,7 +9050,7 @@
   {
     "id": "evenements-regionaux-d-intermede",
     "type": "regles",
-    "label": "Regional Events",
+    "label": "Événements régionaux",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "046",
@@ -9018,7 +9074,7 @@
   {
     "id": "evenements-de-personnage-d-intermede",
     "type": "regles",
-    "label": "Character Events",
+    "label": "Événements de personnage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "047",
@@ -12217,6 +12273,64 @@
         "test": {
           "skill": {
             "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "suivre-une-bande",
+    "type": "regles",
+    "label": "Suivre une bande",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "track-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce4fccb85f0832ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.66"
+    },
+    "maison": "Au tour de campagne d’un jeu qui le demande, une bande suit une proie qu’elle voit, ou dont elle foule le dernier lieu connu, là où celle-ci va cette semaine, et y arrive après elle. Le meilleur pisteur jette ; la proie ne s’y oppose, par son membre le moins discret, que si elle voyait la bande au départ. Piste perdue, la bande reste où elle est (MyEdO/game#7875).",
+    "tests": [
+      {
+        "id": "pister",
+        "label": "Suivre la piste",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.66"
+        },
+        "test": {
+          "skill": {
+            "id": "pistage"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "se-cacher",
+        "label": "Effacer sa piste",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.66"
+        },
+        "maison": "Le livre oppose la Discrétion (Rurale) ; la spécialité est celle des rues dans un jeu de ville. Valeur d’adaptation MyEdO/game#7875.",
+        "test": {
+          "skill": {
+            "id": "discretion"
           },
           "difficulty": "intermediaire"
         }

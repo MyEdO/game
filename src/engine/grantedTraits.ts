@@ -13,10 +13,13 @@
  * viennent que des traits) ; `psychTraits` est ajusté ADDITIVEMENT (on n'y retire que la
  * contribution du trait accordé) car des entrées peuvent venir d'ailleurs (mutations).
  */
-import { Combatant, type EffectSource } from './types';
+import { Combatant, effectRef, type EffectSource } from './types';
+import type { CodexTarget } from './ruleRefs';
+import { memeSource as memeEntite } from './suspension';
 import type { PsychTrait } from './psychology';
 import { parsePsychTraits } from './psych/registry';
 import { identiteDeCiblage, type CiblePsy } from './psych/ciblage';
+import { traitsPsyProjetes } from './psych/opsPsy';
 import type { TraitInstance } from './statEntry';
 import type { FabriqueDId } from './fabriqueDId';
 import { estUnTraitDArmure } from './armourBypass';
@@ -178,11 +181,11 @@ export function dropExpiredGrantedPsych(c: Combatant, expired: readonly { grante
   }
 }
 
-/** Désactive l'affliction de même identité de ciblage que `pt` quand plus aucun Trait de la fiche de `c` ne la
+/** Désactive l'affliction de même identité de ciblage que `pt` quand plus aucun Trait de la fiche de `c`, ni d'une aura qu'il subit, ne la
  *  porte. Mute `c`. */
 export function desactiverLAfflictionSansTrait(c: Combatant, pt: Pick<PsychTrait, 'type' | 'cible'>): void {
   const identite = identiteDeCiblage(pt.type, pt.cible);
-  if ((c.psychTraits ?? []).some((x) => identiteDeCiblage(x.type, x.cible) === identite)) return;
+  if ([...(c.psychTraits ?? []), ...traitsPsyProjetes(c.passifsProjetes)].some((x) => identiteDeCiblage(x.type, x.cible) === identite)) return;
   for (const a of c.psychState ?? []) if (a.active === true && identiteDeCiblage(a.type, a.cible) === identite) a.active = false;
 }
 
@@ -203,6 +206,20 @@ export function removeGrantedTrait(c: Combatant, t: TraitInstance, cat: Catalogu
 /** Les instances du trait `traitId` que la source `src` a accordées à `c` (aucune sans source). */
 export function traitsAccordesPar(c: Combatant, traitId: string, src?: EffectSource): TraitInstance[] {
   return src ? (c.traits ?? []).filter((t) => t.id === traitId && t.src?.kind === src.kind && t.src?.id === src.id) : [];
+}
+
+/** Les Traits que les effets de `source` accordent à `c`. */
+const octroisDe = (c: Combatant, source: CodexTarget): TraitInstance[] =>
+  (c.activeEffects ?? []).flatMap((e) => (e.grantedTrait && memeEntite(effectRef(e), source) ? [e.grantedTrait] : []));
+
+/** Les Traits accordés à `c` par `source` le quittent le temps qu'elle est suspendue ; l'effet qui les accorde reste, et court. HEPG 42 l.79 */
+export function suspendreLesOctrois(c: Combatant, source: CodexTarget, cat: Catalogue): void {
+  for (const t of octroisDe(c, source)) removeGrantedTrait(c, t, cat);
+}
+
+/** Réciproque de `suspendreLesOctrois`. */
+export function rendreLesOctrois(c: Combatant, source: CodexTarget, cat: Catalogue): void {
+  for (const t of octroisDe(c, source)) grantTrait(c, t, undefined, cat);
 }
 
 /** Retire les traits accordés par les effets actifs EXPIRÉS d'une liste (helper partagé

@@ -29,19 +29,24 @@ import { COMPOSITION, type LIVRE } from './livre';
  *  (`effectifMax`, MyEdO/game#5215), sa campagne sur la carte de Mordheim, ses profils, son réglage du tour et son livre
  *  (MyEdO/game#5215), la succession d'un patron mort, son meilleur Homme
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
- *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7), sous sa
+ *  départ d'une bande, 50 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#7875), sous sa
  *  composition (`COMPOSITION`). */
 export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   id: 'malepierre',
   tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
-  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
+  richesseDeDepartDeCompagnie: { gold: 50, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: COMPOSITION,
   campagnes: [malepierre], scenarios: [], dossiers: [],
 };
 
+/** La richesse de départ dont une bande du banc de bataille paie l'avance de quinze membres. */
+export const RICHESSE_DU_BANC = { gold: 1000, silver: 0, brass: 0 };
+
 /** Une partie neuve hors de toute carte, aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du
- *  jeu), à la cadence et aux dés fixés des préférences (`entreesDuJeu`). */
-export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, () => {}), lignes: 0, jour: null });
+ *  jeu), chaque compagnie y recevant `richesse` (absente : celle du jeu), à la cadence et aux dés fixés des préférences
+ *  (`entreesDuJeu`). */
+export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeDepartDeCompagnie): PartieDeLHote =>
+  ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), { ...JEU, richesseDeDepartDeCompagnie: richesse }, () => {}), lignes: 0, jour: null });
 
 /** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
 export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE });

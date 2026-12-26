@@ -41,7 +41,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
     conditions: [], engagedWith: [], skills: [], talents: [], weapons: [],
     advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
-    activeEffects: [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { characteristic: 'force-mentale' } }],
+    activeEffects: [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' } }],
     ...over,
   })) as unknown as Combatant;
 

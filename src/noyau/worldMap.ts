@@ -632,6 +632,10 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
   return lignee(carte, region).some((r) => r.nouveauMonde);
 }
 
+/** Les maladies que la région `region` et ses régions parentes font éprouver à l'arrivée (`Region.maladiesALArrivee`), chacune une fois. Lustria 79 l.111 */
+export const maladiesALArrivee = (carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Id<'maladie'>[] =>
+  [...new Set(lignee(carte, region).flatMap((r) => r.maladiesALArrivee ?? []))];
+
 /** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
 export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
@@ -899,7 +903,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       ...(s.label !== undefined ? { nommeParLAuteur: true as const } : {}),
       icon: def?.icon,
       desc: def?.desc,
-      hostLine: def?.hostLine,
+      hostLine: s.hostLine ?? def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
       offres: [...offresDuService(vue.parCible, def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
@@ -997,15 +1001,16 @@ function autreBoutConnu(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx | undef
 }
 
 /** Routes que l'acteur du contexte `ctx` emprunte depuis `lieu` (`routesFrom`) et qu'il connaît (`autreBoutConnu`).
- *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), le refus
- *  d'ordonner (`tourDeCampagne.ts`) et le départ du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
+ *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), et le départ
+ *  du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
 export function routesConnues(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx): MapRoute[] {
   return routesFrom(map, lieu, ctx).filter(autreBoutConnu(map, lieu, ctx));
 }
 
 /** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` : offertes par
  *  `routesEtat` (ouvertes ou fermées-consultables) et connues (`autreBoutConnu`), la règle de `routesConnues`.
- *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`). */
+ *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`) et par le refus d'ordonner une marche
+ *  (`refusDOrdonner`, `tourDeCampagne.ts`). */
 export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
   const connue = autreBoutConnu(map, placeId, ctx);
   return routesEtat(map, placeId, ctx).filter((e) => connue(e.route));

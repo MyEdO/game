@@ -15,7 +15,7 @@ import {
 } from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
+import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import { ambitionsDuPorteur, duPorteur, placeDe, placesExclusives, sorteDe, sorteOuverte } from './partyFlow';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
@@ -196,6 +196,12 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
       if (!get().clues[indiceId]) { refuserGesteDuSiege(get, set, { motif: 'indiceInconnu', id: indiceId }); return; }
       set((s) => ({ clues: poserLEpingle(s.clues, indiceId, epingle) }));
     },
+    epinglerLObjectif: (objectifId, epingle) => {
+      if (!objectifsDeLaPartie(get().objectives).some((o) => o.id === objectifId)) { refuserGesteDuSiege(get, set, { motif: 'rangeeInconnue', id: objectifId }); return; }
+      set((s) => ({
+        objectives: s.objectives.map(({ epingle: _avant, ...o }) => (epingle && o.porteur === undefined && o.id === objectifId ? { ...o, epingle: true } : o)),
+      }));
+    },
     /** NOUVEAUTÉ VUE, MARQUÉE PAR SON SIÈGE : le siège vient de `decidingSeat` (le siège agissant quand
      *  l'hôte applique l'intent d'un invité, sinon le siège local), jamais d'un argument — un siège ne
      *  marque vu que pour lui-même. */
@@ -297,7 +303,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * (`rumeursDe`), chacune son `id`, son `sujet` et le jour de ce qu'elle rapporte : de prix, son Lieu et ses biens désignés, et son
  * texte ; de site et de détenteur, ce dont elle parle (`sujetDe`) et où elle est née (`neeA`, absent : en chemin), un site
  * que la compagnie a vu dit (`vue`), une rumeur fausse jamais ; et les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
- * poseur distingue, ou objectif de scène), à la pile (`en-cours`) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
+ * poseur distingue, ou objectif de scène), à la pile (`en-cours`, celui qu'on suit et le geste qui suit chacun dès qu'il y en a deux) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
  * par son titre, son récit (`texte`), son poseur désigné, son échéance au jour et, en cours, les jours qui restent avant
  * elle (`restant`), son montant au solde, le lieu que sa condition de solde vise (`position`), et son intrigue en cours
  * (`intrigueEnVue`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
@@ -310,7 +316,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
   const etapes = new Set([...ambitionsDeLaPartie(s.campaignNarratif, cat).values()].flatMap((a) => a.etapes.map((e) => e.id)));
-  const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue') => ({
+  const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue', suivi?: boolean) => ({
     nature: 'objectif' as const,
     objectif: { id: o.id, nom: o.titre } satisfies Designe,
     texte: o.text,
@@ -320,10 +326,13 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     ...(o.quand?.kind === 'position' ? { lieu: { id: o.quand.lieu.lieu.id, nom: nomDuLieu(s.worldMap, o.quand.lieu.lieu.id) } satisfies Designe } : {}),
     ...(o.montantAuSolde === undefined ? {} : { montantAuSolde: o.montantAuSolde }),
     ...(o.intrigue && etat === 'en-cours' ? { intrigue: intrigueEnVue(s, o) } : {}),
+    ...(suivi === undefined ? {} : { suivi, suivre: { verbe: 'epinglerLObjectif', args: [o.id, !o.epingle] } satisfies GesteDuNoyau }),
     etat,
   });
+  const enCours = objectifsDeLaPartie(s.objectives).filter((o) => !etapes.has(o.id));
+  const suivi = enCours.length > 1 ? objectifEnTete(enCours) : undefined;
   const objectifs = [
-    ...objectifsDeLaPartie(s.objectives).filter((o) => !etapes.has(o.id)).map((o) => objectif(o, 'en-cours')),
+    ...enCours.map((o) => objectif(o, 'en-cours', suivi && o === suivi)),
     ...objectifsDeLaPartie(s.objectifsSoldes).filter((o) => !etapes.has(o.id)).map((o) => objectif(o, o.issue === 'echoue' ? 'echoue' : 'rempli')),
   ];
   const membres = membresDeLaCompagnieDuGroupe(s);

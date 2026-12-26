@@ -9,6 +9,7 @@ import { SEMAINES_DU_DU, type AccordConclu, type Pourparler } from '../engine/ac
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { deJours, fermer, garnison, groupeDe, partie, rouverteAuLieu, seigneurDeA, sousLesFactionsDeTest, tenantEn } from '../bancDeLaGarde.testkit';
 import { lesDesA } from '../noyau/battleRng.testkit';
+import { t } from '../i18n';
 import { draineCascade } from '../noyau/cascade.testkit';
 import type { Jeu } from '../noyau/etat';
 import { heros } from '../noyau/herosDeRencontre.testkit';
@@ -61,7 +62,7 @@ describe('le capitaine de la garnison', () => {
       expect(second.slice(-1)).toEqual(['sujet/revenir']);
       expect(second.slice(0, -1)).toEqual(Object.keys(avant).filter((id) => id !== 'laisser'));
       expect(revenu, 'un sujet dont rien ne se dit rend le premier niveau').toEqual(premier);
-      expect([genres(avant['proposer/alliance']), genres(avant.present), avant['proposer/tribut'].note]).toEqual([['test'], ['prix'], expect.stringMatching(/Vous lui devrez .*\.$/u)]);
+      expect([genres(avant['proposer/alliance']), genres(avant.present), avant['proposer/tribut'].note]).toEqual([['test'], ['prix'], expect.stringMatching(/Vous leur devrez .*\.$/u)]);
       expect(Object.keys(avant)).not.toEqual(expect.arrayContaining(['trahir']));
       expect(Object.keys(avant).filter((id) => id.startsWith('sommer') || id === 'assaillir')).toEqual([]);
       prendre(o, avant['proposer/alliance']);
@@ -115,6 +116,19 @@ describe('le chef qui assiège la place du groupe', () => {
   });
 });
 
+describe('le chef d’une compagnie dont la faction a un accord avec le groupe', () => {
+  it('le dit, et rappelle ce qui les lie, au lieu de ce qu’il est venu faire (MyEdO/game#7898)', () => {
+    const neuve = seigneurDeA(GUILDE, { sous: JOUR });
+    const ligue = poserSous(neuve, 'Ligue', ['l'], A, LIGUE, 'conquerants');
+    const o = rouverteAuLieu(neuve, (s) => ({ accords: [{ nature: { id: 'contrat' as never }, entre: [{ faction: { id: LIGUE as never } }, { compagnie: { id: s.compagnieDuGroupe } }], depuis: s.gameTime, du: { echeance: s.gameTime + SEMAINES_DU_DU, manques: 0 } }] }), JOUR);
+    fermer(o, () => {
+      const { replique } = face(o, ligue)!;
+      expect(replique).toContain('Contrat d’épée. Vous combattez du même côté');
+      expect(replique).toContain(t('ecran.enScene.lie'));
+    });
+  });
+});
+
 describe('l’envoyé d’une faction que nul ne représente au lieu', () => {
   const entre = (groupe: string): AccordConclu['entre'] => [{ compagnie: { id: groupe } }, { faction: { id: LIGUE as never } }];
 
@@ -126,7 +140,7 @@ describe('l’envoyé d’une faction que nul ne représente au lieu', () => {
       expect(plateauEnVue(etat(o)).find((c) => c.id === id)?.nom, 'debout dans la scène, sous son nom').toBe(face(o, id)!.orateur!.nom);
       expect(combattantDeLEcran(etat(o), id)?.id, 'son portrait').toBe(id);
       const { accepter } = reponses(o, id);
-      expect(accepter.note).toBe('Vous ne vous battez plus. Il tient 8 semaines.');
+      expect(accepter.note).toBe('Vous ne vous battez plus. L’accord dure 8 semaines.');
       prendre(o, accepter);
       expect([etat(o).accords.map((x) => x.nature.id), presents(o).some(([x]) => x === id)]).toEqual([['treve'], false]);
     });

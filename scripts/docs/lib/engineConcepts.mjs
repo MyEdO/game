@@ -17,6 +17,7 @@
 export const FILE_CONCEPTS = new Map([
   ['src/engine/actesReconnus.ts', 'Actes reconnus : ce qu\'un fait accompli vérifie (Motivation, commandements d\'un dieu), et sa période'],
   ['src/engine/acquisitionTalents.ts', 'Acquisition et retrait des Talents, Maxi'],
+  ['src/engine/acquisPerdus.ts', 'Talents et Compétences perdus ou volés'],
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
   ['src/engine/advancement.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
@@ -118,6 +119,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/grapple.ts', 'Empoignade, entrave'],
   ['src/engine/grimoire.ts', 'Grimoire, sorts connus'],
   ['src/engine/surmenage.ts', 'Surmenage magique d’un Domaine'],
+  ['src/engine/contrecoup.ts', 'Contrecoup d’un Vent : ce que coûtent le dé d’un Test de magie, son Imparfaite et son composant'],
   ['src/engine/indiceDeLInstance.ts', 'Indice de l’instance : jeton `$indice` d’un argument authoré'],
   ['src/engine/sortsDuPnj.ts', "Grimoire : sorts d'un PNJ, choix d'auteur et quotas du livre"],
   ['src/engine/groups.ts', 'Groupes de créatures/joueurs'],

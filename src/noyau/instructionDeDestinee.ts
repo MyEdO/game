@@ -23,7 +23,9 @@ import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/co
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { recapDe } from './recapLine';
+import { recitDeLaRangee } from './recitDeRangee';
 import { choiceStep } from './rollSeam';
+import { estTenueParUnSiege } from './sieges';
 import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
@@ -74,7 +76,7 @@ export function defuntsDesJoueurs(s: Jeu): Combatant[] {
  *  le porte (`touchActors`). */
 export const ENTREES_DES_DOSSIERS = ['net', 'party', 'compagnies', 'detenus', 'battle', 'massBattle', 'possessions', 'serieSubie', 'sequence', 'pnjsHeberges', 'dossiersDeDestinee', 'catalogue'] as const satisfies readonly (keyof (Jeu & CatalogueDeLaPartie))[];
 
-/** LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
+/** Les dossiers des défunts neufs d'une compagnie que tient un siège (`estTenueParUnSiege`). LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
 export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>): Record<string, DossierDeDestinee> {
   if (s.net.mode === 'invite') return {};
   const cat = catalogueDu(s);
@@ -84,7 +86,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
     const talent = talentDeDestinee(defunt, cat);
     const prophetie = talent && prophetieEnVigueur(destineeDe(defunt, cat));
     const place = prophetie && placeDuHeros(s, defunt.id);
-    if (!place) continue;
+    if (!place || !estTenueParUnSiege(s, compagnieDeLaPlace(s, place))) continue;
     const participantId = joueurDe(s.succession, defunt.id);
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
@@ -120,7 +122,7 @@ export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Reco
     const rangee = prophetie.nature === 'table' ? rangeesNommees().find((r) => r.rangee.id === prophetie.rangee)?.rangee : undefined;
     const prediction = prophetie.nature === 'convenue'
       ? prophetie.texte
-      : rangee?.desc ?? libelleOuAbsence(rangee && { label: rangee.label ?? rangee.id }, 'rangee', prophetie.rangee);
+      : recitDeLaRangee(s, prophetie.rangee) ?? rangee?.desc ?? libelleOuAbsence(rangee && { label: rangee.label ?? rangee.id }, 'rangee', prophetie.rangee);
     pushStep(set, () => choiceStep({
       id: `instruction-destinee-${defuntId}`,
       kind: INSTRUCTION,

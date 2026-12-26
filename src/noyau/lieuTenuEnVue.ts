@@ -3,7 +3,7 @@
  * poste et celles de ses rangs, ses travaux de défense, ses chefs, l'humeur de ses habitants. Les refus et les prix sont ceux des
  * verbes que ses gestes jouent. Lecteur PUR.
  */
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { IdDeChef } from './designations';
@@ -220,6 +220,20 @@ function humeur(s: Partie, place: MapPlace, jauge: Jauge) {
   };
 }
 
+/** Ce que la compagnie `groupe` commande au lieu `place` : le lieu entier (`enPropre`), ou des postes. */
+function ordresAuLieu(s: Partie, place: MapPlace, groupe: Compagnie) {
+  const enPropre = tenantEnPersonne(s, place.id, groupe);
+  const commandes = POSTES_DU_LIEU.filter((p) => place.effectif?.[p] !== undefined && commandeLePoste(s, place.id, p, groupe));
+  return { enPropre, commandes, commande: enPropre || commandes.length > 0 };
+}
+
+/** Le groupe commande au lieu où il se tient. */
+export function commandeIci(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
+  const groupe = compagnieParId(s, s.compagnieDuGroupe);
+  const place = groupe?.position && s.worldMap ? placeById(s.worldMap, groupe.position.lieu) : undefined;
+  return !!groupe && !!place && ordresAuLieu({ ...s, catalogue: catalogueDu(s) }, place, groupe).commande;
+}
+
 /** Le lieu où se tient le groupe et ce qu'il y ordonne, ce que `compose` y prépare compris ; `null` : en route, ou un lieu qui ne
  *  compte pas ses hommes. */
 export function lieuTenuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, compose: CompositionAuLieu = {}) {
@@ -228,8 +242,7 @@ export function lieuTenuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, compose: Co
   const place = groupe?.position && s.worldMap ? placeById(s.worldMap, groupe.position.lieu) : undefined;
   if (!groupe || !place?.effectif) return null;
   const { effectif, guet } = place;
-  const enPropre = tenantEnPersonne(s, place.id, groupe);
-  const commandes = POSTES_DU_LIEU.filter((p) => effectif[p] !== undefined && commandeLePoste(s, place.id, p, groupe));
+  const { enPropre, commandes, commande } = ordresAuLieu(partie, place, groupe);
   const { tenant } = tenueDuNoeud(s, { lieu: place.id });
   const equipes = equipesDuLieu(s, place.id);
   const auLieu = troupes(partie, effectif, false), enRang = troupes(partie, groupe.effectif, true);
@@ -238,7 +251,7 @@ export function lieuTenuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, compose: Co
   const { [place.id]: { manquants } = {} } = s.postesDesLieux;
   return {
     nom: place.label, taille: place.taille ?? null, clos: place.assaut !== undefined, region: regionDe(s.worldMap, { lieu: place.id })?.label ?? null,
-    enPropre, commandes, commande: enPropre || commandes.length > 0,
+    enPropre, commandes, commande,
     tenant: tenant && (tenant.nom ?? nomEnVue(s, tenant.id)),
     postes: POSTES_DU_LIEU.flatMap((poste) => (effectif[poste] === undefined ? [] : [{
       poste, hommes: nombreDHommes(effectif, poste), auTravail: nombreDHommes(equipes, poste), morts: nombreDHommes(manquants, poste), chef: titulaireEnVue(partie, place.id, poste),

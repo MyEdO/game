@@ -75,7 +75,7 @@ import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
-import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -93,7 +93,7 @@ const rouvrir = (save: SaveGame, jeu: typeof JEU = JEU): PartieDeLHote => {
   return o;
 };
 const auRepos = (o: PartieAuGroupe) => {
-  draineLeTour(o);
+  draineLeTour(o, undefined, undefined, attaquerAuCroisement);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 
@@ -434,6 +434,7 @@ describe('la bataille entre deux joueurs', () => {
 
     if (!finie()) finirParLOrdinateur(d);
     etat(d).poserLeReseau(net);
+    jouer(d, sieges, () => fenetreDuJeu(etat(d))?.cle !== 'cascade');
     const issue = garanti(etat(d).battle!.over, 'over', 'issue de la bataille');
     const [vaincue, gagnante] = issue === 'victoire' ? [1, 0] : [0, 1];
     for (const [rang, siege] of sieges.entries()) {
@@ -460,7 +461,8 @@ describe('la bataille entre deux joueurs', () => {
 
     const rendues = bandes.map((b) => membres(etat(d), b));
     const vuDeMarc = etat(o).explored;
-    const dit = (e: EntreeDuJournal) => JSON.stringify(e.sorte === 'fait' ? e.fait : e);
+    // Le nom d'un inconnu se tait à qui ne l'a jamais vu : une ligne se reconnaît sans ses noms.
+    const dit = (e: EntreeDuJournal) => JSON.stringify(e.sorte === 'fait' ? e.fait : e, (cle, valeur) => (cle === 'nom' ? undefined : valeur));
     const deja = new Set([etat(o).journal, ...etat(o).compagnies.map((c) => c.memoire?.journal ?? [])].flat().map(dit));
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: etat(d) });
     runFlow(banc.getState, banc.setState, flowFromEffects([{ type: 'setFlag', flag: 'terrain-connu', value: true } as Effect]));

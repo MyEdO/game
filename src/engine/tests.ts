@@ -209,7 +209,9 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
-  readonly enDefense?: true }
+  readonly enDefense?: true;
+  /** Ce qu'il vise laisse relancer son échec, sans dépense (`relanceContre`). HEPG 42 l.65 */
+  readonly relanceOfferte?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -217,12 +219,12 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
 /** Le contexte d'un jet de Test : ce que la situation dit de lui. */
-export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'enDefense'>;
+export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'enDefense' | 'relanceOfferte'>;
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace, les Groupes visés et la défense que porte
  *  `p` (étape, rangée, Test de donnée, pending), pour son jet. */
 export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.relanceOfferte ? { relanceOfferte: true as const } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252 ; DPG 19 l.103 ; DPG 26 l.33). */
@@ -705,9 +707,9 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
   return { sl: enDR(sl), success: enVerdict(success) };
 }
 
-/** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
-export function avecModificateur(cible: Cible, modifier: number): Cible {
-  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier });
+/** La `cible` décalée de `modifier` sur sa valeur, de `dr` sur son DR : ce qu'elle aurait été sans (ou avec) un modificateur. */
+export function avecModificateur(cible: Cible, modifier: number, dr = 0): Cible {
+  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier, dr: cible.dr + dr });
 }
 
 /** La `cible` et `dr` modificateurs de DR de plus. CRB 024 l.58-63 */

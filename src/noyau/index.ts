@@ -20,7 +20,7 @@ export {
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
-export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
+export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   compagniesQuiTiennent,
@@ -29,6 +29,7 @@ export {
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
+  compagnieDeLaPlace,
   placeDuHeros,
   reserveDuGroupe,
   reserveDuHeros,
@@ -40,7 +41,7 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant, touchesDeLaPose, zoneSousLeCurseur } from './combatFlow';
 
 export {
   AVAILABILITIES,
@@ -55,9 +56,22 @@ export {
 } from '../engine/types';
 export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
+export {
+  argentEnMots,
+  avecLeMontant,
+  enCo,
+  formatMoney,
+  formuleDeRevenus,
+  fromBrass,
+  libelleDuStatut,
+  PA_PER_CO,
+  spellMoney,
+  toBrass,
+  type Money,
+} from '../engine/money';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
+export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -131,7 +145,6 @@ export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
-  effectiveTarget,
   libelleDuTeste,
   opposedAttackerLabel,
   stepDetail,
@@ -447,17 +460,17 @@ export {
 export { effectiveMovement } from '../engine/encumbrance';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DE_LA_DETERMINATION } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type TestAnnonce } from './dialogue';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
 export { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
-export { originesDuGroupe } from './origines';
+export { admisParLOrigine, originesDuGroupe } from './origines';
 export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteursEnScene';
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { fenetreDesParticipants, stepInteraction, tableStepDef } from './cascade';
+export { fenetreDesParticipants, rangeesAPoser, stepInteraction, tableStepDef } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,
@@ -506,7 +519,7 @@ export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
-export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
+export { apercuDuPreview, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
@@ -827,6 +840,7 @@ export { sceneSun } from './monde/soleil';
 export {
   consequencesDeLEtape,
   faitsDeLEtape,
+  chancesDeLaLigne,
   jetsEnVue,
   libelleDeLaLigne,
   lectureDuTotal,
@@ -949,8 +963,9 @@ export { visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
-export { departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
+export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
+export { recitDeLaRangee } from './recitDeRangee';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
@@ -972,6 +987,9 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
+export { chefDeBande, rangsDeLaBande } from './lieutenants';
+export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
+export { planEnVue } from './planEnVue';
 export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, groupeSansBande, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
@@ -981,7 +999,7 @@ export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
 export { villeEnVue } from './villeEnVue';
-export { lieuTenuEnVue } from './lieuTenuEnVue';
+export { commandeIci, lieuTenuEnVue } from './lieuTenuEnVue';
 export { captifsEnVue } from './captifsEnVue';
 export {
   forcesAPreparer,
@@ -1088,7 +1106,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { auxDesDuPlan } from './creation/engagement';
+export { apercuDeLEngagement, auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
@@ -1124,8 +1142,8 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { gagesDuGroupe, semaineDeGages } from './gages';
-export { apercuDeLEngagement, engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
+export { contratDeLEngage, gagesDuGroupe } from './gages';
+export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   departVers,

@@ -292,6 +292,12 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
     expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
   });
 
+  it('la première option gratuite que sa marge ouvre, en plus du reste (TOS 28 l.5)', () => {
+    const gratuit = { ...carreau, surincantation: [{ marge: 3, options: ['un', 'deux'].map((id) => ({ id, label: id, dr: 0, epargne: 1 })) }] } as unknown as typeof carreau;
+    const prises = (sl: number) => aiOvercastPlan(null, eusapia(), { targetId: 'h1' }, gratuit, jetDuCarreau(true, sl), [foeAt('h1', 1, 0)]).optionsDeSurincantation;
+    expect([prises(6), prises(7)]).toEqual([undefined, ['spells:carreau:un']]);
+  });
+
   it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
     const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
     const c = eusapia();

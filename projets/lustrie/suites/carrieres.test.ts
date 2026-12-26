@@ -24,6 +24,7 @@ import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
+import { verserAuGroupe } from './skeggi.testkit';
 
 /** La graine de la partie, la première qu'essaie une expédition (`aLExpedition`), et celle des brouillons de ses héros. */
 const GRAINE = 5;
@@ -177,7 +178,11 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   };
   const arrivee = ({ rencontres, trajets }: NonNullable<ReturnType<Partie['partie']['etat']>['tourDeCampagne']>) =>
     rencontres.length > 0 || (!!enRoute && !trajets[cie] && suiviesDuTrajet() >= enRoute.etapes);
-  for (let n = 0; n < 16 && !arrivee(x.partie.etat().tourDeCampagne!); n++) jouerUnTour(x);
+  for (let n = 0; n < 16 && !arrivee(x.partie.etat().tourDeCampagne!); n++) {
+    jouerUnTour(x);
+    const motif = compagnieParId(x.partie.etat(), cie)?.pilotage?.motif;
+    if (cas.affaire === 'fouille' && motif?.but === 'explorer' && motif.cible.lieu !== 'pahuax') throw new Error('l’expédition ne va pas à la cité-temple');
+  }
   const suivies = [...etapes.values()];
   if (enRoute) {
     if (suiviesDuTrajet() < enRoute.etapes) throw new Error('trop peu d’Étapes sur la route de l’employeur');
@@ -192,14 +197,29 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   return { x, h, cie, etapes: suivies };
 }
 
-/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui va au bout sans que la jungle
+/** La première expédition (`suivreLExpedition`), de `premiere` en montant, qui va au bout sans que la jungle
  *  l'anéantisse, le héros en état d'agir, à son poste jusque-là. MyEdO/game#7188 */
-function aLExpedition(cas: Cas & { employeur: string }) {
+function aLExpedition(cas: Cas & { employeur: string }, premiere = GRAINE) {
   let cause: unknown;
-  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
+  for (let graine = premiere; graine < premiere + GRAINES; graine++) {
     try { return suivreLExpedition(graine, cas); } catch (e) { cause = e; }
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
+}
+
+/** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
+ *  dont la conscience tire « escroc » part avec sa première paie. */
+function uneRecrueResteAuGroupe(): { h: string; x: Partie } {
+  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
+    const depart = ouvrir(graine);
+    const h = leverLeHeros(depart, CAS.defricheur.carriere);
+    const x = verserAuGroupe(depart, 5);
+    ouvertes.splice(ouvertes.indexOf(depart), 1, x);
+    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, x.partie.etat().compagnieDuGroupe, { aGages: true });
+    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
+    if (x.partie.etat().party.length === 2) return { h, x };
+  }
+  throw new Error(`Aucune graine de ${GRAINE} à ${GRAINE + GRAINES - 1} ne garde la recrue au groupe.`);
 }
 
 describe('les carrières de la tranche : la place, la paie et l’affaire', () => {
@@ -264,7 +284,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
-    const { x, h } = aLExpedition(CAS.pilleur);
+    const { x, h } = aLExpedition(CAS.pilleur, 9);
     const d = ouvrirLaRencontre(x, contenu);
     try {
       jouer(d, 'entrerAuSite');
@@ -301,11 +321,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Défricheur : il mène le groupe, engage une recrue à gages à ses côtés et l’ordonne en route', () => {
-    const x = ouvrir();
-    const h = leverLeHeros(x, CAS.defricheur.carriere);
+    const { h, x } = uneRecrueResteAuGroupe();
     const g = x.partie.etat().compagnieDuGroupe;
-    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, g, { aGages: true });
-    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
     expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
     const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);

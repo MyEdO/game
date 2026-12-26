@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { defricheurs, detacher, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { newDraft } from './creation/brouillon';
 import { engage } from './creation/engagement.testkit';
@@ -32,6 +33,9 @@ const argent = (o: PartieAuGroupe, id: string): EntreeDuJournal => {
   return entreeDeFait(h, faitDArgent(h, 10));
 };
 
+/** Le geste du héros `id` qui prend une offre. */
+const offre = (id: string): EntreeDuJournal => entreeDeGeste({ id, nom: dataLabel(id) }, { verbe: 'accepterLOffre', offre: dataLabel(id) });
+
 /** La marque que le puits pose à `entree`, portée par `porteur`. */
 const marque = (o: PartieAuGroupe, entree: EntreeDuJournal, porteur?: string): boolean => {
   o.partie.etat().ecrireAuJournal(entree, porteur);
@@ -39,9 +43,9 @@ const marque = (o: PartieAuGroupe, entree: EntreeDuJournal, porteur?: string): b
 };
 
 describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#7574)', () => {
-  it('une compagnie de l’IA : par son id, par son membre, par la cible d’un fait ; sans porteur, rien', () => dansLaPartie((o) => {
+  it('une compagnie de l’IA : par son id, par son membre, par la cible d’un fait, par l’acteur d’un geste ; sans porteur, rien', () => dansLaPartie((o) => {
     const c = defricheurs(o, false);
-    expect([marque(o, de, c), marque(o, de, 'd1'), marque(o, argent(o, 'd1')), marque(o, de)]).toEqual([true, true, true, false]);
+    expect([marque(o, de, c), marque(o, de, 'd1'), marque(o, argent(o, 'd1')), marque(o, offre('d1')), marque(o, de)]).toEqual([true, true, true, true, false]);
   }));
 
   it('un héros du groupe, et la compagnie qui l’emploie, restent au journal du joueur', () => dansLaPartie((o) => {

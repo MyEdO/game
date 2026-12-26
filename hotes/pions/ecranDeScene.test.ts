@@ -9,6 +9,7 @@ import { emptyScene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import type { WorldMap } from '../../src/noyau/worldMap';
 import { enScene } from '../../src/hote/enScene';
+import * as projection from '../../src/hote/projection';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
 import { monterLEcranDeScene } from './ecranDeScene';
@@ -80,6 +81,14 @@ it('le meneur gagne sa case pas après pas, son compagnon avec lui, puis ce qui 
   expect([arrivee > enRoute, marche, arrive]).toEqual([true, false, 1]);
 });
 
+it('qui se tient là d’une autre compagnie garde sa case quand le groupe marche (MyEdO/game#7875)', () => {
+  const { plateauEnVue } = projection;
+  vi.spyOn(projection, 'plateauEnVue').mockImplementation((etat) => plateauEnVue(etat).flatMap((c, i) => (i ? [c] : [c, { ...c, id: 'recrue', pos: [9, 9, 0] }])));
+  const { racine, montrer } = aLEcran();
+  montrer(8);
+  expect([...racine.querySelectorAll<HTMLElement>('.pion.marche')].map((el) => el.dataset.id)).toEqual(['h1', 'h2']);
+});
+
 it('un autre geste en chemin repart de là où l’on en est, et ce qu’attendait la première arrivée ne se joue pas', () => {
   const { ecran, montrer, meneur } = aLEcran();
   montrer(8);
@@ -117,6 +126,26 @@ it('une sortie porte le nom de son lieu, son voyage et le départ qu’elle joue
   expect(racine.querySelectorAll('.gs-seuil')).toHaveLength(1);
 });
 
+it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lieu, à l’écart l’une de l’autre (MyEdO/game#7875)', () => {
+  const FRISE = new DOMRect(44, 640, 956, 400), LIEU = new DOMRect(1040, 860, 840, 180);
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1920);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(1080);
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return this.matches('.gs-equipe') ? FRISE : this.matches('.gs-lieu') ? LIEU : new DOMRect();
+  });
+  const { racine, montrer } = aLEcran();
+  racine.style.fontSize = '21px';
+  const porte = (x: number, y: number): Porteur => ({ id: `porte-${x}-${y}`, nom: 'Porte', role: 'Entrer', personne: false, cle: false, pos: { x, y, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  montrer(2, { porteurs: [[0, 11], [1, 11], [2, 11], [11, 11], [11, 10]].map(([x, y]) => porte(x, y)) });
+  const places = [...racine.querySelectorAll<HTMLElement>('.gs-sortie')].map((e) => /translate\((.+)px, (.+)px\) translate/.exec(e.style.transform)!.slice(1).map(Number));
+  const sur = ({ left, right }: typeof FRISE) => places.filter(([x]) => x + 120 > left && x - 120 < right);
+  expect(sur(FRISE).length, 'témoin : des sorties au-dessus de la frise').toBeGreaterThan(1);
+  for (const pied of [FRISE, LIEU]) for (const [, y] of sur(pied)) expect(y).toBeLessThan(pied.top - 25);
+  for (const [i, [x, y]] of places.entries()) for (const [a, b] of places.slice(i + 1)) expect(Math.abs(a - x) >= 240 || Math.abs(b - y) >= 50, `${x},${y} et ${a},${b}`).toBe(true);
+  vi.restoreAllMocks();
+});
+
 it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre ouverte la retire avec les sorties', () => {
   const { racine, montrer, clics } = aLEcran();
   const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } };
@@ -129,6 +158,24 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
   expect(racine.querySelectorAll('.gs-sortie')).toHaveLength(0);
 });
 
+it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
+  const { racine, montrer, clics } = aLEcran();
+  expect(racine.classList.contains('noms'), 'les noms se lisent dès l’ouverture').toBe(true);
+  racine.classList.remove('noms');
+  const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
+  const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;
+  const toucher = (id: string) => {
+    dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'touch' }));
+    bouton(id).click();
+    return clics.length;
+  };
+  expect([toucher('loin'), bouton('loin').classList.contains('vise'), toucher('loin'), toucher('pres'), toucher('but')]).toEqual([0, true, 1, 2, 3]);
+  montrer(2, { porteurs: [porte('loin', 11)] });
+  racine.classList.add('noms');
+  expect(toucher('loin')).toBe(4);
+});
+
 it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le focus ; ses autres touches restent à elle', () => {
   const { racine, montrer } = aLEcran();
   montrer(2, {}, true);
@@ -138,24 +185,27 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
   racine.before(page);
   let refermee = 0;
   retour.onclick = () => { refermee += 1; };
-  const presser = (key: string) => dedans.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const presser = (key: string) => dedans.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   presser('n');
   expect(refermee).toBe(0);
   presser('Escape');
   expect(refermee).toBe(1);
 });
 
-it('la page du groupe se pose devant la scène assombrie : ses membres debout, les rôles de celui que l’on a choisi', () => {
+it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {
   const { racine, ecran } = aLEcran();
   const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-    id, nom, qui: null, vie: [9, 9], etats: [],
+    id, nom, qui: null, vie: [9, 9], etats: [], porte: ['Dague', 'Dague'], sac: [],
     roles: [
       { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
       { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
       ...['Nage', 'Chant'].map((competence) => ({ id: competence, libelle: `Pratiquer (${competence})`, famille: 'exercice' as const, effet: 'Progresser', competence, tenu: false, refus: null, jeu: { type: 'fenetreFermer' as const, args: ['carte'] as [string] } })),
     ],
   });
-  ecran.enFond({ compagnie: { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null } });
+  const page = { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', route: false, bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null };
+  ecran.enFond({ compagnie: page });
+  expect([racine.querySelector('.gs-role'), ...[...racine.querySelectorAll('.gs-affaires')].map((p) => p.textContent)], 'hors du départ, ce que l’on porte et rien d’autre').toEqual([null, 'Dague', 'Rien']);
+  ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
   expect(racine.querySelector('.gs-tenu')!.textContent).toBe('Guet de BrunoVoir venir');

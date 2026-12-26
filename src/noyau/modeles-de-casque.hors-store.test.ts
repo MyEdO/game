@@ -255,7 +255,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const spell = garanti(entreeDe('spells', 'carreau', ADE3), 'carreau', 'sort');
     const jet: CastResult = { cast: true, roll: 40, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
     const touche = {
-      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
+      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, margeSurLeNi: 0, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
       critLocation: 'tete' as const, mres: evaluateMissile(auteur, c, spell, jet, 'tete', 0, ADE3),
     };
     if (sort) reprendreApresSauvegarde(f.banc.getState, f.banc.setState, { mode: 'projectile', touche }, {});

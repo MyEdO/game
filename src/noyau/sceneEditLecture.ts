@@ -1161,6 +1161,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   ...(lieu.services ?? []).flatMap((sv, i) => [
     ['services', i, 'label'],
+    ['services', i, 'hostLine'],
     ['services', i, 'when'],
     ['services', i, 'refus'],
     ['services', i, 'tenant'],
