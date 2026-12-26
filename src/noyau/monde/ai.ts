@@ -180,6 +180,8 @@ export interface CastableSpell {
   /** Le sort admet-il cette cible, ou la case où elle se tient (`viseSaBete`, `refusSelonLaCible`) ? Absent : toute cible.
    *  VDM 02 l.336 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;
+  /** Ses effets ne disent pas le camp qu'il sert (`spellAffinity` « tout ») : chaque camp est essayé, sa valeur tranche. */
+  pourLesDeuxCamps?: true;
   /** Sa zone, posée en `centre`, agit-elle sur ce combattant qu'elle couvre ? Absent : sur tous. LDB 47 l.28 */
   touche?: (c: Combatant, centre: Pt) => boolean;
   /** La case de l'objet posé `supportUid` où il frappe la rune (`runesAPortee`), le centre de sa zone. DPG 34 l.441-453 */
@@ -513,7 +515,7 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 /** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent : quel que soit
  *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
 const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt, cat: Catalogue): ((c: Combatant) => boolean) => {
-  const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
+  const cases = casesDeLaZdE(forme, origine, visee, undefined, scene);
   return (c) => !auDepartDeLaLigne(forme, origine, c) && casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
@@ -1367,7 +1369,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     const siens = [...auCamp, ...tombes.filter((c) => c.dead && viseLesMorts(sp.data))];
     const auLanceur = sp.pose || ancreDeLaZdE(sp.data) === 'caster';
     const centres = auLanceur ? (admis(enemy) ? [sp.pose ?? pos] : [])
-      : (offensive ? shootableHeroes : siens).filter(admis).map((c) => c.pos!).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
+      : (sp.pourLesDeuxCamps ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map((c) => c.pos!).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
     const placement = (centre: Pt, adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
       action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
       utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, (c) => v / valeur * seul(c)),
@@ -1387,7 +1389,8 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
       const touches = (qui: readonly Combatant[]): Combatant[] => qui.filter((c) => c.pos && couvre(c) && sp.touche?.(c, centre) !== false);
       const adverses = touches(shootableHeroes), proches = touches(siens);
       const chance: Placement['chance'] = (fiabilite) => fiabilite(null, [...adverses, ...proches]);
-      return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, voulus: offensive ? adverses : proches, subis: offensive ? proches : adverses }] : [];
+      const tous = [...adverses, ...proches];
+      return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
     });
     // Une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
     const parmi = (a: readonly Combatant[], b: readonly Combatant[]): boolean => a.every((c) => b.includes(c));
@@ -1402,7 +1405,8 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     const sort = { spell: sp.id, ...(sp.supportUid !== undefined ? { supportUid: sp.supportUid } : {}) };
     if (typeof sp.shape === 'object') return zonesDe(sp, sp.shape.area, sort).filter((p) => p.abouti > 0);
     const cibles = sp.shape === 'self' ? [enemy]
-      : spellIsOffensive(sp.data, cat) ? restrict(shootableHeroes) : [...auCamp, ...tombes.filter((c) => !c.dead || viseLesMorts(sp.data))];
+      : [...(spellIsOffensive(sp.data, cat) && !sp.pourLesDeuxCamps ? [] : [...auCamp, ...tombes.filter((c) => !c.dead || viseLesMorts(sp.data))]),
+        ...(sp.pourLesDeuxCamps || spellIsOffensive(sp.data, cat) ? restrict(shootableHeroes) : [])];
     return cibles.flatMap((c): Placement[] => {
       if (!c.pos || sp.vise?.(c) === false || priereFeraitPecher(enemy, sp.id, c.id)) return [];
       if (c.id !== enemy.id && ((sp.range != null && fpDist(c) > sp.range) || !visible(c))) return [];
@@ -1578,8 +1582,8 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
     candidates.push({ action: { kind: 'servirLePoste', hullId: sp.hullId, posteUid: sp.posteUid }, kind: 'servirLePoste', utility: 0, targetId: sp.hullId, coord: null });
 
   // --- ARGMAX : meilleur candidat (utilité pondérée + tie-break déterministe) ----------------
-  // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
-  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
+  // TRACE (DEV gated) : classement des candidats par utilité décroissante = l'« intention » du tour.
+  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;

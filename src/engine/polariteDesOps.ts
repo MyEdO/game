@@ -13,7 +13,9 @@ import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
 import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './faitsDOp';
-import { opsContreUnAdversaire, spellOps } from './flowCore';
+import { EMPTY_FLOW, opsContreUnAdversaire, spellOps, spellOpsVisees, walkFlow, type Flow } from './flowCore';
+import { attaqueSaCible } from './magic';
+import type { Relation } from './relations';
 import { psychResolution } from './psychology';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -150,10 +152,60 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile' | 'effects'> &
   return opsContreUnAdversaire(spell.effects).some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }
 
-/** Le sort tel que le vit qui se tient dans sa zone : ses passifs et les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
- *  effets à la cible. Une zone qui trie qui elle gêne (`barriere`, `qui`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
+export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
+
+/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour
+ *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
+ *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
+ *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
+ *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`opIsDamage`, `opIsHostileControl`,
+ *  `opIsBeneficial`), source unique. #6035 */
+export function spellAffinity(spell: SpellData, cat: Catalogue): SpellAffinity {
+  if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
+  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
+  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
+  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
+  const contre = opsContreUnAdversaire(spell.effects);
+  if (contre.some(opIsDamage)) return 'ennemi';
+  const hostile = contre.some((op) => opIsHostileControl(op, cat));
+  const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
+  return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
+}
+
+const RELATIONS: readonly Relation[] = ['soi', 'allie', 'adversaire'];
+
+/** Le Flow déclare-t-il, par ses `si` sur la `relation` de la cible au lanceur, des ops visées pour un allié ET
+ *  pour un adversaire ? Une branche `alors` vaut pour la relation nommée, une branche `sinon` pour les autres. */
+function effetParRelation(flow: SpellData['effects']): boolean {
+  const couvertes = new Set<Relation>();
+  if (flow) walkFlow(flow, (n) => {
+    if (n.kind !== 'si' || n.condition.kind !== 'relation' || n.condition.who !== 'target') return;
+    const { is } = n.condition;
+    const nommee = RELATIONS.find((r) => r === is);
+    if (!nommee) return; // camp absolu (`groupe`, `neutre`, `hostile`) : aucune relation au lanceur
+    if (spellOpsVisees(n.alors, 'target').length) couvertes.add(nommee);
+    if (n.sinon && spellOpsVisees(n.sinon, 'target').length) RELATIONS.filter((r) => r !== nommee).forEach((r) => couvertes.add(r));
+  });
+  return couvertes.has('allie') && couvertes.has('adversaire');
+}
+
+/** Le sort tel que le vit qui se tient dans sa zone : ses passifs, ce qu'elle joue à sa traversée ou à chaque Round et l'arrêt d'une
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? [...spellOps(o.onCross, 'target'), ...(o.passive ?? []), ...(o.passiveDesPris ?? []), ...spellOps(o.perRound, 'target')] : []));
-  if (!ops.length || !spell.effects) return spell;
-  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
+  const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
+  return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;
+}
+
+/** Ce que joue la zone `o` sur qui s'y tient ; rien d'une zone qui n'y fait rien. */
+function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
+  const surLui = (ops: readonly GameOp[]): Flow[] => (ops.length ? [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } }] : []);
+  const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
+  const { si, test } = o.barriere ?? {};
+  const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
+  const etapes: Flow[] = [
+    ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []),
+    ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
+  ];
+  if (!etapes.length) return [];
+  return o.qui ? [{ kind: 'si', condition: o.qui, alors: { kind: 'sequence', etapes } }] : etapes;
 }

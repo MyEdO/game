@@ -1,6 +1,7 @@
 /**
  * LE CONTENU PROPOSÉ À L'IA (#5042) : le porteur qui ne connaît qu'une entrée du catalogue, les situations de combat où
- * la lui proposer, et ce que la décision (`decisionNotee`) ou son tour joué en retient.
+ * la lui proposer, et ce qu'en font la décision (`decisionNotee`) ou son tour joué. Un sort est servi quand un candidat de la
+ * décision le lance ou le focalise avec une utilité au-dessus de 0, qu'il l'emporte ou non sur la frappe de l'épée.
  */
 import { casterTalents, sortDeLEdition, talentOuvre, type CasterTalent } from '../engine/grimoire';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, tombeDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -28,7 +29,7 @@ import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { aiTurnLog, applyCast, buildAiInput, clearAiTurnLog } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
-import { decisionNotee, type EnemyAction } from './monde/ai';
+import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import type { Scene } from './monde/scene';
 import { STOCK, type Famille } from './iaDuContenu.stock.testkit';
@@ -55,10 +56,10 @@ const PORTEUR = 'porteur';
 const GRAINES = [1, 2, 3, 4] as const;
 
 /** Ce que l'entrée proposée exige de la scène : le Talent qui l'ouvre, la forme d'arme et les Groupes d'adversaires
- *  qu'elle nomme, les Groupes de ceux qu'elle touche, les outils et les Compétences de son support. */
-interface Exigences { talents: Combatant['talents']; formes: readonly string[]; groupes: string[]; siens: string[]; outils: readonly string[]; skills: Combatant['skills'] }
+ *  qu'elle nomme, les Groupes et les Traits que lisent ses Conditions, les Groupes de ceux qu'elle touche, les outils et les Compétences de son support. */
+interface Exigences { talents: Combatant['talents']; formes: readonly string[]; groupes: string[]; traits: string[]; siens: string[]; outils: readonly string[]; skills: Combatant['skills'] }
 
-const SANS_EXIGENCE: Exigences = { talents: [], formes: [], groupes: [], siens: [], outils: [], skills: [] };
+const SANS_EXIGENCE: Exigences = { talents: [], formes: [], groupes: [], traits: [], siens: [], outils: [], skills: [] };
 
 /** Les valeurs du champ `cle`, à toute profondeur de `noeud`. */
 function valeursDuChamp(noeud: unknown, cle: string): unknown[] {
@@ -96,8 +97,9 @@ function situationsSous(cat: Catalogue) {
     return c;
   };
   const EPEE = ['epee'];
-  const porteur = (e: Exigences, over: SurchargeDeCombattant = {}) => {
-    const c = pion(PORTEUR, 'ennemi', 3, 5, e.formes.length ? e.formes : EPEE, { talents: e.talents, skills: [...competences, ...e.skills!], ...over });
+  const ARC = ['arc'];
+  const porteur = (e: Exigences, over: SurchargeDeCombattant = {}, formes = EPEE) => {
+    const c = pion(PORTEUR, 'ennemi', 3, 5, e.formes.length ? e.formes : formes, { talents: e.talents, skills: [...competences, ...e.skills!], ...over });
     c.items = [...c.items!, ...e.outils.map((id) => garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'outil'))];
     return c;
   };
@@ -118,8 +120,19 @@ function situationsSous(cat: Catalogue) {
     recomputeLoadout(c, cat);
     return c;
   };
+  /** `c` en prêtre vêtu de métal, qui connaît une Bénédiction. */
+  const pretre = (c: Combatant): Combatant => {
+    c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }];
+    c.skills = competences;
+    c.spells = ['benediction-de-bataille'];
+    recomputeLoadout(c, cat);
+    return c;
+  };
+  const desarme = (c: Combatant): Combatant => { c.items = []; recomputeLoadout(c, cat); return c; };
+  /** `c` porte les Groupes et les Traits que lisent les Conditions du sort. */
+  const nomme = (e: Exigences, c: Combatant): Combatant => ({ ...c, groups: [...c.groups ?? [], ...e.groupes], traits: [...c.traits ?? [], ...e.traits.map((id) => ({ id }))] });
   const auContact = (a: Combatant, b: Combatant, ...reste: Combatant[]) => { engage(a, b); return [a, b, ...reste]; };
-  const vise = (e: Exigences): SurchargeDeCombattant => ({ groups: [...new Set(['mort-vivant', 'demon', ...e.groupes])], traits: [{ id: 'mort-vivant' }, { id: 'demoniaque', value: 8 }], corruption: 3 });
+  const vise = (e: Exigences): SurchargeDeCombattant => ({ groups: [...new Set(['mort-vivant', 'demon', ...e.groupes])], traits: [{ id: 'mort-vivant' }, { id: 'demoniaque', value: 8 }, ...e.traits.map((id) => ({ id }))], corruption: 3 });
   const situations = {
     allieBlesse: (e) => [porteur(e), blesse(allie(3, 6), 2, COND.hemorragique, COND.empoisonne), adversaire(1, 10, 5)],
     groupeADistance: (e) => [porteur(e), allie(2, 7), adversaire(1, 9, 5), adversaire(2, 9, 6), adversaire(3, 10, 5)],
@@ -133,6 +146,16 @@ function situationsSous(cat: Catalogue) {
     adversaireLanceur: (e) => [porteur(e), allie(2, 7), lanceur(adversaire(1, 8, 5))],
     allieCritique: (e) => [porteur(e), blesse({ ...allie(3, 6), criticalWounds: 2 }, 0, COND.aTerre), adversaire(1, 10, 5)],
     adversairePresqueVaincu: (e) => [porteur(e), blesse(adversaire(1, 8, 5), 1, COND.aTerre)],
+    tireurs: (e) => [porteur(e, {}, ARC), pion('allie', 'ennemi', 2, 7, ARC), pion('adversaire-1', 'heros', 9, 5, ARC)],
+    allieLanceur: (e) => [porteur(e), lanceur(allie(3, 6)), adversaire(1, 8, 5)],
+    porteurDesarme: (e) => auContact(desarme(porteur(e)), adversaire(1, 4, 5), allie(1, 7)),
+    adversaireEthere: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'ethere' }] }), allie(1, 7)),
+    nommesDesDeuxCamps: (e) => auContact(nomme(e, porteur(e)), nomme(e, adversaire(1, 4, 5)), nomme(e, blesse(allie(3, 6), 4, COND.hemorragique))),
+    petitNomme: (e) => [porteur(e), { ...nomme(e, adversaire(1, 5, 5)), size: 'petite' }],
+    seulContreTous: (e) => [porteur(e), ...[[6, 4], [6, 5], [6, 6], [7, 4], [7, 5], [7, 6]].map(([x, y], n) => adversaire(n + 1, x, y))],
+    adversairePretre: (e) => [porteur(e), allie(2, 7), pretre(adversaire(1, 5, 5))],
+    allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true }, adversaire(1, 10, 5)],
+    allieEffraye: (e) => { const a = allie(3, 6); a.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 1, active: true }, { type: PSY.animosite, active: true }]; return [porteur(e), a, adversaire(1, 10, 5)]; },
   } satisfies Record<string, Situation>;
   return { situations, pion, porteur, allie, adversaire, blesse, auContact, competences };
 }
@@ -148,12 +171,15 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
   const ouvreur = ouvreurs.find(({ ouvre }) => ouvre.some((t) => talentOuvre(t, sort, cat)));
   const lecture = supportDeFrappe(sort, cat)?.lecture;
   const outillage = lecture?.outillage;
+  const conditions = ['condition', 'qui', 'conditionDeLancement', 'affects'].flatMap((cle) => valeursDuChamp(sort, cle)) as Condition[];
+  const lus = (nature: 'group' | 'trait'): string[] => [...new Set(conditions.flatMap((c) => portesParLaCondition(c, nature)))];
   return {
     talents: [...(ouvreur ? [ouvreur.talent] : []), ...(lecture ? [{ talentId: lecture.talent.id, times: 1 }] : [])],
     skills: lecture ? [{ ...lecture.skill, characteristic: 'dexterite', advances: 40 }] : [],
     outils: (outillage?.metiers ?? []).map((spec) => garanti(collectionDuCatalogue('trappings', cat).find((o) => sertLeMetier({ id: o.id }, outillage!.role, { id: 'metier', spec }, cat)), spec, 'outils du métier').id),
-    formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[], groupes: valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[],
-    siens: portesParLaCondition(sort.target && 'affects' in sort.target ? sort.target.affects : undefined, 'group'),
+    formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[],
+    groupes: [...valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[], ...lus('group')], traits: lus('trait'),
+    siens: [sort.target && 'affects' in sort.target ? sort.target.affects : undefined, ...valeursDuChamp(sort.effects, 'parmi') as Condition[]].flatMap((c) => portesParLaCondition(c, 'group')),
   };
 }
 
@@ -172,13 +198,11 @@ function siteDuSort(scene: Scene, sort: SpellData, cat: Catalogue): Scene {
 /** Le porteur `c`, sa réserve de Focalisation du Sort `sort` faite. */
 const pret = (c: Combatant, sort: SpellData): Combatant => ({ ...c, focus: { spell: sort.id, dr: (sort.cn ?? 0) } });
 
-const RETIENT_UN_SORT = new Set<EnemyAction['kind']>(['incantation', 'incantationDeZone', 'focalisation']);
-
 /** Une entrée du catalogue que l'IA ne sert dans aucune situation ; `offerte` : elle lui était ouverte dans l'une. */
 export interface NonServie { id: string; offerte: boolean }
 
-/** Propose à l'IA chaque sort de `sorts`, seul connu du porteur, dans chaque situation jusqu'à la première qui le
- *  retient. Rend les sorts jamais retenus, ceux dont une décision a changé l'état du jeu (`ecarts`) et
+/** Propose à l'IA chaque sort de `sorts`, seul connu du porteur, dans chaque situation jusqu'à la première où il pèse
+ *  dans la décision (`consumeAiRanking`). Rend les sorts qui n'y pèsent jamais, ceux dont une décision a changé l'état du jeu (`ecarts`) et
  *  celles qui ont levé (`leves`). */
 export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonServis: NonServie[]; ecarts: string[]; leves: string[] } {
   const cat = banc.getState().catalogue;
@@ -186,8 +210,9 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   const durable = sortDurable(cat);
   const poses: Pose[] = [
     ...Object.entries(situations).map(([nom, situation]) => ({ nom, situation })),
-    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
+    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre', 'allieLanceur', 'petitNomme', 'nommesDesDeuxCamps', 'seulContreTous', 'adversairePretre', 'allieMort'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
     { nom: 'allieSousUnSort', situation: situations.groupeADistance, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
+    { nom: 'dansLeNoir', situation: situations.contact, scene: { ambientLight: 'tenebres' } },
   ];
   const ouvreurs = talentsDeLanceur(cat);
   const nonServis: NonServie[] = [];
@@ -196,34 +221,39 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   for (const sort of sorts) {
     const exigences = exigencesDuSort(sort, ouvreurs, cat);
     let offerte = false;
-    const sert = ({ nom, situation, reserve, preparer }: Pose): boolean => {
+    const sert = ({ nom, situation, reserve, preparer, scene }: Pose): boolean => {
       const [moi, ...autres] = situation(exigences);
       for (const c of [moi, ...autres]) if (c.kind === moi.kind) c.groups = [...c.groups ?? [], ...exigences.siens];
       const connu = { ...moi, spells: [sort.id] };
       banc.actions.ensemencerLeTirage(GRAINES[0]);
       poser(banc, [reserve && sort.cn ? pret(connu, sort) : connu, ...autres], PORTEUR);
-      banc.setState((s) => ({ scene: siteDuSort(s.scene!, sort, cat) }));
+      banc.setState((s) => ({ scene: siteDuSort({ ...s.scene!, ...scene }, sort, cat) }));
       preparer?.();
       const avant = etatVivant(banc);
-      let retenu = false;
+      let pese = false;
+      setAiTrace(true);
       try {
         const complete = buildAiInput(enJeu(banc, PORTEUR), banc.getState);
         const entree = { ...complete, spells: complete.spells!.filter((x) => x.id === sort.id) };
         offerte ||= entree.spells.length > 0;
-        retenu = RETIENT_UN_SORT.has(decisionNotee(entree).action.kind);
+        decisionNotee(entree);
+        pese = consumeAiRanking().some((c) => c.spell === sort.id && c.utility > 0);
       } catch (erreur) {
         leves.push(`${sort.id} · ${nom} : ${(erreur as Error).message}`);
+      } finally {
+        setAiTrace(false);
       }
       if (etatVivant(banc) !== avant) ecarts.push(`${sort.id} · ${nom}`);
-      return retenu;
+      return pese;
     };
     if (!poses.some(sert)) nonServis.push({ id: sort.id, offerte });
   }
   return { nonServis, ecarts, leves };
 }
 
-/** Une situation posée pour un sort : `reserve`, sa réserve de Focalisation faite ; `preparer` finit la mise en place par le jeu. */
-interface Pose { nom: string; situation: Situation; reserve?: true; preparer?: () => void }
+/** Une situation posée pour un sort : `reserve`, sa réserve de Focalisation faite ; `scene`, ce que son lieu a
+ *  de propre ; `preparer` finit la mise en place par le jeu. */
+interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Partial<Scene>; preparer?: () => void }
 
 const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 
@@ -297,9 +327,9 @@ function releverLeTour(banc: Banc, combattants: readonly Combatant[], preparer: 
   return releve;
 }
 
-/** Ce qu'une Condition d'ouverture veut voir porté (`has`, hors d'une négation) : les ids de la nature `nature`. */
+/** Ce qu'une Condition veut voir porté (`has`, hors d'une négation) : les ids de la nature `nature`. */
 function portesParLaCondition(c: Condition | undefined, nature: 'arme' | 'trait' | 'group'): string[] {
-  if (c?.kind === 'all') return c.of.flatMap((x) => portesParLaCondition(x, nature));
+  if (c?.kind === 'all' || c?.kind === 'any') return c.of.flatMap((x) => portesParLaCondition(x, nature));
   return c?.kind === 'has' && c.what === nature && c.ref ? [c.ref.id] : [];
 }
 
