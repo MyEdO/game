@@ -52,6 +52,19 @@ const anciennesLisibles = (journal: readonly EntreeDuJournal[]): number[] => {
   return [...dernieres(false), ...dernieres(true)].sort((a, b) => a - b);
 };
 
+/** Le journal d'une partie ou d'une compagnie, ses repères du même ordre. */
+export type JournalTenu = Pick<Jeu, 'journal' | 'reperesDuJournal'>;
+
+/** Le journal `tenu` et les entrées `entrees` qui s'y ajoutent, écrites à l'heure et au rang de `s`, à la borne du journal :
+ *  ses anciennes lisibles (`anciennesLisibles`) et ses 40 dernières lignes gardées. PUR. */
+export function journalAvec({ journal, reperesDuJournal }: JournalTenu, entrees: Jeu['journal'], { gameTime, lignesAuJournal }: Pick<Jeu, 'gameTime' | 'lignesAuJournal'>): JournalTenu {
+  const anciennes = anciennesLisibles(journal);
+  return {
+    journal: [...anciennes.map((i) => journal[i]), ...journal.slice(-40), ...entrees],
+    reperesDuJournal: [...anciennes.map((i) => reperesDuJournal[i]), ...reperesDuJournal.slice(-40), ...entrees.map((_, i) => ({ rang: lignesAuJournal + i, heure: gameTime }))],
+  };
+}
+
 export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
   return {
     // PUITS UNIQUE du journal : c'est ici — et nulle part ailleurs — qu'un jet dont le joueur a SAISI la
@@ -69,15 +82,17 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
         return rang;
       }
       const faits = entrees.flatMap((e, i) => (e.sorte === 'tour' ? [{ rang: rang + i, fait: e.fait }] : []));
-      const anciennes = anciennesLisibles(get().journal);
       set((s) => ({
-        journal: [...anciennes.map((i) => s.journal[i]), ...s.journal.slice(-40), ...entrees],
-        reperesDuJournal: [...anciennes.map((i) => s.reperesDuJournal[i]), ...s.reperesDuJournal.slice(-40), ...entrees.map((_, i) => ({ rang: rang + i, heure: s.gameTime }))],
+        ...journalAvec(s, entrees, s),
         lignesAuJournal: s.lignesAuJournal + entrees.length,
         ...(faits.length ? { faitsDuTour: [...s.faitsDuTour, ...faits] } : {}),
       }));
       for (const entree of entrees) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
       return rang;
+    },
+    reprendreLeJournal: ({ journal, reperesDuJournal }) => {
+      const derniere = Math.max(0, get().lignesAuJournal - 1);
+      set({ journal, reperesDuJournal: reperesDuJournal.map(({ rang, heure }) => ({ rang: Math.min(rang, derniere), heure })) });
     },
   } satisfies FabriqueDuNoyau;
 }

@@ -143,7 +143,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
 
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
 
     const step = parKind('maladieDeFinDeCombat');
     expect(step, 'la bande influençable existe').toBeTruthy();
@@ -170,7 +170,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.wounds.current = 0;
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
 
     expect(parKind('maladieDeFinDeCombat'), 'hors d’action : aucune fenêtre à ce site').toBeUndefined();
     expect(c.tookCriticalThisFight, 'le marqueur a bien été consommé par la voie inline').toBe(false);

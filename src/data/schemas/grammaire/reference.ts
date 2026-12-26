@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import {
   avecApparenceDObjetDonne,
+  baremeDEmbaucheSchema,
   caracteristiqueChiffreeSchema,
   chaosAlignSchema,
   countSpecSchema,
@@ -195,6 +196,42 @@ export const gibierSchema = nommerChamps(z.strictObject({
   peche: { label: 'Se pêche', hint: 'Les bêtes de chasse n’aident pas à le prendre' },
   noble: { label: 'Gibier noble', hint: 'Réservé aux seigneurs, il peuple leurs terres gardées' },
 });
+
+/** Un prix qui n'est qu'une revente : à sa valeur (`true`), ou à un cours qui baisse, chaque exemplaire du marché `marche`
+ *  vendu par une compagnie dans la semaine à son pourcentage `parts` de la valeur, le dernier valant pour les suivants.
+ *  Lustria 85 l.7, l.15-21 ; MyEdO/game#5215 */
+export const valeurDeReventeSchema = z.union([
+  nommerNoeud(z.literal(true), { nom: 'valeur', label: 'à sa valeur' }),
+  nommerNoeud(nommerChamps(z.strictObject({
+    cours: nommerChamps(z.strictObject({ marche: z.string().min(1), parts: z.array(z.int().min(1).max(100)).min(1) }), {
+      marche: { label: 'Marché', hint: 'Les objets du même marché comptent ensemble' },
+      parts: { label: 'Pourcentages', hint: 'La part de sa valeur que paie chaque exemplaire vendu dans la semaine, dans l’ordre ; la dernière vaut pour les suivants' },
+    }),
+  }), { cours: { label: 'Cours' } }), { nom: 'cours', label: 'à un cours qui baisse' }),
+]);
+
+/** Un franc-tireur : la prime de son engagement, en semaines de ses gages, en plus de la première, absente s'il n'en
+ *  demande pas ; les factions qu'il ne sert pas ; sa solde hebdomadaire, celle de son Statut si elle est absente ;
+ *  `sansRenouvellement`, il part au règlement de la semaine qui suit la première bataille de sa compagnie.
+ *  MyEdO/game#5215 */
+export const francTireurSchema = nommerChamps(z.strictObject({
+  semaines: z.number().int().positive().optional(),
+  refuse: refs('faction'),
+  weekly: moneySchema.optional(),
+  sansRenouvellement: z.literal(true).optional(),
+}), {
+  semaines: { label: 'prime d’engagement', hint: 'En semaines de ses gages' },
+  refuse: { label: 'factions refusées' },
+  weekly: { label: 'paie hebdomadaire' },
+  sansRenouvellement: { label: 'une bataille seulement' },
+});
+export type FrancTireur = z.infer<typeof francTireurSchema>;
+
+/** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), ou un franc-tireur (MyEdO/game#5215). */
+export const embaucheSchema = z.union([
+  nommerNoeud(baremeDEmbaucheSchema, { nom: 'bareme', label: 'au barème' }),
+  nommerNoeud(francTireurSchema, { nom: 'francTireur', label: 'franc-tireur' }),
+]);
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
  *  en DR (`dr`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */

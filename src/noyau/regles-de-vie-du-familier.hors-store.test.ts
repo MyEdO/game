@@ -84,7 +84,7 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
     const arme = jenken.items.find((i) => i.trappingId === 'zweihander')!;
     const autre = { ...nee(COMBAT, { uid: 'pos-8' }, []) };
     expect(possessionLoadEnc({ ...autre, items: [...autre.items, arme] }, [], cat) - possessionLoadEnc(autre, [], cat)).toBe(6);
-    expect(possessionLoadEnc(beteDe('cheval-de-monte', { items: [arme] }), [], cat)).toBe(3);
+    expect(possessionLoadEnc(beteDe('cheval-de-monte', { uid: 'pos-9', items: [arme] }), [], cat)).toBe(3);
   });
 
   it('il échange sa zweihänder contre une magique par les gestes d’équipement, et la tient', () => {
@@ -226,13 +226,14 @@ describe('un familier devant un Rituel de familier (VDM 02 l.511-513)', () => {
   });
 
   it('en rencontre, il paie de son sac ; la dotation d’une bête qui ne tient pas le sien ne paie rien', () => {
-    const nue = beteDe(COMBAT, { uid: 'pos-9' });
-    const { banc } = ouvrir(nee(COMBAT, {}, ['dague']), nue);
+    const { banc, maitre } = ouvrir(nee(COMBAT, {}, ['dague']));
+    const nue = banc.getState().ajouterLaPossession({ nature: 'bete', ownerId: maitre, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: COMBAT } });
+    naitreDOffice(banc.getState);
     banc.setState((s) => ({ battle: { combatants: [...s.party, ...s.possessions.map((p) => projete(p as Bete))], order: [], turn: 0, log: [] } as unknown as typeof s.battle }));
     const s = banc.getState();
-    expect(['pos-7', 'pos-9'].map((id) => s.battle!.combatants.find((c) => c.id === id)!.items!.some((i) => i.trappingId === 'dague'))).toEqual([true, true]);
+    expect(['pos-7', nue].map((id) => s.battle!.combatants.find((c) => c.id === id)!.items!.some((i) => i.trappingId === 'dague'))).toEqual([true, true]);
     const prix = (payeur: string) => refusDuPrix(s, resoudreLePrix(s, { montant: { brass: 0 }, objets: [{ objet: { id: 'dague' }, count: 1 }], payeur: 'heros' }, payeur));
-    expect([prix('pos-7'), prix('pos-9')]).toEqual([null, expect.objectContaining({ motif: 'paiementEnObjetsRefuse', stock: 0 })]);
+    expect([prix('pos-7'), prix(nue)]).toEqual([null, expect.objectContaining({ motif: 'paiementEnObjetsRefuse', stock: 0 })]);
   });
 
   it('un prix de deux objets se partage entre son sac et son maître ; l’argent reste à la bourse du maître', () => {

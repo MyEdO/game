@@ -21,13 +21,14 @@ import { emptyScene } from './scene';
 import { directionDesCorps } from './footprint';
 import { isFlankOrRear } from './combatGeometry';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { SpellData } from '../../data';
+import { doctrines, type SpellData } from '../../data';
 import { chebyshev } from '../../engine/grid';
 import { engage } from '../../engine/engagement';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { validateDataset } from '../../data/schemas/validate';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { versDisque } from '../../data/schemas/grammaire/prose';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
@@ -140,6 +141,37 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
     const enemy = mk('e', 'ennemi', { x: 0, y: 0 }, { weapons: [MELEE], conditions: [{ id: 'surpris', value: 1 } as never] });
     const hero = mk('h', 'heros', { x: 1, y: 0 });
     expect(pickDoctrine(enemy, [], [hero])).not.toBe('embuscade');
+  });
+});
+
+describe('l’IA lit les Traits et les doctrines du catalogue de la partie (MyEdO/game#5215)', () => {
+  const SEULE = doctrineDeTest('seule-au-catalogue');
+  const catalogue = catalogueDeTest({
+    ...livreDe(catalogueDuProcessus()),
+    'traits.json': (['mindless', 'stupid', 'bestial', 'territorial'] as const).map((capacite) => (
+      { id: `${capacite}-de-test`, type: 'traits', label: capacite, source: { book: 'livre-de-base', page: 1 }, capabilities: { [capacite]: true } })),
+    'doctrines.json': [...doctrines, SEULE],
+  });
+  const porteur = (capacites: string[], opts: Partial<Combatant> = {}) => mk('e', 'ennemi', { x: 5, y: 5 }, {
+    traits: capacites.map((capacite) => ({ id: idDeFixtureSousCatalogue('trait', `${capacite}-de-test`, undefined, catalogue) })), ...opts });
+
+  it('sa classification', () => {
+    const bete = { characteristics: { ...CHARS, intelligence: 10 } };
+    expect([porteur(['mindless']), porteur(['stupid']), porteur(['bestial'], bete)].map((c) => pickDoctrine(c, [], [], catalogue))).toEqual(['horde', 'horde', 'meute']);
+  });
+
+  it('la fuite d’un Bestial entamé, que Territorial retient', () => {
+    const h = mk('h', 'heros', { x: 5, y: 9 });
+    const ecart = (capacites: string[]) => {
+      const a = chooseEnemyAction(input(porteur(capacites, { wounds: blessuresDeBase(12, 2) }), [h], { catalogue }));
+      return a.kind === 'deplacement' ? chebyshev(a.to, h.pos!) : null;
+    };
+    expect(ecart(['bestial'])).toBeGreaterThan(4);
+    expect(ecart(['bestial', 'territorial'])).toBeLessThan(4);
+  });
+
+  it('la doctrine posée sur le combattant', () => {
+    expect(chooseEnemyAction(input(porteur([], { aiDoctrine: SEULE.id }), [mk('h', 'heros', { x: 5, y: 9 })], { catalogue })).kind).toBe('deplacement');
   });
 });
 

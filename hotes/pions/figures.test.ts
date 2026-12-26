@@ -303,6 +303,19 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(+dy!, 'à mi-hauteur de son torse').toBeCloseTo(eb + ((hb - eb) / (hx - ex)) * (ay - ex) - ay, 2);
     });
 
+    it.each(ALLURES.flatMap((allure) => ['epee', 'rapiere', 'sabre', 'dague', 'hache', 'marteau_guerre', 'pique_armes', 'zweihander', 'hallebarde'].map((id) => [allure, id] as const)))(
+      'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
+        for (const point of ['ceinture_g', 'ceinture_d']) {
+          const svg = pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point }]);
+          const [, dy = '0', y, k, dessin] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)">(.*?)<\/g>/.exec(svg)!;
+          const hauteurs = [...dessin!.matchAll(/ d="([^"]*)"/g)].flatMap(([, d]) => [...d!.matchAll(/-?[\d.]+,(-?[\d.]+)/g)].map((m) => +dy + +y! - +k! * +m[1]!));
+          const { hanche } = SQUELETTE[allure];
+          expect(Math.max(...hauteurs), 'le bout au-dessus du sol').toBeLessThan(0);
+          expect(Math.max(...hauteurs), 'le bout sous la hanche').toBeGreaterThan(hanche + 8);
+          expect(Math.min(...hauteurs), 'la poignée à la hanche').toBeGreaterThan(hanche - 28);
+        }
+      });
+
     it.each(ALLURES)('l’allure %s, sans arme, porte des manches de la couleur du nuancier que déclare sa pièce (#6485)', (allure) => {
       expect(pion(race(allure), [porte('manches-fixes')])).toMatch(new RegExp(`(fill|stroke)="${TEINTE_FIXE}"`));
     });

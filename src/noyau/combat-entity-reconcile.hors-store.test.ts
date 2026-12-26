@@ -125,7 +125,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     poser(porteurs[0][1], 'coque-alliee', 'heros');
     aTerre('heros');
     banc.setState({ battle: { ...banc.getState().battle! } });
-    finishCombatEnd(banc.getState, banc.setState);
+    finishCombatEnd(banc.getState, banc.setState, 'defaite');
     expect(banc.getState().battle!.over).toBe('defaite');
   });
 

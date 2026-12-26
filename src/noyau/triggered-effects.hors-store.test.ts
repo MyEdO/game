@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireTriggers, jouerLIssueDuTest,
 } from './triggeredEffects';
-import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, MAINS_NUES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { runPureFlowLines } from './combat/flowEval';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
@@ -121,6 +121,7 @@ const cat = catalogueDeTest({
     ],
   }],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'trappings.json': [MAINS_NUES_DE_TEST],
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
 });

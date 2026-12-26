@@ -35,7 +35,7 @@ import { moveReachFor, porteeFiltree, tileFromKey, type Pt } from './monde/path'
 import { positionPosee } from './monde/spawn';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
-import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceOf } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceDuChoix } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -91,7 +91,7 @@ export function proposerLaPoursuite(get: Get, set: Set, parti: Combatant): boole
   const quittes = battle.quittes.flatMap((id) => { const c = inBattleId(battle, id); return c ? corpsDuCouple(battle, c).find((x) => poursuitQuiSeDesengage(x, cat)) ?? [] : []; });
   set({ battle: { ...battle, quittes: undefined } });
   const porteurs = quittes.filter((c, i) => quittes.findIndex((x) => x.id === c.id || x.id === c.mountId || x.id === c.riderId) === i);
-  const auxSieges = porteurs.filter((c) => surfaceOf(get, c.id));
+  const auxSieges = porteurs.filter((c) => surfaceDuChoix(get, c.id));
   const title = t('step.poursuiteDuDesengage', { nom: nomDe(parti) });
   for (const c of porteurs) {
     if (auxSieges.includes(c) || !c.weapons.some((w) => w.type === 'melee') || !cheminDePoursuite(get, c, parti)) continue;

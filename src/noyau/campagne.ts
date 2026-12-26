@@ -369,7 +369,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       })),
     };
   });
-  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).map((r) => (r.genre !== 'prix' ? {
+  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).filter((r) => r.genre !== 'garnison' || !r.vue).map((r) => (r.genre !== 'prix' ? {
     id: cleDeLaRumeur(r),
     genre: r.genre,
     sujet: sujetDe(s, r),
@@ -391,7 +391,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
  * Les affaires du carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au
  * document qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
  */
-function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net'>) {
+function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameters<typeof decidingSeat>[0]) {
   const n = s.campaignNarratif;
   if (!n || !Object.keys(s.clues).length) return [];
   const document = documentDuNarratif(n);

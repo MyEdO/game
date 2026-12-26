@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas, place } from './ecran';
+import { ajusterLaScene, auxPlaces, CADRES, cadreA, ecran, fenetreDuBas, place } from './ecran';
 
 const poser = (html: string) => {
   document.body.innerHTML = html;
@@ -75,5 +75,21 @@ describe('le gabarit d’écran du kit', () => {
     const socle = page.querySelector<HTMLElement>('.socle-compagnie')!.closest<HTMLElement>('.place-cadre')!;
     expect(socle.style.top).toBe(`${CADRES.socle[1] + 960 - 720}px`);
     expect(page.querySelector<HTMLElement>(`[data-rect="${CADRES.identite.join(' ')}"]`)!.style.top).toBe(`${CADRES.identite[1]}px`);
+  });
+
+  it('sur une vue plus haute que 16:9, un cadre étiré garde son haut et prend la hauteur gagnée, sans s’élargir à `hauteur` ; elle se dit à ses places', () => {
+    vue(1280, 960);
+    const page = poser(ecran({ nom: 'Création', cadres: cadreA(CADRES.choix, auxPlaces('choix', { corps: 'corps', pied: 'pied' }, 'test'), { etire: 'hauteur' }) + cadreA(CADRES.batiment, '', { etire: true }) }));
+    ajusterLaScene(720);
+    const [choix, batiment] = [...page.querySelectorAll<HTMLElement>('.place-cadre')].map((c) => [c.style.top, c.style.width, c.style.height]);
+    expect(choix).toEqual([`${CADRES.choix[1]}px`, `${CADRES.choix[2]}px`, `${CADRES.choix[3] + 240}px`]);
+    expect(batiment).toEqual([`${CADRES.batiment[1]}px`, `${CADRES.batiment[2]}px`, `${CADRES.batiment[3] + 240}px`]);
+    expect(page.querySelector<HTMLElement>('.scene-fixe')!.style.getPropertyValue('--gain-de-hauteur')).toBe('240px');
+    expect(['corps', 'pied'].map((n) => page.querySelector(`[data-place="choix/${n}"]`)!.getAttribute('style')), 'le corps grandit, son pied descend').toEqual([
+      expect.stringMatching(/top:15px;.*height:calc\(424px \+ 1\*var\(--gain-de-hauteur,0px\)\)/), expect.stringMatching(/top:calc\(447px \+ 1\*var\(--gain-de-hauteur,0px\)\);.*height:53px/),
+    ]);
+    vue(1280, 720);
+    ajusterLaScene(720);
+    expect(page.querySelector<HTMLElement>('.place-cadre')!.style.height, 'à la vue de référence, son rectangle').toBe(`${CADRES.choix[3]}px`);
   });
 });

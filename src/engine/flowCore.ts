@@ -92,6 +92,8 @@ import {
   attitudeEnvers,
   enTeteDesLieux,
   factionsPresentes,
+  factionDuGroupe,
+  factionsRivales,
   lieuxTenusParFaction,
   memeTenant,
   entrepriseGeree,
@@ -342,7 +344,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `terreTenue`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `terreTenue`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `factionDuGroupe`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -554,7 +556,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'tenant': {
       if (!ctx.monde) return false;
-      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
+      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
       const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
       return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
@@ -666,10 +668,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
-    case 'lieuxTenus':
-      if (!ctx.monde) return false;
-      return cond.min === undefined ? enTeteDesLieux(ctx.monde, cond.faction.id) : (lieuxTenusParFaction(ctx.monde).get(cond.faction.id) ?? 0) >= cond.min;
-    case 'membresVivants': return !!ctx.monde && ctx.monde.membresVivants(cond.faction.id) >= cond.min;
+    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction.id;
+    case 'lieuxTenus': {
+      const faction = ctx.monde && (cond.faction?.id ?? factionDuGroupe(ctx.monde));
+      if (!ctx.monde || faction === undefined) return false;
+      return cond.min === undefined ? enTeteDesLieux(ctx.monde, faction) : (lieuxTenusParFaction(ctx.monde).get(faction) ?? 0) >= cond.min;
+    }
+    case 'membresVivants': {
+      const { monde } = ctx;
+      if (!monde) return false;
+      const sienne = cond.faction?.id ?? factionDuGroupe(monde);
+      const factions = cond.rivales ? factionsRivales(monde) : sienne === undefined ? [] : [sienne];
+      return factions.reduce((n, f) => n + monde.membresVivants(f), 0) >= cond.min;
+    }
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];

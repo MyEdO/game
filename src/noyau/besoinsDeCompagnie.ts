@@ -7,6 +7,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ennemies, memeVille, relationsDe } from '../engine/factions';
+import { francTireur } from '../engine/gages';
 import { possesses, testValue } from '../engine/skills';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { Combatant } from '../engine/types';
@@ -51,7 +52,7 @@ const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) 
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
  *  l'apparie (`appariement`), et les membres `enPlus` qui n'en couvrent aucune. */
-function rangsDuProfil(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[], cat: Catalogue): { vides: RecrueDuProfil<Livre>[]; enPlus: Combatant[] } {
+function rangsDuProfil(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): { vides: RecrueDuProfil<Livre>[]; enPlus: Combatant[] } {
   const enPlus = [...vivants];
   const vides = p.recrues.filter((r) => {
     const i = enPlus.findIndex(appariement(r, cat));
@@ -62,10 +63,13 @@ function rangsDuProfil(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[
   return { vides, enPlus };
 }
 
-/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants` (`rangsDuProfil`) ; aucune si l'effectif est complet.
- *  MyEdO/game#5958 */
-export const recruesManquantes = (p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] =>
-  (vivants.length >= p.effectif ? [] : rangsDuProfil(p, vivants, cat).vides);
+/** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre (`rangsDuProfil`). MyEdO/game#5958 ; MyEdO/game#5215 */
+export const recruesManquantes = (p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] =>
+  rangsDuProfil(p, vivants, cat).vides;
+
+/** Les vivants `vivants`, francs-tireurs non comptés (`francTireur`), atteignent-ils l'effectif du profil `p` ? MyEdO/game#5215 */
+export const effectifComplet = (p: Pick<ProfilDeCompagnie<Livre>, 'effectif'>, vivants: readonly Combatant[], cat: Catalogue): boolean =>
+  vivants.filter((h) => !francTireur(h, cat)).length >= p.effectif;
 
 /** Les membres vivants de la compagnie `compagnie` sur `s`. */
 export const vivantsDe = (s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, compagnie: IdDeCompagnie): Combatant[] => effectifDeLaCompagnie(s, compagnie).filter((h) => !h.dead);
@@ -77,7 +81,7 @@ export const vivantsDe = (s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGrou
 export function leveUneRecrue(s: EtatDesBesoins, compagnie: IdDeCompagnie): boolean {
   if (videeParLaMort(s, compagnie)) return false;
   const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie qui lève');
-  if (c.faction === undefined) return true;
+  if (c.faction === undefined || c.franche) return true;
   if (!c.position) return !s.tourDeCampagne?.trajets[compagnie];
   return estUnLieuDeSaFaction(s, c, c.position.lieu) && hommesAMobiliser(s, c) > 0;
 }
@@ -90,7 +94,9 @@ export function recruesCherchees(s: EtatDesBesoins, compagnie: IdDeCompagnie): B
   if (!c?.pilotage || !c.position || c.garde || c.pilotage.equipe || videeParLaMort(s, compagnie) || leveUneRecrue(s, compagnie)) return [];
   const cat = catalogueDu(s);
   const profil = garanti(s.profilsDeCompagnie[c.pilotage.profil], c.pilotage.profil, 'profil de la compagnie');
-  const metiers = recruesManquantes(profil, vivantsDe(s, compagnie), cat).flatMap((r) => ('fiche' in r || r.important ? [] : [carriereDeLaRecrue(r, cat)]));
+  const vivants = vivantsDe(s, compagnie);
+  if (effectifComplet(profil, vivants, cat)) return [];
+  const metiers = recruesManquantes(profil, vivants, cat).flatMap((r) => ('fiche' in r || r.important ? [] : [carriereDeLaRecrue(r, cat)]));
   return [...new Set(metiers)].map((carriere) => ({ poste: { carriere } }));
 }
 

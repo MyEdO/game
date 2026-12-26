@@ -630,8 +630,11 @@ export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDe
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
+/** Un bien entré ou sorti : un objet ou de l'argent. */
+export const estUnBien = (f: FaitApplique): f is FaitDePossession | FaitDArgent => f.genre === 'possession' || f.genre === 'argent';
+
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
-export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
+export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => estUnBien(f) && f.valeur > 0;
 
 /** Les biens entrés de `faits` (`estUnGain`), sommés par cible et par objet, dans l'ordre où chacun est entré d'abord. */
 export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession | FaitDArgent)[] {

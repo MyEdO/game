@@ -178,8 +178,9 @@ function enMarche(porteur: Porteur, profil = AU_TIRAGE): { o: PartieAuGroupe; c:
   const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
   o.partie.etat().ouvrirLeLieu();
   o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
-  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' }, ownership: { r1: 1 } });
+  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, ownership: { r1: 1 } });
   o.partie.etat().affecterLaCompagnieAuSiege(origine, 1);
+  o.partie.etat().poserLeReseau({ ...o.partie.etat().net, presence: { 1: 'absent' } });
   return { o, c };
 }
 
@@ -214,12 +215,13 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const relevees = espionnerLesEtapes(o);
     const montrees: string[] = [];
     const premier = ecranDuTour(o, montrees);
+    const meteoDuDepart = montrees.includes('etape-meteo');
     const trajet = trajetDe(o, c);
     expect({ etapes: trajet?.etapes, ouvertes: trajet?.etapesOuvertes, postes: trajet?.postes !== undefined, maladies: trajet?.diseasesAtStart !== undefined, stage: trajet?.stage?.index },
       'au premier tour, la première Étape jouée').toEqual({ etapes: 2, ouvertes: 1, postes: true, maladies: true, stage: 0 });
     if (porteur === 'detache-absent-puis-revenu') revenir(o);
     const second = ecranDuTour(o, montrees);
-    expect(montrees.includes('etape-meteo'), 'la Météo du départ, à l’écran d’une compagnie tenue').toBe(TENUE[porteur][0]);
+    expect(meteoDuDepart, 'la Météo du départ, à l’écran d’une compagnie tenue').toBe(TENUE[porteur][0]);
     expect(montrees, 'la fin d’une Étape passe sans fenêtre (MyEdO/game#7557)').not.toContain('etapeFinDEtape');
     expect(trajetDe(o, c), 'arrivée au second tour').toBeUndefined();
     expect({ meteos: indexDes(relevees, 'etape-meteo'), fins: indexDes(relevees, 'etapeFinDEtape') }).toEqual({ meteos: [0, 1], fins: [0, 1] });

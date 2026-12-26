@@ -30,7 +30,7 @@
  * ou rendu par `export default` : la décision se prend chez le lecteur de l'objet ou de l'export.
  */
 import * as ts from 'typescript/ast'
-import { methodeAppelee, sitesDeGlobalesNode } from './globalesNode.mjs'
+import { aParser, methodeAppelee, sitesDeGlobalesNode } from './globalesNode.mjs'
 
 /**
  * Termes sans lesquels aucune règle ne conclut (préfiltre de `globalesNode.mjs`) : `main` n'est lu
@@ -38,6 +38,9 @@ import { methodeAppelee, sitesDeGlobalesNode } from './globalesNode.mjs'
  * que sur `module`.
  */
 const TERMES = [/argv|mainModule|\bmeta\b|__filename/, [/\bmain\b/, /require/i], [/\bparent\b/, /\bmodule\b/]]
+
+/** Une détection peut-elle naître de `source` (`aParser`) ? */
+export const peutDetecterLePointDEntree = (source) => aParser(source, TERMES)
 
 const EGALITES = new Set([
   ts.SyntaxKind.EqualsEqualsEqualsToken,

@@ -16,6 +16,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import { compagnieParId, herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { rumeursACeder } from './passageDesRumeurs';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
@@ -31,6 +32,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { sourcesDuCatalogue } from '../engine/croissances';
+import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/actions';
@@ -138,7 +140,8 @@ export type IdDeMembre = string;
 /** Un porteur d'avancement : un membre de la compagnie du groupe, ou la bête d'un membre née en Personnage
  *  (`estNeeEnPersonnage`), le porteur des verbes d'achat de progression. ADE3 68 l.5 ; #7465 */
 export type IdDePorteurDAvancement = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe, une bête ou un serviteur qui le suit (`porteursDuGroupe`),
+ *  ou celui que le Round ouvre aux soins (`roundOuvertAuxSoins`). #6145 ; MyEdO/game#7854 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -146,7 +149,7 @@ export type IdDeHerosPlace = string;
 export type IdDeCompagnie = string;
 /** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
 export type IdDeProfil = string;
-/** La cible d'un Sort incanté : un combattant ou une bête qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
+/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
 export type IdDeCibleDeSort = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
@@ -255,7 +258,9 @@ export type IdDAffiche = string;
 export type IdDeRumeurACeder = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
-/** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
+/** Une table de sites (`sites.json`), par son id. Lustria 84 l.21 ; MyEdO/game#5274 */
+export type IdDeTableDeSites = string;
+/** Une rangée d'une table de sites (`sites.json`), par son id. Lustria 84 l.21-32 */
 export type IdDeRangeeDeSite = string;
 /** Une fouille qu'une rangée de la table des sites offre, par l'id de son Activité (`sites.json`). Lustria 84 l.44-51 */
 export type IdDeFouille = string;
@@ -419,7 +424,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -537,6 +542,8 @@ const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id:
 const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
 const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 
+const lesPatients = (s: JeuDesDesignations) => [...porteursDuGroupe(s), ...[porteurParId(s, roundOuvertAuxSoins(s.pendingCascade)?.patientId ?? '')].filter((c) => c !== undefined)];
+
 /** Les désignations, par NOM d'alias. `mot` est un littéral : le générateur des
  *  verbes le lit au source. */
 export const DESIGNATIONS = {
@@ -544,7 +551,7 @@ export const DESIGNATIONS = {
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresEtDetenusDuGroupe(s)), nom: (s) => parLabel(membresEtDetenusDuGroupe(s)) },
   IdDePorteurDAvancement: { mot: 'id de porteur d’avancement', lire: (s) => ids(porteursDAvancement(s)), nom: (s) => parLabel(porteursDAvancement(s)) },
-  IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
+  IdDePatient: { mot: 'id de patient', lire: (s) => sansDoublon(ids(lesPatients(s))), nom: (s) => parLabel(lesPatients(s)) },
   IdDeCibleDeSort: { mot: 'id de cible de sort', lire: (s) => ids(lesCiblesDeSort(s)), nom: (s) => parLabel(lesCiblesDeSort(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
@@ -723,10 +730,15 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) }), (c) => c.id, (c) => c.heros.label),
   },
   IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
-  IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },
+  IdDeRangeeDeSite: {
+    mot: 'id de rangée de site',
+    lire: (s) => rangeesDesSites(catalogueDu(s)).map(({ rangee }) => rangee.id),
+    nom: (s) => parLabel(rangeesDesSites(catalogueDu(s)).map(({ rangee }) => rangee)),
+  },
+  IdDeTableDeSites: { mot: 'id de table de sites', ...designationDeCollection('tablesDeSites') },
   IdDeFouille: {
     mot: 'id de fouille',
-    lire: (s) => sansDoublon(collectionDuCatalogue('citesTemples', catalogueDu(s)).flatMap((r) => r.fouilles)),
+    lire: (s) => sansDoublon(rangeesDesSites(catalogueDu(s)).flatMap(({ rangee }) => rangee.fouilles)),
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },

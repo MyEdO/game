@@ -12,6 +12,7 @@ import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { sansEvenementDInterlude } from '../../../src/noyau/cascade.testkit';
 import { demarrer } from '../page';
+import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
@@ -34,7 +35,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    joueurDeCampagne(campagne, contenu, null, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, () => {});
+    joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, depart.id, depart.label, () => {});
     recruterUnPretire(section);
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
@@ -77,7 +78,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     const retour = vi.fn();
-    joueurDeCampagne(campagne, contenu, stockage, () => {}, () => 1).depuisLaCarte(section, depart.id, depart.label, retour);
+    joueurDeCampagne(campagne, contenu, stockage, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, depart.id, depart.label, retour);
     recruterUnPretire(section);
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);

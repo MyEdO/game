@@ -11,6 +11,7 @@ import { oppositionDiscount, spellActionValue } from './aiSpellValue';
 import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
 import { spellAffinity } from '../targetingModes';
 import { emptyScene } from './scene';
+import { doctrines } from '../../data';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
@@ -24,6 +25,7 @@ import { LIVRE_DU_PERSONNAGE } from './sceneCatalogue.testkit';
 type SpellData = EntreeDuDataset<'spells'>;
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
+  'doctrines.json': doctrines,
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',

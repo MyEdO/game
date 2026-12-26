@@ -137,7 +137,7 @@ const APPUI_LONG = { duree: 450, glisse: 10 };
 /** Montre au doigt ce que la souris montre au survol, et rend à ce qui s'ouvre au clic droit (`data-menu`) ce clic droit
  *  pour un appui long ; rend ce que le clic qui suit devient : `jouer`, `garder` ce que
  *  le toucher a montré, ou `retenir` le geste que l'appui long a montré. */
-function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'retenir' {
+function brancherLeToucher(survols: Survols, vie: AbortSignal | undefined): () => 'jouer' | 'garder' | 'retenir' {
   let appui: { id: number; x: number; y: number; minuteur: ReturnType<typeof setTimeout> } | null = null;
   let suite: 'jouer' | 'garder' | 'retenir' = 'jouer';
   const lacher = () => {
@@ -155,25 +155,26 @@ function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'reteni
       menu?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
       if (menu || montrer(survols, ev.target)) suite = 'retenir';
     }, APPUI_LONG.duree) };
-  }, true);
+  }, { capture: true, signal: vie });
   document.addEventListener('pointermove', (ev) => {
     if (appui && appui.id === ev.pointerId && Math.hypot(ev.clientX - appui.x, ev.clientY - appui.y) > APPUI_LONG.glisse) lacher();
-  }, true);
-  document.addEventListener('pointercancel', lacher, true);
+  }, { capture: true, signal: vie });
+  document.addEventListener('pointercancel', lacher, { capture: true, signal: vie });
   document.addEventListener('pointerup', (ev) => {
     if (appui?.id !== ev.pointerId) return;
     lacher();
     const geste = ev.target instanceof Element ? ev.target.closest(JOUABLE) : null;
     if (suite === 'jouer' && (!geste || geste.matches(':disabled')) && montrer(survols, ev.target)) suite = 'garder';
-  }, true);
+  }, { capture: true, signal: vie });
   document.addEventListener('contextmenu', (ev) => {
     if (suite === 'retenir') ev.preventDefault();
-  }, true);
+  }, { capture: true, signal: vie });
   return () => suite;
 }
 
-/** Pose les survols une fois pour toute la page ; `texte` rend le texte d'un aperçu dans son corps. */
-export function installerLesSurvols(texte: (texte: string) => Node[]): void {
+/** Pose les survols une fois pour toute la page, le temps de `vie`, sans elle celui du document ; `texte` rend le texte d'un
+ *  aperçu dans son corps. */
+export function installerLesSurvols(texte: (texte: string) => Node[], vie?: AbortSignal): void {
   const bulle = element(bulleDuKit(''));
   bulle.classList.add('bulle-du-jeu');
   const apercu = element(apercuDuKit({ nom: '' }));
@@ -182,13 +183,14 @@ export function installerLesSurvols(texte: (texte: string) => Node[]): void {
   const cacherLesSurvols = () => cacher(survols);
   cacherLesSurvols();
   document.body.append(bulle, apercu);
-  const suiteDuToucher = brancherLeToucher(survols);
-  document.addEventListener('mouseover', (ev) => montrer(survols, ev.target));
-  document.addEventListener('focusin', (ev) => montrer(survols, ev.target));
+  vie?.addEventListener('abort', () => { bulle.remove(); apercu.remove(); });
+  const suiteDuToucher = brancherLeToucher(survols, vie);
+  document.addEventListener('mouseover', (ev) => montrer(survols, ev.target), { signal: vie });
+  document.addEventListener('focusin', (ev) => montrer(survols, ev.target), { signal: vie });
   document.addEventListener('scroll', () => {
     const { porteur, ou } = survols.montre ?? {}, la = porteur?.getBoundingClientRect();
     if (la?.x !== ou?.x || la?.y !== ou?.y) cacherLesSurvols();
-  }, true);
+  }, { capture: true, signal: vie });
   document.addEventListener('click', (ev) => {
     const suite = suiteDuToucher();
     if (suite === 'jouer' || !ev.detail) return cacherLesSurvols();
@@ -196,5 +198,5 @@ export function installerLesSurvols(texte: (texte: string) => Node[]): void {
       ev.preventDefault();
       ev.stopImmediatePropagation();
     }
-  }, true);
+  }, { capture: true, signal: vie });
 }

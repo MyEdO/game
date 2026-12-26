@@ -1,5 +1,5 @@
 """Données des objets d'intérieur et des petits objets (#4335) : un GLB par décor `miroir`, `mannequin`,
-`mannequin-couturier`, `plante-pot`, `bourse`, `cle`, `lettre` et `tas-or` de `src/data/props.json`, bâti dans
+`mannequin-couturier`, `plante-pot`, `bourse`, `cle`, `lettre`, `tas-or` et `cloche-tombee` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions
 d'adaptation, chacune en fraction de la primitive de la recette qui la porte (`modele.py` lit ses cotes par
 `gabarit.py`) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y. Chaque table nomme d'abord le rang,
@@ -21,6 +21,8 @@ dans la recette, des primitives qu'elle lit.
 - `lettre` : pliée à quatre rabats que ferme un sceau godronné ; à côté, un feuillet gondolé.
 - `tas-or` : un tas bosselé semé de pièces, des piles à son pied, un calice creux garni de pièces, un coffret de
   planches sous un couvercle de fer, à pentures cloutées et serrure de laiton.
+- `cloche-tombee` : une cloche de bronze couchée sur sa lèvre, creuse, l'ombre au fond, ses filets en relief ; son
+  battant tombé sur la lèvre ; les anses de son cerveau prises dans un joug de bois rompu, cerclé de deux étriers.
 
 Matières : celles des recettes, sauf celles-ci. Le sac du mannequin, que sa recette ne porte pas, prend `toile-ecrue`,
 sa botte `paille` et ses liens `corde` ; la terre de la plante, que sa recette ne porte pas, prend `terre-battue`. Le
@@ -46,13 +48,15 @@ MATERIAUX = {
     "cle": FER,
     "lettre": {"papier": ("corps", "papier"), "cire": ("accent", "cire-a-cacheter")},
     "tas-or": {**LAITON, **BOIS, **FER},
+    "cloche-tombee": {"bronze": ("metal2", "bronze-patine"), **BOIS, **FER, "ombre": ("accent", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"miroir": 1700, "mannequin": 2300, "mannequin-couturier": 1700, "plante-pot": 3300,
-                    "bourse": 1400, "cle": 600, "lettre": 600, "tas-or": 6200}
+                    "bourse": 1400, "cle": 600, "lettre": 600, "tas-or": 6200,
+                    "cloche-tombee": 1900}
 
 ANGLE_LISSE = {"bois": 40, "fer": 40, "laiton": 40, "glace": 30, "toile": 60, "paille": 30, "corde": 40, "terre": 40,
-               "feuillage": 30, "cuir": 60, "papier": 30, "cire": 40, "pot": 40}
+               "feuillage": 30, "cuir": 60, "papier": 30, "cire": 40, "pot": 40, "bronze": 45, "ombre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein, un brin de
 paille et le limbe d'une feuille gardent leurs arêtes, une pièce tournée et une étoffe sont rondes."""
 
@@ -276,4 +280,27 @@ TRESOR = {
     "garni": 5,
     "coffre": {"corps": 0.94, "planches": 3, "arete": 0.1, "fer": 0.6, "pentures": (-0.3, 0.3), "bande": 0.05,
                "clous": (0.15, 0.5, 0.85), "serrure": (0.07, 0.62, 0.95)},
+}
+
+# Cloche tombée : rang de la bouche, du cerveau et du joug dans la recette.
+# `robe` : le profil de la cloche, de son fond au-dedans à la lèvre, puis au-dehors jusqu'au cerveau (`maille.tour`) :
+# (part de la bouche au cerveau, part du rayon de la bouche) ; `segments`.
+# `fond` : le disque d'ombre du dedans : sa place, son rayon et son épaisseur (mêmes parts).
+# `anses` : leur écart à l'axe (m, le long du joug), leur rayon (m).
+# `joug` : son profil, d'un bout sain à un bout rompu (`geometrie.profile`) ; `etriers` : (place, en parts de la
+# demi-longueur du joug, demi-largeur en mètres), de la section de sa boîte.
+# `battant` : (attache, naissance de la boule, bout), en mètres ; son rayon ; `boule` : son profil et son rayon.
+CLOCHE = {
+    "bouche": 0, "cerveau": 3,
+    "robe": ((0.9, 0.0), (0.88, 0.34), (0.78, 0.43), (0.5, 0.52), (0.28, 0.62), (0.1, 0.78), (0.0, 0.94),
+             (0.0, 1.0), (0.07, 0.96), (0.08, 0.92), (0.14, 0.86), (0.15, 0.89), (0.18, 0.88), (0.19, 0.82),
+             (0.3, 0.73), (0.52, 0.64), (0.7, 0.59), (0.71, 0.62), (0.74, 0.61), (0.75, 0.575), (0.88, 0.53),
+             (0.96, 0.42), (1.0, 0.2), (1.0, 0.0)),
+    "segments": 20, "fond": (0.3, 0.6, 0.02),
+    "anses": ((-0.09, 0.0, 0.09), 0.026),
+    "joug": 4, "profil": ((0.0, 0.8, 0.8, 0.1), (0.02, 0.86, 0.86, 0.1), (0.8, 0.86, 0.86, 0.1),
+                          (0.86, 0.66, 0.82, 0.1), (0.9, 0.62, 0.36, 0.1), (1.0, 0.12, 0.14, 0.1)),
+    "etriers": ((-0.42, 0.42), 0.03),
+    "battant": ((0.05, 0.0, 0.34), (-0.6, 0.0, 0.17), (-0.82, 0.0, 0.215)), "tige": 0.028,
+    "boule": (((0.0, 0.4), (0.25, 0.92), (0.55, 1.0), (0.85, 0.72), (1.0, 0.3)), 0.09), "cotes": 8,
 }

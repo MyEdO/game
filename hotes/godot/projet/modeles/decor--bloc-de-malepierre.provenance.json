@@ -1,0 +1,13 @@
+{
+  "model": "decor--bloc-de-malepierre.glb",
+  "model_sha256": "413fa13d944e021f915f44c4b27482e99f9b4131a4fc4c32ca4e280af3e305d0",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

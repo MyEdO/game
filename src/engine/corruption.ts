@@ -46,6 +46,11 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
 
+/** Le plus fort des Degrés d'Exposition `degres` (`EXPOSURE_LADDER`), `null` s'il n'y en a aucun. PUR. */
+export function pireExposition(degres: readonly (ExposureLevel | null | undefined)[]): ExposureLevel | null {
+  return EXPOSURE_LADDER.filter((degre) => degres.includes(degre)).pop() ?? null;
+}
+
 /** Ce qu'une règle ajoute au Sombre Pacte de `c` : la source de DR de sa relance, la Puissance qui le paie, ce qu'il laisse. */
 export type FaveurDuPacte = Pick<NonNullable<EntreeDuDataset<'regles'>['faveurDuPacte']>, 'align' | 'effet' | 'effects'> & { regle: string; source: LigneDeSource };
 

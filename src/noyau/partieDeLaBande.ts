@@ -1,0 +1,459 @@
+/**
+ * LA PARTIE D'UNE BANDE : une sauvegarde ordinaire que le monde fabrique pour le joueur d'une bande, sa semaine
+ * (`envoyerLaBande`) ou une affaire du tour (`partieDeLAffaire`), clé par clé selon sa part (`PART_DES_CLES`), et son retour
+ * au monde (`rendreLaBande`). MyEdO/game#5325
+ */
+import { fluxDerive } from '../engine/dice';
+import type { RaisonDuRefus } from '../engine/journal';
+import { ELAN_NUL } from '../engine/elan';
+import type { AttackResult, IssueDuGroupe, RollBreakdown } from '../engine/combat';
+import { partiDebout } from '../engine/conditions';
+import { campOf } from '../engine/relations';
+import type { TestResult } from '../engine/tests';
+import { blessuresPosees } from '../engine/characteristics';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { SceneEntity } from './monde/scene';
+import { sansBandeAuGroupe, vuDeLaBande } from './bandesDeJoueurs';
+import {
+  avecLaCompagnie,
+  bandeSortie,
+  compagnieDeLaPlace,
+  compagnieParId,
+  compagniesDuParticipant,
+  effectifDeLaCompagnie,
+  herosPlaces,
+  nommesPlaces,
+  participantDeLaCompagnie,
+  placeDuHeros,
+  positionDuGroupe,
+  refusDuLieuOccupe,
+} from './compagnies';
+import type { IdDeCompagnie } from './designations';
+import { instancesALaSortie } from './entreeEnScene';
+import { fenetreDuJeu } from './combatAuto';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
+import type { Get, PatchDeFlux, Set } from './flowTypes';
+import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
+import { objectifsExclusifs } from './lieuFlow';
+import { introductionAdverse } from './objectifDeBataille';
+import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
+import { modaleActive, surfaceTientLaMain } from './modalArbiter';
+import { avecLaBande, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
+import { releaseHeroSeats } from './partyFlow';
+import { chargerLaSave, lireSave, snapshotSave, type DonneesDeSave, type SaveGame } from './persistance/save';
+import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
+import { inBattleId } from './monde/combatants';
+import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
+import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
+import { campDuGroupe, lumieresDe } from './visionState';
+import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
+import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
+
+/** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place et sa faction, sans membre. PUR. */
+const compagnieAuLoin = ({ id, label, position, faction }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }) });
+
+type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds'>;
+
+/** Les clés `cles` de la partie, chacune à la valeur que rend `f`. PUR. */
+const clesDeLaPartie = <K extends keyof EtatDeJeu>(cles: readonly K[], f: (cle: K) => EtatDeJeu[K]): Partial<Pick<EtatDeJeu, K>> => tableTotale(cles, f) as Partial<Pick<EtatDeJeu, K>>;
+
+/** Les clés de part `partie`, à l'état initial d'une partie à la minute `minute`. PUR. */
+function clesNeuves(minute: number): Partial<EtatDeJeu> {
+  const neuf = etatInitialDuJeu(minute);
+  return clesDeLaPartie((Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie'), (cle) => neuf[cle]);
+}
+
+/** La sauvegarde de la partie où la compagnie `compagnie` du monde `monde` est au groupe (`vuDeLaBande`), ses compagnies seules au
+ *  participant local, celles que tenait ce dernier au sien, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
+ *  D'une compagnie que `portee` refuse, un autre joueur ne montre que son nom, sa faction et sa place, et des candidats que
+ *  leur place ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
+function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
+  const participant = participantDeLaCompagnie(monde, compagnie);
+  const vue = { ...vuDeLaBande(monde, compagnie), catalogue: monde.catalogue };
+  const entieres = new Set(vue.compagnies.filter(portee).map((c) => c.id));
+  const compagnies = vue.compagnies.map((c): Compagnie => {
+    const { participant: sien, ...locale } = c;
+    if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
+    if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
+    if (c.pilotage || c.candidats) return c;
+    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, ...sansSecret } = locale;
+    const autre = { participant: sien || participant };
+    return entieres.has(c.id) ? { ...sansSecret, ...autre }
+      : { ...compagnieAuLoin(c), ...autre };
+  });
+  const etat = { ...vue, ...clesFiltrees(monde, vue, participant, (id) => entieres.has(id)), compagnies, lieuOuvert: positionDuGroupe(vue) !== null };
+  const { graine, numero } = garanti(monde.tourDeCampagne, 'tourDeCampagne', 'tour de la partie du monde');
+  const exclusifs = monde.worldMap ? objectifsExclusifs(monde.worldMap)(monde.catalogue) : new Set<string>();
+  const exclusifsTenus = monde.objectives.filter((o) => exclusifs.has(o.id) && !etat.objectives.some((sien) => sien.id === o.id)).map((o) => o.id);
+  const personnagesTenus = [...new Set([...monde.personnagesTenus, ...nommesPlaces(herosPlaces(monde), monde.catalogue)])].filter((id) => !nommesPlaces(herosPlaces(etat), monde.catalogue).includes(id));
+  return {
+    ...snapshotSave({ ...etat, ...clesNeuves(monde.gameTime), exclusifsTenus, personnagesTenus, tourDeCampagne: etat.tourDeCampagne && { ...etat.tourDeCampagne, graine: fluxDerive(graine, numero, ...segments, 'tour').graine() }, suiteDesBrouillons: { graine: fluxDerive(graine, numero, ...segments, 'brouillons').graine(), rang: 0 } }, new Date(0).toISOString()),
+    tirage: fluxDerive(graine, numero, ...segments).graine(),
+  };
+}
+
+/** Le combattant `c` tel que le connaît un joueur qui ne le voit pas : son id, son camp, son nom s'il l'a déjà vu, et s'il est
+ *  mort ou sorti de la rencontre ; ni sa case ni sa fiche. PUR. MyEdO/game#6358 */
+function horsDeVue(vue: Jeu, c: Combatant): Combatant {
+  const nu: Omit<Combatant, 'wounds'> = {
+    id: c.id, kind: c.kind, label: nomDejaVu(vue, c.id) ?? t('vision.horsDeVue'), ...(c.dead ? { dead: true } : {}), ...(c.outOfRencontre ? { outOfRencontre: true } : {}),
+    characteristics: tableTotale(CHAR_KEYS, () => 0) as Characteristics, armour: tableTotale(LOCALISATIONS_DE_COUP, () => 0) as ArmourPoints,
+    weapons: [], skills: [], talents: [], movement: 0, advantage: ELAN_NUL, conditions: [],
+  };
+  return { ...nu, wounds: blessuresPosees(nu, 1) };
+}
+
+/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de la
+ *  réserve, la sienne. PUR. MyEdO/game#6358 */
+function scenarioEnVue({ label, annonce, objets, exposition, exposes, cache, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
+  const sienne = reserve?.compagnies.filter((c) => siennes.has(c.compagnie)) ?? [];
+  return {
+    label, annonce, objets, exposes, ...(exposition ? { exposition } : {}), ...(cache ? { cache: { lots: [], aFouiller: cache.aFouiller } } : {}),
+    ...(reserve && sienne.length ? { reserve: { ...reserve, compagnies: sienne } } : {}),
+  };
+}
+
+/** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : chacun à `horsDeVue`, sa
+ *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
+ *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
+ *  geste armé ni tour en cours. PUR. */
+function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string>, siennes: ReadonlySet<IdDeCompagnie>): BattleState {
+  const { zones, scenario, bandes } = battle;
+  const tus = new Set(scenario?.reserve?.compagnies.flatMap((c) => (siennes.has(c.compagnie) ? [] : c.membres)));
+  const lumieres = lumieresDe(vue, battle.combatants.filter((c) => caches.has(c.id)));
+  return {
+    ...battle,
+    combatants: battle.combatants.map((c) => (caches.has(c.id) ? horsDeVue(vue, c) : c)),
+    ...(caches.has(battle.order[battle.turn])
+      ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
+      : {}),
+    ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
+    ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b, effectif: b.effectif.filter((id) => !tus.has(id)) }])) } : {}),
+    ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
+    ...(lumieres.length ? { lumieres } : {}),
+  };
+}
+
+/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, qui joue et sa sorte seuls, hors d'une étape
+ *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due. PUR. MyEdO/game#6358 */
+function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>): PendingCascade {
+  const rangee = ({ id, interactive, label, teste, difficulty }: BatchParticipant) => ({ id, interactive, label, teste, difficulty, result: null }) as BatchParticipant;
+  const etape = (e: CascadeStep): CascadeStep => {
+    if (e.actorId !== undefined && caches.has(e.actorId) && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
+    return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : e;
+  };
+  return { ...pc, participants: pc.participants.map(etape) };
+}
+
+/** L'issue `issue` du groupe, lue par le camp adverse : sa victoire, ou sa fuite si l'un des siens est parti debout. PUR. */
+function issueAdverse(issue: IssueDuGroupe, battle: BattleState): IssueDuGroupe {
+  if (issue !== 'victoire') return 'victoire';
+  return battle.combatants.some((c) => campOf(c) === 'hostile' && partiDebout(c)) ? 'fuite' : 'defaite';
+}
+
+/** La fin de la bataille `battle` de `partie`, lue par le siège `siege` du camp de `vue` : son issue, ses pertes, le butin du seul
+ *  vainqueur, et chez l'autre la sortie de son propre écran (`BattleState.sortie`). PUR. MyEdO/game#6358 */
+function finEnVue(partie: Jeu, vue: Jeu, battle: BattleState, siege: number): Pick<Jeu, 'battle' | 'pendingVictory'> {
+  const { pendingVictory } = partie;
+  if (!battle.over) return { battle, pendingVictory };
+  const { pertesAdverses, ...lue } = battle;
+  const over = campDuGroupe(vue) === 'groupe' ? battle.over : issueAdverse(battle.over, partie.battle!);
+  const sortie = pendingVictory && over !== 'victoire' ? { porteur: garanti(vue.party[0], siege, 'membre de la bande').id, faite: !!pendingVictory.readyBySeat?.[siege] } : undefined;
+  return {
+    battle: { ...lue, over, ...(over === battle.over ? {} : { pertes: pertesAdverses }), ...(sortie ? { sortie } : {}) },
+    pendingVictory: over === 'victoire' ? pendingVictory : null,
+  };
+}
+
+/** Le résultat de Test `r` sans son dé : son DR et son issue se lisent, son dé est masqué (`RollMask`). */
+const sansLeDe = <R extends TestResult | RollBreakdown>({ roll: _roll, ...tu }: R): R => tu as unknown as R;
+/** L'attaque `pa` dont le dé de l'attaquant est masqué. PUR. */
+const attaqueSansLeDe = <A extends { result: AttackResult | null }>(pa: A): A => {
+  if (!pa.result) return pa;
+  const { attackerRoll: _roll, attackerDetail, ...tu } = pa.result;
+  return { ...pa, result: { ...tu, ...(attackerDetail ? { attackerDetail: sansLeDe(attackerDetail) } : {}) } };
+};
+
+/** L'attaque et la Défense en attente de `partie`, pour le siège `siege` de `vue` : sans le dé de l'attaquant tant que la
+ *  réponse est due (`jetFigeRevele`). PUR. MyEdO/game#6358 */
+function jetFigeEnVue(partie: Jeu, vue: Jeu, siege: number): Partial<Pick<Jeu, 'pendingAttack' | 'pendingDefense'>> {
+  const { pendingDefense: pd, pendingAttack: pa, battle } = partie;
+  if (!pd || jetFigeRevele({ ...vue, battle, net: { ...vue.net, mySeat: siege } }, JET_FIGE.defense(pd))) return {};
+  return {
+    pendingAttack: pa && attaqueSansLeDe(pa),
+    pendingDefense: { ...pd, atk: sansLeDe(pd.atk), suite: 'pa' in pd.suite ? { ...pd.suite, pa: attaqueSansLeDe(pd.suite.pa) } : pd.suite },
+  };
+}
+
+/** La bataille partagée `partie` (`partieDeLAffaire`) telle que la reçoit le siège `siege`, dont une bande s'y bat : sa bande
+ *  au groupe (`vuDeLaBande`), ses seules clés (`clesFiltrees`), sans graine ; d'une autre compagnie, ce qu'il en connaît au loin
+ *  (`compagnieAuLoin`), son pilotage ou son joueur, et ses combattants en vue ; la bataille par les yeux de son camp
+ *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionAdverse`), aucune
+ *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`jetFigeEnVue`). Chaque combattant garde son siège
+ *  (`net.ownership`), et chaque participant l'id que `net` attribue au sien. PUR. MyEdO/game#6358 */
+export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P, siege: number): P {
+  const sienne = garanti(bandesDeLaRencontre(partie).find((b) => b.siege === siege), siege, 'bande du siège').compagnie;
+  const participant = participantDeLaCompagnie(partie, sienne);
+  const siennes = new Set(compagniesDuParticipant(partie, participant).map((c) => c.id));
+  const lue = vuDeLaBande(partie, sienne);
+  const { battle, pendingCascade, actorMove } = partie;
+  const combattants = battle?.combatants ?? [];
+  const vue: Jeu = {
+    ...lue, party: lue.party.map((h) => inBattleId(battle, h.id) ?? h), journal: partie.journal, reperesDuJournal: partie.reperesDuJournal,
+    net: { ...lue.net, slots: lue.net.slots.map(() => siege), ownership: Object.fromEntries([...combattants.map((c) => [c.id, siegeDe(partie, c.id)]), ...effectifDeLaCompagnie(lue, sienne).map((h) => [h.id, siege])]) },
+  };
+  const caches = new Set(combattants.filter((c) => !combattantEnVue(vue, c)).map((c) => c.id));
+  const enVue = new Set(combattants.filter((c) => !caches.has(c.id)).map((c) => c.id));
+  const cache = (id: string | null | undefined): boolean => !!id && caches.has(id);
+  const lisible = <V,>(valeur: V | null, porteur: string | null | undefined): V | null => (cache(porteur) ? null : valeur);
+  const compagnies = vue.compagnies.map((c): Compagnie => (siennes.has(c.id) ? c : {
+    ...compagnieAuLoin(c), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
+    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
+  }));
+  const neuf = etatInitialDuJeu(partie.gameTime);
+  const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');
+  const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? clesDeLaPartie(deLaPartie.filter((cle) => cle.startsWith('pending')), (cle) => neuf[cle]) : {};
+  const adverse = actorMove && !vue.party.some((h) => h.id === actorMove.id);
+  const jouee = {
+    ...vue, ...jetFigeEnVue(partie, vue, siege), ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
+    facing: partie.facing,
+    pendingCascade: pendingCascade && sequenceEnVue(pendingCascade, caches),
+    suspendedCascades: partie.suspendedCascades.map((pc) => sequenceEnVue(pc, caches)),
+    actorMove: lisible(adverse ? { ...actorMove, path: actorMove.path.filter((c) => caseEnVue(vue, c)) } : actorMove, actorMove?.id),
+    actorAim: cache(partie.actorAim?.fromId) || cache(partie.actorAim?.toId) ? null : partie.actorAim, actorAoe: lisible(partie.actorAoe, partie.actorAoe?.casterId), preemptAiming: lisible(partie.preemptAiming, partie.preemptAiming),
+  };
+  const scenario = campDuGroupe(vue) === 'groupe' ? undefined : battle?.scenario;
+  const textes = sansLesNoms(combattants.filter((c) => caches.has(c.id)), jouee.battle?.combatants ?? [], scenario ? [introductionAdverse(scenario)] : []);
+  const cles = clesFiltrees(partie, vue, participant, (id) => siennes.has(id));
+  return {
+    ...partie, ...jouee, ...cles, compagnies, tourDeCampagne: { ...cles.tourDeCampagne!, graine: neuf.suiteDesBrouillons.graine }, suiteDesBrouillons: neuf.suiteDesBrouillons,
+    ...clesDeLaPartie([...deLaPartie, 'journal' as const], (cle) => pourLeLecteur(jouee[cle], textes, caches)),
+  };
+}
+
+/** La partie de la semaine de la bande `compagnie` du monde `monde`, qui y forge ses ids au rang `ids` : ses compagnies, celles de
+ *  l'IA et les candidats de son lieu y vont entiers. PUR. */
+export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: number): SaveGame {
+  const participant = participantDeLaCompagnie(monde, compagnie);
+  const lieu = compagnieParId(monde, compagnie)?.position?.lieu;
+  const portee = (c: Compagnie): boolean => !!c.pilotage || (c.candidats ? c.position?.lieu === lieu : participantDeLaCompagnie(monde, c.id) === participant);
+  const save = partieDerivee(monde, compagnie, portee, ['bande', compagnie, ids]);
+  return { ...save, data: { ...save.data, prochainId: ids } };
+}
+
+/** La partie de la première affaire en attente du monde `monde`, réduite à elle (`partieDeLaRencontre`) : la compagnie
+ *  `compagnie` au groupe, par défaut celle en visite, sinon celle du groupe du monde. PUR. MyEdO/game#6357 */
+export function partieDeLAffaire(monde: Monde, compagnie?: IdDeCompagnie): SaveGame {
+  const rencontre = garanti(monde.tourDeCampagne?.rencontres[0], 'rencontres', 'rencontre en attente du tour');
+  const auGroupe = 'visite' in rencontre ? rencontre.visite : compagnie ?? monde.compagnieDuGroupe;
+  const siennes = new Set([auGroupe, ...compagniesDe(rencontre)]);
+  return partieDeLaRencontre(partieDerivee(monde, auGroupe, (c) => siennes.has(c.id), ['affaire', auGroupe]));
+}
+
+/** Les étapes de la cascade `cascade` que portent les héros `siens`, chacune réduite à leurs rangées, sans la suite que sa
+ *  clôture joue au monde. PUR. */
+function etapesDeLaBande({ title, icon, cursor, seq, purpose, participants }: PendingCascade, siens: ReadonlySet<string>): PendingCascade {
+  const etapes = participants.map(({ foldMemo: _explore, ...etape }) => (etape.participants ? { ...etape, participants: etape.participants.filter((r) => siens.has(r.id)) } : etape) as typeof participants[number]);
+  const siennes = etapes.map((etape) => (etape.participants ? etape.participants.length > 0 : etape.actorId !== undefined && siens.has(etape.actorId)));
+  return { title, ...(icon ? { icon } : {}), cursor: siennes.slice(0, cursor).filter(Boolean).length, seq, purpose, participants: etapes.filter((_etape, rang) => siennes[rang]) };
+}
+
+/** La partie où la bande `compagnie` lit la fenêtre qu'elle tient au monde `monde` (`modaleActive`), sinon sa fin
+ *  (`Jeu.pendingChapterRecap`, `Jeu.partyWiped`) : ses compagnies seules y
+ *  vont, et de la fenêtre ce qui est à elles (`etapesDeLaBande`). Ses gestes se jouent au monde. PUR. MyEdO/game#6356 */
+export function fenetreDeLaBande(monde: Monde, compagnie: IdDeCompagnie): SaveGame {
+  const siennes = compagniesDuParticipant(monde, participantDeLaCompagnie(monde, compagnie)).map((c) => c.id);
+  const siens = new Set(siennes.flatMap((id) => effectifDeLaCompagnie(monde, id)).map((h) => h.id));
+  const save = partieDerivee(monde, compagnie, (c) => siennes.includes(c.id), ['fenetre', compagnie]);
+  const covers = modaleActive(monde)?.covers ?? [monde.pendingChapterRecap ? 'pendingChapterRecap' as const : 'partyWiped' as const];
+  const cascade = covers.some((cle) => cle === 'pendingCascade') ? monde.pendingCascade : null;
+  const fenetre = clesDeLaPartie(covers, (cle) => monde[cle]);
+  return { ...save, data: { ...save.data, ...structuredClone(fenetre), ...(cascade ? { pendingCascade: structuredClone(etapesDeLaBande(cascade, siens)) } : {}) } };
+}
+
+/** Le monde `monde` tel que le participant `participant` le rouvre seul : il y est le participant local, celui qui l'était
+ *  prend son id (`participantEchange`), sa première compagnie est au groupe (`vuDeLaBande`), ou aucune s'il n'a plus de bande
+ *  (`sansBandeAuGroupe`), hors de toute scène ; daté de `date`. Rouvert par le même participant, le monde d'origine. PUR. MyEdO/game#5325 */
+export function mondeOuvertPar(monde: Monde, participant: IdParticipantDeCampagne, date: string): SaveGame {
+  const echange = participantEchange(monde, participant);
+  const [sienne] = compagniesDuParticipant(echange, PARTICIPANT_LOCAL);
+  const vue = sienne ? vuDeLaBande(echange, sienne.id) : sansBandeAuGroupe(echange);
+  return snapshotSave({ ...vue, ...clesNeuves(vue.gameTime), catalogue: monde.catalogue, lieuOuvert: positionDuGroupe(vue) !== null }, date);
+}
+
+/** Le groupe joue-t-il encore au lieu de `compagnie` : un membre vivant, et l'ordre du tour à donner, l'écran du lieu fermé
+ *  ou son site ouvert ? */
+function lieuTenuParLeGroupe(s: Jeu, compagnie: IdDeCompagnie): boolean {
+  const lieu = compagnieParId(s, compagnie)?.position?.lieu;
+  return lieu !== undefined && positionDuGroupe(s)?.lieu === lieu && effectifDeLaCompagnie(s, s.compagnieDuGroupe).some((h) => !h.dead)
+    && (!s.tourDeCampagne!.ordres[s.compagnieDuGroupe] || !s.lieuOuvert || !!s.site?.lieu);
+}
+
+/** Refus de `envoyerLaBande` : aucun tour, un combat, un tour révélé, une compagnie qui n'est la bande d'aucun autre joueur
+ *  que celui du groupe, son lieu à une autre bande (`refusDuLieuOccupe`, `lieuTenuParLeGroupe`), ou une fenêtre qui tient la
+ *  main au monde. PUR. */
+function refusDEnvoyer(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
+  const sansTour = refusSansTour(s);
+  if (sansTour) return sansTour;
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
+  if (compagnie === s.compagnieDuGroupe || !bandesDesJoueurs(s).some((b) => b.compagnie === compagnie)) return { motif: 'compagnieHorsDeLaPartie' };
+  if (lieuTenuParLeGroupe(s, compagnie)) return { motif: 'lieuOccupe' };
+  return refusDuLieuOccupe(s, compagnie) ?? (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde') ? { motif: 'mainTenue' } : null);
+}
+
+/** Envoie la bande `compagnie` chez son joueur : sa partie (`partieDeLaBande`), une plage d'ids réservée (`reserverDesIds`) et
+ *  son départ marqué (`Compagnie.sortie`), ou le refus. */
+export function envoyerLaBande(get: Get<Monde>, set: Set, compagnie: IdDeCompagnie): SaveGame | { refus: RaisonDuRefus } {
+  const refus = refusDEnvoyer(get(), compagnie);
+  if (refus) return { refus };
+  const ids = get().reserverDesIds();
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, sortie: ids })) }));
+  return partieDeLaBande(get(), compagnie, ids);
+}
+
+/** Une bande qui rentre : le participant qui la tient, ses compagnies au monde, celles qu'elle rend (les siennes, les
+ *  candidats de son lieu, celles qu'elle y a fait naître), et son lieu. */
+interface Retour { ids: number; participant: IdParticipantDeCampagne; siennes: ReadonlySet<IdDeCompagnie>; rendues: ReadonlySet<IdDeCompagnie>; lieu: IdDeLieu | undefined }
+
+/** Le retour de la bande que porte la partie `chez`, attendue au monde `s` ; `null` : aucune ne l'est. PUR. */
+function retourAttendu(s: Jeu, chez: EtatDeJeu): Retour | null {
+  const partie = chez.compagnies.find(bandeSortie);
+  const attendue = partie && compagnieParId(s, partie.id);
+  if (attendue?.sortie === undefined || attendue.sortie !== partie?.sortie) return null;
+  const { sortie: ids } = attendue;
+  const lieu = attendue.position?.lieu;
+  const participant = participantDeLaCompagnie(s, attendue.id);
+  const siennes = new Set(compagniesDuParticipant(s, participant).map((c) => c.id));
+  const candidats = s.compagnies.filter((c) => c.candidats && c.position?.lieu === lieu && plusGrandRangPorte(c.id) < ids);
+  const nees = chez.compagnies.filter((c) => !compagnieParId(s, c.id) && c.position?.lieu === lieu);
+  return { ids, participant, siennes, lieu, rendues: new Set([...siennes, ...[...candidats, ...nees].map((c) => c.id)]) };
+}
+
+/** Refus du retour `retour` de la partie `chez` au monde `s` : un geste en cours chez elle ; une de ses compagnies à un autre lieu ; un membre d'une autre compagnie, ou passé dans une autre ; une compagnie, un
+ *  membre ou une possession hors de sa plage d'ids ; un contrat `exclusif` qu'une autre bande tient ; la possession d'un
+ *  autre. PUR. */
+function refusDuRetour(s: Monde, chez: EtatDeJeu, { ids, siennes, rendues }: Retour): RaisonDuRefus | null {
+  if (chez.battle) return { motif: 'tourApresLeCombat' };
+  if (chez.site) return { motif: 'siteDejaOuvert' };
+  if (chez.creation || chez.pendingCascade || chez.suspendedCascades.length || surfaceTientLaMain({ ...s, ...chez }, 'ecranDuLieu', 'carteDuMonde')) return { motif: 'mainTenue' };
+  if ([...siennes].some((id) => compagnieParId(chez, id) && compagnieParId(chez, id)!.position?.lieu !== compagnieParId(s, id)!.position?.lieu)) return { motif: 'lieuChange' };
+  const ou = (etat: EtatDeJeu, id: string) => {
+    const place = placeDuHeros(etat, id);
+    return place && rendues.has(compagnieDeLaPlace(etat, place));
+  };
+  if ([...herosPlaces(chez), ...herosPlaces(s)].some(({ id }) => ou(chez, id) !== undefined && ou(s, id) !== undefined && ou(chez, id) !== ou(s, id))) return { motif: 'autresMembres' };
+  const deSaPlage = (id: string) => {
+    const rang = plusGrandRangPorte(id);
+    return rang === 0 || (rang >= ids && rang < ids + PLAGE_D_IDS);
+  };
+  const possessions = new Map(s.possessions.map((p) => [p.uid, p.ownerId]));
+  const siens = chez.possessions.filter((p) => ou(chez, p.ownerId));
+  const nes = [
+    ...[...rendues].filter((id) => !compagnieParId(s, id)),
+    ...herosPlaces(chez).map((h) => h.id).filter((id) => ou(chez, id) && !placeDuHeros(s, id)),
+    ...siens.map((p) => p.uid).filter((id) => !possessions.has(id)),
+  ];
+  const nommes = (etat: EtatDeJeu, chezEux: boolean) => nommesPlaces(herosPlaces(etat).filter((h) => !!ou(etat, h.id) === chezEux), s.catalogue);
+  if (nommes(chez, true).some((id) => s.personnagesTenus.includes(id) || nommes(s, false).includes(id))) return { motif: 'autresMembres' };
+  if (!nes.every(deSaPlage)) return { motif: 'horsDeSaPlage' };
+  const estSienne = (id: IdDeCompagnie | undefined): boolean => id !== undefined && siennes.has(id);
+  const exclusifs = objectifsExclusifs(garanti(s.worldMap, 'worldMap', 'carte du tour'))(s.catalogue);
+  const pris = chez.objectives.find((o) => exclusifs.has(o.id) && s.objectives.some((x) => x.id === o.id && !estSienne(compagnieDuPorteur(s, x.porteur))));
+  if (pris) return { motif: 'offreAbsente', action: dataLabel(pris.titre) };
+  return siens.every((p) => !possessions.has(p.uid) || ou(s, possessions.get(p.uid)!) !== false) ? null : { motif: 'autrePossession' };
+}
+
+/** Le membre `m` rendu à la minute `maintenant` du monde, que sa partie a pu dépasser : ses séjours n'y sont pas à venir. */
+function membreRendu({ heros, lieu, sejoursPasses }: MembreDeLaReserve, maintenant: number): MembreDeLaReserve {
+  const passes = sejoursPasses?.filter((x) => x.jusqua <= maintenant);
+  return { heros, lieu: lieu && { ...lieu, depuis: Math.min(lieu.depuis, maintenant) }, ...(passes?.length ? { sejoursPasses: passes } : {}) };
+}
+
+/** Ce que les compagnies de la bande que porte `chez` ont vécu de plus que le monde `s` : la minute de sa partie, le dernier
+ *  jour et la dernière aube comptés par son entretien. PUR. */
+const vecuChezElle = (s: Jeu, chez: EtatDeJeu): Pick<Compagnie, 'vecu'> => {
+  const vecu = { minute: chez.gameTime, jour: chez.lastUpkeepDay, aube: Math.max(chez.derniereAubeDeLaReserve, chez.lastNightDay) };
+  return vecu.minute > s.gameTime || vecu.jour > s.lastUpkeepDay || vecu.aube > Math.max(s.derniereAubeDeLaReserve, s.lastNightDay) ? { vecu } : {};
+};
+
+/** Les compagnies du monde `s` où celles du retour `retour` sont celles de `chez`, le groupe de la bande rentré à la réserve
+ *  de la sienne ; les compagnies nées chez elle suivent les siennes, au participant
+ *  de la bande hors candidats. PUR. */
+function compagniesAuRetour(s: Jeu, chez: EtatDeJeu, { participant, siennes, rendues }: Retour): Compagnie[] {
+  const rendue = (c: Compagnie): Compagnie => {
+    const { sortie: _sortie, ...reste } = c;
+    const engages = c.id === chez.compagnieDuGroupe ? chez.party.map(({ passifsProjetes: _p, ...heros }) => ({ heros, lieu: null })) : [];
+    const { participant: sien, flags, memoire } = compagnieParId(s, c.id) ?? (c.candidats || participant === PARTICIPANT_LOCAL ? {} : { participant });
+    return {
+      ...reste, reserve: [...engages, ...c.reserve].map((m) => membreRendu(m, s.gameTime)),
+      ...vecuChezElle(s, chez), ...(sien === undefined ? {} : { participant: sien }), ...(flags || c.flags ? { flags: { ...flags, ...c.flags } } : {}), ...(memoire && !c.memoire ? { memoire } : {}),
+    };
+  };
+  const nees = chez.compagnies.filter((c) => rendues.has(c.id) && !compagnieParId(s, c.id)).map(rendue);
+  const derniere = s.compagnies.filter((c) => siennes.has(c.id)).pop()!.id;
+  return s.compagnies.flatMap((c) => {
+    const sienne = rendues.has(c.id) ? chez.compagnies.filter((x) => x.id === c.id).map(rendue) : [c];
+    return c.id === derniere ? [...sienne, ...nees] : sienne;
+  });
+}
+
+/** Ce que la partie `chez` rend du lieu `lieu` du monde `s` : ses établissements, leurs stocks, ses étals et sa contrebande du jour, son site connu, et ce qui a
+ *  changé dans ses scènes, celle où la bande se tient comprise. PUR. */
+function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
+  const carte = garanti(s.worldMap, 'worldMap', 'carte du tour');
+  const place = garanti(placeById(garanti(chez.worldMap, 'worldMap', 'carte de la partie rendue'), lieu), lieu, 'lieu de la bande');
+  const auteurs = garanti(s.campaignDoc, 'campaignDoc', 'campagne du tour').scenes.filter((x) => lieuDeLaScene(carte, x.id)?.id === lieu);
+  const scenes = new Set(auteurs.map((x) => x.id));
+  const instances = instancesALaSortie(chez.sceneInstances, releaseHeroSeats(chez.scene), s.catalogue);
+  const entites = new Set([...auteurs.flatMap((x): readonly SceneEntity[] => x.entities), ...[s.sceneInstances, instances].flatMap((i) => [...scenes].flatMap((id) => i[id]?.entitesChangees ?? []))].map((e) => e.id));
+  const echoppes = new Set((place.services ?? []).map((sv) => placeServiceMerchantId({ lieu, etablissement: sv.id })));
+  const rendre = <V,>(auMonde: Record<string, V>, rendues: Record<string, V>, sienne: (cle: string) => boolean): Record<string, V> =>
+    Object.fromEntries([...Object.entries(auMonde).filter(([cle]) => !sienne(cle)), ...Object.entries(rendues).filter(([cle]) => sienne(cle))]);
+  const rangs = new Map(garanti(s.campaignDoc, 'campaignDoc', 'campagne du tour').scenes.map((x, rang) => [x.id, rang]));
+  return {
+    worldMap: { ...carte, places: carte.places.map((p) => (p.id === lieu ? { ...p, services: place.services } : p)) },
+    merchantStocks: rendre(s.merchantStocks, chez.merchantStocks, (id) => echoppes.has(id) || entites.has(id)),
+    etalsDuJour: [...s.etalsDuJour.filter((e) => e.etal.placeId !== lieu), ...chez.etalsDuJour.filter((e) => e.etal.placeId === lieu)],
+    recherchesDuMilieu: rendre(s.recherchesDuMilieu, chez.recherchesDuMilieu, (id) => id === lieu),
+    sitesVisites: rendre(s.sitesVisites, chez.sitesVisites, (id) => id === lieu),
+    sceneInstances: rendre(s.sceneInstances, instances, (id) => scenes.has(id)),
+    scenesNees: [...s.scenesNees.filter((id) => !scenes.has(id)), ...chez.scenesNees.filter((id) => scenes.has(id))],
+    objetsAuSol: rendre(s.objetsAuSol, chez.objetsAuSol, (id) => entites.has(id)),
+    fichesDesPnj: [...s.fichesDesPnj.filter((f) => !scenes.has(f.sceneId)), ...chez.fichesDesPnj.filter((f) => scenes.has(f.sceneId))]
+      .sort((a, b) => (rangs.get(a.sceneId) ?? rangs.size) - (rangs.get(b.sceneId) ?? rangs.size)),
+  };
+}
+
+/** Rend au monde de `get` la partie `save` d'une bande partie ce tour (`envoyerLaBande`), relue comme toute sauvegarde
+ *  (`lireSave`) : ses compagnies et leur ordre, ce qu'elles portent (`avecLaBande`) et l'état de leur lieu (`lieuRendu`). Rend
+ *  le refus, sans rien écrire ; `null` : la bande est au monde. */
+export function rendreLaBande(get: Get<Monde>, set: Set, save: SaveGame): RaisonDuRefus | null {
+  const s = get();
+  const sansTour = refusSansTour(s);
+  if (sansTour) return sansTour;
+  const lue = lireSave(JSON.stringify(save), s.formatDuContenu, s.catalogue);
+  if (typeof lue === 'string') return { motif: 'partieIllisible' };
+  const chez = chargerLaSave(lue, s.catalogue).etat;
+  const retour = retourAttendu(s, chez);
+  if (!retour) return { motif: 'partieNonAttendue' };
+  const refus = refusDuRetour(s, chez, retour);
+  if (refus) return refus;
+  const { rendues, lieu } = retour;
+  const siennes = (id: IdDeCompagnie) => rendues.has(id);
+  const joues = new Set(herosPlaces(chez).map((h) => h.id));
+  const sansSiens = <T,>(par: Partial<Record<IdDeCompagnie, T>>, garder: boolean) => Object.fromEntries(Object.entries(par).filter(([id]) => siennes(id) === garder));
+  set({
+    ...avecLaBande(s, { party: s.party, compagnies: compagniesAuRetour(s, chez, retour) }, bandeRendue(chez, siennes), siennes, (id) => joues.has(id)),
+    ...(lieu === undefined ? {} : lieuRendu(s, chez, lieu)),
+    tourDeCampagne: { ...s.tourDeCampagne!, ordres: { ...sansSiens(s.tourDeCampagne!.ordres, false), ...sansSiens(chez.tourDeCampagne!.ordres, true) } },
+  });
+  return null;
+}

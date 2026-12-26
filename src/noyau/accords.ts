@@ -32,10 +32,9 @@ import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogu
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { joursParSemaine, minutesParSemaine } from '../engine/clock';
-import { apresLesPertes, auxPostes, manquantsEntre, nombreDHommes, reunis } from '../engine/effectifs';
+import { apresLesPertes, auxPostes, manquantsEntre, nombreDHommes, reunis, type PosteDuLieu } from '../engine/effectifs';
 import { gravite } from '../engine/entente';
 import { cranEntre, relationsDe, tenantDe, type Partie } from '../engine/factions';
-import { gagesHebdo } from '../engine/gages';
 import { enPieces, fromBrass, toBrass, type Money } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { actorStatus } from '../engine/social';
@@ -49,8 +48,9 @@ import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier, postesDeLaFaction
 import { mandatsOuverts } from './mandats';
 import { changerDeSeigneur } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
+import { gardesSues, type SaitDeLaGarde } from './renseignement';
 import { monoStep, openSequence } from './rollSeam';
-import { soldeDuJour } from './soldeDesTroupes';
+import { semaineDesEpees, soldeDuJour } from './soldeDesTroupes';
 import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
 import { designeLeLieu, placeById } from './worldMap';
 
@@ -89,31 +89,38 @@ const nommer = (s: EnJeu, p: PartieDAccord) => ('faction' in p
 
 /** Les compagnies de la partie `p` : la sienne, ou celles que l'ordinateur mène pour la faction. PUR. */
 const compagniesDe = (s: EnJeu, p: PartieDAccord): Compagnie[] =>
-  s.compagnies.filter((c) => ('compagnie' in p ? c.id === p.compagnie.id : c.faction === p.faction.id && !estDUnJoueur(c) && !c.garde));
+  s.compagnies.filter((c) => ('compagnie' in p ? c.id === p.compagnie.id : c.faction === p.faction.id && !estDUnJoueur(c) && !c.garde && c.sert === undefined));
 
-/** Les hommes en nombre de la partie `p` : ceux de ses compagnies, et des postes des lieux qu'elle tient. PUR. */
-export const hommesEnNombre = (s: EnJeu, p: PartieDAccord): EffectifDuLieu => {
-  const compagnies = compagniesDe(s, p);
-  const auxLieux = (s.worldMap?.places ?? []).flatMap((place) => {
-    const postes = 'faction' in p ? postesDeLaFaction(s, p.faction.id, place.id)
-      : tenantEnPersonne(s, place.id, compagnies[0]) ? ['garnison' as const, ...(place.guet && !place.guet.faction ? ['guet' as const] : [])] : [];
-    return postes.length ? [auxPostes(hommesDuLieuEntier(s, place.id) ?? {}, postes)] : [];
+/** Les lieux que tient la partie `p`, et ses postes à chacun. PUR. */
+const sesLieux = (s: EnJeu, p: PartieDAccord): { lieu: IdDeLieu; postes: PosteDuLieu[] }[] => {
+  const [elle] = compagniesDe(s, p);
+  return (s.worldMap?.places ?? []).flatMap(({ id: lieu, guet }) => {
+    const postes = 'faction' in p ? postesDeLaFaction(s, p.faction.id, lieu)
+      : tenantEnPersonne(s, lieu, elle) ? ['garnison' as const, ...(guet && !guet.faction ? ['guet' as const] : [])] : [];
+    return postes.length ? [{ lieu, postes }] : [];
   });
-  return [...compagnies.map((c) => c.effectif ?? {}), ...auxLieux].reduce<EffectifDuLieu>(reunis, {});
 };
 
-/** La force de la partie `p` : ses hommes en nombre et les membres debout de ses compagnies. PUR. */
-export const forceDe = (s: EnJeu, p: PartieDAccord): number =>
-  nombreDHommes(hommesEnNombre(s, p)) + compagniesDe(s, p).reduce((n, c) => n + membresDebout(s, c.id).length, 0);
+/** Les hommes en nombre de la partie `p` : ceux de ses compagnies, et des postes des lieux qu'elle tient. PUR. */
+export const hommesEnNombre = (s: EnJeu, p: PartieDAccord): EffectifDuLieu => [
+  ...compagniesDe(s, p).map((c) => c.effectif ?? {}), ...sesLieux(s, p).map(({ lieu, postes }) => auxPostes(hommesDuLieuEntier(s, lieu) ?? {}, postes)),
+].reduce<EffectifDuLieu>(reunis, {});
+
+/** Ce que la partie `p` sait des garnisons (`gardesSues`). PUR. */
+export const ceQueSait = (s: EnJeu, p: PartieDAccord): SaitDeLaGarde => {
+  const faction = factionDe(s, p);
+  return gardesSues(s, { compagnies: compagniesDe(s, p), ...(faction === undefined ? {} : { faction }) });
+};
+
+/** La force de la partie `p` : ses hommes en nombre et les membres debout de ses compagnies ; ceux de ses lieux, tels que les sait `sait`, absent : au
+ *  vrai. PUR. */
+export const forceDe = (s: EnJeu, p: PartieDAccord, sait?: SaitDeLaGarde): number =>
+  (sait ? compagniesDe(s, p).reduce((n, c) => n + nombreDHommes(c.effectif), 0) + sesLieux(s, p).reduce((n, { lieu }) => n + (sait(lieu)?.hommes ?? 0), 0) : nombreDHommes(hommesEnNombre(s, p)))
+  + compagniesDe(s, p).reduce((n, c) => n + membresDebout(s, c.id).length, 0);
 
 /** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 08 l.56 */
 const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 1): Money =>
   fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
-
-/** Une semaine des épées de la compagnie `id` : la solde de ses hommes en nombre, et les gages de chaque membre debout. PUR. ADE II 08 l.56 ; LDB 75 l.5 */
-const semaineDesEpees = (s: EnJeu, id: IdDeCompagnie): Money =>
-  fromBrass(joursParSemaine(s.catalogue) * toBrass(soldeDuJour(compagnieParId(s, id) ?? {}, s.catalogue))
-    + membresDebout(s, id).reduce((somme, h) => somme + toBrass(gagesHebdo(actorStatus(h, s.catalogue), s.catalogue)), 0));
 
 /** Les semaines d'une échéance de l'accord `x` à l'autre : chacune, pour qui l'on loue. PUR. Valeur maison. */
 export const semainesDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature'>): number => (natureDe(s, x).loue ? 1 : SEMAINES_DU_DU);
@@ -193,7 +200,7 @@ function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefu
   const sansTroupe = troupes && entre.find((p) => 'compagnie' in p && nombreDHommes(hommesEnNombre(s, p)) === 0);
   if (sansTroupe) return { motif: 'sansTroupe', compagnie: dataLabel(nommer(s, sansTroupe).nom) };
   const exige = de === 1 ? redevable?.exige : undefined;
-  if (exige && forceDe(s, creancier) < exige.rapport * forceDe(s, debiteur)) return { motif: 'tropFaible' };
+  if (exige && forceDe(s, creancier, ceQueSait(s, debiteur)) < exige.rapport * forceDe(s, debiteur)) return { motif: 'tropFaible' };
   if (mariage && entre.some((p) => 'compagnie' in p && !aMarier(s, p.compagnie.id))) return { motif: 'nulAMarier' };
   if (loue) {
     const adverses = ennemies(s, debiteur);
@@ -230,7 +237,7 @@ export function enjeuxDe(s: EnJeu, x: Proposition): Enjeux {
   return {
     entente: ententeEnvers(s, faction, jugee(s, demande)),
     attendue: (x.de === 1 ? redevable?.exige?.entente : undefined) ?? entente,
-    rapport: forceDe(s, demande) / Math.max(1, forceDe(s, sollicite)),
+    rapport: forceDe(s, demande, ceQueSait(s, sollicite)) / Math.max(1, forceDe(s, sollicite)),
     ennemiCommun: ontUnEnnemiCommun(s, demande, sollicite),
   };
 }
@@ -266,7 +273,7 @@ export const dotDe = (s: EnJeu, x: Proposition): Money | undefined => {
 const memeProposition = (a: Proposition, b: Proposition): boolean => a.nature.id === b.nature.id && a.de === b.de && a.entre.every((p, i) => memePartie(p, b.entre[i]));
 
 /** La proposition `x` est acceptée, emportée par la Faveur `faveur` s'il y en a une : qui l'a faite paie la dot, qui reçoit un lieu entre au service de qui le lui remet, et l'accord court. */
-function conclure(get: Get, set: Ecrire, x: Proposition, faveur?: string): void {
+export function conclure(get: Get, set: Ecrire, x: Proposition, faveur?: string): void {
   const s = get();
   const { redevable, fief } = natureDe(s, x);
   const [debiteur, creancier] = x.entre;

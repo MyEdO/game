@@ -16,6 +16,7 @@ import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, 
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
+import { VERBE_DE_SORTIE } from './sortieDeFenetre';
 import type { RaisonDuRefus } from '../engine/journal';
 
 type Table = typeof FLOW_VERBS;
@@ -68,6 +69,11 @@ export function refusDeLIntention(s: Jeu, intention: { type: string; args?: read
   if (classe !== 'hôte') return null;
   return { motif: 'hoteSeul' };
 }
+
+/** L'intention `intention` telle que la joue la partie de `s` : la sortie de l'écran d'une bataille perdue contre un joueur
+ *  (`partieVueDuSiege`) ferme, pour son siège, la fenêtre de la victoire, que chacun ferme pour soi. PUR. MyEdO/game#6358 */
+export const intentionAuJeu = <I extends { type: string; args?: readonly unknown[] }>(s: Pick<Jeu, 'pendingVictory'>, intention: I): I =>
+  (intention.type === VERBE_DE_SORTIE && s.pendingVictory && (intention.args?.[0] === 'defaite' || intention.args?.[0] === 'fuite') ? { ...intention, args: ['victoire'] } : intention);
 
 /** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
  *  siège du monde invité envoie. */

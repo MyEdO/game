@@ -18,7 +18,7 @@ const hero = (id = 'h'): Combatant =>
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {
   it('ferme l’écran et revient à l’exploration', () => {
-    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], pertes: [], destinataires: {} } });
+    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], destinataires: {} } });
     banc.getState().fenetreFermer('victoire');
     const st = banc.getState();
     expect(st.pendingVictory).toBeNull();
@@ -41,7 +41,7 @@ describe('le butin de victoire (`victoire.ligne`) — destinataire reprenable, l
     banc.setState({
       party: [hero('h'), hero('k')],
       battle: { ...batailleDeTest([]), over: 'victoire' },
-      pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: lignes(), defeated: [], pertes: [], destinataires: {} },
+      pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: lignes(), defeated: [], destinataires: {} },
     });
   });
 

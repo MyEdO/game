@@ -33,7 +33,7 @@ import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { campOf, type Camp } from '../engine/relations';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
 import { pointsDuCorps } from './monde/footprint';
@@ -47,7 +47,7 @@ import { effetsAgissants } from '../engine/suspension';
 export interface VisionInput extends Pick<EtatDeJeu, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
   catalogue?: Catalogue;
   scene: Scene | null;
-  battle: (Pick<BattleState, 'zones'> & { combatants: Combatant[] }) | null;
+  battle: (Pick<BattleState, 'zones' | 'lumieres'> & { combatants: Combatant[] }) | null;
   party?: Combatant[];
   meneurChoisi: EtatDeJeu['meneurChoisi'];
   partyPos: Pt;
@@ -63,6 +63,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   if (s.battle) {
+    sources.push(...(s.battle.lumieres ?? []));
     for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat));
     return sources;
   }
@@ -124,9 +125,29 @@ export const setRevealAll = (v: boolean): void => { REVEAL_ALL = v; };
  *  de sens mais un consommateur attend un `LightField` valide. */
 const FLAT_LIGHT = Object.freeze({ at: () => 1, ambient: 1 }); // #2097
 
-/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
-export function duCampDuGroupe(s: Pick<VisionInput, 'battle'>, c: Combatant): boolean {
-  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === 'groupe');
+/** Les lumières que portent `porteurs` et qui éclairent une case que le groupe de `s` voit, sans dire qui les porte
+ *  (`BattleState.lumieres`). PUR. MyEdO/game#6358 */
+export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): LightSource[] {
+  const { scene } = s;
+  if (!scene) return [];
+  const cat = s.catalogue ?? catalogueDuProcessus();
+  const cases = [...computeStateVisible(s)].map((k) => k.split(',').map(Number));
+  return porteurs.flatMap((c) => combatantLights(c, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
+    const champ = computeLightField(scene, 0, [source], [], undefined, cat);
+    return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
+  });
+}
+
+/** Le camp par les yeux de qui la bataille se voit : celui des combattants de `party`, `groupe` sans eux. PUR. MyEdO/game#6358 */
+export function campDuGroupe({ battle, party }: Pick<VisionInput, 'battle' | 'party'>): Camp {
+  const engage = battle?.combatants.find((c) => party?.some((h) => h.id === c.id));
+  return engage ? campOf(engage) : 'groupe';
+}
+
+/** `c` est-il du camp du groupe (`campDuGroupe`) : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
+export function duCampDuGroupe(s: Pick<VisionInput, 'battle' | 'party'>, c: Combatant): boolean {
+  const camp = campDuGroupe(s);
+  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === camp);
 }
 
 /** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),
@@ -196,14 +217,15 @@ export function tenuEnPleineLumiere(s: VisionInput, porteur: Combatant, cat: Cat
 export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   const { battle } = s;
   if (!battle) return [{ ...spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat), voile: voileDuLieu({ ...s, catalogue: cat }, null) }];
-  // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
+  // Brouillard PARTY-ONLY : seuls les combattants du camp du GROUPE (`campDuGroupe` : manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
   // d'une pièce) ne contribue PAS à la vue du groupe — sinon il dévoilerait tout le champ adverse.
   // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
   // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
   // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1 voit en contrebas z=0).
+  const camp = campDuGroupe(s);
   return battle.combatants
-    .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
+    .filter((c) => campOf(c) === camp && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
     .flatMap((c) => {
       const pos = caseDuRegard(s, c);
       return pos ? [{ ...spectateurDe(scene, s.gameTime, [c], pos, cat), voile: voileDuLieu({ ...s, catalogue: cat }, c) }] : [];

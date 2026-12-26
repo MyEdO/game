@@ -1518,7 +1518,7 @@ function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRoun
   target.activeEffects = target.activeEffects ?? [];
   const { effectId } = porte;
   target.activeEffects.push({
-    label: ctx.label === undefined && effectId !== undefined ? libelleDeValeur(effetDurableSchema, effectId) : nomDeSource(ctx), bonus: 0,
+    label: effectId === undefined ? nomDeSource(ctx) : ctx.label ?? libelleDeValeur(effetDurableSchema, effectId), bonus: 0,
     duration: duration ?? durationFromCtx(ctx),
     ...(ctx.origineDuCoup ? { origineDuCoup: ctx.origineDuCoup } : {}),
     ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),

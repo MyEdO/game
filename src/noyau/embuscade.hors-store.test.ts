@@ -210,7 +210,7 @@ describe('la bourse ou la vie', () => {
       const [bande, proie] = b.ids;
       const cat = catalogueDu(b.r.partie.etat());
       const [cher, autre] = membre(b, 'p1').items!.filter((i) => i.money === undefined).sort((i, j) => valeurDeLObjet(j, cat) - valeurDeLObjet(i, cat));
-      jouerLeTour(b, { [bande]: guet, [proie]: versX() }, { ...NON_REPEREE, intimidation: 5, calme: 30 });
+      jouerLeTour(b, { [bande]: guet, [proie]: versX() }, { ...NON_REPEREE, intimidation: 15, calme: 30 });
       expect([sous(b, 'p1'), sous(b, 'b1')]).toEqual([0, 100]);
       expect([cher, autre].map((i) => [objets(b, 'b1'), objets(b, 'p1')].findIndex((ids) => ids.includes(i.trappingId))), '2 DR nets : un seul objet').toEqual([0, 1]);
       expect(embuscades(b)).toEqual([[bande, proie, 'detroussement']]);

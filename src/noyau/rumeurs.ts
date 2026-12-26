@@ -26,14 +26,17 @@ export interface RumeurDeSite extends Voyageuse { genre: 'site'; lieu: IdDeLieu;
 /** On dit que la compagnie `compagnie` détient l'objet à grief `objet`, au lieu `lieu` ; vrai ou non, `griefsDuMonde` le sait. */
 export interface RumeurDeDetenteur extends Voyageuse { genre: 'detenteur'; objet: Designe; compagnie: Designe; lieu: IdDeLieu }
 
+/** On dit que `hommes` hommes en armes gardent le lieu `lieu`, au jour `jour`. `vue` : son porteur les a comptés. MyEdO/game#7710 */
+export interface RumeurDeGarnison extends Voyageuse { genre: 'garnison'; lieu: IdDeLieu; hommes: number; vue?: true }
+
 /** Une rumeur qui passe d'une compagnie à une autre ; celle de prix ne le fait pas. MSRC 13 l.180 */
-export type RumeurQuiVoyage = RumeurDeSite | RumeurDeDetenteur;
+export type RumeurQuiVoyage = RumeurDeSite | RumeurDeDetenteur | RumeurDeGarnison;
 export type Rumeur = RumeurDePrix | RumeurQuiVoyage;
 
 export type EtatDesRumeurs = Pick<Jeu, 'rumeurs' | 'gameTime' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
 
-/** La règle optionnelle qui dit combien de jours une rumeur de chaque genre a cours. Valeurs maison MyEdO/game#7128 */
-const DUREES = { site: 'rumeur-de-site-duree', detenteur: 'rumeur-de-detenteur-duree' } as const satisfies Record<RumeurQuiVoyage['genre'], string>;
+/** La règle optionnelle qui dit combien de jours une rumeur de chaque genre a cours. Valeurs maison MyEdO/game#7128 ; MyEdO/game#7710 */
+const DUREES = { site: 'rumeur-de-site-duree', detenteur: 'rumeur-de-detenteur-duree', garnison: 'rumeur-de-garnison-duree' } as const satisfies Record<RumeurQuiVoyage['genre'], string>;
 
 /** La compagnie `id` se tient-elle au lieu `lieu`, ou y va-t-elle : en trajet, ou en expédition. PUR. */
 function yVa(s: EtatDesRumeurs, id: IdDeCompagnie, lieu: IdDeLieu): boolean {
@@ -49,12 +52,12 @@ export function aCours(s: EtatDesRumeurs, r: Rumeur): boolean {
   return duree === undefined || dayIndex(s.gameTime) < r.jour + duree;
 }
 
-/** Les deux rumeurs parlent-elles du même sujet : le lieu d'un site, l'objet d'un détenteur. PUR. */
+/** Les deux rumeurs parlent-elles du même sujet : le lieu d'un site ou d'une garnison, l'objet d'un détenteur. PUR. */
 export const memeSujet = (a: RumeurQuiVoyage, b: Rumeur): boolean =>
-  (a.genre === 'site' ? b.genre === 'site' && a.lieu === b.lieu : b.genre === 'detenteur' && a.objet.id === b.objet.id);
+  (a.genre === 'detenteur' ? b.genre === 'detenteur' && a.objet.id === b.objet.id : b.genre === a.genre && a.lieu === b.lieu);
 
 /** L'id de la rumeur `r` chez son porteur : son genre et son sujet. PUR. */
-export const cleDeLaRumeur = (r: RumeurQuiVoyage): string => `${r.genre}/${r.genre === 'site' ? r.lieu : r.objet.id}`;
+export const cleDeLaRumeur = (r: RumeurQuiVoyage): string => `${r.genre}/${r.genre === 'detenteur' ? r.objet.id : r.lieu}`;
 
 /** Les rumeurs de prix de l'état. PUR. */
 export const rumeursDePrix = (s: Pick<Jeu, 'rumeurs'>): RumeurDePrix[] => s.rumeurs.filter((r): r is RumeurDePrix => r.genre === 'prix');
@@ -70,10 +73,16 @@ export const lieuxDits = (s: EtatDesRumeurs, compagnie: IdDeCompagnie): IdDeLieu
 export const rumeurSurLeSite = (s: EtatDesRumeurs, lieu: IdDeLieu): RumeurDeSite | undefined =>
   s.rumeurs.find((r): r is RumeurDeSite => r.genre === 'site' && r.lieu === lieu && aCours(s, r));
 
-/** Les rumeurs de l'état et la rumeur `neuve`, qui remplace celle de son porteur sur le même sujet (`memeSujet`) ; celles qui
- *  n'ont plus cours (`aCours`) s'effacent. PUR. */
-export const avecLaRumeur = (s: EtatDesRumeurs, neuve: RumeurQuiVoyage): Rumeur[] =>
-  [...s.rumeurs.filter((r) => aCours(s, r) && !(r.porteur === neuve.porteur && memeSujet(neuve, r))), neuve];
+/** Les rumeurs de l'état et les rumeurs `neuves`, une par sujet, dont chacune remplace celle de son porteur sur le même sujet (`memeSujet`) ;
+ *  celles qui n'ont plus cours (`aCours`) s'effacent. PUR. */
+export function avecLesRumeurs(s: EtatDesRumeurs, neuves: readonly RumeurQuiVoyage[]): Rumeur[] {
+  const cle = (r: RumeurQuiVoyage) => `${r.porteur}/${cleDeLaRumeur(r)}`;
+  const remplacees = new Set(neuves.map(cle));
+  return [...s.rumeurs.filter((r) => aCours(s, r) && (r.genre === 'prix' || !remplacees.has(cle(r)))), ...neuves];
+}
+
+/** Les rumeurs de l'état et la rumeur `neuve` (`avecLesRumeurs`). PUR. */
+export const avecLaRumeur = (s: EtatDesRumeurs, neuve: RumeurQuiVoyage): Rumeur[] => avecLesRumeurs(s, [neuve]);
 
 /** Les rumeurs de l'état quand la compagnie `compagnie` se tient au lieu `lieu` : un site qui se cache (`MapPlace.when`) lui
  *  reste connu, vu de ses yeux. PUR. EDOC 08 l.163 */
