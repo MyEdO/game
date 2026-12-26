@@ -127,17 +127,22 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
     expect(refusDeCharge(scene, battle!, cavalier, cat)?.motif).toBe('montureEmportee');
   });
 
-  it('l’adversaire monté calme sa monture, puis fuit avec elle tant qu’elle reste Brisée', () => {
-    selle('ennemi', 9);
-    const ecart = () => distanceEntre(echelleDe(banc.getState().scene), cavalier.pos!, adversaire.pos!);
-    const depart = ecart();
+  const jouerLeTourDeLIA = () => {
     seedBattleRng(8);
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
-    banc.reprendreTout();
     relire();
-    expect(banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('calmer-la-monture'))).toBe(true);
-    expect(bris(), 'prémisse : elle reste Brisée').toBeGreaterThan(0);
-    if (coeur === '4e') expect(ecart()).toBeGreaterThan(depart);
+    return banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('calmer-la-monture'));
+  };
+
+  it('l’adversaire monté calme la monture qu’un Test peut ramener', () => {
+    selle('ennemi', 1);
+    expect(jouerLeTourDeLIA()).toBe(true);
+  });
+
+  it('l’adversaire monté quitte la monture qu’aucun Test ne ramènera ce tour', () => {
+    selle('ennemi', 9);
+    expect(jouerLeTourDeLIA()).toBe(false);
+    if (coeur === '4e') expect(cavalier.mountId).toBeUndefined();
   });
 
   if (coeur === '4e') it('au sol libre, la zone offerte est celle de la fuite (l.63)', () => {

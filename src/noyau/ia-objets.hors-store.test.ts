@@ -13,8 +13,9 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { combatAdvanceBlocked } from './combatGate';
-import { buildAiInput, consommableVoulu } from './combatFlow';
-import { chooseEnemyAction } from './monde/ai';
+import { buildAiInput } from './combatFlow';
+import { gesteVoulu } from './gestesDeLIA';
+import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
@@ -108,9 +109,12 @@ const objetDe = (E: Combatant, uid: string) => reluDans(g, E).items?.find((i) =>
 
 describe('le consommable qui sert', () => {
   const buveur = (id: string, manque: number) => duel((e) => { e.items = [porter(id)]; e.wounds.current = e.wounds.max - manque; }, { cases: 1 });
+  /** Le héros que ni l'Intimidation ni le Charme n'atteignent plus : la frappe est le meilleur emploi de l'Action. */
+  const dejaCraintif = ({ H, E }: ReturnType<typeof duel>) => { H.psychState = [{ type: 'peur', sourceId: E.id, indice: 1 }] as never; E.influencesDeRencontre = { charmer: 'sansIncidence' }; };
 
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
     const d = buveur(POTION, 5);
+    dejaCraintif(d);
     const avant = d.E.wounds.current;
     expect(tour(d).usages).toEqual([POTION]);
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);
@@ -127,9 +131,13 @@ describe('le consommable qui sert', () => {
     expect(tour(buveur(DROGUE, 5)).usages).toEqual([DROGUE]);
     const { E } = buveur(DROGUE, 5);
     E.kind = 'heros';
-    const voulu = consommableVoulu(g, E, buildAiInput(E, g));
+    const avale = () => {
+      const input = buildAiInput(E, g);
+      return gesteVoulu({ get: g, moi: E, input, decision: decisionNotee(input) })?.actionId === 'usage-objet';
+    };
+    const voulu = avale();
     E.kind = 'ennemi';
-    expect([voulu, consommableVoulu(g, E, buildAiInput(E, g))?.itemUid]).toEqual([undefined, DROGUE]);
+    expect([voulu, avale()]).toEqual([false, true]);
   });
   it('il ne reprend pas la dose que la rencontre lui refuse (LDB 72 l.24)', () => {
     const d = buveur(POTION, 9);

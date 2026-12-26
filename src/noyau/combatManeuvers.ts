@@ -1305,7 +1305,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
 }
 
 /** La Spécialisation de Dressage de l'animal `c` que `mover` possède, absente sinon. LDB 09 l.200-204 */
-function dressageContre(mover: Combatant, c: Combatant, cat: Catalogue): string | undefined {
+export function dressageContre(mover: Combatant, c: Combatant, cat: Catalogue): string | undefined {
   const spec = profilDuPorteur(c.porteurDeFiche, cat)?.specialisationDeDressage;
   return spec !== undefined && possesses(mover, { id: DRESSAGE, spec }, cat) ? spec : undefined;
 }

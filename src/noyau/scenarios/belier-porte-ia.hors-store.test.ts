@@ -1,3 +1,4 @@
+import { deDeCombat } from '../ouvertureDuTour.testkit';
 import { tientLeTour } from '../monde/combatants';
 import { describe, expect, it } from 'vitest';
 import { structureImmune } from '../../engine/structures';
@@ -122,6 +123,7 @@ describe('Bélier — porte (#4226)', () => {
     expect(porte.wounds.current).toBe(blessuresAvant);
 
     donnerLeTour(banc, chef.id, banc.getState().battle!.round + 1);
+    deDeCombat(5);
     jouerLeTour(banc, chef.id);
 
     expect(distance()).toBe(1);

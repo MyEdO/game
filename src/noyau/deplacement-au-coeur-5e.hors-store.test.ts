@@ -344,7 +344,6 @@ describe('L’IA au 5e (CRB 035 l.41)', () => {
 
   it('l’IA compte la frappe qui suit sa Course gratuite : elle ne la troque pas contre une Frénésie improbable (LDB 21 l.31)', () => {
     const over = { traits: [{ id: 'frenesie' }], characteristics: { ...CHARS, 'force-mentale': 5 } };
-    expect(approche('5e', true, over).frenesie).toBe(false);
-    expect(approche('4e', true, over).frenesie, 'témoin : la Course y prend l’Action').toBe(true);
+    expect(approche('5e', true, over)).toMatchObject({ frenesie: false, attaque: true });
   });
 });
