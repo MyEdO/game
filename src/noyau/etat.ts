@@ -25,6 +25,7 @@ import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
+import type { Approche } from './approches';
 import type { MotifDeLIA, ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
@@ -190,7 +191,7 @@ export type PosteDuBord = PosteDInscrit | { homme: import('../engine/effectifs')
 export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
 
 /** Une étape suspendue au sort de son coup (`etapeId` : Déviation `self`, Piège-à-lame, dé de la pièce que le coup menace, Test ou
- *  choix que le coup a posé) : `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), retirée quand l'étape
+ *  choix que le coup a posé ; ou la clé d'une touche, `ToucheSansJet.avantLeCoup`) : `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), retirée quand l'étape
  *  est jouée ou tombe ; `ctx`,
  *  le coup dévié, que le dé de la pièce recompte. LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
 export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx }
@@ -722,6 +723,10 @@ export interface EtatDesPostes {
   readonly jauges?: import('../engine/jauges').JaugesPortees;
   readonly prisonniers?: readonly LotDePrisonniers[];
   readonly vivres?: import('../engine/siegeDUnePlace').VivresDUnePlace;
+  /** L'ordre de grandeur de ses hommes en armes que tout le monde répète, et le jour où on l'a compté (`noyau/renseignement.ts`). MyEdO/game#7710 */
+  readonly notoire?: { readonly ordre: number; readonly jour: number };
+  /** Les compagnies qui ont un complice parmi ses hommes (`noyau/approches.ts`). MyEdO/game#7710 */
+  readonly complices?: readonly IdDeCompagnie[];
   /** Les réfugiés que sa milice compte, par lieu d'origine, et la minute où il a renvoyé les derniers (`noyau/refugies.ts`). MyEdO/game#7713 */
   readonly refugies?: { readonly origines: Readonly<Partial<Record<IdDeLieu, EffectifDuLieu>>>; readonly renvoi?: number };
 }
@@ -810,6 +815,9 @@ export interface Compagnie {
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
    *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 04 l.319 ; MyEdO/game#7708 */
   readonly assiege?: number;
+  /** Absent : aucune place approchée. La minute de sa dernière tentative de repérer ou d'infiltrer chaque lieu (`noyau/approches.ts`). ADE II 08 l.67 ;
+   *  MyEdO/game#7710 */
+  readonly approches?: Readonly<Partial<Record<IdDeLieu, Readonly<Partial<Record<Approche, number>>>>>>;
   /** Absent : la compagnie ne se loue pas. Elle s'est dite prête à partir à gages au lieu de sa position, et les compagnies de
    *  l'IA qui y cherchent un de ses héros le lui proposent (`AfficheDeRecrutement.propose`) ; retiré par `avecLaPosition`.
    *  MyEdO/game#7781 */
@@ -824,8 +832,14 @@ export interface Compagnie {
   /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
    *  (`rendreLaGarde`). MyEdO/game#7672 */
   readonly garde?: true;
-  /** La compagnie de la partie qui tient en personne le lieu de cette garde (`gardeDuLieu`). MyEdO/game#7712 */
+  /** La compagnie de la partie qui tient en personne le lieu de cette garde (`gardeDuLieu`), ou qui emploie cette compagnie franche (`franche`).
+   *  MyEdO/game#7712 ; MyEdO/game#7860 */
   readonly sert?: string;
+  /** Absent : elle n'est pas à louer. Une compagnie franche (`noyau/franches.ts`) : son `capitaine`, un de ses membres, absent tant que nul ne la mène ;
+   *  la minute où son contrat, ou sa liberté, a commencé (`depuis`), et celle où son contrat finit (`jusqua`, absente : elle est libre) ; celle où le groupe
+   *  l'a rejointe (`rejointe`), et celle où son capitaine, mort ou pris, a manqué (`sansCapitaine`). Son employeur est sa faction, ou la compagnie qu'elle `sert`.
+   *  AA 04 l.57 ; MyEdO/game#7860 */
+  readonly franche?: { readonly capitaine?: string; readonly depuis: number; readonly jusqua?: number; readonly rejointe?: number; readonly sansCapitaine?: number };
   /** Absent : la solde des hommes en nombre est payée entière. `demie` : la compagnie n'en paie que la moitié
    *  (`fixerLaSolde`) ; `impayee` : les jours qu'elle ne leur a pas payés, et le dernier jour où leur commandant les retient
    *  (`solderLesTroupes`, `noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */

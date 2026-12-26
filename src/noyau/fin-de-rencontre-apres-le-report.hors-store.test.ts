@@ -385,7 +385,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
       const sansPassif = mutationTableRows(table, cat).map((r) => mutationById(r.id, cat)!).filter((m) => !m.passive?.length);
       while (limitesDeMutation(c, cat)[porte] < limitesDeMutation(c, cat)[limite]) attacherLaMutation(c, sansPassif[0], [], [], cat);
     }
-    return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat);
+    return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat) as Bete;
   };
   const possession = () => g().possessions.find((p) => p.uid === 'pos-a') as Bete;
   const vue = () => { const c = porteurParId(g(), 'pos-a')!; return { mutations: c.mutations ?? [], resilience: c.resilience, corruption: c.corruption }; };

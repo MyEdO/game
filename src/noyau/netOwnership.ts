@@ -34,7 +34,7 @@ import {
 } from './sieges';
 import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
-import { testDeSortie } from './sortieDeLEtat';
+import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence, type Cadence } from '../engine/cadence';
@@ -757,10 +757,13 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
       sujets: (_s, args) => [idArg(args[1])],
     }] satisfies EntreeDeRoute),
-    // L'infirmerie s'ouvre au siège du monde, et au Test de sortie d'un État (`testDeSortie`), à celui de son porteur
-    // (1ᵉʳ argument). MyEdO/game#7415
+    // L'infirmerie s'ouvre au siège du monde, et au Round qui l'ouvre aux soins (`roundOuvertAuxSoins`), à celui à qui
+    // l'étape s'offre, pour son patient (1ᵉʳ argument). MyEdO/game#7415 ; MyEdO/game#7854
     ['ouvrirLeMedecin', {
-      rule: (s, seat, args) => ROUTE_DU_MONDE.rule(s, seat, args) || (testDeSortie(s)?.porteur.id === args[0] && PAR_ARG0.rule(s, seat, args)),
+      rule: (s, seat, args) => {
+        const round = roundOuvertAuxSoins(s.pendingCascade);
+        return ROUTE_DU_MONDE.rule(s, seat, args) || (!!round && round.patientId === args[0] && seatOwns(s, seat, round.porteurId));
+      },
       sujets: PAR_ARG0.sujets,
     }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
@@ -790,6 +793,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFranche', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
     ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],

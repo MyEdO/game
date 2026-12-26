@@ -1,0 +1,13 @@
+{
+  "model": "decor--restes-de-la-fete.glb",
+  "model_sha256": "ba6fda1342daf9765dc73319be0e78b60f68bdce2d0eb57b0e59767d00688849",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

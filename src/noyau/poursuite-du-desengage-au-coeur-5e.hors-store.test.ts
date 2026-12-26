@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, livreAugmente, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import { resetCadence, setCadence } from '../engine/cadence';
 import { chebyshev } from '../engine/grid';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -237,6 +238,13 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     return c;
   }
   const offertes = (c: Champ) => (c.banc.getState().pendingCascade?.participants ?? []).filter((e) => e.kind === 'poursuivreLeDesengage').map((e) => e.actorId);
+
+  /** MUTATION : `surfaceDuChoix` égal à `surfaceOf` (`noyau/rollSeam.ts`) — rouge en Rapide. */
+  it.each([['rapide', ['a', 'z']], ['auto', []]] as const)('cadence %s : la poursuite s’offre à %j (#7854)', (cadence, attendus) => {
+    const c = finDuTourDeP({}, undefined, () => { setCadence(cadence); imposerLesD100(100, 100); });
+    expect([offertes(c), c.banc.getState().pendingCascade?.participants[0].chosen]).toEqual([attendus, undefined]);
+    resetCadence();
+  });
 
   it('le Test réussi le dégage de tous les autres, et prend un Mouvement hors de son propre Tour', () => {
     const c = finDuTourDeP({ a: { engagedWith: ['p', 'tiers'] } }, undefined, (x) => {

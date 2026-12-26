@@ -21,6 +21,8 @@ import { draineCascade } from './cascade.testkit';
 import { openAttackCascade } from './combatFlow';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
+import { elementsDesGestes, type Choix } from '../hote/elements';
+import { fenetreADessiner } from '../hote/gestes';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -59,7 +61,12 @@ const lancer = (banc: Banc, ...des: number[]) => {
   return banc.getState().pendingAttack!.result!;
 };
 const resoudre = (banc: Banc): void => { banc.getState().jetValider('attaque'); draineCascade(banc.getState); };
-const offerte = (banc: Banc): string | null => fenetreDAttaque(banc.getState())!.manoeuvre?.libelle ?? null;
+/** La manœuvre que la fenêtre dessinée offre : son nom, et ce que dit son « oui ». */
+const surLEcran = (banc: Banc): [string, string | null] | null => {
+  const choix = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@attaque#manoeuvre');
+  return choix ? [choix.libelle, choix.valeurs[0].detail] : null;
+};
+const offerte = (banc: Banc): string | null => surLEcran(banc)?.[0] ?? null;
 
 beforeEach(() => { vi.restoreAllMocks(); });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -84,6 +91,12 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     expect([offre(VISE), offre({ weapons: [ARC] }), offre({ ...VISE, weapons: [EPEE] })]).toEqual(['Tir parfait de Fanmaris', null, null]);
   });
 
+  it('la fenêtre dit qu’elle ne sert qu’une fois', () => {
+    const banc = face(coeur, FANMARIS, 6, VISE);
+    attaquer(banc);
+    expect(surLEcran(banc)).toEqual(['Tir parfait de Fanmaris', 'Une seule fois dans l’aventure, après un Round à viser cet adversaire.']);
+  });
+
   it('se tire à la cible ordinaire du tir, visée comprise', () => {
     const banc = face(coeur, FANMARIS, 6, VISE);
     attaquer(banc);
@@ -102,6 +115,26 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     banc.getState().jetRegler('attaque', 'localisationAuPalier', autre);
     const apres = banc.getState().pendingAttack!.result!;
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
+  });
+
+  if (coeur === '4e') it('un tir dévié dans la mêlée garde sa victime quand l’attaquant choisit la Localisation (LDB 14 l.116)', () => {
+    const banc = face(coeur, FANMARIS, 6, VISE, { engagedWith: ['c', 'd'] }, 2);
+    const battle = banc.getState().battle!;
+    const engages = ['c', 'd'].map((id, i) => combattant('heros', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, ...engages] } });
+    attaquer(banc);
+    declarer(banc);
+    const { attackerDetail } = lancer(banc, 98);
+    attaquer(banc);
+    lui(banc, 'h').aiming = VISE.aiming;
+    declarer(banc);
+    lancer(banc, attackerDetail!.target + 1);
+    const { victimId } = banc.getState().pendingAttack!;
+    expect(['c', 'd'], 'prémisse : le tir a dévié').toContain(victimId);
+    for (const lieu of ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const) {
+      banc.getState().jetRegler('attaque', 'localisationAuPalier', lieu);
+      expect(banc.getState().pendingAttack).toMatchObject({ victimId, result: { hit: true, location: lieu, woundsLost: expect.any(Number) } });
+    }
   });
 
   it.each([null, 'corps'] as const)('un dé imposé par une rune : le Critique suit la Localisation choisie au palier, visée %s avant le jet (DPG 34 l.437)', (visee) => {

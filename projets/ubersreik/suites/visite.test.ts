@@ -16,7 +16,7 @@ let vie: AbortController;
 let instant = 0;
 
 const HABITANT = JSON.stringify({
-  asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant' }],
+  asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: [0, 1] }], nodes: [{ name: 'thigh_L', translation: [-0.126, 0.84, 0] }, { name: 'head', translation: [0, 1.5, 0] }],
   animations: ['marche', 'repos'].map((name) => ({ name, channels: [], samplers: [] })),
 });
 
@@ -156,6 +156,31 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
   });
 
+  it('l’ouvrier posté sur un échafaudage se tient à la cote de ses planches', async () => {
+    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, solM: 4.4 }), 'auberge');
+    await installer(v);
+    expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(4.4, 1);
+  });
+
+  it('l’habitant en selle porte ses hanches au-dessus de sa monture, qui occupe déjà la place', async () => {
+    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
+    await installer(v);
+    const corps = v.immersion.scene.getObjectByName('habitant')!, hanche = corps.getObjectByName('thigh_L')!;
+    hanche.updateWorldMatrix(true, false);
+    expect(hanche.matrixWorld.elements[13]).toBeCloseTo(1.6, 1);
+  });
+
+  it('l’enfant a la tête plus grosse et garde sa hauteur', async () => {
+    const [enfant] = JSON.parse(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true })['ville/releve/habitants.json']);
+    const v = await val({ ...habitant({}), 'ville/releve/habitants.json': JSON.stringify([{ ...enfant, hauteur: 1.2, teteRelative: 1.3 }]) }, 'auberge');
+    await installer(v);
+    const tete = v.immersion.scene.getObjectByName('habitant')!.getObjectByName('head')!;
+    tete.updateWorldMatrix(true, false);
+    const grossie = tete.matrixWorld.elements[5];
+    // La tête du modèle occupe les 0,3 m du haut de ses 1,8 m.
+    expect(1.5 * grossie / 1.3 + 0.3 * grossie).toBeCloseTo(1.2, 5);
+  });
+
   it('l’habitant qui s’installe après l’arrivée laisse sa place au visiteur', async () => {
     // Sans visiteur, le premier arrêt libre autour de cette étape est à 1,9 m, au cap 0,43 rad.
     const etape = { x: PLACE.x - 1.9 * Math.sin(0.43), z: PLACE.z + 1.9 * Math.cos(0.43) };
@@ -183,19 +208,20 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
 type Adresses = typeof adresses;
-/** Les adresses du nord au sud, en huit visites : chacune ne bâtit que les abords des siennes. */
-const VISITES = 8;
+/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
+const VISITES = 4;
 const PAR_VISITE = Math.ceil(adresses.length / VISITES);
 const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
 const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
 
-/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier : tout ce
- *  qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
+/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier, et aux décors posés à
+ *  moins de 18 m : tout ce qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
 function bordsDesArrivees(siennes: Adresses) {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
   const { x: x0, z: z0 } = ville.scene.origineDuReleve;
   const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
   for (const secteur of ville.secteurs) {
+    secteur.decors = secteur.decors?.filter(({ pos }: { pos: { x: number; y: number } }) => points.some((p) => Math.hypot(p.x - pos.x, p.y - pos.y) < 9));
     const pres = ({ contour }: Emprise) => points.some((p) =>
       dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2));
     const gardees = new Set((secteur.emprises as Emprise[]).filter(pres).map(({ id }) => id));

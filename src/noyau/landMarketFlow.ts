@@ -53,6 +53,7 @@ import {
   jetDeLOpposant,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   prixDeCargaisonLocale,
   refusDuNegoce,
@@ -582,8 +583,8 @@ function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHal
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), offreId, 'marchandeur de l’achat');
     const meta = { ...achat, opposed: oppositionDuMarchand(jet, label) };
     const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
-    ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
-      : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatALaHalle(get(), meta, cat), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -772,7 +773,7 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
   if (!s.landMarket || !lotDeCargaison(vueDuMarche(s), lotId, cat)) return;
   const vente: VenteALaHalle = { lotId, sellEnc };
   if (!marchandeurDuGroupe(vueDuMarche(get()).party, cat)) {
-    ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(), undefined, cat), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(), undefined, cat), t('cargo.conclusionDeVente'));
     return;
   }
   ouvrirLeLot(get, set, { cible: 'venteALaHalle', ...vente }, t('cargo.lAcheteur'));
@@ -784,7 +785,7 @@ function genererLaVente(s: EtatDeLEtal, { lotId, sellEnc }: VenteALaHalle, tirer
   const { label, jet } = opposantDeRencontre(t('cargo.lAcheteur'), tirer, cat);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), lotId, 'marchandeur de la vente');
-    ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
   } };
 }
 
@@ -940,7 +941,7 @@ export const TABLES = {
         return {};
       }
       if (attempt === 1 && retryHalf) {
-        chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(vueDuMarche(get()), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));
+        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(vueDuMarche(get()), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));
       } else poserLeRefus(get, set, lotId);
       return {};
     },

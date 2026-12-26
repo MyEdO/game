@@ -211,6 +211,8 @@ export function poserLesCroisees(
   const habilles = new Set<string>();
   for (const e of scene.emprises ?? []) for (const a of e.ajouts ?? []) {
     if (a.type === 'boite' && a.acces) habilles.add(`${e.id}|${a.cote}|${a.acces.niveau}`);
+    const maison = maisons.get(e.id);
+    if ((a.type === 'porteDeCharge' || a.type === 'guichet') && maison) habilles.add(`${e.id}|${a.cote}|${Math.floor((a.y + a.hauteur / 2) / maison.story)}`);
   }
   const parEmprise = new Map<string, number[]>();
   pieces.forEach((p, i) => {

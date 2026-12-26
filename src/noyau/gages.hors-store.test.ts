@@ -412,7 +412,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
 
 describe('le navire paie son équipage par la même primitive', () => {
   it('la solde de l’équipage passe par `payerLesGages`', () => {
-    const banc = ouvrirLeBanc({ cadence: 'rapide', etat: { gameTime: 0, lastUpkeepDay: 0 } });
+    const banc = ouvrirLeBanc({ cadence: 'auto', etat: { gameTime: 0, lastUpkeepDay: 0 } });
     banc.getState().recruterLeHeros(engage('b1'));
     enrichir(banc, 'b1');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });

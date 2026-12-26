@@ -42,37 +42,44 @@ export function geometrieDuMaillage(g: GeometrieDuMonde): { geometrie: BufferGeo
   return { geometrie, matieres: peintes.map((s) => s.matiere) };
 }
 
+type Attribut = ReturnType<BufferGeometry['getAttribute']>;
+/** Le sommet `i` à plat : son x et son z dans `position`, puis les composantes de chaque attribut `lus`. */
+export function sommetAPlat(position: Attribut, lus: readonly Attribut[], i: number): number[] {
+  const sommet = [position.getX(i), position.getZ(i)];
+  for (const a of lus) for (let k = 0; k < a.itemSize; k++) sommet.push(a.getComponent(i, k));
+  return sommet;
+}
+
 /** Le sol de `geometrie` ouvert au-dessus des caves : ses triangles à plat à la cote zéro, moins les convexes `trous` (plan XZ). */
 export function ouvrirLeSol(geometrie: BufferGeometry, trous: readonly (readonly { x: number; y: number }[])[]): BufferGeometry {
   if (!trous.length) return geometrie;
   const source = geometrie.index ? geometrie.toNonIndexed() : geometrie;
-  const noms = Object.keys(source.attributes), position = source.getAttribute('position');
+  const noms = Object.keys(source.attributes), lus = noms.map((nom) => source.getAttribute(nom)), position = source.getAttribute('position');
   const xs = trous.flat().map((p) => p.x), zs = trous.flat().map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-  const sommet = (i: number) => [position.getX(i), position.getZ(i), ...noms.flatMap((nom) => {
-    const a = source.getAttribute(nom);
-    return Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k));
-  })];
-  const sortie: number[][] = [], groupes: { start: number; count: number; materialIndex?: number }[] = [];
+  const sommet = (i: number) => sommetAPlat(position, lus, i);
+  const parCoin = (lire: (coin: number) => number, i: number) => [lire(i), lire(i + 1), lire(i + 2)] as const;
+  const x = (i: number) => position.getX(i), z = (i: number) => position.getZ(i), hauteur = (i: number) => Math.abs(position.getY(i));
+  const touche = (i: number) => Math.max(...parCoin(hauteur, i)) < 0.05
+    && Math.max(...parCoin(x, i)) > x0 && Math.min(...parCoin(x, i)) < x1 && Math.max(...parCoin(z, i)) > z0 && Math.min(...parCoin(z, i)) < z1;
+  const sorties = lus.map((): number[] => []), groupes: { start: number; count: number; materialIndex?: number }[] = [];
+  let sortis = 0;
   for (const { start, count, materialIndex } of source.groups.length ? source.groups : [{ start: 0, count: position.count, materialIndex: 0 }]) {
-    const debut = sortie.length;
+    const debut = sortis;
     for (let i = start; i < start + count; i += 3) {
-      const triangle = [sommet(i), sommet(i + 1), sommet(i + 2)];
-      const touche = [0, 1, 2].every((k) => Math.abs(position.getY(i + k)) < 0.05)
-        && Math.max(...triangle.map((s) => s[0])) > x0 && Math.min(...triangle.map((s) => s[0])) < x1
-        && Math.max(...triangle.map((s) => s[1])) > z0 && Math.min(...triangle.map((s) => s[1])) < z1;
-      if (!touche) sortie.push(...triangle);
-      else for (const reste of resteSansConvexes(triangle, trous)) for (let k = 2; k < reste.length; k++) sortie.push([...reste[0]], [...reste[k - 1]], [...reste[k]]);
+      if (!touche(i)) {
+        lus.forEach((a, rang) => { for (let s = i; s < i + 3; s++) for (let k = 0; k < a.itemSize; k++) sorties[rang].push(a.getComponent(s, k)); });
+        sortis += 3;
+      } else for (const reste of resteSansConvexes([sommet(i), sommet(i + 1), sommet(i + 2)], trous)) for (let k = 2; k < reste.length; k++) for (const s of [reste[0], reste[k - 1], reste[k]]) {
+        let rang = 2;
+        lus.forEach((a, n) => { for (let c = 0; c < a.itemSize; c++) sorties[n].push(s[rang++]); });
+        sortis++;
+      }
     }
-    groupes.push({ start: debut, count: sortie.length - debut, materialIndex });
+    groupes.push({ start: debut, count: sortis - debut, materialIndex });
   }
   const ouverte = new BufferGeometry();
-  let rang = 2;
-  for (const nom of noms) {
-    const taille = source.getAttribute(nom).itemSize, debut = rang;
-    ouverte.setAttribute(nom, new BufferAttribute(new Float32Array(sortie.flatMap((s) => s.slice(debut, debut + taille))), taille));
-    rang += taille;
-  }
+  noms.forEach((nom, i) => ouverte.setAttribute(nom, new BufferAttribute(new Float32Array(sorties[i]), lus[i].itemSize)));
   for (const g of source.groups.length ? groupes : []) ouverte.addGroup(g.start, g.count, g.materialIndex);
   return ouverte;
 }

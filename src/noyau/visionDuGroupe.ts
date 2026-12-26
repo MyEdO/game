@@ -13,7 +13,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
-import { possessionLabel } from '../engine/possession';
+import { estVivante, possessionLabel } from '../engine/possession';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
@@ -165,13 +165,13 @@ export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
  *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
- *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
+ *  Une bête ou un serviteur possédé se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
  *  bête en la projetant. Le nommeur du jeu le lit pendant qu'une fiche se bâtit : aucune fiche ne s'y bâtit. #7465 */
 export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): NomDeDonnee | null {
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
   if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
   const p = possessionEnJeu(etat, id);
-  if (p?.nature === 'bete') return dataLabel(possessionLabel(p, catalogueDu(etat)));
+  if (p && estVivante(p)) return dataLabel(possessionLabel(p, catalogueDu(etat)));
   const c = porteurParId(etat, id);
   if (c) return nomObserve(c);
   const employe = nomDeLAidant(etat, id);

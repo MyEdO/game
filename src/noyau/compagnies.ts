@@ -23,6 +23,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
 import { actorIn } from './monde/combatants';
+import { marquesDuMonde } from './monde/usable';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -174,10 +175,10 @@ export const hommesDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catal
 export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && hommesDebout(s, c.id) > 0;
 
 /** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
- *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
+ *  (`LeveeDeFaction.plafond`), hors des compagnies franches qu'elle paie. MyEdO/game#5959 */
 export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
   const levee = s.reglageDuTour?.levees?.[faction];
-  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond;
+  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction && !c.franche).length >= levee.plafond;
 }
 
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
@@ -225,6 +226,17 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
+
+/** Les drapeaux de la partie (`EtatDeJeu.flags`) et les compagnies de `s` quand `compagnie` y devient celle du groupe :
+ *  l'ancienne reprend ceux de la partie (`Compagnie.flags`), `compagnie` y porte les siens et les marques d'épuisement du
+ *  monde (`marquesDuMonde`), communes à toutes. PUR. MyEdO/game#7122 ; MyEdO/game#5325 */
+export function drapeauxALaBascule(s: Pick<Jeu, 'flags' | 'compagnies' | 'compagnieDuGroupe'>, compagnie: IdDeCompagnie): Pick<Jeu, 'flags' | 'compagnies'> {
+  const compagnies = avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, flags: s.flags }));
+  return {
+    flags: { ...compagnieParId({ compagnies }, compagnie)?.flags, ...marquesDuMonde(s.flags) },
+    compagnies: avecLaCompagnie(compagnies, compagnie, ({ flags: _flags, ...c }) => c),
+  };
+}
 
 /** La compagnie `c`, les drapeaux `flags` déjà posés de la partie joints aux siens, qui l'emportent. MyEdO/game#5325 */
 export const avecLesDrapeauxDeLaPartie = (c: Compagnie, flags: Jeu['flags']): Compagnie => ({ ...c, flags: { ...flags, ...c.flags } });
@@ -455,7 +467,7 @@ export function possessionQuiPorte(s: Pick<Jeu, 'possessions'>, p: Possession): 
 
 /** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
  *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
- *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
+ *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes et serviteurs hors rencontre
  *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
 export function possessionLaOuEstLeGroupe(
   s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe,

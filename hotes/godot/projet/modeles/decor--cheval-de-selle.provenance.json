@@ -1,0 +1,13 @@
+{
+  "model": "decor--cheval-de-selle.glb",
+  "model_sha256": "512a7bf4ebaf1e78b0860e1026815f05f958cbeeb916ccdc988a1540083af295",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

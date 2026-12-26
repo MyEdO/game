@@ -24,7 +24,8 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// Une manche `immediate` n'a aucune surface à montrer (`SequenceRound`) : la cadence Auto.
+beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'auto' }); });
 
 /* ── (2) TABLE DE SCORE PAR PLAGE DE DR ──────────────────────────────────────────────────────────*/
 

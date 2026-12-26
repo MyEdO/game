@@ -151,7 +151,7 @@ describe('Le rituel d’Atharti (HEPG 48 l.33)', () => {
     const gain = gagner(banc, humain, 1, undefined, false);
     expect([gain.joue.tests, gain.apres]).toEqual([[[humain, 'calme']], 1]);
     varierLaReserve(lire(banc, humain), 'determination', -1);
-    const apres = (type: string) => { op(banc, lire(banc, humain), { op: 'beginPsych', type: { id: type } }); return lire(banc, humain).resolve; };
+    const apres = (type: string) => { op(banc, lire(banc, humain), { op: 'beginPsych', type: { id: type }, sourceId: 'src' }); return lire(banc, humain).resolve; };
     const avant = lire(banc, humain).resolve!;
     expect([apres('terreur'), apres('peur')]).toEqual([avant, avant + 1]);
   });

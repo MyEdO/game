@@ -59,9 +59,9 @@ export interface FenetreDeDefense {
   /** Les défenses dans une Compétence substituée : l'imposée (feinte, pilote d'une coque), ou celles qui s'offrent à la place de
    *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée. */
   substituees: { valeur: IdDeDefenseSubstituee; competence: RefDesignee; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
-  /** Les armes qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
+  /** Les armes de mêlée qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
-  parade: Weapon | undefined;
+  parade: Weapon;
   /** La réaction et l'arme de parade se règlent avant le jet ; `null` une fois jeté. */
   reaction: ChoixDeReaction | null;
   armeDeParade: ChoixNomme | null;
@@ -100,7 +100,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       ? combatSubstitute(defenseur, attaquant, 'defense', cat).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId }, gate })) : [];
   const enCompetence = (competence: RefDesignee) => ({ valeur: `substituee:${competence.id}` as const, competence, libelle: refLabel('skills', competence, undefined, cat) });
   const substituees = substituts.map(({ competence, gate }) => ({ ...enCompetence(competence), gate }));
-  const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
+  const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
   // Le jet du mode `mode`, sa Compétence substituée `competence` posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode, competence = pd.competenceSubstituee) => ligneDeDefense(defenseur, {
@@ -151,7 +151,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     parade,
     reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },
     armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
-      ? choix('armeDeParade', pd.parryWeaponUid ?? parade?.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
+      ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,
     porteBouclier: coutDuBouclier > 0 && !pd.renonce
       ? choix('porteBouclier', pd.shieldReaction ?? null, [

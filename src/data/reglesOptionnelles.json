@@ -1458,6 +1458,17 @@
     "hint": "Au tour de campagne, un chef maltraité change de camp avec ses hommes, un chef ami en envoie, un ambitieux brigue les places vacantes. Désactivée : les chefs n’ont ni caractère ni loyauté."
   },
   {
+    "id": "compagnies-franches",
+    "type": "reglesOptionnelles",
+    "label": "Les compagnies de mercenaires",
+    "ref": "AA 04 l.57",
+    "maison": "Le livre dit que des compagnies entières de mercenaires se vendent aux seigneurs, et qu’une licence se paie pour en lever, sans donner ni durée de contrat ni prix. Allumée par défaut, une compagnie se loue huit semaines, avec son capitaine et ses hommes.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, des compagnies de mercenaires se louent à qui les paie, joueur ou faction, changent de camp pour une meilleure bourse, et un héros qui en est peut en prendre la tête. Désactivée : aucune n’est à louer."
+  },
+  {
     "id": "diplomatie",
     "type": "reglesOptionnelles",
     "label": "La diplomatie entre factions",
@@ -2550,6 +2561,31 @@
     "hint": "Les jours où une compagnie retient qui détiendrait un objet pillé, et où. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "rumeur-de-garnison-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une nouvelle d’une garnison (jours)",
+    "ref": "EDOC 08 l.149-151",
+    "maison": "EDOC 08 l.149-151 ne dit pas combien de temps vaut une information recueillie : un mois impérial de 33 jours pour les hommes d’une place, que tout le pays recompte chaque mois, valeur maison (MyEdO/game#7710).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 33,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "renseignement",
+    "type": "reglesOptionnelles",
+    "label": "Le renseignement",
+    "ref": "ADE II 08 l.102",
+    "maison": "Le livre envoie des éclaireurs compter l’ennemi, sans dire ce qu’on sait de lui avant leur retour. Allumée par défaut, chacun ne connaît d’une garnison que ce qu’il a vu, ce qu’on lui en a dit, ou l’ordre de grandeur que tout le pays répète et recompte chaque mois.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les hommes d’une place se devinent, s’apprennent et se comptent. Désactivée : chacun lit le nombre exact de tous les lieux."
+  },
+  {
     "id": "reponse-au-pillage-delai",
     "type": "reglesOptionnelles",
     "label": "Délai de la réponse au pillage (jours)",
@@ -3224,6 +3260,22 @@
     "min": 1,
     "max": 12,
     "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions » (AA 09 l.15). Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
+  },
+  {
+    "id": "animaux-par-soigneur-a-l-ecurie",
+    "type": "reglesOptionnelles",
+    "label": "Animaux par soigneur à l’écurie",
+    "ref": "AA 09 l.15",
+    "source": {
+      "book": "aux-armes",
+      "page": 105
+    },
+    "group": "Possessions",
+    "kind": "param",
+    "default": 12,
+    "min": 1,
+    "max": 24,
+    "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée » (AA 09 l.15). Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
   },
   {
     "id": "entretien-des-animaux-laborieux",

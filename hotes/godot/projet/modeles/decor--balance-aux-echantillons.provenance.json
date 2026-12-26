@@ -1,0 +1,13 @@
+{
+  "model": "decor--balance-aux-echantillons.glb",
+  "model_sha256": "96773f2dc8ec39eae27d744520a6abf4a746ba4bbe8b6ca4422c573620b6b3b8",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

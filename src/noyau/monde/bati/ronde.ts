@@ -26,6 +26,16 @@ export interface TraveeDeRonde {
   parement?: MaisonMarchande['parement'];
   faceDesChamps?: Courtine['faceDesChamps'];
 }
+/** Sur l'eau, la clé et les bandeaux tiennent entre le sommet de l'arche et la ronde. */
+export function archeDeLaTravee({ type, l, r, sol }: TraveeDeRonde) {
+  if (type === 'passage') {
+    const sommet = 0.75 * sol, fleche = Math.min((r - l) / 2, 0.4 * sommet);
+    return { naissance: sommet - fleche, fleche };
+  }
+  const sommet = sol - 2.25, naissance = sommet * 10.1 / 14.75;
+  return { naissance, fleche: sommet - naissance };
+}
+
 /** Le tablier entre deux tours : son plancher, et l'axe de chacun de ses parapets. */
 export interface TablierDeRonde { emprise: string; niveau: number; sol: number; contour: Point[]; parapets: Point[][] }
 export interface PlanDeRonde { travees: TraveeDeRonde[]; baies: BaieDeRonde[]; tabliers: TablierDeRonde[] }

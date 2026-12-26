@@ -53,8 +53,8 @@ function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {
 }
 
 /** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon, s'il se loue (`seLoue`), rejoindre chacune de
- *  celles de son lieu, où ses héros vont tous, hors de celle qui garde son lieu (`tientSaPlace`), refusée quand elle n'a nul besoin d'eux
- *  (`refusDeLaCompagnie`) ou ne les admet pas (`refusDeLesAdmettre`). PUR. */
+ *  celles de son lieu, où ses héros vont tous, hors de celle qui garde son lieu (`tientSaPlace`) ou que le groupe paie (`Compagnie.sert`),
+ *  refusée quand elle n'a nul besoin d'eux (`refusDeLaCompagnie`) ou ne les admet pas (`refusDeLesAdmettre`). PUR. */
 export function gestesAupresDesCompagnies(s: Jeu & Partial<CatalogueDeLaPartie>): GesteAupresDUneCompagnie[] {
   const employeur = employeurDuGroupe(s);
   if (employeur) {
@@ -67,7 +67,7 @@ export function gestesAupresDesCompagnies(s: Jeu & Partial<CatalogueDeLaPartie>)
   if (!ids.length || !seLoue(s)) return [];
   const refus = ids.reduce<RaisonDuRefus | null>((r, id) => r ?? refusDeMettreEnReserve(s, id), null);
   const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }, ids);
-  return [...new Set(places.map((o) => o.engagement.args[1]))].filter((compagnie) => !tientSaPlace(s, compagnie)).map((compagnie) => ({
+  return [...new Set(places.map((o) => o.engagement.args[1]))].filter((compagnie) => !tientSaPlace(s, compagnie) && compagnieParId(s, compagnie)?.sert !== s.compagnieDuGroupe).map((compagnie) => ({
     compagnie, axe: 'rejoindre',
     refus: refus ?? premierRefus(places.filter((o) => o.engagement.args[1] === compagnie), ids) ?? refusDeLesAdmettre(s, compagnie, vivants),
   }));

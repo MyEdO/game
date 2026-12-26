@@ -105,8 +105,9 @@ export interface AreaHit extends TirEnAire {
   /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
    *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
   margin?: number;
-  /** Le Test d'attaque, auquel chaque cible d'un jet oppose son Esquive. EW 19 l.66 */
-  attaque?: TestResult;
+  /** Le Test d'attaque, auquel chaque cible d'un jet oppose une fois son Esquive, et les ids auxquels il s'est déjà comparé.
+   *  EW 19 l.66 */
+  attaque?: { test: TestResult; compares: ReadonlySet<string> };
 }
 
 /**
@@ -159,17 +160,17 @@ function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEn
   if (!depuis || !vers) return [];
   const mpt = sceneMetresPerTile(scene);
   const demiCase = scene.deplacement === 'libre' ? porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene)) : 0.5;
-  return combattants.filter((c) => c.pos && c.id !== hit.attacker.id && c.id !== hit.primaryTarget?.id && !aire.includes(c) && !isOutOfAction(c, cat)
+  return combattants.filter((c) => c.pos && c.id !== hit.attacker.id && !aire.includes(c) && !isOutOfAction(c, cat)
     && memeNiveau(scene, vers, c.pos) && Math.sqrt(carreDeLaDistanceAuSegment(c.pos, depuis, vers)) - debordDuCorps(scene, c, cat) <= demiCase);
 }
 
-/** Le jet pris par `cibles` : chacune y oppose son Esquive, en une bande pour celles qu'un siège tient (`esquiveDuJet`),
+/** Le jet pris par `prises` : chacune à qui il ne s'est pas comparé y oppose son Esquive, en une bande pour celles qu'un siège tient (`esquiveDuJet`),
  *  sans fenêtre pour les autres ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
-function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly Combatant[], attaque: TestResult, qualite: string): EntreeDuJournal[] {
+function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly Combatant[], { test: attaque, compares }: NonNullable<AreaHit['attaque']>, qualite: string): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = cibles.map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
   const tenues = reactions.flatMap(({ cible, reaction }) => (reaction && defenseSurfaced(get(), cible) ? [{ cible, test: reaction.teste }] : []));
   if (tenues.length) {
     const whenHolds = conditionsTenues(get());

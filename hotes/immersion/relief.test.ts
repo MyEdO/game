@@ -42,6 +42,14 @@ describe('reliefDuSol', () => {
     for (const { s, x, z } of leves) if (x > 12.01 || z > 12.01) for (const p of s) expect(p.y).toBeCloseTo(0, 5);
   });
 
+  it('laisse d’un seul tenant, colonne par colonne, ce qui reste au plan zéro', () => {
+    const butte = (x: number) => Math.max(0, x - 106), plate: AltitudeDeLaScene = { ...altitude, rue: butte, nue: butte, a: butte, maisons: [{ id: 'm', contour, altitude: 0 }] };
+    const leves = triangles(reliefDuSol(plate, ORIGINE).epouser(sol(12)));
+    expect(leves.reduce((somme, { aire }) => somme + aire, 0)).toBeCloseTo(144, 2);
+    expect(leves.filter((t) => t.x < 5).length).toBeLessThan(5 * 5);
+    for (const { s } of leves) for (const p of s) if (p.x > 7.5) expect(p.y).toBeCloseTo(p.x - 6, 4);
+  });
+
   it('garde les groupes et les attributs, posés au même point du plan', () => {
     const source = sol(12).toNonIndexed();
     source.addGroup(0, 3, 4);

@@ -1,0 +1,13 @@
+{
+  "model": "decor--charrette-de-choux.glb",
+  "model_sha256": "fcffdcf59cd5befb3c8e915dfc161d3b80f75c87793defdebaddb49f1d82bd3d",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--tableau-des-plaques.glb",
+  "model_sha256": "e1e376ddacbe6956c954c4a8251c71ee1270f26fdf29c577e099932cb540085f",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

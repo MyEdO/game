@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "charrette-de-choux"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "chou",
+      "palette": "vegetal",
+      "matiere": "prop--roseau"
+    },
+    {
+      "nom": "feuille",
+      "palette": "accent",
+      "matiere": "prop--feuillage"
+    }
+  ],
+  "glb": {
+    "sha256": "fcffdcf59cd5befb3c8e915dfc161d3b80f75c87793defdebaddb49f1d82bd3d",
+    "octets": 348840
+  }
+}

@@ -171,10 +171,11 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
-      const avant = bourse(o, chasseurs);
       marcher(o, chasseurs, 'marktplatz');
       jouerLeTour(o);
-      expect(bourse(o, chasseurs) - avant).toBeGreaterThan(1000);
+      const payes = o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs ? [fait.paye] : []));
+      expect(payes, 'la prime, touchée une fois').toHaveLength(1);
+      expect(payes[0]).toBeGreaterThan(1000);
     } finally {
       o.partie.fermer();
     }

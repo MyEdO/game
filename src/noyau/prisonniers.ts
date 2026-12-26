@@ -7,6 +7,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { groupeVoitLaGarde } from './renseignement';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -100,9 +101,15 @@ export function chasserLaGarnison(get: Get, set: SetFn, id: IdDeCompagnie, lieu:
   if (!chassee?.hommes) return;
   const s = get();
   s.ecrireAuJournal({ sorte: 'tour', fait: {
-    genre: 'garnison-repliee', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), hommes: chassee.hommes,
+    genre: 'garnison-repliee', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), ...(groupeVoitLaGarde(s, lieu, chassee.refuge) ? { hommes: chassee.hommes } : {}),
     ...(chassee.refuge === undefined ? {} : { refuge: designeLeLieu(s.worldMap, chassee.refuge) }),
   } });
+}
+
+/** Le héros placé `id`, surpris au lieu `lieu`, y est pris par ses hommes, fait `prisonniers`. ADE II 08 l.77, l.102 */
+export function prendreAuLieu(get: Get, set: SetFn, id: string, lieu: IdDeLieu): void {
+  capturer(get, set, id, undefined, lieu);
+  direLeSort(get, 'pris', leCaptif(get(), id), 1);
 }
 
 /** Le captif `id`, présent. */
