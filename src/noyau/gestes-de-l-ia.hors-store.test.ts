@@ -695,6 +695,53 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', 'langue-prehensile', 'heros'])]);
   });
 
+  describe.each([['hurlement-fantomatique', '4e', 4], ['hurlement-fantomatique', '5e', 1], ['souffle', '4e', 2], ['souffle', '5e', 1]] as const)('%s au cœur %s, attaque gratuite de zone (LDB 85 l.170, l.318 ; CRB 115 l.41, l.118)', (attaque, coeur, avantage) => {
+    /** La bête, sa zone payée, l'arme `arme` en main, face aux `autres` ; tout se joue d'office. */
+    const face = (arme: Weapon, ...autres: Combatant[]): void => {
+      setCadence('auto');
+      banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur }));
+      bataille(fiche('bete', 'ennemi', ICI.x, { weapons: [arme], traits: [{ id: attaque, value: 9 }] as never }), ...autres);
+      poserLElan(vif('bete'), avantage);
+      setEngaged(vif('bete'), vif('a'));
+      deDeCombat(5);
+    };
+    const pres = (id: string, kind: 'heros' | 'ennemi', dy: number, blessures?: number): Combatant =>
+      fiche(id, kind, ICI.x + 1, { ...IMPASSIBLE, aiControlled: true, pos: { x: ICI.x + 1, y: ICI.y + dy } }, blessures);
+    /** L'attaque et la frappe de la bête, dans l'ordre du journal. */
+    const actes = (): string[] => banc.getState().battle!.log.flatMap((l) => (l.actorId !== 'bete' ? [] : l.entree.sorte === 'coup' ? ['frappe'] : l.entree.sorte === 'geste' && entiteDeLaLigne(l)?.id === attaque ? [attaque] : []));
+    const enJeu = (id: string): boolean => notes(id).some(({ offre: o }) => o.args.attackId === attaque);
+
+    it('trois adversaires à 1 Blessure : elle part avant la frappe', () => {
+      face(EPEE, pres('a', 'heros', 0, 1), pres('b', 'heros', 1, 1), pres('c', 'heros', -1, 1));
+      jouer('bete');
+      expect(actes()[0]).toBe(attaque);
+    });
+
+    it('elle ne part qu’une fois par Tour, puis il frappe', () => {
+      face(EPEE, pres('a', 'heros', 0, 60), pres('b', 'heros', 1, 60), pres('c', 'heros', -1, 60));
+      poserLElan(vif('bete'), 2 * avantage);
+      jouer('bete');
+      expect(actes()).toEqual([attaque, 'frappe']);
+    });
+
+    it('un des siens dans la zone : elle s’abstient, avant comme après la frappe', () => {
+      face(EPEE, pres('a', 'heros', 0, 60), pres('b', 'heros', 1, 60), pres('ami', 'ennemi', -1));
+      expect(enJeu('bete')).toBe(false);
+      jouer('bete');
+      expect(actes()).toEqual(['frappe']);
+    });
+
+    // Au cœur 5e, le Souffle ne prend aucun Avantage.
+    it.runIf(attaque !== 'souffle' || coeur === '4e')('un seul adversaire solide : au bâton elle part, à l’arme lourde il garde l’Avantage', () => {
+      face(BATON, pres('a', 'heros', 0, 60));
+      expect(enJeu('bete'), 'prémisse : la frappe faible ne vaut pas l’Avantage').toBe(true);
+      face({ ...EPEE, damage: { plusBF: true, flat: 25 } }, pres('a', 'heros', 0, 60));
+      expect(enJeu('bete')).toBe(false);
+      jouer('bete');
+      expect(actes()).toEqual(['frappe']);
+    });
+  });
+
   it.each([['un des siens au contact', true], ['seul', false]])('armer le Battement de lame, %s : il ne vaut que par qui en profite (CRB 021 l.63)', (_cas, accompagne) => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
     const { characteristics } = fiche('modele', 'heros', ICI.x);

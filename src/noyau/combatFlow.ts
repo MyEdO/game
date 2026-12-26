@@ -58,7 +58,7 @@ import type {
 } from './pendings';
 import { cloreLesJets, FLOWS, jetDIncantationReecrit, parryWeaponOf } from './rollFlowSpecs';
 import { actionGate, offresDeLActif, refusDeFocalisation } from './actionRegistry';
-import { gesteVoulu, type GesteRetenu } from './gestesDeLIA';
+import { attaqueVoulue, gesteVoulu, type GesteRetenu } from './gestesDeLIA';
 import {
   Combatant,
   HitLocation,
@@ -7948,17 +7948,12 @@ export function adversaireAuContact(get: Get, c: Combatant): Combatant | undefin
 
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
  *  pour une manœuvre à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que vise
- *  `resolveManeuver` sans clic ; pour une manœuvre centrée sur une cible, celle où elle vaut le plus (`valeurDeLaZone`), la
- *  plus proche à valeur égale, aucune si elle ferait plus de mal aux siens. LDB 85 l.318 */
-function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): Combatant | undefined {
+ *  `resolveManeuver` sans clic. LDB 85 l.213 */
+function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
   if (offre.freeManeuverId) return freeAttackTarget(scene, battle, c, offre.freeManeuverId, cat);
   const foes = battle.combatants.filter((t) => peutPrendrePourCible(c, t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
     && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, voile, c, offre.def, t, cat)));
-  const proches = foes.sort((a, b) => distanceDeContact(scene, c, a, cat) - distanceDeContact(scene, c, b, cat));
-  const attaque = attaqueDeCle(traitsPortes(c, cat), offre.id, cat);
-  if (attaque?.def.ciblage !== 'zone') return proches[0];
-  const meilleure = maxBy(proches, (t) => valeurDeLaZone(scene, battle, voile, c, attaque.def, attaque.indice, t, cat, lieu) ?? -Infinity);
-  return meilleure && meilleure.value >= 0 ? meilleure.item : undefined;
+  return foes.sort((a, b) => distanceDeContact(scene, c, a, cat) - distanceDeContact(scene, c, b, cat))[0];
 }
 
 /** Pousse le Test d'attaquant du lanceur `lanceur` d'un Sort Souffle, dont l'applier `souffleDeSort` joue la zone, ou la joue
@@ -8239,13 +8234,21 @@ export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
     // Son tour a fini sous la gratuite précédente (mis hors de combat par la défense, #5992) : `advanceTurn` a levé sa file.
     if (activeCombatant(b2)?.id !== moi.id) return true;
     // L'unité se joue par le GESTE du joueur sur son offre (`availableAttacks` : prix, plafond, Avantage minimal) ;
-    // sans offre ni cible, elle est sautée. LDB 85 l.387 ; LDB 85 l.314
+    // sans offre ni cible, ou de zone quand elle ne vaut pas son prix (`attaqueVoulue`), elle est sautée. LDB 85 l.387 ; LDB 85 l.314
     const maneuverId = moi.pendingFreeAttacks?.shift();
     if (!maneuverId) break;
     const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.def?.id === maneuverId && !o.refus);
-    const cible = offre && cibleDeLaGratuite(get().scene, b2, voileDuLieu(get(), moi), moi, offre, get().catalogue, faitsDuLieu(get));
-    if (!offre || !cible?.pos) continue;
-    jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
+    if (!offre) continue;
+    if (offre.def?.ciblage === 'zone' || attaqueImmediate(offre)) {
+      const input = buildAiInput(moi, get);
+      const geste = attaqueVoulue({ get, moi, input, decision: decisionNotee(input) }, offre.id);
+      if (!geste) continue;
+      jouerLeGesteVoulu(get, moi, geste);
+    } else {
+      const cible = cibleDeLaGratuite(get().scene, b2, voileDuLieu(get(), moi), moi, offre, get().catalogue);
+      if (!cible?.pos) continue;
+      jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
+    }
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
     if (!get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, moi.id))) return true;
   }
@@ -14040,10 +14043,9 @@ function offreDuGeste(get: Get, acteur: Combatant, weaponUid: string | undefined
   return offres.find((o) => !!weaponUid && o.weaponUid === weaponUid) ?? offres.find((o) => o.kind === 'arme');
 }
 
-/** Le geste du joueur qui joue l'offre `offre` de l'actif sur `cible` (#5042) : l'attaque immédiate de zone se lance
- *  (`lancerLAttaqueDeZone`) ; sinon l'offre s'arme (`armerLAttaque`) et la cible se clique, `intentionId` armée. */
+/** Le geste du joueur qui joue l'offre `offre` de l'actif sur `cible` (#5042) : l'offre s'arme (`armerLAttaque`) et la
+ *  cible se clique, `intentionId` armée. */
 function jouerLOffre(get: Get, offre: AttackOption | undefined, cible: Combatant, intentionId?: 'charge'): void {
-  if (offre && attaqueImmediate(offre)) return get().lancerLAttaqueDeZone(offre.id);
   if (offre && (get().battle!.selectedAttack ?? 'arme') !== offre.id) get().armerLAttaque(offre.id);
   get().cliquerLaCase({ ...cible.pos! }, cible.id, { confirm: true, ...(intentionId ? { intentionId } : {}) });
 }

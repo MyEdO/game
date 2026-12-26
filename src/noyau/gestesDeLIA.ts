@@ -71,7 +71,8 @@ import {
 } from './combatFlow';
 import {
   adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
-  distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre,
+  distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
+  type AttackOption,
 } from './combatManeuvers';
 import type { IdDIntimidation } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
@@ -82,7 +83,7 @@ import {
   type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
 } from './monde/ai';
 import {
-  bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, hitProbability, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre,
+  bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, hitProbability, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee,
   opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,
 } from './monde/aiSpellValue';
 import { inBattleId, porteurParId } from './monde/combatants';
@@ -558,21 +559,48 @@ const influencerLesAnimaux: ValeurDuGeste = (x) => parLInfluence(x, 'emprise-sur
 const charmer: ValeurDuGeste = (x) => parLInfluence(x, 'charmer', { skill: { id: 'charme' } }, CALME,
   sensiblesACharmer(x.battle, x.s.scene, voileDuLieu(x.s, x.moi), x.moi, x.cat), () => gainDUnPas(x)).slice(0, 1);
 
+/** L'attaque de trait `o`, dont la manœuvre est `def`, visant `cible` et touchant `atteints` : ce qu'elle vaut, son prix et sa
+ *  fumée compris, le mal fait aux siens pesé `FRIENDLY_FIRE_AVERSION`. LDB 85 l.170, l.318-331 ; CRB 115 l.41, l.118 */
+function noteDeLAttaque(x: Plateau, o: AttackOption, def: ManoeuvreComposee, cible: Combatant, atteints: readonly Combatant[]): Evaluation {
+  const { moi, cat } = x;
+  const indice = attaqueDeCle(traitsPortes(moi, cat), o.id, cat)?.indice;
+  const sur = (jouee: ManoeuvreComposee, touches: readonly Combatant[]): number => valeurDeLaManoeuvre(jouee, moi, touches, { ...x.ops, refEnemy: cible, indice });
+  const siens = (c: Combatant): boolean => !effectivelyHostile(moi, c);
+  const tousComptes = sur(def, atteints);
+  const tort = Math.max(0, sur(def, atteints.filter((c) => !siens(c))) - tousComptes);
+  const fumee = roundsDeLaFumee(moi, def, cat) > 0 ? atteints.reduce((n, c) => n + (siens(c) ? -FRIENDLY_FIRE_AVERSION : 1) * malDeLaFumee(moi, def, c, cat, x.input.lieu), 0) : 0;
+  return {
+    cible, economie: o.cost.action ? 'action' : 'gratuit', valeur: tousComptes - (FRIENDLY_FIRE_AVERSION - 1) * tort + fumee,
+    blessures: () => sur({ ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }, [cible]),
+  };
+}
+
+/** L'attaque de trait immédiate et gratuite, sur tous ceux qu'elle atteint d'ici ; celle qui prend l'Action est à la décision
+ *  (`attaquesDeZone`). LDB 85 l.170 ; CRB 115 l.118 */
+const attaquerEnZone: ValeurDuGeste = (x, { args: { attackId } }) => {
+  const { s, battle, moi, cat } = x;
+  const o = availableAttacks(s.scene, moi, battle, cat).find((a) => a.id === attackId);
+  if (!o?.def || o.cost.action) return [];
+  const { affected } = ciblesDeManoeuvre(s.scene, battle, voileDuLieu(s, moi), moi, o.def, undefined, cat);
+  // Celui qu'elle a le plus de chances de mettre hors de combat dit sa place parmi les gestes.
+  const cible = maxBy(adversairesDe(x.input).filter((c) => affected.some((a) => a.id === c.id)), (c) => -c.wounds.current)?.item;
+  return cible ? [noteDeLAttaque(x, o, o.def, cible, affected)] : [];
+};
+
 /** La manœuvre ciblée d'une attaque de trait, sur chaque adversaire qu'elle atteint d'ici. #7491 ; CRB 115 l.374 */
 const attaquerDuTrait: ValeurDuGeste = (x, { args: { attackId } }) => {
   const { s, battle, moi, cat } = x;
   const o = availableAttacks(s.scene, moi, battle, cat).find((a) => a.id === attackId);
   const def = o?.def;
-  if (!o || !def || !maneuverEffects(def).length) return [];
+  const enfume = !!def && roundsDeLaFumee(moi, def, cat) > 0;
+  if (!o || !def || (!maneuverEffects(def).length && !enfume)) return [];
   const voile = voileDuLieu(s, moi);
-  const indice = attaqueDeCle(traitsPortes(moi, cat), o.id, cat)?.indice;
   return adversairesDe(x.input).flatMap((c): Evaluation[] => {
     if (!c.pos || refusDeCibleDeManoeuvre(s.scene, battle, voile, moi, def, c, cat) || (def.ciblage === 'melee' && !auContact(s.scene, moi, c, cat))) return [];
     const { affected } = ciblesDeManoeuvre(s.scene, battle, voile, moi, def, c, cat);
     if (!affected.some((a) => a.id === c.id)) return [];
-    if (maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((op) => opSansObjet(c, op, { catalogue: cat }))) return [];
-    const surEux = (jouee: ManoeuvreComposee, atteints: readonly Combatant[]): number => valeurDeLaManoeuvre(jouee, moi, atteints, { ...x.ops, refEnemy: c, indice });
-    return [{ cible: c, clic: c, economie: o.cost.action ? 'action' : 'gratuit', valeur: surEux(def, affected), blessures: () => surEux({ ...def, effects: def.effects?.map((e) => ({ ...e, flow: blessuresSeules(e.flow) })) }, [c]) }];
+    if (!enfume && maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((op) => opSansObjet(c, op, { catalogue: cat }))) return [];
+    return [{ ...noteDeLAttaque(x, o, def, c, affected), clic: c }];
   });
 };
 
@@ -864,7 +892,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'manoeuvre-sur-soi': LECTURE,
   'manoeuvre-sur-soi-gratuite': manoeuvrerSurSoi,
   'attaque-trait': attaquerDuTrait,
-  'attaque-zone': LECTURE,
+  'attaque-zone': attaquerEnZone,
   'determination-psychologie': depenserLaDetermination((c) => !!c.psychState?.length, (c, cat) => { spendResolveForPsychImmunity(c, [], cat); }),
   'determination-critique': depenserLaDetermination((c) => !!c.criticalWounds, (c, cat) => poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, '', [], cat)),
   'determination-ivresse': depenserLaDetermination(() => true, (c) => suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, '')),
@@ -976,6 +1004,10 @@ function noter(x: Plateau): NoteDuGeste[] {
 
 /** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 */
 export const offresNotees = (moment: MomentDeLIA): { offre: Offre; gain: number }[] => noter(plateauDe(moment)).map(({ offre, gain }) => ({ offre, gain }));
+
+/** La meilleure façon de jouer l'attaque de trait `attackId` à ce moment, ou `undefined` : elle ne vaut pas son prix. #5042 */
+export const attaqueVoulue = (moment: MomentDeLIA, attackId: string): GesteRetenu | undefined =>
+  maxBy(noter(plateauDe(moment)).filter(({ offre }) => offre.args.attackId === attackId), ({ utilite }) => utilite)?.item.geste;
 
 /** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
  *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
