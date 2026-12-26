@@ -51,6 +51,11 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <fieldset class="ae-formulaire" data-formulaire-du-dedans></fieldset>
   <div data-cap-du-meuble hidden><label class="ae-modele">Cap (degrés)<input type="number" step="any" data-lacet></label>
     <div class="ae-ligne"><button type="button" data-quart-de-tour>Quart de tour</button></div></div>
+  <fieldset class="ae-formulaire" data-lumiere-du-meuble hidden>
+    <legend>Lumière</legend>
+    <label class="ae-modele">Ton<select data-ton-du-meuble></select></label>
+    <label class="ae-modele">Rayon (m, 0 pour éteindre)<input type="number" step="any" min="0" data-rayon-du-meuble></label>
+  </fieldset>
   <button data-retirer-du-dedans hidden>Retirer</button>
   <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire" data-formulaire-du-batiment></fieldset></details>
 </details>`;
@@ -106,6 +111,10 @@ export function monterLInterieur(options: OptionsDInterieur) {
   const formulaireOuvert = chercher<HTMLFieldSetElement>('[data-formulaire-du-dedans]'), formulaireDuBatiment = chercher<HTMLFieldSetElement>('[data-formulaire-du-batiment]');
   const retirer = chercher<HTMLButtonElement>('[data-retirer-du-dedans]'), fixer = chercher<HTMLButtonElement>('[data-fixer-les-volees]');
   const aPoser = chercher<HTMLSelectElement>('[data-meuble-a-poser]'), capDuMeuble = chercher('[data-cap-du-meuble]'), lacet = chercher<HTMLInputElement>('[data-lacet]');
+  const lumiere = chercher<HTMLFieldSetElement>('[data-lumiere-du-meuble]');
+  const ton = chercher<HTMLSelectElement>('[data-ton-du-meuble]'), rayon = chercher<HTMLInputElement>('[data-rayon-du-meuble]');
+  const tons = catalogue['lightTones.json'];
+  ton.innerHTML = '<option value="">Ton du modèle</option>' + tons.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
   aPoser.innerHTML = [...catalogue['props.json']].sort((p, q) => p.label.localeCompare(q.label, 'fr')).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
 
   const auReleve = (p: Point): AuReleve => ({ x: Math.round((p.x * m + o.x) * 1e3) / 1e3, z: Math.round((p.y * m + o.z) * 1e3) / 1e3 });
@@ -339,6 +348,13 @@ export function monterLInterieur(options: OptionsDInterieur) {
     retirer.hidden = !objet && !meuble;
     capDuMeuble.hidden = !meuble;
     if (meuble) lacet.value = String(options.trace.poseDuMeuble(meuble, repere, catalogue).lacet);
+    const modele = meuble && catalogue['props.json'].find((p) => p.id === meuble.decor?.id)?.light;
+    lumiere.hidden = !modele;
+    if (modele) {
+      ton.value = meuble.light?.tone ?? '';
+      rayon.placeholder = `Modèle : ${modele.radiusM} m`;
+      rayon.value = String(meuble.light?.radiusM ?? '');
+    }
   }
 
   let montre: { batiment: Batiment; dedans: Interieur; emprises: Emprise[]; niveau: number; ouverte?: string } | undefined;
@@ -348,7 +364,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     emprise = e;
     const floors = floorsDe(e);
     volet.hidden = !floors;
-    formulaireOuvert.disabled = formulaireDuBatiment.disabled = retirer.disabled = fige;
+    lumiere.disabled = formulaireOuvert.disabled = formulaireDuBatiment.disabled = retirer.disabled = fige;
     if (!actif()) { montre = undefined; return; }
     const b = batiment(), emprises = siennes(b), hauts = Math.max(...emprises.map(floorsDe));
     if (niveau > hauts) niveau = hauts;
@@ -402,6 +418,21 @@ export function monterLInterieur(options: OptionsDInterieur) {
     bouger(b, d, { lacet: vers(options.trace.poseDuMeuble(d, repere, catalogue).lacet) });
   });
   lacet.addEventListener('change', () => { if (lacet.value !== '') tourner(() => Number(lacet.value)); });
+  const reglerLaLumiere = () => options.tenter(() => {
+    const b = batiment(), meuble = meubleOuvert(b)!;
+    const tone = tons.find((t) => t.id === ton.value)?.id;
+    const radiusM = rayon.value === '' ? undefined : rayon.valueAsNumber;
+    if (rayon.validity.badInput || (radiusM !== undefined && (!Number.isFinite(radiusM) || radiusM < 0))) {
+      rayon.value = String(meuble.light?.radiusM ?? '');
+      throw new Error('Le rayon doit être un nombre positif ou nul.');
+    }
+    const suite = { ...meuble };
+    if (tone === undefined && radiusM === undefined) delete suite.light;
+    else suite.light = { ...(tone !== undefined && { tone }), ...(radiusM !== undefined && { radiusM }) };
+    options.ecrireLesDecors(b, options.decors(b).map((d) => d === meuble ? suite : d));
+  });
+  ton.addEventListener('change', reglerLaLumiere);
+  rayon.addEventListener('change', reglerLaLumiere);
   chercher('[data-quart-de-tour]').addEventListener('click', () => tourner((cap) => cap + 90));
   fixer.addEventListener('click', () => options.tenter(() => {
     const b = batiment(), propres = new Set((b.passages ?? []).map((p) => p.id));

@@ -5,10 +5,12 @@
 import {
   Box3,
   BufferGeometry,
+  Color,
   CustomBlending,
   Float32BufferAttribute,
   Matrix4,
   Mesh,
+  type MeshStandardMaterial,
   OneFactor,
   OneMinusSrcAlphaFactor,
   Points,
@@ -20,11 +22,23 @@ import {
 
 /** Un foyer où brûle quelque chose : sa place (m), sa largeur, et `feu` (bûches, braises), `flammeche` (mèche) ou `lampe` (vitres). */
 export interface Foyer { place: Vector3; largeurM: number; genre: 'feu' | 'flammeche' | 'lampe' }
-export interface FoyerPose extends Foyer { abrite: boolean }
+export interface FoyerPose extends Foyer { abrite: boolean; couleur: string }
 
 /** Le nœud d'un GLB qui porte ce qui luit (`gabarit.NOEUD_EMISSIF`), et le genre de foyer de ses matières. */
 const NOEUD_EMISSIF = 'emet';
 const GENRES: Readonly<Record<string, Foyer['genre']>> = { flamme: 'flammeche', vitres: 'lampe', braises: 'feu' };
+
+/** La matière propre à la pose, déjà clonée par le peintre du décor. */
+export function eclairerLaMatiere(matiere: MeshStandardMaterial, couleur: string | undefined, energie: number) {
+  const meche = GENRES[matiere.name] === 'flammeche';
+  if (meche) matiere.visible = couleur !== undefined;
+  matiere.emissiveIntensity = couleur === undefined ? 0 : energie;
+  if (couleur === undefined) return;
+  matiere.color.set(meche ? 0 : couleur);
+  matiere.emissive.set(couleur);
+  matiere.emissiveMap = null;
+}
+
 /** L'écart (m) sous lequel deux morceaux qui luisent sont d'un même foyer : les mèches d'un lustre font chacune le leur. */
 const ECART_M: Readonly<Record<Foyer['genre'], number>> = { flammeche: 0.01, lampe: 0.12, feu: Infinity };
 
@@ -63,8 +77,8 @@ function boites(maillage: Mesh, ecartM: number): Box3[] {
 }
 
 /** Les foyers de `modele` à chacune des `poses`. */
-export const foyersPoses = (modele: readonly Foyer[], poses: readonly Matrix4[], abrite: boolean): FoyerPose[] =>
-  poses.flatMap((pose) => modele.map((f) => ({ ...f, place: f.place.clone().applyMatrix4(pose), abrite })));
+export const foyersPoses = (modele: readonly Foyer[], poses: readonly Matrix4[], abrite: boolean, couleur: string): FoyerPose[] =>
+  poses.flatMap((pose) => modele.map((f) => ({ ...f, place: f.place.clone().applyMatrix4(pose), abrite, couleur })));
 
 /** L'étendue (m) du halo d'un genre de foyer ; celui d'un feu suit sa largeur, et reste au-dessus du plancher qui le porte. */
 const HALO_M = { flammeche: 0.42, lampe: 1, feu: 1.3 };
@@ -74,6 +88,8 @@ const MECHE_M = 0.2;
 const LANGUES = 37, BRAISES = 14;
 /** La largeur (m) du brasero de `hearths.js`, dont les autres feux gardent les proportions. */
 const BRASERO_M = 0.56;
+/** Au-delà de deux largeurs de brasero, les langues se resserrent au cœur et montent plus haut. */
+const GRANDE_VASQUE_M = 2 * BRASERO_M;
 /** Ce qu'une langue cache de ce qui est derrière elle, de 0 à 1 : une flamme se lit devant une pierre qu'elle éclaire. */
 const COUVRE = 0.9;
 /** Ce que la nuit donne au halo d'un foyer abrité, à toute heure. */
@@ -81,22 +97,34 @@ const PENOMBRE = 0.55;
 
 /** Dessine dans `scene` les flammes des `foyers`. */
 export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
-  const places: number[] = [], formes: number[] = [];
-  for (const { place, largeurM, genre, abrite } of foyers) {
+  const places: number[] = [], formes: number[] = [], teintes: number[] = [];
+  for (const { place, largeurM, genre, abrite, couleur } of foyers) {
     const taille = genre === 'feu' ? Math.min(2.1, Math.max(0.35, largeurM / BRASERO_M)) : 1, penombre = abrite ? PENOMBRE : 0;
-    const poser = (id: number, rayon: number) => { places.push(place.x, place.y, place.z); formes.push(id, rayon, taille, penombre); };
+    const feu = genre === 'feu', teinte = new Color(couleur);
+    const grand = feu && largeurM > GRANDE_VASQUE_M;
+    const poser = (id: number, rayon: number, hauteur = taille * 0.57) => {
+      places.push(place.x, place.y, place.z);
+      formes.push(id, rayon, taille, penombre);
+      teintes.push(teinte.r, teinte.g, teinte.b, hauteur);
+    };
     poser(0, HALO_M[genre] * taille);
     if (genre === 'flammeche') poser(-1, MECHE_M);
-    if (genre === 'feu') for (let j = 1; j <= LANGUES + (abrite ? 0 : BRAISES); j++) poser(j, j > LANGUES ? 0.052 : taille);
+    if (!feu) continue;
+    for (let j = 1; j <= LANGUES; j++) {
+      poser(j, taille);
+      if (grand) poser(j - 0.5, taille, taille * 0.9);
+    }
+    if (!abrite) for (let j = 1; j <= BRAISES; j++) poser(LANGUES + j, 0.052);
   }
   const geometrie = new BufferGeometry();
   geometrie.setAttribute('position', new Float32BufferAttribute(places, 3));
   geometrie.setAttribute('forme', new Float32BufferAttribute(formes, 4));
+  geometrie.setAttribute('teinte', new Float32BufferAttribute(teintes, 4));
   const uniforms = { t: { value: 0 }, night: { value: 0 }, hauteur: { value: 1 }, couvre: { value: COUVRE } };
   const matiere = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms,
     vertexShader: `
-      uniform float t,night,hauteur;attribute vec4 forme;
+      uniform float t,night,hauteur;attribute vec4 forme,teinte;
       varying vec3 flamme;varying float langue;
       void main(){
         vec3 p=position;
@@ -107,12 +135,12 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
         if(id>0.){
           float vie=fract(graine+t*(.77+.23*sin(graine))),braise=step(${LANGUES}.5,id);
           langue=1.-braise;
-          p.xz+=k*(vec2(.26*sin(graine),.26*cos(graine))*(1.-vie)+vec2(.06+.17*braise,.042)*vie*vie+.067*sin(1.7*graine+t*6.+7.*vie));
-          p.y+=vie*(k*(.38+.19*sin(graine))+1.15*braise);
+          p.xz+=k*min(1.,k*.57/teinte.w)*(vec2(.26*sin(graine),.26*cos(graine))*(1.-vie)+vec2(.06+.17*braise,.042)*vie*vie+.067*sin(1.7*graine+t*6.+7.*vie));
+          p.y+=vie*(teinte.w*(2.+sin(graine))/3.+1.15*braise);
           r*=(1.-vie)*.42+.034;
-          flamme=mix(vec3(2.6,.9,.12),vec3(.9,.09,.008),sqrt(vie))*pouls;
-        }else if(id<0.){langue=1.;flamme=vec3(1.9,1.12,.36)*pouls;}
-        else flamme=vec3(1.,.345,.052)*(.14+.55*max(night,forme.w))*pouls;
+          flamme=mix(2.6*pow(teinte.rgb,vec3(.82)),.9*pow(teinte.rgb,vec3(1.7)),sqrt(vie))*pouls;
+        }else if(id<0.){langue=1.;flamme=1.9*teinte.rgb*pouls;}
+        else flamme=teinte.rgb*(.14+.55*max(night,forme.w))*pouls;
         vec4 v=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*(v+vec4(0.,0.,.03,0.));
         gl_PointSize=clamp(hauteur*r*projectionMatrix[1][1]*.68/max(.55,-v.z),1.,384.);

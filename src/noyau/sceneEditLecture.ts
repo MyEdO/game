@@ -539,8 +539,10 @@ export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Cata
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;
 
-/** La lumière que l'entité `ent` prend quand l'auteur l'allume : la sienne, ou un rayon de 6 m. */
-export const lumiereAllumee = (ent: SceneEntity): NonNullable<SceneEntity['light']> => ({ ...ent.light, radiusM: ent.light?.radiusM ?? 6 });
+/** Le rayon proposé par l'éditeur à l'allumage, en mètres. */
+export const lumiereAllumee = (ent: SceneEntity, cat: Catalogue) => ({
+  ...ent.light, radiusM: ent.light?.radiusM ?? entreeDe('props', ent.decor?.id, cat)?.light?.radiusM ?? 6,
+});
 
 /** Les caps que l'entité `ent` peut prendre, dans l'ordre horaire (`DIR8_ORDER`) : ceux que son type admet, les
  *  cardinaux seuls pour un décor volumique (`capDecorAdmis`) ou un navire à ponts (`estUnNavireAPonts`). */

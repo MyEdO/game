@@ -8,7 +8,7 @@
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import type {
-  AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
@@ -70,6 +70,7 @@ export interface Visite {
  *  l'emprise que vise l'œil. */
 export interface ApercuDuTrace {
   ville: ReturnType<typeof preparerVilleDuCommun>;
+  habitants?: Habitant[];
   emprises: Emprise[];
   batiments: Batiment[];
   repere: RepereTrace;
@@ -102,15 +103,15 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const autonome = !!visite.ville && visite.releve === false;
   const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
-    visite.ville && !autonome && !apercu ? lireLaVisite(visite.ville, signal) : undefined,
+    visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
   ]);
   signal.throwIfAborted();
   const respirer = respiration(signal);
   await respirer();
-  const rue = ville ? document.createElement('div') : racine;
-  if (ville) {
+  const rue = ville && !apercu ? document.createElement('div') : racine;
+  if (rue !== racine) {
     rue.className = 'rue-de-la-ville';
     racine.append(rue);
   }
@@ -130,7 +131,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
-    const depart = ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
+    const depart = apercu ? vue.case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
     const reglages: Reglages = {
       courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
       actionnerLaPorte(porte, pied) {
@@ -141,13 +142,13 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       },
     };
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
-    if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
+    if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service, auPoste: visite.auPoste }, avancer);
+      ville && ciel && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, climat: ciel.climat, service: visite.service, auPoste: visite.auPoste }, avancer);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);
-    if (ville && ciel) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
+    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {

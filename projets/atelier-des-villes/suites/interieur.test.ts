@@ -119,6 +119,36 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.decors()).toEqual([]);
   });
 
+  it('règle la lumière du meuble seul, la déplace et revient au modèle sans changer la pose', () => {
+    const lumiere = m.cadre.querySelector<HTMLFieldSetElement>('[data-lumiere-du-meuble]')!;
+    const ton = lumiere.querySelector('select')!, rayon = lumiere.querySelector('input')!;
+    const changer = (champ: HTMLSelectElement | HTMLInputElement, valeur: string) => {
+      champ.value = valeur;
+      champ.dispatchEvent(new Event('change'));
+    };
+    poser('table', 1, 1);
+    expect(lumiere.hidden).toBe(true);
+    poser('chandelier', 3, 2);
+    const [voisin, lampe] = m.decors();
+    expect(lumiere.hidden).toBe(false);
+    expect([...ton.options].slice(1).map((o) => o.value)).toEqual(catalogue['lightTones.json'].map((t) => t.id));
+    changer(ton, 'flamme-argentee');
+    expect(m.decors()[1]).toEqual({ ...lampe, light: { tone: 'flamme-argentee' } });
+    changer(rayon, '0');
+    expect(m.decors()[1].light).toEqual({ tone: 'flamme-argentee', radiusM: 0 });
+    changer(rayon, '4.5');
+    m.interieur.tirer(0, { x: 2.5, y: 1.2 });
+    expect(m.decors()[1].light).toEqual({ tone: 'flamme-argentee', radiusM: 4.5 });
+    expect(pose(1)).toMatchObject({ x: 105, z: 202.4 });
+    const deplace = pose(1);
+    changer(ton, '');
+    expect(m.decors()[1].light).toEqual({ radiusM: 4.5 });
+    changer(rayon, '');
+    expect(m.decors()[1]).not.toHaveProperty('light');
+    expect(pose(1)).toEqual(deplace);
+    expect(m.decors()[0]).toBe(voisin);
+  });
+
   it('un meuble ne se pose ni ne se tire hors des murs', () => {
     expect(() => poser('table', 5, 1.4)).toThrow('Restez entre les murs');
     poser('table', 2, 1.4);

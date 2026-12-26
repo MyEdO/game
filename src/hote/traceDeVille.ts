@@ -7,6 +7,7 @@ import type * as Noyau from '../noyau/index';
 
 /** Les opérations du tracé, sous leurs noms et leurs signatures du noyau. */
 export type OperationsDuTrace = Pick<typeof Noyau,
+  | 'entreeDe' | 'estFormeDeTete' | 'formeDeTeteSchema' | 'libelleDeValeur' | 'lireLesHorairesDeVille' | 'pieceRacine'
   | 'axeDuPortail' | 'completerParallelogramme' | 'couperEmprise' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
   | 'segmentsDeToit' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes' | 'maisonsConfondues'
   | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'MODELES_DE_VITRAIL' | 'fichierEnseigneSchema' | 'verifierLesTraces' | 'lireEmprises' | 'hauteurAuxNiveaux'

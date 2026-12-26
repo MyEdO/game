@@ -4,6 +4,8 @@
  *  problème signalé emporte la ville telle que l'Atelier la tient. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pageDAtelierDeVille } from '../../../hotes/pions/pageDAtelierDeVille';
+import * as immersion from '../../../hotes/pions/immersion';
+import { mapLights } from '../../../src/noyau/monde/vision';
 import { SIGNALER } from '../../../hotes/pions/signalement';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
 import { lireLeSignalement } from '../../../src/hote/signalement';
@@ -40,6 +42,55 @@ describe('page de l’Atelier des villes', () => {
     expect(alerte?.textContent).toContain('Ville inconnue : scenario-du-port');
     expect(alerte?.querySelector('a')?.getAttribute('href')).toBe('?');
     expect(vi.mocked(fetch).mock.calls.map(([chemin]) => chemin)).toEqual(['vues/villes.json']);
+  });
+
+  it.each([404, 500])('lecture des habitants en HTTP %i lors de l’ouverture de l’aperçu', async (status) => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('fetch', vi.fn(async (chemin: string) => {
+      if (chemin === 'vues/villes.json') return Response.json(SERVIES);
+      if (chemin === 'port/releve/atelier.json') return Response.json({ pixelVersMonde: [[1, 0, 0], [0, 1, 0]], centre: { x: 0, z: 0 }, largeur: 10 });
+      if (chemin === 'villes/port/habitants') return new Response(null, { status });
+      throw new Error(chemin);
+    }));
+    const ville = documentDeVille([maison('a', [4, 4, 12, 10])]);
+    const depot = async () => ({ ville, ecriture: { ouvrir() {}, geste() {}, envoyer() {}, suivre() {} } });
+    const ouverture = vi.spyOn(immersion, 'ouvrirLaScene').mockRejectedValue(new Error('Arrêt avant rendu'));
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'port', selection: 'a', depot });
+    document.querySelector<HTMLButtonElement>('[data-voir]')!.click();
+    const volet = document.querySelector<HTMLDetailsElement>('[data-habitants]')!;
+    if (status === 404) {
+      await vi.waitFor(() => expect(ouverture).toHaveBeenCalledOnce());
+      expect(ouverture.mock.calls[0][6]!.habitants).toBeUndefined();
+      expect(volet.hidden).toBe(true);
+    } else {
+      await vi.waitFor(() => expect(document.querySelector('.apercu-du-trace [role="alert"]')?.textContent).toContain('HTTP 500'));
+      expect(ouverture).not.toHaveBeenCalled();
+      expect(volet.hidden).toBe(false);
+    }
+  });
+
+  it('l’aperçu éclaire avec le ton choisi dans le volet et le rayon du modèle', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const ville = documentDeVille([maison('a', [4, 4, 12, 10])]);
+    ville.secteurs[0].decors.push({ id: 'lampe', kind: 'prop', decor: { id: 'chandelier' }, pos: { x: 4, y: 3 } });
+    const depot = async () => ({ ville, ecriture: { ouvrir() {}, geste() {}, envoyer() {}, suivre() {} } });
+    const ouverture = vi.spyOn(immersion, 'ouvrirLaScene').mockRejectedValue(new Error('Arrêt avant rendu'));
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot });
+    const volet = document.querySelector<HTMLDetailsElement>('[data-interieur]')!;
+    volet.open = true;
+    volet.dispatchEvent(new Event('toggle'));
+    volet.querySelector<HTMLButtonElement>('[data-dedans-id="lampe"]')!.click();
+    const ton = volet.querySelector<HTMLSelectElement>('[data-ton-du-meuble]')!;
+    ton.value = 'flamme-argentee';
+    ton.dispatchEvent(new Event('change'));
+    document.querySelector<HTMLButtonElement>('[data-voir]')!.click();
+    const apercu = ouverture.mock.calls[0][6]!.ville;
+    expect(apercu.ville.secteurs[0].decors[0].light).toEqual({ tone: 'flamme-argentee' });
+    const partie = apercu.ouvrir();
+    try {
+      const { scene, catalogue } = partie.etat();
+      expect(mapLights(scene!, catalogue)).toMatchObject([{ srcId: 'lampe', tone: 'flamme-argentee', radiusTiles: 5 }]);
+    } finally { partie.fermer(); }
   });
 
   it('un problème signalé emporte la ville telle qu’elle est tracée, que l’Atelier rouvre à l’identique', async () => {

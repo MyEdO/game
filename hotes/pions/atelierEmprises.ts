@@ -293,6 +293,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <span class="ae-ronde">Chemin de ronde</span><span class="ae-barrage">Herses et chaînes</span>
           </small>
         </details>` : ''}
+        <details data-habitants hidden><summary>Habitants</summary></details>
         <details><summary>Image et calage</summary>
           <div class="ae-ligne"><button data-image>Charger…</button><button data-original>Plan initial</button></div>
           <input type="file" data-fond accept="image/*" hidden>
@@ -2179,7 +2180,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const modificateurs = new Set(['shift', ' ', 'p', 'r', 'd', 'a']);
   function clavier(ev: KeyboardEvent) {
     if (!cadre.isConnected || !cadre.getClientRects().length) return;
-    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications]')) return;
+    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications], [data-habitants]')) return;
     const touche = ev.key.toLowerCase();
     const commande = ev.ctrlKey || ev.metaKey;
     if (commande && (touche === 'z' || touche === 'y')) {

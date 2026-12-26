@@ -440,7 +440,8 @@ export {
   type CoqueDeLaScene,
   type StationDeNavire,
 } from './planDeNavire';
-export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schemas/grammaire/valeurs';
+export { libelleDeValeur } from '../data/schemas/grammaire/meta';
+export { formeDeTeteSchema, formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schemas/grammaire/valeurs';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';

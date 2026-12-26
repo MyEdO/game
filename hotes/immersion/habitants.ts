@@ -9,6 +9,7 @@ import {
   pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
+import { dansLeGroupe, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
@@ -17,7 +18,7 @@ import { lireLeReleve } from './releve';
 
 type Point = { x: number; z: number };
 type Pose = Point & { lacet?: number };
-interface Habitant extends CoiffureEtPieces {
+export interface Habitant extends CoiffureEtPieces {
   id: string;
   nom: string;
   metier: string;
@@ -33,7 +34,7 @@ interface Habitant extends CoiffureEtPieces {
   emploi?: EmploiEnArmes;
   repliques: string[];
 }
-interface Modele {
+export interface Modele {
   id: string;
   fichier: string;
   sha256?: string;
@@ -51,6 +52,7 @@ export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
 interface Options {
   cat: Catalogue;
+  habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
   seuils: ReadonlySet<string>;
   stationnement: (x: number, z: number) => boolean;
@@ -258,10 +260,6 @@ function listeDePieces(valeur: unknown, cat: Catalogue): valeur is string[] {
   return Array.isArray(valeur) && valeur.every((id) => typeof id === 'string' && !!pieceRacine(id, cat));
 }
 
-function dansLeGroupe({ cle }: Portee, pieces: readonly string[]) {
-  return cle.champ === 'piece' && (pieces.includes(cle.id) || (cle.racine !== undefined && pieces.includes(cle.racine)));
-}
-
 function habiller(corps: Object3D, modele: string, portees: readonly Portee[], cat: Catalogue) {
   const coiffures = new Map<string, Mesh[]>(), pieces = new Map<string, Mesh[]>();
   let defaut: string | undefined;
@@ -313,6 +311,7 @@ function habiller(corps: Object3D, modele: string, portees: readonly Portee[], c
   for (const { cle } of portees) {
     if (cle.champ === 'piece') montrer(pieces.get(cle.id) ?? (cle.racine ? pieces.get(cle.racine) : undefined), cle.id);
   }
+  return { coiffures: [...coiffures.keys()], pieces: [...pieces.keys()] };
 }
 
 /** Le demi-angle (rad) de chaque articulation d'un corps assis, autour de x puis de z. */
@@ -418,16 +417,11 @@ function liberer(glb: GLTF) {
   for (const texture of textures) texture.dispose();
 }
 
-export async function installerLesHabitants(racine: HTMLElement, camera: PerspectiveCamera, monde: Group, base: string, signal: AbortSignal, options: Options) {
-  const population = await lireLeReleve<Habitant[]>(base + '/habitants.json', signal);
-  const catalogue = population.length
-    ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
-  signal.throwIfAborted();
-  const adresses = new Map(options.adresses.map((a) => [a.id, a]));
+export function modelesDesHabitants(population: Habitant[], catalogue: { modeles: Modele[] }, cat: Catalogue) {
   for (const modele of catalogue.modeles) {
     const groupes = modele.groupesDePieces;
     if (groupes !== undefined && (!Array.isArray(groupes) || !groupes.length || groupes.some((g) =>
-      !g || !listeDePieces(g.pieces, options.cat) || !g.pieces.length || new Set(g.pieces).size !== g.pieces.length
+      !g || !listeDePieces(g.pieces, cat) || !g.pieces.length || new Set(g.pieces).size !== g.pieces.length
       || (g.obligatoire !== undefined && typeof g.obligatoire !== 'boolean')))) {
       const habitants = population.filter((f) => f.modele === modele.id).map((f) => f.id);
       throw new Error('Groupes de pièces invalides pour ' + [modele.id, ...habitants].join(' · '));
@@ -437,7 +431,57 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       throw new Error('Catalogue des formes de tête invalide pour ' + modele.id);
     }
   }
-  const modeles = new Map(catalogue.modeles.map((m) => [m.id, m]));
+  return new Map(catalogue.modeles.map((m) => [m.id, m]));
+}
+
+export function verifierHabitant(fiche: Habitant, modeles: ReadonlyMap<string, Modele>, cat: Catalogue) {
+  const { palette, coiffure, pieces, variantesPieces } = fiche;
+  const choix = lireCoiffureEtPieces({ coiffure, pieces, variantesPieces }, cat);
+  if (!choix.ok) {
+    const raisons = choix.fautes.map((f) => f.chemin.join('.') + ' : ' + f.message);
+    throw new Error('Garde-robe invalide pour ' + fiche.id + ' : ' + raisons.join(' · '));
+  }
+  const portees = porteesDeCoiffureEtPieces(choix.valeur, cat);
+  if (palette !== undefined && (!estObjet(palette)
+    || Object.entries(palette).some(([nom, couleur]) => !EMPLACEMENTS.includes(nom)
+      || typeof couleur !== 'string' || !/^#[0-9a-f]{6}$/i.test(couleur)))) {
+    throw new Error('Palette invalide pour ' + fiche.id);
+  }
+  for (const part of ['largeurRelative', 'teteRelative'] as const) {
+    const valeur = fiche[part];
+    if (valeur !== undefined && (!Number.isFinite(valeur) || valeur <= 0)) throw new Error(part + ' invalide pour ' + fiche.id);
+  }
+  const modele = modeles.get(fiche.modele);
+  if (!modele) throw new Error('Modèle inconnu pour ' + fiche.id);
+  if (fiche.formesDeTete !== undefined) {
+    const formes = formesDeTeteSchema.safeParse(fiche.formesDeTete);
+    if (!formes.success) throw new Error('Formes de tête invalides pour ' + fiche.id + ' : ' + formes.error.message);
+  }
+  const refus = incompatibiliteDuModele(fiche.id, modele, portees, fiche.formesDeTete);
+  if (refus) throw new Error(refus);
+  return { modele, portees };
+}
+
+function cheminDuModele(base: string, modele: Modele) {
+  return base + '/habitants/' + modele.fichier + (modele.sha256 ? '?v=' + modele.sha256 : '');
+}
+
+export async function gardeRobeDuModele(base: string, modele: Modele, cat: Catalogue) {
+  const glb = await new GLTFLoader().loadAsync(cheminDuModele(base, modele));
+  try {
+    return habiller(glb.scene, modele.id, [], cat);
+  } finally {
+    liberer(glb);
+  }
+}
+
+export async function installerLesHabitants(racine: HTMLElement, camera: PerspectiveCamera, monde: Group, base: string, signal: AbortSignal, options: Options) {
+  const population = options.habitants ?? await lireLeReleve<Habitant[]>(base + '/habitants.json', signal);
+  const catalogue = population.length
+    ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
+  signal.throwIfAborted();
+  const adresses = new Map(options.adresses.map((a) => [a.id, a]));
+  const modeles = modelesDesHabitants(population, catalogue, options.cat);
   const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
   /** La cote du sol sous un habitant, ou celle de son poste quand elle s'en écarte. */
@@ -453,38 +497,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     return rang;
   };
   const voisins = population.map((fiche, i) => {
-    const { palette, coiffure, pieces, variantesPieces } = fiche;
-    const choix = lireCoiffureEtPieces({ coiffure, pieces, variantesPieces }, cat);
-    if (!choix.ok) {
-      const raisons = choix.fautes.map((f) => f.chemin.join('.') + ' : ' + f.message);
-      throw new Error('Garde-robe invalide pour ' + fiche.id + ' : ' + raisons.join(' · '));
-    }
-    const portees = porteesDeCoiffureEtPieces(choix.valeur, cat);
-    if (palette !== undefined && (!estObjet(palette)
-      || Object.entries(palette).some(([nom, couleur]) => !EMPLACEMENTS.includes(nom)
-        || typeof couleur !== 'string' || !/^#[0-9a-f]{6}$/i.test(couleur)))) {
-      throw new Error('Palette invalide pour ' + fiche.id);
-    }
-    for (const part of ['largeurRelative', 'teteRelative'] as const) {
-      const valeur = fiche[part];
-      if (valeur !== undefined && (!Number.isFinite(valeur) || valeur <= 0)) throw new Error(part + ' invalide pour ' + fiche.id);
-    }
-    const modele = modeles.get(fiche.modele);
-    if (!modele) throw new Error('Modèle inconnu pour ' + fiche.id);
-    for (const groupe of modele.groupesDePieces ?? []) {
-      const nombre = portees.filter((p) => dansLeGroupe(p, groupe.pieces)).length;
-      if (nombre > 1 || (groupe.obligatoire && !nombre)) {
-        const regle = groupe.obligatoire ? 'exactement une pièce' : 'au plus une pièce';
-        throw new Error('Garde-robe invalide pour ' + fiche.id + ' : ' + regle + ' parmi ' + groupe.pieces.join(', '));
-      }
-    }
-    if (fiche.formesDeTete !== undefined) {
-      const formes = formesDeTeteSchema.safeParse(fiche.formesDeTete);
-      if (!formes.success) throw new Error('Formes de tête invalides pour ' + fiche.id + ' : ' + formes.error.message);
-      for (const nom of Object.keys(fiche.formesDeTete)) {
-        if (!modele.formesDeTete?.includes(nom)) throw new Error('Forme de tête indisponible pour ' + fiche.id + ' : ' + nom);
-      }
-    }
+    const { modele, portees } = verifierHabitant(fiche, modeles, cat);
     const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
     return {
       fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
@@ -524,8 +537,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     const charge: Chargement = charges.get(modele.id) ?? { delaiMs: 0, repriseMs: 0 };
     if (!charge.promesse) {
       if (performance.now() < charge.repriseMs) return;
-      const version = modele.sha256 ? '?v=' + modele.sha256 : '';
-      charge.promesse = chargeur.loadAsync(base + '/habitants/' + modele.fichier + version);
+      charge.promesse = chargeur.loadAsync(cheminDuModele(base, modele));
       charges.set(modele.id, charge);
       void charge.promesse.catch((erreur: unknown) => {
         if (vie.signal.aborted) return;

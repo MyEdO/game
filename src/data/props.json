@@ -53040,7 +53040,7 @@
     "solid": true,
     "light": {
       "radiusM": 18,
-      "tone": "flamme"
+      "tone": "flamme-argentee"
     },
     "volume": {
       "capIdentite": "S",
