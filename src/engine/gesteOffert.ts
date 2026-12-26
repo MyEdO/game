@@ -5,14 +5,14 @@
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { CodexTarget } from './ruleRefs';
-import { memeSource, passifsRecus } from './suspension';
+import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
 import { getTestPolicy } from './testPolicy';
 import { extendedTestStep } from './tests';
 import type { GameOp, PassiveMod } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { passiveMods } from './trauma';
+import { passifsSubis, passiveMods } from './trauma';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
 
@@ -33,12 +33,12 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
-/** Le geste du passif `m` que `c` reçoit d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 */
+/** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 ; ADE I 04 l.125 */
 function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
   if (op.op !== 'gesteOffert' || !src) return [];
-  const { flow, cout, viseUnAdversaire } = op, source = sourceDuCodex(src);
+  const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
   return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
-    label, bonus: 0, duration, gesteOffert: { flow, ...(cout ? { cout } : {}), ...(viseUnAdversaire ? { viseUnAdversaire } : {}) }, ...(source ? { source } : {}),
+    label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
     ...(src.category === 'spells' ? { sourceSpellId: src.id, ...(de === undefined ? {} : { spell: { spellId: src.id, casterId: de, label } }) } : {}),
   } }];
 }
@@ -65,7 +65,7 @@ const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[]
 });
 
 /** Les gestes qu'offrent à `c` ses effets, un par source, celui de l'effet qui dure le plus longtemps, aucun d'une séquelle qu'il n'a plus
- *  (`gesteOffert.sequelle`), puis ceux des passifs qu'il reçoit d'une autre source (`passifsRecus`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
+ *  (`gesteOffert.sequelle`), puis ceux de ses passifs et de ceux qu'on lui projette (`passifsSubis`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
 export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
@@ -79,7 +79,7 @@ export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProces
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
-  for (const geste of [...passifsRecus(c).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
+  for (const geste of [...passifsSubis(c, cat).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 

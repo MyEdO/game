@@ -44,6 +44,7 @@ import type { Jeu } from './etat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { predictionDeLaFiche } from './ficheDuPorteur';
 import type { Get, Set } from './flowTypes';
+import { ouvrirDialogue } from './dialogue';
 import { lieuxALaRonde, naturelsALaRonde } from './milieuxDeLaCarte';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { acteursEnJeu, inBattleId } from './monde/combatants';
@@ -55,6 +56,7 @@ import { actionsAuthorees } from './monde/usable';
 import { ownsLocal } from './netOwnership';
 import { objetsPerdus, porteurDuLot } from './objetsAuSol';
 import { ambitionsDuPorteur } from './partyFlow';
+import { personnesRencontrees } from './personneChoisie';
 import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { caseDuRegard } from './visionState';
 import { lieuDuGroupe, nomDuLieu, tailleDuLieu } from './worldMap';
@@ -179,11 +181,18 @@ function mortDe(s: EtatLu, c: Combatant, champs: Revelation['champs'] = []): Mor
   };
 }
 
+/** Les corps en jeu et ceux de la scène que nul combat ne mène, chacun à sa case. */
+function corpsDeLaScene(s: EtatLu): Combatant[] {
+  const acteurs = acteursEnJeu(s).map((c): Combatant => (s.battle || !s.party.some((h) => h.id === c.id) ? c : { ...c, pos: s.partyPos }));
+  return [...acteurs, ...(s.scene?.entities ?? []).filter((e) => e.kind === 'personnage' && !acteurs.some((c) => c.id === e.id))
+    .flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? [])];
+}
+
 /** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.465 */
 function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number): Combatant[] {
   const { scene, catalogue } = s, centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
-  return acteursEnJeu(s).filter((c) => c.dead && c.deces && c.pos && rangDuMois(s.gameTime, catalogue) - rangDuMois(c.deces.a ?? s.gameTime, catalogue) <= mois
+  return corpsDeLaScene(s).filter((c) => c.dead && c.deces && c.pos && rangDuMois(s.gameTime, catalogue) - rangDuMois(c.deces.a ?? s.gameTime, catalogue) <= mois
     && distanceDeCombat(scene, { ...porteur, pos: centre }, c, catalogue) <= porteeEnCases(metres, echelleDe(scene)));
 }
 
@@ -192,11 +201,7 @@ function vivantsAutour(s: EtatLu, porteur: Combatant, metres: number): (Combatan
   const { scene, catalogue } = s;
   const centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
-  const aLaCase = (c: Combatant): Combatant => (s.battle || !s.party.some((h) => h.id === c.id) ? c : { ...c, pos: s.partyPos });
-  const acteurs = acteursEnJeu(s).map(aLaCase);
-  const deLaScene = scene.entities.filter((e) => e.kind === 'personnage' && !acteurs.some((c) => c.id === e.id))
-    .flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? []);
-  return [...acteurs, ...deLaScene].flatMap((c) => (c.id === porteur.id || c.dead || !c.pos
+  return corpsDeLaScene(s).flatMap((c) => (c.id === porteur.id || c.dead || !c.pos
     || distanceDeCombat(scene, { ...porteur, pos: centre }, c, catalogue) > porteeEnCases(metres, echelleDe(scene)) ? [] : [{ ...c, pos: c.pos }]));
 }
 
@@ -296,7 +301,7 @@ function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, { ver
 }
 
 /** Le premier indice de la scène que le groupe ignore : au dialogue de `cible`, sinon ailleurs dans la scène. */
-function indiceSuivant(s: Jeu, cible: Combatant) {
+function indiceSuivant(s: Pick<Jeu, 'clues' | 'campaignNarratif' | 'scene'>, cible: Pick<Combatant, 'id'>) {
   const { clues, campaignNarratif, scene } = s;
   const connu = indiceDuNarratif(campaignNarratif);
   for (const lieu of [dialogueDe(s, cible.id), scene?.dialogues, scene?.triggers, scene?.entities]) {
@@ -308,9 +313,25 @@ function indiceSuivant(s: Jeu, cible: Combatant) {
   return undefined;
 }
 
-/** Les PNJ de la scène, hors rencontre, que le groupe connaît (`pnjsEnVue`) et que `spell` peut viser : il révèle une personne. */
+/** Les PNJ de la scène, hors rencontre, que le groupe connaît (`pnjsEnVue`) et que `spell` peut viser : il révèle une personne, la fait parler ou la détourne de lui. */
 export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combatant[] =>
-  (opsRetenues(spell.effects, (n) => n.op === 'reveler' && n.quoi === 'personne').next().done ? [] : pnjsEnVue(s));
+  (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
+
+/** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
+ *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; ADE I 04 l.125 */
+function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
+  const s = get(), loin = connu === undefined ? undefined : personnesRencontrees(s, {}, lanceur).find((p) => p.id === connu);
+  const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? nomEnVue(s, cible.id) ?? nomDe(cible);
+  const dialogue = connu !== undefined && !loin ? undefined : dialogueDe({ scene }, id);
+  if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.kind === 'heros') {
+    set({ dialogue: ouvrirDialogue(s, dialogue, id, loin && loin.scene.id !== s.scene?.id ? loin.scene.id : undefined) });
+    return { quoi: 'parole', nom };
+  }
+  const effet = connu !== undefined && !loin ? undefined : indiceSuivant({ ...s, scene }, { id });
+  if (!effet) return { quoi: 'parole', nom, muette: true };
+  nePeutPasDifferer(applyEffects(get, set, [effet], undefined, undefined, { heroId: lanceur.id }), 'revelation.parole');
+  return { quoi: 'parole', nom };
+}
 
 /** Révèle les portes dissimulées à `metres` au plus de `porteur`, sans Test, et rend leur nombre. VDM 07 l.353 */
 export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metres: number): number {
@@ -378,6 +399,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           const nature = garanti(op.nature, op.op, 'nature des lieux');
           return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature), km: Math.round(quantite / 100) / 10 })];
         }
+        case 'parole': return [dire(faireParler(get, set, lanceur, cible, op.connu))];
         case 'passages': return [dire({ quoi: 'passages', nombre: revelerLesPassages(get, set, cible, quantite), metres: quantite })];
       }
     },

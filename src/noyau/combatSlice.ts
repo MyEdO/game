@@ -120,6 +120,7 @@ import {
   rentrerDansLOrdre,
   sortirDeLOrdre,
   resolveMovement,
+  refusDuPrudent,
   retenuParLaPeur,
   etapeDeCourse,
   markActed,
@@ -719,13 +720,13 @@ function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteu
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
     : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(portes, id, s.gameTime) ?? null;
-  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
+  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, s.gameTime, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
 /** Les gestes que les effets de `porteurId` et de la coque qui le porte lui offrent (`gestesAuGreDe`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), presentsHorsCombat(s)).map((cible) => ({
+  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.gameTime, presentsHorsCombat(s)).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];
@@ -1517,6 +1518,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (sautArme(intentionId)) {
         const verdict = sautVersLaCase(get, active, pt);
         if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
+        const prudence = refusDuPrudent(get, active, { saut: true });
+        if (prudence) return void refuserGeste(get, set, prudence);
         if (retenuParLaPeur(get, set, active, verdict.saut.arrivee, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })) return;
         return void jouerLeSaut(get, set, active, verdict.saut);
       }
@@ -1532,6 +1535,8 @@ export function createCombatSlice(get: Get, set: Set) {
         get().effacerLApercu();
         return;
       }
+      const prudence = refusDuPrudent(get, active, { chemin: movement.path });
+      if (prudence) return void refuserGeste(get, set, prudence);
       // Peur (LDB 21 l.27) : `retenuParLaPeur`. L'intention rejoue le clic BRUT (`pt`) après le Test →
       // `cliquerLaCaseDuCombat` re-résout l'escalier ; le contrôle, lui, porte sur la destination réelle (`dest`).
       const fearGateBlocks = (): boolean =>

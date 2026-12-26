@@ -727,14 +727,16 @@ export function releveDeRound(get: Get, actor: Combatant): ActorView[] {
     : [];
 }
 
-/** Verdict `cibleEnVue` de `actor` sur la cible que retient le Sort de son effet `actif` (op `localisationVisee`), vivante et en
- *  Ligne de Vue ; `undefined` si son Sort n'en retient aucune. PDTC 27 l.63 */
+/** Verdict `cibleEnVue` de `actor` sur la cible que retient le Sort de son effet `actif` (op `localisationVisee`), à défaut sur qui l'a
+ *  lancé, vivant et en Ligne de Vue ; `undefined` hors d'un Sort. PDTC 27 l.63 ; LDB 43 l.129 */
 function cibleDuSortEnVue(get: Get, actor: Combatant, actif: ActiveEffect | undefined): CibleEnVue | undefined {
   const { battle, scene, catalogue: cat } = get();
   const retenue = !actif?.sourceSpellId ? undefined : effetsAgissants(actor).filter((e) => e.sourceSpellId === actif.sourceSpellId)
     .flatMap((e) => e.passive ?? []).find((op) => op.op === 'localisationVisee');
-  if (!battle || !scene || !retenue) return undefined;
-  const vue = [...sourcesEnVue(battle, scene, voileDuLieu(get(), actor), actor, (c) => c.id === retenue.cibleDuSort && !c.dead, cat)][0];
+  const autre = retenue?.cibleDuSort ?? (actif && lancerDe(actif)?.casterId);
+  if (!battle || !scene || autre === undefined) return undefined;
+  if (autre === actor.id) return { present: true, hostile: false };
+  const vue = [...sourcesEnVue(battle, scene, voileDuLieu(get(), actor), actor, (c) => c.id === autre && !c.dead, cat)][0];
   return { present: !!vue, hostile: !!vue && campOf(vue) !== campOf(actor) };
 }
 

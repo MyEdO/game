@@ -966,8 +966,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     };
   };
   const contexteDuSlot = (s2: Jeu, a: Combatant | undefined, slot: Slot, p2: P): ReturnType<typeof contexteDuJet> => {
-    const { contexte, psych, domaine, menace, vsStatus, competenceAdverse, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'vsStatus' | 'competenceAdverse' | 'enDefense'>;
-    return contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, vsStatus, competenceAdverse, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
+    const { contexte, psych, domaine, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
+    return contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
   };
   /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
    *  `null` : le dé n'est pas un Test. */

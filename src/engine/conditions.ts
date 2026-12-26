@@ -1581,9 +1581,9 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
 function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): EtatTestCtx | null {
-  const { teste, contexte, psych, domaine, menace, attaque } = jet;
+  const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace,
+    skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
   };
 }

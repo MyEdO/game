@@ -25,7 +25,7 @@ import { applyOps } from '../engine/ops';
 import { fromBrass, toBrass } from '../engine/money';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { poserLesDes } from '../engine/desDesTests.testkit';
+import { poserLesDes, rendreLesDes } from '../engine/desDesTests.testkit';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
@@ -33,6 +33,12 @@ import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { battleRng, seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { applyCast, effectiveSpellOf } from './combatFlow';
+import { optionsAdmises } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
+import { jet } from './sortsJoues.testkit';
 import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
@@ -478,6 +484,25 @@ describe('le recherché caché', () => {
       return [issues(), (heros(banc, 'l1').activeEffects ?? []).some((e) => e.effects)];
     };
     expect([debusquer(0, 1), debusquer(0, 60), debusquer(1, 60)]).toEqual([[['piste', 'debusque'], false], [['piste'], true], [['piste', 'debusque'], false]]);
+  });
+
+  it.each([[undefined, false], ['chasser/r1', true]] as const)('Seigneur de la chasse, la proie désignée « %s » : un Pistage à 90 trouve sa trace : %s (LDB 43 l.206)', (proie, trouve) => {
+    const { banc, limiers, issues } = traqueCachee();
+    banc.setState((s) => ecrireActeur(s, 'l1', (h) => ({ ...h, skills: [{ id: 'pistage', characteristic: 'initiative' as const, advances: 10 }] })));
+    poserLesDes({ ragot: [1] });
+    jouerLeTour(banc);
+    placer(banc, limiers, A);
+    if (proie) {
+      const l1 = heros(banc, 'l1'), cat = banc.getState().catalogue;
+      const { effects } = garanti(entreeDe('spells', 'seigneur-de-la-chasse', cat), 'sort', 'Seigneur de la chasse');
+      const offertes = effects?.kind === 'choix' ? optionsAdmises(effects.options, l1, l1, cat, faitsDuLieu(banc.getState)) : [];
+      expect(offertes.map((o) => o.id)).toContain(proie);
+      const spell = garanti(effectiveSpellOf({ spellId: 'seigneur-de-la-chasse', effetAuChoix: proie } as Parameters<typeof effectiveSpellOf>[0], l1, cat), 'sort', 'Seigneur de la chasse');
+      applyCast(banc.getState, banc.setState, l1, [l1], spell, jet(0), false, undefined, {});
+    }
+    rendreLesDes();
+    lesDesA(9, 90, () => jouerLeTour(banc));
+    expect(issues()).toEqual(trouve ? ['piste', 'debusque'] : ['piste']);
   });
 
   it('se garde caché à la sauvegarde, avec sa piste', () => {

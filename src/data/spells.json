@@ -1884,8 +1884,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "radius",
+      "meters": 20
     },
     "duration": {
       "kind": "rounds",
@@ -1914,13 +1915,48 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Bruits : Vous créez de petits bruits, discrets et indistincts qui résonnent comme s'ils émanaient d'un endroit particulier situé à portée, sans tenir compte de la Ligne de Vue."
+                "op": "zone",
+                "shape": "disc",
+                "radiusMeters": 1
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "foeInLoS"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "tourImpose",
+                  "geste": "rejoindre",
+                  "qui": "point",
+                  "durationRounds": 1
+                }
+              ]
+            }
           }
         }
       ]
@@ -1961,19 +1997,85 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "target",
+                "on": "caster",
                 "ops": [
                   {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 1
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force-mentale",
+                        "difficulty": "accessible"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "deplacerLaZone"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
                     "op": "narrative",
-                    "text": "While the Spell is active, you may control the sounds by passing an **Average (+2 SL) Willpower** Test. A success allows you to move the sounds to another point within range, or to increase or decrease their volume."
+                    "text": "or to increase or decrease their volume."
                   }
                 ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "foeInLoS"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "tourImpose",
+                      "geste": "rejoindre",
+                      "qui": "point",
+                      "durationRounds": 1
+                    }
+                  ]
+                }
               }
             }
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : le son porte à 20 mètres ; l’adversaire qui l’entend et ne voit aucun ennemi y va voir pendant 1 Round, #6255."
   },
   {
     "id": "choc",
@@ -3754,8 +3856,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "radius",
+      "meters": 20
     },
     "duration": {
       "kind": "rounds",
@@ -3784,13 +3887,48 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Murmures : Vous projetez votre voix vers un point situé à une distance en mètres égale à votre Force Mentale, sans tenir compte de la Ligne de vue."
+                "op": "zone",
+                "shape": "disc",
+                "radiusMeters": 1
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "foeInLoS"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "tourImpose",
+                  "geste": "rejoindre",
+                  "qui": "point",
+                  "durationRounds": 1
+                }
+              ]
+            }
           }
         }
       ]
@@ -3823,27 +3961,10 @@
           "book": "core-rulebook-5e",
           "page": 241,
           "note": "CRB 070 l.303"
-        },
-        "effects": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You cast your voice at a point within Willpower yards, regardless of line of sight. Your voice sounds from this point, and all within earshot will hear it."
-                  }
-                ]
-              }
-            }
-          ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : le son porte à 20 mètres ; l’adversaire qui l’entend et ne voit aucun ennemi y va voir pendant 1 Round, #6255."
   },
   {
     "id": "pas-leger",
@@ -8429,8 +8550,34 @@
                 "op": "sansVoix"
               },
               {
-                "op": "narrative",
-                "text": "Langue bestiale : Vous pouvez communiquer avec toutes les créatures possédant le Trait Bestial."
+                "op": "effetDurable",
+                "effet": "parle-aux-betes"
+              },
+              {
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "viseUnEtre": true,
+                "parmi": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "bestial"
+                  }
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "reveler",
+                        "quoi": "parole"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -8503,8 +8650,34 @@
                     "op": "sansVoix"
                   },
                   {
-                    "op": "narrative",
-                    "text": "You can commune with all creatures possessing the *Bestial* Trait."
+                    "op": "effetDurable",
+                    "effet": "parle-aux-betes"
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "cout": "gratuit",
+                    "viseUnEtre": true,
+                    "parmi": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "bestial"
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "reveler",
+                            "quoi": "parole"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -8512,7 +8685,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : une bête en vue s’interroge gratuitement, une fois par Round et par heure chacune ; sans dialogue écrit, elle livre un indice du lieu, #6255."
   },
   {
     "id": "maitre-de-la-bete",
@@ -10738,8 +10912,7 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Cautériser : hurler de douleur"
+                        "op": "bruit"
                       }
                     ]
                   }
@@ -10928,8 +11101,7 @@
                         "on": "target",
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "scream in agony"
+                            "op": "bruit"
                           }
                         ]
                       }
@@ -17142,6 +17314,19 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "parle-aux-morts"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
             "on": "target",
             "ops": [
               {
@@ -17154,12 +17339,8 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "Dernières paroles : (il y a moins d'une journée)"
-              },
-              {
-                "op": "narrative",
-                "text": "Dernières paroles : vous pouvez communiquer avec elle"
+                "op": "reveler",
+                "quoi": "parole"
               }
             ]
           }
@@ -17213,6 +17394,19 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "parle-aux-morts"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
                 "on": "target",
                 "ops": [
                   {
@@ -17225,8 +17419,8 @@
                     ]
                   },
                   {
-                    "op": "narrative",
-                    "text": "you can communicate with the dead soul"
+                    "op": "reveler",
+                    "quoi": "parole"
                   }
                 ]
               }
@@ -17234,7 +17428,16 @@
           ]
         }
       }
-    ]
+    ],
+    "conditionDeLancement": {
+      "kind": "compare",
+      "subject": {
+        "who": "target",
+        "field": "heuresDepuisLaMort"
+      },
+      "op": "<",
+      "value": 24
+    }
   },
   {
     "id": "la-faux-de-shyish",
@@ -19504,12 +19707,27 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "trigger": "onBruit",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "linceul-d-invisibilite"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Linceul d'Invisibilité : le Sort prend fin si elle attire l'attention sur elle en faisant des bruits forts"
               }
             ]
           }
@@ -20068,8 +20286,36 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Perte de mémoire : Vous invoquez de délicats brins d'Ulgu dans l'esprit de votre cible, faisant disparaître tout souvenir de vous pour la durée du Sort. Une fois le Sort terminé, la cible doit réussir un Test d'Intelligence Accessible (+20), ou la perte de mémoire devient permanente jusqu'à ce qu'elle soit dissipée."
+                "op": "detourneDeLAuteur",
+                "effet": "souvenir-efface"
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "intelligence",
+                    "difficulty": "accessible",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "detourneDeLAuteur",
+                          "effet": "souvenir-efface"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -20125,8 +20371,51 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Once the Spell is over, if you wish, the target must win an **Opposed Average (+2 SL) Intelligence** Test against the Casting Test or the memory loss becomes permanent until dispelled."
+                    "op": "detourneDeLAuteur",
+                    "effet": "souvenir-efface"
+                  },
+                  {
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "choix",
+                      "invite": "Rendre l’oubli permanent ?",
+                      "options": [
+                        {
+                          "id": "oui",
+                          "label": "Oui",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "intelligence",
+                              "difficulty": "accessible",
+                              "menace": "magie",
+                              "contre": "incantation"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "detourneDeLAuteur",
+                                    "effet": "souvenir-efface"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "non",
+                          "label": "Non"
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -20352,7 +20641,178 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lie-of-the-land",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "65a6068bd6a21406"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 251,
+          "note": "CRB 071 l.337-341"
+        },
+        "range": {
+          "kind": "distance",
+          "value": {
+            "times": {
+              "of": {
+                "bonusOf": "initiative"
+              },
+              "factor": 1.609
+            }
+          },
+          "unit": "km"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "After communing for 1 minute"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 18,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "lieux",
+                      "nature": "naturels",
+                      "radiusMeters": {
+                        "times": {
+                          "of": {
+                            "bonusOf": "initiative"
+                          },
+                          "factor": 6436
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 5,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "reveler",
+                        "quoi": "lieux",
+                        "nature": "naturels",
+                        "radiusMeters": {
+                          "times": {
+                            "of": {
+                              "bonusOf": "initiative"
+                            },
+                            "factor": 4827
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 1,
+                    "de": "option"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "lieux",
+                          "nature": "naturels",
+                          "radiusMeters": {
+                            "times": {
+                              "of": {
+                                "bonusOf": "initiative"
+                              },
+                              "factor": 3218
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "lieux",
+                          "nature": "naturels",
+                          "radiusMeters": {
+                            "times": {
+                              "of": {
+                                "bonusOf": "initiative"
+                              },
+                              "factor": 1609
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "don-de-vie",
@@ -22215,8 +22675,60 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Nepenthès : Si cette potion est ingérée alors que le Sort est toujours actif, la cible peut choisir d'oublier un individu de façon permanente."
+                "op": "gesteOffert",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Qui oublier ?",
+                  "options": [
+                    {
+                      "id": "oublier",
+                      "label": "Oublier",
+                      "parmi": {
+                        "de": "personnesConnues"
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "nepenthes"
+                              }
+                            },
+                            {
+                              "op": "detourneDeLAuteur",
+                              "connu": "$arg",
+                              "effet": "souvenir-efface",
+                              "sansEcheance": true
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "personne",
+                      "label": "Personne",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "nepenthes"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -22272,8 +22784,60 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "A character who drinks it within the duration may choose to completely forget one individual, permanently."
+                    "op": "gesteOffert",
+                    "flow": {
+                      "kind": "choix",
+                      "invite": "Qui oublier ?",
+                      "options": [
+                        {
+                          "id": "oublier",
+                          "label": "Oublier",
+                          "parmi": {
+                            "de": "personnesConnues"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "nepenthes"
+                                  }
+                                },
+                                {
+                                  "op": "detourneDeLAuteur",
+                                  "connu": "$arg",
+                                  "effet": "souvenir-efface",
+                                  "sansEcheance": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "personne",
+                          "label": "Personne",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "nepenthes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -22281,7 +22845,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : la cible du Sort tient le philtre et le boit pour une Action ; elle n’oublie qu’une personne qu’elle a déjà vue, #6255."
   },
   {
     "id": "panacee",
@@ -25802,17 +26367,30 @@
                   "charOf": "force-mentale"
                 },
                 "parmi": {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "group",
-                  "ref": {
-                    "id": "demon"
-                  }
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "op": "narrative",
-                "text": "Détection de démon : ou qu'il soit lié à un artefact, s'il possède quelqu'un d'autre"
+                "text": "ou qu'il soit lié à un artefact"
               }
             ]
           }
@@ -25826,7 +26404,79 @@
     "family": "arcane",
     "domainId": {
       "id": "demonologie"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "detect-daemon",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "eea1ec3ee07b7c1d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 073 l.21"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "presences",
+                    "radiusMeters": {
+                      "charOf": "force-mentale"
+                    },
+                    "parmi": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "bound into an artefact"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "manifestation-de-demon-mineur",
@@ -28192,26 +28842,33 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "À qui parler ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
-                "nombre": 25,
-                "perSL": {
-                  "every": 2,
-                  "formule": 25,
-                  "de": "option"
+          "id": "joindre",
+          "label": "Porter le message à",
+          "parmi": {
+            "de": "personnesConnues"
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "parole",
+                  "connu": "$arg"
                 }
-              }
-            ]
+              ]
+            }
           }
+        },
+        {
+          "id": "personne",
+          "label": "Personne"
         }
       ]
     },
@@ -28219,8 +28876,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 81
     },
-    "family": "chaos",
-    "maison": "Valeur maison : chaque tranche de +2 DR ajoute la longueur initiale du message, vingt-cinq mots (50 à +2 DR, 75 à +4 DR), comme la Surincantation ajoute la valeur initiale (LDB 47 l.15), #7548."
+    "family": "chaos"
   },
   {
     "id": "pouvoir-du-chaos",
@@ -34849,20 +35505,75 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "trigger": "onBruit",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onOwnTestPassed",
+                    "on": "soi",
+                    "skills": [
+                      {
+                        "id": "commandement"
+                      }
+                    ],
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onOwnTestFailed",
+                    "on": "soi",
+                    "skills": [
+                      {
+                        "id": "commandement"
+                      }
+                    ],
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne m'avez pas vu, n'est-ce pas? : appelant quelqu'un"
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne m'avez pas vu, n'est-ce pas? : en faisant du bruit."
-              },
-              {
-                "op": "narrative",
-                "text": "Vous ne m'avez pas vu, n'est-ce pas? : Vous pouvez invoquer ce Miracle uniquement si personne ne vous regarde directement."
               }
             ]
           }
@@ -34873,7 +35584,16 @@
       "book": "livre-de-base",
       "page": 224
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : appeler quelqu’un, c’est tenter un Test de Commandement ; seuls comptent les regards adverses (LDB 42 l.215), #6255.",
+    "conditionDeLancement": {
+      "kind": "not",
+      "of": {
+        "kind": "regarde",
+        "vers": "caster",
+        "qui": "adversaire"
+      }
+    }
   },
   {
     "id": "yeux-de-chat",
@@ -37306,8 +38026,37 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Flambeau de Vertu : Ce qui persiste tant qu'ils restent dans votre Ligne de vue."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onTurnStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "cibleEnVue"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "flambeau-de-vertu"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -37334,7 +38083,8 @@
       "book": "livre-de-base",
       "page": 226
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : la Ligne de vue se juge au début du Tour de la cible ; perdue, l’effet ne revient pas (LDB 43 l.129), #6255."
   },
   {
     "id": "marteau-ardent-de-sigmar",
@@ -38237,8 +38987,17 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Instincts animaux : si vous vous reposez, vous êtes automatiquement réveillé si des menaces se présentent dans un rayon de (Initiative) mètres."
+                "op": "aura",
+                "rangeMeters": {
+                  "charOf": "initiative"
+                },
+                "affects": "ennemis",
+                "passive": [
+                  {
+                    "op": "sentinelle",
+                    "tailleMin": "minuscule"
+                  }
+                ]
               }
             ]
           }
@@ -38249,7 +39008,34 @@
       "book": "livre-de-base",
       "page": 227
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : Nul combat ne s’ouvre sur un groupe endormi : la veille joue en déjouant la Surprise de l’embuscade, #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animal-instincts",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "344bb3db58609ed4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 227,
+          "note": "CRB 067 l.366"
+        }
+      }
+    ]
   },
   {
     "id": "roi-de-la-nature",
@@ -38386,23 +39172,57 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Quelle proie chasser ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Seigneur de la Chasse : Pendant que le Miracle est actif, vous ne pouvez pas perdre la piste de votre proie, sauf de façon surnaturelle."
-              },
-              {
-                "op": "narrative",
-                "text": "Seigneur de la Chasse : Vous recevez aussi un bonus de +10 à tous les Tests concernant votre proie pendant que vous êtes sous l'influence du Miracle."
-              }
-            ]
+          "id": "chasser",
+          "label": "Chasser",
+          "parmi": {
+            "de": "personnesConnues",
+            "recherches": true
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "issueDuTest",
+                  "plancher": 0,
+                  "skills": [
+                    {
+                      "id": "pistage"
+                    }
+                  ],
+                  "quand": {
+                    "kind": "interlocuteur",
+                    "cibleDuSort": "$arg"
+                  }
+                },
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "quand": {
+                    "kind": "interlocuteur",
+                    "cibleDuSort": "$arg"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "aucune",
+          "label": "Aucune proie",
+          "flow": {
+            "kind": "sequence",
+            "etapes": []
           }
         }
       ]
@@ -38411,7 +39231,91 @@
       "book": "livre-de-base",
       "page": 227
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.206), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lord-of-the-hunt",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "84656fea66c4e1f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 227,
+          "note": "CRB 067 l.380"
+        },
+        "effects": {
+          "kind": "choix",
+          "invite": "Quelle proie chasser ?",
+          "options": [
+            {
+              "id": "chasser",
+              "label": "Chasser",
+              "parmi": {
+                "de": "personnesConnues",
+                "recherches": true
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "issueDuTest",
+                      "plancher": 0,
+                      "skills": [
+                        {
+                          "id": "pistage"
+                        }
+                      ],
+                      "quand": {
+                        "kind": "interlocuteur",
+                        "cibleDuSort": "$arg"
+                      }
+                    },
+                    {
+                      "op": "testMod",
+                      "amount": 1,
+                      "unite": "dr",
+                      "quand": {
+                        "kind": "interlocuteur",
+                        "cibleDuSort": "$arg"
+                      }
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Should your quarry enter a settlement, the trail ends there."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "aucune",
+              "label": "Aucune proie",
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "frisson-du-givre",
@@ -43083,8 +43987,18 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Compréhension parfaite : Vous comprenez parfaitement n'importe quelle langue, peu importe qu'elle soit parlée, écrite ou transmise d'une autre manière."
+                "op": "effetDurable",
+                "effet": "toutes-les-langues"
+              },
+              {
+                "op": "issueDuTest",
+                "skills": [
+                  {
+                    "id": "langue"
+                  }
+                ],
+                "plancher": 0,
+                "saufContexte": "incantation"
               }
             ]
           }
@@ -46614,11 +47528,8 @@
                     {
                       "op": "giveTrapping",
                       "aChoisir": true,
-                      "jusquAuTerme": true
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique."
+                      "jusquAuTerme": true,
+                      "replique": true
                     }
                   ]
                 }
@@ -46670,7 +47581,8 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : l’artisan compétent est le marchand dont l’étal vend ce genre d’objet, et il la reconnaît sans Test (VDM 05 l.502-508), #6255."
   },
   {
     "id": "almanach",
@@ -48275,22 +49187,21 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Murmure de la nature : Vous communiquez télépathiquement avec des esprits mineurs d'une rivière ou d'un arbre."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "parle-a-la-nature"
+          },
+          {
+            "op": "reveler",
+            "quoi": "indice"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -48299,7 +49210,32 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "eau"
+          ]
+        },
+        {
+          "kind": "milieu",
+          "est": [
+            "riviere",
+            "foret",
+            "clairiere",
+            "foret-temperee",
+            "foret-de-coniferes",
+            "foret-mixte",
+            "jungle"
+          ]
+        }
+      ]
+    },
+    "maison": "Valeur maison : le contact d’une rivière ou d’un arbre se lit au milieu du lieu ou à la case d’eau, et les esprits livrent un indice du lieu ; ce qu’ils demandent en échange revient aux dialogues, #6255."
   },
   {
     "id": "transformation-en-arbre",
@@ -49575,8 +50511,18 @@
             "on": "caster",
             "ops": [
               {
+                "op": "visionLointaine",
+                "porteeM": 4800
+              },
+              {
+                "op": "percer",
+                "quoi": [
+                  "fumee"
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Lentille céleste : vous pouvez voir distinctement des objets et des créatures jusqu'à 3 milles. Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance. La lentille annule des pénalités liées aux nuages et à la brume, mais pas à l'obscurité."
+                "text": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
               }
             ]
           }
@@ -49850,20 +50796,41 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "À qui parler ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Miroir mystique : Vous communiquez avec une cible distante grâce à un miroir ou à une surface réfléchissante comme de l'eau calme."
+          "id": "joindre",
+          "label": "Paraître dans le miroir de",
+          "parmi": {
+            "de": "personnesConnues",
+            "rangeKm": {
+              "times": {
+                "of": {
+                  "charOf": "force-mentale"
+                },
+                "factor": 1.6
               }
-            ]
+            }
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "parole",
+                  "connu": "$arg"
+                }
+              ]
+            }
           }
+        },
+        {
+          "id": "personne",
+          "label": "Personne"
         }
       ]
     },
@@ -53375,7 +54342,8 @@
               "ops": [
                 {
                   "op": "allegeance",
-                  "conduite": "lanceur"
+                  "conduite": "lanceur",
+                  "prudent": true
                 },
                 {
                   "op": "effetsDeclenches",
@@ -53413,10 +54381,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Traître de Tarn : Les cibles ne respecteront pas les consignes si elles sont très dangereuses."
                 }
               ]
             }
@@ -53453,7 +54417,7 @@
         ]
       }
     },
-    "maison": "Le Test de Calme se joue après chaque attaque que le traître livre. Valeur maison révisable (VDM 08 l.546)."
+    "maison": "Le Test de Calme se joue après chaque attaque que le traître livre ; est très dangereux de sauter, de traverser une zone qui blesse, d’attaquer plus grand que soi de deux crans de Taille. Valeur maison révisable (VDM 08 l.546, l.548)."
   },
   {
     "id": "amarante",
@@ -53702,8 +54666,25 @@
                 "sansEcheance": true,
                 "flow": {
                   "kind": "choix",
-                  "invite": "Où ouvrir le réceptacle ?",
+                  "invite": "Que faire du réceptacle ?",
                   "options": [
+                    {
+                      "id": "parler",
+                      "label": "Parler à l’âme emprisonnée",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "reveler",
+                              "quoi": "parole"
+                            }
+                          ]
+                        }
+                      }
+                    },
                     {
                       "id": "pres",
                       "label": "À côté du corps, dans les formes",
@@ -53757,11 +54738,15 @@
               },
               {
                 "op": "narrative",
-                "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir. Vous pouvez communiquer télépathiquement avec l'âme emprisonnée."
+                "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
               },
               {
                 "op": "narrative",
-                "text": "Âme emprisonnée : L'âme enfermée peut servir de composant pour améliorer le Sort *Télépathie* (voir page 125) lorsque vous communiquez avec un autre sorcier d'Améthyste, sous réserve que votre victime l'ait déjà rencontré. L'âme liée devient un intermédiaire sur le plan des esprits et rend la portée des communications infinie. Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
+                "text": "Âme emprisonnée : sous réserve que votre victime l'ait déjà rencontré."
+              },
+              {
+                "op": "narrative",
+                "text": "Âme emprisonnée : Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
               }
             ]
           }
@@ -55648,11 +56633,6 @@
                     "factor": 0.5
                   }
                 },
-                "nombre": 1
-              },
-              {
-                "op": "narrative",
-                "text": "Shyish à découvert : Chaque +1 DR ajoute un mois à cet intervalle",
                 "nombre": 1,
                 "perSL": {
                   "every": 1,
@@ -55682,17 +56662,37 @@
             "dr": 2,
             "chaque": true,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Shyish à découvert : Si vous connaissez le nom d'une personne morte dans la zone, vous pouvez lui poser une question pour chaque +2 DR supplémentaire. Elle doit pouvoir y répondre avec des coups. Par exemple, un coup pour *« oui »* et deux pour *« non »* ou plusieurs coups pour répondre à des questions numériques."
+              "kind": "choix",
+              "invite": "Quel mort interroger ?",
+              "options": [
+                {
+                  "id": "joindre",
+                  "label": "Interroger",
+                  "parmi": {
+                    "de": "personnesConnues",
+                    "morts": true,
+                    "rangeKm": 0
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "parole",
+                          "connu": "$arg"
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "personne",
+                  "label": "Aucun"
+                }
+              ]
             }
           }
         ]
@@ -55754,8 +56754,8 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Télépathie : En passant par le plan des esprits, vous envoyez un message télépathique à un autre sorcier d'Améthyste."
+                    "op": "reveler",
+                    "quoi": "parole"
                   }
                 ]
               }
@@ -55763,6 +56763,42 @@
             "echec": {
               "kind": "sequence",
               "etapes": []
+            }
+          }
+        },
+        {
+          "id": "relayer",
+          "label": "Passer par l’âme emprisonnée pour joindre",
+          "quand": {
+            "kind": "effetDurable",
+            "sort": {
+              "id": "ame-emprisonnee"
+            }
+          },
+          "parmi": {
+            "de": "personnesConnues",
+            "parmi": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "magie-des-arcanes",
+                "spec": "mort"
+              }
+            }
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "parole",
+                  "connu": "$arg"
+                }
+              ]
             }
           }
         },
@@ -73812,8 +74848,47 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "vous devenez capable de comprendre et de communiquer avec n'importe quel oiseau ordinaire."
+                "op": "effetDurable",
+                "effet": "parle-aux-oiseaux"
+              },
+              {
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "viseUnEtre": true,
+                "parmi": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "bestial"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "vol"
+                      }
+                    }
+                  ]
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "reveler",
+                        "quoi": "parole"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -73833,7 +74908,8 @@
     "domainId": {
       "id": "cieux"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : un oiseau ordinaire est une bête qui vole ; en vue, il s’interroge gratuitement, une fois par Round et par heure chacun, #6255."
   },
   {
     "id": "cape-d-activite",
@@ -73968,59 +75044,59 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que paraît valoir l’objet ?",
+      "options": [
         {
-          "kind": "choix",
-          "invite": "Que paraît valoir l’objet ?",
-          "options": [
-            {
-              "id": "precieux",
-              "label": "Cinq fois son prix",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "prixFeint",
-                      "facteur": 5
+          "id": "precieux",
+          "label": "Cinq fois son prix",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "prixFeint",
+                  "facteur": 5,
+                  "reperage": {
+                    "skill": {
+                      "id": "intuition"
+                    },
+                    "difficulty": "difficile",
+                    "talent": {
+                      "id": "seconde-vue"
                     }
-                  ]
+                  }
                 }
-              }
-            },
-            {
-              "id": "rien",
-              "label": "Rien",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "prixFeint",
-                      "facteur": 0
-                    }
-                  ]
-                }
-              }
+              ]
             }
-          ]
+          }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Ceux avec le Talent Seconde vue qui inspectent l'objet peuvent faire un Test d'**Intuition Difficile (-20)** pour reconnaître qu'il est enchanté d'une quelconque façon."
-              }
-            ]
+          "id": "rien",
+          "label": "Rien",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "prixFeint",
+                  "facteur": 0,
+                  "reperage": {
+                    "skill": {
+                      "id": "intuition"
+                    },
+                    "difficulty": "difficile",
+                    "talent": {
+                      "id": "seconde-vue"
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -74043,7 +75119,8 @@
       "dans": "possessions",
       "sol": true,
       "encMax": 70
-    }
+    },
+    "maison": "Valeur maison : le marchand à la Seconde vue inspecte l’objet qu’on lui cède, une seule fois (ISS 13 l.39), #6255."
   },
   {
     "id": "voile-de-tenebres",
@@ -81012,8 +82089,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "the person with whom you are haggling is left with a good impression of you."
+                "op": "effetDurable",
+                "effet": "bonne-impression",
+                "durationHours": 1
               }
             ]
           }
@@ -81025,7 +82103,7 @@
       "page": 47,
       "note": "ADE3 34 l.13"
     },
-    "maison": "Valeur maison : le bonus se joue au prochain Test de Marchandage, réussi ou non, et plafonne à +5 DR, celui de 6 DR à la Prière (ADE3 34 l.19), #6255."
+    "maison": "Valeur maison : le bonus se joue au prochain Test de Marchandage, réussi ou non, et plafonne à +5 DR, celui de 6 DR à la Prière (ADE3 34 l.19), #6255. La bonne impression dure 1 heure : le marchand que le Marchandage perdu rendrait méfiant ne l’est pas, et les dialogues la lisent."
   },
   {
     "id": "porte-mes-fardeaux",
@@ -82614,6 +83692,13 @@
               {
                 "op": "allegeance",
                 "conduite": "lanceur"
+              },
+              {
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "intention"
+                ]
               }
             ]
           }
@@ -82625,8 +83710,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "You can sense the mood of the animals and see through their eyes."
+                "op": "regardDepuis",
+                "corps": "cibles"
               }
             ]
           }
@@ -87882,17 +88967,51 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "You cannot compel them to speak, but once they do, they will say whatever you want them to. This effect lasts for a single sentence"
+            "kind": "choix",
+            "invite": "Que lui faire dire ?",
+            "options": [
+              {
+                "id": "gacher",
+                "label": "Gâcher sa prochaine incantation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "castPenalty",
+                        "skill": {
+                          "id": "langue"
+                        },
+                        "blocked": true,
+                        "rounds": 1
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "id": "compromettre",
+                "label": "Le compromettre devant ses interlocuteurs",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "testMod",
+                        "amount": -20,
+                        "characteristic": "sociabilite",
+                        "usage": "prochain",
+                        "durationDays": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -87901,7 +89020,8 @@
       "book": "reikland-miscellanea",
       "page": 126,
       "note": "RM 48 l.289"
-    }
+    },
+    "maison": "Valeur maison : la phrase volée gâche les mots de pouvoir d’un Round, ou coûte −20 au prochain Test de Sociabilité du jour (RM 48 l.299), #6255."
   },
   {
     "id": "vol-de-chance",
@@ -88215,6 +89335,43 @@
                                 }
                               }
                             }
+                          },
+                          {
+                            "trigger": "onHorloge",
+                            "tousLes": {
+                              "jours": 1
+                            },
+                            "on": "soi",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "calme"
+                                },
+                                "difficulty": "intermediaire"
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "reveler",
+                                      "quoi": "personne",
+                                      "champs": [
+                                        "sante"
+                                      ],
+                                      "a": "groupe"
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
                           }
                         ],
                         "sansEcheance": true
@@ -88225,19 +89382,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "While in this realm and still alive, victims may attempt a **Challenging (+0) Cool** Test to appear in reflective surfaces nearby."
-              }
-            ]
-          }
         }
       ]
     },
@@ -88245,7 +89389,8 @@
       "book": "reikland-miscellanea",
       "page": 127,
       "note": "RM 48 l.333"
-    }
+    },
+    "maison": "Valeur maison : l’apparition dans un miroir se tente une fois par jour et dit au groupe que la victime vit (RM 48 l.343), #6255."
   },
   {
     "id": "malediction-du-paria",
@@ -88432,6 +89577,11 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "op": "detourneDeLAuteur",
+                          "avertit": true,
+                          "sansEcheance": true
                         }
                       ]
                     }
@@ -88491,6 +89641,11 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "op": "detourneDeLAuteur",
+                          "avertit": true,
+                          "sansEcheance": true
                         }
                       ]
                     }
@@ -88503,19 +89658,6 @@
               "label": "Refuser"
             }
           ]
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "If the subject is about to undertake an action which would break their agreement, they receive one warning."
-              }
-            ]
-          }
         }
       ]
     },
@@ -88979,45 +90121,31 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "passive": [
               {
-                "op": "zone",
-                "shape": "disc",
-                "onCross": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "If any creature or spirit Size *Tiny* or larger enters the alarmed area, you are immediately aware of it."
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "If you are sleeping, you instantly awaken. You can detect disturbances at any range and know the exact number of creatures but not their types."
+                "op": "sentinelle",
+                "tailleMin": "minuscule",
+                "nombre": true
               }
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 82,
       "note": "HEPG 37 l.45"
-    }
+    },
+    "maison": "Valeur maison : Nul combat ne s’ouvre sur un groupe endormi : la veille joue en déjouant la Surprise de l’embuscade, #6255."
   },
   {
     "id": "voix-de-fer",

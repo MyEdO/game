@@ -63,6 +63,8 @@ import { detenteursDuGrief } from './griefs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
+import { entiteInterlocutrice } from './dialogue';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -252,9 +254,10 @@ export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | '
 /** `ConditionCtx` de SCÈNE depuis l'état vivant — SOURCE UNIQUE (remplace le `Jeu.money`
  *  disparu) : injecte le total des bourses du groupe (`totalDesBourses`) dans la Condition `money`,
  *  au lieu du `s.money` inexistant que `conditionCtx` attend en toute généralité. Tout appelant lisant
- *  l'état de scène (triggers, `if`, choix de dialogue) route DESSUS. */
+ *  l'état de scène (triggers, `if`, choix de dialogue) route DESSUS. `enDialogue` : la fiche de l'interlocuteur. */
 export function condCtx(get: Get<Jeu>): ConditionCtx {
-  return conditionCtxDe(get());
+  const s = get(), qui = entiteInterlocutrice(s);
+  return { ...conditionCtxDe(s), get enDialogue() { return qui && ficheDuPnjDeScene(s, qui.id, null); } };
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */

@@ -346,7 +346,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
-import { flowPorteUneOp, reecrireFlow, reecrireLesOps, type ActorView, type TriggeredEffect } from './flowCore';
+import { contreLIncantation, flowPorteUneOp, reecrireFlow, reecrireLesOps, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
 import type { Flow, FlowTestNode } from './flowCore';
 import {
@@ -1379,6 +1379,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/enfants.crochetDeLaConception`) : l'enfant que conçoit `parent`, qui vient de consentir, avec
    *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
   onConception?: (parent: Combatant) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/combat/entreeDansLAura.crochetDuBruit`) : `emetteur` fait un bruit fort. Sans crochet (moteur pur), l'op reste
+   *  inerte. LDB 48 l.219 */
+  onBruit?: (emetteur: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/feuDuDecor.crochetDuFeu`) : allume ou éteint les feux du décor, et sous `portes` ceux que l'on y tient, de `casesDeZone`, sinon de
    *  `centreDeZone` ou de la case de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. VDM 10 l.262-270 */
   onFeuDuDecor?: (op: Extract<GameOp, { op: 'feuDuDecor' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1667,7 +1670,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onEtatDuLieu', 'onConception', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onEtatDuLieu', 'onConception', 'onBruit', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1884,7 +1887,7 @@ export type RaisonSansObjet =
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** Personne n'est pris par surprise : l'objet `objet` a donné l'alerte. ADE II 04 l.500 */
-  | { motif: 'surpriseDejouee'; objet: PlayerText; phrase?: PlayerText }
+  | { motif: 'surpriseDejouee'; objet: PlayerText; phrase?: PlayerText; nombre?: number }
   /** L'objet `objet` signale qui entre dans son aura, ou le dit au loin à qui l'a gravé, sous la phrase qu'il retient. DPG 34 l.271, l.295 */
   | { motif: 'intrusSignale' | 'graveurPrevenu'; objet: PlayerText; phrase?: PlayerText }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */
@@ -2758,7 +2761,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const dureeDuSort: Duration = jusquA === undefined ? duree : { scale: 'clock', until: jusquA };
           if (o.op === 'prixFeint') {
             const facteur = Math.max(0, formuleDuCtx(o.facteur, sujets, ctx));
-            objet.prixFeint = { facteur, ...echeance };
+            objet.prixFeint = { facteur, ...echeance, ...(o.reperage ? { reperage: o.reperage } : {}) };
             appliquer({ op: o.op, facteur }, dureeDuSort, objetTenu(objet));
           } else {
             const sort = garanti(ctx.sourceSpellId, o.op, 'sort qui range l’objet');
@@ -3576,6 +3579,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ), tombe, cat);
           if (o.aLUnite) objet.qty = n;
           if (o.identified === false || ctx.nonIdentifie) objet.identified = false; // ADE II 04 l.41
+          if (o.replique) objet.replique = true;
           if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
           const recu = recevoirLObjet(target, objet, cat).uid;
           if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: recu }, ctx);
@@ -3605,11 +3609,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'atExpiry': {
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
+        // CRB 071 l.541
+        const relaye = reecrireFlow(o.flow, (n) => (n.kind === 'test' ? { ...n, test: contreLIncantation(n.test, ctx) } : n));
         // VDM 05 l.397
-        const flow = ctx.location ? reecrireLesOps(o.flow, (op) => {
+        const flow = ctx.location ? reecrireLesOps(relaye, (op) => {
           if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
           return { op: op.op, loc: ctx.location };
-        }) : o.flow;
+        }) : relaye;
         poserUnPorteur(target, { flowAtExpiry: flow, ...(uidsEnJeu.length === 1 ? { objetUid: uidsEnJeu[0] } : {}), ...(o.effet ? { effectId: o.effet } : {}), ...(o.surDissipation ? { surDissipation: true } : {}) }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         break;
       }
@@ -3872,7 +3878,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onEtatDuLieu?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
         break;
       case 'reveler': {
-        const quantite = Math.max(0, nombreParDR({ nombre: o.radiusMeters ?? o.nombre ?? 1, perSL: o.perSL }, sujets, ctx)), nombre = o.nombre === undefined ? undefined : o.radiusMeters === undefined ? quantite : Math.max(0, formuleDuCtx(o.nombre, sujets, ctx));
+        const lu = (n: NonNullable<typeof o.nombre>, perSL?: typeof o.perSL) => Math.max(0, nombreParDR({ nombre: n, perSL }, sujets, ctx));
+        const quantite = lu(o.radiusMeters ?? o.nombre ?? 1, o.quoi === 'mort' ? undefined : o.perSL), nombre = o.nombre === undefined ? undefined : o.quoi === 'mort' ? lu(o.nombre, o.perSL) : o.radiusMeters === undefined ? quantite : lu(o.nombre);
         const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)), { perSL: _parDR, ...permanente } = sansDuree(o);
         if ((o.quoi === 'presences' || o.quoi === 'objets' || o.quoi === 'passages') && duree.scale !== 'permanent') {
           target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(permanente), radiusMeters: quantite }], ...(source ? { source } : {}) }];
@@ -3880,6 +3887,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onRevelation?.(target, { ...o, nombre }, quantite, ctx) ?? []));
         break;
       }
+      case 'bruit':
+        lines.push(...(ctx.onBruit?.(target) ?? []));
+        break;
       case 'feuDuDecor':
         lines.push(...(ctx.onFeuDuDecor?.(o, target, ctx) ?? []));
         break;
@@ -4102,12 +4112,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'incomingAttackMod':
       case 'incomingTestMod': {
         const bornee = o.op === 'tourImpose' && o.geste !== 'errer' ? o : undefined;
-        const duree = dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
+        const duree: Duration = o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
         const pose = bornee ? sansDuree(bornee) : (o as Exclude<typeof o, NonNullable<typeof bornee>>);
         const ordre = o.op === 'tourImpose' && o.geste === 'attaquer' && o.parmi === 'designee';
         target.activeEffects = (target.activeEffects ?? []).filter((e) => !ordre || e.cibleDesignee === undefined);
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
-          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op') } } : {}) });
+          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: o.connu ?? garanti(ctx.auteurId === target.id ? ctx.victime?.id : ctx.auteurId, o.op, 'auteur de l’op') }, ...(o.effet ? { effectId: o.effet } : {}) } : {}) });
         if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
         appliquer(pose, duree);
         break;
@@ -4142,7 +4152,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         target.activeEffects = [{
           label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-          allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+          allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: true as const } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
         }, ...(target.activeEffects ?? [])];
         if (o.portage) lines.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
         break;
@@ -4168,6 +4178,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vent':
       case 'inapercu':
       case 'percer':
+      case 'visionLointaine':
       case 'sensDeLaMagie':
       case 'regardDepuis':
       case 'revele':
@@ -4611,7 +4622,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'desertionALaRelache':
       case 'refusDeServir':
       case 'assistance':
-      case 'visionLointaine':
       case 'ralentitLAssaut':
       case 'invisibleJusquAuTir':
       case 'demasquerLeFaux':
@@ -4633,7 +4643,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `refusDeServir` : passif de palier de jauge de lieu, lu par la garde du lieu (`postesRefuses`, `noyau/garde.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
-        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
+        // `visionNocturne` : lu par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
         // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ;
         // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).

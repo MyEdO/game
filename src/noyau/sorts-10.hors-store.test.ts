@@ -199,7 +199,7 @@ describe('Sorcellerie (RM 48)', () => {
     jouerLeGeste(b, 'aimant-de-sang', 'e');
     expect([n, vues()]).toEqual([1, 2]);
   });
-  it('Abîme du miroir garde qui le franchit, éprouvé chaque jour, jusqu’à la seconde incantation', () => {
+  it('Abîme du miroir garde qui le franchit, éprouvé chaque jour, son reflet le disant vivant, jusqu’à la seconde incantation (RM 48 l.343)', () => {
     for (const [test, mort] of [[10, false], [95, true]] as const) {
       const b = ouvrir('4e', [mage(), pion('h', 'heros', 11), loin()]);
       lancer(b, 'abime-du-miroir', { sur: [], centre: { x: 8, y: 5 }, rayon: 1 });
@@ -208,7 +208,7 @@ describe('Sorcellerie (RM 48)', () => {
       draineCascade(b.getState, 40);
       expect(absentDuMonde(lu(b, 'h'))).toBe(true);
       passer(b, 24, test);
-      expect(!!lu(b, 'h').dead).toBe(mort);
+      expect([!!lu(b, 'h').dead, JSON.stringify([...b.getState().journal, ...b.getState().battle!.log]).includes('"quoi":"sante"')]).toEqual([mort, !mort]);
       if (mort) continue;
       lancer(b, 'abime-du-miroir', { sur: [], centre: { x: 15, y: 5 }, rayon: 1 });
       expect([absentDuMonde(lu(b, 'h')), effetsDe(lu(b, 'h'), 'abime-du-miroir').length]).toEqual([false, 0]);

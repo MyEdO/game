@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { directionVers } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { placeDuHeros, porteurDuFlow } from './compagnies';
+import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
@@ -30,10 +30,14 @@ import { largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
+import { personnesRencontrees } from './personneChoisie';
+import { chassesDe } from './mandats';
+import { nomDe } from '../engine/nom';
+import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -56,12 +60,18 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
  *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly objetsPerdus: () => ReturnType<typeof objetsPerdus>; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
-  return {
+  const lieu: ReturnType<typeof faitsDuLieu> = {
     get monde() { return conditionCtxDe(get()).monde; },
-    objetsPerdus: () => objetsPerdus(get()),
+    entreesDuMonde: (lanceur) => (source) => {
+      const s = get();
+      if (source.de === 'objetsPerdus') return objetsPerdus(s);
+      const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
+      const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
+      return [...proies.filter(({ vise }) => !vise.cible.dead).map(({ vise }) => ({ id: vise.cible.id, label: nomDe(vise.cible) })), ...personnesRencontrees(s, source, lanceur)];
+    },
     duCorps: (c, visee) => ({
       get eclairage() {
         const s = get();
@@ -105,8 +115,9 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: (vers, feuMaxM = Infinity) => {
+      regarde: ({ vers, feuMaxM = Infinity, qui }) => {
         const s = get();
+        if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;
@@ -129,4 +140,5 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       },
     }),
   };
+  return lieu;
 }

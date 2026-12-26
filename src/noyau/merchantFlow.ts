@@ -83,7 +83,7 @@ import { BANDAGES } from '../engine/healing';
 import { currentSeason } from '../engine/travelStages';
 import { difficultySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import type { ActiveEffect, Availability } from '../engine/types';
-import { effetsAgissants } from '../engine/suspension';
+import { effetAgit, effetsAgissants } from '../engine/suspension';
 import { touchActors } from './combatOrParty';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
@@ -131,6 +131,9 @@ import {
   testeurDOffice,
   worldStep,
 } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -438,7 +441,7 @@ export function porteursDeLaVisite(s: Jeu, m: MerchantState): Combatant[] {
 const positionDuMarche = (s: Jeu, compagnie: IdDeCompagnie) => ({ region: regionDe(s.worldMap, ouSeTient(s, compagnie)), lieu: lieuDuGroupe(s, compagnie)?.id });
 
 /** Une visite de l'étal lue par la cotation d'un bien : l'état et la visite `m`. */
-interface CotationDeLaVisite { s: Jeu; m: Pick<MerchantState, 'compagnie'> }
+interface CotationDeLaVisite { s: Jeu; m: Pick<MerchantState, 'compagnie' | 'archetype'> }
 
 /** Le facteur des prix d'achat au marché de la région `region` : la majoration de la règle `nouveau-monde-prix` au Nouveau
  *  Monde (`auNouveauMonde`), 1 ailleurs. Lustria 88 l.9 */
@@ -747,6 +750,13 @@ export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
   return trappingsEnVente(cat).some((t) => t.capabilities?.isRations && vendLeTrapping(arch, arch, t));
 }
 
+/** Refus de la réplique `item` par le marchand de la visite `m`, dont l'archétype vend ce genre d'objet ; `null` sinon.
+ *  VDM 05 l.502-508 */
+function refusDeLaReplique(item: ItemInstance | undefined, t: TrappingData, m: Pick<MerchantState, 'archetype'>, cat: Catalogue): RaisonDuRefus | null {
+  const arch = item?.replique && entreeDe('merchants', m.archetype, cat);
+  return arch && vendLeTrapping(arch, {}, t) ? { motif: 'repliqueReconnue', objet: dataLabel(t.label) } : null;
+}
+
 /** Le réassort de l'échoppe `entityId` que visite la compagnie `compagnie`, à ses taux et à l'instant `now` ; `gossipDay` : au
  *  bout d'une journée de recherche. LDB 59 l.50 */
 export interface ReassortATirer extends Pick<MerchantState, 'entityId' | 'compagnie' | 'archetype' | 'settlement' | 'resaleRate' | 'backdrop'> {
@@ -1014,6 +1024,7 @@ const MERCHANT_RAGOT_KIND = 'marchand-ragot';
 export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
 const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
+const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
 
 /** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : avance la journée (« journée
  *  entière », LDB 59 l.50), puis le réassort (`reassortir`). */
@@ -1302,9 +1313,10 @@ const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, 
   return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
 
-/** Ce que `item` paraît valoir à un acheteur à la minute `maintenant`, en part de sa valeur (`ItemInstance.prixFeint`). ISS 13 l.37-39 */
-const facteurFeint = (item: ItemInstance, maintenant: number): number =>
-  (item.prixFeint && (item.prixFeint.jusquA ?? Infinity) > maintenant ? item.prixFeint.facteur : 1);
+/** Ce que `item` paraît valoir à un acheteur sous l'état lu, en part de sa valeur (`ItemInstance.prixFeint`), sauf au
+ *  marchand de la visite qui l'a reconnu. ISS 13 l.37-39 */
+const facteurFeint = (item: ItemInstance, { gameTime, merchant }: Pick<Jeu, 'gameTime' | 'merchant'>): number =>
+  (item.prixFeint && (item.prixFeint.jusquA ?? Infinity) > gameTime && !(merchant && item.prixFeint.inspecte?.[merchant.entityId]) ? item.prixFeint.facteur : 1);
 
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
  *  visite `m` : ce receleur et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
@@ -1320,7 +1332,7 @@ function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly
   for (const item of objets) {
     const fiche = ficheDObjetPorte(item, resolveTrapping);
     if (!fiche || valeurNette(item, fiche, cat) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
-    const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }) * facteurFeint(item, s.gameTime), cat);
+    const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }) * facteurFeint(item, s), cat);
     if (valeur <= 0 || valeur > reste) continue;
     valeurs.set(item.uid, valeur);
     reste -= valeur;
@@ -1350,7 +1362,7 @@ const FACTEUR_DU_RECELEUR = 1;
  *  Facteur : `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`). */
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
   const t = ficheDObjetPorte(item, resolveTrapping);
-  const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s.gameTime) : 1);
+  const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s) : 1);
   const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
@@ -1375,6 +1387,8 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
   if (!valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  const reconnue = visite && refusDeLaReplique(item, t, visite.m, cat);
+  if (reconnue) return reconnue;
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);
@@ -1456,17 +1470,17 @@ const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trapping
 
 /** Exemplaires CÉDABLES au Troc de l'article `article` (`IdDArticle`) chez un héros : instances ni portées ni tenues
  *  (`isHeld`), de la Taille du premier, dont le prix est celui de sa version (ADE II 02 l.751), et du prix qu'il paraît
- *  valoir (`facteurFeint`), le plus élevé d'abord. */
-function exemplairesCedables(hero: Combatant, article: IdDArticle, maintenant: number): ItemInstance[] {
-  const feint = (i: ItemInstance): number => facteurFeint(i, maintenant);
-  const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i)).sort((a, b) => feint(b) - feint(a));
-  return tous.filter((i) => i.sizeFor === tous[0].sizeFor && feint(i) === feint(tous[0]));
+ *  valoir (`facteurFeint`), le plus élevé d'abord ; les répliques à part, après. */
+function exemplairesCedables(hero: Combatant, article: IdDArticle, s: Pick<Jeu, 'gameTime' | 'merchant'>): ItemInstance[] {
+  const feint = (i: ItemInstance): number => facteurFeint(i, s);
+  const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i)).sort((a, b) => Number(!!a.replique) - Number(!!b.replique) || feint(b) - feint(a));
+  return tous.filter((i) => i.sizeFor === tous[0].sizeFor && feint(i) === feint(tous[0]) && i.replique === tous[0].replique);
 }
 
 /** L'exemplaire de l'article `article` que `hero` cède au Troc (choix `marchand.trocCeder`) : le premier des
  *  cédables. */
-export function exemplaireCede(hero: Combatant, article: IdDArticle, maintenant: number): IdDObjet {
-  return garanti(exemplairesCedables(hero, article, maintenant)[0], article, 'exemplaire cédable').uid;
+export function exemplaireCede(hero: Combatant, article: IdDArticle, s: Pick<Jeu, 'gameTime' | 'merchant'>): IdDObjet {
+  return garanti(exemplairesCedables(hero, article, s)[0], article, 'exemplaire cédable').uid;
 }
 
 /** Un bien cédable au Troc : un article (`IdDArticle`) chez un héros, avec ses exemplaires, et ce qui refuse de le céder
@@ -1486,8 +1500,8 @@ export function optionsDeTroc(s: Jeu, m: MerchantState, resolveTrapping: Trappin
       const { id, spec } = parseRefKey(article);
       const trapping = resolveTrapping(id);
       if (!trapping) continue;
-      const cedables = exemplairesCedables(h, article, s.gameTime);
-      const refus = refusDuBienDeTroc(trapping, { s, m }, cat) ?? (prixListeDuBien(trapping, spec, cat) * (cedables[0] ? facteurFeint(cedables[0], s.gameTime) : 1) > 0 ? null : { motif: 'trocSansPrix' });
+      const cedables = exemplairesCedables(h, article, s);
+      const refus = refusDuBienDeTroc(trapping, { s, m }, cat) ?? refusDeLaReplique(cedables[0], trapping, m, cat) ?? (prixListeDuBien(trapping, spec, cat) * (cedables[0] ? facteurFeint(cedables[0], s) : 1) > 0 ? null : { motif: 'trocSansPrix' });
       const label = spec ? refLabel('trappings', { id, spec }, undefined, cat) : trapping.label;
       out.push({ heroId: h.id, article, label, count: cedables.length, refus });
     }
@@ -1511,13 +1525,13 @@ export function devisDeTroc(
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const refused = refusDuBienDeTroc(donne, { s, m }, cat) ?? refusDuBienDeTroc(recu, { s, m }, cat);
   const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
-  const cedables = hero ? exemplairesCedables(hero, opts.giveArticle, s.gameTime) : [];
-  const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) * facteurFeint(cedables[0], s.gameTime) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
+  const cedables = hero ? exemplairesCedables(hero, opts.giveArticle, s) : [];
+  const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) * facteurFeint(cedables[0], s) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs, cransDuTroc(s, m, opts));
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
   const dispo = cedables.length;
   const label = donne ? (cede.spec ? refLabel('trappings', cede, undefined, cat) : donne.label) : opts.giveArticle;
-  const refus = refused ?? (!quote ? { motif: 'trocSansPrix' }
+  const refus = refused ?? (donne && refusDeLaReplique(cedables[0], donne, m, cat)) ?? (!quote ? { motif: 'trocSansPrix' }
     : dispo < quote.giveCount ? { motif: 'trocExige', n: quote.giveCount, objet: dataLabel(label), dispo }
     : stockQty < getCount ? { motif: 'trocSansStock' }
     : refusDeLaContrepartie(contrepartieDeLEtal(s, m), fromBrass(quote.giveCount * tailles.donne * prixListeDuBien(garanti(donne, opts.giveArticle, 'bien cédé'), cede.spec, cat))));
@@ -1544,7 +1558,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const quote = garanti(v.quote, opts.getStockId, 'devis du troc');
   const { getCount } = v;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
-  const cedes = exemplairesCedables(hero, opts.giveArticle, s.gameTime).slice(0, quote.giveCount);
+  const cedes = exemplairesCedables(hero, opts.giveArticle, s).slice(0, quote.giveCount);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
   const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
@@ -1635,6 +1649,37 @@ export function devisDeVente(
       ? refusDeLaContrepartie(contrepartie, total, !!contrepartie && refusDuMontant(s, total, cotisationDeLaCompagnie(s, contrepartie.compagnie.id)) !== null)
       : lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null)?.refus ?? { motif: 'rienAVendre' },
   };
+}
+
+/** L'inspection que le marchand de la visite fait d'un objet au prix feint (`prixFeint.reperage`) que le `geste` lui cède : la
+ *  première, s'il a le Talent requis. ISS 13 l.39 */
+function etapeDInspection(s: Jeu & CatalogueDeLaPartie, geste: 'vente' | 'troc'): BuiltCascadeStep | undefined {
+  const { merchant: m, catalogue: cat } = s;
+  const marchand = m && ficheDuMarchand(s, m);
+  if (!marchand) return undefined;
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const troc = geste === 'troc' ? demandeDuTroc(m) : null;
+  const cedant = troc && membreParId(s, troc.giveHeroId);
+  const cedes = geste === 'vente' ? devisDeVente(m, s, resolveTrapping, cat).lignes.flatMap((l) => (l.refus ? [] : [l.it]))
+    : troc && cedant ? exemplairesCedables(cedant, troc.giveArticle, s).slice(0, devisDeTroc(m, s, troc, resolveTrapping, cat).quote?.giveCount ?? 0) : [];
+  const feint = cedes.find(({ prixFeint: p }) => p?.reperage && (p.jusquA ?? Infinity) > s.gameTime && p.inspecte?.[m.entityId] === undefined
+    && (!p.reperage.talent || hasTalent(marchand, p.reperage.talent.id, cat)));
+  const reperage = feint?.prixFeint?.reperage;
+  if (!feint || !reperage) return undefined;
+  const { skill, characteristic, difficulty } = reperage;
+  return monoStep({
+    id: `${MERCHANT_INSPECTION_KIND}-${m.entityId}-${feint.uid}`, kind: MERCHANT_INSPECTION_KIND,
+    label: composeRollLabel(undefined, feint.label, { skill, characteristic }, cat),
+    actor: marchand, ligne: { test: designeGaranti({ skill, characteristic }, marchand.id) }, difficulty,
+    stake: stakeRef('flux', 'marchand-inspecter', undefined, cat), meta: { aEvaluer: feint.uid, mode: geste },
+  }, cat);
+}
+
+/** Le marchand de la visite inspecte-t-il d'abord ce que le `geste` lui cède ? Son Test ouvert conclut le geste, ou l'arrête. */
+function inspecterDAbord(get: Get, set: Set, geste: 'vente' | 'troc'): boolean {
+  const step = etapeDInspection(get(), geste);
+  if (step) ouvrirLEtape(get, set, step, t('mf.inspection'));
+  return !!step;
 }
 
 /** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente`, honore la négociation
@@ -1790,8 +1835,8 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
   const joueur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur');
   const issue = issueDuMarchandage({ attackerWins: VAINQUEUR_DU_GROUPE[opp.winner] === 'attaquant', netSL: opp.netSL }, hasBargainBonus(joueur, cat));
   const mode: ModeDeMarche | null = step.meta?.routeId !== undefined ? null : step.meta?.mode === 'vente' ? 'vente' : 'achat';
-  // LDB 59 l.43
-  const mefiance = !!mode && !issue.won && issue.drNet >= getTestPolicy(cat).paliers.stupefiant;
+  // LDB 59 l.43 ; ADE3 34 l.19
+  const mefiance = !!mode && !issue.won && !effetAgit(joueur, 'bonne-impression') && issue.drNet >= getTestPolicy(cat).paliers.stupefiant;
   const variation = mode ? variationDuMarchandage(issue, mode) : 0;
   return { issue, mefiance, applique: [
     ...(mode && variation ? [entreeDeFait(joueur, faitDePrix(joueur, variation, mode))] : []),
@@ -2122,7 +2167,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       })),
       jugerLeDressage: (id) => jugerLeDressage(get, set, id),
       payer: () => payerLesAchats(get, set),
-      vendre: () => vendreLeLot(get, set),
+      vendre: () => { if (!inspecterDAbord(get, set, 'vente')) vendreLeLot(get, set); },
       refuser: (mode) => refuserLeMarche(get, set, mode),
       marchander: (mode) => marchanderLePrix(get, set, mode),
       chercher: () => chercherLaDisponibilite(get, set),
@@ -2134,7 +2179,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       },
       trocRecevoir: (id) => troc(() => ({ recu: id, quantite: 1 })),
       trocQuantite: (n) => troc(() => ({ quantite: n })),
-      troquer: () => troquerLesObjets(get, set),
+      troquer: () => { if (!inspecterDAbord(get, set, 'troc')) troquerLesObjets(get, set); },
     },
   } satisfies Partial<CorpsDesChoix>;
 }
@@ -2150,7 +2195,7 @@ export function validationsDuMarchand(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_DRESSAGE_KIND,
+  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_DRESSAGE_KIND, MERCHANT_INSPECTION_KIND,
   MERCHANT_GUILD_CHOICE, MERCHANT_GUILD_GOSSIP, MERCHANT_GUILD_AVAILABILITY, MERCHANT_GUILD_QUANTITY,
 ] as const;
 
@@ -2224,6 +2269,19 @@ export const TABLES = {
     [MERCHANT_APPRAISE_KIND]: (get, set, step) => {
       const evaluee = cibleAEvaluer(get(), String(step.meta?.aEvaluer), get().catalogue);
       return estJete(step.result) && evaluee ? { applique: acquitterLEvaluation(get, set, { ...step, result: step.result }, evaluee) } : {};
+    },
+    [MERCHANT_INSPECTION_KIND]: (get, set, step) => {
+      const { merchant } = get();
+      const porte = objetDUnMembre(get(), String(step.meta?.aEvaluer));
+      if (!merchant || !porte || !estJete(step.result)) return {};
+      const { success } = step.result;
+      set((s) => ecrireActeur(s, porte.heros.id, (h) => ({ ...h, items: h.items?.map((i) => (i.uid === porte.item.uid && i.prixFeint
+        ? { ...i, prixFeint: { ...i.prixFeint, inspecte: { ...i.prixFeint.inspecte, [merchant.entityId]: success } } } : i)) })));
+      if (success) return {};
+      const suivante = etapeDInspection(get(), step.meta?.mode === 'troc' ? 'troc' : 'vente');
+      if (suivante) return { insert: [suivante] };
+      (step.meta?.mode === 'troc' ? troquerLesObjets : vendreLeLot)(get, set);
+      return {};
     },
     [MERCHANT_DRESSAGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

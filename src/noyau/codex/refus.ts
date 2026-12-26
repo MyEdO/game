@@ -98,6 +98,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
     case 'poseEnDouble': return `refus.poseEnDouble.${r.pose}`;
     case 'sortDejaActif': return r.uneFois ? `refus.sortDejaActif.${r.uneFois}` : 'refus.sortDejaActif';
+    case 'detourneDeLaCible': return r.averti ? 'refus.detourneDeLaCible.averti' : 'refus.detourneDeLaCible';
     case 'cibleInattaquable': return r.sort ? 'refus.cibleInattaquable.sort' : 'refus.cibleInattaquable';
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
@@ -190,6 +191,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsManquants': return { car: CHAR_LABELS[r.car] };
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
+    case 'detourneDeLaCible': return { qui: r.qui, cible: r.cible };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
     case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'sansPorteVisee': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
       return { sort: refLabel('spells', r.sort, undefined, cat) };

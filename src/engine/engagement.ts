@@ -6,7 +6,7 @@
  * pendant un Round complet, vous n'êtes plus Engagé. » → relationnel, symétrique, purgé en
  * fin de Round si aucune attaque échangée. Tout vient de la Source (aucune invention).
  */
-import { Combatant, Weapon } from './types';
+import type { ActiveEffect, Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
@@ -88,9 +88,25 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
-  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }
+
+/** Ce qui détourne `a` de `cible` et l'en avertit une fois (`detourneDeLAuteur.avertit`). RM 48 l.373 */
+const avertissements = (a: Combatant, cibleId: string): ActiveEffect[] =>
+  effetsAgissants(a).filter(({ detournement: d, passive }) => d?.de === cibleId && !d.averti && passive?.some((o) => o.op === 'detourneDeLAuteur' && o.avertit));
+
+/** Le refus d'attaquer `cible` est-il un avertissement, que `a` pourra passer outre ? */
+export const seraAverti = (a: Combatant, cible: Pick<Combatant, 'id'>): boolean => avertissements(a, cible.id).length > 0;
+
+/** `a`, refusé devant `cible`, est averti : rien ne l'en détourne plus. MUTE `a`. RM 48 l.373 */
+export function avertirLeDetourne(a: Combatant, cible: Pick<Combatant, 'id'>): void {
+  for (const { detournement } of avertissements(a, cible.id)) if (detournement) detournement.averti = true;
+}
+
+/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.830 */
+export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string): boolean =>
+  effetsAgissants(c).some((e) => e.effectId === 'souvenir-efface' && e.detournement?.de === id);
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
  *  Idempotent (LDB 13 l.169-171). À appeler sur TOUTE attaque de mêlée résolue

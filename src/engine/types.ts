@@ -947,7 +947,7 @@ export interface ActiveEffect {
    *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
    *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 04 l.211 ; ZI 13 l.972 ; LDB 13 l.106 ; RM 48 l.83 */
   gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
-    & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; viseUnEtre?: true; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
+    & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 07 l.260 ; VDM 09 l.385-391 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
@@ -1009,14 +1009,14 @@ export interface ActiveEffect {
   /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
   sequelles?: string[];
   /** Le combattant `de` que le porteur n'attaque plus (op `detourneDeLAuteur`), et celui `vers` qui il s'est reporté quand
-   *  l'op prend fin avec lui (`jusquALaChute`). Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259 */
-  detournement?: { de: string; vers?: string };
+   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 */
+  detournement?: { de: string; vers?: string; averti?: true };
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
    *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
    *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
-  allegeance?: { camp: import('./relations').Camp; conducteur?: string; portage?: number };
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: true; portage?: number };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -1640,8 +1640,11 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */
   valeurDeMarche?: import('./money').Money;
-  /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas. ISS 13 l.37-39 */
-  prixFeint?: { facteur: number; jusquA?: number };
+  /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas ;
+   *  `reperage` : le Test du marchand qui s'y soustrait, et `inspecte`, par marchand, s'il l'a reconnu. ISS 13 l.37-39 */
+  prixFeint?: { facteur: number; jusquA?: number; reperage?: Extract<import('./ops').GameOp, { op: 'prixFeint' }>['reperage']; inspecte?: Record<string, boolean> };
+  /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 05 l.502-508 */
+  replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
    *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 08 l.482 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };

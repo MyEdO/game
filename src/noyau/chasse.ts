@@ -73,11 +73,11 @@ const chargeLegere = ({ vise: { mandat } }: Chasse): boolean => mandat.gravite =
 /** La table des actes contre un recherché caché, lue par le rang de l'acte : se renseigner, puis pister. DSLF 104 l.7-13 */
 const TABLE_DE_LA_PISTE = 'piste-d-un-recherche';
 
-/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c` : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. */
+/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.200 */
 const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif, vise: { cible } }: Chasse) => {
   const rangee = findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
-  if (!objectif.mandat.piste || !rangee.consequence || cible.wounds.current >= cible.wounds.max) return rangee;
-  return { ...rangee, consequence: reecrireFlow(rangee.consequence, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, contexte: 'pisteDeBlesse' as const } } : n)) }; // MDG 11 l.177
+  const blesse = objectif.mandat.piste && cible.wounds.current < cible.wounds.max;
+  return { ...rangee, ...(rangee.consequence ? { consequence: reecrireFlow(rangee.consequence, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, autrePartie: cible.id, ...(blesse ? { contexte: 'pisteDeBlesse' as const } : {}) } } : n)) } : {}) }; // MDG 11 l.177
 };
 
 /** La chasse que la compagnie `chasseur` joue ce tour, la mieux payée : en lice (`enLice`) au lieu où elle se joue

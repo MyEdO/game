@@ -2936,6 +2936,22 @@
     }
   },
   {
+    "id": "marchand-inspecter",
+    "type": "stakes",
+    "label": "Inspection par le marchand",
+    "cascade": "flux",
+    "template": "Réussi : le marchand reconnaît l’enchantement et ne paie que la vraie valeur de l’objet. Raté : il paie ce que l’objet paraît valoir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "intuition",
+      "type": "skill"
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10
+    }
+  },
+  {
     "id": "essayage-d-armure",
     "type": "stakes",
     "label": "Essayage d’une armure",

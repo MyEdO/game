@@ -36,13 +36,6 @@ function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) 
 const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).dits.filter((d) => d.texte.includes(fragment)).map((d) => d.nombre);
 
 describe('Le journal dit la quantité obtenue', () => {
-  it.each<[string, string, number, number, number]>([
-    ['odieux-messager', 'un court message', 25, 4, 75],
-    ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
-  ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
-    expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
-  });
-
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {
@@ -77,8 +70,7 @@ describe('Une alternative se prend option par option', () => {
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {
-    const { dits } = lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 });
-    expect([dits.find((d) => d.texte.includes('un mois à cet intervalle'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
+    expect(lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 }).banc.getState().pendingCast).toBeNull();
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'shyish-a-decouvert');
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');

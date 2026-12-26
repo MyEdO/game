@@ -165,6 +165,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
+  detourneDeLaCible: [{ qui: HILDA, cible: MULE }, { qui: HILDA, cible: MULE, averti: true }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: HILDA, quoi: { skill: { id: 'savoir' } }, source: MULE }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],

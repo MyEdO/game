@@ -18,12 +18,13 @@ import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition, opsRetenues } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -41,6 +42,17 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
+/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
+const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
+
+/** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
+function aDistance(d: Dialogue): Dialogue {
+  return { ...d, nodes: d.nodes.map((n) => {
+    const choices = n.choices.filter((c) => !c.prix && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    return { ...n, choices: choices.length || !n.choices.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
+  }) };
+}
+
 /**
  * OUVRE une conversation : l'état de dialogue AVEC sa `session`. Couture UNIQUE de tous les ouvreurs
  * (capacité « parler » d'une entité, Effet `startDialogue`) — un ouvreur qui bâtirait l'objet à la
@@ -54,14 +66,16 @@ import { sourceDeLaGraine } from './rollSeam';
  * Deux ouvertures SANS tour archivé entre elles rendent le même id — sans conséquence atteignable :
  * une conversation qu'on quitte sans répondre n'archive rien, donc rien ne porte cet id à la
  * relecture (épinglé par `dialogue.test.ts`).
+ * `absent` : la scène d'un interlocuteur à qui l'on parle de loin (`aDistance`).
  */
 export function ouvrirDialogue(
   etat: { dialogueHistory: DialogueTurn[] },
   dialogue: Dialogue,
   speakerId?: string,
+  absent?: string,
 ): EtatDialogue {
   const session = etat.dialogueHistory.reduce((max, t) => Math.max(max, t.session), 0) + 1;
-  return { dialogue: structuredClone(dialogue), nodeId: dialogue.start.id, ...(speakerId ? { speakerId } : {}), session }; // #2097
+  return { dialogue: structuredClone(absent === undefined ? dialogue : aDistance(dialogue)), nodeId: dialogue.start.id, ...(speakerId ? { speakerId } : {}), ...(absent === undefined ? {} : { absent }), session }; // #2097
 }
 
 /**
@@ -217,7 +231,8 @@ export interface ConversationEnVue {
 export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  return etat && node ? speakerEntity(s.scene?.entities ?? [], node, etat) : undefined;
+  const scene = etat?.absent === undefined ? s.scene : sceneAuteurDuRegistre(etat.absent);
+  return etat && node ? speakerEntity(scene?.entities ?? [], node, etat) : undefined;
 }
 
 /** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`) ; `undefined` sans

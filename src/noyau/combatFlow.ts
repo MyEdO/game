@@ -219,6 +219,7 @@ import {
   clearContact,
   armePlusLongue,
   setEngaged,
+  seraAverti,
 } from '../engine/engagement';
 import { areGrappling, cleDeLaPriseResolue, clearGrapple, empoigner, grappleEnvMod, voieDEmpoignade, type IssueDEmpoignade } from '../engine/grapple';
 import {
@@ -841,6 +842,7 @@ import {
   auDepartDeLaLigne,
   casesDeLaZdE,
   casesCouvrent,
+  zoneTraversee,
   barriereFranchie,
   barrieresATest,
   zoneCovers,
@@ -1789,7 +1791,7 @@ function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: C
 /** L'attaque de `attaquant` sur `cible`, dont il est détourné (`detourneDe`), refusée. LDB 09 l.219 ; RM 48 l.257-259 */
 export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant): Extract<RaisonDuRefus, { motif: 'detourneDeLaCible' }> | null {
   return detourneDe(attaquant, cible, get().battle?.combatants ?? [], catalogueDu(get()))
-    ? { motif: 'detourneDeLaCible', qui: nomDe(attaquant), cible: nomDe(cible) } : null;
+    ? { motif: 'detourneDeLaCible', qui: nomDe(attaquant), cible: nomDe(cible), ...(seraAverti(attaquant, cible) ? { averti: true } : {}) } : null;
 }
 
 /** Tir refusé, quel que soit le porteur — LÉGALITÉ de l'arme employée (tir en étant *Engagé*, `LDB 14 l.41` ; armes à distance
@@ -1958,7 +1960,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // DPG 34 l.271, l.295
   const signal = signalDUnRodeur(ambushers, cat);
   if (signal) {
-    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(surprised[0]), { motif: 'surpriseDejouee', objet: signal.objet, ...(signal.phrase === undefined ? {} : { phrase: signal.phrase }) })], surprised[0].id);
+    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(surprised[0]), { motif: 'surpriseDejouee', objet: signal.objet, ...(signal.nombre === undefined ? {} : { nombre: signal.nombre }), ...(signal.phrase === undefined ? {} : { phrase: signal.phrase }) })], surprised[0].id);
     prevenirLesGraveurs(get, signal);
     sonnerLAlerte(get, set, signal, (entree, id) => enfilerAuJournal(get, set, [entree], id));
     journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
@@ -3630,6 +3632,17 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
       .some((enVue) => idDeSource(enVue) === src.id))) return [];
     return [src];
   });
+}
+
+/** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou
+ *  d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 */
+export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
+  if (!effetAgissant(c, 'allegeance')?.allegeance?.prudent) return null;
+  const s = get(), cat = catalogueDu(s);
+  const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
+  const perilleux = 'saut' in ordre || ('cible' in ordre ? sizeGap(ordre.cible.size, c.size, cat) >= 2
+    : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
+  return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 
 /** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, ou différé derrière
@@ -11790,7 +11803,7 @@ function poseVoisine(pose: PoseDeZone, n: number, scene: Scene | null): PoseDeZo
   return { centre, ...(pose.forme ? { forme: pose.forme } : {}) };
 }
 
-/** Pose une zone persistante sur les cases du gabarit. Sans elles, le disque tire son rayon de l'op.
+/** Pose une zone persistante sur les cases du gabarit. Sans elles, ou plus petit qu'elles, le disque tire son rayon de l'op.
  *  Le Test de traversée tire son enjeu de l'identité de source conservée sur la zone (#1262 V2 L6d). */
 function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZone, opDeZone: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, duration: Duration, drs: DrsDuCtx, logLines: EntreeDuJournal[], sourceRecue?: EffectSource, domaineLance?: string, location?: HitLocation): void {
   const { pz, source } = structuredClone({ pz: opDeZone, source: sourceRecue }); // #2097
@@ -11798,10 +11811,12 @@ function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZo
   if (!ici || (!battle && !get().scene)) { logLines.push(entreeDeSansObjet(dataLabel(label), { motif: 'zoneSansPlace' })); return; }
   const { centre } = pose;
   const echelle = echelleDe(get().scene);
-  const forme: FormeDeZdE = pose.forme ?? (pz.shape === 'wall'
+  const disque = { kind: 'disque', rayon: porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusMeters ?? 2, caster, get().catalogue)), echelle) } as const;
+  const enSonSein = pz.shape === 'disc' && pz.radiusMeters !== undefined && pose.forme?.kind === 'disque' && disque.rayon < pose.forme.rayon;
+  const forme: FormeDeZdE = enSonSein ? disque : pose.forme ?? (pz.shape === 'wall'
     ? formeDuMur(pz, resolveZoneMeters(garanti(pz.lengthMeters, 'lengthMeters', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), caster, echelle, get().catalogue)
-    : { kind: 'disque', rayon: porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusMeters ?? 2, caster, get().catalogue)), echelle) });
-  const tiles = clampZoneTiles(pose.cases ?? casesDeLaZdE(forme, ici, centre, centre.z, echelle), get().scene?.dimensions);
+    : disque);
+  const tiles = clampZoneTiles((enSonSein ? undefined : pose.cases) ?? casesDeLaZdE(forme, ici, centre, centre.z, echelle), get().scene?.dimensions);
   const zone: BattleZone = { ...zoneDeLOp(get, caster, pz, label, tiles, centre, duration, drs, source, domaineLance, location), forme };
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
   if (battle) battle.zones = sansLesVapeursChassees([...zonesEnJeu({ battle }), zone]);

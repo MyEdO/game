@@ -14,6 +14,9 @@ import { auCombat, CAT, incanter, jeter, poserUnDecor, prendre, repondre, valide
 import { plusGrandeDimensionM } from './monde/decorVise';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import type { Banc } from './banc.testkit';
+import { findTrappingById } from '../data';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { optionsDeTroc, sellRefusal } from './merchantFlow';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const porteur = (...items: ItemInstance[]): Partial<Combatant> => ({ items });
@@ -101,6 +104,25 @@ describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
     banc.setState({ battle: null, mode: 'exploration', party: [l] });
     finir(banc);
     expect(banc.getState().party[0].items?.filter((i) => i.trappingId === 'epee')).toEqual([]);
+  });
+
+  it('le marchand dont c’est la marchandise reconnaît la réplique, à la vente comme au Troc ; un autre la prend, et le premier prend l’original', () => {
+    const { banc, qui } = lance(0);
+    repondre(banc, 'objet/epee');
+    const l: Combatant = { ...qui('l'), loadouts: [], weapons: [], items: qui('l').items!.map((i) => ({ ...i, equipped: false })) };
+    const chez = (archetype: string) => {
+      banc.setState({ battle: null, mode: 'exploration', party: [l], merchant: { entityId: 'p', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype, settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false } });
+      const s = banc.getState();
+      return [
+        sellRefusal(s.party[0].items![0], findTrappingById, { s, m: s.merchant! }, s.catalogue)?.motif,
+        optionsDeTroc(s, s.merchant!, findTrappingById, s.catalogue).map((o) => o.refus?.motif),
+        gainDuPanier(banc),
+      ];
+    };
+    const gainDuPanier = (b: Banc) => { b.getState().fenetreChoisir('marchand', 'ajouterALaVente', b.getState().party[0].items![0].uid); return b.getState().merchant!.sellCart?.length ?? 0; };
+    expect([chez('armurier'), chez('taverniere')]).toEqual([['repliqueReconnue', ['repliqueReconnue'], 0], [undefined, [undefined], 1]]);
+    delete l.items![0].replique;
+    expect(chez('armurier')).toEqual([undefined, [undefined], 1]);
   });
 
   it('1d10 Couronnes, 1d10 de plus tous les 2 DR, versées à la bourse du lanceur et reprises au terme', () => {
