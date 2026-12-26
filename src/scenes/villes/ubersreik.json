@@ -56041,7 +56041,7 @@
       },
       "sansFenetres": true
      },
-     "label": "Vieux Grenier à grains",
+     "label": "Vieux Grenier à Grains",
      "cotesAveugles": [
       4,
       5
@@ -56079,6 +56079,75 @@
        "hauteur": 1.96,
        "couleur": "#999187",
        "teinte": "#6f6250"
+      },
+      {
+       "type": "porteDeCharge",
+       "cote": 2,
+       "x": 0,
+       "y": 3.4,
+       "largeur": 1.2,
+       "hauteur": 1.9,
+       "teinte": "#6f5236"
+      },
+      {
+       "type": "porteDeCharge",
+       "cote": 11,
+       "x": 0,
+       "y": 6.75,
+       "largeur": 1.2,
+       "hauteur": 2,
+       "teinte": "#6f5236"
+      },
+      {
+       "type": "applique",
+       "modele": "levage",
+       "cote": 11,
+       "x": 0,
+       "y": 9.07,
+       "z": 0.02,
+       "w": 0.34,
+       "h": 2.5,
+       "graine": 0
+      },
+      {
+       "type": "porteDeCharge",
+       "cote": 0,
+       "x": 0,
+       "y": 10.1,
+       "largeur": 1.2,
+       "hauteur": 2,
+       "teinte": "#6f5236"
+      },
+      {
+       "type": "applique",
+       "modele": "levage",
+       "cote": 0,
+       "x": 0,
+       "y": 12.42,
+       "z": 0.02,
+       "w": 0.34,
+       "h": 2.5,
+       "graine": 0
+      },
+      {
+       "type": "porteDeCharge",
+       "cote": 1,
+       "x": 0,
+       "y": 13.45,
+       "largeur": 1.2,
+       "hauteur": 2,
+       "teinte": "#6f5236"
+      },
+      {
+       "type": "applique",
+       "modele": "levage",
+       "cote": 1,
+       "x": 0,
+       "y": 15.77,
+       "z": 0.02,
+       "w": 0.34,
+       "h": 2.5,
+       "graine": 0
       }
      ]
     },
@@ -56132,7 +56201,7 @@
       "enduit": "#ddc59b",
       "pierre": "#b5a28d",
       "style": 2,
-      "cheminee": true,
+      "cheminee": false,
       "toit": {
        "pans": [
         {
@@ -56196,10 +56265,9 @@
        ]
       },
       "rives": "coyau",
-      "cheminees": "coudees",
       "appuis": "consoles"
      },
-     "label": "Guilde des Maîtres Meuniers et dortoir",
+     "label": "Maison des Maîtres Meuniers",
      "cotesAveugles": [
       0,
       4,
@@ -56241,17 +56309,6 @@
       },
       {
        "type": "applique",
-       "modele": "fissure",
-       "cote": 1,
-       "x": -2.037,
-       "y": 5.805,
-       "z": 0,
-       "w": 0.45,
-       "h": 1.329,
-       "graine": 329715
-      },
-      {
-       "type": "applique",
        "modele": "ancre",
        "cote": 2,
        "x": -1.739,
@@ -56274,17 +56331,6 @@
       },
       {
        "type": "applique",
-       "modele": "breche",
-       "cote": 2,
-       "x": -1.567,
-       "y": 0.962,
-       "z": 0,
-       "w": 1.104,
-       "h": 0.914,
-       "graine": 920221
-      },
-      {
-       "type": "applique",
        "modele": "ancre",
        "cote": 3,
        "x": -1.161,
@@ -56304,17 +56350,6 @@
        "w": 0.42,
        "h": 0.95,
        "graine": 0
-      },
-      {
-       "type": "applique",
-       "modele": "fissure",
-       "cote": 3,
-       "x": 1.316,
-       "y": 5.587,
-       "z": 0,
-       "w": 0.45,
-       "h": 1.766,
-       "graine": 386192
       }
      ]
     },
@@ -56417,171 +56452,999 @@
       },
       "rives": "coyau"
      },
-     "label": "Kiosque de vente de farine",
+     "label": "Kiosque à farine",
      "cotesAveugles": [
       2
      ],
      "ajouts": [
       {
-       "type": "portail",
+       "type": "guichet",
        "cote": 0,
        "x": 0,
-       "largeur": 2.27,
-       "hauteur": 2.85,
-       "teinte": "#3f5a50",
-       "treuil": false,
-       "modele": "croix"
+       "y": 1,
+       "largeur": 1.7,
+       "hauteur": 1.25,
+       "teinte": "#4c6a5c"
+      },
+      {
+       "type": "porteDeFacade",
+       "modele": "coupee",
+       "cote": 1,
+       "x": -0.3,
+       "z": 0.1,
+       "largeur": 0.8,
+       "hauteur": 2,
+       "couleur": "#85705e",
+       "teinte": "#4c6a5c"
       }
      ]
     }
    ],
    "decors": [
     {
-     "id": "vieux-grenier-dedans-plaques",
-     "pos": {
-      "x": -3.255,
-      "y": 61.093
-     },
-     "facing": "N",
-     "biaisDeg": 31.22,
+     "id": "vieux-grenier-dedans-treuil-a-sacs-1",
      "kind": "prop",
      "decor": {
-      "id": "table-de-comptable"
-     }
-    },
-    {
-     "id": "vieux-grenier-dedans-plaques-siege",
-     "pos": {
-      "x": -3.462,
-      "y": 61.435
+      "id": "treuil-a-sacs"
      },
      "facing": "N",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "tabouret"
-     }
-    },
-    {
-     "id": "vieux-grenier-dedans-diable",
+     "z": 2,
      "pos": {
-      "x": -1.246,
-      "y": 60.673
+      "x": -3.581,
+      "y": 60.645
      },
-     "facing": "S",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "diable-de-debardeur"
-     }
+     "biaisDeg": -31.84
     },
     {
-     "id": "vieux-grenier-dedans-garde",
-     "pos": {
-      "x": -3.361,
-      "y": 63.776
+     "id": "vieux-grenier-dedans-treuil-a-sacs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "treuil-a-sacs"
      },
      "facing": "N",
-     "biaisDeg": 31.22,
+     "z": 3,
+     "pos": {
+      "x": -2.985,
+      "y": 60.596
+     },
+     "biaisDeg": -0.13
+    },
+    {
+     "id": "vieux-grenier-dedans-treuil-a-sacs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "treuil-a-sacs"
+     },
+     "facing": "N",
+     "z": 4,
+     "pos": {
+      "x": -2.493,
+      "y": 60.794
+     },
+     "biaisDeg": 31
+    },
+    {
+     "id": "vieux-grenier-dedans-tableau-des-plaques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tableau-des-plaques"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -4.94,
+      "y": 62.895
+     },
+     "biaisDeg": -35.06
+    },
+    {
+     "id": "vieux-grenier-dedans-seaux-a-incendie-1",
+     "kind": "prop",
+     "decor": {
+      "id": "seaux-a-incendie"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -3.931,
+      "y": 63.688
+     },
+     "biaisDeg": 27.68
+    },
+    {
+     "id": "vieux-grenier-dedans-rack-lances-1",
      "kind": "prop",
      "decor": {
       "id": "rack-lances"
-     }
-    },
-    {
-     "id": "vieux-grenier-dedans-sacs-1",
-     "pos": {
-      "x": -1.788,
-      "y": 62.918
      },
      "facing": "O",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     }
-    },
-    {
-     "id": "vieux-grenier-dedans-sacs-2",
      "pos": {
-      "x": -3.263,
-      "y": 62.842
+      "x": -1.006,
+      "y": 62.584
      },
-     "facing": "O",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     }
+     "biaisDeg": 31.21
     },
     {
-     "id": "vieux-grenier-dedans-sacs-3",
-     "pos": {
-      "x": -4.011,
-      "y": 61.57
+     "id": "vieux-grenier-dedans-sacs-de-farine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
      },
      "facing": "E",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     }
+     "pos": {
+      "x": -5.1,
+      "y": 61.184
+     },
+     "biaisDeg": -1.62
     },
     {
-     "id": "vieux-grenier-dedans-sacs-hauts-1",
-     "pos": {
-      "x": -1.587,
-      "y": 62.103
+     "id": "vieux-grenier-dedans-sacs-de-farine-2",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
      },
-     "z": 5,
      "facing": "O",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     }
+     "pos": {
+      "x": -1.133,
+      "y": 60.011
+     },
+     "biaisDeg": -34.93
     },
     {
-     "id": "vieux-grenier-dedans-sacs-hauts-2",
-     "pos": {
-      "x": -3.864,
-      "y": 63.063
+     "id": "vieux-grenier-dedans-sacs-de-farine-3",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
      },
-     "z": 5,
      "facing": "N",
-     "biaisDeg": 31.22,
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     }
+     "pos": {
+      "x": -2.4,
+      "y": 63.356
+     },
+     "biaisDeg": -35.06
     },
     {
-     "id": "vieux-grenier-dedans-sacs-hauts-3",
-     "pos": {
-      "x": -4.067,
-      "y": 60.601
+     "id": "vieux-grenier-dedans-lanterne-fermee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
      },
-     "z": 5,
      "facing": "E",
-     "biaisDeg": 31.22,
+     "pos": {
+      "x": -4.786,
+      "y": 60.415
+     },
+     "biaisDeg": 31.51
+    },
+    {
+     "id": "vieux-grenier-dedans-diable-de-debardeur-1",
      "kind": "prop",
      "decor": {
-      "id": "pile-de-sacs"
+      "id": "diable-de-debardeur"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -2.964,
+      "y": 63.777
      }
     },
     {
-     "id": "vieux-grenier-dedans-treuil",
-     "pos": {
-      "x": -2.982,
-      "y": 61.608
-     },
-     "z": 5,
-     "facing": "N",
-     "biaisDeg": 31.22,
+     "id": "vieux-grenier-dedans-table-1",
      "kind": "prop",
      "decor": {
-      "id": "cabestan"
+      "id": "table"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -3.719,
+      "y": 61.624
      }
+    },
+    {
+     "id": "vieux-grenier-dedans-tabouret-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -3.719,
+      "y": 61.234
+     }
+    },
+    {
+     "id": "vieux-grenier-dedans-tabouret-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -3.719,
+      "y": 62.014
+     }
+    },
+    {
+     "id": "vieux-grenier-dedans-tremie-d-ensachage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tremie-d-ensachage"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -4.797,
+      "y": 60.777
+     },
+     "biaisDeg": 31.52
+    },
+    {
+     "id": "vieux-grenier-dedans-tremie-d-ensachage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tremie-d-ensachage"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -3.828,
+      "y": 59.82
+     },
+     "biaisDeg": -33.23
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-4",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -4.716,
+      "y": 62.18
+     },
+     "biaisDeg": -35.05
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-5",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": -3.363,
+      "y": 63.616
+     }
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-6",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -1.201,
+      "y": 61.972
+     },
+     "biaisDeg": 31.23
+    },
+    {
+     "id": "vieux-grenier-dedans-seaux-a-incendie-2",
+     "kind": "prop",
+     "decor": {
+      "id": "seaux-a-incendie"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -1.832,
+      "y": 59.721
+     },
+     "biaisDeg": 27.71
+    },
+    {
+     "id": "vieux-grenier-dedans-lanterne-fermee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": -0.789,
+      "y": 61.397
+     },
+     "biaisDeg": -1.65
+    },
+    {
+     "id": "vieux-grenier-dedans-diable-de-debardeur-2",
+     "kind": "prop",
+     "decor": {
+      "id": "diable-de-debardeur"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -5.121,
+      "y": 61.583
+     },
+     "biaisDeg": -1.63
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-7",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": -4.615,
+      "y": 62.116
+     },
+     "biaisDeg": -35.06
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-8",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": -1.329,
+      "y": 60.07
+     },
+     "biaisDeg": -34.91
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-9",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "N",
+     "z": 2,
+     "pos": {
+      "x": -3.417,
+      "y": 63.497
+     }
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-10",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "O",
+     "z": 2,
+     "pos": {
+      "x": -1.279,
+      "y": 61.874
+     },
+     "biaisDeg": 31.22
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-farine-11",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-farine"
+     },
+     "facing": "S",
+     "z": 2,
+     "pos": {
+      "x": -3.33,
+      "y": 59.845
+     }
+    },
+    {
+     "id": "vieux-grenier-dedans-lanterne-fermee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": -5.04,
+      "y": 61.415
+     },
+     "biaisDeg": -1.62
+    },
+    {
+     "id": "vieux-grenier-dedans-seaux-a-incendie-3",
+     "kind": "prop",
+     "decor": {
+      "id": "seaux-a-incendie"
+     },
+     "facing": "E",
+     "z": 2,
+     "pos": {
+      "x": -4.776,
+      "y": 60.593
+     },
+     "biaisDeg": 31.5
+    },
+    {
+     "id": "vieux-grenier-dedans-bac-a-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-a-grain"
+     },
+     "facing": "E",
+     "z": 3,
+     "pos": {
+      "x": -4.789,
+      "y": 61.774
+     },
+     "biaisDeg": -1.61
+    },
+    {
+     "id": "vieux-grenier-dedans-bac-a-grain-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-a-grain"
+     },
+     "facing": "N",
+     "z": 3,
+     "pos": {
+      "x": -4.278,
+      "y": 62.69
+     },
+     "biaisDeg": 27.67
+    },
+    {
+     "id": "vieux-grenier-dedans-bac-a-grain-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-a-grain"
+     },
+     "facing": "O",
+     "z": 3,
+     "pos": {
+      "x": -1.153,
+      "y": 61.414
+     },
+     "biaisDeg": -1.63
+    },
+    {
+     "id": "vieux-grenier-dedans-seaux-a-incendie-4",
+     "kind": "prop",
+     "decor": {
+      "id": "seaux-a-incendie"
+     },
+     "facing": "N",
+     "z": 3,
+     "pos": {
+      "x": -1.937,
+      "y": 63.265
+     },
+     "biaisDeg": -35.06
+    },
+    {
+     "id": "vieux-grenier-dedans-lanterne-fermee-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "E",
+     "z": 3,
+     "pos": {
+      "x": -4.549,
+      "y": 60.608
+     },
+     "biaisDeg": 31.51
+    },
+    {
+     "id": "vieux-grenier-dedans-bac-a-grain-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-a-grain"
+     },
+     "facing": "E",
+     "z": 4,
+     "pos": {
+      "x": -4.976,
+      "y": 60.443
+     },
+     "biaisDeg": 31.49
+    },
+    {
+     "id": "vieux-grenier-dedans-bac-a-grain-5",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-a-grain"
+     },
+     "facing": "N",
+     "z": 4,
+     "pos": {
+      "x": -4.268,
+      "y": 62.561
+     },
+     "biaisDeg": 27.68
+    },
+    {
+     "id": "vieux-grenier-dedans-crible-a-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "crible-a-grain"
+     },
+     "facing": "O",
+     "z": 4,
+     "pos": {
+      "x": -2.199,
+      "y": 62.202
+     },
+     "biaisDeg": 31.23
+    },
+    {
+     "id": "vieux-grenier-dedans-lanterne-fermee-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "E",
+     "z": 4,
+     "pos": {
+      "x": -4.779,
+      "y": 62.075
+     },
+     "biaisDeg": -1.62
+    },
+    {
+     "id": "vieux-grenier-dedans-sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "z": 4,
+     "pos": {
+      "x": -3.651,
+      "y": 60.041
+     },
+     "biaisDeg": -33.21
+    },
+    {
+     "id": "vieux-grenier-dedans-crible-a-grain-2",
+     "kind": "prop",
+     "decor": {
+      "id": "crible-a-grain"
+     },
+     "facing": "E",
+     "z": 5,
+     "pos": {
+      "x": -4.329,
+      "y": 61.7
+     },
+     "biaisDeg": -1.61
+    },
+    {
+     "id": "vieux-grenier-dedans-pile-de-sacs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     },
+     "facing": "N",
+     "z": 5,
+     "pos": {
+      "x": -3.71,
+      "y": 62.952
+     },
+     "biaisDeg": 27.66
+    },
+    {
+     "id": "vieux-grenier-dedans-pile-de-sacs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     },
+     "facing": "O",
+     "z": 5,
+     "pos": {
+      "x": -1.4,
+      "y": 61.484
+     },
+     "biaisDeg": -1.64
+    },
+    {
+     "id": "vieux-grenier-dedans-pile-de-sacs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     },
+     "facing": "N",
+     "z": 5,
+     "pos": {
+      "x": -2.222,
+      "y": 62.921
+     },
+     "biaisDeg": -35.04
+    },
+    {
+     "id": "vieux-grenier-dedans-lanterne-fermee-6",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "S",
+     "z": 5,
+     "pos": {
+      "x": -3.824,
+      "y": 60.239
+     },
+     "biaisDeg": -33.23
+    },
+    {
+     "id": "vieux-grenier-dedans-seaux-a-incendie-5",
+     "kind": "prop",
+     "decor": {
+      "id": "seaux-a-incendie"
+     },
+     "facing": "S",
+     "z": 5,
+     "pos": {
+      "x": -2.125,
+      "y": 60.101
+     },
+     "biaisDeg": 27.72
+    },
+    {
+     "id": "maison-des-meuniers-comptoir-a-farine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-a-farine"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 0.798,
+      "y": 61.854
+     },
+     "biaisDeg": 29.28
+    },
+    {
+     "id": "maison-des-meuniers-restes-de-la-fete-1",
+     "kind": "prop",
+     "decor": {
+      "id": "restes-de-la-fete"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -0.344,
+      "y": 62.814
+     },
+     "biaisDeg": 29.87
+    },
+    {
+     "id": "maison-des-meuniers-lanterne-fermee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 0.328,
+      "y": 62.889
+     },
+     "biaisDeg": 29.87
+    },
+    {
+     "id": "maison-des-meuniers-table-des-plaques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-des-plaques"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 0.224,
+      "y": 64.294
+     },
+     "biaisDeg": 29.87
+    },
+    {
+     "id": "maison-des-meuniers-lanterne-fermee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "O",
+     "pos": {
+      "x": 0.39,
+      "y": 65.139
+     },
+     "biaisDeg": 30.96
+    },
+    {
+     "id": "maison-des-meuniers-bureau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 0.62,
+      "y": 63.57
+     },
+     "biaisDeg": 8.8
+    },
+    {
+     "id": "maison-des-meuniers-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 0.25,
+      "y": 63.515
+     },
+     "biaisDeg": 8.8
+    },
+    {
+     "id": "maison-des-meuniers-lanterne-fermee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 0.134,
+      "y": 61.974
+     },
+     "biaisDeg": 38.23
+    },
+    {
+     "id": "maison-des-meuniers-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 0.182,
+      "y": 64.864
+     },
+     "biaisDeg": -7.36
+    },
+    {
+     "id": "maison-des-meuniers-lits-superposes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "facing": "O",
+     "z": 1,
+     "pos": {
+      "x": 0.509,
+      "y": 63.523
+     },
+     "biaisDeg": 8.78
+    },
+    {
+     "id": "maison-des-meuniers-lits-superposes-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "facing": "S",
+     "z": 1,
+     "pos": {
+      "x": -0.393,
+      "y": 62.89
+     },
+     "biaisDeg": 29.99
+    },
+    {
+     "id": "maison-des-meuniers-pateres-aux-blouses-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pateres-aux-blouses"
+     },
+     "facing": "N",
+     "z": 1,
+     "pos": {
+      "x": 0.109,
+      "y": 65.095
+     },
+     "biaisDeg": -7.36
+    },
+    {
+     "id": "maison-des-meuniers-lanterne-fermee-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "facing": "E",
+     "z": 1,
+     "pos": {
+      "x": -0.539,
+      "y": 62.991
+     },
+     "biaisDeg": 31.21
+    },
+    {
+     "id": "vieux-grenier-decret",
+     "kind": "prop",
+     "decor": {
+      "id": "panneau-du-decret"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -4.8,
+      "y": 57.3
+     }
+    },
+    {
+     "id": "vieux-grenier-embleme",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-des-meuniers"
+     },
+     "facing": "S",
+     "biaisDeg": -7.3,
+     "pos": {
+      "x": 0.25,
+      "y": 65.43
+     }
+    }
+   ],
+   "batiments": [
+    {
+     "id": "la-maison-des-meuniers",
+     "emprises": [
+      "vieux-grenier-guilde",
+      "vieux-grenier-kiosque"
+     ],
+     "cloison": {
+      "matiere": "platre",
+      "epaisseurM": 0.3
+     },
+     "pieces": [
+      {
+       "id": "kiosque",
+       "label": "Kiosque à farine",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1050.666,
+         "z": 985.407
+        },
+        {
+         "x": 1053.192,
+         "z": 986.823
+        },
+        {
+         "x": 1052.235,
+         "z": 988.929
+        },
+        {
+         "x": 1049.249,
+         "z": 987.206
+        }
+       ]
+      },
+      {
+       "id": "bureau-d-adelmann",
+       "label": "Bureau de Ruprecht Adelmann",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1051.808,
+         "z": 991.696
+        },
+        {
+         "x": 1052.235,
+         "z": 988.929
+        },
+        {
+         "x": 1049.249,
+         "z": 987.206
+        },
+        {
+         "x": 1047.891,
+         "z": 989.447
+        }
+       ]
+      },
+      {
+       "id": "salle-des-meuniers",
+       "label": "Salle des Meuniers",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1047.891,
+         "z": 989.447
+        },
+        {
+         "x": 1047.718,
+         "z": 989.733
+        },
+        {
+         "x": 1045.536,
+         "z": 991.264
+        },
+        {
+         "x": 1047.067,
+         "z": 994.212
+        },
+        {
+         "x": 1051.508,
+         "z": 993.638
+        },
+        {
+         "x": 1051.808,
+         "z": 991.696
+        }
+       ]
+      },
+      {
+       "id": "dortoir",
+       "label": "Dortoir des meuniers de passage",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1049.249,
+         "z": 987.206
+        },
+        {
+         "x": 1052.235,
+         "z": 988.929
+        },
+        {
+         "x": 1051.508,
+         "z": 993.638
+        },
+        {
+         "x": 1047.067,
+         "z": 994.212
+        },
+        {
+         "x": 1045.536,
+         "z": 991.264
+        },
+        {
+         "x": 1047.718,
+         "z": 989.733
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "du-bureau",
+       "niveau": 0,
+       "x": 1049.42,
+       "z": 990.32,
+       "largeurM": 0.9,
+       "hauteurM": 2.4,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-1-monte",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1047.57,
+         "z": 993.31
+        },
+        {
+         "x": 1046.65,
+         "z": 991.53
+        },
+        {
+         "x": 1048.29,
+         "z": 990.38
+        }
+       ],
+       "largeurM": 0.85
+      }
+     ]
     }
    ]
   },

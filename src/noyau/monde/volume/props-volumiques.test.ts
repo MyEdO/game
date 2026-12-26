@@ -330,6 +330,13 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bureau-aux-registres', 'octagramme-a-la-craie', 'maquette-de-la-facade', 'cote-des-cours',
       'balance-aux-echantillons', 'lits-d-enfants', 'etagere-aux-fromages',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // Le Vieux Grenier à Grains et ses meuniers (Livre d'Ubersreik ch. 04 l.342-358). MyEdO/game#7264
+    'sacs-de-farine': { ns: [2, 1], eo: [1, 2] },
+    ...tableTotale([
+      'bac-a-grain', 'crible-a-grain', 'tremie-d-ensachage', 'treuil-a-sacs', 'panneau-du-decret',
+      'lanterne-fermee', 'seaux-a-incendie', 'table-des-plaques', 'tableau-des-plaques',
+      'enseigne-des-meuniers', 'comptoir-a-farine', 'pateres-aux-blouses', 'restes-de-la-fete',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

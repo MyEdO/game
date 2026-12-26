@@ -466,6 +466,13 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       m.baies.push(balcon && !m.ossature ? baieDeBalcon(gauche, droite, sol + bas, haut) : { devant: 0.16, contour: [[gauche, sol + bas], [droite, sol + bas], [droite, sol + haut], [gauche, sol + haut]] });
     }
   });
+  for (const { id, ajouts = [] } of scene.emprises ?? []) for (const a of ajouts) {
+    const niveaux = murs.get(id);
+    if ((a.type !== 'porteDeCharge' && a.type !== 'guichet') || !niveaux) continue;
+    const cotes = mursAHauteur(niveaux, a.y + a.hauteur / 2), m = cotes[a.cote], { x, z } = cotes[(a.cote + 1) % cotes.length];
+    const bout = abscisse(m, x, z), centre = bout / 2 - Math.sign(bout) * a.x, gauche = centre - a.largeur / 2, droite = centre + a.largeur / 2, haut = a.y + a.hauteur;
+    m.baies.push(m.ossature || a.type === 'guichet' ? { devant: 0.16, contour: [[gauche, a.y], [droite, a.y], [droite, haut], [gauche, haut]] } : baieDeBalcon(gauche, droite, a.y, a.hauteur));
+  }
   for (const [id, tour] of tours) {
     const { cote, niveau, largeurM } = tour.vis;
     const m = murs.get(id)![0].cotes[cote], bas = niveau * tour.story, haut = bas + HAUTEUR_DE_BAIE_M;

@@ -43658,5 +43658,791 @@
         }
       ]
     }
+  },
+  {
+    "id": "bac-a-grain",
+    "type": "props",
+    "label": "Bac à grain et sa jauge",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.195,
+            "hM": 0.77
+          },
+          "size": {
+            "xM": 1.92,
+            "yM": 1.31,
+            "hM": 1.5
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.815
+          },
+          "size": {
+            "xM": 1.96,
+            "yM": 1,
+            "hM": 1.63
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.02,
+            "yM": 0.36,
+            "hM": 0.77
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.98,
+            "hM": 1.54
+          },
+          "material": "bois-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "crible-a-grain",
+    "type": "props",
+    "label": "Crible à grain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.025,
+            "hM": 0.895
+          },
+          "size": {
+            "xM": 0.96,
+            "yM": 1.89,
+            "hM": 1.79
+          },
+          "material": "paille"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.17,
+            "hM": 0.895
+          },
+          "size": {
+            "xM": 1.16,
+            "yM": 1.54,
+            "hM": 1.79
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.72,
+            "yM": -0.1,
+            "hM": 0.365
+          },
+          "size": {
+            "xM": 0.42,
+            "yM": 0.4,
+            "hM": 0.73
+          },
+          "material": "toile-de-jute"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tremie-d-ensachage",
+    "type": "props",
+    "label": "Trémie d’ensachage",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.13,
+            "yM": 0.325,
+            "hM": 0.985
+          },
+          "size": {
+            "xM": 1.28,
+            "yM": 1.29,
+            "hM": 1.97
+          },
+          "material": "soie"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.005
+          },
+          "size": {
+            "xM": 1.16,
+            "yM": 0.96,
+            "hM": 2.01
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.075,
+            "yM": 0,
+            "hM": 0.995
+          },
+          "size": {
+            "xM": 1.13,
+            "yM": 0.8,
+            "hM": 1.99
+          },
+          "material": "bois-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sacs-de-farine",
+    "type": "props",
+    "label": "Sacs de farine de la Guilde",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.22,
+            "yM": -0.03,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 1.94,
+            "yM": 0.96,
+            "hM": 1
+          },
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.05
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 0.96,
+            "hM": 0.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.6,
+            "yM": 0.62,
+            "hM": 0.035
+          },
+          "size": {
+            "xM": 0.36,
+            "yM": 0.34,
+            "hM": 0.07
+          },
+          "material": "soie"
+        }
+      ]
+    }
+  },
+  {
+    "id": "treuil-a-sacs",
+    "type": "props",
+    "label": "Treuil à sacs",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.595
+          },
+          "size": {
+            "xM": 1.14,
+            "yM": 0.98,
+            "hM": 1.19
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.075,
+            "yM": 0.425,
+            "hM": 0.615
+          },
+          "size": {
+            "xM": 0.59,
+            "yM": 1.13,
+            "hM": 1.21
+          },
+          "material": "corde"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.08
+          },
+          "size": {
+            "xM": 1.74,
+            "yM": 0.56,
+            "hM": 0.4
+          },
+          "material": "bois-blond"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.025,
+            "hM": 1.08
+          },
+          "size": {
+            "xM": 1.38,
+            "yM": 0.57,
+            "hM": 0.38
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.12,
+            "yM": 0.74,
+            "hM": 0.355
+          },
+          "size": {
+            "xM": 0.46,
+            "yM": 0.44,
+            "hM": 0.71
+          },
+          "material": "toile-de-jute"
+        }
+      ]
+    }
+  },
+  {
+    "id": "panneau-du-decret",
+    "type": "props",
+    "label": "Panneau du décret du grenier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.015
+          },
+          "size": {
+            "xM": 1.12,
+            "yM": 0.12,
+            "hM": 2.03
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.125
+          },
+          "size": {
+            "xM": 1.46,
+            "yM": 0.42,
+            "hM": 0.39
+          },
+          "material": "prop-ardoise"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lanterne-fermee",
+    "type": "props",
+    "label": "Lanterne fermée sur son seau d’eau",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.9
+          },
+          "size": {
+            "xM": 0.46,
+            "yM": 0.56,
+            "hM": 1.8
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.12,
+            "hM": 1.26
+          },
+          "size": {
+            "xM": 0.04,
+            "yM": 0.04,
+            "hM": 0.08
+          },
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    },
+    "light": {
+      "radiusM": 20,
+      "tone": "lanterne"
+    },
+    "maison": "rayon maison : ce décor PORTE une lanterne vitrée, pendue au-dessus de son seau d’eau, calé sur l’étalon de la lanterne (LDB 74 l.58 : 20 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 74 l.58 « Lanterne »"
+    }
+  },
+  {
+    "id": "seaux-a-incendie",
+    "type": "props",
+    "label": "Râtelier d’incendie",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.085,
+            "hM": 1.065
+          },
+          "size": {
+            "xM": 1.66,
+            "yM": 0.35,
+            "hM": 2.13
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.03,
+            "hM": 2.07
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.16,
+            "hM": 0.26
+          },
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-des-plaques",
+    "type": "props",
+    "label": "Table des plaques d’argile",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.425
+          },
+          "size": {
+            "xM": 1.62,
+            "yM": 0.8,
+            "hM": 0.85
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.01,
+            "yM": -0.03,
+            "hM": 0.565
+          },
+          "size": {
+            "xM": 1.48,
+            "yM": 0.68,
+            "hM": 0.77
+          },
+          "material": "bois-blond"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.61,
+            "yM": 0.365,
+            "hM": 0.755
+          },
+          "size": {
+            "xM": 0.24,
+            "yM": 0.15,
+            "hM": 0.21
+          },
+          "material": "toile-ecrue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tableau-des-plaques",
+    "type": "props",
+    "label": "Tableau des plaques de la semaine",
+    "searchable": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.47
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.08,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "enseigne-des-meuniers",
+    "type": "props",
+    "label": "Emblème des Maîtres Meuniers",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.08,
+            "hM": 1.2
+          },
+          "size": {
+            "xM": 1.26,
+            "yM": 0.2,
+            "hM": 0.86
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.005,
+            "yM": 0.105,
+            "hM": 1.43
+          },
+          "size": {
+            "xM": 1.09,
+            "yM": 0.15,
+            "hM": 1.22
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.065,
+            "hM": 1.55
+          },
+          "size": {
+            "xM": 1.06,
+            "yM": 0.15,
+            "hM": 1.06
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 1.47
+          },
+          "size": {
+            "xM": 1.18,
+            "yM": 0.06,
+            "hM": 1.26
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.18,
+            "hM": 1.11
+          },
+          "size": {
+            "xM": 0.38,
+            "yM": 0.04,
+            "hM": 0.28
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "comptoir-a-farine",
+    "type": "props",
+    "label": "Comptoir à farine",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 0.48,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.005,
+            "yM": -0.02,
+            "hM": 1.055
+          },
+          "size": {
+            "xM": 1.61,
+            "yM": 0.38,
+            "hM": 0.23
+          },
+          "material": "bois-blond"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.23,
+            "yM": -0.04,
+            "hM": 1.205
+          },
+          "size": {
+            "xM": 0.98,
+            "yM": 0.22,
+            "hM": 0.49
+          },
+          "material": "bronze-patine"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.185,
+            "yM": -0.02,
+            "hM": 1.035
+          },
+          "size": {
+            "xM": 1.19,
+            "yM": 0.32,
+            "hM": 0.23
+          },
+          "material": "soie"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pateres-aux-blouses",
+    "type": "props",
+    "label": "Patères aux blouses des meuniers",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.125,
+            "hM": 0.95
+          },
+          "size": {
+            "xM": 1.52,
+            "yM": 0.43,
+            "hM": 1.9
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.115,
+            "hM": 1.15
+          },
+          "size": {
+            "xM": 1.56,
+            "yM": 0.15,
+            "hM": 1.08
+          },
+          "material": "toile-ecrue"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.075,
+            "yM": 0.06,
+            "hM": 1.52
+          },
+          "size": {
+            "xM": 0.97,
+            "yM": 0.22,
+            "hM": 0.82
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.075,
+            "yM": 0.06,
+            "hM": 1.94
+          },
+          "size": {
+            "xM": 1.11,
+            "yM": 0.34,
+            "hM": 0.12
+          },
+          "material": "paille"
+        }
+      ]
+    }
+  },
+  {
+    "id": "restes-de-la-fete",
+    "type": "props",
+    "label": "Restes de la fête",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.07,
+            "yM": -0.06,
+            "hM": 0.515
+          },
+          "size": {
+            "xM": 1.42,
+            "yM": 0.64,
+            "hM": 1.03
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.23,
+            "yM": 0.03,
+            "hM": 0.525
+          },
+          "size": {
+            "xM": 0.76,
+            "yM": 0.64,
+            "hM": 1.05
+          },
+          "material": "verre-bouteille-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.555,
+            "yM": 0.065,
+            "hM": 0.585
+          },
+          "size": {
+            "xM": 0.33,
+            "yM": 0.55,
+            "hM": 0.23
+          },
+          "material": "noyer"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.755,
+            "yM": -0.05,
+            "hM": 0.77
+          },
+          "size": {
+            "xM": 0.15,
+            "yM": 0.32,
+            "hM": 0.56
+          },
+          "material": "velours"
+        }
+      ]
+    }
   }
 ]

@@ -25,7 +25,7 @@ export const PORTE_D_ECHAUGUETTE = { largeurM: 0.9, hauteurM: 2.1 };
 export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
   ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });
 /** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
-export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
+export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' | 'porteDeCharge' | 'guichet' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'levage' | 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
 export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && a.type !== 'echafaudage' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
@@ -54,8 +54,10 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     }
     case 'portail': return { bas: 0, haut: a.hauteur + 0.243, demi: a.largeur / 2 + 0.29 };
     case 'porteDeFacade': return { bas: 0, ...encombrementDePorte(a) };
-    case 'volet': case 'mascaron': case 'applique': return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
+    case 'volet': case 'mascaron': case 'applique': return { bas: a.type === 'applique' && a.modele === 'levage' ? a.y : a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
     case 'etai': return { bas: 0, haut: a.hauteur + 0.45, demi: 0.21 };
+    case 'porteDeCharge': return { bas: a.y - 0.14, haut: a.y + a.hauteur, demi: a.largeur + 0.12 };
+    case 'guichet': return { bas: a.y - 0.53, haut: a.y + a.hauteur + 0.24, demi: a.largeur / 2 + 0.14 };
     case 'traverse': return { bas: a.y - 0.2, haut: a.y + 0.2, demi: 0.15 };
     case 'passageCouvert': return { bas: 0, haut: a.hauteur + a.logis + 0.5, demi: a.profondeur / 2 + 0.3 };
     case 'cabane': return { bas: a.y - 0.95 * a.d - 0.1, haut: a.y + a.h + 0.55 * a.d + 0.15, demi: a.w / 2 + 0.2 };

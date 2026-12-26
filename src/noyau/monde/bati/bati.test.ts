@@ -45,6 +45,8 @@ import { boucheLaVitre } from './vitres';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
 import { creuserUnParement } from './creux';
 import { couperEmprise, creerEmprise, modifierContour, segmentsDeToit, tracerToit } from './tracerEmprise';
+import { poserPorteDeCharge, type PorteDeCharge } from './porteDeCharge';
+import { poserGuichet, type Guichet } from './guichet';
 
 const cat = catalogueDuProcessus();
 const semence = cat['semences-de-scene.json'];
@@ -516,6 +518,31 @@ describe('les détails d’une façade', () => {
     const passage = (dx: number, y: number, fond: number) => dx < 0.9 && y > 0.1 && y < 1.9 && fond > 0.25 && fond < 1.8;
     expect(devant(avec, passage)).toBe(devant(sans, passage));
   });
+  it.each([['une porte de charge à l’étage, ses vantaux rabattus de chaque côté', 'porteDeCharge', 3.4, 2, 5, 0.95], ['un guichet de vente, ses montants de chaque côté', 'guichet', 1, 1.4, 1.9, 0.67]] as const)('percent de part en part %s', (_, type, y, hauteur, regard, ecart) => {
+    const charge = { type, cote: 0, x: 3, y, largeur: 1.2, hauteur, teinte: '#6a4930' };
+    const faces = (ajouts: NonNullable<Emprise['ajouts']>) => batir(30, [maison('logis', rectangle(10, 10, 20, 18), ajouts)]).lots.flatMap(({ positions, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
+      [0, 1, 2].map((k) => positions.slice(3 * indices[3 * i + k], 3 * indices[3 * i + k] + 3))));
+    /** Les triangles que traverse la droite qui entre par (`x`, `y`) au nu de la façade, du dehors au dedans. */
+    const traverses = (tris: ArrayLike<number>[][], x: number, y: number) => tris.filter((t) => {
+      const cotes = t.map((a, i) => { const b = t[(i + 1) % 3]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); });
+      return (cotes.every((c) => c > 0) || cotes.every((c) => c < 0)) && t.every((p) => p[2] > 9.5 && p[2] < 10.5);
+    }).length;
+    const [avec, sans] = [faces([charge]), faces([])], axe = [12, 18].find((x) => traverses(avec, x, regard) === 0)!;
+    expect(axe).toBeDefined();
+    expect(traverses(sans, axe, regard)).toBeGreaterThan(0);
+    for (const x of [axe - ecart, axe + ecart]) expect(traverses(avec, x, regard)).toBeGreaterThan(traverses(sans, x, regard));
+  });
+  it('suivent le fût d’une tour qui se resserre : les vantaux et la potence d’une porte de charge touchent le mur à leur hauteur', () => {
+    const base = maison('tour', rectangle(10, 10, 20, 20), []), [y, floors, story, h, rapportSommet] = [9.7, 4, 3.2, 13.3, 0.76];
+    const coins = [[-5, -5], [5, -5], [5, 5], [-5, 5]], toit = { pans: coins.map(([u, v], i) => { const [U, V] = coins[(i + 1) % 4]; return { sommets: [{ u, v, t: 0 }, { u: U, v: V, t: 0 }, { u: 0, v: 0, t: 1 }] }; }) };
+    const tour = (ajouts: NonNullable<Emprise['ajouts']>): Emprise => ({ ...base, ajouts, batisseur: { ...base.batisseur!, genre: 'roc', floors, h, sansFenetres: true, toit, visExterieure: { rapportSommet, cote: 2, niveau: 3, departDeg: 0, toursComplets: 0, largeurM: 1.2 } } as Emprise['batisseur'] });
+    const mur = 15 - 5 * (1 - (1 - rapportSommet) * (y - story) / (h - story));
+    const points = (ajouts: NonNullable<Emprise['ajouts']>) => batir(30, [tour(ajouts)]).lots.flatMap(({ positions }) => Array.from({ length: positions.length / 3 }, (_, i) => positions.slice(3 * i, 3 * i + 3)));
+    const devant = (nuage: ArrayLike<number>[], bas: number, haut: number, saillie: number) => nuage.filter((p) => Math.abs(p[0] - 15) < 1.4 && p[1] > bas && p[1] < haut && p[2] < mur - 0.1 && p[2] > mur - saillie).length;
+    const nu = points([]), charge = points([{ type: 'porteDeCharge', cote: 0, x: 0, y, largeur: 1.2, hauteur: 2, teinte: '#6a4930' }, { type: 'applique', modele: 'levage', cote: 0, x: 0, y: y + 2.3, z: 0.02, w: 0.34, h: 2.1, graine: 0 }]);
+    expect(devant(charge, y, y + 2, 0.4) - devant(nu, y, y + 2, 0.4)).toBeGreaterThan(100);
+    expect(devant(charge, y + 2.6, y + 3.4, 1.2) - devant(nu, y + 2.6, y + 3.4, 1.2)).toBeGreaterThan(8);
+  });
   it('franchissent la rue par un logis sur passage voûté, l’arche libre', () => {
     const passage = { type: 'passageCouvert' as const, cote: 0, x: 1, portee: 4, profondeur: 3, hauteur: 3.6, logis: 2.6, graine: 5 };
     const [avec, sans] = [[passage], []].map((ajouts) => batir(30, [maison('logis', rectangle(10, 10, 20, 18), ajouts)]).lots.flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [0, 1, 2].map((k) => l.positions[3 * i + k])).map(([x, y, z]) => [x, y, z])));
@@ -605,6 +632,8 @@ describe('les habillages d’un mur', () => {
   const lanterne = { type: 'lanterne', cote: 0, x: 0, y: 2.2, z: 0.1 } as const;
   const enseigne = { type: 'enseignePeinte', cote: 0, x: 0, y: 3, z: 0.1, w: 2.4, h: 0.5, texte: 'ESSAI', couleur: '#583522' } as const;
   type Atelier = ReturnType<typeof atelierDeBati>;
+  const charge: PorteDeCharge = { type: 'porteDeCharge', cote: 0, x: 0, y: 3.4, largeur: 1.2, hauteur: 2, teinte: '#6a4930' };
+  const guichet: Guichet = { type: 'guichet', cote: 0, x: 0, y: 1, largeur: 1.6, hauteur: 1.2, teinte: '#6a4930' };
   const poses: [string, HabillageDeMur, Parameters<typeof encombrementDHabillage>[1], (a: Atelier) => void][] = [
     ...[undefined, ...Object.keys(MODELES_DE_FENETRE) as ModeleDeFenetre[]].flatMap((fenetres) => ([false, true] as const).flatMap((cintree) => (['ouverts', 'clos'] as const).map((volets): (typeof poses)[number] =>
       [`fenêtre ${fenetres ?? 'nue'}${cintree ? ' cintrée' : ''} aux volets ${volets}`, { ...fenetre, cintree, volets }, { fenetres }, (a) => {
@@ -617,6 +646,8 @@ describe('les habillages d’un mur', () => {
       [`lanterne ${modele}`, { ...lanterne, modele }, {}, (a) => poseDesLanternes(a)(0, 2.2, 0.1, modele)]),
     ...(['moulure', 'fronton', 'volutes'] as const).map((cadre): (typeof poses)[number] =>
       [`enseigne ${cadre}`, { ...enseigne, cadre }, {}, (a) => poseDesEnseignesPeintes(a)(0, 3, 0.1, 2.4, 0.5, 'ESSAI', 0x583522, cadre)]),
+    ['porte de charge', charge, {}, (a) => poserPorteDeCharge(a, charge)],
+    ['guichet', guichet, {}, (a) => poserGuichet(a, guichet)],
     ['auvent de bardeaux', { type: 'auvent', cote: 0, x: 0, y: 2.9, z: 0.1, w: 3, couleur: '#674131' }, { auvents: 'bardeaux' }, (a) => poseDesAuvents(a)(0, 2.9, 0.1, 3, 0.55, 1.4)],
   ];
 

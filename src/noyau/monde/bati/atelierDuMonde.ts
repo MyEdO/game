@@ -7,7 +7,6 @@ import { morceauxDuBati, type MorceauDeBati } from './morceaux';
 import { merchantHouse } from './maison';
 import { couleur, lotDe } from './lot';
 import { devantures } from './devantures';
-import { porteAPoser } from './modelesDePorte';
 import { roofscape } from './toiture';
 import { emprisesDuBati, reglerLesAngles } from './angles';
 import { poserLesCroisees, vitreAuLoin } from './croisees';
@@ -79,21 +78,24 @@ function batirLesMaisons(scene: Scene, habiller: boolean) {
     const b = e.batisseur;
     if (b?.type !== 'maisonMarchande') continue;
     merchantHouse(e, scene, atelier, toitureDuLogis(e, scene, toiture), tracees.has(e.id));
-    if (!habiller || b.visExterieure) {
+    if (!habiller) {
       const { ring, repere } = lotDe(e, scene);
       for (const p of e.ajouts ?? []) {
-        if ((p.type !== 'porteDeFacade' && (habiller || p.type !== 'fenetre')) || p.cote === undefined) continue;
+        if ((p.type !== 'porteDeFacade' && p.type !== 'fenetre') || p.cote === undefined) continue;
         const [u, v] = ring[p.cote], [U, V] = ring[(p.cote + 1) % ring.length];
-        atelier.rattacher(e.id, p.cote, habiller ? 'habillage' : 'masse');
+        atelier.rattacher(e.id, p.cote, 'masse');
         atelier.base(repere.x, repere.z, repere.a);
         const [x, , z] = atelier.pt((u + U) / 2, 0, (v + V) / 2);
         atelier.base(x, z, repere.a + Math.atan2(v - V, u - U));
         if (p.type === 'fenetre') {
           const clos = p.volets === 'clos';
           atelier.panel(clos ? 'worn' : 'baie', clos ? couleur(p.couleur) : 0, p.x, p.y - p.h / 2, clos ? 0.08 : 0.02, p.w, p.h);
-        } else if (habiller) devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
-        else atelier.panel('door', PORTE_AU_LOIN, p.x, 0, 0.038, p.largeur, p.hauteur);
+        } else atelier.panel('door', PORTE_AU_LOIN, p.x, 0, 0.038, p.largeur, p.hauteur);
       }
+      continue;
+    }
+    if (b.visExterieure) {
+      devanture.habillerTour(e, scene);
       continue;
     }
     devanture.dressLanes(e, scene, tracees.has(e.id));

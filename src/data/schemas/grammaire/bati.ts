@@ -447,6 +447,12 @@ const variantesDAjout = {
   echafaudage: variante('Échafaudage', nommerChamps(z.strictObject({
     type: z.literal('echafaudage'), cote: rangDeCoteSchema, x: z.number(), largeur: z.number().min(2), hauteur: z.number().min(2), graine: z.number().int().nonnegative(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, largeur: { label: "largeur", neuve: 6.9 }, hauteur: { label: "hauteur du dernier plancher", neuve: 4.4 }, graine: { label: "graine" } })),
+  porteDeCharge: variante('Porte de charge', nommerChamps(z.strictObject({
+    type: z.literal('porteDeCharge'), cote: rangDeCoteSchema, x: z.number(), y: z.number().positive(), largeur: z.number().min(0.8).max(2.4), hauteur: z.number().min(1.5).max(2.6), teinte: couleurHexSchema,
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur du seuil", neuve: 3.35 }, largeur: { label: "largeur", neuve: 1.2 }, hauteur: { label: "hauteur", neuve: 2 }, teinte: { label: "teinte du bois", neuve: '#6a4930', texte: { regime: 'technique' } } })),
+  guichet: variante('Guichet de vente', nommerChamps(z.strictObject({
+    type: z.literal('guichet'), cote: rangDeCoteSchema, x: z.number(), y: z.number().min(0.7), largeur: z.number().min(0.8).max(3), hauteur: z.number().min(0.9).max(1.6), teinte: couleurHexSchema,
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur du comptoir", neuve: 1 }, largeur: { label: "largeur", neuve: 1.6 }, hauteur: { label: "hauteur", neuve: 1.2 }, teinte: { label: "teinte du bois", neuve: '#6a4930', texte: { regime: 'technique' } } })),
   lanterne: variante('Lanterne', nommerChamps(z.strictObject({
     type: z.literal('lanterne'), modele: modeleDeLanterneSchema.optional(), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(),
   }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 2.2 }, z: { label: "profondeur de pose", neuve: 0.1 } })),
@@ -483,6 +489,7 @@ const NOMS_DES_HABILLAGES: Readonly<Record<HabillageDeMur['type'], string>> = {
   porteDeFacade: 'une porte', portail: 'un portail', fenetre: 'une fenêtre', volet: 'un volet', lanterne: 'une lanterne', auvent: 'un auvent',
   enseignePeinte: 'une enseigne', enseigneSuspendue: 'une enseigne', banniereMurale: 'une bannière', mascaron: 'un mascaron', applique: 'une applique',
   etai: 'un étai', cabane: 'une cabane', traverse: 'une traverse', passageCouvert: 'un logis sur passage',
+  porteDeCharge: 'une porte de charge', guichet: 'un guichet',
 };
 /** EMPRISE d'une scène : un volume bâti clos, polygonal, qu'on ne parcourt pas (son intérieur est une autre scène). Son
  *  `contour` est en cases, fractionnaire, dans le repère de la scène (case (x, y) centrée sur (x·mpc, y·mpc)) ; son `style`,
@@ -594,8 +601,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     if (bati.aile || bati.gabarit || bati.ossatureBois || bati.tourelles?.length || bati.cheminee || !bati.sansFenetres
       || (bati.genre !== 'roc' && bati.genre !== 'bastion') || !bati.toit)
       refuser('La vis extérieure exige une tour en pierre sans fenêtre ni cheminée, avec un toit tracé.');
-    if (emprise.ajouts?.some((p) => p.type !== 'porteDeFacade' || encombrementDePorte(p).haut > bati.story))
-      refuser('Seules les portes entièrement comprises dans le rez-de-chaussée sont admises sur la tour.');
+    if (emprise.ajouts?.some((p) => p.type === 'porteDeFacade' ? encombrementDePorte(p).haut > bati.story : p.type !== 'porteDeCharge' && !(p.type === 'applique' && p.modele === 'levage')))
+      refuser('La tour ne porte que des portes comprises dans le rez-de-chaussée, des portes de charge et des potences de levage.');
   }
   if (bati?.type === 'maisonMarchande') {
     const poses = (emprise.ajouts ?? []).flatMap((a, i) => estHabillageDeMur(a) ? [{ a, i }] : []);
@@ -735,6 +742,8 @@ const admisDansUnePiece = {
   traverse: true,
   passageCouvert: false,
   echafaudage: true,
+  porteDeCharge: true,
+  guichet: true,
   lanterne: true,
   volet: true,
   auvent: true,
