@@ -186,9 +186,9 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
 /** Engage des recrues jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
   const membres = page.locator(`${JOUEUR} .membre`)
-  while (await membres.count() < n && await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled`).count() > 0) {
+  while (await membres.count() < n && await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).count() > 0) {
     const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled`).first().click()
+    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).first().click()
     if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
@@ -204,6 +204,7 @@ async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await clic('[data-piece="entrees"] [data-id="jouer"]')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
+  await ecus.first().waitFor()
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
     await ecus.nth(i).click()
@@ -221,6 +222,7 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'deux membres ne partent pas')
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await page.locator(`${JOUEUR} .membre`).first().waitFor({ state: 'attached' })
   assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 2, 'la fondation reprise')
   await engagerJusqua(page, 3)
   await toutTient(page, 'la bande de trois')
