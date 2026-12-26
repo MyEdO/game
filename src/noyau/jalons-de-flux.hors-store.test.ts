@@ -66,7 +66,7 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
 
   it.each([
     ['checkBattleOver', checkBattleOver],
-    ['finishCombatEnd', finishCombatEnd],
+    ['finishCombatEnd', (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, 'defaite')],
   ] as const)('C4 — tous les héros hors de combat, `%s` pose la défaite avec son jalon', (_site, clore) => {
     const h = heros(), e = ennemi();
     poser(banc, [{ ...h, dead: true }, e], e.id);

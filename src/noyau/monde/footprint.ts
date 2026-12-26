@@ -16,6 +16,7 @@
 import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { decalageDuCalage, empreinteDuProp, offsetAncre, type OrientationDeDecor } from '../../data/schemas/props.types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
+import { pireExposition, type ExposureLevel } from '../../engine/corruption';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
@@ -130,6 +131,18 @@ export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuP
 export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat);
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
+}
+
+/** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une
+ *  case ou une case voisine, à son étage. LDB 19 l.40 ; MyEdO/game#5215 */
+export function expositionDesDecors(scene: Scene, corps: Corps | null, cat: Catalogue = catalogueDuProcessus()): ExposureLevel | null {
+  const mpt = sceneMetresPerTile(scene);
+  const voisin = (e: SceneEntity): boolean => !corps || ((e.z ?? 0) === (corps.pos.z ?? 0)
+    && entiteFootTiles(e, mpt, cat).some((t) => footprintChebyshev(t, 1, corps.pos, footprintN(corps, cat)) <= 1));
+  return pireExposition(scene.entities.map((e) => {
+    const degre = e.kind === 'prop' ? entreeDe('props', e.decor?.id, cat)?.corruptionExposure : undefined;
+    return degre && voisin(e) ? degre : null;
+  }));
 }
 
 /**

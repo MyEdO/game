@@ -492,15 +492,15 @@ const natureEcrite = (id: string, cat: Catalogue): string => garanti(cat['contre
 const nomDansLesMethodes = (collection: 'actes' | 'adhesions' | 'complexites', id: string, cat: Catalogue): string =>
   garanti(collectionDuCatalogue('methodesDIntrigue', cat).flatMap((m): readonly { id: string; label: string }[] => m[collection]).find((x) => x.id === id), id, 'rangée de méthode d’intrigue').label;
 
-/** La faction `f` par son libellé au catalogue `cat`. */
-const factionEcrite = (f: { id: string }, cat: Catalogue): string => refLabel('factions', f, undefined, cat);
+/** La faction `f` par son libellé au catalogue `cat` ; absente, celle de la compagnie du groupe. */
+const factionEcrite = (f: { id: string } | undefined, cat: Catalogue): string => (f ? refLabel('factions', f, undefined, cat) : t('codex.tenant.factionDuGroupe'));
 
 /** Le tenant que désigne `d`, sous `cat` ; un héros par le libellé de son état de campagne (`etat`). */
 function tenantEcrit(d: TenantDesigne, etat: (id: string) => string, cat: Catalogue): string {
   if ('faction' in d) return t('codex.tenant.faction', { faction: factionEcrite(d.faction, cat) });
   if ('heros' in d) return t('codex.tenant.heros', { etat: etat(d.heros.etat) });
   if ('pnj' in d) return t('codex.tenant.pnj', { pnj: d.pnj.id });
-  return t('codex.tenant.compagnie');
+  return t('factionDuGroupe' in d ? 'codex.tenant.factionDuGroupe' : 'codex.tenant.compagnie');
 }
 
 /** Ce que pense une faction de la faction de `r`, sous `cat`. */
@@ -737,10 +737,11 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });
+    case 'factionDuGroupe': return t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
     case 'lieuxTenus': return c.min === undefined
       ? t(neg ? 'codex.c.lieuxTenus.enTete.non' : 'codex.c.lieuxTenus.enTete', { faction: factionEcrite(c.faction, cat) })
       : t(neg ? 'codex.c.lieuxTenus.non' : 'codex.c.lieuxTenus', { faction: factionEcrite(c.faction, cat), min: c.min });
-    case 'membresVivants': return t(neg ? 'codex.c.membresVivants.non' : 'codex.c.membresVivants', { faction: factionEcrite(c.faction, cat), min: c.min });
+    case 'membresVivants': return t(neg ? 'codex.c.membresVivants.non' : 'codex.c.membresVivants', { faction: c.rivales ? t('codex.factionsRivales') : factionEcrite(c.faction, cat), min: c.min });
     case 'regle': return t(neg ? 'codex.c.regle.non' : 'codex.c.regle', { regle: refLabel('reglesOptionnelles', c.regle, undefined, cat), valeur: String(c.valeur) });
     // De Morgan : NON(A ET B) = (NON A) OU (NON B) ; NON(A OU B) = (NON A) ET (NON B).
     case 'all': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.ou' : 'codex.et')) : t(neg ? 'codex.c.jamais' : 'codex.c.toujours');

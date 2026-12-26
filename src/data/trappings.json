@@ -344,6 +344,9 @@
     "shape": {
       "id": "poing"
     },
+    "rangement": {
+      "id": "ceinture_d"
+    },
     "matiere": "metal",
     "variants": [
       {
@@ -8750,8 +8753,11 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "container": {
+      "capacity": 8
+    },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25). Contenance 8, celle des fontes de selle au même Encombrement.",
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -11652,7 +11658,7 @@
       "page": 84,
       "note": "HEPG 40 l.5-15"
     },
-    "maison": "Le livre ne chiffre pas ces pierres semi-précieuses : prix, Disponibilité et Encombrement du nécessaire d’écriture qu’elles remplacent. Valeurs révisables."
+    "maison": "Encombrement, prix et Disponibilité posés sur ceux du nécessaire d’écriture que ces pierres remplacent. Valeurs révisables."
   },
   {
     "id": "necessaire-de-deguisement",
@@ -45490,7 +45496,7 @@
       ]
     },
     "ingredientDArtefact": 2,
-    "maison": "HEPG 45 l.169 ne chiffre ni leur Encombrement ni leur prix : Encombrement nul, hors commerce ; une unité sert une séance d’artefact. Valeur maison révisable."
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.169) : nul, hors commerce ; une unité sert une séance d’artefact. Valeur maison révisable."
   },
   {
     "id": "minerai-d-ithilmar",
@@ -45528,7 +45534,7 @@
         }
       ]
     },
-    "maison": "HEPG 45 l.41, l.175 ne chiffre ni son Encombrement ni son prix : Encombrement nul, hors commerce. Valeur maison révisable."
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable."
   },
   {
     "id": "bidon-d-eau-pressurise",

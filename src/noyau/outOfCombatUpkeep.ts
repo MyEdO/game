@@ -40,7 +40,11 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
-import { betesEntretenues, porteurParId } from './monde/combatants';
+import {
+  minuteVecue,
+  porteurParId,
+  betesEntretenues,
+} from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
@@ -73,9 +77,10 @@ interface EntretienDuPorteur {
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
- *  sous sa scène (`sceneId`). */
+ *  sous sa scène (`sceneId`) ; les Rounds d'avant la minute `vecu` se sont joués chez son joueur (`minuteVecue`). */
 interface PorteurDesRounds {
   id: string;
+  vecu?: number;
   sceneId?: string;
 }
 
@@ -167,11 +172,9 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesEntretenues(get()).map(({ heros }) => heros)];
   const porteurs = [
-    ...get().party.map((c) => ({ id: c.id })),
-    ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
-    ...get().detenus.map(({ heros }) => ({ id: heros.id })),
-    ...betesEntretenues(get()).map(({ heros }) => ({ id: heros.id })),
+    ...suivis.map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
   return reprendreEntretienDesRounds(get, set, { rounds, fin, porteurs, index: 0, roundActif: false });
@@ -181,6 +184,10 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
 function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
   return p.sceneId === undefined ? porteurParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
+
+/** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */
+const roundsAVivre = (p: PorteurDesRounds, rounds: number, fin: number): number =>
+  (p.vecu === undefined ? rounds : Math.max(0, Math.min(rounds, Math.ceil((fin - p.vecu) / TIME_COST.combatRound))));
 
 /** Les porteurs dont l'Action du Round va à leur propre État (`etatQueSonActionRetire`). */
 const occupes = (get: Get, porteurs: readonly PorteurDesRounds[]): string[] => porteurs.flatMap((p) => {
@@ -219,13 +226,15 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       let muets = rounds;
       for (const p of porteurs) {
         if (muets < 2) break;
+        const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
         const lu = porteurDesRounds(get, p);
-        if (lu && !lu.dead && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+        if (dejaVecus) muets = Math.min(muets, dejaVecus);
+        else if (lu && !lu.dead && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
+          if (roundsAVivre(p, rounds, finDesRounds) === rounds && lu && !lu.dead && lu.wounds.current <= 0 && !attendSonDestin(get(), lu)) passerSesRoundsMuets(p, lu, muets);
         }
         rounds -= muets;
         continue;
@@ -236,7 +245,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     for (; index < porteurs.length; index++, soigne = undefined, entretien = undefined) {
       const p = porteurs[index];
       const debout = porteurDesRounds(get, p);
-      if (!debout || debout.dead || attendSonDestin(get(), debout)) continue;
+      if (roundsAVivre(p, rounds, finDesRounds) < rounds || !debout || debout.dead || attendSonDestin(get(), debout)) continue;
       if (!entretien && !soigne && debout.wounds.current <= 0 && roundsMuetsDevant(debout, finDesRounds, get().catalogue) > 0) {
         passerSesRoundsMuets(p, debout, 1);
         roundActif = true;

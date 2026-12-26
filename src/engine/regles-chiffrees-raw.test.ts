@@ -326,6 +326,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     suivre: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56 (maison)' },
     parler: { skill: 'charme', difficulty: 'intermediaire', ref: 'LDB 09 l.87 ; LDB 12 l.9 (maison)' },
   },
+  'compagnies-franches': {
+    commander: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56 (maison)' },
+    defier: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'AU2 55 l.83 (maison)' },
+  },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },

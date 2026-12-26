@@ -300,6 +300,12 @@ export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[]
   return (def.tests ?? []).map(designeDe);
 }
 
+/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 08 l.75 ; LDB 12 l.202-206 */
+export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
+  const commun = tests[tests.length - 1];
+  return commun === undefined ? [] : tests.slice(0, -1).map((test) => [test, commun] as const);
+}
+
 /**
  * Définition d'une Activité (donnée éditable). Un Test au choix (`tests`, chacun avec sa Difficulté,
  * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :

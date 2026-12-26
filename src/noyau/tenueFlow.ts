@@ -18,16 +18,16 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ententePosee } from '../engine/entente';
-import { tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
+import { refusDeLaBande, tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
-import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
+import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
 import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
-type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'etats' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
+type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'etats' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 type EcritDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'compagnies'>;
 type Presences = readonly Id<'faction'>[];
 
@@ -50,11 +50,12 @@ const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): R
 export const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
 
 /** Le tenant que pose `o` sur l'état `s` ; `null` : il retire le tenant ; `undefined` : la désignation ne résout pas. */
-const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
+const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnies' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
   (o.tenant === null ? null : tenantDesigne(o.tenant, s));
 
 /** Le refus pur de l'op de la tenue `o` sur l'état `s` : un nœud absent de la carte de l'état, une faction inconnue du
- *  catalogue de la partie, un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
+ *  catalogue de la partie ou qui n'admet pas les membres de la compagnie qui s'y rallie (`refusDeLaBande`,
+ *  MyEdO/game#5215), un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
 export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuRefus | null {
   switch (o.op) {
     case 'changerDeTenant': {
@@ -64,7 +65,8 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuR
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);
     case 'poserAttitude': return refusDeLaFaction(s, o.faction.id) ?? refusDeLaFaction(s, o.relation.faction.id);
-    case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null : refusDeLaFaction(s, o.faction.id));
+    case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null
+      : refusDeLaFaction(s, o.faction.id) ?? refusDeLaBande(o.faction.id, effectifDeLaCompagnie(s, compagnieDeLOp(o, s)), catalogueDu(s)));
   }
 }
 

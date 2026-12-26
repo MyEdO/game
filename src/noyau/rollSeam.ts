@@ -53,7 +53,7 @@ import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
-import type { ModLine } from '../engine/combat';
+import type { IssueDuGroupe, ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
@@ -2134,7 +2134,7 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
+  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssueDuGroupe }
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   repriseDuRound?: never;
   ouvertureDuCombat?: never;

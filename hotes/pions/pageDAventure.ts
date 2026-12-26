@@ -12,15 +12,15 @@ import { gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure'
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert, fermerLeCombat, mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
 import { ajusterLeFond } from './fondDeGroupe';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 
 export { apresLaPeinture } from './page';
 
 type Combat = (SourceFigee | Omit<SourceVivante, 'dessins'>) & Pick<CombatDuProjet, 'stockage'>;
 export function combatDAventure(source: Combat): void {
-  ouvrirLeCombat(document.getElementById('combat')!, 'issue' in source ? source
-    : { ...source, dessins: dessinsDeLaPage(() => source.partie.partie.etat()) });
+  ouvrirLeCombat(document.getElementById('combat')!, 'issue' in source ? { ...source, vie: VIE_DE_LA_PAGE }
+    : { ...source, vie: VIE_DE_LA_PAGE, dessins: dessinsDeLaPage(() => source.partie.partie.etat()) });
 }
 
 /** Un message temporaire, lu par les aides techniques même quand le jeu tient le focus. */

@@ -42,7 +42,7 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
     expect(gardes.filter((p) => !p.tenant).map((p) => p.id)).toEqual([]);
     expect(gardes.filter((p) => p.guet && nombreDHommes(p.effectif, 'guet') !== p.guet.complet).map((p) => p.id), 'chaque Guet part à son complet').toEqual([]);
     expect(places.filter((p) => p.guet).map((p) => p.id)).toEqual(expect.arrayContaining(['altdorf', 'bogenhafen', 'ubersreik', 'kemperbad']));
-    expect(places.flatMap((p) => p.compagnies ?? []).filter((c) => c.faction.id === 'armee-reguliere-du-reikland')).toEqual([]);
+    expect(places.flatMap((p) => p.compagnies ?? []).filter((c) => c.faction?.id === 'armee-reguliere-du-reikland')).toEqual([]);
   });
 
   it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands l’emportent sur quatre patrouilleurs devant $lieu, la porte forcée ou eux seuls debout', ({ scene, lieu }) => {

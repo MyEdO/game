@@ -17,13 +17,19 @@ import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import type { Combatant } from '../engine/types';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { detenusDuGroupe, employeurDuGroupe, herosDeLaReserve } from './compagnies';
+import {
+  bandeSortie,
+  employeurDuGroupe,
+  herosDeLaReserve,
+  detenusDuGroupe,
+} from './compagnies';
 import { attendSonDestin } from './combat/hitModifiers';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesSortants } from './partyFlow';
 import type { PendingCascade } from './pendings';
+import { bandesDesJoueurs } from './sieges';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
@@ -74,9 +80,11 @@ export function laisserPartirLesSortants(get: Get, set: Set): void {
 
 /** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action (là où le temps se mène sans héros debout, tous perdus, `perduSansReveil`), un damné n'étant plus du groupe, aucune compagnie n'emploie un vivant
  *  des siens (`employeurDuGroupe`), et, au tour de campagne, aucun des siens ne vit en geôle (`detenusDuGroupe`), d'où il peut s'évader.
- *  MyEdO/game#7024 ; MyEdO/game#7658 */
+ *  Parmi d'autres bandes, ou partie d'elles chez son joueur (`bandeSortie`), le tour
+ *  continue et l'anéantissement se lit à son terme (`termeDUneBande`). MyEdO/game#7024 ; MyEdO/game#7658 ; MyEdO/game#5325 */
 function groupeNonViable(get: Get): boolean {
   const s = get();
+  if (bandesDesJoueurs(s).length > 1 || s.compagnies.some(bandeSortie)) return false;
   const aucunEnJeu = horsDAction(s.party) && (!tempsSansHerosDebout(s) || s.party.every((h) => perduSansReveil(h, s.catalogue)));
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
   return siens && aucunEnJeu && !employeurDuGroupe(s) && !(s.tourDeCampagne && detenusDuGroupe(s).some((d) => !d.heros.dead));

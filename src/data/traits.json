@@ -4152,6 +4152,14 @@
         "mort-vivant"
       ]
     },
+    "passive": [
+      {
+        "op": "noHunger"
+      },
+      {
+        "op": "noBreath"
+      }
+    ],
     "variants": [
       {
         "when": {

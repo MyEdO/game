@@ -18,6 +18,6 @@ describe('le site à l’hôte texte', () => {
     expect(vue[site + 1]).toMatch(new RegExp(`^ {2}fouille ${FOUILLES.sansTest} « .+ » · 0 j : fouillerLeSite par `));
     const [heros] = vue[site + 1].split('fouillerLeSite par ')[1].split(', ');
     expect(t.jouer(verbe('fouillerLeSite', heros, FOUILLES.sansTest)).erreur).toBeFalsy();
-    expect(t.lire('vue').lignes.find((l) => l.startsWith(`  fouille ${FOUILLES.sansTest}`))).toMatch(/ · close : Cette fouille a déjà livré sa trouvaille\.$/);
+    expect(t.lire('vue').lignes.find((l) => l.startsWith(`  fouille ${FOUILLES.sansTest}`))).toMatch(/ · close : Cette fouille est déjà faite\.$/);
   });
 });

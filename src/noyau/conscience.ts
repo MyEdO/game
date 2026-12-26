@@ -6,7 +6,7 @@
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from '../engine/catalogueDu';
-import { CONSCIENCE_PROFESSIONNELLE, conscienceDe } from '../engine/gages';
+import { CONSCIENCE_PROFESSIONNELLE, conscienceDe, francTireur } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { findTableEntry } from '../engine/tables';
 import { t } from '../i18n';
@@ -40,14 +40,15 @@ export function subirUnConge(get: Get, set: Set, employeur: string, rangee: stri
 }
 
 /** Tire la Conscience professionnelle du membre `h` : en silence, ou par le dé du monde que le MJ jette au nom de la compagnie
- *  qui l'emploie (`conscienceEnSilence`) ; rien règle éteinte, déjà tirée, ou pour un détaché. AA 09 l.450-471 */
+ *  qui l'emploie (`conscienceEnSilence`) ; rien règle éteinte, déjà tirée, pour un détaché, ou pour un franc-tireur, dont la
+ *  fiche dit le contrat (`contratDe`). AA 09 l.450-471 */
 export function tirerLaConscienceDuMembre(get: Get, set: Set, h: Combatant): void {
   const s = get();
   const cat = catalogueDu(s);
   const place = placeDuHeros(s, h.id);
-  if (!place || h.conscience !== undefined || h.gages?.detacheDe !== undefined || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return;
+  if (!place || h.conscience !== undefined || h.gages?.detacheDe !== undefined || francTireur(h, cat) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return;
   const enSilence = conscienceEnSilence(get);
-  if (enSilence !== undefined) return void get().ecrireAuJournal(engagerLaConscience(get, set, h, enSilence));
+  if (enSilence !== undefined) return void get().ecrireAuJournal(engagerLaConscience(get, set, h, enSilence), compagnieDeLaPlace(s, place));
   const label = t('gages.conscience.de', { name: nomDe(h) });
   const etape = dieStep({
     id: idDansLaSequence(get, `conscience-${h.id}`, 'test'), kind: CONSCIENCE_DU_MEMBRE, icon: 'navigation/des', worldOwner: true, auMJ: true, label,

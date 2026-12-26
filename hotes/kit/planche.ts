@@ -53,6 +53,8 @@ import {
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
+import { ecu } from './ecu';
+import { figureEnScene } from './figuresEnScene';
 import { bandeauDuGroupe } from './bandeau';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, monnaie, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, mention, puce, separateur } from './listes';
@@ -201,6 +203,8 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     ...([false, true] as const).map((fige) => piece(fige ? '{ fige: true }' : 'cadenas({ dessin, nom, … })', cadenas({ dessin: D.verrou, nom: 'le nom', fige, bulle: fige ? 'Figé' : 'Libre', attrs: 'data-a="cadenas"' }), 200)))] : []),
   suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 
+const EMBLEMES = { motifs: { emblemes: { cor: '<svg viewBox="0 0 24 24"><path d="M4 8q9 8 16-3l1 9q-9 8-17-2z" fill="#ead9ab"/></svg>' } } };
+
 const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
   suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(BUSTES.bjorn, 'heros', { taille: t })))),
   suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'pnj', { taille: 'grand' })),
@@ -220,7 +224,9 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
       fin: choixDesRegles({ libelle: 'Règles', valeurs: [{ libelle: '4e', presse: false, refus: null }, { libelle: '5e', presse: true, refus: null }] }) }))),
     piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)),
   suite(piece('carteIllustree({ vignette, nom, test, mesures })', large(320, carteIllustree({ vignette: picto(D.arme, 100, '', 1.3), nom: 'Épée', test: { libelle: 'Corps à corps', valeur: 42 },
-    mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))));
+    mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))),
+  suite(piece('ecu({ champ, embleme }, dessins)', large(100, ecu({ champ: '#6b1d14', embleme: 'cor' }, EMBLEMES))), piece('ecu({}, dessins)', large(100, ecu({}, EMBLEMES))),
+    ...[false, true].map((loin) => piece(`figureEnScene(id, { x, pied, hauteur${loin ? ', loin' : ''} }, dessins)`, scene(200, figureEnScene('bjorn', { x: 75, pied: 0, hauteur: 200, loin }, { figurine: () => `<svg viewBox="-75 -182 150 200"><g>${CORPS}</g></svg>` }), 150)))));
 
 const marques = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Marques · ${fond}`, fond,
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`disque(3, { taille: '${t}' })`, disque(3, { taille: t }))), piece('{ vide }', disque(0, { vide: true })),
@@ -451,7 +457,8 @@ const ENSEMBLE: MarqueAPeindre[] = [MARQUES_DE_LA_PLANCHE.etoiles, MARQUES_DE_LA
 const FIGURE_DE_LA_SCENE = { pied: [75, 182] as const, tete: [75, 120] as const };
 /** La figure d'une scène de marque, son pied et sa tête en `FIGURE_DE_LA_SCENE` : une silhouette d'encre, sa tête à
  *  hauteur de celle d'un pion. */
-const silhouette = `<svg width="150" height="200" viewBox="-75 -182 150 200" style="position:absolute;left:0;top:0"><ellipse cx="3" cy="2" rx="22" ry="8" fill="#000" opacity=".3"/><path d="M-8 0L-6-26-12-28-13-50-6-54H6L13-50 12-28 6-26 8 0H2L0-22-2 0Z" fill="#6a5038" stroke="#1b120a" stroke-width="1.4"/><circle cy="-62" r="9" fill="#d8b090" stroke="#1b120a" stroke-width="1.4"/><circle cx="4" cy="-63" r="1.3" fill="#1b120a"/></svg>`;
+const CORPS = `<ellipse cx="3" cy="2" rx="22" ry="8" fill="#000" opacity=".3"/><path d="M-8 0L-6-26-12-28-13-50-6-54H6L13-50 12-28 6-26 8 0H2L0-22-2 0Z" fill="#6a5038" stroke="#1b120a" stroke-width="1.4"/><circle cy="-62" r="9" fill="#d8b090" stroke="#1b120a" stroke-width="1.4"/><circle cx="4" cy="-63" r="1.3" fill="#1b120a"/>`;
+const silhouette = `<svg width="150" height="200" viewBox="-75 -182 150 200" style="position:absolute;left:0;top:0">${CORPS}</svg>`;
 /** La scène d'une marque de la planche, que `jouerLesEffets` pose en boucle sur sa figure. */
 const sceneDeMarque = (cle: string) => `<div class="scene-de-marque" data-marques="${cle}" style="position:relative;width:150px;height:200px">${silhouette}</div>`;
 

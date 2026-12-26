@@ -30,6 +30,7 @@
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
 import { meteoDuLieu } from './meteoDuLieu';
+import { bandeDeLaMinuterie } from './bandesDeJoueurs';
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -225,7 +226,16 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
-import { ccDuTesteur, conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import {
+  ccDuTesteur,
+  conditionCtxDe,
+  faitsDuMouvement,
+  payFromGroup,
+  mouvementDeLaBourseDuGroupe,
+  totalDesBourses,
+  refusDesPorteurs,
+  porteursDeLaCotisation,
+} from './bourseFlow';
 import {
   drDuCritiqueAuTestDEquipage,
   mApresAvarie,
@@ -1796,7 +1806,7 @@ function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>
 }
 
 function prochaineEcheance(s: Jeu, maximum: number): number {
-  return s.scheduledEffects.reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
+  return s.scheduledEffects.filter((effet) => bandeDeLaMinuterie(s, effet)).reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
 }
 
 /** LDB 20 l.12-13 ; EDOC 08 l.122 */
@@ -3355,7 +3365,7 @@ function devisDeReparationPermanente(
   const tarif = accord?.tarif ?? (voie === 'constructeur' ? bareme.tarif : 0);
   const limite = Math.max(0, Math.min(missing, accord?.plafond ?? missing));
   const plafond = tarif > 0 && limite > 0
-    ? Math.min(limite, Math.floor(toBrass(totalDesBourses(s.party)) / toBrass(toMoney({ gold: tarif }))))
+    ? Math.min(limite, Math.floor(toBrass(totalDesBourses(porteursDeLaCotisation(s))) / toBrass(toMoney({ gold: tarif }))))
     : limite;
   const { constructeur: valeur, materiauxPourLeGroupe } = bareme.installations;
   const porteur: PorteurDeReparation | null = voie === 'constructeur'

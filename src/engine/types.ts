@@ -11,6 +11,7 @@ import type * as vehiclesDef from '../data/schemas/defs/vehicles';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
 import type { DiceSpec } from './dice';
 import type { Duration } from './duration';
+import type { ExposureLevel } from './corruption';
 import type { ConsumableDuration } from './consumables';
 import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
@@ -1556,6 +1557,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;
+  /** L'équipement propre d'un franc-tireur, posé à sa naissance (`herosDeLEngagement`) : il ne se vend ni ne se troque, et
+   *  ne quitte pas son maître (`estIncessible`, `engine/gages.ts`). MyEdO/game#5215 */
+  propreAuFranc?: true;
   /** Nombre de mains requises (1 ou 2), posé à la création par itemFromTrapping (marqueur `(2M)`). */
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
@@ -1915,8 +1919,9 @@ export interface Combatant {
   tirages?: import('../data/schemas/grammaire/generateur').TirageDePersonnage[];
   species?: string;
   career?: string;
-  /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène
-   *  (`SceneEntity.faction`) ; un héros placé est membre par sa compagnie (`factionDuMembre`, `noyau/compagnies.ts`).
+  /** La faction dont il est membre (`factions.json`), posée au spawn depuis son entité de scène (`SceneEntity.faction`),
+   *  ou celle pour qui sa création l'engage (`CreatorDraft.faction`) ; dans une compagnie qui a une faction, un héros est
+   *  membre de celle-ci (`factionDuMembre`, `noyau/compagnies.ts`).
    *  Ses `grantGroups` sont lus en direct par `groupesDe`. */
   faction?: Id<'faction'>;
   /** Le plan de carrière que suit le héros (`plans-de-carriere.json`) ; sans lui, celui qui porte l'id de sa carrière. #5600 */
@@ -2245,6 +2250,8 @@ export interface Combatant {
   thirst?: import('./provisions').ThirstState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
+  /** Le dernier jour dont sa compagnie a payé le gîte et le couvert. LDB 57 l.36 */
+  gitePaye?: number;
   /** Maladies dont le porteur est guéri ou accoutumé, et qui déclarent ce qui suit (`apresGuerison`) : immunité, ou Test une fois par jour
    *  avec Avantage. LDB 20 l.127-129 ; CRB 039 l.27-29 */
   maladiesSurvecues?: string[];
@@ -2261,6 +2268,9 @@ export interface Combatant {
   /** Les expositions à une maladie reçues pendant le combat, posées par la seule op `exposeDisease` et jouées à sa fin.
    *  LDB 85 l.187, l.225 ; LDB 20 l.25, l.51 ; EDO App.2 l.228-230 */
   diseaseExposure?: DiseaseExposure[];
+  /** Le plus fort Degré d'Exposition des décors près desquels ce combattant a commencé un tour de la rencontre,
+   *  Test à la fin de celle-ci. LDB 19 l.40 ; MyEdO/game#5215 */
+  corruptionExposure?: ExposureLevel;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
   nextActionPenalty?: number;

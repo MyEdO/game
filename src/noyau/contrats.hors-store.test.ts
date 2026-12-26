@@ -32,7 +32,7 @@ import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import { offresDesObjets } from './lieuFlow';
+import { offresDesObjets, refusDePrendreLOffre } from './lieuFlow';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
@@ -410,6 +410,15 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     relire(banc);
     relire(banc);
     expect(offerts(banc)).toEqual(['besoin']);
+  });
+
+  it('se dit au joueur dont la compagnie n’a plus de membre avec elle, qui ne peut pas le prendre (MyEdO/game#7018)', () => {
+    const { banc } = ouvrir();
+    sousUnTour(banc);
+    banc.setState({ party: [] });
+    besoin(banc);
+    relire(banc);
+    expect([offerts(banc), refusDePrendreLOffre(banc.getState(), BUREAU, 'besoin')]).toEqual([['besoin'], { motif: 'groupeVide' }]);
   });
 
   it('refermé, il sort de la mémoire ; rouvert, il y rentre, hors d’un tour sans rien écrire, sous un tour ouvert dit de nouveau', () => {

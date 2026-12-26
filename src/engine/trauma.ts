@@ -66,6 +66,7 @@ import { valeurSansTirage, type LectureDeCarac, type Referent } from './formule'
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
+import { hasActiveFlag } from './activeFlags';
 import type { EntreeDuJournal } from './journal';
 import { passifsDeFicheDesObjets, passifsDesQualitesPortees } from './passifsDObjet';
 import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
@@ -1209,6 +1210,11 @@ export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
 export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
+
+/** `c` porte-t-il l'op `op` : d'un effet actif (`hasActiveFlag`), d'un passif (`passiveMods`) ou d'un Trait porté
+ *  (`Combatant.traits`), inhérent compris. LDB 48 l.762 ; LDB 85 l.241 ; CRB 115 l.358 */
+export const porteLOp = (c: Readonly<Combatant>, op: 'noHunger' | 'noBreath', cat: Catalogue): boolean =>
+  hasActiveFlag(c, op) || [...passiveMods(c, cat), ...traitPassiveMods(c.traits, cat)].some((m) => m.op.op === op);
 
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */

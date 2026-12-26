@@ -66,7 +66,7 @@ import qualitiesJson from './qualities.json';
 import mutationsJson from './mutations.json';
 import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { OPTIONAL_RULES } from '../engine/policy';
 import {
@@ -1231,8 +1231,6 @@ export type GabaritDeCreature = EntreeDe<typeof creatureTemplatesDef>;
 export const creatureTemplates: readonly GabaritDeCreature[] = datasetDe<typeof creatureTemplatesDef>(creatureTemplatesJson);
 /** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
 export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
-/** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */
-export const findDoctrineById = indexParId('doctrines', doctrines);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1299,12 +1297,9 @@ export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(muta
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
-/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
-export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
-/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
-export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
-/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
-export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
+/** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
+ *  référence. */
+export const tablesDeSites = datasetDe<typeof sitesDef>(sitesJson);
 
 /** Résout un État par son `id` STABLE (`ConditionId`). */
 export function findConditionById(id: string): EtatData | undefined {
@@ -1577,7 +1572,6 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
   const entrees = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin) as readonly { id: string; label: string }[] | undefined;
   return entrees && indexParId(d.cle, entrees)(id);
 }
-export { categorieDeLaNiche } from './schemas/catalogue/libelles';
 /** Résout une entrée de dataset par (catégorie, `id`) — rendu/lookup des refs structurées. Une catégorie
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {

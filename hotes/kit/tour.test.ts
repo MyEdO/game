@@ -48,6 +48,13 @@ describe('la fenêtre de combat du kit', () => {
     expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
   });
 
+  it('l’état de l’objectif se lit à côté du round, et rien sans objectif (MyEdO/game#5215)', () => {
+    const round: Ligne = { ...ligne('tour', 'Round 3'), tour: { round: 3, tour: 1, tours: 4 } };
+    const page = (lignes: Ligne[]) => poser(tourDeCombat({ 'combat.tour': lignes }, dessins));
+    expect(page([round, ligne('objectif', 'Le puits : 1 des vôtres, 0 des leurs.')]).querySelector('#objectif')?.textContent).toBe('Le puits : 1 des vôtres, 0 des leurs.');
+    expect(page([round]).querySelector('#objectif')).toBeNull();
+  });
+
   it('l’aperçu de la cible dit ce que l’attaque coûterait à la foi de l’attaquant (LDB 40 l.31)', () => {
     const cible = (elements: Element[]) => poser(tourDeCombat({ 'combat.apercu': [{ ...ligne('apercu', 'Orc'), page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: 'Orc', elements } }] }, dessins)).querySelector('#apercu-cible')!.textContent;
     expect(cible([ligne('infraction', 'Trahit Ranald : 3 Péché', 'alerte')])).toContain('Trahit Ranald : 3 Péché');

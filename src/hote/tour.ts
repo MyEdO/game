@@ -11,8 +11,8 @@
  */
 import {
   humanizeRefus,
-  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, rapportDeLaRencontre, refusDeLaRencontreDistante,
-  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, snapshotSave,
+  desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { combatParReprise, type IssueDuCombat } from './combat';
@@ -58,29 +58,35 @@ function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[]
 const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
   camp.map((compagnie) => ({ compagnie, membres: membresDebout(s, compagnie).map((h) => h.id) }));
 
-/** Ouvre dans sa partie dérivée (`partieDeLaRencontre`) la première affaire en attente du monde `o`, du jeu `jeu`, et
+/** Le réseau `net`, le siège de chaque absent fermé (`fermerLeSiege`) : une rencontre aux dés du monde n'attend le retour de
+ *  personne. PUR. MyEdO/game#6358 */
+const sansLesAbsents = (net: Jeu['net']): Jeu['net'] =>
+  Object.entries(net.presence).reduce((n, [siege, presence]) => (presence === 'absent' ? fermerLeSiege(n, Number(siege)) : n), net);
+
+/** Ouvre dans sa partie dérivée (`partieDeLAffaire`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
  *  l'y fait entrer sur son plateau (`plateauDeLaRencontre`) : une rencontre, ses camps engagés de tous leurs membres debout
- *  (`engagees`) ; une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le
- *  résultat de cette entrée (`PartieOuverte.lancement`). Elle porte le
- *  réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde quand
- *  `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
+ *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
+ *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
+ *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde, sans
+ *  siège d'absent (`sansLesAbsents`), quand `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
  *  distant (`refusDeLaRencontreDistante`). MyEdO/game#5221, plan du lot B § « Hôte du tour », § « Siège distant (G6) » */
 export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): PartieOuverte {
   const monde = o.partie.etat();
   const refus = refusDeLaRencontreDistante(monde);
   if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
   const pilotage = rencontreAuxDesDuMonde(monde) ? { cadence: 'auto', desFixes: desFixes() } as const : undefined;
-  const derivee = rouvrirLaSauvegarde(partieDeLaRencontre(snapshotSave(monde, new Date(0).toISOString())), jeu, () => {}, o.jetons.suivant(), pilotage);
+  const derivee = rouvrirLaSauvegarde(partieDeLAffaire(monde), jeu, () => {}, o.jetons.suivant(), pilotage);
   try {
-    derivee.partie.etat().poserLeReseau(monde.net);
+    derivee.partie.etat().poserLeReseau(pilotage ? sansLesAbsents(monde.net) : monde.net);
     const s = derivee.partie.etat();
     const rencontre = s.tourDeCampagne!.rencontres[0];
     const plateau = plateauDeLaRencontre(s, rencontre);
     const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
+    const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
-      scene: scene!,
-      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) } },
+      scene: tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!,
+      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };
   } catch (erreur) {
@@ -89,20 +95,21 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
   }
 }
 
+/** L'état `s` ne laisse plus rien jouer, au monde comme dans la partie dérivée d'une visite : le groupe péri
+ *  (`Jeu.partyWiped`), ou le menu que rouvre l'écran de sa perte. MyEdO/game#7024 */
+export const partieFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
+
 /** La première affaire du monde `s` qui attend l'hôte : la tête de la file du tour (`TourDeCampagne.rencontres`), le monde
  *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`), ni bataille
- *  (`Jeu.massBattle`), le groupe en vie (`Jeu.partyWiped`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
+ *  (`Jeu.massBattle`), la partie en cours (`partieFinie`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
  *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
-  (s.pendingCascade || s.suspendedCascades.length || s.massBattle || s.partyWiped ? undefined : s.tourDeCampagne?.rencontres[0]);
+  (s.pendingCascade || s.suspendedCascades.length || s.massBattle || partieFinie(s) ? undefined : s.tourDeCampagne?.rencontres[0]);
 
 /** Ce qui retient la visite du site `lieu` dans sa partie dérivée d'état `s` : le site encore ouvert ou jamais visité ;
  *  `null` : elle se rend au tour (`rendreLeRapport`). MyEdO/game#7024 ; MyEdO/game#7230 */
 export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
   (!s.site && s.sitesVisites[lieu] ? null : t('hote.refus.visiteEnCours'));
-
-/** La visite dont l'état `s` de la partie dérivée ne laisse plus rien jouer : le groupe péri, ou le menu. MyEdO/game#7024 */
-export const visiteFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`ouvrirLaRencontre`), d'une rencontre
  *  d'issue `issue`, d'une visite sans issue (`rapportDeLaRencontre`, MyEdO/game#7015), la partie dérivée fermée : le
@@ -153,7 +160,7 @@ export function* rencontreDuMonde<J extends { issue: IssueDuRapport }>(o: Partie
 /** Joue d'une traite la première rencontre en attente du monde `o` (`rencontreDuMonde`), ses pas relevés (`combatParReprise`,
  *  `ecoute` répond aux choix sans défaut), puis les fenêtres du monde jusqu'au repos, les entrées du journal du rendu et
  *  de ces appels versées à `journal`. */
-function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camps: RencontreJouee['camps'], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
+export function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camps: RencontreJouee['camps'], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
   const { jouee: combat, rapport, resultat } = jusquAuBout(rencontreDuMonde(o, jeu, (derivee, recus) => combatParReprise(derivee, recus, ecoute)));
   jouerJusquAuRepos(o, [resultat], journal, ecoute.choisir);
   return { ...ouDeLaRencontre(rapport), camps, combat, rapport };

@@ -1027,11 +1027,15 @@ héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
 
 **Le mariage** renforce deux maisons, marchandes comme nobles [MSR 10 l.243].
 
-**Louer ses épées.** Des mercenaires se louent à qui les paie, pour la durée d'un contrat [AA 04 l.57]. Leur loyauté va souvent à la bourse la mieux remplie, et l'employeur qui viole son contrat s'expose à leur vengeance [AA 04 l.32].
+**Louer ses épées.** Des mercenaires se louent à qui les paie, pour la durée d'un contrat [AA 04 l.57] ; des compagnies entières se sont formées un peu partout [AA 04 l.26]. Leur loyauté va souvent à la bourse la mieux remplie, certains changent de camp en pleine campagne, et l'employeur qui viole son contrat s'expose à leur vengeance [AA 04 l.32].
+
+**La licence de recrutement.** Dans l'Empire, qui veut lever plus de quelques hommes d'armes l'achète au dirigeant local, un noble ou le conseil d'une ville franche ; elle vaut sur son territoire [AA 04 l.88-90]. En Tilée, le contrat se signe à la guilde des mercenaires, au temple de Myrmidia, qui en garde un exemplaire [AA 04 l.86].
+
+**Commander des mercenaires.** Un combat peut décider qui mène : à Alteberg, l'ogre Ulfug, insulté de devoir rendre des comptes au capitaine Trott, le défiera s'il entend quoi que ce soit de fâcheux à son sujet [AU2 55 l.83].
 
 **Devoir plutôt que payer.** Les puissants préfèrent souvent qu'on leur doive une Faveur plutôt que de l'argent [LDB 23 l.143] : une Faveur promise emporte un accord refusé, valeur maison. La Faveur elle-même : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
 
-**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut, le terme d'un contrat ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
+**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut, le terme d'un contrat ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie` ; ni le prix d'une compagnie entière ou d'une licence : valeurs maison, règle optionnelle `compagnies-franches`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
 
 > « La plupart des Domaines du Reikland sont féodaux, composés de plus petits fiefs dirigés par des vassaux, dont beaucoup portent des titres héréditaires séculaires. » — `LDB 54 l.86`
 
@@ -1040,7 +1044,8 @@ héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
 **Sources RAW** :
 - `LDB 54 l.5, l.84-86` — les Domaines du Reikland, leurs vassaux et leurs obligations.
 - `MSR 10 l.243` — un mariage entre deux maisons marchandes.
-- `AA 04 l.32, l.57` — les mercenaires, leur contrat et leur loyauté.
+- `AA 04 l.26, l.32, l.57, l.86-90` — les mercenaires, leur contrat, leur loyauté et leur licence.
+- `AU2 55 l.83` — un mercenaire qui défie son capitaine.
 - `LDB 23 l.143` — une Faveur plutôt que de l'argent.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticevassaux-fiefs-et-mariages-entre-maisons)

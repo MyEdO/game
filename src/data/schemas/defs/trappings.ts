@@ -67,6 +67,7 @@ import {
   weaponSchema,
   type QualiteDObjetRef,
   gibierSchema,
+  valeurDeReventeSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -383,7 +384,7 @@ const doc = document(
     /** HEPG 09 l.17-21 */
     horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
-    valeurDeRevente: z.literal(true).optional(),
+    valeurDeRevente: valeurDeReventeSchema.optional(),
     /** VDM 03 l.683-707 */
     clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */

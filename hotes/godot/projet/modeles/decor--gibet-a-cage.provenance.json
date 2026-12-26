@@ -1,0 +1,13 @@
+{
+  "model": "decor--gibet-a-cage.glb",
+  "model_sha256": "0e230a92fb21138cb52bba00e675efc07e3ecdb1ef6e4b62e6c357d018ebeb65",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

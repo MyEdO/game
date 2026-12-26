@@ -11,11 +11,12 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (ANGLES, AXES, COTES, CYLINDRE, FRONT, HAUT, MAT, POTEAU, X, Y, apotheme, autour, bosselee, cap,
-                       cercle, clou, coque, courbee, decoupee, feuille, froncee, lisse, normales, onde, pave, planche,
+                       cercle, clou, coque, courbee, decoupee, feuille, fil, froncee, lisse, normales, onde, pave, planche,
                        profile, profilee, rampant, rond, tourne, tournee)
 from maille import tore, tour
 
-DECORS = ("miroir", "mannequin", "mannequin-couturier", "plante-pot", "bourse", "cle", "lettre", "tas-or")
+DECORS = ("miroir", "mannequin", "mannequin-couturier", "plante-pot", "bourse", "cle", "lettre", "tas-or",
+          "cloche-tombee")
 
 
 def pile(m, pied, rayon, nombre, P, a):
@@ -317,8 +318,43 @@ def tresor(D, G, pieces, a):
     clou(fer, face - Y * ferrure + HAUT * (lz * (bas + haut) / 2), -Y, D["CLOU"], jeu, "fer")
 
 
+def cloche(D, G, pieces, a):
+    """Une cloche tombée d'après `CLOCHE` : robe creuse couchée de la bouche au cerveau, ombre au fond, battant sur la
+    lèvre, anses, joug rompu et ses étriers."""
+    C, fer = D["CLOCHE"], pieces["fer"]
+    bouche, cerveau = (G.primitives[C[nom]] for nom in ("bouche", "cerveau"))
+    cb, _, lb = rond(bouche)
+    cc, _, lc = rond(cerveau)
+    pied, tete = cb - X * (lb / 2), cc + X * (lc / 2)
+    long, rayon = (tete - pied).length, apotheme(bouche)
+    d = (tete - pied).normalized()
+    repere = (d, *normales(d))
+    tour(pieces["bronze"], [(long * t, rayon * r) for t, r in C["robe"]], repere, tuple(pied), C["segments"], "bronze")
+    place, part, epais = C["fond"]
+    fond = pied + d * (long * place)
+    tournee(pieces["ombre"], fond, fond + d * (long * epais), *repere[1:], rayon * part, CYLINDRE,
+            C["segments"], "ombre")
+
+    joug = G.primitives[C["joug"]]
+    cj, (jx, jy, jz) = pave(joug)
+    profile(pieces["bois"], joug, "y", C["profil"], MAT)
+    ecarts, r_anse = C["anses"]
+    for y in ecarts:
+        fil(pieces["bronze"], tete - d * r_anse + Y * y, Vector((cj.x, cj.y + y, cj.z)), r_anse, C["cotes"], "bronze")
+    places, demi = C["etriers"]
+    for place in places:
+        axe = cj + Y * (jy / 2 * place)
+        planche(fer, axe - Y * demi, axe + Y * demi, X, HAUT, jx / 2, jz / 2, demi / 4, "fer")
+    attache, col, bout = (Vector(p) for p in C["battant"])
+    fil(fer, attache, col, C["tige"], C["cotes"], "fer")
+    profil, r_boule = C["boule"]
+    sens = (bout - col).normalized()
+    tournee(fer, col - sens * C["tige"], bout, *normales(sens), r_boule, profil, C["cotes"], "fer")
+
+
 BATIR = {"miroir": miroir, "mannequin": mannequin, "mannequin-couturier": couturier, "plante-pot": plante,
-         "bourse": bourse, "cle": cle, "lettre": lettre, "tas-or": tresor}
+         "bourse": bourse, "cle": cle, "lettre": lettre, "tas-or": tresor,
+         "cloche-tombee": cloche}
 
 
 def construire(D, id_):

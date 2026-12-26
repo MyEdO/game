@@ -32,6 +32,7 @@ import {
 import { memoByDeps } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PartieAuGroupe } from './partie';
+import { bilanDeLIssue } from './objectif';
 import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, tourEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { lignesDuJournal, zonesDuTour, type ZonesDeLaSuite, type ZonesDeLEcran } from './ecran';
 import { bouton, choix, type Choix } from './elements';
@@ -56,6 +57,8 @@ export interface Pas extends Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre' 
 }
 export interface IssueDuCombat {
   issue: IssueDeRencontre['issue'];
+  /** Le bilan de la bataille (`bilanDeLIssue`), à son dernier relevé. MyEdO/game#5215 */
+  bilan: string[];
   pas: Pas[];
   /** Le groupe tel que le noyau le rend après le combat (Blessures, États, morts) ; en impasse, tel qu'il est parti. */
   groupe: Combatant[];
@@ -218,19 +221,22 @@ export function releveDuCombat(o: PartieAuGroupe): {
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
   const journal: LigneDuJournal[] = [];
+  let bilan: string[] = [];
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
     const etat = structuredClone(combattants);
-    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal };
-    return { ...r, pas, combattants: etat, journal };
+    if (r.issue === 'impasse') return { issue: r.issue, bilan, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal };
+    return { ...r, bilan, pas, combattants: etat, journal };
   }
   return {
     relever: (res) => {
       relever(res);
       journal.push(...res.journal.filter((l) => l.de === 'journal'));
-      const b = o.partie.etat().battle;
-      if (b) combattants = b.combatants;
+      const etat = o.partie.etat();
+      if (!etat.battle) return;
+      combattants = etat.battle.combatants;
+      bilan = bilanDeLIssue(etat);
     },
     pas,
     issue,
@@ -253,12 +259,12 @@ export function* combatParReprise(o: PartieAuGroupe, recus: readonly ResultatDeL
   return releve.issue(yield* rencontreParReprise(o, recus, { ...ecoute, ecouter: releve.relever }));
 }
 
-/** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, sa `suite` sous la bannière : le titre
+/** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, son bilan et sa `suite` sous la bannière : le titre
  *  seul, et le geste qui le ferme. PUR. */
 export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): ZonesDuRecit {
   const [nom, ton] = issue.issue === 'impasse' ? [t('ecran.issue.impasse'), 'neutre' as const] : [t(`fenetre.${issue.issue}`), issue.issue === 'victoire' ? 'reussite' as const : 'echec' as const];
   return {
-    'recit.titre': titre(nom, ton, suite ? [suite] : []),
+    'recit.titre': titre(nom, ton, [...issue.bilan, ...(suite === null ? [] : [suite])]),
     'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
     'recit.geste': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.issue.reprendre'), jeu: { finDuCombat: true }, presse: false, focus: true, detail: null, touche: null, refus: null }],
   };

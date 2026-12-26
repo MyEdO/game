@@ -15,7 +15,8 @@
       "preferredRange": 5,
       "approachDist": 0.2,
       "dangerAvoid": 0.5,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 3
     }
   },
   {
@@ -34,7 +35,8 @@
       "preferredRange": 5,
       "approachDist": 0.2,
       "dangerAvoid": 0.5,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 2
     }
   },
   {
@@ -53,7 +55,8 @@
       "preferredRange": 5,
       "approachDist": 0.2,
       "dangerAvoid": 0.9,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 3
     },
     "retreatBelow": 0.3333333333333333
   },
@@ -73,7 +76,8 @@
       "preferredRange": 8,
       "approachDist": 0.2,
       "dangerAvoid": 0.5,
-      "cohesion": 3
+      "cohesion": 3,
+      "objectif": 4
     }
   },
   {
@@ -92,7 +96,8 @@
       "preferredRange": 12,
       "approachDist": 0.2,
       "dangerAvoid": 1.2,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 3
     }
   },
   {
@@ -111,7 +116,8 @@
       "preferredRange": 10,
       "approachDist": 0.2,
       "dangerAvoid": 1.2,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 2
     }
   },
   {
@@ -130,7 +136,8 @@
       "preferredRange": 5,
       "approachDist": 0.2,
       "dangerAvoid": 0,
-      "cohesion": 0
+      "cohesion": 0,
+      "objectif": 2
     }
   },
   {
@@ -149,7 +156,8 @@
       "preferredRange": 5,
       "approachDist": 0.2,
       "dangerAvoid": 0.5,
-      "cohesion": 1.5
+      "cohesion": 1.5,
+      "objectif": 3
     }
   }
 ]

@@ -17,16 +17,15 @@
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
-import { bouton, choix, type Appel, type Choix, type Entite, type PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, choix, type Appel, type Bouton, type Choix, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
-import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
+import { brancherLesElements, dessinerLesElements, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
-import { installerLesListesAChoisir } from '../kit/saisies';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
@@ -304,12 +303,27 @@ export interface SourceVivante {
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
   quitter?: () => void;
+  /** Joue un geste à la table en ligne d'où vient la partie. */
+  aLaTable?: (jeu: Extract<Jeu, { table: unknown }>) => void;
+}
+
+/** L'écran d'une source vivante que des vues venues d'ailleurs mettent à jour (`./reflet`). MyEdO/game#6358 */
+export interface EcranDuReflet {
+  /** Pose ce que le résultat `r`, reçu dans la partie de la source, y a changé. */
+  recevoir(r: CoupJoue['resultats'][number]): void;
+  /** Dit au-dessus de la main le refus `texte` du dernier geste. */
+  refuser(texte: string): void;
+  /** Dit `texte` en haut de l'écran, suivi de `gestes` ; `null` le retire. */
+  aviser(texte: string | null, gestes: readonly Bouton[]): void;
+  /** Retire l'écran, sans fin. */
+  fermer(): void;
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
- *  `gloser`, ses bulles sur une ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son,
+ *  la `vie` de l'écran, dont la fin en retire les écoutes et ce qu'il tient de la partie ; `gloser`, ses bulles sur une ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son,
  *  la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
+  vie: AbortSignal;
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
@@ -604,8 +618,9 @@ const branches = new WeakSet<HTMLElement>();
  *  élément de la main, du récit et de la pause (`brancherLesElements`) : les options que le menu ouvre et que leur croix
  *  referme, la demande de quitter le combat (`demanderDeQuitter`), un réglage pressé dans les options (`regler`), la fin du combat qui le ferme ou le passe (`fermerLeCombat`), tout autre
  *  joué dans la partie de la source vivante ; aucun clic ni changement n'en remonte. Au redimensionnement, les scènes fixes
- *  suivent (`ajusterLaScene`), le récit posé avec elles (`ajusterLeRecit`). */
-function brancherLesClics(ecran: HTMLElement) {
+ *  suivent (`ajusterLaScene`), le récit posé avec elles (`ajusterLeRecit`), jusqu'à la fin de `vie`, qui retire l'écran et
+ *  oublie sa scène. */
+function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   if (branches.has(ecran)) return;
   branches.add(ecran);
   ecran.addEventListener('click', (ev) => {
@@ -617,7 +632,7 @@ function brancherLesClics(ecran: HTMLElement) {
     ev.preventDefault();
     garnir(rapide);
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);
@@ -625,6 +640,7 @@ function brancherLesClics(ecran: HTMLElement) {
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if ('table' in jeu) return v?.aLaTable?.(jeu);
     if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
       v.retenue = cleDuJeu(jeu);
       return rattraper();
@@ -638,17 +654,24 @@ function brancherLesClics(ecran: HTMLElement) {
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     defilerAuPied(ecran);
     ajusterLeRecit();
-  });
+  }, { signal: vie });
+  vie.addEventListener('abort', () => {
+    if (scene !== ecran) return;
+    if (enCours) retirerLEcran();
+    [scene, plateau, zoom, zones] = [null, null, null, new Map()];
+  }, { once: true });
 }
 
-/** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
-export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
-  const { gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+/** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert ;
+ *  rend, d'une source vivante, ce qui la met à jour du dehors. */
+export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet & SourceVivante): EcranDuReflet;
+export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): void;
+export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): EcranDuReflet | void {
+  const { gloser, stockage, vie, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) retirerLEcran();
   scene = ecran;
   zones = new Map();
-  brancherLesClics(ecran);
-  installerLesListesAChoisir();
+  brancherLesClics(ecran, vie);
   ecran.hidden = false;
   const vivante = 'partie' in source;
   ecran.innerHTML = `<div class="combat-ecran">
@@ -658,6 +681,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     <div class="zoom-du-combat"><div class="scene-fixe"><div ${place(PLACE_DU_ZOOM)}>${rondsDuZoom(DESSINS_DU_ZOOM)}</div></div></div>
     <div class="chrome-du-combat"><div class="scene-fixe"></div></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
+    <div class="avis-de-la-table" role="status" hidden></div>
     <div class="pause" hidden></div>
     <div class="dialogues"></div>
   </div>`;
@@ -703,6 +727,17 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
   mettreALEchelle();
+  const siMontre = (agir: () => void): void => { if (enCours?.vivant === v) agir(); };
+  return {
+    recevoir: (r) => siMontre(() => jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever))),
+    refuser: (texte) => siMontre(() => jouerDansLaPartie(() => { throw new Error(texte); })),
+    aviser: (texte, gestes) => siMontre(() => {
+      const avis = $('.avis-de-la-table');
+      avis.hidden = texte === null;
+      avis.innerHTML = texte === null ? '' : glose({ texte: esc(texte) }) + dessinerLesElements(gestes, v.dessins);
+    }),
+    fermer: () => siMontre(retirerLEcran),
+  };
 }
 
 /** Joue `coup` dans la partie de la source vivante, sauf rencontre close, ses résultats relevés à mesure qu'ils tombent
@@ -1452,7 +1487,7 @@ function poserLeChrome() {
 }
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
-const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran > .ecran-plein, .combat-ecran > .main .ecran-plein');
+const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => e.classList.contains('ecran-plein') || (e.classList.contains('main') && !!e.querySelector('.ecran-plein')));
 
 /** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
  *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose

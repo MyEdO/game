@@ -41,10 +41,15 @@ import {
   type OrigineDuJet,
 } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
+import {
+  ecrireActeur,
+  inBattleId,
+  porteurParId,
+} from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { batailleEntreJoueurs } from './sieges';
+import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
@@ -78,7 +83,8 @@ function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get
   return gardes && alliesAuContactParmi(scene, battle.combatants, c, cat).some((a) => avantagesGardes(a, cat)) ? gardes : 0;
 }
 
-/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. */
+/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. Chaque nom se dit tel que le groupe le connaît (`nomEnVue`) ; dans la
+ *  bataille de plusieurs joueurs, tel qu'il est, que chaque siège reçoit par ses yeux (`partieVueDuSiege`, MyEdO/game#6358). */
 export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   if (branche) throw new Error('[noyau] jeu déjà branché : `debrancherLeJeu` avant une seconde pose');
   branche = b;
@@ -90,7 +96,11 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
     interrompreParUnePerte(get, set, c);
     handleWoundsLost(get, set, c, perdues, types);
   });
-  poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeur((id) => {
+    const s = get();
+    const c = s.net.mode === 'hote' && batailleEntreJoueurs(s) ? inBattleId(s.battle, id) : undefined;
+    return c ? nomObserve(c) : nomEnVue(s, id);
+  });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLeLecteurDElanGarde((c, auteur) => avantagesGardesAuRang(get(), c, auteur));

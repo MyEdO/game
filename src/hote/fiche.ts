@@ -42,6 +42,7 @@ import {
   LOCALISATIONS_DE_COUP,
   locationLabel,
   membreParId,
+  meneurDuMonde,
   metierDeLaPersonne,
   modeleDe,
   niveauSuivant,
@@ -60,6 +61,7 @@ import {
   possessionsEnVue,
   rangeSpecLabel,
   refKey,
+  refusDeDesignerLeMeneur,
   refusDeSupprimerSet,
   humanizeOp,
   isVehicle,
@@ -528,8 +530,27 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
       ...(achats ? donDePx(etat, f) : []),
+      ...placeDansLaBande(etat, f.id),
     ],
   };
+}
+
+/** Ce que la bande décide entre deux batailles du tour de campagne pour son membre vivant `id` : qu'il la mène
+ *  (`designerLeMeneur`), et son rang au départ de la prochaine (`affecterAuRang`) ; vide pour tout autre porteur.
+ *  MyEdO/game#7160 */
+function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+  const h = etat.party.find((x) => x.id === id && !x.dead);
+  if (!h || !etat.tourDeCampagne || etat.battle) return [];
+  const mene = meneurDuMonde(etat) === h;
+  return [
+    {
+      ...boutonDeGeste('mener', t(mene ? 'exploration.mene' : 'exploration.mener'), { verbe: NOM_DE_VERBE.designerLeMeneur, args: [id] },
+        humanizeRefus(refusDeDesignerLeMeneur(etat, id), catalogueDu(etat)), mene),
+      detail: t('exploration.mener.detail'),
+    },
+    choix('rang', t('formation.rang'), (['devant', 'derriere'] as const).map((rang) =>
+      boutonDeGeste(`rang/${rang}`, t(`formation.${rang}`), { verbe: NOM_DE_VERBE.affecterAuRang, args: [id, rang] }, null, rang === (h.rangDeCombat ?? 'devant')))),
+  ];
 }
 
 /** Les colonnes du profil de `f`, chacune son id, son abréviation, sa valeur, son nom et sa règle au Compendium, et sa

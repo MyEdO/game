@@ -213,7 +213,7 @@ func _scenes(dossier: String) -> Array:
 
 
 func _recetter_la_vue(zones: Array[Zone], vue: Dictionary) -> void:
-	for source in vue.zones:
+	for source in vue.zones.keys().filter(func(cle: String) -> bool: return Noyau.SOURCES.has(cle)):
 		_verifier(_zone_de(zones, source) != null, "%s : la source %s n'a pas de zone" % [vue.nom, source])
 	Zone.montrer_toutes(zones, vue.zones)
 	zones = zones.filter(func(zone: Zone) -> bool: return _journal.visible or not _journal.is_ancestor_of(zone))

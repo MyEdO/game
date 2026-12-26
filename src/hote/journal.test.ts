@@ -1415,6 +1415,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['combat, la réserve du groupe', { flux: 'combat', moment: 'reserve', camp: 'groupe', membres: [lieu('Anna'), lieu('Clara')] }, 'Votre réserve entre dans la bataille : Anna et Clara.'],
+    ['combat, la réserve adverse', { flux: 'combat', moment: 'reserve', camp: 'ennemis', membres: [lieu('Anna')] }, 'La réserve adverse entre dans la bataille : Anna.'],
     ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
     ['combat perdu, ses pertes', { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }, { nom: fixtureText('Ogre'), nombre: 1 }], morts: [lieu('Anna')], horsDeCombat: [lieu('Berthold'), lieu('Clara')] },
       'Combat perdu contre 2 × Rat et Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],

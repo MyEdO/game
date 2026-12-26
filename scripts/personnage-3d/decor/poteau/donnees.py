@@ -1,5 +1,5 @@
 """Données des ouvrages dressés sur un poteau ou une hampe (#4335, #4471) : un GLB par décor `gibet`, `pilori`, `cage`,
-`enseigne`, `ecu`, `epi-de-faite`, `girouette`, `panneau`, `pieu`, `etendard` et `banniere-chaos` de
+`enseigne`, `ecu`, `epi-de-faite`, `girouette`, `panneau`, `pieu`, `etendard`, `banniere-chaos` et `gibet-a-cage` de
 `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration
 au corpus : proportions d'adaptation, chacune en
 fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front
@@ -37,6 +37,8 @@ de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans 
   fourreau froncé, ses plis creusés autant que l'enveloppe le permet, de plus en plus vers le bas ; la ferrure de
   tête. L'étendard finit en deux pointes et porte un fer de lance de laiton entre deux ailettes ; la bannière du Chaos
   finit en lambeaux et porte une pique de fer entre quatre crocs.
+- `gibet-a-cage` : un poteau fiché dans une dalle, sa potence et son aisselier ; pendue à une chaîne, une cage de
+  huit barreaux que ceignent trois cercles et que ferme un dôme ; dedans, un squelette affaissé, un bras au-dehors.
 
 Écarts aux recettes, tenus dans leur enveloppe. `gibet` : l'aisselier monte du pied du prisme à la potence, à l'inverse
 de son rampant ; la potence repose au bas de sa boîte, pour que les tours de corde tiennent sous l'enveloppe ; la
@@ -69,13 +71,15 @@ MATERIAUX = {
     "pieu": {**BOIS, **PIERRE},
     "etendard": {**PIERRE, **BOIS, "toile": ("vet1", "toile-rouge"), "ferrure": ("metal", "laiton-dore")},
     "banniere-chaos": {**PIERRE, **BOIS, "toile": ("vet1", "toile-chaos"), "ferrure": ("metal", "fer-noirci")},
+    "gibet-a-cage": {**PIERRE, **BOIS, **FER, "os": ("corps", "os"), "ombre": ("accent", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"gibet": 2600, "pilori": 1500, "cage": 2800, "enseigne": 1500, "ecu": 900, "epi-de-faite": 700,
                     "girouette": 1100, "panneau": 500, "pieu": 300,
-                    "etendard": 2300, "banniere-chaos": 2300}
+                    "etendard": 2300, "banniere-chaos": 2300, "gibet-a-cage": 2900}
 
-ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "ferrure": 40, "corde": 50, "toile": 60, "pierre": 35}
+ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "ferrure": 40, "corde": 50, "toile": 60, "pierre": 35, "os": 50,
+               "ombre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une pierre
 dégrossie gardent leurs arêtes, une pièce tournée, un cordage et une étoffe sont ronds."""
 
@@ -384,4 +388,32 @@ ETOFFES = {
                     "crocs": {"azimuts": (45, 135, 225, 315), "pied": 0.20, "portee": 0.86, "montee": 0.50,
                               "rayon": 0.20, "profil": ((0.0, 1.0), (0.55, 0.75), (1.0, 0.06)), "cotes": 4}},
     },
+}
+
+# Gibet à cage : rang de la dalle, du poteau, de la potence, de la chaîne, des cercles, des barreaux et du crâne dans la
+# recette ; la potence a le profil de celle du gibet.
+# `lien` : l'aisselier ; `descente` : hauteur de son pied sous la potence, `portee` : place de sa tête (m) ; `piece`
+# (`modele.contrefiche`), en fractions du demi-côté du poteau.
+# `maillons` (`geometrie.chaine`) : nombre, rayons du tour et du fer (en rayons de sa primitive), segments.
+# `dome` : (part du rayon du cercle haut, hauteur sur lui en rayons), du cercle à la chaîne ; `pas`.
+# `os`, en mètres depuis l'axe de la cage et son cercle bas : `crane` : son profil tourné (hauteur, rayon) ; `orbites` :
+# (x, y, z) et demi-côté ; `cotes` : (hauteur, rayon) ; `tiges` : les os longs, d'un point à l'autre ; `rayon` d'un os.
+CAGE_PENDUE = {
+    "dalle": 0, "poteau": 1, "potence": 2, "chaine": 3, "cercles": (4, 5, 6),
+    "barreaux": (7, 8, 9, 10, 11, 12, 13, 14), "fut": {"cote": 0.98},
+    "lien": {"descente": 0.62, "portee": 0.56, "piece": {"section": (0.6, 0.6), "ancrage": 0.5, "chanfrein": 0.1}},
+    "maillons": (5, 2.2, 0.6, (8, 5)), "cercle": 0.018, "cotes": 5,
+    "dome": ((1.0, 0.0), (0.86, 0.45), (0.5, 0.75), (0.08, 0.9)), "pas": 2,
+    "os": {"axe": (0.0, 0.03),
+           "crane": ((0.88, 0.045), (0.93, 0.06), (0.97, 0.062), (1.0, 0.088), (1.08, 0.105), (1.15, 0.085),
+                     (1.18, 0.03)),
+           "orbites": (((0.04, -0.092, 1.06), 0.028), ((-0.04, -0.092, 1.06), 0.028), ((0.0, -0.088, 1.0), 0.016)),
+           "cotes": ((0.6, 0.085), (0.67, 0.105), (0.74, 0.11), (0.81, 0.09)),
+           "tiges": (((0, 0.05, 0.42), (0, 0.03, 0.9)), ((-0.13, 0, 0.85), (0.13, 0, 0.85)),
+                     ((-0.08, 0, 0.44), (0.08, 0, 0.44)),
+                     ((-0.13, 0, 0.85), (-0.17, -0.02, 0.6)), ((-0.17, -0.02, 0.6), (-0.08, -0.16, 0.42)),
+                     ((0.13, 0, 0.85), (0.2, -0.12, 0.66)), ((0.2, -0.12, 0.66), (0.24, -0.27, 0.44)),
+                     ((-0.07, 0, 0.44), (-0.11, -0.16, 0.36)), ((-0.11, -0.16, 0.36), (-0.09, -0.06, 0.03)),
+                     ((0.07, 0, 0.44), (0.1, -0.17, 0.32)), ((0.1, -0.17, 0.32), (0.07, -0.08, 0.03))),
+           "rayon": 0.02, "cote": 0.016},
 }

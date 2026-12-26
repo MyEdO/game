@@ -192,6 +192,8 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
       return cle;
     } });
     expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: 'neige', visibilite: 'brouillard', visibiliteM: 45 }]);
+    const { compagnieDuGroupe, ...ailleurs } = banc.getState();
+    expect([meteoDuLieu(banc.getState(), 'autre'), meteoDuLieu({ ...ailleurs, compagnieDuGroupe: 'autre' }, compagnieDuGroupe)]).toEqual([{}, expect.objectContaining({ temps: 'neige' })]);
     banc.getState().avancerLHorloge(121);
     expect([meteoDuLieu(banc.getState()), banc.getState().meteosDuCiel]).toEqual([{}, []]);
   });
@@ -199,7 +201,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
   it('une save qui le garde se relit ; un axe inconnu, ou absent du jour de mer gardé, la refuse', () => {
     const { banc } = ouvrir();
     const save = snapshotSave(banc.getState(), '2026-12-25T00:00:00Z');
-    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ label: 'x', jusqua: 9, temps: 'neige', avant }] } }), null, banc.getState().catalogue) !== 'string';
+    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ compagnie: 'c', label: 'x', jusqua: 9, temps: 'neige', avant }] } }), null, banc.getState().catalogue) !== 'string';
     const jour = { precipitations: 'legeres', temperature: 'froide', visibilite: 'brouillard', vent: 'brise-fraiche' };
     const { vent: _vent, ...sansVent } = jour;
     expect([lue(jour), lue({ ...jour, vent: 'inconnu' }), lue(sansVent), lue({ ...jour, lune: 'pleine' })]).toEqual([true, false, false, false]);

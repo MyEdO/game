@@ -1,0 +1,13 @@
+{
+  "model": "decor--pan-de-mur-ecroule.glb",
+  "model_sha256": "e57316f846c667a623bc877349620e894fde770d9ad88115aa3d7fd63266b267",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

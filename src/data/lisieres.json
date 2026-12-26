@@ -1539,7 +1539,7 @@
   {
     "id": "ruines-de-ville",
     "type": "lisieres",
-    "label": "Abords d’une ville en ruine",
+    "label": "Abords d’une ville corrompue par la malepierre",
     "bords": [
       "nord",
       "ouest",
@@ -1550,7 +1550,7 @@
       {
         "min": 1,
         "max": 1,
-        "densite": 0.12,
+        "densite": 0.14,
         "decors": [
           {
             "decor": {
@@ -1560,9 +1560,15 @@
           },
           {
             "decor": {
-              "id": "buisson"
+              "id": "ronces-noires"
             },
-            "poids": 4
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "eclats-de-malepierre"
+            },
+            "poids": 3
           },
           {
             "decor": {
@@ -1575,7 +1581,7 @@
       {
         "min": 2,
         "max": 4,
-        "densite": 0.2,
+        "densite": 0.22,
         "decors": [
           {
             "decor": {
@@ -1585,7 +1591,7 @@
           },
           {
             "decor": {
-              "id": "buisson"
+              "id": "ronces-noires"
             },
             "poids": 4
           },
@@ -1593,11 +1599,23 @@
             "decor": {
               "id": "arbre-mort"
             },
-            "poids": 3
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre-mutant"
+            },
+            "poids": 2
           },
           {
             "decor": {
               "id": "colonne-brisee"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "eclats-de-malepierre"
             },
             "poids": 2
           },
@@ -1609,7 +1627,7 @@
           },
           {
             "decor": {
-              "id": "souche"
+              "id": "charnier"
             },
             "poids": 1
           }

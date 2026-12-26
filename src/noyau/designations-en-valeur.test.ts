@@ -135,13 +135,13 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
   const idFouille = 'restes-d-expedition';
   const etatDesSites = (site: string, fouille: string) => ({
     catalogue: catalogueDeTest({
-      'sites.json': {
+      'sites.json': [{
         id: 'table-temoin', type: 'sites', label: 'Sites témoins', die: { n: 1, sides: 10 },
         entries: [
           { id: idSite, label: site, min: 1, max: 5, fouilles: [idFouille] },
           { id: 'autre-site', label: 'Autre site', min: 6, max: 10, fouilles: [idFouille] },
         ],
-      },
+      }],
       'activities.json': [
         { id: idFouille, label: fouille, type: 'activities', icon: 'interface/rechercher', contexts: [], source: { book: 'lustria', page: 208 } },
         { id: 'autre-activite', label: 'Autre activité', type: 'activities', icon: 'navigation/activite', contexts: [], source: { book: 'lustria', page: 208 } },

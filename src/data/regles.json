@@ -13863,6 +13863,66 @@
     ]
   },
   {
+    "id": "compagnies-franches",
+    "type": "regles",
+    "label": "Les compagnies de mercenaires",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-role-des-mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "19d1a7ff69471df6"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 42,
+      "note": "AA 04 l.57"
+    },
+    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 04 l.88-92), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 04 l.32). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse.",
+    "tests": [
+      {
+        "id": "commander",
+        "label": "Prendre la tête",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "maison": "Le livre retient une troupe d’un Test de Commandement Intermédiaire : le même dit si des hommes sans capitaine suivent un héros.",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "defier",
+        "label": "Défier le capitaine",
+        "source": {
+          "book": "aventures-a-ubersreik-2",
+          "page": 98,
+          "note": "AU2 55 l.83"
+        },
+        "maison": "Le livre dit qu’un combat tranche qui mène, sans le jouer : un seul Test opposé de Corps à corps.",
+        "test": {
+          "skill": {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "diplomatie",
     "type": "regles",
     "label": "La diplomatie entre factions",

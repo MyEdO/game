@@ -4071,8 +4071,9 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 
 **Un prêtre haut elfe est un mage** : il se sert des Vents de Magie. Sa Carrière commence au niveau 3. On y entre depuis Mage, ou une Carrière proche de son dieu. (HEPG 44 l.11)
 
-**Le sacrifice** paie certaines Surincantations : (HEPG 46 l.63, HEPG 47 l.61)
+**Le sacrifice** paie certaines Surincantations : (HEPG 45 l.55, HEPG 46 l.63, HEPG 47 l.61)
 
+- **Vaul, la forge** : un objet de ta main, qui brûle et vaut au moins 2 CO, détruit avant de focaliser. Il compte 1d10 heures. Tes yeux comptent pour toujours, et certains sorts n'acceptent qu'eux. (HEPG 45 l.55)
 - **Mathlann, la mer** : des *Exténué* et des Blessures, tout de suite. (HEPG 46 l.63)
 - **Hoeth, le savoir** : un Test étendu de Recherche, réussi dans la semaine qui précède. Plus vieux, il faut un Test de Recherche Très Difficile (−30) sur place. Raté, pas de Surincantation avant un nouveau sacrifice. +2 DR dans une bonne bibliothèque, +5 DR à la Tour Blanche. (HEPG 47 l.61, HEPG 47 l.63, HEPG 47 l.65)
 
@@ -4105,6 +4106,8 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 > « **3 levels:** You can use Resolve to ignore Critical Wound penalties on Extended Tests (such as *Crafting* Endeavours). » — HEPG 45 l.73
 
 > « You have learned the basic divine meditation techniques for better achieving a State of Yenlui (Light). Each day during which you meditate for at least an hour and then make an **Average (+20) Pray** Test. If the Test is successful you can adjust your Yenlui State to *Yenlui (Light)*. » — HEPG 45 l.77
+
+> « When performing certain spells of Vaul, you must make a sacrifice to benefit from certain Overcasting options. Blindness counts as a permanent sacrifice, so if you are already blind, you may access the Overcasting options but you may not do so until you are blind. You may also sacrifice crafted items to Vaul. These are flammable objects of a minimum 2 GC value that you destroy before commencing Channelling. The sacrifice of an object will count towards the stipulation for 1d10 hours. After this time, if you wish to Overcast the spell, you must sacrifice another object. » — HEPG 45 l.55
 
 > « When performing certain High Elf Sea Magic spells, you must make a sacrifice to benefit from certain Overcasting options. Sacrifices are paid immediately when the spell is cast, in the form of gaining *Fatigued* Conditions and Wounds as your breath joins the storm. » — HEPG 46 l.63
 
