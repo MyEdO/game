@@ -165,8 +165,9 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
     lierre({ x, y, z, w, h, graine }) {
       const de = seedStream(graine), n = max(3, round(w * h / 0.55));
       for (let i = 0; i < n; i++) {
-        const v = (i + 0.5) / n, u = (de() - 0.5) * (1 - 0.55 * v), a = 0.34 + 0.3 * de();
-        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, a * 0.9, de), x + u * w, y - h / 2 + v * h, z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
+        const v = (i + 0.5) / n, du = (de() - 0.5) * (1 - 0.55 * v) * w, a = 0.34 + 0.3 * de(), b = a * 0.9;
+        const tenu = (d: number, demi: number, rayon: number) => { const jeu = max(0, demi + 0.34 - rayon); return max(-jeu, min(jeu, d)); };
+        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, b, de), x + tenu(du, w / 2, a), y + tenu((v - 0.5) * h, h / 2, b), z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
       }
     },
     breche({ x, y, z, w, h, graine }) {

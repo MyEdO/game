@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { lotDe } from './lot';
 import { aireOrientee, dansLeContour } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
@@ -199,8 +200,9 @@ describe('le dedans des façades', () => {
     }
   });
   it('cintre son berceau de mur à mur quand le faîte descend vers un bout', () => {
-    const contour = [[-6, -5], [6, -4.8], [6, 4.8], [-6, 5]], [a, b, c, d] = contour.map(([u, v]) => ({ u, v, t: 0 })), faite = [{ u: -6, v: 0, t: 1 }, { u: 6, v: 0, t: 0.96 }];
-    const e = maison('halle', contour.map(([u, v]) => [u + 20, v + 20]));
+    const e = maison('halle', [[14, 15], [26, 15.2], [26, 24.8], [14, 25]]);
+    const [a, b, c, d] = lotDe(e, { metresPerTile: m, origineDuReleve: rep.origineDuReleve }).ring.map(([u, v]) => ({ u, v, t: 0 }));
+    const faite = [{ u: (a.u + d.u) / 2, v: (a.v + d.v) / 2, t: 1 }, { u: (b.u + c.u) / 2, v: (b.v + c.v) / 2, t: 0.96 }];
     const { lots } = batir(30, [{ ...e, batisseur: { ...(e.batisseur as Maison), charpente: 'berceau', toit: { pans: [{ sommets: [a, b, faite[1], faite[0]] }, { sommets: [c, d, faite[0], faite[1]] }] } } }]);
     const lambris = lots.filter((l) => l.mat === 'worn').flatMap((l) => [...l.positions]);
     expect(lambris.length).toBeGreaterThan(0);
