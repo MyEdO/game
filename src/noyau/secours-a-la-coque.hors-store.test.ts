@@ -20,6 +20,7 @@ import { avecLaPosition } from './compagnies';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { franchirLesCoutures } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { runSeaDay } from './seaVoyageFlow';
@@ -144,6 +145,7 @@ const jeter = (de: number): CascadeStep => {
   const p = garanti(get().pendingCascade, 'secours', 'étape ouverte');
   const step = p.participants[p.cursor];
   avanceEtapeCascade(get, () => de);
+  franchirLesCoutures(get, set);
   return step;
 };
 /** Le marin `id` combat `etat` au dé `de` ; rend le DR de son Test. */
@@ -332,8 +334,8 @@ describe.each([
     const depuis = get().gameTime;
     jour();
     expect(secours()).toBe(true);
-    expect(get().gameTime - depuis).toBeCloseTo(9 * TIME_COST.combatRound);
     jeter(1);
+    expect(get().gameTime - depuis).toBeCloseTo(10 * TIME_COST.combatRound);
     expect(coque().conditions).toEqual([]);
   });
 

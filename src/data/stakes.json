@@ -3824,6 +3824,57 @@
     }
   },
   {
+    "id": "reperage-de-critique",
+    "type": "stakes",
+    "label": "Repérer les dégâts",
+    "cascade": "voyage",
+    "template": "Réussite : les dégâts sont trouvés, la réparation peut commencer. Échec : ils restent à chercher.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
+    }
+  },
+  {
+    "id": "ouvrage-de-critique",
+    "type": "stakes",
+    "label": "Réparer un Critique du navire",
+    "cascade": "voyage",
+    "template": "Chaque Round de travail ajoute ses DR à l’ouvrage. À {dr} DR, le Critique est réparé.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
+    }
+  },
+  {
+    "id": "ouvrage-simple-de-critique",
+    "type": "stakes",
+    "label": "Réparer un Critique du navire",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est réparé. Échec : il reste à réparer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
+    }
+  },
+  {
     "id": "appareil-reparation-par-l-artisan",
     "type": "stakes",
     "label": "Réparation d’un appareil par un artisan",

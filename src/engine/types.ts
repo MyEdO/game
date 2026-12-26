@@ -752,6 +752,10 @@ export interface ModLine {
   by?: ModProvenance[];
 }
 
+/** L'ouvrage entamé sur un Critique de navire : les DR réunis, l'avarie trouvée, le jour du dernier repérage manqué.
+ *  MDG 13 l.692, l.709, l.727 ; LDB 12 l.170-174 */
+export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
+
 /** UN modificateur ÉTIQUETÉ du DR d'un Test (« Visée +1 DR ») : le pendant de `ModLine`, compté au DR du jet, jamais à
  *  sa valeur. CRB 024 l.58-75 */
 export interface LigneDeDR extends Omit<ModLine, 'value'> {
@@ -2356,6 +2360,9 @@ export interface Combatant {
   altitude?: number;
   /** D'un véhicule : les usages pris de son matériel de bord, par objet (`materielDeBord`). EER 014 l.79 */
   materielUse?: Readonly<Record<string, number>>;
+  /** VÉHICULE : l'ouvrage entamé de chacun de ses Critiques, par sa clé au registre (`critEntriesSuffered`), que le navire de campagne
+   *  garde (`CampaignVessel.reparationsEnCours`). MDG 13 l.692 */
+  reparationsEnCours?: Readonly<Record<string, OuvrageDeCoque>>;
   initiative?: number;
   /** A gagné de l'Avantage durant le Round courant, lu par la règle `finDeRound` de l'élan (`engine/elan`). LDB 14 l.219 */
   gainedAdvThisRound?: boolean;

@@ -7,12 +7,8 @@ import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import {
-  avarieDeLaPropulsion,
-  reparationDeVoile,
   noteDuCritiqueDeNavire,
 } from '../engine/shipCritical';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -325,41 +321,11 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     choisir(get, 'terminer');
   });
 
-  it('ne propose qu’un Test d’équipage d’Entretien pour deux mâts brisés', () => {
-    const mousse = heros(0, CHARPENTIER);
-    mousse.shipRole = 'mousse';
-    mousse.characteristics.agilite = 80;
-    mousse.skills.push({ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 });
-    const { getState: get, setState: set } = fixture('mer', {
-      criticals: [], crew: [{ roleId: 'mousse', count: 15 }],
-    }, [mousse]);
-    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }, { id: 'greement' }], equipageEpargne: true }, { critique: 10 });
-    const debut = get().gameTime;
-    expect(mDeCroisiere(get().vessel!)).toBe(0);
+  it('le mât brisé ne se remet en état qu’à terre (MDG 13 l.718)', () => {
+    const { getState: get, setState: set } = fixture('mer', { criticals: ['cordages-rompus'] });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique: 10 });
     entretien(get);
-    expect(courant(get).options?.filter((o) => o.label === 'Installer une voile improvisée').map((o) => o.key)).toEqual(['0']);
-    choisir(get, '0');
-
-    let rounds = 0;
-    while (!reparationDeVoile(get().vessel!.criticals![0])?.improvisee && rounds < 16) {
-      const avantLeRound = get().gameTime;
-      expect(courant(get).participants?.length).toBeGreaterThan(0);
-      expect(courant(get).participants?.every((p) => p.difficulty === 'difficile')).toBe(true);
-      avanceEtapeCascade(get, () => 11);
-      expect(get().gameTime - avantLeRound).toBe(TIME_COST.combatRound);
-      rounds++;
-      if (courant(get).options?.some((option) => option.key === 'poursuivre')) choisir(get, 'poursuivre');
-    }
-    expect(rounds).toBeGreaterThan(1);
-    const critiques = get().vessel!.criticals!;
-    expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual([true, true]);
-    expect(courant(get).options?.some((o) => o.label === 'Installer une voile improvisée')).toBe(false);
-    expect(avarieDeLaPropulsion(entreeDe('propulsions', 'voile', get().catalogue)!, { critEntriesSuffered: critiques, conditions: [] }).facteur).toBe(0.25);
-    expect(mDeCroisiere(get().vessel!)).toBe(1.25);
-    expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
-    expect(get().gameTime - debut).toBe(rounds * TIME_COST.combatRound);
-    expect(stock(get, PIECES)).toBe(35);
-    expect(stock(get, BOIS)).toBe(30);
+    expect(courant(get).options?.flatMap((o) => (o.key === '0' || o.key === '1' ? [o.refus?.motif] : []))).toEqual([undefined, 'entretienMatATerre']);
     choisir(get, 'terminer');
   });
 

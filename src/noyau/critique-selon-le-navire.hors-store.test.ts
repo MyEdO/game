@@ -11,14 +11,15 @@ import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catal
 import { critiquesDeLaTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { traitsPrives } from '../engine/critiquesAuRegistre';
 import { rangeeQuiJoue } from '../engine/shipCritical';
-import { vesselNavalTraits } from '../engine/navalTraits';
+import { contenanceDuNavire, vesselNavalTraits } from '../engine/navalTraits';
 import { hydratePoste } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import { withBourseMoney } from '../engine/bourse';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -236,10 +237,24 @@ describe('le Critique qui prive le navire d’une Amélioration (MDG 13 l.713, l
       expect([porte(trait), get().vessel!.criticals, get().vessel!.upgrades]).toEqual([true, [], [{ id: trait }]]);
     });
 
-  it('l’embarcation de bord perdue n’est plus au navire', () => {
+  it('l’embarcation de bord perdue se remplace au chantier, au prix du modèle choisi (MDG 12 l.262-272 ; MDG 13 l.766)', () => {
     ouvrir('escale', 'cogue', { upgrades: [{ id: 'embarcation-de-bord' }], escale: lieuDeTest('A') });
+    const devis = () => ameliorationsAuChantier(get().vessel!, get().party, null, undefined, CAT).filter((d) => d.traitId === 'embarcation-de-bord');
+    expect(devis()).toEqual([]);
     frapper('escale', 'equipements', 9);
     expect(porte('embarcation-de-bord')).toBe(false);
+    banc.setState({ pendingCascade: null, party: get().party.map((h) => withBourseMoney(h, { gold: 5000, silver: 0, brass: 0 }, idsDeTest)) });
+    const [choisi, ...autres] = devis();
+    expect(autres.length).toBeGreaterThan(0);
+    const { vessel } = get();
+    const pleine = [{ uid: 'fret', cargoId: collectionDuCatalogue('cargoes', CAT)[0].id, enc: contenanceDuNavire('cogue', vessel!.upgrades, CAT), basePriceGold: 1 }];
+    expect(ameliorationsAuChantier({ ...vessel!, cargo: pleine }, get().party, null, undefined, CAT).filter((d) => d.traitId === 'embarcation-de-bord')).toEqual([]);
+    const { purchase } = garanti(entreeDe('vehicles', choisi.modele, CAT), 'embarcation-de-bord', 'modèle');
+    const prix = toBrass(garanti(purchase?.price, 'embarcation-de-bord', 'prix du modèle'));
+    const fonds = () => get().party.reduce((somme, h) => somme + toBrass(bourseOf(h)), 0);
+    const avant = fonds();
+    installerLAmelioration(banc.getState, banc.setState, 'embarcation-de-bord', 1, choisi.modele);
+    expect([porte('embarcation-de-bord'), get().vessel!.criticals, avant - fonds()]).toEqual([true, [], prix]);
   });
 
   it('l’Amélioration de conception revient de même, sans entrer aux Améliorations posées', () => {
@@ -319,10 +334,34 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
     expect(blessesDuRegistre()).toHaveLength(3);
   });
 
-  it('un bord de héros seuls garde les premiers exposés, sans dé', () => {
+  it.each([[1, [0, 2]], [2, [1, 3]]] as const)('un bord de héros seuls : deux Éclats pour quatre, un dé à %i désigne les touchés', (face, touches) => {
     ouvrir('route', 'cogue');
-    subirLesCritiques(banc, { file: [{ id: 'greement' }] }, { critique: 5 });
-    expect([get().pendingCascade, herosBlesses(HEROS).map((h) => h.id)]).toEqual([null, HEROS.slice(0, 2).map((h) => h.id)]);
+    ouvrirLesCritiques(banc.getState, banc.setState, { file: [{ id: 'greement' }], de: 5 });
+    const { de } = garanti(get().pendingCascade?.participants[0], 'eclats', 'dé des Éclats');
+    jouerLaFile(get, { rangee: face });
+    expect([de?.spec, herosBlesses(HEROS).map((h) => h.id)]).toEqual([{ n: 1, sides: 4 }, touches.map((i) => HEROS[i].id)]);
+  });
+
+  /** Un inscrit à une Blessure de la fin, les Éclats le mettent à terre sous la règle `combat-mort-subite` éteinte. */
+  const abattreUnInscrit = (lieu: Lieu) => {
+    ouvrir(lieu, 'cogue', { crew: [{ roleId: 'mousse', count: 3, blessures: [1, 1, 1] }] }, composer(livreDe(CAT), { regles: { 'combat-mort-subite': 'off' } }));
+    const id = coqueId(lieu);
+    const dit = ouvrirLesCritiques(banc.getState, banc.setState, { ...(id ? { coqueId: id } : {}), file: [{ id: 'greement' }], de: 9 });
+    jouerLaFile(get);
+    return dit;
+  };
+
+  it.each<Lieu>(['bataille', 'route'])('en %s, sans Mort subite, l’inscrit mis à terre joue la Blessure critique qu’il doit, puis revient au registre ou le quitte (LDB 18 l.17)', (lieu) => {
+    const dit = abattreUnInscrit(lieu);
+    const attendent = get().pnjsHeberges.map((h) => h.fiche.id);
+    expect(attendent).toHaveLength(lieu === 'bataille' ? 2 : 0);
+    for (let n = 0; get().pendingCascade && n < 200; n++) avanceEtapeCascade(get, () => 5);
+    const tout = [...dit, ...journal(), ...get().journal];
+    expect([tout.some((e) => e.sorte === 'critique'), get().pnjsHeberges]).toEqual([true, []]);
+    const revenus = faitsDe(tout).filter((f) => f.genre === 'presence' && f.raison === 'retourABord').map((f) => f.cible);
+    expect(revenus).toEqual(expect.arrayContaining(attendent));
+    const { crew = [] } = get().vessel!;
+    expect(crew.reduce((n, l) => n + l.count, 0) + faitsDe(tout).filter((f) => f.genre === 'equipage').length).toBeGreaterThanOrEqual(3);
   });
 
   it('un autre navire : le tirage porte sur son Équipage, et le journal dit combien de marins sans fiche sont touchés', () => {

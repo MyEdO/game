@@ -105,6 +105,8 @@ const doc = document(
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
     aLaSortie: executeesDe().optional(),
+    /** MDG 13 l.727 */
+    sansVirage: z.literal(true).optional(),
     /** EDOC 07 l.280, l.284 */
     aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** CRB 042 l.137 */
@@ -133,6 +135,7 @@ const doc = document(
       label: 'Action verrouillée',
       hint: 'État bloquant (Brisé) : l’IA dépense sa Détermination pour le lever',
     },
+    sansVirage: { label: 'Le navire ne vire plus', hint: 'Sa barre n’obéit pas : aucune manœuvre ne change son cap, et il ne fait plus route' },
     recover: { label: 'Guérison', hint: 'Test (Compétence/Caractéristique/Difficulté) qui met fin à l’État' },
     lockedUntil: {
       label: 'Verrouillé tant que',

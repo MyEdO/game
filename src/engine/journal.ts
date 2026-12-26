@@ -828,10 +828,10 @@ export type RaisonDuRefus =
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
   | { motif: 'sansMaterielDeBord'; objet: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
-      | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
+      | 'entretienSansEquipage' | 'testDeReparationManque' | 'reparationEnCaleSeche' | 'avarieNonReperee' | 'aRemplacer' }
   | { motif: 'entretienSansPieces' | 'entretienSansMateriaux' | 'sansPiecesDetachees'; enc: number }
   | { motif: 'activitesDuGroupeManquantes'; total: number; n: number }
-  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'virageSansPropulsion' | 'plafondNul' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche' | 'sansAtelierDAppareil'
+  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'virageSansPropulsion' | 'virageSansBarre' | 'plafondNul' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche' | 'sansAtelierDAppareil'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
   | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
@@ -961,11 +961,11 @@ export type FaitDuGrappin =
 type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage';
 /** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 ; LDB 12 l.174 ; MDG 13 l.491, l.528, l.718 ;
  *  MDG 14 l.100 ; EDOC 08 l.161 */
-type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
+type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
  *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.718 ;
  *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.343 */
-type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
+type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
 /** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
  *  MDG 13 l.491 */
 export type EtenduAcheveParUnFait = 'peur' | 'ouvrage' | 'degagement';

@@ -1553,7 +1553,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'shipCritical': return t('codex.op.critiqueDeNavire', {
       n: humanizeFormula(o.count, cat), s: plural(o.count, '', 's'),
       loc: o.location === 'aleatoire' ? t('codex.op.critiqueDeNavire.aleatoire') : refLabel('localisationsDeCoque', o.location, undefined, cat),
-    }) + (o.equipageEpargne ? t('codex.op.critiqueDeNavire.equipageEpargne') : '');
+    }) + (o.rangee ? t('codex.op.critiqueDeNavire.rangee', { rangee: refLabel('rangeesDeCritiqueDeCoque', { id: o.rangee.par }, undefined, cat) }) : '') + (o.equipageEpargne ? t('codex.op.critiqueDeNavire.equipageEpargne') : '');
     case 'navireMod': return t('codex.op.modificateurDeNavire', {
       axes: [
         ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: avecSigne(o.m) })] : []),

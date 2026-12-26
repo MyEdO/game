@@ -442,12 +442,17 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
 export const anonymesDuNavire = (ship: Combatant, aFiche: readonly Combatant[], cat: Catalogue): number =>
   Math.max(0, (profilNavalDe(ship, cat)?.crew ?? 0) - aFiche.filter((c) => !tireLaCoque(c, cat)).length);
 
+/** Le navire `ship` a-t-il un grand équipage : au-dessus de la Taille Moyenne (#2853 lecture 1). MDG 14 l.55, l.116. PUR. */
+export const estUnGrandNavire = (ship: Combatant, cat: Catalogue): boolean => {
+  const taille = hullShipSize(ship, cat);
+  return taille !== undefined && SHIP_SIZE_ORDER[taille] > SHIP_SIZE_ORDER.moyenne;
+};
+
 /** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).
  *  MDG 12 l.303 ; MDG 14 l.55 */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
   const { minimum, presents } = effectifDuNavire(get, ship, combatants);
-  const taille = hullShipSize(ship, get().catalogue);
-  return undercrewPenalty(minimum, presents, taille !== undefined && SHIP_SIZE_ORDER[taille] > SHIP_SIZE_ORDER.moyenne);
+  return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue));
 }
 
 /** MDG 14 l.45-47 : « de -1 à -5 DR sur le Test d'équipage ». PUR. */

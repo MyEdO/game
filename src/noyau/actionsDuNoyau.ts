@@ -70,6 +70,7 @@ import type {
   IdDeStation,
   IdDePoste,
   IdDeTraitNaval,
+  IdDeVehicule,
   IdDeCompetence,
   IdDAttaque,
   IdDeManoeuvre,
@@ -642,7 +643,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
   /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
-  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number) => void;
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule) => void;
   /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 14 l.293-302). */
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */

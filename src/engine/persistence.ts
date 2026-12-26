@@ -160,6 +160,7 @@ export const REPORT_DE_COMBATTANT = {
   engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
+  reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,
 } satisfies { [K in keyof Combatant]-?: Report<Combatant[K]> };
 

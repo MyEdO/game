@@ -114,8 +114,7 @@ import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
 import { secteurDe, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../geometry/dir8';
-import { setVesselHull, persistHullWounds, activeSeaPrecipitation, coqueDuNavireDeCampagne, mDeCroisiere } from './seaVoyageFlow';
-import { baseHoursPerDay } from './travelFlow';
+import { setVesselHull, persistHullWounds, activeSeaPrecipitation, coqueDuNavireDeCampagne, mDeCroisiere, perdreLeTempsDuTrajet } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { vapeursPercees } from '../engine/vapeurs';
 import { postesDeLaCoque } from '../engine/vehicle';
@@ -507,6 +506,7 @@ import {
   type EffectOp,
   type FlowTest,
   avecLeContexteDEtat,
+  seJoueAuxRoundsDeCombat,
 } from '../engine/flowCore';
 import { combatConditionCtx, optionsAdmises, projectileFrappe } from './combat/flowEval';
 import { ouiOuNon } from './noeudDeChoix';
@@ -612,7 +612,7 @@ import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelle
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
-import { exposedCrew, occupantsExposes, synchroniserLesEtatsNavals, tireLaCoque } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, synchroniserLesEtatsNavals, tireLaCoque, etatsDesCritiques } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { tenirLesBetesDuNavire } from './navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from './incendieDeCoque';
@@ -1541,6 +1541,7 @@ import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
+import { secoursDuRound } from './reparationEnRoute';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -15989,8 +15990,16 @@ export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'desengagement', 'incantation'] as const;
 
-/** L'État `etat` s'aggrave-t-il à chaque fin de Round. MDG 13 l.588, l.672 */
-const saggrave = (etat: string, cat: Catalogue): boolean => !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd');
+/** L'État `etat` s'aggrave-t-il à chaque fin de Round, au combat comme hors combat. MDG 13 l.588, l.672 */
+export const saggrave = (etat: string, cat: Catalogue): boolean =>
+  !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(e.flow));
+
+/** L'État `etat` presse-t-il l'équipage au combat, où tout effet de fin de Round se joue. MDG 13 l.588, l.672, l.716 */
+const presseAuCombat = (etat: string, cat: Catalogue): boolean => presse(etat, cat) || !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd');
+
+/** Le mal `id` de `coque`, un État ou un de ses Critiques, presse-t-il son équipage au combat. MDG 13 l.588, l.692 */
+const malQuiPresse = (coque: Combatant | undefined, id: string, cat: Catalogue): boolean =>
+  (coque?.critEntriesSuffered?.includes(id) ? [...etatsDesCritiques([id], cat).keys()] : [id]).some((etat) => presseAuCombat(etat, cat));
 
 /** L'État `etat` ralentit-il ou arrête-t-il son porteur. MDG 12 l.313-352 ; MSRC 12 l.255-265 */
 const ralentit = (etat: string, cat: Catalogue): boolean =>
@@ -16008,39 +16017,39 @@ const resteDeLEtat = ({ roundsLeft, untilTime }: ConditionInstance, now: number)
  *  lui ôtent est perdue pour l'étape ; sans État qui la ralentit, rien.
  *  MDG 12 l.313-352 ; MSRC 12 l.255-265 ; MSRC 07 l.38 */
 function compterLArret(get: Get, set: SetFn, coque: Combatant, minutes: number): void {
-  const { travelPlan: plan, worldMap, catalogue: cat, gameTime } = get();
+  const { travelPlan: plan, catalogue: cat, gameTime } = get();
   const passager = (etat: ConditionInstance) => ralentit(etat.id, cat) && (presse(etat.id, cat) || resteDeLEtat(etat, gameTime) !== undefined);
   if (!plan || !coque.conditions.some(passager)) return;
   const vitesse = (conditions: Combatant['conditions']) =>
     mDeCroisiere({ vehicleId: coque.creatureId, upgrades: coque.upgrades, criticals: coque.critEntriesSuffered, conditions }, plan.vehicle?.voie, cat);
   const pleine = vitesse(coque.conditions.filter((etat) => !passager(etat)));
   const derive = plan.river ? pleine * driftPctOfSpeed(cat) / 100 : 0;
-  const { arretDuJour = { minutes: 0, perdues: 0, essais: 0 } } = plan;
-  const etape = plan.river ? baseHoursPerDay(worldMap) * 60 : MINUTES_PER_DAY;
-  const comptees = Math.min(minutes, etape - arretDuJour.minutes);
   const part = pleine > 0 ? Math.max(0, 1 - Math.max(derive, vitesse(coque.conditions)) / pleine) : 0;
-  set({ travelPlan: { ...plan, arretDuJour: { ...arretDuJour, minutes: arretDuJour.minutes + comptees, perdues: arretDuJour.perdues + comptees * part } } });
+  perdreLeTempsDuTrajet(get, set, minutes, part);
 }
 
 /** La manche suivante de l'équipage en voyage (`mancheDeLEquipage`), sous `meta`. */
 const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascadeStep =>
-  coutureStep({ id: idDansLaSequence(get, 'liberation', 'travelDay'), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta });
+  coutureStep({ id: idDansLaSequence(get, 'liberation', accueilDuMonde(get())), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta });
 
-/** Une manche de l'équipage apte contre les États récupérables de `coque`, en voyage : les Rounds écoulés (`rounds`) passent,
- *  puis se joue le Test de l'État `etat` retenu, sinon celui de l'État qui presse le moins long à combattre, après les Rounds
+/** Une manche de l'équipage apte contre les États récupérables de `coque`, en voyage : les Rounds écoulés (`rounds`) passent, où
+ *  l'équipage lutte contre ce qui s'aggrave (`secourirAuRound`), puis se joue le Test de l'État `etat` retenu, sinon celui de l'État qui presse le moins long à combattre, après les Rounds
  *  qu'il demande ; aucun ne presse : l'équipage attend l'échéance d'un État qui ralentit la coque, puis un Test de chaque
  *  autre, sauf en `urgence`. Une coque perdue clôt la journée.
  *  MDG 13 l.491, l.588, l.672-676 ; MSRC 07 l.103 ; MDG 12 l.313-352 ; MSRC 12 l.255-265 */
-function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; applique?: EntreeDuJournal[] } {
+function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
+  const reprise = coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) });
+  const avant = comptePorteursDeSuite(get());
   if (rounds) get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound);
+  if (comptePorteursDeSuite(get()) > avant) return { insert: [reprise] };
   const { catalogue, party, gameTime, travelPlan } = get();
   if (isOutOfAction(coque, catalogue)) return { stopSequence: true };
   const equipage = { membres: equipageApte(party), pont: activeSeaPrecipitation(get) };
   // LDB 12 l.174
   const epuises = (travelPlan?.arretDuJour?.essais ?? 0) >= regle('voyage-tests-contre-un-etat-par-jour', catalogue);
   const etapeDUnTest = (id: string) => etapeDeRecuperation(get, coque, id, {
-    id: idDansLaSequence(get, 'liberation', 'travelDay'), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta: suite,
+    id: idDansLaSequence(get, 'liberation', accueilDuMonde(get())), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta: suite,
   }, { equipage });
   const test = (id: string) => (epuises && !saggrave(id, catalogue) && presse(id, catalogue) ? undefined : etapeDUnTest(id));
   const ouvrir = (step: BuiltCascadeStep) => { pushStep(set, step, accueilDuMonde); return {}; };
@@ -16049,16 +16058,18 @@ function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: Cascade
     return ouvrir(coutureDeLEquipage(get, { ...suite, ...(retenu === undefined ? {} : { etat: retenu }), rounds: manches }));
   };
   const portes = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, catalogue)?.recover; return recover ? [{ id, attente: (recover.rounds ?? 1) - 1 }] : []; });
+  const secours = secoursDuRound(get, coque);
+  if (secours) return attendre(secours.attente);
   const retenu = portes.find(({ id }) => id === etat);
   if (retenu) { const step = test(retenu.id); if (step) return ouvrir(step); }
-  for (const { id, attente } of portes.filter((p) => presse(p.id, catalogue)).sort((a, b) => a.attente - b.attente)) {
+  for (const { id, attente } of portes.filter((p) => presse(p.id, catalogue) && !saggrave(p.id, catalogue)).sort((a, b) => a.attente - b.attente)) {
     const step = test(id);
     if (step) return attente ? attendre(attente, id) : ouvrir(step);
   }
   const attentes = coque.conditions.flatMap((x) => (ralentit(x.id, catalogue) ? resteDeLEtat(x, gameTime) ?? [] : []));
   if (attentes.length) return attendre(Math.max(1, Math.ceil(Math.min(...attentes) / TIME_COST.combatRound)));
   // LDB 09 l.30
-  const sansPersonne = portes.filter(({ id }) => presse(id, catalogue) && !etapeDUnTest(id));
+  const sansPersonne = portes.filter(({ id }) => presse(id, catalogue) && (saggrave(id, catalogue) || !etapeDUnTest(id)));
   // L'étape du jour est faite : ce que nul ne peut plus lever l'arrête jusqu'au soir. MDG 12 l.329-348
   if (travelPlan?.sea?.effMToday !== undefined || travelPlan?.river?.day) compterLArret(get, set, coque, MINUTES_PER_DAY);
   if (!suite.urgence) for (const { id } of portes) {
@@ -16073,7 +16084,7 @@ function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: Cascade
 function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: string; coque: string } | undefined {
   const s = get();
   const offerts = offresDeLActif({ active, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
-    .flatMap(({ gate, args: { crewId, afflictionId, shipId } }) => (gate.ok && crewId && afflictionId && shipId && presse(afflictionId, s.catalogue) ? [{ marin: crewId, etat: afflictionId, coque: shipId }] : []));
+    .flatMap(({ gate, args: { crewId, afflictionId, shipId } }) => (gate.ok && crewId && afflictionId && shipId && malQuiPresse(inBattleId(s.battle, shipId), afflictionId, s.catalogue) ? [{ marin: crewId, etat: afflictionId, coque: shipId }] : []));
   return offerts.find((o) => inBattleId(s.battle, o.marin)?.tache?.etat === o.etat) ?? offerts[0];
 }
 
@@ -16128,14 +16139,14 @@ export const TABLES = {
       const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), String(coqueId)), step.id, 'porteur de la récupération');
       if (step.couture) return mancheDeLEquipage(get, set, porteur, step.meta ?? {});
       const etat = String(step.meta?.etat);
-      if (!get().battle && presse(etat, get().catalogue)) compterLArret(get, set, porteur, TIME_COST.combatRound);
-      const bande = step.participants?.flatMap((p) => (p.result ? appliquerLaRecuperation(get, set, porteur, etat, { success: p.result.success, netSL: Math.max(0, p.result.sl) }, step.meta?.source) : []));
+      if (!get().battle && !step.meta?.auRound && presse(etat, get().catalogue)) compterLArret(get, set, porteur, TIME_COST.combatRound);
+      const bande = step.participants?.flatMap((p) => (p.result ? appliquerLaRecuperation(get, set, porteur, etat, { success: p.result.success, netSL: Math.max(0, p.result.sl) * (p.meta?.hommes ?? 1) }, step.meta?.source) : []));
       if (!bande && !estJete(step.result)) return {};
       const applique = bande ?? issueDeLaRecuperation(get, set, porteur, { ...step, result: garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet de la récupération') });
       if (get().battle || coqueId === undefined) return { applique: [...applique, ...payerLesActions(get, set, [garanti(step.actorId, step.id, 'testeur'), ...participantsDuJet(step)], step.meta?.source)] };
       persistHullWounds(get, set);
       const { catalogue, travelPlan } = get();
-      if (!presse(etat, catalogue)) return { applique };
+      if (step.meta?.auRound || !presse(etat, catalogue)) return { applique };
       const { arretDuJour = { minutes: 0, perdues: 0, essais: 0 } } = travelPlan ?? {};
       if (travelPlan && !saggrave(etat, catalogue)) set({ travelPlan: { ...travelPlan, arretDuJour: { ...arretDuJour, essais: arretDuJour.essais + 1 } } });
       const { apresSuite, ...meta } = step.meta ?? {};

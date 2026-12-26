@@ -569,6 +569,8 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { rompreAuTestManque, risquerLaMontee } from './critiqueDeNavire';
+import { etapeDeLOuvrage } from './reparationEnRoute';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -706,7 +708,7 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
   const etat = entreeDe('etats', affliction, cat) !== undefined;
   const { battle } = s;
   if (!battle) {
-    if (etat) return { motif: 'personneNAgit' };
+    if (etat || coqueId !== undefined) return { motif: 'personneNAgit' };
     return refusHorsDEtatDAgir(porteur, cat) ?? refusDeRachat(porteur, affliction, s.gameTime) ?? null;
   }
   const auTour = coqueId !== undefined && !battle.order.includes(porteur.id) ? coqueId : porteur.id;
@@ -734,11 +736,16 @@ function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: strin
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
-/** `marin` combat l'État `etat` du véhicule `coque` : une Action de plus au compte des Rounds que l'État demande (`tache`), le
- *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.491, l.588, l.676 */
+/** `marin` avance l'ouvrage d'un Critique du véhicule `coque` (`etapeDeLOuvrage`), ou combat son État `etat` : une Action de plus au compte des Rounds que l'État demande (`tache`), le
+ *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.491, l.588, l.676, l.692 */
 function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coque: Combatant): void {
   const { catalogue } = get();
   const entite = garanti(entiteDAction(collectionDuCatalogue('actions', catalogue).find((a) => a.candidates === 'etats-de-la-coque')?.id), etat, 'action de secours');
+  if (coque.critEntriesSuffered?.includes(etat)) {
+    const ouvrage = etapeDeLOuvrage(get, coque, etat, [marin], { annulable: {}, meta: { source: entite } });
+    if (ouvrage) ouvrirLEtape(get, set, ouvrage, t('fenetre.recuperation'));
+    return;
+  }
   const rounds = (marin.tache?.etat === etat ? marin.tache.rounds : 0) + 1;
   if (rounds < (entreeDe('etats', etat, catalogue)?.recover?.rounds ?? 1)) {
     const faits = payerLesActions(get, set, [marin.id], entite);
@@ -1557,6 +1564,7 @@ export function createCombatSlice(get: Get, set: Set) {
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, [prise, ...evLines(faits, 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
       if (place.saut) sauterEnMarche(get, set, active, place.saut, aCote);
+      risquerLaMontee(get, set, choisie.vehicule, active, station);
     },
 
     // ── Désengagement (héros Engagé qui veut quitter le combat, LDB 15 l.43-49) ──
@@ -3703,6 +3711,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })]) } });
       journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: entree }, undefined, cat), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps, p.distance);
+      journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', { success: result.success, sl: result.dr }), 'etat', { actorId: ship.id });
       const bM = get().battle!;
         const actif = garanti(activeCombatant(bM), ship.id, 'actif de la manœuvre');
         const aeronef = estUnAeronef(ship.creatureId, cat);

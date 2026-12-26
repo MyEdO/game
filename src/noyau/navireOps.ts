@@ -60,7 +60,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { navigationAerienne } from '../engine/airNavigation';
 import { brulerAuCombat, tientLeVentDeTempete } from './airVoyageFlow';
 import { encPerduParRound } from '../engine/shipCritical';
-import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { ouvrirLesCritiques, tetesDeLOp } from './critiqueDeNavire';
 import type { FragmentDeTables } from './tablesPosees';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -221,8 +221,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
-      const localisation = o.location === 'aleatoire' ? 'aTirer' as const : o.location;
-      return ouvrirLesCritiques(get, set, { file: Array.from({ length: n }, () => localisation), ...(o.equipageEpargne ? { equipageEpargne: true } : {}) });
+      return ouvrirLesCritiques(get, set, { file: tetesDeLOp(o, n), ...(o.equipageEpargne ? { equipageEpargne: true } : {}) });
     }
     case 'navireMod': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');

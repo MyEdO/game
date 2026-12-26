@@ -280,6 +280,8 @@ const NOMMES = [
   'bonus|malus',
   'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
+  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.733, l.737
+  'caleSeche',
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -589,6 +591,8 @@ const NOMMES = [
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
+  // `reparationDeCritique` : ce qu'un Critique de coque emporte, sans réparation. MDG 13 l.764-766
+  'remplacer',
   'rencontre|accueil',
   'rencontre|jour|aube|toujours',
   // `aura.affects` (#7464). DPG 34 l.407

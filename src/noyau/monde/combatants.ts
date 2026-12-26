@@ -42,7 +42,7 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
   return !!s.battle?.over;
 }
 
-/** Les combattants où se cherche un acteur, choisis par l'état : la file de combat et les fiches d'une course (`fichesDeLaCourse`) ; après le report
+/** Les combattants où se cherche un acteur, choisis par l'état : la file de combat, les fiches d'une course (`fichesDeLaCourse`) et les membres du bord hébergés (`pnjsHeberges`) ; après le report
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
  *  file hors d'eux (par id), une bête possédée par sa projection (`acteurApresLeReport`, #7465) ; hors combat, le groupe,
  *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
@@ -53,7 +53,8 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s)];
   if (!s.battle.over) {
     const deLaCourse = fichesDeLaCourse(s);
-    return deLaCourse.length ? [...s.battle.combatants, ...deLaCourse] : s.battle.combatants;
+    const duBord = (s.pnjsHeberges ?? []).flatMap((h) => (h.sceneId === undefined ? [h.fiche] : []));
+    return deLaCourse.length || duBord.length ? [...s.battle.combatants, ...deLaCourse, ...duBord] : s.battle.combatants;
   }
   const places = herosPlaces({ party, compagnies: s.compagnies ?? [], detenus: s.detenus ?? [] });
   const ids = new Set(places.map((h) => h.id));

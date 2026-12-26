@@ -206,8 +206,8 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   return [];
 }
 
-/** L'`usure` du matériel de bord ou des pièces, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.410-424 */
-export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces'>): void {
+/** L'`usure` du matériel de bord, des pièces ou de la coque, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.410-424 ; MDG 13 l.692 */
+export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces' | 'criticals' | 'reparationsEnCours'>): void {
   const { vessel } = get();
   if (vessel) set({ vessel: { ...vessel, ...usure } });
 }

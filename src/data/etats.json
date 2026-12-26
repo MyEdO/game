@@ -151,7 +151,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -254,7 +255,8 @@
         "typeDeDegats": null,
         "surUneCoque": null,
         "blessureRetenueParPion": null,
-        "localisation": null
+        "localisation": null,
+        "sansVirage": null
       },
       {
         "when": {
@@ -332,7 +334,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -507,7 +510,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -823,7 +827,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -945,7 +950,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -1493,7 +1499,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -1683,7 +1690,8 @@
         "localisation": null,
         "surUneCoque": {
           "id": "en-flammes-navire"
-        }
+        },
+        "sansVirage": null
       }
     ]
   },
@@ -1776,7 +1784,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -1936,7 +1945,8 @@
         "typeDeDegats": null,
         "surUneCoque": null,
         "blessureRetenueParPion": null,
-        "localisation": null
+        "localisation": null,
+        "sansVirage": null
       },
       {
         "when": {
@@ -2017,7 +2027,8 @@
         "typeDeDegats": null,
         "surUneCoque": null,
         "blessureRetenueParPion": null,
-        "localisation": null
+        "localisation": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2133,7 +2144,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2436,7 +2448,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2611,7 +2624,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
@@ -2712,7 +2726,7 @@
       "enjeu": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
       "form": "descripteur"
     },
-    "maison": "MDG 13 l.700-756 : la réparation d’une voie d’eau demande 20 ou 30 DR et une Difficulté selon son Indice ; l’État, qui cumule les brèches, prend le barème de l’Indice 1."
+    "maison": "MDG 13 l.740-744 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
   },
   {
     "id": "inondation",
@@ -2989,6 +3003,164 @@
     },
     "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 7) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
     "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -30
+      }
+    ]
+  },
+  {
+    "id": "mat-fissure",
+    "type": "etats",
+    "label": "Mât fissuré",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118
+    },
+    "desc": "Le mât tient encore : à chaque Tour, le navire réussit un Test de Résistance Facile (+40), ou son mât se brise.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "facile",
+            "gate": {
+              "kind": "roundDeCombat"
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "shipCritical",
+                  "location": {
+                    "id": "greement"
+                  },
+                  "rangee": {
+                    "par": "mat-brise",
+                    "remplace": "mat-fissure"
+                  },
+                  "count": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true,
+    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+  },
+  {
+    "id": "barre-brisee",
+    "type": "etats",
+    "label": "Barre brisée",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 119
+    },
+    "desc": "La barre a cédé : le navire ne se dirige plus tant qu’elle n’est pas réparée.",
+    "sansVirage": true,
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "ancre-a-la-traine",
+    "type": "etats",
+    "label": "Ancre à la traîne",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120
+    },
+    "desc": "L’ancre file sous le navire et ne se relève plus : à chaque Tour, elle a 10 % de chances de se prendre au fond et de l’arrêter.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "ancre-prise"
+              },
+              "op": "==",
+              "value": 0
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollThreshold",
+                    "sides": 100,
+                    "thresholds": [
+                      {
+                        "atLeast": 91,
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "ancre-prise"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "marqueCouleur": "#6aa0c0",
+    "persistsAfterCombat": true,
+    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+  },
+  {
+    "id": "ancre-prise",
+    "type": "etats",
+    "label": "Ancre prise",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120
+    },
+    "desc": "L’ancre s’est prise au fond : le navire ne bouge plus tant que le cabestan n’est pas réparé ou l’ancre levée.",
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "retireAvec": [
+      "ancre-a-la-traine"
+    ],
+    "marqueCouleur": "#6aa0c0",
     "persistsAfterCombat": true
   },
   {
@@ -4321,7 +4493,8 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null,
-        "surUneCoque": null
+        "surUneCoque": null,
+        "sansVirage": null
       }
     ]
   },
