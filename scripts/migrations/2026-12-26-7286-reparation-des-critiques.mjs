@@ -9,7 +9,8 @@
  *   - `src/data/tables-de-coque.json`
  *   - `src/data/stakes.json`
  *
- * Sortie 1 nominative à la première panne. IDEMPOTENT : une rangée qui porte `reparation` reste telle quelle.
+ * Sortie 1 nominative à la première panne. IDEMPOTENT : une rangée qui porte `reparation` reste telle quelle, un livre sans
+ * les entrées nommées aussi.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -150,28 +151,30 @@ if (import.meta.main) {
       if (r.id === 'canon-detache') reste.crewHit.crewTarget.poste.horsService = true;
       return { ...reste, ...gagne, ...(note === undefined ? {} : { note }), ...(descRef === undefined ? {} : { descRef }) };
     });
-    if (n !== Object.keys(RANGEES).length) {
+    if (n && n !== Object.keys(RANGEES).length) {
       console.error(`ARRÊT — critiques-de-coque : ${n} rangée(s) trouvée(s) sur ${Object.keys(RANGEES).length}, AUCUNE écriture`);
       process.exit(1);
     }
     return n;
   });
   traiter('src/data/etats.json', (doc) => {
-    if (doc.some((e) => e.id === ETATS[0].id)) return 0;
-    doc.splice(doc.findIndex((e) => e.id === 'gouvernail-brise') + 1, 0, ...ETATS);
-    doc.find((e) => e.id === 'voie-d-eau').maison = VOIE_D_EAU;
-    doc.find((e) => e.id === 'gouvernail-brise').passive = [{ op: 'testMod', amount: -30 }];
+    const [gouvernail, voieDEau] = ['gouvernail-brise', 'voie-d-eau'].map((id) => doc.find((e) => e.id === id));
+    if (!gouvernail || !voieDEau || doc.some((e) => e.id === ETATS[0].id)) return 0;
+    doc.splice(doc.indexOf(gouvernail) + 1, 0, ...ETATS);
+    voieDEau.maison = VOIE_D_EAU;
+    gouvernail.passive = [{ op: 'testMod', amount: -30 }];
     for (const e of doc) for (const v of e.variants ?? []) v.sansVirage ??= null;
     return doc.filter((e) => e.variants).length + ETATS.length + 2;
   });
   traiter('src/data/stakes.json', (doc) => {
-    if (doc.some((e) => e.id === ENJEUX[0].id)) return 0;
-    doc.splice(doc.findIndex((e) => e.id === 'critique-rafistole') + 1, 0, ...ENJEUX);
+    const ancre = doc.findIndex((e) => e.id === 'critique-rafistole');
+    if (ancre < 0 || doc.some((e) => e.id === ENJEUX[0].id)) return 0;
+    doc.splice(ancre + 1, 0, ...ENJEUX);
     return ENJEUX.length;
   });
   traiter('src/data/tables-de-coque.json', (doc) => {
     const navire = doc.find((e) => e.id === 'navire');
-    if (navire.maison.endsWith(NAVIRE)) return 0;
+    if (!navire || navire.maison.endsWith(NAVIRE)) return 0;
     navire.maison += NAVIRE;
     return 1;
   });

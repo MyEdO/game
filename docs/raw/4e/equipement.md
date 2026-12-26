@@ -1888,7 +1888,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 
 **Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.315)
 
-Table : table/steamBreakdowns
+Table : critiquesDeCoque/navire-moteur
 
 ### Preuves
 
