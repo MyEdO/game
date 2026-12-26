@@ -14511,7 +14511,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "barrier": true,
+                  "barrier": {},
                   "expulse": true
                 }
               ]
