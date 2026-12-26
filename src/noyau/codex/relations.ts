@@ -247,7 +247,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   careers: { especes: 'Races y accédant' },
   classes: { careers: 'Carrières de la classe' },
   skills: { careers: { titre: 'Carrières', note: 'par rang' }, talents: 'Talents le conférant' },
-  talents: { careers: { titre: 'Carrières', note: 'par rang' }, talents: 'Talents le conférant' },
+  talents: { careers: { titre: 'Carrières', note: 'par rang' }, talents: 'Talents le conférant', traits: 'Traits le conférant', mutations: 'Mutations le conférant' },
   characteristics: { careers: { titre: 'Carrières', note: 'avancée' }, skills: 'Compétences liées', talents: { titre: 'Talents', note: 'bonus de départ' } },
   trappings: { careers: { titre: 'Carrières', note: 'par rang' }, creatures: 'Créatures la possédant', trappings: 'Armes qui la tirent', siegeEngines: 'Armes qui la tirent', classes: 'Possession de classe' },
   traits: { creatures: 'Créatures ayant ce trait', mutations: 'Mutations conférant ce trait' },

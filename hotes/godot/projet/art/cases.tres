@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=7 format=3]
+[gd_resource type="MeshLibrary" load_steps=9 format=3]
 
 [sub_resource type="StandardMaterial3D" id="Materiau_atteignable"]
 transparency = 1
@@ -15,6 +15,11 @@ transparency = 1
 shading_mode = 0
 albedo_color = Color(1, 0.88, 0.4, 0.6)
 
+[sub_resource type="StandardMaterial3D" id="Materiau_trajet"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.96, 0.84, 0.9)
+
 [sub_resource type="PlaneMesh" id="Mesh_atteignable"]
 material = SubResource("Materiau_atteignable")
 size = Vector2(0.9, 0.9)
@@ -26,6 +31,13 @@ size = Vector2(0.9, 0.9)
 [sub_resource type="PlaneMesh" id="Mesh_survol"]
 material = SubResource("Materiau_survol")
 size = Vector2(0.9, 0.9)
+
+[sub_resource type="CylinderMesh" id="Mesh_trajet"]
+material = SubResource("Materiau_trajet")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.01
+radial_segments = 24
 
 [resource]
 item/0/name = "atteignable"
@@ -40,3 +52,7 @@ item/2/name = "survol"
 item/2/mesh = SubResource("Mesh_survol")
 item/2/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0)
 item/2/shapes = []
+item/3/name = "trajet"
+item/3/mesh = SubResource("Mesh_trajet")
+item/3/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0)
+item/3/shapes = []

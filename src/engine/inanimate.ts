@@ -1,14 +1,6 @@
 /**
- * Builder UNIQUE d'un OBJET INANIMÉ comme `Combatant`. Source de vérité du squelette npc inerte,
- * partagée par les trois saveurs d'objet inanimé (le modèle « OBJET INANIMÉ généralisé ») :
- *  - **structure** de siège (ADE II 8, porte/mur) — DESTRUCTIBLE : profil à PV {E,B} ;
- *  - **véhicule**-coque (navire/chariot/barge, MDG 12-13) — DESTRUCTIBLE : profil à PV {E,B} ;
- *  - **engin de siège** (affût servi, AA 10 l.136-195) — INERTE NON-DESTRUCTIBLE : aucun profil à PV. Le RAW
- *    ne donne aucune Endurance/Blessures à un engin (c'est une « Arme d'équipe ») → on le neutralise en
- *    tuant son équipage, pas en le détruisant. `hull` ABSENT ⇒ Blessures {0,0,0} (immune via `woundsFromHit`).
- *
- * `structureCombatant` (`engine/structures.ts`) et `vehicleCombatant` (`engine/vehicle.ts`) sont de
- * minces adaptateurs vers ce builder : donnée → `InanimateSpec` → ici.
+ * Bâtisseur unique d'un objet inanimé comme `Combatant` : une structure de siège (`structureCombatant`), une coque de
+ * véhicule (`vehicleCombatant`), un engin de siège, sans profil à Blessures. ADE II 08 ; MDG 12 ; AA 10 l.136-195
  */
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';

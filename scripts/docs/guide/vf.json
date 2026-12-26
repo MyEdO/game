@@ -19,7 +19,13 @@
     ],
     "carreau-de-harponneur": "Un carreau tiré avec le Talent *Harponneur* est resté dans la chair : **−1 en Mouvement** par carreau, 1 au moins.",
     "encrasse": "Des algues et des déchets se sont pris dans la coque. **−1 DR** aux Tests pour manœuvrer le bateau et **−1 en Mouvement**, jusqu'à un vrai nettoyage à un mouillage convenable.",
-    "harpon-barbele": "Un harpon au bout d'une chaîne est planté en toi. Le char te traîne sur 1d10 mètres à chacun de ses Tours, avec les Dégâts qui vont avec.\n\n**L'arracher** : **Test Difficile (−20)**, et 1 Blessure de plus."
+    "harpon-barbele": "Un harpon au bout d'une chaîne est planté en toi. Le char te traîne sur 1d10 mètres à chacun de ses Tours, avec les Dégâts qui vont avec.\n\n**L'arracher** : **Test Difficile (−20)**, et 1 Blessure de plus.",
+    "emballement": "Le tank n'obéit plus. Au Tour du conducteur, ou à la fin du Round si personne ne conduit, il dépense toute sa Vapeur pour avancer, là où le MJ l'envoie. S'il n'a plus de Vapeur, il subit un autre incident.\n\n**Pour le reprendre :** le conducteur dépense une Action et réussit un **Test de Conduite d'attelage Intermédiaire (+0)**.",
+    "fuite-de-vapeur": "Un jet de vapeur brûle quelqu'un à bord, au hasard : **1d10 Dégâts**, réduits par son Bonus d'Endurance et son armure. Le tank perd ensuite **1 Point de Vapeur à la fin de chaque Round**, par fuite. En voyage, il perd 1,6 km par heure, par fuite.\n\n**La réparer :** une heure de travail et un **Test de Métier (Ingénieur) Intermédiaire (+0)**.",
+    "surchauffe": "L'eau bouillante jaillit de la chaudière. Tous ceux qui sont à bord subissent **1d10 Dégâts**, réduits par leur Bonus d'Endurance et leur armure. La pression maximale du tank baisse de **1** par surchauffe. En voyage, il perd 1,6 km par heure, par surchauffe.\n\n**La réparer :** une heure de travail et un **Test de Métier (Ingénieur) Intermédiaire (+0)**.",
+    "epave": "Le tank est à 0 Blessure. Il ne gagne plus de Points de Vapeur, n'en dépense plus et ne sert plus à rien tant qu'un atelier ne l'a pas réparé.",
+    "acces-detruit": "La trappe ou la porte du tank a sauté. Les ennemis peuvent maintenant attaquer directement ceux qui sont dedans.",
+    "betes-perdues": "La bête qui portait ou tirait le navire est morte. Il ne bouge plus."
   },
   "psychologies": {
     "frenesie": "**Entrer en Frénésie :** à ton Tour, **Test de Force Mentale** réussi.\n\n**Tant qu'elle dure :** immunisé à toute autre Psychologie, une attaque de corps à corps gratuite par Round, **+1 Dégât** au corps à corps. Tu dois aller vers l'ennemi le plus proche et l'attaquer : ton Mouvement et ton Action ne servent qu'à ça.\n\n**Fin :** quand les ennemis proches sont vaincus, ou si tu deviens *Sonné* ou *Inconscient*. Tu gagnes 1 État *Exténué*.",
@@ -954,10 +960,15 @@
     "rapide": 364,
     "ruse": 364,
     "vulnerable-au-froid": "",
-    "vulnerable-a-la-chaleur": ""
+    "vulnerable-a-la-chaleur": "",
+    "conduite-de-char": "Au début du Round, le char garde sa direction et son allure. À ton Tour, tu choisis :\n\n- **Tenir le cap** : il continue tout droit, et tu gardes ton Action.\n- **Manœuvre simple** : il avance, puis tu dépenses ton Action pour tourner jusqu'à 90 degrés, t'arrêter ou accélérer.\n- **Tirer sur les rênes** : il s'arrête net. Les autres occupants font un **Test d'Athlétisme Intermédiaire (+0)** ou sont *À Terre*.\n- **Manœuvre rapide** : **Test de Manœuvre Accessible (+20)** pour tourner jusqu'à 90 degrés ou changer d'allure avant d'avancer.\n- **Manœuvre complexe** : **Test de Manœuvre Complexe (−10)** pour un demi-tour ou un slalom entre des obstacles.\n- **Piétiner et écraser** : tu fonces sur un ennemi. **Test de Manœuvre Intermédiaire (+0)**, puis Test opposé contre son Esquive.\n- **Attaque de passage** : **Test de Manœuvre Intermédiaire (+0)** pour frôler un ennemi. Ceux qui n'ont pas encore agi le frappent comme s'ils avaient chargé, et le char repart.\n\nSauf pour tenir le cap et la manœuvre simple, cela prend ton Mouvement et ton Action.",
+    "bete-d-attelage": "Si elle est tuée ou ne peut plus tirer, le char ne roule plus. S'il roulait, le conducteur fait un **Test de Conduite d'attelage Intermédiaire (+0)** :\n\n| DR | Le char |\n|---|---|\n| +3 ou plus | S'arrête sans mal |\n| +0 à +2 | S'arrête net. Les occupants : Athlétisme Intermédiaire (+0) ou *À Terre* |\n| −0 à −2 | S'arrête en cahotant. Les occupants : 1d10 Dégâts, puis Athlétisme Complexe (−10) ou *À Terre* |\n| −3 ou moins | A un accident |",
+    "chaudiere": "Une fois par Round, une Action règle la pression. Dis d'abord combien de Points de Vapeur tu ajoutes ou retires.\n\n- **Chauffer** : **Test de Métier (Ingénieur) Intermédiaire (+0)**.\n- **Purger** : **Test de Métier (Ingénieur) Accessible (+20)**.\n\n**Réussi**, c'est fait, et tu peux changer ce nombre de tes DR, en plus ou en moins. **Raté**, le nombre change de tes DR d'échec, 1 au moins, sans jamais inverser le sens.\n\nSous 0 ou au-dessus de la pression maximale, le tank subit un incident.",
+    "conduite-d-engin": "Une fois par Round, une Action et autant de Points de Vapeur que tu veux, parmi ceux que le tank possède. Chaque point le fait avancer de **3 mètres** tout droit, ou reculer de **2 mètres**. Après chaque point, tu peux le tourner de 45 degrés.\n\nUn marais ou un autre terrain lourd le ralentit de moitié."
   },
   "maneuvers": {
-    "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round."
+    "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round.",
+    "jet-du-lance-vapeur": "Choisis une cible à moins de 20 mètres : elle est visée, avec tous ceux à moins de 5 mètres d'elle, et ceux entre elle et le tank. **Un seul jet de Projectiles (Ingénierie)**, que chacun oppose avec Esquive. Qui perd subit +6 Dégâts, sans compter l'armure. On n'y gagne ni n'y perd d'Avantage."
   },
   "maladies": {
     "blessure-purulente": "Coupure ou écorchure infectée.",
@@ -4191,7 +4202,17 @@
     "barque-a-fond-plat": "",
     "peniche-strigani": "",
     "tank-a-vapeur-au-triple-canon": "La configuration de l'*Emperor's Wrath* et de l'*Old Reliable*. L'arme principale tire droit devant, celle de la tourelle de tous côtés.\n\nMarcher et tirer se paient en Points de Vapeur, que quelqu'un fait monter à la chaudière. Un gros coup, ou une pression hors de ses bornes, cause un incident.",
-    "tank-a-vapeur-au-canon-a-vapeur": "La configuration du *Conqueror* et de l'*Indomitable*, que le Reiksmarshal veut donner à tous les tanks de l'Empire. Le canon demande deux servants.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*."
+    "tank-a-vapeur-au-canon-a-vapeur": "La configuration du *Conqueror* et de l'*Indomitable*, que le Reiksmarshal veut donner à tous les tanks de l'Empire. Le canon demande deux servants.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*.",
+    "char-leger": "",
+    "char-moyen": "",
+    "char-de-tiranoc": "Le char de Tiranoc, le royaume haut elfe le plus réputé pour les siens.",
+    "char-des-lions-blancs": "Un char haut elfe, plus lourd que celui de Tiranoc.",
+    "char-lourd": "Le plus gros des chars, tiré par quatre bêtes.",
+    "char-scourgerunner": "Le char de chasse des dompteurs elfes noirs. Il court sur une seule roue centrale, tiré par des coursiers noirs. Avec des filets barbelés et un *Harpon du ravageur*, on y capture les proies rapides.",
+    "char-de-sang-froid": "Un char elfe noir tiré par des Sang-froids. C'est le plus souvent un cadeau de Malerion à un chevalier ou un noble dévoué. Ses bêtes ont mauvais caractère et s'arrêtent parfois net au pire moment.",
+    "moissonneur-funeste": "Un navire hérissé de flèches, qu'un drake des mers tire comme un char. Il n'a aucune arme : c'est la bête qui attaque les navires ennemis. Ils chassent souvent en groupe, avec des bêtes de la même portée.",
+    "forteresse-de-mort": "Un château posé sur le dos d'un dragon des mers. Elle porte trois balistes faucheuses : une à bâbord, une à tribord, une à l'arrière. Si le dragon meurt, elle coule avec lui.",
+    "avant-coureur": "Un petit bateau couvert, tiré par un jeune drake des mers. Il sert à passer d'un navire à l'autre ou à débarquer."
   },
   "siegeEngines": {
     "canon-barbe-de-bronze": "Un canon nain, commandé au clan Barbe-de-Bronze.",
@@ -4239,7 +4260,9 @@
     "eperon-lame-dragon": "Un éperon de vrai-argent à chaque proue, trempé au feu de dragon, qui fend la coque ennemie.",
     "voiles-elfiques": "Une toile enchantée, cousue de cheveux elfiques, légère et solide. Posées sur un bateau qui n'est pas elfe, elles donnent **+1 en Mouvement**. Les navires hauts elfes en ont déjà.",
     "balancier": "Un flotteur qui stabilise un petit bateau.",
-    "peinture-de-camouflage": "Des couleurs neutres, qui fondent l'engin dans le ciel. Elles valent pour lui et pour ceux qu'il porte."
+    "peinture-de-camouflage": "Des couleurs neutres, qui fondent l'engin dans le ciel. Elles valent pour lui et pour ceux qu'il porte.",
+    "faux-de-roues": "Des lames fixées aux essieux d'un char. Son choc n'est plus *Inoffensif* et devient *Percutant*. **+2 DR** quand tu réussis à piétiner un ennemi.",
+    "bete-captive": "Une bête marine porte ou tire le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus."
   },
   "creatureTemplates": {
     "capitaine-corsaire": "Le maître d'un navire de pillards. Il tient son équipage par la peur et la promesse du butin. Un échec peut lui valoir une mutinerie.",

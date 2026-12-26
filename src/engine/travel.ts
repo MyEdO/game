@@ -111,10 +111,9 @@ export function partyWalkSpeed(party: Combatant[]): number {
   return slowestMovement(party.filter((c) => !c.dead));
 }
 
-/** Vitesse de voyage (km/h) selon le mode. `movementOverride` = modèle rapide/lent (M ±1, LDB 51 l.178).
- *  `allure` (règle `voyage-allures`, EDOC 07 l.140) : en selle, M de la plus lente × 1,5/2,5/3 ; un `attelage`
- *  va de même à la sienne (`vitesseDeLAttelage`), et sans allure à celle du passage ; à pied, une bête Boiteuse MENÉE plafonne le groupe
- *  à la moitié de sa vitesse de marche (EDOC 07 l.157). */
+/** Vitesse de voyage (km/h) selon le mode. `movementOverride` : le modèle rapide ou lent (LDB 51 l.178). `allure` (règle
+ *  `voyage-allures`) : celle de la monture, ou de l'`attelage` (`vitesseDeLAttelage`), et sans elle celle du passage ; à pied, une
+ *  bête Boiteuse menée ralentit le groupe. EDOC 07 l.140, l.157 */
 export function travelSpeed(
   party: Combatant[], possessions: Possession[], mode: TravelMode, movementOverride: number | undefined = undefined,
   allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), attelage: readonly BeteDeTrait[] = [],

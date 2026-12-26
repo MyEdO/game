@@ -544,7 +544,8 @@ export interface VueDuPont {
    * son flux de jet ferme maintenant, par sa clé, avec sa raison typée, `fermeturesDeLaFenetre`), l'id de
    * la rangée que ses gestes désignent), `jets` (`jetsEnVue`), et `combat`, avec `barre` (`etatDeLaBarre` :
    * `{ forme, raison }`), `offres` (`offresDeLActif`), `cibles` (`validTargets`), `apercu` (`battle.preview` :
-   * `{ genre, cible, case, cout }`) et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
+   * `{ genre, cible, case, chemin, cout, couvert }`, `chemin` : chaque case que couvre en route le corps qui se déplace)
+   * et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
    * combat, `gestes` (`gestesDExploration`, avec ou sans scène) et, sur une scène, `exploration`, avec `groupe` (la case
    * du groupe) et `etage` (sa couche, `null` sur une scène d'une seule couche), `heros` (chaque héros projeté comme un
    * combattant, à la case et la couche du groupe) et `entites` (celles que le groupe connaît, `entiteConnue`, hors des
@@ -1787,7 +1788,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     /**
      * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
      * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
-     * coques et engins, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * engins de siège, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
      * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *

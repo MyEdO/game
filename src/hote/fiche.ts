@@ -134,7 +134,9 @@ export interface ZonesDeLaFiche {
    * carrière, chacune en puce, ses Blessures en jauge, ses Points de Destin, de Chance, de Résilience et de
    * Détermination quand il en a, sa bourse s'il est un héros du groupe, ses PX (`experience`) s'il peut les dépenser
    * (un membre de la compagnie, sa bête née en Personnage), chacun de ses États en puces, chacune de ses jauges
-   * (`jauge/<id>`) en puce, son score et son palier au détail, puis le bouton « Compendium » (`renvoi`) de la créature du
+   * (`jauge/<id>`) en puce, son score et son palier au détail, d'une coque ses Critiques (`etat/critique/<id>`), sa
+   * hauteur en vol (`etat/altitude`) et ses pièces (`piece/<n>`, en `alerte` hors service), puis le bouton « Compendium »
+   * (`renvoi`) de la créature du
    * bestiaire qu'il désigne, et, pour une bête qui dépense des PX, son propriétaire en puce qui ouvre sa fiche
    * (`proprietaire`), les PX de celui-ci (`proprietaire/px`) et le formulaire qui lui en donne (`{ type: 'donnerDesPx',
    * args: [porteur, montant] }`, sa saisie `montant` de 1 à tous ceux du propriétaire). Chaque chose de la fiche qui
@@ -152,7 +154,8 @@ export interface ZonesDeLaFiche {
   'fiche.gestes': Bouton[];
   /**
    * une puce par colonne du profil : le Mouvement, chaque Caractéristique par son abréviation (`carac/<cle>`), les
-   * Blessures maximales ; son nom au détail ; chacune qui s'ouvre au volet (`fiche.porteur`). Une Caractéristique a sa
+   * Blessures maximales, d'une coque l'Endurance et les Blessures seules ; son nom au détail ;
+   * chacune qui s'ouvre au volet (`fiche.porteur`). Une Caractéristique a sa
    * `page` : son `initiale` et ses `augmentations` (ce qu'elles ajoutent, `+<n>`, `null` sans elles).
    */
   'fiche.profil': Puce[];
@@ -484,7 +487,8 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, puis chacune
- *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
+ *  puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
@@ -503,7 +507,8 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
-      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
+      ...(f.pieces ?? []).map((p, i) => puce(`piece/${i}`, p.libelle, nombre(p.nombre), p.horsService ? t('ecran.piece.horsService') : null, p.horsService ? 'alerte' : 'neutre')),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
@@ -521,13 +526,13 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 }
 
 /** Les colonnes du profil de `f`, chacune son id, son abréviation, sa valeur, son nom et sa règle au Compendium, et sa
- *  Caractéristique quand elle en est une : le Mouvement, chaque Caractéristique, les Blessures à leur maximum. */
+ *  Caractéristique quand elle en est une : le Mouvement, hors d'une coque, chaque Caractéristique, les Blessures à leur maximum. */
 const colonnesDuProfil = (f: FicheDuPorteur) => [
-  { id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement', faits: [
+  ...(f.pieces ? [] : [{ id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement', faits: [
     [t('ecran.fiche.sansCharge'), String(f.mouvementSansCharge)],
     ...(f.chargeSurLeMouvement ? [[t('ecran.bien.encombrement'), avecSigne(f.chargeSurLeMouvement)]] : []),
     [t('ecran.fiche.actuel'), String(f.mouvement)],
-  ] as [string, string][] },
+  ] as [string, string][] }]),
   ...f.caracteristiques.map((c) => ({ id: `carac/${c.cle}`, abrege: c.abrege, valeur: c.valeur, nom: c.libelle, regle: c.cle as string, carac: c })),
   { id: 'profil/b', abrege: t('ecran.statbloc.b'), valeur: f.blessures[1], nom: t('ecran.jauge.blessures'), regle: 'blessure' },
 ];
@@ -999,7 +1004,7 @@ const figureDuBien = (forme: FormeDuBien, icone: string | undefined): Icone => (
 
 /** Le portrait du porteur `uid` d'une fiche en vue du groupe, aucun pour une coque. MyEdO/game#7465 */
 const portraitDuBien = (etat: Jeu & Partial<CatalogueDeLaPartie>, uid: string): Portrait[] =>
-  porteurEnVue(etat, uid) && enTeteDuPorteur(etat, uid) ? [{ type: 'portrait', id: 'portrait', combattant: uid }] : [];
+  porteurEnVue(etat, uid) && enTeteDuPorteur(etat, uid) && !isVehicle(porteurDeLaFiche(etat, uid)!) ? [{ type: 'portrait', id: 'portrait', combattant: uid }] : [];
 
 /** Un porteur que vise un geste du dossier, ou qu'il porte, ouvert : son dessin, son portrait, son modèle, son propriétaire,
  *  sa charge sur sa capacité. */

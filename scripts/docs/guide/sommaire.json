@@ -1651,7 +1651,8 @@
           "4e/deplacement#dégâts-infligés-aux-véhicules-edoc"
         ],
         "dites": [
-          "4e/deplacement#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc"
+          "4e/deplacement#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc",
+          "4e/deplacement#traîné-au-sol-edoc"
         ]
       },
       {

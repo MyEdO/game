@@ -15,6 +15,7 @@ import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';
 import { boutonsDuVerbe, zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
+import { apercuDe } from '../hote/projection';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
@@ -117,6 +118,15 @@ describe('un point mène l’engin de 3 m en avant, de 2 m en arrière (EW 18 l.
     expect(refus('avant:2')).toEqual({ motif: 'sansCandidatDuContexte' });
     mener('avant:2');
     expect([ou(), score(), g().battle!.acted]).toEqual([[5, 10, 'E'], 5, false]);
+  });
+  it('l’aperçu montre chaque case que l’engin couvre en route, son empreinte comprise', () => {
+    lancer(5);
+    g().manoeuvrerSurSoi(MENER, avant(2));
+    const carre = (x: number): [number, number, number][] => [[x, 10, 0], [x + 1, 10, 0], [x, 11, 0], [x + 1, 11, 0]];
+    const attendues = new Map([5, 6, 7, 8].flatMap(carre).map((c) => [String(c), c]));
+    const chemin = apercuDe(g())!.chemin;
+    expect(new Set(chemin.map(String))).toEqual(new Set(attendues.keys()));
+    expect(chemin).toHaveLength(attendues.size);
   });
   it('sur une carte libre, chaque mètre payé se parcourt, en diagonale aussi', () => {
     lancer(5, { plus: { deplacement: 'libre' } });

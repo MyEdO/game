@@ -27,6 +27,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { garanti } from '../lib/garanti';
 import { applyOups, applyAttackResult, applyBladeTrap, firedWeapon, resolveAttack } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -340,6 +342,9 @@ describe('Incident de Tir au cœur 5e : 99 ou 00, sur sa table', () => {
     const arme = pistolet();
     tirRateSur(100, arme);
     tirerLIncident(9, EXPLOSION_DE_TEST);
+    const dit = banc.getState().battle!.log.map((l) => l.entree).find((e) => e.sorte === 'donnee' && e.detail?.nature === 'maladresse');
+    const { category, id } = garanti(dit?.sorte === 'donnee' ? dit.cible : undefined, 'maladresse', 'entrée du journal');
+    expect([category, refLabel(category, { id }, undefined, banc.getState().catalogue)], 'le journal renvoie à la rangée de sa table').toEqual(['issuesDIncidentDeTir', EXPLOSION_DE_TEST]);
     expect(tireur().wounds.max - tireur().wounds.current, '8 (arme) − BE 4').toBe(4);
     expect(brisee(arme)).toBe(true);
   });

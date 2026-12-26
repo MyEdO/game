@@ -97,6 +97,7 @@ import {
   HIT_LOCATION_LABELS,
   montantAffiche,
   type CharKey,
+  type Difficulty,
   type ArmourBypass,
   type EffectSource,
   type SommeilDeRune,
@@ -1358,7 +1359,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'zone': return o.vortex
       ? t(o.vortex.nombre ? 'codex.op.zone.vortex.nombre' : 'codex.op.zone.vortex', {
-        n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).test, cat) ?? t('codex.flow.unTest'),
+        n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: `${testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).test, cat) ?? t('codex.flow.unTest')}${difficulteDuJet(deplacementDuVortex(o.vortex.mouvements, cat).test, [], cat)}`,
         petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
       }) + (o.vortex.duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(o.vortex.duree) }) : '')
       : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) }) + (o.expulse ? t('codex.op.zone.expulse') : '')
@@ -1738,10 +1739,28 @@ const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseu
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
 
-/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`), le DR exigé (`requireSL`) et le dé qu'il
- *  vaut sans jet (`deImpose`). #7491 */
-export const precisionsDuJet = ({ jeteur, requireSL, deImpose }: Pick<FlowTest, 'jeteur' | 'requireSL' | 'deImpose'>, etats: readonly EtatDeclare[], cat: Catalogue): string =>
-  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${deImpose ? t('codex.flow.deImpose', { de: deImpose.de, cond: humanizeCondition(deImpose.when, etats, false, cat) }) : ''}`;
+/** La Difficulté posée d'un Test (`difficulty`, celle de chacune de ses voies `ou`, `difficultyBy`), à la suite de son nom ; vide sans elle. */
+// lecture déclarée : la fiche du Codex dit la Difficulté que la donnée écrit
+function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou'>, etats: readonly EtatDeclare[], cat: Catalogue): string {
+  const dite = (d: Difficulty): string => libelleDeDifficulte(d, coeurDeLaPartie(cat));
+  return [
+    difficulty ? ` ${dite(difficulty)}` : '',
+    ...(ou ?? []).map((voie) => (voie.difficulty && voie.difficulty !== difficulty ? t('codex.flow.difficulte.voie', { voie: testSkillLabel(voie, cat) ?? t('codex.flow.unTest'), difficulte: dite(voie.difficulty) }) : '')),
+    ...(difficultyBy ?? []).map((ligne) => {
+      const cond = humanizeCondition(ligne.cond, etats, false, cat);
+      if ('difficulty' in ligne) return t('codex.flow.difficulte.si', { difficulte: dite(ligne.difficulty), cond });
+      const n = Math.abs(ligne.crans);
+      return t(ligne.crans > 0 ? 'codex.flow.difficulte.plusFacileSi' : 'codex.flow.difficulte.plusDifficileSi', { n, s: pluriel(n), cond });
+    }),
+  ].join('');
+}
+
+/** Ce qu'un nœud `test` ajoute au nom de son Test : sa Difficulté (`difficulteDuJet`), l'auteur qui le jette (`jeteur`), le DR
+ *  exigé (`requireSL`) et le dé qu'il vaut sans jet (`deImpose`). #7491 */
+export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou' | 'jeteur' | 'requireSL' | 'deImpose'>, etats: readonly EtatDeclare[], cat: Catalogue): string => {
+  const { jeteur, requireSL, deImpose } = test;
+  return `${difficulteDuJet(test, etats, cat)}${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${deImpose ? t('codex.flow.deImpose', { de: deImpose.de, cond: humanizeCondition(deImpose.when, etats, false, cat) }) : ''}`;
+};
 
 /** Les adversaires qu'un nœud `pourChaque` laisse au choix de l'auteur. HEPG 30 ; TOS 29 */
 export const adversairesAuChoixDits = ({ nombre, portee, engages, enVue }: Extract<Extract<Flow, { kind: 'pourChaque' }>['qui'], object>['auChoix'], cat: Catalogue): string =>

@@ -59,6 +59,8 @@ const doc = document(
   { incidentDeTir: incidentDeTirSchema },
   { incidentDeTir: { label: 'Incident de Tir', hint: 'Maladresse d’une arme à poudre, d’ingénierie ou explosive' } },
   {
+    // La vue `issuesDIncidentDeTir` : les rangées de la table de l'Incident de Tir du cœur (`tableDIncidentDeTir`), une fiche chacune.
+    codex: { vues: ['issuesDIncidentDeTir'] },
     edit: { niche: { categories: { oups: 'entries' } } },
   },
   // LDB 14 l.23-30

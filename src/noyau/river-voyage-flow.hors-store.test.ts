@@ -2170,6 +2170,16 @@ describe('les périls subis d’une table du jour', () => {
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
   });
 
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.710-718)', () => {
+    devant(ALGUES);
+    const coque = structuredClone(get().travelPlan!.vehicle!);
+    const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);
+    const sienne = vitesse(reik()), posee: MapRoute = { ...reik(), speed: { 'barge-fluviale': sienne } };
+    expect(vitesse(posee), 'témoin : intacte').toBe(sienne);
+    coque.critEntriesSuffered = ['vergue-detachee'];
+    expect([vitesse(reik()), vitesse(posee)]).toEqual([sienne / 2, sienne / 2]);
+  });
+
   it('l’échouage subi blesse la coque et ouvre le renflouage (SYL 09 l.139)', () => {
     const chance = devant(HAUT_FOND);
     expect(survenir(chance).ouvertes.map((s) => s.kind)).toEqual(['fleuveEchouageForce']);
