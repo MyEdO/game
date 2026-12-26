@@ -57,3 +57,9 @@ describe('ligne de ZdE : une bande sans trou qui contient toute visée à porté
     expect(casesDeLaZdE(forme, { x: 5, y: 5 }, { x: 5, y: 5 })).toEqual([]);
   });
 });
+
+it('une Zone plus grande que la carte n’a que les cases de la carte, disque et ligne', () => {
+  const scene = { dimensions: { w: 12, h: 10 } };
+  expect(casesDeLaZdE({ kind: 'disque', rayon: 50 }, ORIGINE, { x: 6, y: 5 }, undefined, scene)).toHaveLength(120);
+  expect(casesDeLaZdE({ kind: 'ligne', longueur: 50, largeur: 1 }, { x: 5, y: 5 }, { x: 6, y: 5 }, undefined, scene).map((c) => c.x)).toEqual([6, 7, 8, 9, 10, 11]);
+});

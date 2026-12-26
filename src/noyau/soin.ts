@@ -26,7 +26,8 @@ import {
   testDeSoinDe,
 } from '../engine/healing';
 import { t } from '../i18n';
-import { cibleDe, cibleMesuree, probabiliteDeReussite } from '../engine/tests';
+import { bonusDe } from '../engine/characteristics';
+import { cibleDe, cibleMesuree, ISSUE_AVANT_LE_JET, probabiliteDeReussite } from '../engine/tests';
 import { maxBy } from '../engine/pick';
 import { itemLabel, objetDuTrapping } from '../engine/items';
 import type { Flow } from '../engine/flowCore';
@@ -44,6 +45,7 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   exigeUnChirurgien,
+  bandagesRepris,
   parametresDuSoin,
   patientDe,
   patientDuSoin,
@@ -172,6 +174,25 @@ export function soinDuTest(s: EtatDesPatients, soigneur: Combatant, test: TestDe
   return { test, ...jet, clamped: undefined, ...cibleMesuree(jet.ligne) };
 }
 
+/** Le soin que `soigneur` ouvre sur `patient` en combat (`ouvertureDuSoin`), avant son jet. */
+export function soinOuvert(s: EtatDesPatients, soigneur: Combatant, patient: Combatant, { mode, test, fourniture, remede }: OuvertureDuSoin): PendingHeal {
+  return {
+    healerId: soigneur.id, healerName: nomDe(soigneur), targetId: patient.id, mode, intBonus: bonusDe(soigneur, 'intelligence', undefined, catalogueDu(s)),
+    fourniture, roll: null, ...ISSUE_AVANT_LE_JET, ...soinDuTest(s, soigneur, test, mode, patient, undefined, remede),
+  };
+}
+
+/** Le soin de combat en cours passé à l'acte `mode` (`refusDuModeDuSoin` l'admet). CRB 038 l.31 */
+export function soinSousLActe(s: EtatDuCombat & Pick<Jeu, 'pendingHeal'>, mode: HealMode): PendingHeal {
+  const ph = garanti(s.pendingHeal, mode, 'soin de l’acte');
+  const soigneur = garanti(actorIn(s as Jeu, ph.healerId), ph.healerId, 'soigneur combattant');
+  const patient = patientDuSoinEnCours(s, ph);
+  const ouverture = rouvreLeSoin(ph.mode, mode) ? ouvertureDeLActe(s, soigneur, mode, patient) : null;
+  const { test, fourniture, remede } = ouverture && estUneOuverture(ouverture) ? ouverture
+    : { test: ph.test, fourniture: bandagesRepris(s, mode, ph.fourniture, catalogueDu(s)), remede: parametresDuSoin(s as Jeu, ph).remede };
+  return { ...ph, mode, fourniture, ...soinDuTest(s, soigneur, test, mode, patient, ph.support, remede) };
+}
+
 /** Le patient du soin en cours (`patientDuSoin`). */
 const patientDuSoinEnCours = (s: EtatDesPatients, ph: PendingHeal): Combatant => garanti(patientDuSoin(s as Jeu, ph.targetId), ph.targetId, 'patient du soin');
 
@@ -216,17 +237,17 @@ export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' |
 /** Les actes qui ne partagent pas leur Test avec les autres : y entrer ou en sortir rouvre le soin (`ouvertureDeLActe`). */
 const ACTES_A_PART: readonly HealMode[] = ['bandage', 'remede'];
 /** Passer de l'acte `de` à l'acte `vers` rouvre-t-il le soin ? CRB 038 l.31 ; LDB 67 l.13 */
-export const rouvreLeSoin = (de: HealMode, vers: HealMode): boolean => de !== vers && (ACTES_A_PART.includes(de) || ACTES_A_PART.includes(vers));
+const rouvreLeSoin = (de: HealMode, vers: HealMode): boolean => de !== vers && (ACTES_A_PART.includes(de) || ACTES_A_PART.includes(vers));
 
-/** Les options de l'objet engagé dans le soin `ph` : aucun, puis chaque objet que l'acte emploie, d'un porteur en jeu : ses
+/** Les options de l'objet engagé dans le soin `ph` : aucun, puis chaque objet que l'acte emploie, d'un porteur en jeu (un héros, le soigneur, le patient) : ses
  *  Bandages là où l'acte panse, ses remèdes pour le patient (`remedesPour`) ; vide sans un seul objet. */
 function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: PendingHeal): ChoixNomme<string>['options'] {
   const cat = catalogueDu(s);
   const patient = patientDuSoinEnCours(s, ph);
-  const heros = (s.battle?.combatants ?? auChevetDe(s, patient.id)).filter((c) => c.kind === 'heros');
+  const porteurs = (s.battle?.combatants ?? auChevetDe(s, patient.id)).filter((c) => c.kind === 'heros' || c.id === ph.healerId || c.id === ph.targetId);
   const objets = ph.mode === 'remede'
     ? remedesPour(s, porteursDuSoin(s, actorIn(s, ph.healerId) ?? null, patient), patient).map((r) => ({ uid: r.item.uid, libelle: t('heal.fournitureDe', { objet: itemLabel(r.item, cat), name: nomDe(r.porteur) }) }))
-    : actePanse(ph.mode, cat) ? heros.flatMap((c) => {
+    : actePanse(ph.mode, cat) ? porteurs.flatMap((c) => {
       const bandages = objetDuTrapping(c, BANDAGES);
       return bandages ? [{ uid: bandages.uid, libelle: t('heal.fournitureDe', { objet: itemLabel(bandages, cat), name: nomDe(c) }) }] : [];
     }) : [];
@@ -234,6 +255,10 @@ function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: PendingH
   const refus = (uid: string | null) => (uid === ph.fourniture ? null : refusDeLaFourniture(s, uid));
   return [{ valeur: null, libelle: t('heal.sansFourniture'), refus: refus(null) }, ...objets.map(({ uid, libelle }) => ({ valeur: uid, libelle, refus: refus(uid) }))];
 }
+
+/** Les objets que le soin `ph` peut engager à la place du sien (`fournituresOffertes`). */
+export const objetsAEngager = (s: Jeu & Partial<CatalogueDeLaPartie>, ph: PendingHeal): string[] =>
+  fournituresOffertes({ ...s, pendingHeal: ph }, ph).flatMap(({ valeur, refus }) => (valeur !== null && !refus && valeur !== ph.fourniture ? [valeur] : []));
 
 /** La fenêtre du soin en données : le patient, le soigneur, l'acte, le Test et l'objet engagé (réglages
  *  `soins.soigneur`, `soins.mode`, `soins.test`, `soins.fourniture`), chaque option avec sa raison de refus, un Test hors de

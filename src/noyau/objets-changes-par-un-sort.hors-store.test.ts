@@ -14,7 +14,6 @@ import { avecLaPosition } from './compagnies';
 import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
 import { emptyScene } from './monde/scene';
 import { casesDeLaZdE } from './monde/zones';
-import { echelleDe } from '../geometry/grid';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ouvrirLeRepos } from './restFlow';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -77,7 +76,7 @@ const lancer = (banc: Banc, cible: string, id: string, { vise, option, choix, po
 /** Le disque de 3 m qu'un Sort pose à `centre`. */
 const discDe = (banc: Banc, centre: { x: number; y: number }) => {
   const forme = { kind: 'disque' as const, rayon: 3 };
-  return { centre, forme, cases: casesDeLaZdE(forme, centre, centre, 0, echelleDe(banc.getState().scene)) };
+  return { centre, forme, cases: casesDeLaZdE(forme, centre, centre, 0, banc.getState().scene) };
 };
 function choisir(banc: Banc, cle: string): void {
   const seq = banc.getState().pendingCascade;

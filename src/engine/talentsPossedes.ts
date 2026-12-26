@@ -1,3 +1,4 @@
+import { collecteDeLaFiche } from './fichesFigees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -155,6 +156,10 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
+  return collecteDeLaFiche(c, 'talents', cat, () => collecterLesTalents(c, cat));
+}
+
+function collecterLesTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'>>(c: PorteurDeTalents<T>, cat: Catalogue): (T | TalentInstance)[] {
   if (acquisSuspendus(c)) return [];
   const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
   const desObjets = talentsDesObjetsPortes(c, cat);

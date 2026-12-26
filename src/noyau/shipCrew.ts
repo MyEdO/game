@@ -498,6 +498,13 @@ export const quartIndex = (gameTime: number): number => Math.floor(gameTime / QU
 /** Le quart en cours a-t-il déjà eu la chanson de ce navire ? MDG 09 l.40. */
 export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.lastShantyQuart === quartIndex(gameTime);
 
+/** Qui entend un chant du bord : l'équipage exposé, et ceux de ses membres qui tiennent un rôle d'autorité. MDG 09 l.246-252 */
+export function auditoireDuChant(get: Get, ship: Combatant): { equipage: Combatant[]; officiers: Combatant[] } {
+  const combatants = get().battle?.combatants ?? get().party;
+  const equipage = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
+  return { equipage, officiers: [...new Set(rolesDAutorite(get().catalogue).flatMap((role) => titulaireDuRole(get, ship, equipage, role) ?? []))] };
+}
+
 /** Le CHANTEUR du navire (`exposedCrew`, `knownShanties`, `singingShanty`), lu par le gate `chanteur-disponible`
  *  et `chanterLaChanson`. MDG 09 l.32-38. */
 export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
@@ -589,14 +596,12 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const label = SHANTY_LABEL(shanty.label);
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
-  const combatants = get().battle?.combatants ?? get().party;
-  const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
+  const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    const officiers = new Set(rolesDAutorite(catalogue).flatMap((role) => titulaireDuRole(get, ship, crew, role) ?? []));
     for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
-    if (!officiers.size) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
+    if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
   ship.lastShantyQuart = quartIndex(get().gameTime);

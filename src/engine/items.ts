@@ -2349,7 +2349,14 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
  *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
-  prendreEnMain(c, it, mainLibrePour(c, it, cat), cat);
+  tenirEnMainLibre(c, it.uid, cat);
+}
+
+/** `c` prend l'objet `uid` de son inventaire dans sa main libre qui peut le tenir (`mainLibrePour`), sinon l'y garde.
+ *  CRB 036 l.80 */
+export function tenirEnMainLibre(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetDeSlot(c, uid, cat);
+  if (it) prendreEnMain(c, it, mainLibrePour(c, it, cat), cat);
 }
 
 /** `c` prend dans sa main `libre` l'objet `it` de ses possessions, sorti de son contenant ; sans set ni main, il l'a sous la main, hors de

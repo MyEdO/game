@@ -135,6 +135,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'ranimer', porteur: { dead: true, deces: { genre: 'agonie' } }, ops: [{ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }], attendus: () => unique({ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }) },
   { nom: 'assiseFerme', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'assiseFerme' }], attendus: () => unique({ op: 'assiseFerme' }, { rounds: 3 }) },
   { nom: 'localisationAbsente', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'localisationAbsente', localisations: ['tete'] }], attendus: () => unique({ op: 'localisationAbsente', localisations: ['tete'] }, { rounds: 3 }) },
+  { nom: 'sbBonus', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sbBonus', amount: 1 }], attendus: () => unique({ op: 'sbBonus', amount: 1 }, { rounds: 3 }) },
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },
   { nom: 'localisationVisee', ctx: { ...PENDANT_3_ROUNDS, victime: { id: 'v' } as never }, ops: [{ op: 'localisationVisee', cibleDuSort: true }], attendus: () => unique({ op: 'localisationVisee', cibleDuSort: 'v' }, { rounds: 3 }) },
   { nom: 'relanceTenue', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'relanceTenue', jets: ['defense'] }], attendus: () => unique({ op: 'relanceTenue', jets: ['defense'] }, { rounds: 3 }) },

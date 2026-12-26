@@ -10,6 +10,7 @@
  * defenseModifiers — et ne s'applique qu'aux jets d'arme qui IMPLIQUENT la main blessée (jamais un charMod
  * CC/CT global). Le trauma est enregistré (label+note) même sans effet modélisé.
  */
+import { collecteDeLaFiche } from './fichesFigees';
 import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
@@ -1253,6 +1254,11 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
 export function passiveMods(
   c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string, etats: readonly Combatant['conditions'][number][] = etatsQuiAgissent(c),
 ): PassiveMod[] {
+  const collecter = (): PassiveMod[] => collecterLesPassifs(c, cat, domaine, etats);
+  return domaine === undefined && etats === c.conditions ? collecteDeLaFiche(c, 'passifs', cat, collecter) : collecter();
+}
+
+function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | undefined, etats: readonly Combatant['conditions'][number][]): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342

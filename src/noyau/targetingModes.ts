@@ -34,7 +34,6 @@ import {
   isMagicMissile,
   missileDamage,
   toucheParLIncantation,
-  attaqueSaCible,
 } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
@@ -74,11 +73,11 @@ import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
+import { testDeLAuteur } from '../engine/flowCore';
 import { tempsSuspendu } from '../engine/suspension';
-import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
+import { spellAffinity } from '../engine/polariteDesOps';
 import { apercoit } from '../engine/perception';
-import { campOf, type Relation } from '../engine/relations';
+import { campOf } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
@@ -264,43 +263,6 @@ export type OptionsDuClic = { confirm?: boolean; intentionId?: IdDIntention };
 /** Options du clic d'un combattant (`cliquerLeCombattant`) : celles du clic, et les sauts de portail d'une relance dans
  *  le noyau (`skipMountChoice`, `wardCleared`). */
 export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardCleared?: boolean };
-
-export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
-
-/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour
- *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
- *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
- *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
- *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`opIsDamage`, `opIsHostileControl`,
- *  `opIsBeneficial`), source unique. #6035 */
-export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
-  if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
-  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
-  // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
-  if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
-  const contre = opsContreUnAdversaire(spell.effects);
-  if (contre.some(opIsDamage)) return 'ennemi';
-  const hostile = contre.some((op) => opIsHostileControl(op, cat));
-  const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
-  return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
-}
-
-const RELATIONS: readonly Relation[] = ['soi', 'allie', 'adversaire'];
-
-/** Le Flow déclare-t-il, par ses `si` sur la `relation` de la cible au lanceur, des ops visées pour un allié ET
- *  pour un adversaire ? Une branche `alors` vaut pour la relation nommée, une branche `sinon` pour les autres. */
-function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
-  const couvertes = new Set<Relation>();
-  if (flow) walkFlow(flow, (n) => {
-    if (n.kind !== 'si' || n.condition.kind !== 'relation' || n.condition.who !== 'target') return;
-    const { is } = n.condition;
-    const nommee = RELATIONS.find((r) => r === is);
-    if (!nommee) return; // camp absolu (`groupe`, `neutre`, `hostile`) : aucune relation au lanceur
-    if (spellOpsVisees(n.alors, 'target').length) couvertes.add(nommee);
-    if (n.sinon && spellOpsVisees(n.sinon, 'target').length) RELATIONS.filter((r) => r !== nommee).forEach((r) => couvertes.add(r));
-  });
-  return couvertes.has('allie') && couvertes.has('adversaire');
-}
 
 // ───────────────────────────────────────────────────────────────────────────
 // Affordances (réticule au survol)

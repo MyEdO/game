@@ -393,7 +393,7 @@ function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<Effe
 }
 
 /** Le DR final du Test opposé (CRB 036 l.40) à partir duquel la frappe désarme. CRB 021 l.195 */
-const DR_DU_DESARMEMENT = 4;
+export const DR_DU_DESARMEMENT = 4;
 
 /** Disarm : la frappe de l'attaquant à `DR_DU_DESARMEMENT` ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
  *  cible l'arme tenue (`armeDeLaParadeOuDeLaMain`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde

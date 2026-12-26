@@ -143,6 +143,7 @@ import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { groupMatch, groupesDe } from './groups';
 import { sansEsquive } from './jambes';
+import { isBestial } from './traits/dispatch';
 import { effectivelyHostile } from './relations';
 import {
   amputationCombatPenalty,
@@ -2019,6 +2020,9 @@ export function rangedDefenseModes(
   if (sansEsquive(defender)) modes.delete('esquive');
   return [...modes];
 }
+
+/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
+export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
 
 /** Meilleure défense AUTO contre un tir (cible NON-héros, ou résolution synchrone) : parmi les modes
  *  RAW autorisés (`rangedDefenseModes`), celui de plus haute valeur effective. `undefined` = aucune
