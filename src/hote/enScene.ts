@@ -233,11 +233,12 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   if (!tenancier?.etablissement) return null;
   const { id: tenu } = tenancier.etablissement;
   const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
+  const gestes = service?.gestes ?? [];
   const nom = tenancier.kind === 'personnage' ? nomEnVue(s, aborde) : null;
   return {
     orateur: nom ? { id: aborde, nom, visage: true } : null,
     replique: service ? service.accueil ?? t('ecran.enScene.etablissement') : t('ecran.enScene.rien'),
-    reponses: [...(service?.gestes ?? []).flatMap((g) => reponsesDuService(s, g, cat)), laisser],
+    reponses: [...[...gestes.filter((g) => g.refus === null), ...gestes.filter((g) => g.refus !== null)].flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
 }
 
