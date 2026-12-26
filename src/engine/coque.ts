@@ -4,6 +4,7 @@ import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
 
@@ -32,6 +33,11 @@ export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure']
 /** La procédure de la voie `voie` ; sans voie, celle de la route. */
 export const procedureDeLaVoie = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): ProcedureDeVoie =>
   entreeDe('voiesDeDeplacement', voie, cat)?.procedure ?? 'route';
+
+/** Les mètres qu'un point de Mouvement avance en un Round de combat sur la voie `voie` ; sans voie, sur celle de la route.
+ *  MDG 13 l.49 ; DPG 28 l.19 */
+export const metresParPoint = (voie: string | undefined, cat: Catalogue): number =>
+  garanti(entreeDe('voiesDeDeplacement', voie, cat) ?? voieSansVehicule(cat), voie, 'voie de la coque').metresParPoint;
 
 /** La voie `voie` se fait-elle par la route ; sans voie, oui. */
 export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>

@@ -105,9 +105,8 @@ describe('événements du noyau — lus par la seule surface', () => {
       expect(impose, 'le dé imposé est un jet neuf, non relancé').toMatchObject([{ porteur: H.id, issue: { roll: 96, reussi: false } }]);
       expect(impose[0].relance).toBeUndefined();
       const relance = testsJetes(partie.envoyer({ type: 'jetRelancer', args: ['attaque'] }));
-      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'l’attaque relancée, puis la défense de l’ennemi re-résolue').toEqual([
+      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'l’attaque relancée seule, la défense de l’ennemi gardée. LDB 17 l.23').toEqual([
         { porteur: H.id, reference: impose[0].reference, relance: true },
-        { porteur: E.id, reference: { genre: 'competence', id: 'corps-a-corps' }, relance: true },
       ]);
       expect(relance[0].issue.roll).toBe(partie.etat().pendingAttack!.result!.attackerRoll);
     } finally {

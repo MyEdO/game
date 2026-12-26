@@ -4,9 +4,11 @@ import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { maisonSchema, palierSchema, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { conditionSurLaVue, partyWhoSchema } from '../grammaire/mecanique';
+import { conditionSurLaVue, mecaniqueDe, partyWhoSchema, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { occupantSchema } from '../grammaire/passage';
+import { bandeDeFacteurSchema, finDeFacteurSchema, testDeLaTroupeSchema } from '../grammaire/facteurDeBataille';
 import { travailDeDefenseSchema } from '../grammaire/travail';
-import { refs } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 
@@ -77,16 +79,39 @@ const structureRowSchema = nommerChamps(z.strictObject({
   source: { label: 'source' },
 });
 
+/** Ce que fait un facteur environnemental de la bataille où il pèse. ADE II 08 l.311-322 */
+const effetsDuFacteur = {
+  occupants: z.array(occupantSchema).min(1).optional(),
+  bande: bandeDeFacteurSchema.optional(),
+  visibilite: ref('visibilite').optional(),
+  puissance: z.number().int().optional(),
+  releve: z.literal(true).optional(),
+  finDeRound: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
+  troupe: testDeLaTroupeSchema.optional(),
+  fin: finDeFacteurSchema.optional(),
+  maison: maisonSchema.optional(),
+};
+
 const hazardRowSchema = nommerChamps(proseAdressable(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
   source: sourceRefSchema,
+  ...effetsDuFacteur,
 }), { type: 'mass-battle', exigeProse: true }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   source: { label: 'source' },
+  occupants: { label: 'Combattants touchés', hint: 'Ce que subit chaque combattant des deux camps, ou celui qui se tient sur la bande' },
+  bande: { label: 'Bande de terrain', hint: 'Absente : tout le champ' },
+  visibilite: { label: 'Visibilité', texte: { regime: 'technique' } },
+  puissance: { label: 'Tests de Puissance alliés' },
+  releve: { label: 'Relève les morts', hint: 'Chaque point de Puissance que perd l’armée alliée va à l’armée ennemie' },
+  finDeRound: { label: 'Fin de Round de bataille', hint: 'Joué par chaque héros vivant', texte: { regime: 'technique' } },
+  troupe: { label: 'Test des troupes alliées' },
+  fin: { label: 'Fin du facteur', hint: 'Absente : il dure toute la bataille' },
+  maison: { label: 'arbitrage maison' },
   ...META_PROSE,
 });
 

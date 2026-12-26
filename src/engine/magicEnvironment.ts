@@ -34,8 +34,8 @@ import { t } from '../i18n';
 
 export type { PhenomenonTest };
 
-/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: string };
+/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), ses Vents quand il en réunit plusieurs, sa famille. */
+type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: string };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
 export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;
@@ -43,6 +43,17 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */
 type ArcaneOccurrence = NonNullable<MagicEnvironment['phenomena']>[number];
+
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.777-789 */
+export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
+  if (!r) return spell;
+  const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
+  return { ...spell, ...(spell.domainId && { domainId: { id: recu(spell.domainId.id) } }), ...(spell.vents && { vents: spell.vents.map(recu) }) };
+}
+
+/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.777-789 */
+export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
+  dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 
 /** Le modificateur porte-t-il sur CE Sort ? Plusieurs clés de `scope` = OU (le RAW énumère
  *  « la Sorcellerie, la Magie noire ou le Chaos »). `scope` absent = tous les Domaines. */

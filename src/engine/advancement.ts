@@ -455,6 +455,11 @@ export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'car
   return level > (carrieresAtteintes(hero)[career] ?? 0);
 }
 
+/** Le Niveau `level` de `career` est-il ouvert à `hero` par ce qu'il a fait : reconnu en jeu (`passagesOuverts`), ou déjà tenu
+ *  (`niveauNeuf`) ? MyEdO/game#7827 */
+export const passageOuvert = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory' | 'passagesOuverts'>, career: string, level: number): boolean =>
+  !niveauNeuf(hero, career, level) || (hero.passagesOuverts?.[career] ?? 0) >= level;
+
 /** Inscrit à `Combatant.niveauxPris` l'entrée `niveau` que prend `hero`, la dernière prise en fin de liste ; un rang que son
  *  niveau d'origine tient seul n'y entre pas, et ce niveau s'inscrit d'abord quand il était tenu (`dejaAtteint`). #7492 */
 function inscrireLeNiveauPris(hero: Combatant, { id, level, alternatifA, career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
@@ -479,12 +484,14 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
 }
 
 /** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
 export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(career, level, alternatif, cat);
   if (niveau) inscrireLeNiveauPris(hero, niveau, !niveauNeuf(hero, career, level), cat);
   if (career !== hero.career || level !== hero.careerLevel) delete hero.offrandeAuNiveau;
+  const { [career]: ouvert, ...autres } = hero.passagesOuverts ?? {};
+  if (ouvert !== undefined && ouvert <= level) hero.passagesOuverts = Object.keys(autres).length ? autres : undefined;
   hero.careerHistory = { ...history, [career]: Math.max(history[career] ?? 0, level) };
   hero.career = career;
   hero.careerLevel = level;

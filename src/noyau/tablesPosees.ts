@@ -31,6 +31,7 @@ import type * as delegationDuPlan from './delegationDuPlan';
 import type * as engendrer from './engendrer';
 import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
+import type * as prismeDePouvoir from './prismeDePouvoir';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
 import type * as usureDArmure from './usureDArmure';
@@ -57,6 +58,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
+import type * as rumeursFlow from './rumeursFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
@@ -99,6 +101,9 @@ import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as ecrasement from './ecrasement';
+import type * as incendieDeCoque from './incendieDeCoque';
+import type * as reparationEnRoute from './reparationEnRoute';
 import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
@@ -164,6 +169,7 @@ export type GenreDEtape =
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
+  | (typeof rumeursFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
@@ -206,6 +212,9 @@ export type GenreDEtape =
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof infraction.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
+  | (typeof ecrasement.GENRES_D_ETAPE)[number]
+  | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
+  | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
@@ -231,7 +240,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];

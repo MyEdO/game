@@ -209,8 +209,8 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
-  jauge: Designe | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
+  jauge: Designe | 'salissures' | 'sabotage' | 'altitude' | 'autonomie';
   /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
   /** La jauge après le fait, bornée. */
@@ -292,6 +292,8 @@ export type Acquis =
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  /** Le Niveau reconnu en jeu, à prendre (`passagesOuverts`). MyEdO/game#7827 */
+  | { quoi: 'passage'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
 /** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */

@@ -74,7 +74,7 @@ import {
   marquesActives,
   tenuALOeuvre,
 } from '../engine/croissances';
-import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
@@ -85,7 +85,8 @@ export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
 
-export interface CaleSecheFluviale {
+/** Qui répare une coque au lieu, et ce qu'il fournit au groupe qui la répare. MSRC 7 l.109-111 */
+export interface InstallationsDuLieu {
   constructeur?: ChampsDAmarrage['constructeurDeBateaux'];
   materiauxPourLeGroupe?: ChampsDAmarrage['materiauxCaleSeche'];
 }
@@ -453,6 +454,17 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
+/** Le lieu `place` atteint-il sous `ctx`, à sa Taille en jeu, la colonne `seuil` (`colonneDeLaTaille`) ? LDB 59 l.25-34 */
+export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Settlement, cat: Catalogue): boolean {
+  const taille = tailleDuLieu(place, ctx);
+  const rang = (colonne: Settlement) => settlementSchema.options.indexOf(colonne);
+  return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
+}
+
+/** Le lieu `place` est-il sous `ctx` au moins une ville, et commerce-t-il ? EDOC 07 l.355 */
+export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
+  commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
+
 /** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
  *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
 export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
@@ -622,7 +634,7 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
 
 /** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
-function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
   const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
     ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')
@@ -688,7 +700,7 @@ export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, ca
   estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
 /** MSRC 7 l.109-111 */
-export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
+export function caleSecheDuLieu(lieu: MapPlace | undefined): InstallationsDuLieu | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;
   return { constructeur: lieu.constructeurDeBateaux, materiauxPourLeGroupe: lieu.materiauxCaleSeche };
 }
@@ -962,8 +974,9 @@ export function routesEtat(
 /** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
  *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
- *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée. `ctx` absent : aucune
- *  évaluation, tous les lieux sont rendus. EDOC 08 l.163 ; MyEdO/game#7023 */
+ *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée ; ou qu'une rumeur le lui fait
+ *  connaître (`ConditionCtx.compagnie.lieuxDits`). `ctx` absent : aucune évaluation, tous les lieux sont rendus.
+ *  EDOC 08 l.163 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
@@ -971,7 +984,7 @@ export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
     regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
   }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>
-    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p),
+    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p) || ctx.compagnie?.lieuxDits.includes(p.id),
   );
 }
 

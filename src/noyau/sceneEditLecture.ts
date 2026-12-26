@@ -60,6 +60,7 @@ import {
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
+import { origineSchema } from '../data/schemas/defs-scenes/origine';
 import {
   affaireSchema,
   CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE,
@@ -110,6 +111,7 @@ import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDu
 import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
+import { estUnAeronef } from '../engine/airNavigation';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { stationOuverte } from '../engine/shipCritical';
 import { shipOfCrew } from './monde/shipPostes';
@@ -147,6 +149,7 @@ import {
   emptyWorldMap,
   dansLaRegion,
   estUnHebergement,
+  lieuDeLaScene,
   resolvePortRef,
   type MapPlace,
   type MapRoute,
@@ -157,6 +160,7 @@ import {
 } from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
@@ -756,21 +760,23 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
 
 /** Les champs que le formulaire du personnage `ent` offre (`CHAMPS_DU_PERSONNAGE`), dans son cadre : son preset s'il en
  *  porte un ou si son narratif en déclare ; son dialogue s'il en porte un ou si sa scène en déclare
- *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
+ *  (`dialoguesDeLaScene`) ; l'établissement qu'il tient (`champDeLEtablissement`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations et ses postes (MDG 12) ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations, ses postes (MDG 12) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
-function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, catalogue }: CadreDuPorteur): CheminsOfferts {
+function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOfferts {
+  const { scene, projet: { narratif }, catalogue } = cadre;
   const preset = ent.presetId !== undefined || narratif.presetsPnj.length ? [['presetId']] : [];
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
-  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
+  const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
+  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes'], ...vol] : [];
   const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
-  const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];
+  const champs = [...preset, ...dialogue, ...champDeLEtablissement(ent, cadre), ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];
   if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => memeJsonCanonique(h, c)));
   if (!parcoursDe(ent)) return champs;
   return champs.flatMap((c) => (PROFILS_D_AUTEUR.includes(c[0]) ? [] : c[0] === 'appearance' ? APPARENCE_DU_PNJ_DE_CARRIERE : [c]));
@@ -1037,7 +1043,7 @@ function choixDeLaStation(ent: SceneEntity, entiere: boolean, { scene, catalogue
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses options de création (`choixDesOptionsDeLaFiche`), de ses postes (`choixDesPostes`), de sa station (`choixDeLaStation`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses options de création (`choixDesOptionsDeLaFiche`), de ses postes (`choixDesPostes`), de sa station (`choixDeLaStation`), de l'établissement qu'il tient (`choixDeLEtablissement`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
  *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
@@ -1049,6 +1055,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   if (chemin[0] === 'heros' && chemin[1] === 'options' && ent.heros) return choixDesOptionsDeLaFiche(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (chemin[0] === 'station') return choixDeLaStation(ent, chemin.length === 1, cadre);
+  if (chemin[0] === 'etablissement') return choixDeLEtablissement(chemin.length === 1, cadre);
   if (memeJsonCanonique(chemin, CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
@@ -1063,12 +1070,23 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   return sorts ? choixDesSorts(ent, rang, narratif, cadre.catalogue) : choixDesOptions(ent, chemin, cadre.catalogue);
 }
 
+/** Les établissements qu'une entité peut tenir ou afficher : ceux du lieu où se tient sa scène (`lieuDeLaScene`). */
+const etablissementsATenir = ({ scene, projet: { worldMap } }: CadreDuPorteur): readonly PlaceService[] => lieuDeLaScene(worldMap, scene.id)?.services ?? [];
+
+/** L'établissement que tient ou affiche l'entité `ent`, offert si elle en porte un ou si son lieu en a. MyEdO/game#7827 */
+const champDeLEtablissement = (ent: SceneEntity, cadre: CadreDuPorteur): CheminsOfferts => (ent.etablissement || etablissementsATenir(cadre).length ? [['etablissement']] : []);
+
+/** Les choix que le contexte d'une entité pose à cet établissement : ceux de son lieu, par leur nom, sinon celui de leur sorte. */
+const choixDeLEtablissement = (entiere: boolean, cadre: CadreDuPorteur): readonly ChoixDuContexte[] =>
+  etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? entreeDe('lieuxServices', sv.kind.id, cadre.catalogue)?.label ?? sv.id, refus: null }));
+
 /** Les actions authorées d'un décor (`SceneEntity.usable`). */
 const ACTIONS_DU_DECOR = ['usable', 'actions'] as const;
 
 /** Les choix que le contexte du décor `ent` pose au chemin `chemin` de sa donnée : à son utilisable absent, puis au rang
- *  qui suit sa dernière action, l'action neuve que ses actions laissent libre (`actionNeuve`), par son identifiant. */
-function choixDuDecor(ent: SceneEntity, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+ *  qui suit sa dernière action, l'action neuve que ses actions laissent libre (`actionNeuve`), par son identifiant ; à l'établissement qu'il affiche, ceux de son lieu (`choixDeLEtablissement`). */
+function choixDuDecor(ent: SceneEntity, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  if (chemin[0] === 'etablissement') return choixDeLEtablissement(chemin.length === 1, cadre);
   const actions = ent.usable?.actions ?? [];
   const neuve = actionNeuve(actions);
   const pose = (valeur: unknown) => [{ valeur, libelle: neuve.id, refus: null }];
@@ -1471,6 +1489,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
   documents: { schema: documentNarratifSchema, champs: () => champsSauf(documentNarratifSchema, ['id']) },
   etats: { schema: etatNarratifSchema, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
   ambitions: { schema: ambitionSchema, champs: champsDeLAmbition, choix: choixDeLAmbition },
+  origines: { schema: origineSchema, champs: () => champsSauf(origineSchema, ['id']) },
   clotures: { schema: clotureSchema, champs: () => champsSauf(clotureSchema, ['id']) },
   objets: {
     schema: trappingEntree,
@@ -1485,13 +1504,31 @@ const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRE
   (registre): unknown => ({ acces: { document: 'narratif' as const, collection: registre }, sel: registre, portee: 'narratif', logique: true as const, ...FORMULAIRES_DES_REGISTRES[registre] }));
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
- *  contexte (`choixDuPersonnage`) ; d'un décor, son biais et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
+ *  contexte (`choixDuPersonnage`) ; d'un décor, son biais, l'établissement qu'il affiche et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: () => [['biaisDeg'], ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: (ent, cadre) => [['biaisDeg'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
+
+/** Les choix que le narratif `narratif` pose à ses récits de rangée, chaque rangée de table (`rangeesNommees`) sans autre
+ *  récit, par son nom : la liste absente et le rang qui suit le dernier, un récit neuf à ce nom ; d'un récit, sa rangée ;
+ *  `undefined` d'un autre chemin. MyEdO/game#7827 */
+function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  const recits = narratif.recits ?? [];
+  const [cle, rang, champ, ...reste] = chemin;
+  if (cle !== 'recits' || reste.length || (champ !== undefined && champ !== 'rangee')) return undefined;
+  const neuf = champ === undefined;
+  if (neuf && (rang === undefined ? narratif.recits !== undefined : rang !== recits.length)) return undefined;
+  return rangeesNommees(catalogue)
+    .filter(({ rangee }) => !recits.some((r, i) => r.rangee === rangee.id && (neuf || i !== rang)))
+    .map(({ rangee }) => {
+      const libelle = rangee.label ?? rangee.id;
+      const recit = { rangee: rangee.id, prose: libelle };
+      return { valeur: !neuf ? rangee.id : rang === undefined ? [recit] : recit, libelle, refus: null };
+    });
+}
 
 /** Les formulaires tirés du schéma, par sorte de porteur (`FormulaireDuPorteur`). D'une zone d'effet, son Test de
  *  traversée, ses effets à la traversée et à chaque Round, son rendu tant qu'elle dure (#3834), et les groupes qu'elle
@@ -1522,7 +1559,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     choix: (ent, chemin, cadre) => FORMULAIRE_DU_TYPE[ent.kind].choix?.(ent, chemin, cadre),
     exclus: exclusDeLEntite,
   },
-  dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
+  dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['reprises'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
   scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['milieux'], ['provenanceDesMilieux'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ...LISTES_DU_TERRAIN.map((liste) => [liste]), ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
@@ -1543,7 +1580,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
-  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture']] },
+  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['recits']], choix: choixDesRecits },
 };
 
 /** Le porteur de formulaire que la sélection `sel` désigne, le document `document` ouvert où la scène d'identifiant

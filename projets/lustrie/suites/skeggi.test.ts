@@ -41,7 +41,7 @@ afterAll(() => o.partie.fermer());
 const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour } }: SaveGame) => ({ compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour });
 
 describe('la partie de Skeggi et Pahuax sur sa carte', () => {
-  it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros, le groupe à la Playa ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction, les homonymes numérotées', () => {
+  it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un groupe de quatre au plus, le groupe à la Playa ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction, les homonymes numérotées', () => {
     const s = o.partie.etat();
     const { places: duPaquet, ...carte } = paquetDuJeu(contenu.campagnes[0]).worldMap!;
     const sansHommes = ({ effectif: _, ...lieu }: (typeof duPaquet)[number]) => lieu;
@@ -50,7 +50,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     expect(s.worldMap!.places.map((p) => [p.id, nombreDHommes(p.effectif) + deSesCompagnies(p.id)]), 'les hommes d’une compagnie de départ viennent de son lieu (MyEdO/game#7672)')
       .toEqual(duPaquet.map((p) => [p.id, nombreDHommes(p.effectif)]));
     expect(sauver(o).coeur).toBe('5e');
-    expect(s.tailleDuGroupe).toBe(1);
+    expect(s.tailleDuGroupe).toBe(4);
     expect(positionDuGroupe(s), 'le groupe au départ de la carte (MyEdO/game#7148)').toEqual({ lieu: idDeLieuSchema.parse('playa') });
     const attendues = s.worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = s.compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label: label.replace(/ \d+$/, ''), faction, position }));
@@ -58,10 +58,10 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     expect(new Set(s.compagnies.map((c) => c.label)).size, 'un nom par compagnie (MyEdO/game#7576)').toBe(s.compagnies.length);
   });
 
-  it('le négociant de la maisonnée porte, outre la richesse de départ de sa compagnie, 40 couronnes d’or : la plus haute Value d’une prise, qu’il paie seul (Lustria 85 l.7, l.17 ; MyEdO/game#7129)', () => {
+  it('le négociant de la Playa porte, outre la richesse de départ de sa compagnie, 40 couronnes d’or : la plus haute Value d’une prise, qu’il paie seul (Lustria 85 l.7, l.17 ; MyEdO/game#7129)', () => {
     const s = o.partie.etat();
-    const maisonnee = s.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
-    const negociant = effectifDeLaCompagnie(s, maisonnee.id).find((h) => h.career === 'marchand-5e')!;
+    const comptoir = s.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
+    const negociant = effectifDeLaCompagnie(s, comptoir.id).find((h) => h.career === 'marchand-5e')!;
     const depart = toBrass(contenu.richesseDeDepartDeCompagnie!);
     expect(toBrass(totalDesBourses([negociant])) - depart).toBeGreaterThanOrEqual(40 * PA_PER_CO);
   });
@@ -319,7 +319,7 @@ describe('la fin d’une affaire passe la séance', () => {
     let x = leGroupeALaTour();
     const heros = () => x.partie.etat().party[0]!;
     try {
-      x.partie.envoyer({ type: 'fixerLAmbition', args: ['tresor-de-pahuax', heros().id] } as never);
+      x.partie.envoyer({ type: 'fixerLAmbition', args: ['rentrer-riche', heros().id] } as never);
       expect(prendreLaChasse(x, x.partie.etat().compagnieDuGroupe)).toBeNull();
       x = rechargerAvec(x, (data) => ({
         ...data, party: data.party.map((h, k) => (k ? h : { ...h, items: h.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(data.gameTime) })) })),

@@ -176,13 +176,6 @@
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
-    "id": "4e/combat#autres-options",
-    "type": "raw.manifest",
-    "label": "Autres options",
-    "ticket": "#7697",
-    "bloque": "Rassemblement : l'aide d'un Personnage à Guérison (Test de Guérison Intermédiaire (+0) qui soigne des Blessures supplémentaires aux autres) et les potions de guérison ou autres possessions (ADE II 08 l.122) : aucun site ne les résout, seul le Test de Résistance du Personnage se joue (`openMassBattleRally`)"
-  },
-  {
     "id": "4e/psychologie#vice-cible-talent-et-trait",
     "type": "raw.manifest",
     "label": "Vice (Cible) (talent et trait)",
@@ -492,61 +485,6 @@
     "type": "raw.manifest",
     "label": "Épine de Verre : agents et espions",
     "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "4e/aeronefs#s-ecraser",
-    "type": "raw.manifest",
-    "label": "S'écraser",
-    "ticket": "#7421"
-  },
-  {
-    "id": "4e/aeronefs#vent-tres-fort-de-cote-ou-de-face",
-    "type": "raw.manifest",
-    "label": "Vent très fort de côté ou de face",
-    "ticket": "#7421",
-    "bloque": "Non joué : le Coup Critique à une Localisation du dirigeable après un Test raté (EER 014 l.29)."
-  },
-  {
-    "id": "4e/aeronefs#localisations-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Localisations d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joué : la Localisation touchée selon le côté de l'attaque (EER 014 l.49-58), qui attend la visée d'une partie de véhicule (#7491)."
-  },
-  {
-    "id": "4e/aeronefs#critiques-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Critiques d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joués : les Coups Critiques de la Coque, du Pont, du Moteur et du Ballon (EER 014 l.62-66, l.83-93, l.99, l.103)."
-  },
-  {
-    "id": "4e/aeronefs#incendie-a-bord-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Incendie à bord d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Non joués : le feu, son évolution et son extinction (EER 014 l.68-79, l.95, l.99, l.105)."
-  },
-  {
-    "id": "4e/aeronefs#reparer-un-aeronef",
-    "type": "raw.manifest",
-    "label": "Réparer un aéronef",
-    "ticket": "#7421",
-    "bloque": "Non jouées : la réparation d'un Coup Critique (EER 014 l.115) et la réparation de fortune (DPG 28 l.25)."
-  },
-  {
-    "id": "4e/aeronefs#gyrocopteres-pointe-de-vitesse-et-variantes",
-    "type": "raw.manifest",
-    "label": "Gyrocoptères : pointe de vitesse et variantes",
-    "ticket": "#7421",
-    "bloque": "Non jouées : la pointe de vitesse au combat et les variantes « rapide » et « Pack Mule » (DPG 29 l.54-60)."
-  },
-  {
-    "id": "4e/aeronefs#bombes-aeriennes",
-    "type": "raw.manifest",
-    "label": "Bombes aériennes",
-    "ticket": "#7421",
-    "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
   },
   {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",

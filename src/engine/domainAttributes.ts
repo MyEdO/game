@@ -76,13 +76,14 @@ export function domainEnvironmentBonus(spell: SpellDomainRef, env: Environnement
 }
 
 /** L'Avantage qu'une Focalisation du Vent `vent` tire du lieu où ce Vent se rassemble : un environnement que nomme son
- *  Domaine, ou un Vent prépondérant de la Scène (`Scene.magie`), le sien ou celui qui le focalise. CRB 070 l.71, l.95-109 */
-export function avantageDuLieu(vent: string | undefined, lieu: { environment?: EnvironnementDeScene; dominantWinds?: readonly string[] }, cat: Catalogue): LigneDeSource[] {
+ *  Domaine, ou un Vent prépondérant de la Scène (`Scene.magie`), le sien ou celui qui le focalise. `recu` : le Vent dont un prisme lui
+ *  donne les environnements (`sousLePrisme`). CRB 070 l.71, l.95-109 ; VDM 03 l.777-789 */
+export function avantageDuLieu(vent: string | undefined, lieu: { environment?: EnvironnementDeScene; dominantWinds?: readonly string[] }, cat: Catalogue, recu: string | undefined = vent): LigneDeSource[] {
   const domaine = entreeDe('domains', vent, cat);
   const eb = domaine?.environmentBonus;
   if (!domaine || eb?.donne !== 'avantage') return [];
   const vents: readonly string[] = [domaine.id, ...canauxDuDomaine(domaine.id, cat)];
-  const rassemble = (!!lieu.environment && eb.environments.includes(lieu.environment)) || !!lieu.dominantWinds?.some((v) => vents.includes(v));
+  const rassemble = (!!lieu.environment && !!entreeDe('domains', recu, cat)?.environmentBonus?.environments.includes(lieu.environment)) || !!lieu.dominantWinds?.some((v) => vents.includes(v));
   if (!rassemble) return [];
   return [{ label: t('incantation.avantage.lieu', { vent: domaine.wind ?? domaine.label }), famille: 'circonstance', ref: { category: 'domains', id: domaine.id }, sens: 'avantage', cause: `domains/${domaine.id}` }];
 }
@@ -164,16 +165,16 @@ export interface WindContext {
 
 /** Delta de DR du Vent pour `test`, somme des modificateurs dont la circonstance tient et dont
  *  l'annulation ne tient pas. Un Domaine qui réunit des Vents (`plafondDeFocalisation`) lit à sa Focalisation combien
- *  sont en malus et combien en bonus (`ventsAffaiblis`). 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 */
-export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
+ *  sont en malus et combien en bonus (`ventsAffaiblis`). `recu` : le Sort au Domaine dont un prisme lui donne les circonstances
+ *  (`sousLePrisme`), ce que son Vent porte en tout lieu lui restant. 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 ; VDM 03 l.777-789 */
+export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus(), recu: SpellDomainRef = spell): number {
   const domaine = entreeDe('domains', spell.domainId?.id, cat);
   if (test === 'focalisation' && domaine?.ventsAffaiblis) {
     const parVent = (domaine.plafondDeFocalisation ?? []).map((id) => domainWindDR({ domainId: { id } }, test, ctx, cat));
     const palier = (n: number): number => Math.max(0, ...domaine.ventsAffaiblis!.filter((p) => n >= p.des).map((p) => p.dr));
     return palier(parVent.filter((dr) => dr > 0).length) - palier(parVent.filter((dr) => dr < 0).length);
   }
-  const mods = domaine?.windModifiers;
-  if (!mods?.length) return 0;
+  const mods = [...(domaine?.windModifiers ?? []).filter((m) => !m.when), ...(entreeDe('domains', recu.domainId?.id, cat)?.windModifiers ?? []).filter((m) => m.when)];
   const circ = ctx.circumstances ?? [];
   let dr = 0;
   for (const m of mods) {

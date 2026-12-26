@@ -54,11 +54,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   portrait: (id, taille, choisi) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
-    return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille, choisi });
+    return portrait(buste(apparenceDuCombattant(c, undefined, !!etat().battle), camp), camp, { taille, choisi });
   },
   figurine: (id) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
-    return figurine(apparenceDuCombattant(c), c.kind === 'heros' ? 'heros' : 'ennemi');
+    return figurine(apparenceDuCombattant(c, undefined, !!etat().battle), c.kind === 'heros' ? 'heros' : 'ennemi');
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },

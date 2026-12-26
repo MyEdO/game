@@ -26,7 +26,7 @@ export const LIEU_OUVERT = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même au lieu. */
-const MOTS = { surPlace: LIEU_OUVERT.cadres[3].ruban, recit: 'Le lieu', partir: 'Partir', compagnies: 'Compagnies au lieu', journal: 'Journal', roles: 'Rôles de marche', changer: 'Changer', rien: 'Aucun service en ce lieu.' };
+const MOTS = { surPlace: LIEU_OUVERT.cadres[3].ruban, recit: 'Le lieu', partir: 'Partir', compagnies: 'Compagnies au lieu', parler: 'À qui parler', journal: 'Journal', roles: 'Rôles de marche', changer: 'Changer', rien: 'Aucun service en ce lieu.' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 
@@ -54,11 +54,18 @@ function departs(ts: readonly Entite[], d: DessinsDeLHote): string {
   })}</div>`).join('');
 }
 
-/** Les compagnies `cs` du lieu : le nom de chacune, ce qu'elle fait (`but`), et le geste qui la rejoint ou la quitte.
- *  MyEdO/game#7024 */
-const compagnies = (cs: readonly Entite[], d: DessinsDeLHote): string => cs.map((c) => `<div ${designe('entite', c.id, c.ton)}>${rang({
-  portrait: '', nom: esc(c.nom), gothique: 'petit', sous: c.elements.map((x) => (x.type === 'ligne' ? esc(x.texte) : '')).join(''), fin: dessinerLesElements(c.elements.filter((x) => x.type === 'bouton'), d),
-})}</div>`).join('');
+/** À qui le groupe peut parler au lieu (`es`) : son nom, ce qu'il fait ou pour qui il parle, son premier geste au bout de la
+ *  rangée s'il n'engage rien (`note`), puis ce qu'il dit et ses autres gestes. MyEdO/game#7024 ; MyEdO/game#7128 ; MyEdO/game#7712 */
+const interlocuteurs = (es: readonly Entite[], d: DessinsDeLHote): string => es.map((e) => {
+  const premier = e.elements.findIndex((x) => x.type === 'bouton');
+  const [sous, ...dit] = premier < 0 ? e.elements : e.elements.slice(0, premier);
+  const gestes = premier < 0 ? [] : e.elements.slice(premier);
+  const auBout = gestes.length > 0 && dit.length === 0 && gestes[1]?.type !== 'ligne';
+  const dessous = auBout ? gestes.slice(1) : gestes;
+  return `<div ${designe('entite', e.id, e.ton)}>${rang({
+    portrait: '', nom: esc(e.nom), gothique: 'petit', sous: sous?.type === 'ligne' ? esc(sous.texte) : '', fin: auBout ? dessinerLesElements(gestes.slice(0, 1), d) : '',
+  })}${dit.map((x) => (x.type === 'ligne' ? glose({ texte: esc(x.texte) }) : '')).join('')}${dessous.length ? `<div class="gestes">${dessinerLesElements(dessous, d)}</div>` : ''}</div>`;
+}).join('');
 
 /** Le rôle de marche de chaque membre `ms` (`marche/`) : le sien, que presser déplie sur ceux qui s'offrent à lui, puis
  *  sous leur titre les Compétences qu'il peut y pratiquer. MyEdO/game#7024 */
@@ -95,6 +102,8 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
   const roles = famille('marche/');
   const lignes = z['journal.lignes'] ?? [];
   const auLieu = famille('compagnie/');
+  const parlent = famille('porteParole/');
+  const quiParle = (es: readonly Entite[]) => (es.length ? rubrique({ texte: MOTS.parler }) + interlocuteurs(es, d) : '');
   const site = deType('entite', 'site');
   const services = famille('service/').map((e) => service(e, d)).join('') + (site ? service(site, d) : '') + famille('poi/').map((e) => rangDeLEntite(e, d)).join('') + dessinerLesElements(famille('domaine/'), d);
   const volets: Partial<Record<VoletDuLieu, { nom: string; zone: string; icone: string; contenu: string }>> = {
@@ -102,7 +111,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
     ...(lignes.length && { journal: { nom: MOTS.journal, zone: 'journal.lignes', icone: 'navigation/journal', contenu: dessinerLesElements(lignes, d) } }),
   };
   const montre = volets[o.volet ?? 'surPlace'];
-  const contenu = montre?.contenu ?? (o.gestes ? `<div class="gestes">${o.gestes}</div>` : '') + (services || (date ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + compagnies(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
+  const contenu = montre?.contenu ?? quiParle(parlent.filter((e) => e.ton === 'alerte')) + (o.gestes ? `<div class="gestes">${o.gestes}</div>` : '') + (services || (date && !parlent.length ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + quiParle(parlent.filter((e) => e.ton !== 'alerte')) + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + interlocuteurs(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
   const ronds = Object.entries(volets).map(([id, v]) => rond(d.icone(v.icone), v.nom, `data-volet="${id}" aria-pressed="${v === montre}"`, 'grand', { arme: v === montre }))
     .concat(ouvrirLaCarte ? rond(d.icone('expedition/cartographie'), esc(ouvrirLaCarte.libelle), gesteDuBouton(ouvrirLaCarte), 'grand', { ferme: ouvrirLaCarte.refus !== null }) : '')
     .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')))

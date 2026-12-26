@@ -20,7 +20,6 @@ import { effetsDeLAppel } from './effetsDeLAppel';
 import type { Evenement } from './partie';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
-import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import type { Applique } from '../engine/faits';
 import { finalizeBattle } from './combatFlow';
 import { applyEffects } from './combatEffects';
@@ -97,6 +96,10 @@ describe('refusDeLaPose : hors de la zone, échouage, case tenue, abordage d’u
   it('hors de la zone jouable', () => expect(refus({ pos: { x: 17, y: 4 }, facing: 'O' })).toEqual({ kind: 'horsDeLaZone' }));
   it('sur la grève', () => expect(refus({ pos: { x: 4, y: 7 }, facing: 'O' })).toEqual({ kind: 'echouage' }));
   it('sur une case tenue', () => expect(refus({ pos: { x: 9, y: 6 }, facing: 'O' }, [combattantDeTest({ id: 'nageur', pos: { x: 10, y: 8 } })])).toEqual({ kind: 'occupee' }));
+  it('sous un corps en vol, la case n’est pas tenue (LDB 85 l.437)', () => {
+    const survol = (altitude: number) => refus({ pos: { x: 9, y: 6 }, facing: 'O' }, [combattantDeTest({ id: 'n' }), combattantDeTest({ id: 'aerostier', pos: { x: 10, y: 8 }, altitude })]);
+    expect([survol(60), survol(0)]).toEqual([null, { kind: 'occupee' }]);
+  });
   it('contre un autre navire posé : la victime et sa zone frappée', () => {
     const r = refus({ pos: { x: 6, y: 4 }, facing: 'O' });
     expect(r).toMatchObject({ kind: 'collision', victime: 'm' });
@@ -160,7 +163,7 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     const { heros, coque } = auCombat({ x: 8, y: 1 });
     const journal: Applique = [];
     sortirDeLaRencontre(coque('n'), 'prise', null, journal, CAT);
-    poserLEtat(coque('m'), ETATS_HORS_DE_COMBAT.vehicule, 1, CAT, { auteur: null });
+    poserLEtat(coque('m'), 'naufrage', 1, CAT, { auteur: null });
     finalizeBattle(banc.getState, banc.setState);
     const { scene } = banc.getState();
     expect(scene!.entities.map((e) => e.id)).toContain('n');

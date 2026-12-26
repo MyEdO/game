@@ -1,13 +1,13 @@
 /**
- * `consumeReverseToken` (LDB 23 l.209/218 — Entraînement au Combat / Observer une cible) : jeton
+ * `applyReverse` (LDB 23 l.209/218 — Entraînement au Combat / Observer une cible) : jeton
  * d'inversion de Test CONSOMMABLE « pour votre prochaine aventure », posé par l'op `grantReverseToken`
  * (`ActiveEffect.reverseToken`, `duration:{scale:'adventure'}`).
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { avantageDuTest, consumeReverseToken, reverseAvailable } from './reverseToken';
+import { applyReverse, avantageDuTest, reverseAvailable } from './reverseToken';
 import { applyOps } from './ops';
-import type { Combatant } from './types';
+import type { Combatant, ReverseQuery } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { finDEffet } from './conditions';
 import type { Applique } from './faits';
@@ -19,38 +19,41 @@ import { getTestPolicy } from './testPolicy';
 
 const CAT = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 
+/** Inverse un Test à 71 contre 50 ; `true` quand un jeton de `c` le permet. */
+const inverse = (c: Combatant, q: ReverseQuery, recueil: Applique = []): boolean => applyReverse(c, q, 71, cibleDuTest(50), recueil, undefined, undefined, CAT) !== null;
+
 const mk = (): Combatant => combattantDeTest({ label: 'X' });
 
-describe('consumeReverseToken (LDB 23 l.209/218)', () => {
+describe('applyReverse, par un jeton (LDB 23 l.209/218)', () => {
   it('0 excédent : sans jeton, rien à consommer', () => {
-    expect(consumeReverseToken(mk(), { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(false);
+    expect(inverse(mk(), { skill: { id: 'corps-a-corps' } })).toBe(false);
   });
 
   it('cas nominal : jeton scopé à une Compétence — consommé UNE fois, puis épuisé', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Entraînement au Combat' });
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(true);
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(false); // épuisé
+    expect(inverse(c, { skill: { id: 'corps-a-corps' } })).toBe(true);
+    expect(inverse(c, { skill: { id: 'corps-a-corps' } })).toBe(false); // épuisé
   });
 
   it("scope : ne couvre pas une AUTRE Compétence que celle du jeton", () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Entraînement au Combat' });
-    expect(consumeReverseToken(c, { skill: { id: 'projectiles' } }, [], CAT)).toBe(false);
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(true); // toujours là
+    expect(inverse(c, { skill: { id: 'projectiles' } })).toBe(false);
+    expect(inverse(c, { skill: { id: 'corps-a-corps' } })).toBe(true); // toujours là
   });
 
   it("jeton SANS `skill` (Observer une cible, l.218) : couvre tout Test", () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Observer une cible' });
-    expect(consumeReverseToken(c, { skill: { id: 'ragot' } }, [], CAT)).toBe(true);
+    expect(inverse(c, { skill: { id: 'ragot' } })).toBe(true);
   });
 
   it('le jeton consommé dit sa fin au recueil (LDB 23 l.209 ; #6994)', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Entraînement au Combat' });
     const recueil: Applique = [];
-    consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, recueil, CAT);
+    inverse(c, { skill: { id: 'corps-a-corps' } }, recueil);
     expect(recueil).toEqual([finDEffet(c, { label: 'Entraînement au Combat' })]);
   });
 
@@ -126,7 +129,7 @@ describe('l’inversion cessible à un allié (Lustria 88 l.60)', () => {
     const porteur = patrouilleur(CAT);
     const offerte = (q: object, siens: Combatant[]) => reverseAvailable(testeur(), { ...RENCONTRE, ...q, allies: () => siens }, 71, cibleDuTest(50), undefined, undefined, CAT);
     expect([offerte({}, [porteur]), offerte({ contexte: undefined }, [porteur]), offerte({}, [{ ...porteur, dead: true }]), offerte({}, [patrouilleur(CAT, false)])]).toEqual([true, false, false, false]);
-    expect(consumeReverseToken(testeur(), { ...RENCONTRE, allies: () => [porteur] }, [], CAT)).toBe(true);
+    expect(inverse(testeur(), { ...RENCONTRE, allies: () => [porteur] })).toBe(true);
     expect(porteur.activeEffects).toEqual([]);
   });
 

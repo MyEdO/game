@@ -157,7 +157,7 @@ export function auPortDeTest(get: Get, set: Set, party: Combatant[]): void {
 export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
   seedBattleRng(1);
   set({
-    party, battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE, tradeRumours: [],
+    party, battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE, rumeurs: [],
     possessions: [{ uid: CONVOI_DE_TEST, ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
   } as never);

@@ -21,7 +21,7 @@ import { pointDeCase, type Pt, tileKey } from './monde/path';
 import { Scene } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
-import { ecrireActeur, inBattleId } from './monde/combatants';
+import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import { membreParId } from './compagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { detientLAutoriteDuJeu } from './netOwnership';
@@ -34,14 +34,13 @@ import { sortirDeLOrdre } from './combatFlow';
 import { journaliser } from './combatLog';
 import { removeEntities } from './combatPlacement';
 import { sceneDuLieu } from './magieDuLieu';
-import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
+import { deDuFigurant, naitreAuxTraits } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, SERVITEUR_DIVIN, type Formula, type GameOp } from '../engine/ops';
 import { culteDe, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import {
-  indiceSurLeProfil,
   slBonus,
   valeurSansTirage,
 } from '../engine/formule';
@@ -60,7 +59,10 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { sourceSansDe } from './rollSeam';
+import { sourceAuxFaces, sourceSansDe } from './rollSeam';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import type { FragmentDeTables } from './tablesPosees';
+import type { SourceDeDes } from '../engine/dice';
 import { bienDuHeros } from './bourseFlow';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
@@ -74,14 +76,14 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
- *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
+ *  depuis `center`), à l'altitude de `pose`, parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
  *  des empreintes déjà rendues. Au déplacement libre, `placesEnCercles`. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
-export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
+export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0] & Pick<Combatant, 'altitude'>, cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
   if (scene.deplacement === 'libre') {
-    const corps = corpsEnPlace(scene, battle.combatants, () => true, cat);
+    const corps = corpsEnPlace(scene, battle.combatants, pose.altitude, () => true, cat);
     return placesEnCercles(scene, center, Array.from({ length: n }, () => rayonDuCorps(pose, sceneMetresPerTile(scene), cat)), corps, cat);
   }
-  const blocked = occupied(scene, battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
+  const blocked = occupied(scene, battle, '__summon-placement__', cat, pose.altitude); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose, cat);
   const debout = tientDebout(scene, center, blocked, cat);
@@ -153,57 +155,84 @@ const nomDeLInvoque = ({ creature: { id } }: Summon, cat: Catalogue) =>
 const sourceDeLInvocation = (opts: PorteeDInvocation) =>
   sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
 
-/** Où `convoquer` pose ses créatures : autour de `centre`, hors de `presents`, d'ids `idDe(rang)`, inscrites au Round `round` ;
+/** Les créatures nées d'avance : leurs ids, et la source de leurs dés tombés. #7589 */
+interface Nes { ids: readonly string[]; des: SourceDeDes }
+
+/** Où `convoquer` pose ses créatures : autour de `centre`, hors de `presents`, inscrites au Round `round` ;
  *  `defunt`, encore en bataille, rend son id et son nom à la première. SWC 06 l.89 */
 interface LieuDeLInvocation {
   scene: Scene;
   centre: Pt;
   presents: Pick<BattleState, 'combatants' | 'zones'>;
   round: number;
-  idDe: (rang: number) => string;
   defunt?: Combatant;
 }
 
+const valeurDeLInvocation = (get: Get, caster: Combatant, f: Formula, opts: SummonOpts): number =>
+  resolveFormula(f, caster, undefined, undefined, undefined, undefined, undefined, opts, get().catalogue);
+
+/** L'établissement de `caster` dont le poste de `summon` fournit les gens. DSLF 060 l.49 */
+const bienDuPoste = (get: Get, caster: Combatant, summon: Invocation) => ('poste' in summon && summon.poste ? bienDuHeros(get(), caster.id, summon.poste.sorte.id) : undefined);
+
+/** La fiche et le nom de ce que `summon` appelle, sans fiche quand le culte de `caster` ne nomme aucun serviteur. */
+function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): { porteur?: PorteurDeFiche; invoque: string } {
+  const cat = get().catalogue;
+  if ('porteur' in summon) return { porteur: summon.porteur, invoque: nomDe(caster) };
+  const id = summon.creature.id === SERVITEUR_DIVIN ? serviteurDe(opts.divinite ?? culteDe(caster, cat), cat) : summon.creature.id;
+  return id === undefined ? { invoque: t('codex.op.invocation.serviteur') } : { porteur: { ref: id }, invoque: refLabel('creatures', { id }, undefined, cat) };
+}
+
+/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`). DSLF 060 l.49 */
+function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
+  const poste = 'poste' in summon ? summon.poste : undefined;
+  const bien = bienDuPoste(get, caster, summon);
+  const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
+  return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, summon.countPerSL) - manque);
+}
+
+/** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent
+ *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 13 l.596 ; #7589 */
+function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, idDe: (rang: number) => string, dejaDit: boolean): Nes | null {
+  const { porteur } = appele(get, caster, summon, opts);
+  const ids = porteur ? Array.from({ length: effectifAppele(get, caster, summon, opts) }, (_, i) => idDe(i)) : [];
+  if (!porteur || !ids.length || !('creature' in summon) || deDuFigurant(porteur, summon.addTraits, get().catalogue) === null) return { ids, des: sourceSansDe };
+  ouvrirLesNaissancesPuis(get, set, { individus: ids.map((id) => ({ id, porteur, ajoutes: summon.addTraits })) },
+    { verbe: 'poserLesInvoques', invocateur: caster.id, invocation: summon, opts, ids, ...(dejaDit ? { dejaDit } : {}) });
+  return null;
+}
+
 /**
- * Les créatures de `summon`, chacune sur sa case autour du centre, ou à sa distance (`aDistance`), avec l'entrée de chacune ;
- * à défaut, l'entrée qui dit pourquoi personne ne vient. Les gens d'un poste de l'établissement du héros viennent moins
- * nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant
- * (`aguerrirLesRecrues`). DSLF 060 l.49
+ * Les créatures `nes` de `summon`, chacune sur sa case autour du centre, ou à sa distance (`aDistance`), avec l'entrée de chacune ;
+ * à défaut, l'entrée qui dit pourquoi personne ne vient. Les recrues de l'établissement du héros répondront à
+ * l'appel suivant (`aguerrirLesRecrues`). DSLF 060 l.49
  */
-function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, lieu: LieuDeLInvocation): { venus: Combatant[]; entrees: EntreeDuJournal[] } {
-  const { scene, presents, round, idDe, defunt } = lieu;
+function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, lieu: LieuDeLInvocation, nes: Nes): { venus: Combatant[]; entrees: EntreeDuJournal[] } {
+  const { scene, presents, round, defunt } = lieu;
   const cat = get().catalogue;
   const personne = (entree: EntreeDuJournal) => ({ venus: [], entrees: [entree] });
-  const creature = 'porteur' in summon ? undefined
-    : summon.creature.id === SERVITEUR_DIVIN ? serviteurDe(opts.divinite ?? culteDe(caster, cat), cat) : summon.creature.id;
-  const porteur: PorteurDeFiche | undefined = 'porteur' in summon ? summon.porteur : creature === undefined ? undefined : { ref: creature };
-  if (!porteur) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque: t('codex.op.invocation.serviteur') }));
-  const invoque = creature === undefined ? nomDe(caster) : refLabel('creatures', { id: creature }, undefined, cat);
-  const valeur = (f: Formula): number => resolveFormula(f, caster, undefined, undefined, undefined, undefined, undefined, opts, cat);
+  const { porteur, invoque } = appele(get, caster, summon, opts);
   const poste = 'poste' in summon ? summon.poste : undefined;
-  const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
-  const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
-  const count = Math.max(0, valeur(summon.count) + slBonus(opts, summon.countPerSL) - manque);
+  const bien = bienDuPoste(get, caster, summon);
   if (poste && bien) aguerrirLesRecrues(get, set, bien, poste.id);
-  if (count === 0) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque }));
+  if (!porteur || !nes.ids.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque }));
   const kind = kindDeLInvoque(caster, summon.camp);
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
-    const id = revient?.id ?? idDe(i);
-    const c = spawnEnemy(porteur, id, undefined, sourceSansDe, undefined, cat);
+    const id = revient?.id ?? nes.ids[i];
+    const { c, traits } = naitreAuxTraits(porteur, summon.addTraits ?? [], id, nes.des, undefined, cat);
     if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.aiControlled) c.aiControlled = true;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
+    for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
     return c;
   };
   const premier = invoquer(0);
-  const centre = summon.aDistance === undefined ? lieu.centre : pointADistance(scene, presents, lieu.centre, valeur(summon.aDistance), cat);
+  const centre = summon.aDistance === undefined ? lieu.centre : pointADistance(scene, presents, lieu.centre, valeurDeLInvocation(get, caster, summon.aDistance, opts), cat);
   const source = sourceDeLInvocation(opts);
-  const venus = freeTilesNear(scene, presents, centre, count, premier, cat).map((pos, i) => {
+  const venus = freeTilesNear(scene, presents, centre, nes.ids.length, premier, cat).map((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
     if (defunt && i === 0) return c;
@@ -238,32 +267,40 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
  * l'entrée le dit. LDB 40 l.76, l.87
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
-  const { battle, catalogue: cat } = get();
-  const { autourDe, ...portees } = opts;
-  if ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || autourDe) return rejoindreLaRencontre(get, set, caster, summon, opts);
-  const appel: Appel = { op: summon, opts: portees };
-  if (!estEnRencontre(battle, caster.id)) {
-    const tenue = idDeLEtapeEnValidation() !== null || sequenceEnAttente(get()) || gesteOuvert(get());
-    cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, ...appel }]);
-    return [];
-  }
-  const lignes = rejoindreLaRencontre(get, set, caster, summon, opts);
-  if (!sansPlace(lignes)) return lignes;
+  const appel = appelDe(get, caster, summon, opts);
+  if (!appel || estEnRencontre(get().battle, caster.id)) return appelerEnRencontre(get, set, caster, summon, opts);
+  const tenue = idDeLEtapeEnValidation() !== null || sequenceEnAttente(get()) || gesteOuvert(get());
+  cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, ...appel }]);
+  return [];
+}
+
+/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place ; `null` de toute autre invocation,
+ *  dont celle qui surgit à une case de la rencontre (`autourDe`). LDB 40 l.76, l.87 ; ZI 13 l.596 */
+const appelDe = (get: Get, caster: Combatant, summon: Invocation, { autourDe, ...opts }: SummonOpts): Appel | null =>
+  ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || (autourDe && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
+
+/** Pose les créatures de `summon` dans la rencontre en cours, et rend ce qui s'en dit ; sans place, l'appel reste sur `caster`
+ *  (`appelDe`). Vide quand leurs dés tombent d'abord. */
+function appelerEnRencontre(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, nes?: Nes): EntreeDuJournal[] {
+  const lignes = rejoindreLaRencontre(get, set, caster, summon, opts, false, nes) ?? [];
+  const appel = appelDe(get, caster, summon, opts);
+  if (!appel || !sansPlace(lignes)) return lignes;
   caster.appelsEnAttente = avecLAppel(caster, { ...appel, sansPlace: garanti(get().scene, caster.id, 'scène de la rencontre').id });
-  return [...lignes, entreeDeLAttente(caster.id, appel, cat)];
+  return [...lignes, entreeDeLAttente(caster.id, appel, get().catalogue)];
 }
 
 /** Les créatures de `summon` posées dans la rencontre en cours, autour de `caster` ou de la case que `opts` nomme, l'entrée
- *  de chacune, ou pourquoi personne n'y vient. */
-function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
+ *  de chacune, ou pourquoi personne n'y vient ; `null` quand leurs dés tombent d'abord (`naitreDAbord`). */
+function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaDit: boolean, dejaNes?: Nes): EntreeDuJournal[] | null {
   const { battle, scene } = get();
   const centre = opts.autourDe ?? caster.pos;
   if (!battle || !scene || !centre) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   const base = battle.combatants.length;
+  // Des nés d'un autre lieu, dont un id est pris, renaissent.
+  const nes = dejaNes?.ids.every((id) => !inBattleId(battle, id)) ? dejaNes : naitreDAbord(get, set, caster, summon, opts, (i) => `summon-${caster.id}-${battle.round}-${base + i}-${i}`, dejaDit);
+  if (!nes) return null;
   const defunt = 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
-  const { venus, entrees } = convoquer(get, set, caster, summon, opts, {
-    scene, centre, presents: battle, round: battle.round, defunt, idDe: (i) => `summon-${caster.id}-${battle.round}-${base + i}-${i}`,
-  });
+  const { venus, entrees } = convoquer(get, set, caster, summon, opts, { scene, centre, presents: battle, round: battle.round, defunt }, nes);
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
@@ -297,15 +334,16 @@ export function ouvrirLInvocation(get: Get, set: SetFn, { casterId, op, opts }: 
  *  groupe se tient avec lui ; sans l'une ni l'autre, ou sans place pour la créature, l'appel reste sur lui
  *  (`appelsEnAttente`), ce que le journal dit une fois (`dejaDit`). Il ne se perd qu'avec lui, mort ou sorti de la
  *  partie. LDB 40 l.76, l.87 */
-function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, dejaDit: boolean): void {
+function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, dejaDit: boolean, nes?: Nes): void {
   const s = get();
   const { op, opts } = appel;
   const caster = membreParId(s, casterId);
   const dire = (lignes: EntreeDuJournal[]) => journaliser(get, set, lignes, 'information', { actorId: casterId });
   if (!caster || caster.dead) return dire([entreeDeConsequencePerdue({ libelle: nomDeLInvoque(op, s.catalogue) }, 'cible')]);
   const enScene = !s.battle && sceneDuLieu(s) && s.party.some((h) => h.id === casterId);
-  const lignes = estEnRencontre(s.battle, casterId) ? rejoindreLaRencontre(get, set, caster, op, opts)
-    : enScene ? ouvrirLeCombatDesInvoques(get, set, caster, op, opts) : [];
+  const lignes = estEnRencontre(s.battle, casterId) ? rejoindreLaRencontre(get, set, caster, op, opts, dejaDit, nes)
+    : enScene ? ouvrirLeCombatDesInvoques(get, set, caster, op, opts, dejaDit, nes) : [];
+  if (!lignes) return;
   if (lignes.length && !sansPlace(lignes)) return dire(lignes);
   const garde: Appel = lignes.length ? { op, opts, sansPlace: garanti(s.scene, casterId, 'scène de l’appel').id } : appel;
   set(ecrireActeur(get(), casterId, (h) => ({ ...h, appelsEnAttente: avecLAppel(h, garde) })));
@@ -329,15 +367,18 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
  *  entre dans la scène avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
- *  vivent dans la seule bataille, comme ceux qu'on y appelle. LDB 40 l.76, l.87 */
-function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Summon, opts: SummonOpts): EntreeDuJournal[] {
+ *  vivent dans la seule bataille, comme ceux qu'on y appelle ; `null` quand leurs dés tombent d'abord (`naitreDAbord`).
+ *  LDB 40 l.76, l.87 ; ZI 13 l.596 */
+function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Summon, opts: SummonOpts, dejaDit: boolean, dejaNes?: Nes): EntreeDuJournal[] | null {
   const { partyPos } = get();
   const scene = garanti(sceneDuLieu(get()), caster.id, 'scène du groupe');
   const rencontre = `invocation-${caster.id}`;
+  const nes = dejaNes?.ids.every((id, i) => id === idDeLEnnemi(rencontre, i)) ? dejaNes : naitreDAbord(get, set, caster, summon, opts, (i) => idDeLEnnemi(rencontre, i), dejaDit);
+  if (!nes) return null;
   const { venus, entrees } = convoquer(get, set, caster, summon, opts, {
     scene, centre: partyPos, presents: { combatants: [{ ...caster, pos: partyPos }], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
-    round: 1, idDe: (i) => idDeLEnnemi(rencontre, i),
-  });
+    round: 1,
+  }, nes);
   if (!venus.length) return entrees;
   const { entities, encounter } = buildEncounter({
     id: rencontre,
@@ -390,3 +431,18 @@ export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState,
   sortirDeLOrdre(get, set, battle, goneIds);
   return a;
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  clotures: {
+    /** Pose les invoqués, leurs dés tombés ; l'invocateur sorti de la partie entre-temps n'amène personne. #7589 */
+    poserLesInvoques: (get, set, { invocateur, invocation, opts, ids, dejaDit = false, faces }) => {
+      const caster = porteurParId(get(), invocateur);
+      if (!caster) return;
+      const nes = { ids, des: sourceAuxFaces(new Map(Object.entries(faces))).des };
+      const appel = appelDe(get, caster, invocation, opts);
+      if (appel) jouerLAppel(get, set, invocateur, appel, dejaDit, nes);
+      else get().ecrireAuJournal(appelerEnRencontre(get, set, caster, invocation, opts, nes));
+    },
+  },
+} satisfies FragmentDeTables;

@@ -105,7 +105,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc, H } = serieOuverte();
     const s = banc.getState();
     expect(combatSubstitute(porteurParId(s, H.id)!, s.serieSubie!.assaillant, 'defense', s.catalogue), 'prémisse : l’assaillant y est sensible').toContainEqual({ skillId: 'charme', gate: 'sensible' });
-    expect(fenetreDeDefense(s)!.sociales).toEqual([]);
+    expect(fenetreDeDefense(s)!.substituees).toEqual([]);
   });
 
   it('pose `serieSubie` au dé tombé : l’assaillant né du statbloc, `restantes` = le d10 posé, le héros sous sa forme de rencontre', () => {
