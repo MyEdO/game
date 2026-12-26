@@ -133,6 +133,19 @@ it('une Ambition tenue qui se change ouvre son choix, le rail restant sur elle ;
   expect(monter('ambition/carte/a1', tenue(puce('accomplie', 'Accomplie', null))).querySelector('#affaire .tete .etiquette')!.textContent).toBe('Accomplie');
 });
 
+it('les rumeurs se rangent sous leur rubrique ; l’ouverte dit ce qu’on raconte, où et quand on l’a entendue, sans contrat (MyEdO/game#7128)', () => {
+  const rumeur = entite('rumeur/ruines', 'Les Ruines', [puce('genre', 'Rumeur', null), ligne('recit', 'Des ruines y attendraient.'), puce('neeA', 'Source', 'Le Poste'), puce('jour', 'Nouvelle du', '23 Pflugzeit 2512 CI')]);
+  const page = monter('rumeur/ruines', seules(...zones['carnet.affaires'], rumeur));
+  const rubriques = [...page.querySelectorAll('#rail .rubrique-du-rail')];
+  expect(rubriques.map((r) => r.querySelector('.rub')!.textContent)).toEqual(['Objectifs', 'Ambitions', 'Rumeurs']);
+  expect([...rubriques[2].querySelectorAll('.plaque')].map((p) => p.textContent)).toEqual(['Les Ruines']);
+  expect(page.querySelector('#affaire .titre')!.textContent).toBe('Les Ruines');
+  expect(page.querySelector('#affaire .bloc.recit')!.textContent).toBe('Des ruines y attendraient.');
+  const contrat = page.querySelector('#affaire .bloc.contrat')!;
+  expect(contrat.textContent).not.toContain('Contrat');
+  expect([...contrat.querySelectorAll('.libelle-valeur')].map((l) => l.querySelector('.valeur')!.textContent)).toEqual(['Le Poste', '23 Pflugzeit 2512 CI']);
+});
+
 it('une Ambition offerte se prend aussi comme une autre sorte, et l’étape que le joueur déclare porte son geste à la place de l’étiquette', () => {
   const geste = (id: string, libelle: string, type: string, args: string[]): Element => ({ type: 'bouton', id, libelle, jeu: { type, args }, presse: false, focus: false, detail: null, touche: null, refus: null } as Element);
   const deux = entite('choix/a1', 'Choisir', [entite('ambition/or/a1', 'Faire fortune', [ligne('recit', 'Riche.'), geste('choisir', 'Choisir', 'fixerLAmbition', ['or', 'a1']), geste('choisir/fixe', 'Prendre comme fixe', 'fixerLAmbition', ['or', 'a1', 'fixe'])])]);

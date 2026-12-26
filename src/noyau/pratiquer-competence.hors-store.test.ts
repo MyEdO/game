@@ -207,6 +207,10 @@ describe('Les rôles de marche offerts à chaque membre (`marcheursEnVue`, MyEdO
     reglerLaPartie('voyage-etapes', true);
     const pratiques = marcheursEnVue(banc.getState())[0].roles.filter((r) => r.competence !== null).map((r) => r.competence);
     const nomDe = (id: string) => refLabel('skills', { id } as RefDesignee<'skills'>, undefined, catalogue());
+    const familles = marcheursEnVue(banc.getState())[0].roles;
+    expect(familles.filter((r) => r.competence !== null).every((r) => r.famille === 'exercice'), 'une Compétence pratiquée est un exercice').toBe(true);
+    expect(familles.find((r) => r.id === 'au-mieux')!.famille, 'le rôle au mieux n’est d’aucune famille').toBeNull();
+    expect(familles.filter((r) => r.competence !== null).every((r) => !!r.effet), 'le rôle dit ce qu’il rapporte').toBe(true);
     expect(pratiques).toContain(nomDe('escalade'));
     expect(pratiques).not.toContain(nomDe('evaluation'));
   });

@@ -1,5 +1,6 @@
 /** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, passages gênés, logements traversés, sol sans pièce. MyEdO/game#7260 */
 import { aireOrientee, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
@@ -9,6 +10,8 @@ import { convexesDe, passagesDuPlan, type PlanDuBatiment, type Point } from './p
 
 /** Le pas (m) des nœuds d'un parcours. */
 const MAILLE_M = 0.25;
+/** L'écart (m) jusqu'auquel un parcours rejoint le nœud d'un passage. */
+const PORTEE_D_UN_NOEUD_M = 1.5 * MAILLE_M;
 /** Le recul (m) d'un nœud devant un passage ou un bout de volée. */
 const RECUL_M = 0.6;
 /** Le pas (m) dont se mesure la place libre d'une pièce. */
@@ -29,15 +32,17 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const libre = espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) });
 
   const passages = passagesDuPlan(plan, RECUL_M);
-  const departs = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)) : []);
+  const departs = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)).map((p) => ({ p, y: 0 })) : [])
+    .concat(plan.ascenseurs.map(({ seuil, dehors, haut }) => ({ p: { x: seuil.x - RECUL_M * dehors.x, y: seuil.y - RECUL_M * dehors.y }, y: haut })));
   return { libre, passages, departs };
 }
 
-/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez, tous battants ouverts,
+/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez et les ascenseurs, tous battants ouverts,
  *  entre les `pleins`, sans poser le pied dans une pièce `interdite`. */
 export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins }: { interdite?: (piece: string) => boolean; pleins?: Pleins } = {}) {
   const { libre, passages, departs } = parcoursDe(plan, pleins);
-  const chaines = passages.map((p) => p.chaine), pieces = new Set<string>(), file = departs.map((p) => ({ p, y: 0 }));
+  const unNoeud = indexDeBoites(passages.flatMap(({ chaine }) => chaine.map((p, j) => [boiteDe([p], PORTEE_D_UN_NOEUD_M), { chaine, j }] as const)), 1);
+  const pieces = new Set<string>(), file = [...departs];
   const cle = (p: Point, y: number) => `${Math.round(p.x * 50)},${Math.round(p.y * 50)},${Math.round(y / 1.2)}`;
   const vus = new Set(file.map(({ p, y }) => cle(p, y)));
   /** Un pas voisin arrive à la cote d'où il part ; le long d'une volée, sous sa tête, le même point est aussi au rez. */
@@ -54,42 +59,56 @@ export function atteindre(plan: PlanDuBatiment, { interdite = () => false, plein
   for (let i = 0; i < file.length; i++) {
     const ici = file[i], gx = Math.round(ici.p.x / MAILLE_M), gy = Math.round(ici.p.y / MAILLE_M);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) visiter(ici, { x: (gx + dx) * MAILLE_M, y: (gy + dy) * MAILLE_M });
-    for (const chaine of chaines) for (const q of chaine) if (Math.hypot(q.x - ici.p.x, q.y - ici.p.y) <= MAILLE_M * 1.5) visiter(ici, q);
-    for (const chaine of chaines) {
-      const j = chaine.indexOf(ici.p);
+    const proches: { chaine: Point[]; j: number }[] = [];
+    unNoeud(ici.p, ici.p, (n) => { proches.push(n); return false; });
+    for (const { chaine, j } of proches) if (Math.hypot(chaine[j].x - ici.p.x, chaine[j].y - ici.p.y) <= PORTEE_D_UN_NOEUD_M) visiter(ici, chaine[j]);
+    for (const { chaine, j } of proches) if (chaine[j] === ici.p) {
       if (j > 0) visiter(ici, chaine[j - 1], false);
-      if (j >= 0 && j < chaine.length - 1) visiter(ici, chaine[j + 1], false);
+      if (j < chaine.length - 1) visiter(ici, chaine[j + 1], false);
     }
   }
   return { pieces, passages: passages.map(({ id, chaine, cotes }) => ({ id, foules: chaine.map((p, i) => [-0.01, 0.01].some((e) => vus.has(cle(p, cotes[i] + e)))) })) };
 }
 
-/** Les passages qui n'ouvrent qu'un recoin d'une pièce, coupée par un meuble, un vantail ouvert ou un mur. */
+/** Les passages qui n'ouvrent qu'un recoin d'une pièce, coupée par un meuble, un vantail ouvert ou un mur : la maille large
+ *  en écarte la plupart, la fine tranche. */
 function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage: string }[] {
   const { libre, passages } = parcoursDe(plan, pleins), dits: { piece: string; passage: string }[] = [], volees = plan.volees.length;
   for (const { sol, pieces } of plan.planchers) for (const { id, contour } of pieces) {
     const y = (p: Point, de = p, cote = sol) => {
-      const h = libre.aller(de, p, cote);
-      return h !== null && Math.abs(h - sol) < PAS_DE_PLACE_M && dansLeContour(p, contour) ? h : null;
-    };
-    /** De `de`, tient-on moins de `places` places d'un seul tenant ? */
-    const etroit = (de: Point, places: number) => {
-      const vus = new Set(['0,0']), file = [{ i: 0, j: 0, p: de }];
-      for (const { i, j, p } of file) if (vus.size >= places) return false; else for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
-        const q = { x: de.x + u * PAS_DE_PLACE_M, y: de.y + v * PAS_DE_PLACE_M };
-        if (vus.has(`${u},${v}`) || y(q, p) === null) continue;
-        vus.add(`${u},${v}`);
-        file.push({ i: u, j: v, p: q });
-      }
-      return vus.size < places;
+      const h = dansLeContour(p, contour) ? libre.aller(de, p, cote) : null;
+      return h !== null && Math.abs(h - sol) < PAS_DE_PLACE_M ? h : null;
     };
     const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
-    let entiere = 0;
-    for (let x = Math.min(...xs); x < Math.max(...xs); x += PAS_DE_PLACE_M) for (let z = Math.min(...ys); z < Math.max(...ys); z += PAS_DE_PLACE_M) if (y({ x, y: z }) !== null) entiere++;
+    const etroitAu = (pas: number) => {
+      let entiere: number | undefined;
+      /** Les places d'un seul tenant déjà trouvées assez nombreuses. */
+      const amples = new Set<string>(), place = (p: Point) => `${Math.round(p.x / pas)},${Math.round(p.y / pas)}`;
+      const compter = () => {
+        let n = 0;
+        for (let x = Math.min(...xs); x < Math.max(...xs); x += pas) for (let z = Math.min(...ys); z < Math.max(...ys); z += pas) if (y({ x, y: z }) !== null) n++;
+        return n;
+      };
+      /** De `de`, tient-on moins de la part d'un recoin d'un seul tenant ? */
+      return (de: Point) => {
+        const places = PART_D_UN_RECOIN * (entiere ??= compter()), vus = new Set(['0,0']), file = [{ i: 0, j: 0, p: de }];
+        for (const { i, j, p } of file) if (vus.size >= places || amples.has(place(p))) {
+          for (const q of file) amples.add(place(q.p));
+          return false;
+        } else for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
+          const q = { x: de.x + u * pas, y: de.y + v * pas };
+          if (vus.has(`${u},${v}`) || y(q, p) === null) continue;
+          vus.add(`${u},${v}`);
+          file.push({ i: u, j: v, p: q });
+        }
+        return vus.size < places;
+      };
+    };
+    const etroits = [MAILLE_M, PAS_DE_PLACE_M].map(etroitAu);
     passages.forEach(({ id: passage, chaine, cotes }, i) => {
       // D'une volée, son pied et sa dernière marche ; d'une baie, ses deux côtés.
       const noeuds = i < volees ? [0, chaine.length - 2] : [0, 1];
-      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && etroit(chaine[n], PART_D_UN_RECOIN * entiere))
+      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && etroits.every((etroit) => etroit(chaine[n])))
         && !dits.some((d) => d.piece === id && d.passage === passage)) dits.push({ piece: id, passage });
     });
   }
@@ -125,9 +144,10 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
   const lieu = (id: string) => ({ piece: nom(id), id });
   const localVide = ({ label }: { label: string }) => t('bati.signalement.local-sans-piece', { local: label });
   if (!pieces.length) return (b.locaux ?? []).map(localVide);
-  const { pieces: atteintes, passages } = atteindre(plan);
+  const meuble = pleins && atteindre(plan, { pleins }), sansReste = meuble?.pieces.size === pieces.length && meuble.passages.every(({ foules }) => foules.every(Boolean));
+  const { pieces: atteintes, passages } = sansReste ? meuble : atteindre(plan);
   for (const p of pieces) if (!atteintes.has(p.id)) dits.push(t('bati.signalement.piece-isolee', lieu(p.id)));
-  const degages = pleins ? atteindre(plan, { pleins }).passages : passages;
+  const degages = meuble?.passages ?? passages;
   passages.forEach(({ id, foules }, i) => {
     if (i < plan.volees.length && !foules.slice(1, -1).some(Boolean)) dits.push(t('bati.signalement.escalier-bouche', { passage: id }));
     else if (i < plan.volees.length && !foules[foules.length - 1] && !meneAuPalier(plan, plan.volees[i])) dits.push(t('bati.signalement.arrivee-bouchee', { passage: id }));

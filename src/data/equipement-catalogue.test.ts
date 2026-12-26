@@ -442,7 +442,7 @@ describe('Munitions & rechargement', () => {
     expect(compatibleAmmo(findTrappingById, c, pistolet, catalogueDuProcessus()).map((a) => a.label)).toContain('Balle et Poudre');
     expect(compatibleAmmo(findTrappingById, c, arqRep, catalogueDuProcessus()).map((a) => a.label)).toContain('Balle et Poudre');
   });
-  it('compatibleAmmo : une arme de siège ne charge que les munitions de sa fiche (AA 10 l.150 ; MDG 12 l.410-424)', () => {
+  it('compatibleAmmo : une arme de siège ne charge que les munitions de sa fiche (AA 10 l.150 ; MDG 12 l.412-426)', () => {
     const c = { items: ['carreau-de-baliste', 'mitraille-et-poudre', 'bombe-de-mortier'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogueDuProcessus())) } as unknown as Combatant;
     const canon = armeDePosteDeTest('canon-moyen');
     expect(compatibleAmmo(findTrappingById, c, canon, catalogueDuProcessus()).map((a) => a.trappingId)).toEqual(['mitraille-et-poudre']);
@@ -510,7 +510,7 @@ describe('Munitions & rechargement', () => {
     });
     /** Les munitions de la famille de l’arme qui se chargent hors des armes qui les nomment. ADE I 08 l.99 */
     const horsDeLeursArmes = (a: (typeof distances)[number]) => munitions.filter((m) => m.qualitesHorsArme && ammoFamily(m.subType?.id, catalogueDuProcessus()) === ammoFamily(a.subType?.id, catalogueDuProcessus())).map((m) => m.id);
-    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 10 l.150 ; MDG 12 l.410-424 ; ADE I 08 l.99)', () => {
+    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 10 l.150 ; MDG 12 l.412-426 ; ADE I 08 l.99)', () => {
       for (const a of distances.filter((t) => t.munitions?.length))
         expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...new Set([...a.munitions!, ...horsDeLeursArmes(a)])].sort());
     });
@@ -555,8 +555,8 @@ describe('Munitions & rechargement', () => {
     expect(full).toBe(60);
     expect(withAmmo).toBe(30);
     // À 6 m (distanceTiles 3) la fourchette se décale : « Bout portant » (pleine) → « Courte portée » (½).
-    expect(rangeBandName(3, full!, 2)).toBe('Bout portant');
-    expect(rangeBandName(3, withAmmo!, 2)).toBe('Courte portée');
+    expect(rangeBandName(3, full!, 2, {}, {})).toBe('Bout portant');
+    expect(rangeBandName(3, withAmmo!, 2, {}, {})).toBe('Courte portée');
   });
   it('recomputeLoadout : Arc (sans « Recharge ») → reload 0', () => {
     const c = {
@@ -599,7 +599,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
     expect(() => hydratePoste({ engin: { id: trappingId } }, 'poste-de-test', catalogueDuProcessus())).toThrow(/Engin de siège inconnu/);
   });
 
-  it('coffre : chaque munition est le gabarit du catalogue à sa quantité, sous l’uid de sa place ; la choisie la désigne (MDG 12 l.410-424)', () => {
+  it('coffre : chaque munition est le gabarit du catalogue à sa quantité, sous l’uid de sa place ; la choisie la désigne (MDG 12 l.412-426)', () => {
     const p = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'mitraille-et-poudre' } }, 'poste-de-test', catalogueDuProcessus());
     expect(p.ammo).toEqual([
       { ...gabaritDObjet('boulet-et-poudre', undefined, undefined, catalogueDuProcessus()), uid: 'poste-de-test-boulet-et-poudre', qty: 12 },

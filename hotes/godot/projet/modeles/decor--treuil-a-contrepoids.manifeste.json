@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "treuil-a-contrepoids"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "bronze",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "807a900f667f009591576d9dd1e3f79f2a7766d49d1b8916099c8d9983997f1a",
+    "octets": 115800
+  }
+}

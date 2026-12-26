@@ -13,7 +13,7 @@ import { harnacher } from '../mount';
 import { careerLabelFor, refLabel } from '../../data/schemas/catalogue/libelles';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { porteeDuCombattant } from '../apparence/combattant';
-import { pettySpellQuotaFor } from '../../engine/creation';
+import { bonus, caracDeProfil } from '../../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type CharKey, type Combatant } from '../../engine/types';
 import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane } from '../../engine/magic';
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
@@ -279,7 +279,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   it.each([
     { loc: 'tete', pieces: ['heaume'], pa: 2, reste: 2 },
     { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4, reste: 0 },
-  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
+  ] as const)('MDG 16 l.499/501/508 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
     loc, pieces, pa, reste,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined, sourceDeLaGraine, undefined, cat);
@@ -297,7 +297,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
-  it('MDG 16 l.464 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
+  it('MDG 16 l.466 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
     const wulfrik = spawnEnemy({ ref: 'wulfrik' }, 'wulfrik', undefined, sourceDeLaGraine, undefined, cat);
     expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([{ pa: 4, matiere: 'metal', portee: true }]);
     for (const loc of LOCALISATIONS_DE_COUP.filter((loc) => loc !== 'tete')) {
@@ -341,7 +341,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.loadouts).toContainEqual(expect.objectContaining({ main: malelame?.uid }));
   });
 
-  it('MDG 16 l.405-407 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
+  it('MDG 16 l.407-409 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
     const c = spawnEnemy({ ref: 'long-drong-silver' }, 'drong', undefined, sourceDeLaGraine, undefined, cat);
     const pistolet = c.items?.find((it) => it.trappingId === 'pistolet');
     const munitions = c.items?.find((it) => it.trappingId === 'balle-et-poudre');
@@ -351,7 +351,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     ]);
   });
 
-  it('MDG 16 l.305-307/325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
+  it('MDG 16 l.307-309/327 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined, sourceDeLaGraine, undefined, cat);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
@@ -441,7 +441,7 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
     expect(big.wounds.max).toBe((bf + 2 * be + bfm) * 2); // Grande = ×2 (LDB 85)
   });
 
-  describe('Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10 »)', () => {
+  describe('Caractéristiques aléatoires (LDB 77 l.109 : « soustrayez -10 et ajoutez 2d10 »)', () => {
     const mutant = entreeDe('creatures', 'mutant', cat)!;
     it('chaque caractéristique tirée reste dans [v−8, v+10] ; déterministe par id ; ids ≠ → profils ≠', () => {
       const a = creatureToCombatant(mutant, 'enemy-0', sourceDeLaGraine, at, { randomChars: true }, cat);
@@ -749,7 +749,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect([admis({ talents: [{ id: PLAFONNE, times: 2 }] }), admis({ talents: [{ id: PLAFONNE }] }), admis({ talents: [{ id: A_RANGS, times: 4 }] })]).toEqual([false, true, true]);
   });
 
-  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.108, MyEdO/game#5815)', () => {
+  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.109, MyEdO/game#5815)', () => {
     const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: tableTotale(CHAR_KEYS, () => 40) };
     const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', sourceDeLaGraine, at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
     expect(tirage(1)).toEqual(tirage(1));
@@ -1053,7 +1053,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset, sourceDeLaGraine, cat))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset, sourceDeLaGraine, undefined, cat).details))).size).toBeGreaterThan(1);
-    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.108)').toBe(true);
+    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.109)').toBe(true);
   });
 
   it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.85, MyEdO/game#5883)', () => {
@@ -1080,12 +1080,12 @@ describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés au
   it('un PNJ du Bestiaire à Magie des Arcanes et Magie mineure : les sorts choisis, et les Sorts mineurs du quota tirés (Yanni Weber)', () => {
     const c = spawnEnemy({ ref: 'yanni-weber' }, 'yanni', at, sourceDeLaGraine, { spells: ['la-lance-d-ambre'] }, cat);
     expect(c.spells?.[0]).toBe('la-lance-d-ambre');
-    expect(c.spells?.slice(1).map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
+    expect(c.spells?.slice(1).map(famille)).toEqual(Array(bonus(caracDeProfil(c, 'force-mentale', cat))).fill('mineure'));
   });
 
   it('un PNJ de carrière : Magie mineure prise au Niveau 1 donne ses Sorts mineurs, Magie des Arcanes aucun (Pyromancien 2)', () => {
     const c = ficheDEntite({ id: 'pyro', kind: 'personnage', pos: at, creature: { id: 'humain' }, carrieres: { pyromancien: 2 }, talentsDeCarriere: { pyromancien: [{ id: 'magie-mineure' }, { id: 'magie-des-arcanes', spec: 'feu' }] } }, sansPreset, sourceDeLaGraine, undefined, cat);
-    expect(c.spells?.map(famille)).toEqual(Array(pettySpellQuotaFor(c, cat)).fill('mineure'));
+    expect(c.spells?.map(famille)).toEqual(Array(bonus(caracDeProfil(c, 'force-mentale', cat))).fill('mineure'));
   });
 
   it('un PNJ de carrière : Invocation prise au Niveau 2 donne un Miracle du culte (Prêtre de Myrmidia 2)', () => {

@@ -1,5 +1,4 @@
-import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
-import { tableTotale } from '../../../lib/tableTotale';
+import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
  * consommables/véhicules-marqueur). Dérivé de l'interface `TrappingData` EXISTANTE
@@ -22,7 +21,6 @@ import {
   rechargeSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
-  enumNomme,
   issueDUsureSchema,
   itemCapabilitiesSchema,
   matiereDArmureSchema,
@@ -33,6 +31,7 @@ import {
   sizeCategorySchema,
   specsSourceDObjetSchema,
   weaponDamageSpecSchema,
+  trappingCategorieSchema,
   weaponRangeSpecSchema,
   preparationSchema,
   type PreparationId,
@@ -56,6 +55,7 @@ import {
   triggeredEffectSchema,
   preparationDObjetSchema,
   ecritureDeSortSchema,
+  refractionDObjetSchema,
   lectureDeSortSchema,
 } from '../grammaire/mecanique';
 import {
@@ -67,6 +67,7 @@ import {
   weaponSchema,
   type QualiteDObjetRef,
   gibierSchema,
+  valeurDeReventeSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -76,10 +77,14 @@ import {
   dansLaSousListe,
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
-import { fabricationSchema, modDOuvrageSchema } from '../grammaire/fabrication';
+import {
+  clienteleSchema,
+  fabricationSchema,
+  modDOuvrageSchema,
+} from '../grammaire/fabrication';
+import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
-
 
 export const file = 'trappings.json';
 export const famille = 'entite';
@@ -91,19 +96,6 @@ export const apparenceDObjetSchema = nommerChamps(z.strictObject({
 }), {
   shape: { label: 'Forme racine', hint: 'Forme par défaut de l’objet, fixée sur l’instance à sa naissance' },
   formChoices: { label: 'Formes proposées', hint: 'Formes racines parmi lesquelles l’apparence de l’objet peut être choisie' },
-});
-
-export const categorieDArmeSchema = enumNomme({
-  melee: 'Armes de mêlée',
-  distance: 'Armes à distance',
-});
-
-/** CATÉGORIE de catalogue d'une possession — id de logique qui ne s'affiche jamais nu. */
-export const trappingCategorieSchema = enumNomme({
-  ...tableTotale(categorieDArmeSchema.options, (id) => libelleDeValeur(categorieDArmeSchema, id)),
-  ammunition: 'Munitions',
-  armor: 'Armures',
-  trapping: 'Équipement',
 });
 
 type Categorie = z.infer<typeof trappingCategorieSchema>;
@@ -175,7 +167,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
+  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
@@ -300,7 +292,7 @@ const doc = document(
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.135 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
+    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
@@ -349,6 +341,8 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
+    /** ZI 13 l.588 */
+    dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
     /** DPG 26 l.31 */
@@ -381,6 +375,8 @@ const doc = document(
     artefact: ref('artefact').optional(),
     /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
     energie: ref('domain').optional(),
+    /** HEPG 45 l.169 */
+    ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** ADE3 27 l.5-34 */
@@ -390,7 +386,9 @@ const doc = document(
     /** HEPG 09 l.17-21 */
     horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
-    valeurDeRevente: z.literal(true).optional(),
+    valeurDeRevente: valeurDeReventeSchema.optional(),
+    /** VDM 03 l.683-707 */
+    clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
     /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */
@@ -405,11 +403,15 @@ const doc = document(
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
+    /** VDM 03 l.777-789 */
+    refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
     /** DPG 26 l.43 */
     modsDOuvrage: z.array(modDOuvrageSchema).optional(),
     fabrication: fabricationSchema.optional(),
+    /** EER 014 l.79 */
+    extinction: extinctionSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -488,6 +490,7 @@ const doc = document(
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
+    dosesParUsage: { label: 'Doses par usage', hint: 'Les doses que prend l’usage par défaut ; une par défaut' },
     permanentAuNiemeUsage: { label: 'Permanent au n-ième usage', hint: 'À partir de cet usage par le même personnage, les effets de l’usage par défaut ne passent plus' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
@@ -520,8 +523,10 @@ const doc = document(
     },
     energie: { label: 'Domaine de son énergie', hint: 'Ce que risque qui la manie sans être des siens' },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
+    ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
+    clientele: { label: 'Clientèle', hint: 'À qui l’artisan le vend à son prix, une fois l’acheteur trouvé' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
@@ -531,8 +536,10 @@ const doc = document(
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
+    refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
+    extinction: { label: 'Éteint un feu de coque', hint: 'Le Test qui l’emploie à bord, ce qu’il ôte à l’intensité et ses usages, comptés sur réussite' },
     modsDOuvrage: { label: 'Modificateurs des ouvrages', hint: 'Ce que l’objet, au sac de l’artisan ou posé dans la scène, ajoute aux Tests étendus de ses ouvrages ; le meilleur seul compte' },
     fabrication: { label: 'Fabrication', hint: 'Ce que l’objet demande à qui le fait : composant essentiel, Métiers, DR, objet ordinaire' },
     remplace: {

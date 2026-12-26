@@ -308,7 +308,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.370)
-**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.469)
+**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.471)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
@@ -320,7 +320,7 @@ Catapulte = groupe Catapulte exclusif.
 ### Représentation (Ag) — Avancée, Groupée
 **LDB :** Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries
 (LDB 09 l.465)
-**AA :** Représentation (Parade) — défilé militaire (AA 2 l.469)
+**AA :** Représentation (Parade) — défilé militaire (AA 2 l.471)
 
 ### Savoir (Int) — Avancée, Groupée
 **LDB :** Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie
@@ -330,15 +330,15 @@ Géographie, Guerre, Herbes (cité LDB 09 l.565), Ingénierie, Loi, Magie, Nécr
 Remèdes, Théologie
 **ADE II :** Savoir (Magie) pour fabriquer des objets magiques (ADE II 4 l.94, l.98, l.104)
 **LDB (au choix d'une Carrière) :** « Savoir (Magie) ou tout autre exemple similaire » (LDB 08 l.140), après Géographie et Folklore
-**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.358, l.401,
+**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.360, l.403,
 l.460, l.495)
 **Campagne :** Savoir (Ostland), profils des Ostlanders impériaux (EERC 052 l.19 ; EERC 053 l.17 ; EERC 054 l.15)
 
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.504)
-**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.266) ;
-Signes secrets (Soleil flamboyant) (AA 3 l.344) ; Signes secrets (Chevaliers Panthères) (AA 3 l.426)
+**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.268) ;
+Signes secrets (Soleil flamboyant) (AA 3 l.346) ; Signes secrets (Chevaliers Panthères) (AA 3 l.428)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 
@@ -478,7 +478,7 @@ Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à
 | Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste | 6 sous | 0 | Limitée |
 | 12 chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris | 2 pistoles | 0 | Rare |
 | 2 crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger | 1 CO | 1 | Exotique |
-| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | = | = | = |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | 2 CO | 1 | Exotique |
 | Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe | 1 CO | 0 | Exotique |
 | Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR | = | = | = |
 | Coupe-verre | *Couper une vitre* | = | = | = |
@@ -979,7 +979,7 @@ Aisance avec les langues. Tous les personnages parlent le reikspiel (et leur lan
 différente) sans Test. Si Compétence possédée : se faire comprendre ou comprendre des concepts
 simples sans Test (LDB 09 l.298) ; Test requis pour un concept particulièrement difficile, un
 dialecte ou un vocabulaire obscur. Sans la Compétence, aucun Test : Compétence Avancée (LDB 09 l.30).
-Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.650).
+Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.651).
 
 **Langue (Magick) :** sert à lancer des sorts ; peut nécessiter un Test avec conséquences en cas
 d'échec (voir [Magie](magie.md)).
@@ -987,7 +987,7 @@ d'échec (voir [Magie](magie.md)).
 **Langue (Bataille) :** ordres et gestes simples utilisables en combat sans pénalité pour celui qui
 la possède ; coordination d'attaques et stratégie inaccessibles à ceux qui ne la possèdent pas.
 
-**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.650 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
+**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
 
 ---
 
@@ -1855,9 +1855,11 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 #### Lire le passé › Qui a le don
 
-**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
 
-**Pour l'augmenter**, sois Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
 
 ### Preuves
 
@@ -1882,6 +1884,8 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence. »
 > — VDM 03 l.611
+
+**Lecture du jeu**, maison et révisable (MyEdO/game#7842). Le livre ne chiffre pas l'échange : 5 points, le palier haut d'une Compétence d'espèce (LDB 05 l.484). « Devrait entamer » se joue comme une obligation. Une Carrière prise à la place de l'une des huit compte pour elle : les Sorciers des Vents, le Prêtre de Myrmidia, les Carrières de la 5e. Qui a entamé l'une d'elles peut acheter la Compétence plus tard, sans l'avoir prise à la création.
 
 ### Tableau du résultat de Psychométrie
 

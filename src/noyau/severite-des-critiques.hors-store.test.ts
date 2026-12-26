@@ -17,6 +17,7 @@ import { applyAttackResult, applyCast } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 let H: Combatant;
@@ -38,12 +39,12 @@ function modificateur(): number {
 }
 function frapper(): number {
   const arme = E.weapons[0];
-  applyAttackResult(banc.getState, banc.setState, E, H, arme, rederivePassiveAttack(E, H, arme, { roll: 44, target: 90, success: true, sl: 5, isDouble: true } as never, 'melee', {}, 'corps'));
+  applyAttackResult(banc.getState, banc.setState, E, H, arme, rederivePassiveAttack(E, H, arme, { roll: 44, target: 90, success: true, sl: 5, isDouble: true } as never, 'melee', {}, 'corps'), { suite: { passe: PASSE } });
   return modificateur();
 }
 function lancer(spell: SpellLike): number {
   const cr: CastResult = { cast: true, roll: 41, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, E, [H], spell as never, evaluateMissile(E, H, spell as never, cr, 'corps'), true, undefined, undefined);
+  applyCast(banc.getState, banc.setState, PASSE, E, [H], spell as never, evaluateMissile(E, H, spell as never, cr, 'corps'), true, undefined, undefined);
   return modificateur();
 }
 

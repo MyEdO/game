@@ -9,6 +9,7 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -58,7 +59,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     seedBattleRng(7);
     const { hero, enemy } = setup([{ id: 'champion' }]);
     const before = hero.wounds.current;
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBeLessThan(before); // l'attaquant a encaissé la contre-attaque
     expect(banc.getState().battle!.log.some((e) => /riposte|champion|contre/i.test(texteRedige(e.entree)))).toBe(true);
@@ -68,7 +69,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     seedBattleRng(7);
     const { hero, enemy } = setup([]); // pas de Champion
     const before = hero.wounds.current;
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBe(before);
   });
@@ -78,7 +79,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     const { hero, enemy } = setup([{ id: 'champion' }]);
     const before = hero.wounds.current;
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0],
-      { ...defenderWins, parryWeapon: enemy.weapons[0], advantageTo: 'attaquant', netSL: 1 });
+      { ...defenderWins, parryWeapon: enemy.weapons[0], advantageTo: 'attaquant', netSL: 1 }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBe(before);
   });
@@ -91,7 +92,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     const { hero, enemy } = setup([]); // pas de Champion
     enemy.talents = [{ talentId: 'riposte', times: 1 }] as never; // le défenseur a Riposte
     const before = hero.wounds.current;
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: rapide });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: rapide }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBeLessThan(before); // riposte avec arme Rapide
   });
@@ -101,7 +102,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     const { hero, enemy } = setup([]);
     enemy.talents = [{ talentId: 'riposte', times: 1 }] as never;
     const before = hero.wounds.current;
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: lente });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: lente }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBe(before); // Riposte exige une arme de parade Rapide (LDB 10)
   });

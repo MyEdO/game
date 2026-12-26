@@ -415,11 +415,6 @@ export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = ca
   return traitCapability(traits, 'coldBlooded', cat);
 }
 
-/** Les États dont un Trait du porteur diffère le premier retrait après chaque gain (`premierRetraitDiffere`). CRB 115 l.62 */
-export function retraitsDifferes(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (c.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.premierRetraitDiffere ?? []);
-}
-
 /** Stupide (LDB 85 l.335). */
 export function isStupid(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'stupid', cat);
@@ -484,7 +479,7 @@ export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue 
   return traitCapability(traits, 'climbFullSpeed', cat);
 }
 
-/** Rampant (MSRC 15 l.171) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
+/** Rampant (MSRC 15 l.182) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
  *  en GameOp → drapeau `capabilities.noRun`, interrogé par `runMultiplier` et `refusSansCourse` (noyau). */
 export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);

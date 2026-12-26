@@ -12,6 +12,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { applyAttackResult } from '../combatFlow';
 import { emptyScene } from '../monde/scene';
+import { PASSE } from '../laissezPasser.testkit';
 
 const ASSOMMANTE = 'assommante-de-fixture';
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {
@@ -53,7 +54,7 @@ describe('Assommante sous 5e : Tête et Blessures ≥ Bonus d’Endurance → So
       hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: blessures, location,
       attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(true),
     } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, b.combatants[0], b.combatants[1], MARTEAU, touche);
+    applyAttackResult(banc.getState, banc.setState, b.combatants[0], b.combatants[1], MARTEAU, touche, { suite: { passe: PASSE } });
     return hasCondition(banc.getState().battle!.combatants.find((c) => c.id === 'v')!, 'sonne', CAT['5e']);
   };
   it('touche à la Tête : 3 Blessures sur Bonus d’Endurance 3, Sonné ; 2 Blessures, rien', () => {

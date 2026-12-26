@@ -28,6 +28,7 @@ import { effectiveSpellOf, resoudreLeSortDeZone } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';
+import { PASSE } from './laissezPasser.testkit';
 
 const RITUEL = 'impregner-un-baton';
 const ACTIVITE = 'accomplir-un-rituel';
@@ -273,7 +274,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     banc.actions.jetLancer('incantation');
     banc.actions.jetImposerLeResultat('incantation', MANQUE);
     const pc = banc.getState().pendingCast!;
-    resoudreLeSortDeZone(banc.getState, banc.setState, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
+    resoudreLeSortDeZone(banc.getState, banc.setState, PASSE, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
     draineCascade(banc.getState);
     expect(rituelAuJournal(banc)).toBe(1);
   });

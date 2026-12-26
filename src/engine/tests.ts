@@ -618,6 +618,12 @@ export function probabiliteDeReussite(
   return reussis / 100;
 }
 
+/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
+export function drDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] {
+  const policy = getTestPolicy(cat);
+  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat).sl);
+}
+
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
 const cibleMesureeAu = (t: CibleMesuree, dr: number, reussite?: number): Cible => fabriquerCible({
   valeur: t.target - (t.clamped ?? 0), dr, reussite, combat: t.combat === true, sources: t.sources ?? [], ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),
@@ -706,9 +712,9 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
   return { sl: enDR(sl), success: enVerdict(success) };
 }
 
-/** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
-export function avecModificateur(cible: Cible, modifier: number): Cible {
-  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier });
+/** La `cible` décalée de `modifier` sur sa valeur, de `dr` sur son DR : ce qu'elle aurait été sans (ou avec) un modificateur. */
+export function avecModificateur(cible: Cible, modifier: number, dr = 0): Cible {
+  return fabriquerCible({ ...cible, valeur: cible.valeur + modifier, dr: cible.dr + dr });
 }
 
 /** La `cible` et `dr` modificateurs de DR de plus. CRB 024 l.58-63 */

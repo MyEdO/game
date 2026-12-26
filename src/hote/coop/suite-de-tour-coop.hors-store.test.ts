@@ -10,7 +10,7 @@ import { aiTurnLog, clearAiTurnLog, maybeRunEnemyTurn } from '../../noyau/combat
 import { seedBattleRng } from '../../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
-import { controlsActive, withActingSeat } from '../../noyau/netOwnership';
+import { controlsCombatant, withActingSeat } from '../../noyau/netOwnership';
 import { creerPartie, type ResultatDeLAppel } from '../../noyau/partie';
 import { horlogeVirtuelle } from '../../noyau/horlogeVirtuelle';
 import { cadence, resetCadence, setCadence, type Cadence } from '../../engine/cadence';
@@ -146,7 +146,8 @@ function rejouerChezLInvite(liaison: ReturnType<typeof relierLeBanc>, cadenceInv
       programmes += planifies.length;
       horloge.armer(planifies);
       const avant = JSON.stringify(miroir.etat());
-      controles.push(controlsActive(miroir.etat()));
+      const { battle } = miroir.etat();
+      controles.push(!!battle && controlsCombatant(miroir.etat(), battle.combatants.find((c) => c.id === battle.order[battle.turn])!));
       const desabonner = miroir.abonner(() => { ecritures++; });
       for (let i = 0; i < 50 && horloge.enAttente(); i++) reprises += horloge.jusquALaProchaine();
       desabonner();

@@ -23,7 +23,7 @@ import { effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index
  *  Rejouable à volonté dans un même process — garde `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`. */
 export function build() {
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 12 l.410-424 */
+ *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
 function armedPoste(trappingId, side, coffre) {
   return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
@@ -170,7 +170,7 @@ scenes.push(scene({
     marine('louve-helm', 3, 6, 'Timonier de la Louve grise', HELM_SKILLS, 'marin'),
     marine('louve-gun', 3, 8, 'Canonnier de la Louve grise', GUN_SKILLS, 'artilleur-de-navire'),
     // Trait naval du catalogue (`naval-traits.json`, kind:'trait') posé en amélioration d'INSTANCE sur la
-    // coque pirate — « Renforcé » (MDG 12 l.177), thématiquement une coque de pirates
+    // coque pirate — « Renforcé » (MDG 12 l.179), thématiquement une coque de pirates
     // renforcée pour l'abordage. Passagers : les pirates + le chef, + un barreur/canonnier compétents.
     hull('cogue-pirate', 'cogue', 18, 7, 'O', 'La cogue pirate', ['pirate-1', 'pirate-2', 'chef-pirate-1', 'cogue-helm', 'cogue-gun'],
       [armedPoste('canon-moyen', 'tribord', { 'boulet-et-poudre': 12 }),
@@ -287,8 +287,8 @@ const narratif = {
     // Prose MAISON, comme le scénario qui la porte (`identite.maison`) : aucun livre ne la publie.
     pitch:
       "Trente kilomètres de mer grise séparent le quai de l'îlot du sel. Une traversée d'une journée, que les caboteurs faisaient sans y penser.\n\nDepuis trois lunes, des voiles noires y prélèvent leur part, et plus personne ne trouve d'équipage pour la faire. La Louve grise appareille quand même — la cale pleine, le canon servi.",
-    ambiance: 'veillee',
   },
+  origines: [],
   clotures: [{
     id: 'traversee-faite',
     when: flagWhen(FLAG_ACCOSTE),

@@ -71,6 +71,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
+  champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort }] : [])));
+  champParesseux(vue, 'sequelles', () => (c.traumas ?? []).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   champParesseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136

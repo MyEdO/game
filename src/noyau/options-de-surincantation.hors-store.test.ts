@@ -36,6 +36,7 @@ import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreD
 import { emptyScene } from './monde/scene';
 import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
@@ -457,7 +458,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
       const { banc, acteur } = ouvrirLeCombat();
       for (const fois of [2, 1]) {
         const lanceur = acteur('lanceur');
-        applyCast(banc.getState, banc.setState, lanceur, [acteur('cible')],
+        applyCast(banc.getState, banc.setState, PASSE, lanceur, [acteur('cible')],
           effectiveSpellOf({ spellId: s.id, optionsDeSurincantation: cle(s, ...Array.from({ length: fois }, () => 'fort'), 'niveau') as never }, lanceur, banc.getState().catalogue)!,
           { cast: true, sl: drFixe(7), niRequired: 2, roll: 13, target: 85, isCritical: false, isFumble: false }, false, undefined,
           { optionsDeSurincantation: cle(s, 'fort') as never });

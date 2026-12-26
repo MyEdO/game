@@ -23,6 +23,7 @@ import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 /** Le pion d'un corps que le plateau dessine lui-même : son jeton, un halo sans figure. MyEdO/game#6522 */
 const jetonSansFigure = (pion: Element | null) => {
@@ -192,7 +193,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     try {
       const ecran = document.createElement('div');
       document.body.replaceChildren(ecran);
-      ouvrirLeCombat(ecran, { partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
       const racine = ecran.firstElementChild as HTMLElement;
       avancerJusquALaMain(ecran, racine);
       const etat = o.partie.etat();
@@ -213,7 +214,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     try {
       const ecran = document.createElement('div');
       document.body.replaceChildren(ecran);
-      ouvrirLeCombat(ecran, { partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
       const racine = ecran.firstElementChild as HTMLElement;
       avancerJusquALaMain(ecran, racine);
       for (let n = 0; n < 20 && !casesAtteignables(o.partie.etat()).length; n++) {

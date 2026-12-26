@@ -21,7 +21,7 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
   const rayon = findArcanePhenomenonById(occ.id, cat)?.rayon;
   if (rayon === undefined) return true;
   const ici = etat.battle ? lanceur.pos : etat.partyPos;
-  return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
+  return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, undefined, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
 }
 
 type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;

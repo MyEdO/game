@@ -60,7 +60,7 @@ const ZONES = new Map<string, readonly HitLocation[]>([
   ...Object.entries(AUTRES_ZONES),
 ]);
 
-/** Pièce nommée hors de la table → la pièce de la table qu'elle désigne. LDB 63 l.55-56 ; MSR 09 l.1504. */
+/** Pièce nommée hors de la table → la pièce de la table qu'elle désigne. LDB 63 l.55-56 ; MSR 09 l.1505. */
 const PIECES_HORS_TABLE: Readonly<Record<string, string>> = { casque: 'heaume' };
 
 /** Localisations d'une zone nommée (« Tête », « Pattes avant »), ou `undefined`. */
@@ -139,7 +139,7 @@ export function lirePlage(texte: string): Plage | undefined {
 }
 
 /** Indice par Localisation d'une parenthèse qui nomme des zones ou des pièces d'armure : chaque groupe
- *  prend l'Indice qui le suit (AA 09 l.184 ; MCLB 02 l.698), le dernier groupe sans Indice prend
+ *  prend l'Indice qui le suit (AA 09 l.184 ; MCLB 02 l.699), le dernier groupe sans Indice prend
  *  l'Indice imprimé hors de la parenthèse (PDT 09 l.536), et une Localisation que la parenthèse ne nomme
  *  pas n'a aucun PA. Un nom ni zone ni pièce, une Localisation qui reçoit deux Indices différents ou un
  *  groupe sans Indice rendent `undefined`. */

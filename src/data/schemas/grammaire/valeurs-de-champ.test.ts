@@ -90,10 +90,18 @@ const NOMMES = [
   'talent|competence',
   // `axeDuCielSchema` : ce que compose l'auteur d'une météo imposée. TOS 28 l.164
   'temps|precipitations|temperature|visibilite|vent',
+  // `surLAttaqueSchema.apres` : ce qui ouvre une manœuvre déclarée sur une attaque d'arme. AA 12 l.9, l.28
+  'visee|engagement',
+  // `natureDeCibleSchema` : ce qu'une Activité fait désigner. LDB 23 l.218, l.238 ; CRB 048 l.129, l.212
+  'personne|lieu|faction',
+  // `offreSchema.parCible.autres` : les autres cibles du lieu. LDB 23 l.248
+  'personne|faction',
+  // op `renseignerSurLaCible` : ce que l'observateur apprend. LDB 23 l.218 ; CRB 048 l.212
+  'identite|force|faiblesse',
   // `combatSubstitute.gate` : ce qui ouvre une Compétence sociale à la place de la Compétence de combat. LDB 09 l.103, l.287
   'peur|sensible',
   // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60
-  'auChoix|auHasard|versLePlusProche|lanceur|auChoixAChaqueFois',
+  'auChoix|auHasard|versLePlusProche|lanceur|auChoixAChaqueFois|courant',
   // `gateDeZoneSchema` : ceux qu'une zone concerne. LDB 48 l.387-393 ; EDOC 13 l.325
   'profane|vivant|adversaire',
   // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.184 ; DPG 34 l.441-443
@@ -139,7 +147,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|champichaman|morsure-du-crane-pourpre|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|pris-de-panique|reputation-entachee|reputation-redoree|souille|objets-magiques-reveles|obeissante|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
+  'foule-acquise|oreille-d-une-foule|acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|champichaman|morsure-du-crane-pourpre|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|frenesie-tenace|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|pris-de-panique|reputation-entachee|reputation-redoree|souille|objets-magiques-reveles|obeissante|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|pieges-reperes|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -156,7 +164,7 @@ const NOMMES = [
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 04 l.32
   'rentreDansLeRang|seVend|changeDeCamp|donneDesHommes|nObeitPlus',
-  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303 ; MCLB 02 l.2304
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.327 ; MCLB 02 l.2304
   'bas|ordinaire|haut',
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
@@ -243,7 +251,7 @@ const NOMMES = [
   'arriere|lateral|face',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
-  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
+  'maladie|manqueDeBras|disette|famine|relacheAccordee|relacheRefusee',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
@@ -285,7 +293,7 @@ const NOMMES = [
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   'boule|griffon',
-  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
+  // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -318,7 +326,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.388-405), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.389-406), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -326,7 +334,7 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.388-394
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.389-395
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
@@ -355,9 +363,9 @@ const NOMMES = [
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
   'creature|vehicle|engin',
   'creature|vehicle|trapping',
-  'cru|infusion|cataplasme|potion|onguent|enduit',
+  'cru|infusion|cataplasme|potion|onguent|onguent-partiel|enduit',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
-  'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
+  'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion|objectif',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
   'voiles|autres',
@@ -388,8 +396,8 @@ const NOMMES = [
   'tous|un',
   'tous|unSuffit|pourSoi|compter',
   'intermedeOuTrahison|prochainRegain',
-  'toutes|longues|flancs|devant',
   'intermediaire|complexe|difficile|tresDifficile',
+  'interruption|corruption',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
@@ -407,6 +415,7 @@ const NOMMES = [
   // `posteDeRecompenseSchema` (#5223) : le poste du barème de récompense en PX d'un terme `bareme`.
   'seance/insuffisante|seance/bonne|seance/exceptionnelle|finDAventure/insuffisante|finDAventure/bonne|finDAventure/exceptionnelle|finDeCampagne/insuffisante|finDeCampagne/bonne|finDeCampagne/exceptionnelle|bonus|survie|pnjSauve|information|antagoniste|objectifMineur|objectifPrincipal|serieDAventures|ambition/courte|ambition/longue|ambition/progres|ambition/accomplie',
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
+  'serviteur-divin',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement|technique',
   'animaux|porteurs',
@@ -445,7 +454,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|influence|empetre|chaleur|rencontreDExpedition|oppose|mendicite|mensonge|foule|potDeVin|reparation',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|influence|empetre|chaleur|rencontreDExpedition|oppose|mendicite|mensonge|foule|potDeVin|reparation|pointeDeVitesse',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -497,6 +506,7 @@ const NOMMES = [
   'attaque|defense|incantation|imparfaite',
   // `perilDuLieu.acte`, `regles.integrite.risques` (#7490) : l'acte qui met un lieu en péril, l'issue de son tirage. LSS 38 l.96-118
   'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
+  'attirer|alterer',
   'aucune|degradation|eboulement|effondrement',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
@@ -507,7 +517,7 @@ const NOMMES = [
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
   'avantage|fortune',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds|reclames|auChoix|designe',
+  'plusPrecieux|moinsPrecieux|auHasard|plusLourds|reclames|auChoix|designe',
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
   'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -555,7 +565,7 @@ const NOMMES = [
   'tous|hostiles',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onCastResolved|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onBoisson|onIssueChoisie',
+  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onDeplacement|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onAgression|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|porteurs',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -576,10 +586,10 @@ const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema`, `idDeMotifDeMilieuSchema` (#5628, #5630, #6808) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, d'un milieu, nommés par `libellesDesMotifs`.
-  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
-  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
-  'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
-  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|eau/riviere|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/arbres|ville/champs|ville/tour|ville/porte|ville/gibet|ville/statue|ville/idole|ville/corbeaux|ville/gravats|ville/eclats-de-malepierre|ville/brume-de-malepierre',
+  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/malepierre|ville/malepierre-vive|ville/eclats-de-malepierre|ville/brume-de-malepierre',
+  'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/rue-de-cendre|ville/lueur-de-malepierre|ville/veine-de-malepierre',
+  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|eau/riviere|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/rue-de-cendre|ville/malepierre|ville/malepierre-vive|ville/lueur-de-malepierre|ville/veine-de-malepierre|ville/eclats-de-malepierre|ville/brume-de-malepierre',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
@@ -589,10 +599,12 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.276
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.275
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
+  // `ouvrageEnCours.sur` (#7492) : la nature de l'ouvrage que l'op vise. HEPG 45 l.87-215
+  'ordinaire|magique',
   // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234
   'poudre|lancee',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
@@ -644,6 +656,8 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
+  // `departDuFeuSchema` (#7421) : ce qu'il faut à une partie de la coque pour prendre feu. EER 014 l.68, l.105
+  'cargaison|critique',
   // `tirEnSelleSchema` : les côtés où tire un cavalier. AA 09 l.40
   'avant|main',
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',
@@ -704,7 +718,7 @@ const NOMMES = [
   // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages, le degré d'usure et la tête de tour d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
-  'cometeDoree|cometeBrunie',
+  'cometeDoree|cometeBrunie|marteauDore',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues|rampantes',
@@ -715,22 +729,23 @@ const NOMMES = [
   'coudees',
   'solives|consoles',
   'legere|forte',
-  'machicoulis|hourd',
+  'machicoulis|hourd|poivriere|parapet',
+  'lisse',
+  'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone|platre|lambris',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole|cheminee',
-  // `monument.ts` (MyEdO/game#7264) : la coiffe d'une tour, les faces percées d'un corps.
-  'poivriere|creneaux',
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
-  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, les volets d'une fenêtre, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, les volets et le vitrail d'une fenêtre, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone|ashlar|oak|worn',
   'ouverts|clos',
+  'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|fronton|comete',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',
@@ -827,7 +842,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'tete|brasG|brasD|corps|jambeG|jambeD',
   'trait|amelioration',
   'valide|renonce',
-  'veillee|parchemin',
   'verbatim|descripteur',
   'victime|soi',
   'x+|x-|y+|y-',

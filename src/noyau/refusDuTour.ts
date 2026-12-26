@@ -175,7 +175,7 @@ export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>):
 
 /** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
 export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
+  return (isVehicle(c) ? null : refusSansMouvement(scene, battle, c, cat)) ?? refusMouvementEntame(battle);
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */
@@ -183,7 +183,7 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
 }
 
-/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.171), ou celui de la monture que son
+/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.182), ou celui de la monture que son
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;

@@ -75,12 +75,12 @@ export function parLancement<T extends { lancement?: string }>(poses: readonly T
   return [...groupes.values()];
 }
 
-/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
-  effetsAgissants(c).find((e) => e.effectId === effectId);
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`), celui qui désigne le Sort `surLeSort` quand il est dit. */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId' | 'surLeSort'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string, surLeSort?: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId && (!surLeSort || e.surLeSort === surLeSort));
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
-export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string, surLeSort?: string): boolean => effetAgissant(c, effectId, surLeSort) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
@@ -90,6 +90,17 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
 }
+
+/** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 12 l.30 */
+export const acquisSuspendus = (c: { readonly activeEffects?: readonly Partial<Pick<ActiveEffect, 'acquisSuspendus'>>[] }): boolean => !!c.activeEffects?.some((e) => e.acquisSuspendus);
+
+/** `c` privé de ses acquis par la manœuvre `manoeuvre`, jusqu'à `avecSesAcquis`, au plus tard à la fin du Round. AA 12 l.30 */
+export function sansSesAcquis<C extends Pick<Combatant, 'activeEffects'>>(c: C, manoeuvre: { id: string; label: string }): C {
+  return { ...c, activeEffects: [...avecSesAcquis(c).activeEffects ?? [], { label: manoeuvre.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, acquisSuspendus: true, source: { kind: 'manoeuvre', id: manoeuvre.id } }] };
+}
+
+/** `c` rendu à ses acquis. AA 12 l.30 */
+export const avecSesAcquis = <C extends Pick<Combatant, 'activeEffects'>>(c: C): C => (acquisSuspendus(c) ? { ...c, activeEffects: c.activeEffects?.filter((e) => !e.acquisSuspendus) } : c);
 
 /** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
 export function leverLaSuspension(c: Combatant, effectId: string): void {

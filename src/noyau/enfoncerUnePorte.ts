@@ -6,24 +6,30 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { attackTestOf } from '../engine/combat';
+import { itemCapability } from '../engine/capabilities';
+import { weaponFromItem } from '../engine/items';
 import type { ForceDoorParticipant, PendingForceDoor } from './pendings';
 
 /** EDO 11 l.93. */
 const TEST_A_MAINS_NUES = { skill: { id: 'corps-a-corps', spec: 'bagarre' } } as const;
 
 /** Armes que le héros peut choisir pour enfoncer : EDO 11 l.93 ; décision de l'orchestrateur (2026-11-03,
- *  #3059) : toute arme de corps à corps tenue, au choix du joueur. */
-export function armesDEnfoncement(actor: Combatant): Weapon[] {
-  return actor.weapons.filter((w) => w.type === 'melee' && !w.unarmed && !w.natural && !!w.uid);
+ *  #3059) : toute arme de corps à corps tenue, au choix du joueur ; et tout objet qu'il porte et qui dissout l'obstacle
+ *  (VDM 03 l.752). */
+export function armesDEnfoncement(actor: Combatant, cat: Catalogue): Weapon[] {
+  return [
+    ...actor.weapons.filter((w) => w.type === 'melee' && !w.unarmed && !w.natural && !!w.uid),
+    ...(actor.items ?? []).filter((i) => !i.destroyed && itemCapability(i, 'dissoutLObstacle')).map((i) => weaponFromItem(i, undefined, undefined, undefined, cat)),
+  ];
 }
 
 /** L'arme choisie par le participant (`armeUid`), `undefined` à mains nues. */
-export function armeDEnfoncement(actor: Combatant, part: Pick<ForceDoorParticipant, 'armeUid'>): Weapon | undefined {
-  return part.armeUid ? armesDEnfoncement(actor).find((w) => w.uid === part.armeUid) : undefined;
+export function armeDEnfoncement(actor: Combatant, part: Pick<ForceDoorParticipant, 'armeUid'>, cat: Catalogue): Weapon | undefined {
+  return part.armeUid ? armesDEnfoncement(actor, cat).find((w) => w.uid === part.armeUid) : undefined;
 }
 
 export function testDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): TestDesigne {
-  return arme ? attackTestOf(actor, arme, 'melee', { cat }) : TEST_A_MAINS_NUES;
+  return arme ? attackTestOf(actor, arme, arme.type, { cat }) : TEST_A_MAINS_NUES;
 }
 
 /** Valeur du Test d'enfoncement — EDO 11 l.93. */

@@ -209,7 +209,7 @@ function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
 }
 
 /** Le premier refus de `resultats`, rédigé sous le catalogue de la partie de `o` ; `null` sans refus. #6853 */
-export const refusDesResultats = (o: PartieDeLHote, resultats: readonly ResultatDeLAppel[]): string | null =>
+export const refusDesResultats = (o: Pick<PartieDeLHote, 'partie'>, resultats: readonly ResultatDeLAppel[]): string | null =>
   humanizeRefus(resultats.find((r) => r.refus)?.refus ?? null, o.partie.etat().catalogue);
 
 /** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`recueil`) : rend le

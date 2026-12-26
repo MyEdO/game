@@ -11,7 +11,7 @@ import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { DIR4_ORDER } from '../geometry/dir8';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { hash32, seedStream } from '../lib/hash';
+import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { terrainDuPourtour } from './lumiereDeLaScene';
 import { entiteFootTiles } from './monde/footprint';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
@@ -94,8 +94,7 @@ function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
     const bande = bandes.find((b) => b.min <= p && p <= b.max);
     if (!bande || !bordsDe(x, y, zone).some((b) => bords.includes(b)) || tenues.has(`${x},${y}`) || !solPraticable(scene, x, y, 0, undefined, cat) || isSheltered(couvert, x, y, heightAt(scene, x, y, 0))) continue;
     if (tirage() >= bande.densite) continue;
-    let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);
-    const choisi = bande.decors.find((d) => (reste -= d.poids) < 0) ?? bande.decors[bande.decors.length - 1];
+    const choisi = tirerAuPoids(bande.decors, tirage);
     semes.push({ ...decor(`lisiere-${x}-${y}`, choisi.decor.id, x, y), facing: DIR4_ORDER[Math.floor(tirage() * DIR4_ORDER.length)] });
   }
   return { ...semee, entities: [...semee.entities, ...semes] };

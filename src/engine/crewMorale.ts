@@ -28,7 +28,7 @@ import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';
-import { effectRef, type Combatant, type Difficulty } from './types';
+import { effectRef, type Combatant, type ContexteDEquipage, type Difficulty } from './types';
 import type { ModLine } from './combat';
 import type { PairedSense } from './ops';
 import { precipitationTestMods } from './seaWeather';
@@ -55,7 +55,7 @@ export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat:
 
 /** Les facteurs de Moral (ids) que suscite le nombre des officiers à bord : les membres d'équipage que mène chacun, parmi les
  *  inscrits `inscrits`, les officiers comptés à part (`encadrement.officier`), les vivants de `personnages` parmi eux sous la règle maison
- *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 14 l.143, l.154, l.169, l.179 */
+ *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 14 l.143, l.154, l.169, l.178 */
 export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
   const encadrement = cat['crew-morale.json']?.encadrement;
   if (!encadrement) return [];
@@ -228,8 +228,9 @@ export function ajouterAuRoster(roster: readonly CrewHireATerme[] | undefined, r
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
-export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'creatures'>['embauche'] {
-  return entreeDe('creatures', role.profil.id, cat)?.embauche;
+export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuDataset<'creatures'>['embauche'], { daily: unknown }> | undefined {
+  const embauche = entreeDe('creatures', role.profil.id, cat)?.embauche;
+  return embauche && 'daily' in embauche ? embauche : undefined;
 }
 
 /** Solde HEBDOMADAIRE due par un roster salarié (Σ count × coût hebdomadaire du rôle), en sous de
@@ -276,7 +277,7 @@ export function crewTestModOf(c: Combatant): number {
 }
 
 /** `ref` est-elle la Compétence d'une propulsion du catalogue, Spécialisation comprise quand la propulsion la fixe ?
- *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
+ *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
   collectionDuCatalogue('propulsions', cat).some((p) => refCouvre(p.competence, ref));
 
@@ -337,13 +338,14 @@ export function crewRoleTestMods(
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
   critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  contexte: ContexteDEquipage = 'equipage',
 ): { result: JetTente; refus?: RefusNonTentable } | null {
   const role = entreeDe('crewRoles', roleId, cat);
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
-  const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
+  const t = rollTest(jetDuRole(crew, rv.used, contexte), rv.value, difficulteDuRole(cumul), rng, surCible);
   const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
@@ -393,5 +395,5 @@ export function resolveCrewTestByRoles(
   return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
 
-/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte du Test d'équipage. MDG 14 l.13 ; MDG 09 l.54 */
-export const jetDuRole = (crew: Combatant, used: RefDesignee) => ({ porteur: crew.id, teste: { skill: used }, contexte: 'equipage' }) as const satisfies JetDeTest;
+/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte `contexte`. MDG 14 l.13 */
+export const jetDuRole = (crew: Combatant, used: RefDesignee, contexte: ContexteDEquipage = 'equipage') => ({ porteur: crew.id, teste: { skill: used }, contexte }) as const satisfies JetDeTest;

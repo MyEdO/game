@@ -7,7 +7,7 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, sexeSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
@@ -32,8 +32,8 @@ import type { ButDeCampagne } from '../../../engine/journal';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'regle',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'factionDuGroupe', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -67,6 +67,12 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 /** `Condition` que tient un seul héros, hors combat : celle de la carte, et ce qui se lit sur lui (`who: 'caster'`). HEPG 35 l.37-43 */
 export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'compare', 'has']), (hors) =>
   `Condition : « ${hors.join(' », « ')} » ne se lit pas sur le seul héros qui la remplit : elle serait FAUSSE en silence.`);
+
+/** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
+export const statutSousConditionSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } }),
+  { raison: 'le Statut de carrière que change une condition : seule la carrière porte un Statut par niveau', ticket: 7492 },
+);
 
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
@@ -175,6 +181,14 @@ export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamp
   raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
 });
 
+/** Le récit que la campagne donne à une rangée de table tirée, par l'id stable de la rangée (`rangeesNommees`), unique dans la
+ *  liste : l'hôte le dit quand le dé y tombe. MyEdO/game#7827 */
+export const recitDeRangeeSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  rangee: z.string().min(1, 'rangée vide.'),
+}), { rangee: { label: 'rangée', texte: { regime: 'technique' } } }), 'narratif.recits[].prose'), {
+  raison: 'le récit d’une rangée tirée, que seul le narratif du paquet compose', ticket: 7827,
+});
+
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;
 const sansMarkdown = (sujet: string) => z.string().regex(/\S/, `${sujet} vide.`).refine((t) => !METACARACTERES_MARKDOWN.test(t), `${sujet} : métacaractère Markdown refusé (\\ \` * _ [ ] < > # | ~).`);
@@ -241,20 +255,21 @@ export const ouvertureSchema = proseNommee(nommerChamps(z.strictObject({
   titre: z.string().min(1, 'titre vide.'),
   sousTitre: sousTitreOuvertureSchema.optional(),
   chapitre: z.string().optional(),
-  ambiance: z.enum(['veillee', 'parchemin']).optional(),
-}), { surtitre: { label: "surtitre" , texte: { regime: "designation"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" }, chapitre: { label: "chapitre" , texte: { regime: "designation"} }, ambiance: { label: "ambiance"  } }), 'narratif.ouverture.pitch');
+}), { surtitre: { label: "surtitre" , texte: { regime: "designation"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" }, chapitre: { label: "chapitre" , texte: { regime: "designation"} } }), 'narratif.ouverture.pitch');
 
 /** Une FIN de la campagne (#717, `ClotureBlock`), la première atteinte dans l'ordre de `narratif.clotures` fermant le
- *  chapitre (`clotureDue`) ; `pendantJours`, la tenue de `when` avant elle (`Jeu.finsTenues`). `when` évalué au contexte HORS COMBAT (`condCtx`),
+ *  chapitre (`termeDUneBande`) ; `pendantJours`, la tenue de `when` avant elle (`Jeu.finsTenues`) ; `perdue`, la bande qui
+ *  l'atteint quitte seule la partie que d'autres joueurs continuent (MyEdO/game#5325). `when` évalué au contexte HORS COMBAT (`condCtx`),
  *  d'où le MÊME schéma borné que le `when` d'un lieu de carte (un kind non évaluable serait FAUX
  *  en silence : le chapitre ne se fermerait jamais, sans qu'aucune donnée ne soit fautive). */
 export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
   when: conditionCondCtxSchema,
   pendantJours: z.number().positive().optional(),
+  perdue: z.literal(true).optional(),
   titre: z.string().min(1, 'titre vide.'),
   sousTitre: sousTitreClotureSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } }), {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, perdue: { label: "fin perdue" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } }), {
   raison: 'une fin de la campagne, que seul le narratif du paquet compose', ticket: 7432,
 });
 

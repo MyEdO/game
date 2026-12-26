@@ -44,8 +44,10 @@ import {
   profilsDeVoyage,
   rangeesNommees,
   lieuxServices,
+  massBattleHazards,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
@@ -126,6 +128,15 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
+  // `flow` de l'offre d'un phénomène arcanique : la prise enjeue chacun de ses Tests au PHÉNOMÈNE (`avecLePorteurDeLOffre`). HEPG 44 l.195
+  'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => (p.offres ?? []).flatMap((o) =>
+    noeudsTestDe(avecLePorteurDeLOffre(o.flow, { kind: 'phenomene', id: p.id }, catalogueNaval)).map((n) => ({ entryId: p.id, stake: n.test.stake })))),
+  // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
+  // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
+  'mass-battle.json': () => massBattleHazards.flatMap((h) => [
+    ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
+    ...noeudsTestDe(h.finDeRound),
+  ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
   'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>

@@ -1,5 +1,5 @@
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
-/** MDG 12 l.313-352 */
+/** MDG 12 l.315-354 */
 import { z } from 'zod';
 import { cibleEtendueSchema, plageSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
@@ -66,7 +66,7 @@ const doc = document(
   {
     edit: { niche: { categories: { steamBreakdowns: 'entries' } } },
   },
-  // MDG 12 l.323 ; l'espace des rangées est le foyer de règle `steamBreakdown` (`grammaire/ref.ts`).
+  // MDG 12 l.325 ; l'espace des rangées est le foyer de règle `steamBreakdown` (`grammaire/ref.ts`).
   { rangee, deDeTirage: true, espace: {} },
 );
 

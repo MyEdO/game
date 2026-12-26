@@ -7,12 +7,12 @@ import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Banc du MODÈLE DEUX-ÉCHELLES couche MER (MDG 13-14, plan combat-naval-modele §1bis) : DEUX jetons-coques sur
-// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 12 l.401 → 15 cases à 10 m/case), l'équipage ABSTRAIT
+// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 12 l.403 → 15 cases à 10 m/case), l'équipage ABSTRAIT
 // (passager, hors ordre ET hors rendu — il s'exprime par les Tests d'équipage). Le joueur joue LE TOUR DU NAVIRE ;
 // la coque adverse est pilotée par l'IA de coque (`runShipAI` : manœuvre pour aligner sa bordée, puis feu). L'approche
 // se JOUE sur plusieurs Rounds (M du navire en Distance-points/Round, 1 point = 1 case à cette échelle).
 
-/** Poste d'artillerie ARMÉ (coffre à boulets, MDG 12 l.410-424). L'équipage abstrait le sert d'office à la Mer. */
+/** Poste d'artillerie ARMÉ (coffre à boulets, MDG 12 l.412-426). L'équipage abstrait le sert d'office à la Mer. */
 function canon(side: 'tribord' | 'babord' | 'proue' | 'poupe'): AuthoredShipPoste {
   return { engin: { id: 'canon-moyen' }, side, ammo: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'boulet-et-poudre' } };
 }

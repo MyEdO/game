@@ -22,6 +22,7 @@ import { etatInitialDuJeu, type BattleState } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT = catalogueDuProcessus();
 const CIBLES = ['c1', 'c2', 'c3'];
@@ -45,7 +46,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
   const lancer = (id: string, surQui: string[], sl: number, drDOption: number) => {
     const spell = effectiveSpellOf({ spellId: id }, qui('l'), CAT)!;
     const res = { cast: true, sl, roll: 12, target: 90, niRequired: 0, isCrit: false, isFumble: false } as unknown as CastResult;
-    applyCast(banc.getState, banc.setState, qui('l'), surQui.map(qui), spell, spell.missile ? evaluateMissile(qui('l'), qui(surQui[0]), spell, res, undefined, 0, CAT) : res, !!spell.missile, undefined, { drDOption });
+    applyCast(banc.getState, banc.setState, PASSE, qui('l'), surQui.map(qui), spell, spell.missile ? evaluateMissile(qui('l'), qui(surQui[0]), spell, res, undefined, 0, CAT) : res, !!spell.missile, undefined, { drDOption });
   };
   return { banc, qui, etape, designations, designer, lancer };
 }

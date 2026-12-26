@@ -6,6 +6,7 @@
  * 900 px, il montre un cadre à la fois (`montre`). `poserLEcran` (`pose.ts`) le pose zone par zone (`data-zone-posee`).
  */
 import { CADRES, ecran, menuDeGestes, place } from './ecran';
+import type { GesteDePage } from './elements';
 import { cadre, esc, onglets, plaque, type DessinDIcone } from './kit';
 import { valeursDuReglage, type ReglageDePage } from './saisies';
 import { glose, nom, rubrique, titre } from './textes';
@@ -17,8 +18,8 @@ export interface DessinsDeLAtelier { icone: (id: string) => DessinDIcone }
 export interface GesteDeLAtelier { a: string; k?: string; libelle: string; armee?: boolean; fermee?: boolean; titre?: string }
 /** Un onglet, son compte s'il en a un, `ouvert` pour un seul du rang. */
 export interface OngletDeLAtelier { id: string; nom: string; compte?: number; ouvert?: boolean }
-/** Un menu ⋮ : son nom et ses gestes ; `reglage`, sous eux. */
-export interface MenuDeLAtelier { nom: string; gestes: readonly GesteDeLAtelier[]; reglage?: ReglageDePage }
+/** Un menu ⋮ : son nom et ses gestes ; sous eux, `aide`, le geste local que la page écoute (`data-geste`), puis `reglage`. */
+export interface MenuDeLAtelier { nom: string; gestes: readonly GesteDeLAtelier[]; aide?: GesteDePage; reglage?: ReglageDePage }
 
 /** Un corps, HTML déjà rendu par le kit ; `cle`, l'identité de ce qu'il montre : son défilement repart du haut quand elle change. */
 export interface CorpsDeLAtelier { cle: string; html: string }
@@ -64,7 +65,11 @@ const geste = ({ a, k, libelle, armee, fermee, titre: bulle }: GesteDeLAtelier, 
   plaque(esc(libelle), `data-a="${esc(a)}"${k === undefined ? '' : ` data-k="${esc(k)}"`}`, { armee, fermee, titre: esc(bulle ?? ''), icone });
 const gestes = (liste: readonly GesteDeLAtelier[] = []): string => liste.map((g) => geste(g)).join('');
 const reglage = (r: ReglageDePage, d: DessinsDeLAtelier): string => rubrique({ texte: esc(r.nom) }) + valeursDuReglage(r, d);
-const menu = (m: MenuDeLAtelier | undefined, d: DessinsDeLAtelier): string => (m ? menuDeGestes(esc(m.nom), gestes(m.gestes) + (m.reglage ? reglage(m.reglage, d) : '')) : '');
+const menu = (m: MenuDeLAtelier | undefined, d: DessinsDeLAtelier): string => {
+  if (!m) return '';
+  const aide = m.aide ? plaque(esc(m.aide.libelle), `data-geste="${esc(m.aide.id)}"`) : '';
+  return menuDeGestes(esc(m.nom), gestes(m.gestes) + aide + (m.reglage ? reglage(m.reglage, d) : ''));
+};
 const rang = (liste: readonly OngletDeLAtelier[], joue: string): string =>
   onglets(liste.map(({ id, nom: n, compte }) => [esc(id), esc(n), compte]), esc(liste.find((o) => o.ouvert)?.id ?? ''), { geste: joue });
 

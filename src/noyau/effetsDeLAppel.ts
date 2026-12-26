@@ -37,8 +37,8 @@ import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/me
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
-import { discTiles, semisDeLaPart, type BattleZone } from './monde/zones';
-import { campOf } from '../engine/relations';
+import { discTiles, semisDeLaPart, type BattleZone, type PoseDeZone } from './monde/zones';
+import { duCampDuGroupe } from './visionState';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
 
@@ -393,6 +393,8 @@ export interface ZoneQuiDure {
   cases: CaseDEffet[];
   /** celle de ses `cases` la plus proche de leur barycentre, où joue sa `boucle`. */
   centre: CaseDEffet;
+  /** l'altitude où elle est posée, en pieds, comme celle d'un combattant ; 0 : au sol. */
+  altitude: number;
   /** sa teinte `#rrggbb`. */
   couleur: string;
   /** le visuel posé en continu sur chacune de ses cases (`zoneVisuel` de son rendu, à défaut son impact). */
@@ -424,7 +426,7 @@ export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): Z
 /** Celles des zones persistantes `zones` (`battle.zones`) qui se voient, chacune à son rendu, réduite à ses cases que
  *  `montree` montre : la nappe de son rendu (son visuel de zone, à défaut celui de son impact) et son son de zone qui
  *  dure. Sa clé se lit sur la zone entière. */
-function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) => boolean, cat: Catalogue): ZoneQuiDure[] {
+function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: PoseDeZone['centre']) => boolean, cat: Catalogue): ZoneQuiDure[] {
   const vues = new Map<string, number>();
   return zones.flatMap((z): ZoneQuiDure[] => {
     const r = renduDeLaZoneQuiDure(z, cat);
@@ -433,10 +435,10 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) =
     const base = `${z.id ?? z.rendu?.id ?? z.source?.id}@${milieu.x},${milieu.y},${milieu.z ?? 0}`;
     const rang = vues.get(base) ?? 0;
     vues.set(base, rang + 1);
-    const cases = z.tiles.filter(montree);
+    const cases = z.tiles.filter((c) => montree({ ...c, altitude: z.altitude }));
     if (!cases.length) return [];
     return [{
-      cle: rang ? `${base}#${rang}` : base, cases, centre: caseCentrale(cases), couleur: r.couleur,
+      cle: rang ? `${base}#${rang}` : base, cases, centre: caseCentrale(cases), altitude: z.altitude ?? 0, couleur: r.couleur,
       visuel: r.rendu.zoneVisuel ?? r.rendu.impactVisuel ?? null,
       boucle: r.rendu.zoneBoucle ? sonDEffet(r.rendu.zoneBoucle.id) : null,
     }];
@@ -564,7 +566,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
     case 'deplacement': {
       if (!enVue(e.qui)) return [];
       const qui = inBattleId(etat.battle, e.qui);
-      if (!qui || campOf(qui) === 'groupe') return [e];
+      if (!qui || duCampDuGroupe(etat, qui)) return [e];
       let debut = e.cases.length;
       while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
       const fin = e.cases.slice(debut);

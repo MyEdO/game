@@ -23,7 +23,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['don-de-khaine-invoque', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
-  // Environnement aquatique (MSRC 15 l.137-139 / MDG 16 l.14-19 / LDB 85 l.19-21) — op passive `offTerrainMod` (terrain d’election `eau`) :
+  // Environnement aquatique (MSRC 15 l.148-150 / MDG 16 l.14-19 / LDB 85 l.19-21) — op passive `offTerrainMod` (terrain d’election `eau`) :
   // (1) le drapeau positionnel `Combatant.offTerrain`, re-derive par `placeCombatant` selon la tuile, module le M
   // (encumbrance) et le DR de TOUS les Tests (combat/magic/rollFlowSpecs) hors de l’eau ; (2) `eau` est TRAVERSABLE en
   // pathing (`MoveEnv.swim` <- `requiredTerrains`, path.ts). Mecanise + teste (off-terrain.test.ts / path-swim.test.ts).
@@ -62,7 +62,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
   ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
   ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
-  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
+  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.162) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
   ['peur', 'causesPeur (parsePsychTraits)'],
   ['terreur', 'causesTerreur (parsePsychTraits)'],
@@ -172,6 +172,8 @@ const DISPATCH = new Set<string>([
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
+  // Océanide appelée par un Sort : le chant et le tour qu'il lui prend (HEPG 46 l.205-209).
+  'chant-des-profondeurs', 'simple-chanteuse', 'chanteuse-guidee',
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
   'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
@@ -283,6 +285,9 @@ const DISPATCH = new Set<string>([
   // Danse de l'épée (HEPG 30), runes des Cadai (HEPG 40) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
   'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
+  // Bénéfices de l'interlude (AA 12 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
+  // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).
+  'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
   // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
   // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).

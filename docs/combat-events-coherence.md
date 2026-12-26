@@ -154,6 +154,9 @@ combat comme en combat : `battle` nul n'y tait que la machinerie. TOS 27 l.19.
 `onSortSubi` part de `applyCast` sur chaque cible d'un Sort lancé et non dissipé, le lanceur en `victime` ; une Prière n'est pas un
 Sort. TT 11 l.108.
 
+Trigger de l'ATTAQUANT qui perd (#7696) : `onAttaquePerdue` part sur lui après `onAttackResolved`, quand sa cible remporte le
+Test opposé ; une égalité n'émet rien.
+
 Triggers CÂBLÉS par #316 (jadis orphelins) : `onAttackResolved` (fin de résolution d'attaque),
 `onCastResolved` (post-`runCastFlow`/`applyCast`), `onMiscast` (`applyMiscast`), `onCharged`
 (`subirLaCharge`, par `declarerLaCharge` — les Flows `grantFreeAttack` sont sautés par le bus, la Frappe réactive

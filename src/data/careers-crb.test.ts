@@ -7,7 +7,14 @@
 import { describe, expect, it } from 'vitest';
 import { careers, levelsForCareer } from '.';
 import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
-import { careersForSpecies, carrieresTirables, offreDuJet } from './schemas/catalogue/carrieresAleatoires';
+import {
+  careersForSpecies,
+  carrieresTirables,
+  colonneDeCarrieres,
+  offreDuJet,
+  portionDeLaColonne,
+  tableDeCarrieres,
+} from './schemas/catalogue/carrieresAleatoires';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { avecLeJetDeCarriere, gainDeCarriere, newDraft, validateStep, withSpecies } from '../noyau/creation/brouillon';
 import { procedureDe } from '../noyau/creation/procedure';
@@ -55,7 +62,47 @@ describe('sous cœur 5e, le tirage offre la Carrière du CRB à la place de sa j
   });
 });
 
-describe('le tableau du haut elfe suit le cœur de la partie (CRB 013 l.54-55)', () => {
+/** La carrière que la colonne désigne au jet, sous l'édition de `cat`. */
+const auJet = (colonne: string, jet: number, cat: Catalogue, avecPortion = false) =>
+  tableDeCarrieres(colonne, avecPortion, cat).entries.filter((r) => r.min <= jet && jet <= r.max).map((r) => r.id);
+
+describe('le Tableau des Carrières suit le cœur de la partie (LDB 05 l.214-299 ; CRB 013 l.21-100)', () => {
+  it.each([
+    ['haut-elfe', 51, 'mystique', 'erudit'],
+    ['haut-elfe', 52, 'eclaireur', 'erudit'],
+    ['haut-elfe', 56, 'eclaireur', 'juriste'],
+    ['haut-elfe', 93, 'garde', 'eclaireur'],
+    ['haut-elfe', 98, 'spadassin', 'eclaireur'],
+    ['humain', 1, 'apothicaire', 'agitateur'],
+    ['humain', 32, 'noble', 'soldat'],
+    ['humain', 100, 'pretre-guerrier', 'villageois'],
+    ['nain', 4, 'ingenieur', 'artisan'],
+    ['nain', 97, 'tueur', 'mineur'],
+    ['halfling', 82, 'debardeur', 'hors-la-loi'],
+    ['halfling', 98, 'soldat', 'villageois'],
+    ['elfe-sylvain', 57, 'mystique', 'sorcier'],
+    ['elfe-sylvain', 79, 'naufrageur', 'eclaireur'],
+  ])('%s, jet %i : %s sous cœur 5e, %s sous cœur 4e', (colonne, jet, crb, ldb) => {
+    expect([auJet(colonne, jet, SOUS_5E), auJet(colonne, jet, SOUS_4E)]).toEqual([[crb], [ldb]]);
+  });
+
+  // MDG 09 l.9 ; CRB 013 l.77-84
+  it.each([
+    ['humain', 61, 74], ['nain', 68, 78], ['halfling', 69, 82], ['haut-elfe', 64, 80], ['elfe-sylvain', 79, 79],
+  ])('sous cœur 5e, les Côtiers prennent la place exacte des Riverains : %s, %i-%i', (colonne, min, max) => {
+    const classe = (id: string) => entreeDe('careers', id, SOUS_5E)!.class.id;
+    const faces = Array.from({ length: 100 }, (_, i) => i + 1);
+    const base = faces.map((jet) => auJet(colonne, jet, SOUS_5E));
+    const avec = faces.map((jet) => auJet(colonne, jet, SOUS_5E, true));
+    expect(avec.every((ids) => ids.length === 1)).toBe(true);
+    expect(faces.filter((jet) => classe(avec[jet - 1][0]) === 'cotiers')).toEqual(faces.filter((jet) => min <= jet && jet <= max));
+    expect(avec.filter(([id]) => classe(id) === 'riverains')).toEqual([]);
+    expect(faces.filter((jet) => jet < min || jet > max).every((jet) => avec[jet - 1][0] === base[jet - 1][0])).toBe(true);
+    const effectifs = (cat: Catalogue) => portionDeLaColonne(colonne, cat)!.entries.map((r) => [r.id, r.max - r.min]);
+    expect(effectifs(SOUS_5E)).toEqual(effectifs(SOUS_4E));
+    expect(colonneDeCarrieres(colonne, SOUS_5E).source?.book).toBe('core-rulebook-5e');
+  });
+
   const tirees = (cat: Catalogue) => carrieresTirables(espece('hauts-elfes', cat), false, cat).map((c) => c.id);
   it('sous cœur 5e, le Mystique se tire et se choisit ; sous cœur 4e, non', () => {
     expect(tirees(SOUS_5E)).toEqual(expect.arrayContaining(['mystique-5e', 'eclaireur-5e', 'herboriste-5e']));
@@ -90,13 +137,13 @@ describe('le choix suit le cœur de la partie', () => {
 });
 
 describe('à la création sous cœur 5e, le jet de carrière engage la Carrière offerte (CRB 013 l.9-13 ; #4968)', () => {
-  /** Le premier jet de carrière d'un Humain qui donne le Soldat. LDB 05 l.214-299 */
-  const SOLDAT = 32;
+  /** Le premier jet de carrière d'un Humain qui donne le Soldat, par cœur. LDB 05 l.237 ; CRB 013 l.98 */
+  const SOLDAT = { '4e': 32, '5e': 96 };
   const premierJet = (sp: string, jet: number, cat: Catalogue) => avecLeJetDeCarriere(withSpecies(newDraft(7, cat), sp), jet, cat);
 
   it('le Soldat tiré engage soldat-5e, avec le gain du premier jet', () => {
-    const d = premierJet('humains-reiklander', SOLDAT, SOUS_5E);
-    const tire = premierJet('humains-reiklander', SOLDAT, SOUS_4E);
+    const d = premierJet('humains-reiklander', SOLDAT['5e'], SOUS_5E);
+    const tire = premierJet('humains-reiklander', SOLDAT['4e'], SOUS_4E);
     expect([tire.careerId, d.careerId]).toEqual(['soldat', 'soldat-5e']);
     expect(gainDeCarriere(d, SOUS_5E)).toEqual(procedureDe(d).carriere.premier);
   });

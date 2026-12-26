@@ -45,7 +45,7 @@ Les règles utilisent une série de mécaniques permettant de modifier les jets 
 
 Si vous souhaitez ajouter des conséquences spécifiques à certains Tests lors d'événements vraiment importants, vous pouvez vous servir, comme base, des méthodes ci-dessus.
 
-
+**RÉSOLUTION DES ACTIONS :** Un Événement ou une Action à l'issue incertaine survient. Sa réussite ou son échec est-il particulièrement important, excitant ou dramatique ?<br>**OUI** : Avez-vous besoin de savoir à quel point le Test a réussi ou échoué ?<br>**OUI, OUI** : **Effectuez un Test spectaculaire.** À quel point avez-vous réussi ou échoué ? Lancez 1d100 et découvrez-le. Voir page 152.<br>**OUI, NON** : **Faites un Test simple.** Avez-vous réussi ? Lancez 1d100 pour obtenir une réponse oui ou non. Voir page 149.<br>**NON** : La décision de la réussite ou de l'échec peut-elle être prise au hasard ?<br>**NON, OUI** : **Faites un Test simple.** Avez-vous réussi ? Lancez 1d100 pour obtenir une réponse oui ou non. Voir page 149.<br>**NON, NON** : Le MJ décide de la réussite ou de l'échec en se basant sur les capacités appropriées de votre Personnage.
 # RÈGLES DU JEU
 
 <span id="page-152-0" data-folio="151"></span>Les règles du jeu établissent une base mutuellement convenue et comprise sur le fonctionnement de **WFJDR**. Importantes car elles permettent que les choses soient justes et démontrent la logique interne du concept. Mais les meilleures expériences de jeu dépendent aussi de vos interactions avec les autres Joueurs. Voici quelques points à considérer pour vous aider à rendre vos parties les meilleures possible :

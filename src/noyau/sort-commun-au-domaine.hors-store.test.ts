@@ -32,6 +32,7 @@ import { zoneSansEffetSur } from './monde/zones';
 import type { Evenement } from './partie';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
@@ -75,7 +76,7 @@ function duel(...domaines: string[]) {
 /** Le Projectile `id` par le chemin du jeu ; rend les Dégâts du Projectile et la cible après son application. */
 function projeter({ mage, cible }: ReturnType<typeof duel>, id: string) {
   const touche = evaluateMissile(mage, cible, sort(id), lance);
-  applyCast(banc.getState, banc.setState, mage, [cible], sort(id), touche, true);
+  applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort(id), touche, true);
   draineCascade(banc.getState);
   return { degats: touche.damage!, cible: banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
 }
@@ -118,7 +119,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   });
 
   it('en mer, Vie : le DR de Focalisation double (MDG 02 l.186)', () => {
-    const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true).dr;
+    const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true, {}).dr;
     expect([focalise('vie'), focalise('feu'), focalise()]).toEqual([6, 3, 3]);
   });
 
@@ -168,7 +169,7 @@ const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.
 const couleurDe = (domaine: string) => findDomainById(domaine)!.couleur;
 const etat = () => banc.getState() as unknown as Jeu;
 /** Lance le sort `id` de `mage` sur `cible`, hors Projectile, à l'issue `issue`. */
-const lancer = ({ mage, cible }: ReturnType<typeof duel>, id: string, issue: CastResult = lance) => applyCast(banc.getState, banc.setState, mage, [cible], sort(id), issue, false);
+const lancer = ({ mage, cible }: ReturnType<typeof duel>, id: string, issue: CastResult = lance) => applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort(id), issue, false);
 
 describe('l’application d’un sort commun lit le Domaine de son lanceur', () => {
   it('l’immunité au Domaine de la Bête arrête celui d’un mage de la Bête, pas celui d’un autre (Middenheim p.115)', () => {

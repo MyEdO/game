@@ -160,6 +160,12 @@ describe('COUR INTÉRIEURE — enclose par le bâtiment, à ciel ouvert, et touj
     expect(zoneDefects(courScene([]))).toEqual([]);
   });
 
+  it('un lieu nommé sans présentation n’est pas une zone du plan : une scène qui n’a que lui ne rend aucun verdict (MyEdO/game#5215)', () => {
+    const scene = courScene(['2,2', '3,2', '4,2']);
+    const lieu: SceneEffectZone = { id: 'puits', label: 'Le puits', area: { kind: 'rect', x: 1, y: 1, w: 2, h: 2 }, z: 0 };
+    expect(scenePlanDefects({ ...scene, effectZones: [lieu] })).toEqual(scenePlanDefects({ ...scene, effectZones: [] }));
+  });
+
   it('elle reste SOUMISE aux contrôles : une dalle sans appui posée au-dessus d’elle est signalée « étage au-dessus du dehors »', () => {
     const dehors = auditZoneCoverage(courScene(['2,2', '3,2', '4,2']), 1, 0).filter((d) => d.family === 'etage-sur-exterior');
     expect(dehors.map((d) => `${d.x},${d.y}`)).toEqual(['2,2', '3,2', '4,2']);

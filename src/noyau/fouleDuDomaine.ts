@@ -18,6 +18,7 @@ import { sceneFearSources } from './encounterPsychFlow';
 import type { Jeu } from './etat';
 import { sceneDuLieu } from './magieDuLieu';
 import { distanceDeCombat } from './monde/lineOfSight';
+import type { Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 
 type Foule = NonNullable<EntreeDuDataset<'domains'>['castBonus']>;
@@ -30,17 +31,21 @@ interface ApportDeLaFoule { mod: number; dr: LigneDeDR[]; sources: LigneDeSource
 
 const membreDe = (c: Combatant, groupe: string, cat: Catalogue): boolean => groupMatch(groupe, groupesDe(c, cat), cat);
 
+/** La distance de `lanceur` à `c`, sans fin d'une altitude à l'autre. LDB 85 l.437 */
+const distanceDuLanceur = (scene: Scene | null, lanceur: Combatant, c: Combatant, cat: Catalogue): number =>
+  ((c.altitude ?? 0) === (lanceur.altitude ?? 0) ? distanceDeCombat(scene, lanceur, c, cat) : Infinity);
+
 /** Les autres que `lanceur`, chacun à sa distance de lui : les combattants, ou hors combat le groupe, à ses côtés, et les
  *  personnages de la scène. */
 function autresPresents(s: Jeu, lanceur: Combatant, cat: Catalogue): { c: Combatant; distance: number }[] {
   const { battle } = s;
   const autres = (tous: readonly Combatant[]): Combatant[] => tous.filter((c) => c.id !== lanceur.id);
-  if (battle) return autres(battle.combatants).map((c) => ({ c, distance: distanceDeCombat(s.scene, lanceur, c, cat) }));
+  if (battle) return autres(battle.combatants).map((c) => ({ c, distance: distanceDuLanceur(s.scene, lanceur, c, cat) }));
   const scene = sceneDuLieu(s);
   const ici = { ...lanceur, pos: s.partyPos };
   return [
     ...autres(s.party).map((c) => ({ c, distance: 0 })),
-    ...(scene ? autres(sceneFearSources(s, accueilDuGroupe(s))) : []).map((c) => ({ c, distance: distanceDeCombat(scene, ici, c, cat) })),
+    ...(scene ? autres(sceneFearSources(s, accueilDuGroupe(s))) : []).map((c) => ({ c, distance: distanceDuLanceur(scene, ici, c, cat) })),
   ];
 }
 
@@ -67,7 +72,7 @@ function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, rayon }: Foule, cat:
   if (!('etat' in compte) || !lanceur.pos) return 0;
   const portee = porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(s.scene));
   return (s.battle?.combatants ?? [])
-    .filter((c) => c.pos && !isOutOfAction(c, cat) && distanceDeCombat(s.scene, lanceur, c, cat) <= portee)
+    .filter((c) => c.pos && !isOutOfAction(c, cat) && distanceDuLanceur(s.scene, lanceur, c, cat) <= portee)
     .reduce((n, c) => n + stacks(c, compte.etat, cat), 0);
 }
 

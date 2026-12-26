@@ -7,16 +7,20 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { rangeesDesSites, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import { rangee } from '../data/schemas/defs/sites';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { COMBAT_DE_ROUTE } from './tourDeCampagne.testkit';
-import type { WorldMap } from './worldMap';
+import type { MapPlace, WorldMap } from './worldMap';
 
-/** Les rangées de fixture : le dé de la table livrée (d100) les tire, la dernière ouverte. */
+/** La table de sites de fixture. */
+export const TABLE_DES_RUINES = idDeFixture('tableDeSites', 'table-fixture-ruines');
+/** Les rangées de fixture : le dé de leur table (d100) les tire, la dernière ouverte. */
 export const RANGEES = {
   /** Une fouille sans Test ni jour. */
   profanee: 'site-fixture-profanee',
@@ -79,6 +83,14 @@ export const rangeesDeFixture = (rangees: readonly unknown[]) => rangees.map((r)
   return lu.data;
 });
 
+/** Pose la table de sites de fixture aux rangées que `suivant` tire de celles qu'elle porte, pour chaque test du fichier. */
+export function poserLesRangees(suivant: (rangees: RangeeDeSite[]) => readonly unknown[]): void {
+  poserLeDataset('tablesDeSites', () => [{
+    id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de fixture', source: SOURCE, borneHauteOuverte: true, die: { n: 1, sides: 100 },
+    entries: rangeesDeFixture(suivant(rangeesDesSites(catalogueDuProcessus()).map((r) => r.rangee))),
+  }]);
+}
+
 /** Pose les règles que désignent les Activités de la table des sites de fixture, ses Activités, ses objets et leurs
  *  conséquences, puis la table, pour chaque test du fichier. */
 export function poserLaTableDesSites(gardes = false): void {
@@ -86,24 +98,24 @@ export function poserLaTableDesSites(gardes = false): void {
   poserLeDataset('regles', (livre) => [...livre, ...[REGLE_DU_SITE, ...Object.values(CONSEQUENCES)].map((id) => ({ id, type: 'regles', label: id, descRef: ADRESSE, source: SOURCE }))] as typeof livre);
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
-  poserLeDataset('citesTemples', () => rangeesDeFixture([
+  poserLesRangees(() => [
     { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
     { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
     { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
     { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.defense, FOUILLES.aTestRepetable], repetable: true },
-  ]));
+  ]);
 }
 
 /** Le comptoir de la guilde et les ruines à site, à 4 km à pied. */
 export const [COMPTOIR, RUINES] = ['comptoir', 'ruines'].map((id) => lieuDeTest(`expedition-${id}`));
 export const ROUTE = 'route-des-ruines';
 
-/** La carte du comptoir et des ruines, au site `site`, la route fixant `etapes` Étapes si elles sont données. */
-export const carteAuSite = (site: { rangee?: string }, etapes?: number): WorldMap => ({
+/** La carte du comptoir et des ruines, au site `site`, tiré de la table de fixture sans rangée connue, la route fixant `etapes` Étapes si elles sont données. */
+export const carteAuSite = (site: NonNullable<MapPlace['site']> = {}, etapes?: number): WorldMap => ({
   id: 'carte-de-l-expedition', label: 'Carte de l’expédition',
   places: [
     { id: COMPTOIR, label: 'Comptoir', pos: { x: 0, y: 0 }, scene: { id: `scene-${COMPTOIR}` }, tenant: { faction: { id: GUILDE } } },
-    { id: RUINES, label: 'Ruines', pos: { x: 10, y: 0 }, scene: { id: `scene-${RUINES}` }, site },
+    { id: RUINES, label: 'Ruines', pos: { x: 10, y: 0 }, scene: { id: `scene-${RUINES}` }, site: site.rangee || site.table ? site : { ...site, table: { id: TABLE_DES_RUINES } } },
   ],
   routes: [{ id: ROUTE, a: { id: COMPTOIR }, b: { id: RUINES }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE, ...(etapes === undefined ? {} : { etapes, provenances: { etapes: { maison: 'Route de fixture.' } } }) }],
 });

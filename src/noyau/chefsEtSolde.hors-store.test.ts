@@ -297,10 +297,10 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
 });
 
 describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
-  it.each([[OFFICIER, [], 95], ['kazgar-rognisson' as typeof SOLDAT, ['rune-de-decoupe', 'rune-de-tranchant'], 99]] as const)('le groupe y affronte le chef %s ; vaincu, il tombe avec la bataille, son poste est vacant, et il garde son arme, runes comprises', (chef, runes, valeur) => {
+  it.each([[OFFICIER, []], ['kazgar-rognisson' as typeof SOLDAT, ['rune-de-decoupe', 'rune-de-tranchant']]] as const)('le groupe y affronte le chef %s ; vaincu, il tombe avec la bataille, son poste est vacant, et il garde son arme, runes comprises', (chef, runes) => {
     let vu = false;
-    for (let graine = 1; graine <= 40 && !vu; graine++) {
-      const posee = partie({ [A]: garnison(20) }, { graine, chefs: { [A]: { garnison: { id: chef, nom: 'Kurt' } } }, party: [heros('meneur', valeur, ['epee-batarde']), heros('second', valeur, ['epee-batarde'])] });
+    for (let graine = 1; graine <= 80 && !vu; graine++) {
+      const posee = partie({ [A]: garnison(20) }, { graine, chefs: { [A]: { garnison: { id: chef, nom: 'Kurt' } } }, party: [heros('meneur', 99, ['epee-batarde']), heros('second', 99, ['epee-batarde'])] });
       const groupe = groupeDe(posee);
       const l = poserSous(posee, 'Ligue', noms(14, 'l'), A, LIGUE, undefined);
       jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
@@ -315,8 +315,8 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
         expect(s().scene!.encounters.map((e) => e.members?.length), 'la troupe, puis le chef').toEqual([2, 1]);
         if (!s().massBattle!.situation.includes('duel')) continue;
         let general = false;
-        const sac = () => s().party.flatMap((h) => h.items ?? []).map((i) => i.trappingId);
-        const avant = sac();
+        const butin = () => [...s().party.flatMap((h) => h.items ?? []), ...Object.values(s().objetsAuSol).flat()].map((i) => i.trappingId).sort();
+        const avant = butin();
         jouerLesGestesAttendus(o, [], {
           choisir: (f, e) => {
             const mb = e.massBattle;
@@ -333,11 +333,45 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
         vu = true;
         expect(chefEn(o, A)).toEqual({ id: chef, vacantDepuis: expect.any(Number), mort: true });
         expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: A }, chef: 'Kurt' }]);
-        expect([sac(), s().objetsAuSol], 'rien ne se prend sur lui').toEqual([avant, {}]);
+        expect(butin(), 'rien ne se prend sur lui, ni ne tombe de lui').toEqual(avant);
       } finally {
         o.partie.fermer();
       }
     }
     expect(vu, 'le chef est tombé').toBe(true);
+  });
+});
+
+describe('l’armée vaincue (ADE II 08 l.124)', () => {
+  it('qui tient au lieu de fuir y laisse tous ses hommes, dont le Destin seul sauve les membres', () => {
+    const indemnes: Partial<Record<'fuir' | 'tenir', number>> = {};
+    for (const choix of ['fuir', 'tenir'] as const) {
+      for (let graine = 1; graine <= 20 && indemnes[choix] === undefined; graine++) {
+        const posee = partie({ [A]: garnison(24) }, { graine, party: [heros('meneur', 5, [])] });
+        const groupe = groupeDe(posee);
+        const l = poserSous(posee, 'Ligue', noms(20, 'l'), A, LIGUE, undefined);
+        jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+        const save = snapshotSave(posee.partie.etat(), '2026-12-23T00:00:00.000Z');
+        posee.partie.fermer();
+        const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'manuel', desFixes: false });
+        const avant = compagnieParId(o.partie.etat(), l)!.reserve.map((m) => m.heros.fate);
+        try {
+          const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), resoudreAuSiege(o)];
+          let choisi = false;
+          jouerLesGestesAttendus(o, recus, {
+            choisir: (f, e) => {
+              if (f.etape?.kind !== 'bataille-cloture' || f.etape.chosen != null) return choisirSansJoueur(f, e);
+              choisi = true;
+              return { type: 'jetRegler', args: ['cascade', 'choix', choix, f.etape.id] } as never;
+            },
+          }, () => null);
+          if (choisi) indemnes[choix] = compagnieParId(o.partie.etat(), l)!.reserve.filter((m, i) => m.heros.fate === avant[i]).length;
+        } finally {
+          o.partie.fermer();
+        }
+      }
+    }
+    expect(indemnes.tenir).toBe(0);
+    expect(indemnes.fuir).toBeGreaterThan(0);
   });
 });

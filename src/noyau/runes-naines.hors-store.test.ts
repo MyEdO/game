@@ -1,5 +1,5 @@
 /** Les runes naines d'arme et d'armure du catalogue, une par famille d'effet, jouées par le noyau. DPG 34 l.11-173 ;
- *  MDG 06 l.249-255 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
+ *  MDG 06 l.251-257 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -29,6 +29,7 @@ import { applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune`, l'argument `arg` à chacun. */
@@ -65,7 +66,7 @@ function frapper(a: Combatant, c: Combatant, res: AttackResult, de: number) {
     battle: { combatants: [a, c], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(deFixe(de)));
-  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res);
+  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 50, () => de);
   return { etapes, cible: banc.getState().battle!.combatants.find((x) => x.id === c.id)! };
 }
@@ -78,11 +79,11 @@ describe('les runes répétables d’une arme se cumulent (DPG 33 l.19)', () => 
     const blinde = () => cible({ armour: { tete: 7, corps: 7, brasG: 7, brasD: 7, jambeG: 7, jambeD: 7 } });
     expect(ecarts('rune-de-tranchant', (c) => attaquer(c, blinde(), 1).woundsLost!)).toEqual([2, 6]);
   });
-  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 06 l.255)', () => {
+  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 06 l.257)', () => {
     expect(ecarts('rune-de-frappe', (c) => attaquer(c, cible(), 12).attackerDetail!.target)).toEqual([10, 30]);
     expect(ecarts('rune-de-frappe', (c) => effectiveChar(c, 'capacite-de-combat', cat))).toEqual([0, 0]);
   });
-  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.251)', () => {
+  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.253)', () => {
     expect(ecarts('rune-de-vitesse', (c) => initiativeEnCombat(c, [c], cat))).toEqual([10, 30]);
     expect(ecarts('rune-de-vitesse', (c) => effectiveChar(c, 'initiative', cat))).toEqual([0, 0]);
   });
@@ -268,7 +269,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     const parTir = (n: number, force = 60) => {
       const a = porteur(grave('epee'), { characteristics: { 'capacite-de-tir': 60, force } as Combatant['characteristics'] });
       const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as never;
-      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, false, sous).woundsLost!;
+      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, sous).woundsLost!;
     };
     const parSort = (id: string, n: number) => evaluateMissile(cible(), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), { ...entreeDe('spells', id, sous)!, damage: 10 } as never, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, 'jambeG', 0, sous).woundsLost!;
     const enMelee = (n: number) => coup(arme('epee'), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), [12]).woundsLost!;

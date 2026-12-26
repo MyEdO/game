@@ -244,7 +244,7 @@ Ainsi périt Kistiane Brockdorf, druidesse de l'Ordre de Jade. Ma bien-aimée, e
 *Un rat ogre « modifié par Skryre », pas encore au point pour une « production » à grande échelle.*
 
 <span id="page-98-0" data-folio="96"></span>
-<span id="page-99-0" data-folio="97"></span>
+<span id="page-99-0" data-folio="97"></span>**APPENDICES**<br>Précieuses entrailles – 98<br>Potions et onguents – 103<br>Armes et armures – 112<br>Objets magiques – 115<br>Postface – 118<br>Expéditions prévues – 120<br>Personnages prétirés – 122<br>Traits de créatures – 134
 
 
 <span id="page-100-0" data-folio="98"></span>
@@ -272,8 +272,8 @@ Les règles qui régissent les créatures chassées pour leur chair sont déjà 
 
 Qu'est-ce qui fait que les entrailles d'un monstre sont précieuses ? Eh bien, tout dépend de plusieurs facteurs : la rareté de l'animal, les propriétés de ses organes, le danger de la chasse, la logistique de la conservation et du transport... Cependant, il ne faut pas oublier que la plupart des gens n'ont jamais croisé de véritable monstre. Ils peuvent se raconter des histoires improbables autour du feu, peut-être même aller au zoo, mais pour ce qui est d'en voir un à l'état sauvage et d'en sortir vivant ? Aucune chance que ça se produise. Ainsi, quand un alchimiste érudit, fort de tous ses titres prestigieux et de ses concoctions mystérieuses, affirme à un roturier avec des légendes plein la tête que le foie d'une cockatrice guérira tous ses maux, croyez-vous que celui-ci va demander des explications ? D'autant que certains de ces alchimistes seraient bien incapables de faire la différence entre une corne de rhinox et leur propre nez, mais là n'est pas la question. Les gens sont prêts à payer une fortune pour un remède mythique, et les monstres sont des mythes sur pattes.
 
-<span id="page-101-0" data-folio="99"></span>
-### **Qu'est-ce que ça vaut ?**
+### <span id="page-101-0" data-folio="99"></span>**Qu'est-ce que ça vaut ?**
+*Attention à ne pas se laisser emporter par l'appât des propriétés arcaniques. Elles promettent bien des richesses, mais nombre de mes contemporains ont sombré dans la pauvreté, la folie ou pire après avoir tenté vainement de prélever de la magie sur des cadavres de créatures. En revanche, le venin mortel, le cuir de qualité, les sucs gastriques puissants et les griffes acérées sont autant de valeurs sûres.*
 
 #### **Coût de base**
 
@@ -383,6 +383,7 @@ Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les par
 |                                       |              | Énorme                                       | Menaçante                  | 10 CO        | 19       |                                                                                                                 |
 | Vieux Dos-de-pus                      |              |                                              |                            |              |          | Frénésie                                                                                                        |
 | Vouivre                               | Rare         | Énorme                                       | Menaçante                  | 2 CO         | 32       | Le venin de sa queue serait capable de tuer n'importe<br>quelle créature                                        |
+| Wyrm des mers                         | Exotique     | Énorme                                       | Menaçante                  | 6 CO         | 88       | Toucher un wyrm des mers permet de dissiper toute illusion                                                      |
 
 <span id="page-103-0" data-folio="101"></span>
 ### **Degré de conservation**

@@ -34,7 +34,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
   const paDuProfil = (traits: TraitInstance[]) =>
     tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt({ armour: emptyArmour(), traits }, loc, catalogueDuProcessus()));
 
-  it('Moritz (MCLB 02 l.698) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
+  it('Moritz (MCLB 02 l.699) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
     const moritz = findCreatureById('moritz-valgeir')!;
     expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char), tirerLaFourchette))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
   });
@@ -62,7 +62,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('une Possession de tir : arme COMPLÈTE du catalogue (Dégâts, Portée, Groupe, identité, mains), la cible atteignable', () => {
     const w = parPossession('arc')!;
     expect([w.label, w.type, formeResolue(w, catalogueDuProcessus()), w.damage, w.range, w.subType, w.trappingId, w.hands]).toEqual(['Arc', 'distance', 'arc', { plusBF: true, flat: 3 }, 50, 'arc', 'arc', 2]);
-    expect(rangeBandId(10, effectiveWeaponRange(w, undefined, 3)!, 2)).not.toBeNull(); // 10 cases = 20 m ≤ 50 m
+    expect(rangeBandId(10, effectiveWeaponRange(w, undefined, 3)!, 2, {}, {})).not.toBeNull(); // 10 cases = 20 m ≤ 50 m
   });
 
   it('une Possession de mêlée : type, Dégâts, Allonge du catalogue, `range` null (profil projeté, aucune Portée) ; la Recharge d’une arbalète (LDB 62 l.333)', () => {
@@ -169,7 +169,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     return renderWeaponsFromTraits(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette), undefined, catalogueDuProcessus());
   };
 
-  it('Vrisk Gratte-le-fer « Arme (Épée) +12 » : une Arme simple (LDB 62 l.127 ; MDG 16 l.499)', () => {
+  it('Vrisk Gratte-le-fer « Arme (Épée) +12 » : une Arme simple (LDB 62 l.127 ; MDG 16 l.501)', () => {
     const w = armesDe('vrisk-gratte-le-fer').find((a) => a.trappingId === 'arme-simple')!;
     expect([w.type, w.reach, w.qualities, w.damage]).toEqual(['melee', 'Moyenne', [], { plusBF: false, flat: 12, bfInclus: true }]);
   });

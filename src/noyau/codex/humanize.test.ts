@@ -171,7 +171,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
   });
 });
 
-describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.142)', () => {
+describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => {
   it('la phrase dit la Portée de l’op', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'langue-prehensile', value: 5, range: 12 } }, CAT)).toBe('gagne le Trait Langue préhensile +5 (12)');
   });
@@ -208,6 +208,7 @@ describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', ()
   it('les lieux tenus, la tête et les membres vivants, affirmés et niés', () => {
     const cat = catalogueDesFactions();
     const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
+    expect(dites({ kind: 'factionDuGroupe', faction: { id: GUILDE } })).toEqual(['la bande est de la faction La guilde', 'la bande n’est pas de la faction La guilde']);
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
     expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
     expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);

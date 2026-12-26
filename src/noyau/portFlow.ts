@@ -21,6 +21,9 @@ import type { Combatant } from '../engine/types';
 import type { LancerUnDe } from '../engine/dice';
 import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
+import { materielDeBord } from '../engine/feuDeCoque';
+import { fixerLUsureDuMateriel } from './incendieDeCoque';
+import { regarnirLesPieces } from './monde/coqueDeCampagne';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
@@ -52,7 +55,7 @@ import {
 import { toBrass, fromBrass, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
 import {
   payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, perHead,
-  porteursDeLaCotisation, type EtatDesConditions,
+  beneficiairesDeLaCotisation, porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
@@ -208,9 +211,9 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
 }
 
 /** Devis d'achat d'une cargaison à l'escale, AVANT Marchandage (après, au Marchandage consigné de l'offre) : Enc retenu (défaut : l'offre dans la place
- *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.75), estimation, PLANCHER
+ *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.77), estimation, PLANCHER
  *  au meilleur Marchandage possible du groupe (`remiseMaximaleDeMarchandage`), entrée en surcharge
- *  (MDG 12 l.70-75), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
+ *  (MDG 12 l.72-77), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
  *  le jet ; entre le plancher et le prix, elle se juge après le jet (`decisionDAchatAuPort`). SOURCE UNIQUE de
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
@@ -314,8 +317,8 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
- *  plafond DUR de surcharge (MDG 12 l.75), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
- *  insuffisante), la surcharge (MDG 12 l.70-75). SOURCE UNIQUE de l'annonce, de l'applier
+ *  plafond DUR de surcharge (MDG 12 l.77), le prix (MDG 15 l.319-349), le refus (offre disparue, cale pleine, bourse
+ *  insuffisante), la surcharge (MDG 12 l.72-77). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
 function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
@@ -446,7 +449,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = perHead(s.party, prix);
+  const credits = perHead(beneficiairesDeLaCotisation(s), prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, vessel, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -756,13 +759,30 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
   });
 }
 
+/** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
+ *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.412-426 */
+const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
+  const { perdues, munitions } = regarnirLesPieces(vessel, quantites, cat);
+  const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
+    (max ? [{ categorie: 'trappings', id, max, prix: priceToMoney(entreeDe('trappings', id, cat)?.price ?? null) }] : []);
+  return [
+    ...materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, cat)
+      .flatMap(({ objet, usages, total, restants }) => objets(objet, Math.ceil((total - restants) / usages))),
+    ...[...perdues].map(([id, max]): MaterielARemplacer => ({ categorie: 'siegeEngines', id, max, prix: garanti(entreeDe('siegeEngines', id, cat), id, 'pièce de série').price })),
+    ...[...munitions].flatMap(([id, max]) => objets(id, max)),
+  ];
+};
+
+/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.412-426 */
+export type MaterielARemplacer = { prix: Money; max: number } & ({ categorie: 'trappings'; id: Id<'trapping'> } | { categorie: 'siegeEngines'; id: Id<'engin'> });
+
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
- *  tonneaux d'eau douce au prix du catalogue et `carburants` (`carburantsAchetables`), dans un lieu qui commerce
- *  (`commerceDuLieu`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
+ *  tonneaux d'eau douce au prix du catalogue, et, dans un lieu qui commerce (`commerceDuLieu`), le matériel de bord et
+ *  l'armement (`materielARemplacer`), prises dans `quantites`, et `carburants` (`carburantsAchetables`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
- *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43 */
+ *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43, l.79 */
 export interface DevisDAvitaillement {
-  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
+  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; materiel: MaterielARemplacer[]; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
   refus: RaisonDuRefus | null; refusDuCarburant: RaisonDuRefus | null;
 }
 
@@ -772,43 +792,57 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const { id } = navigationMaritime(cat).longsVoyages.tonneauDeCale;
   const tonneau = priceToMoney(garanti(entreeDe('trappings', id, cat), id, 'objet de cale').price ?? null);
   const vivres = vessel ? vivresAchetables(vessel, facteurDuPrixDesAliments(s), cat) : [];
+  const materiel = vessel ? materielARemplacer(vessel, quantites, cat) : [];
   const demandes = (Object.entries(quantites) as [Id<'trapping'>, number][]).map(([id, n]) => {
-    const prix = vivres.find((v) => v.id === id)?.prix;
-    return { id, n, brass: prix && toBrass(prix) };
+    const piece = materiel.find((m) => m.id === id);
+    const prix = piece && n > piece.max ? undefined : (piece ?? vivres.find((v) => v.id === id))?.prix;
+    return { id, n, deBord: !!piece, brass: prix && toBrass(prix) };
   });
   const enVente = vessel ? carburantsAchetables(s, vessel, cat) : [];
   const pleins = (Object.entries(carburants) as [Id<'cargo'>, number][]).map(([id, n]) => ({ id, n, prixGold: enVente.find((c) => c.id === id)?.prixGold }));
-  const rations = demandes.reduce((sum, { n }) => sum + n, 0);
+  const rations = demandes.reduce((sum, { n, deBord }) => sum + (deBord ? 0 : n), 0);
+  const pieces = demandes.reduce((sum, { n, deBord }) => sum + (deBord ? n : 0), 0);
   const enc = pleins.reduce((sum, { n }) => sum + n, 0);
   const horsVente = demandes.find(({ n, brass }) => n > 0 && brass === undefined)?.id;
   const total = fromBrass(demandes.reduce((sum, { n, brass }) => sum + n * (brass ?? 0), 0) + tonneaux * toBrass(tonneau) + pleins.reduce((sum, { n, prixGold }) => sum + Math.round(n * (prixGold ?? 0) * PA_PER_CO), 0));
-  const refusAliments = demandes.some(({ n, brass }) => n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
+  const refusAliments = demandes.some(({ n, deBord, brass }) => !deBord && n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
   const horsSoute = pleins.find(({ n, prixGold }) => n > 0 && prixGold === undefined)?.id;
   const lieu = lieuDuGroupe(s);
   const refusDuCarburant = refusAQuai(s)
     ?? (lieu && !commerceDuLieu(lieu, conditionCtxDe(s)) ? { motif: 'sansCommerce', qui: dataLabel(lieu.label) } : null);
-  const refus = (enc > 0 ? refusDuCarburant : null) ?? (rations + tonneaux > 0 || enc === 0 ? refusDeGesteAQuai(s) : null) ?? (!vessel ? { motif: 'sansNavire' }
-    : [tonneaux, ...demandes.map(({ n }) => n), ...pleins.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux + enc === 0 ? { motif: 'avitaillementVide' }
+  const refus = (enc + pieces > 0 ? refusDuCarburant : null) ?? (rations + tonneaux > 0 || enc + pieces === 0 ? refusDeGesteAQuai(s) : null) ?? (!vessel ? { motif: 'sansNavire' }
+    : [tonneaux, ...demandes.map(({ n }) => n), ...pleins.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux + enc + pieces === 0 ? { motif: 'avitaillementVide' }
     : horsSoute !== undefined ? { motif: 'carburantHorsVente', cargaison: { id: horsSoute } }
     : enc > encEmbarquable(s, cat) ? { motif: 'calePleine' }
     : horsVente !== undefined ? { motif: 'vivreHorsVente', vivre: { id: horsVente } }
     : rations > 0 && vessel.provisions == null ? { motif: 'vivresSansSuivi' }
     : tonneaux > 0 && vessel.waterLitres == null ? { motif: 'eauSansSuivi' }
     : refusAliments ?? refusDuMontant(s, total));
-  return { vivres, tonneau, carburants: enVente, total, refus, refusDuCarburant };
+  return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
+}
+
+/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.412-426 */
+function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
+  const { vessel, catalogue } = get();
+  if (!vessel) return;
+  fixerLUsureDuMateriel(get, set, {
+    ...(vessel.materielUse ? { materielUse: Object.fromEntries(materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, catalogue)
+      .map(({ objet, usages, total, restants }) => [objet, Math.max(0, total - restants - (quantites[objet] ?? 0) * usages)])) } : {}),
+    ...(vessel.pieces ? { pieces: regarnirLesPieces(vessel, quantites, catalogue).pieces } : {}),
+  });
 }
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
- *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison. Renvoie le journal.
- *  MDG 14 l.238-252 ; MDG 15 l.261 ; EER 014 l.43 */
+ *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison, chaque article à son matériel de bord ou à l'armement. Renvoie le journal.
+ *  MDG 14 l.238-252 ; MDG 15 l.261 ; EER 014 l.43, l.79 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
   const debits = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement' }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
-  const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
+  remplacerLeMateriel(get, set, quantites);
   const source = { libelle: t('ecran.escale.avitailler') };
   const lines = [
-    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id, source)),
+    ...devis.vivres.flatMap(({ id }) => (quantites[id] ? ajouterDesRations(get, set, quantites[id], id, source) : [])),
     ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux, source) : []),
     ...devis.carburants.flatMap(({ id, prixGold }) => {
       const enc = carburants[id];

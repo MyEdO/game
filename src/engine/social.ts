@@ -11,6 +11,7 @@ import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
+import { evalCondition } from './flowCore';
 import { groupMatch } from './groups';
 import { echelonAuDessusDe } from './combatFeatures/dispatch';
 import { effetsAgissants, passifsPosesSur } from './suspension';
@@ -26,8 +27,11 @@ export interface PorteurDeStatut extends PorteurDeNiveaux {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut TENU : celui du Niveau de sa Carrière (`niveauTenu`), brique d'`actorStatus`. LDB 08 l.9 */
-export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
+/** Statut TENU : celui du Niveau de sa Carrière (`niveauTenu`), ou celui de `statutSous` pour un personnage bâti qui en
+ *  remplit la condition ; brique d'`actorStatus`. LDB 08 l.9 ; HEPG 44 l.211 */
+export function statutTenu(c: PorteurDeStatut | Combatant, cat: Catalogue = catalogueDuProcessus()): Status {
+  const sous = entreeDe('careers', c.career, cat)?.statutSous;
+  if (sous && 'skills' in c && evalCondition(sous.when, { flags: {}, gameTime: 0, party: [c] }, cat)) return sous.statut;
   return niveauTenu(c, cat)?.status ?? STATUT_SANS_CARRIERE;
 }
 
@@ -203,7 +207,7 @@ export type StatutDesGains = Status & { impose?: true };
  *  deux (`statutAuMoins`). PUR. LSS 41 l.9 */
 export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
 
-/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.151-159 */
+/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.162-170 */
 export const drDuCapricieux = (de: number, cat: Catalogue = catalogueDuProcessus()): number =>
   findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), de).dr;
 

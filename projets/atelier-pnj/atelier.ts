@@ -447,7 +447,7 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
  *  MyEdO/game#5883 */
 export const ficheDIndividuNomme = (ent: SceneEntity): boolean => ficheNommee(ent, () => undefined, catalogue());
 
-/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.108) si `oui`, tirées sur la graine
+/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.109) si `oui`, tirées sur la graine
  *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */
 export function varie(ent: SceneEntity, oui: boolean, graine?: number): SceneEntity {
   const tire = auCombat(ent, 'randomChars', oui ? true : undefined);
@@ -1267,7 +1267,7 @@ function sansLesSortsHorsListes(ent: SceneEntity): SceneEntity {
   return auxSorts(ent, choisis.filter((id) => { const sp = entreeDe('spells', id, catalogue()); return sp && listes.some((l) => l.admet(sp)); }));
 }
 
-/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.680), retiré s'il est vide. MyEdO/game#5816 */
+/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.681), retiré s'il est vide. MyEdO/game#5816 */
 export const auDomaine = (ent: SceneEntity, domaine: string): SceneEntity => sansLesSortsHorsListes(auxTalentsDeLanceur(ent, talentsDeLanceur(TALENTS_DU_DOMAINE), domaine));
 /** `ent` au Dieu `dieu` (Béni, Invocation), Béni ajouté s'il ne tient ni l'un ni l'autre, ses sorts choisis qu'aucune
  *  liste n'admet plus retirés ; ses Bénédictions sont celles que la fiche donne à Béni (LDB 10, Béni). MyEdO/game#5816 */

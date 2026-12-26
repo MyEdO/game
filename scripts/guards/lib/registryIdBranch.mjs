@@ -95,7 +95,7 @@ export const EQUALITY_OPS = new Set([
 /**
  * Mots RÉSERVÉS du vocabulaire `GameOp` (`src/engine/ops.ts`) — liste FERMÉE, tenue à la main :
  *  - `''` : sentinelle « pas d'id ».
- * Une valeur réservée NOMMÉE par une constante du moteur (`SELF_REF`, `src/engine/ops.ts`) n'y entre
+ * Une valeur réservée NOMMÉE par une constante du moteur (`SELF_REF`, `src/engine/flowCore.ts`) n'y entre
  * pas : le code la lit par sa constante, et son littéral comparé à un id est compté comme tout autre.
  * Un littéral de cette liste ne DÉSIGNE aucune entrée : le comparer n'est pas un branchement par id.
  * Toute entrée de plus se mesure sur `ops.ts` ET sur les registres avant d'être ajoutée ici.

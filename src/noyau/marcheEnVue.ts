@@ -42,7 +42,7 @@ import { garanti } from '../lib/garanti';
 export interface PorteurEnVue { id: string; nom: string; libre: number; capacite: number; icone?: IconId }
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
- *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.70-75). */
+ *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.72-77). */
 export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: RaisonDuRefus | null }
 
 /** Une offre du marché : son id, son nom, la nature de sa contrebande (`null` : légale), son Enc disponible, son prix de base par Enc, la qualité révélée
@@ -194,7 +194,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,
     milieu: 'market' in local ? { geste: { verbe: 'chercherLaContrebande', args: [] }, refus: refusDeChercherLaContrebande(s, cat) } : null,
     porteurs: formule.porteurs(s, cat).map(enVue),
-    bourse: totalDesBourses(s.party),
+    bourse: totalDesBourses(porteursDeLaCotisation(s)),
     offres: formule.offres(s).map((o): OffreEnVue => ({
       id: o.id, nom: o.label, nature: nature(o.nature), ...iconeDe(o.cargoId), dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,

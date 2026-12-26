@@ -217,6 +217,33 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     const fn = resolvedSymbol(call.expression)?.declarations?.[0]?.resolve()
     return !!fn && ts.isFunctionDeclaration(fn) && norm(resolve(fn.getSourceFile().fileName)) === norm(resolve(root, 'src/lib/garanti.ts'))
   }
+  // Les appels de chaque fonction nommée, leurs symboles demandés en un lot par nom.
+  const appels = new Map()
+  const appelsDe = name => {
+    if (!appels.has(name)) {
+      const duNom = calls.get(name.text) ?? []
+      checker.getSymbolAtLocation(duNom.map(c => c.expression))
+      const symbol = resolvedSymbol(name)
+      appels.set(name, duNom.filter(c => resolvedSymbol(c.expression) === symbol))
+    }
+    return appels.get(name)
+  }
+  /** L'identifiant dont part la chaîne d'accès `node`, `null` sans lui. */
+  const baseDe = node => {
+    let n = node
+    while (n && (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isAsExpression(n) || ts.isTypeAssertion(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n))) n = n.expression
+    return n && ts.isIdentifier(n) ? n : null
+  }
+  /** Demande au `TypeChecker`, en un lot, ce que lira `origin` aux bases des expressions `noeuds` : leur symbole, et le
+   *  type de celles qui nomment un paramètre dès qu'une vue typée est relevée (`typedOrigins`). */
+  const demanderLesBases = noeuds => {
+    const bases = [...new Set(noeuds.map(baseDe).filter(Boolean))]
+    if (!bases.length) return
+    const symboles = checker.getSymbolAtLocation(bases)
+    if (typedOrigins.size === 0) return
+    const parametres = bases.filter((_, i) => { const d = symboles[i]?.declarations?.[0]?.resolve(); return d && ts.isParameterDeclaration(d) })
+    if (parametres.length) checker.getTypeAtLocation(parametres)
+  }
   const originCache = new Map()
   const origin = (node, seen = new Set()) => {
     if (originCache.has(node)) return originCache.get(node)
@@ -260,9 +287,10 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
         const fn = d.parent
         const name = fn.name ?? (ts.isVariableDeclaration(fn.parent) ? fn.parent.name : null)
         if (name && ts.isIdentifier(name)) {
-          const symbol = resolvedSymbol(name)
           const index = fn.parameters.indexOf(d)
-          const origins = (calls.get(name.text) ?? []).filter(c => resolvedSymbol(c.expression) === symbol).map(c => origin(c.arguments[index], seen)).filter(Boolean)
+          const recus = appelsDe(name).map(c => c.arguments[index])
+          demanderLesBases(recus)
+          const origins = recus.map(argument => origin(argument, seen)).filter(Boolean)
           if (origins.length && origins.every(o => JSON.stringify(o) === JSON.stringify(origins[0]))) return origins[0]
         }
       }
@@ -337,21 +365,20 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     }
     return null
   }
-  // Toute chaîne d'accès lue remonte à son identifiant de base : leurs symboles se demandent en un lot par fichier.
-  if (lectures) for (const file of program.getSourceFileNames()) {
-    if (!retained.has(norm(resolve(file)))) continue
-    const bases = []
-    const collect = node => {
-      if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && ts.isIdentifier(node.expression)) bases.push(node.expression)
-      node.forEachChild(collect)
-    }
-    collect(program.getSourceFile(file))
-    if (bases.length) checker.getSymbolAtLocation(bases)
-  }
     const scan = () => {
     for (const file of program.getSourceFileNames()) {
       if (!retained.has(norm(resolve(file)))) continue
       const sf = program.getSourceFile(file)
+      // Toute chaîne d'accès lue remonte à son identifiant de base.
+      if (lectures) {
+        const lues = []
+        const collect = node => {
+          if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && ts.isIdentifier(node.expression)) lues.push(node.expression)
+          node.forEachChild(collect)
+        }
+        collect(sf)
+        demanderLesBases(lues)
+      }
       const visit = node => {
         if ((ts.isAsExpression(node) || ts.isTypeAssertion(node)) && node.type) {
           const o = origin(node.expression)

@@ -35,6 +35,8 @@ import { enPas, moveEnv, premierHeurt } from '../monde/combatGeometry';
 import { distanceAuSol } from '../monde/footprint';
 import { moveReachFor, tileKey, type Pt } from '../monde/path';
 import { meleeWeaponInRange, prendreToutLeMouvement, mountOf, mouvementDeMarche } from '../mount';
+import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
+import { jouerLAgression } from '../triggeredEffects';
 import type { CascadeStep, ChargeDeChoc, PendingAttack } from '../pendings';
 import { pushChoice } from '../rollSeam';
 import { tenuParUnHumain } from '../sieges';
@@ -72,7 +74,7 @@ export function ouvrirLaChargeDeChoc(
     offre: { ...(freeManeuverId ? { freeManeuverId } : {}), ...(weaponUid ? { weaponUid } : {}), ...(reach != null ? { reach } : {}), ...(forceMelee ? { forceMelee } : {}), ...(coutPaye ? { coutPaye } : {}) },
   };
   set({ battle: { ...battle, ...prendreToutLeMouvement(battle, chargeur, echelleDe(scene), cat), action: null, preview: null } });
-  if (!tenuParUnHumain(get(), chargeur.id)) suivre(get, set, chargeur, charge);
+  if (!tenuParUnHumain(get(), chargeur.id)) reprendreLaChargeDeChoc(get, set, chargeur, charge, true);
   else pushChoice(set, (index) => ({
     id: `chargeDeChoc-${chargeur.id}-${index}`, kind: 'chargeDeChoc', actorId: chargeur.id, icon: 'journal/charge',
     label: t('step.chargeDeChoc'), stake: derivedStake(SOURCE, cat),
@@ -83,6 +85,31 @@ export function ouvrirLaChargeDeChoc(
     defaultChoice: 'renverser', meta: { chargeDeChoc: charge },
   }));
   return true;
+}
+
+/** Les créatures que la Charge `c` renverse si elle va au bout de son chemin. */
+function surLePassage(get: Get, chargeur: Combatant, c: ChargeDeChoc): Combatant[] {
+  const { battle, scene, catalogue: cat } = get();
+  const monture = battle && mountOf(battle, chargeur);
+  if (!battle || !scene || !monture) return [];
+  const heurtes: Combatant[] = [];
+  for (;;) {
+    const heurt = premierHeurt(scene, monture, c.chemin, renversables(battle, chargeur, monture, [...c.passees, ...heurtes.map((x) => x.id)], cat), cat);
+    if (!heurt) return heurtes;
+    heurtes.push(heurt.corps);
+  }
+}
+
+/** La Charge `charge` que retenait le choix de `chargeur`, ou son Test : `renverse`, elle renverse les créatures de son passage, acte de cavalier
+ *  que juge la porte ; sinon elles comptent toutes pour passées, comme pour qui, sans joueur, verrait son dieu protéger l'une d'elles.
+ *  LDB 40 l.25-31 ; LDB 41 l.76 ; LDB 85 l.373-374 ; AA 09 l.86 */
+export function reprendreLaChargeDeChoc(get: Get, set: Set, chargeur: Combatant, charge: ChargeDeChoc, renverse: boolean): void {
+  const { battle, gameTime, catalogue: cat } = get();
+  const faits = renverse ? surLePassage(get, chargeur, charge).map(agressionDe) : [];
+  const passe = !renverse || (!tenuParUnHumain(get(), chargeur.id) && enfreint(chargeur, faits, gameTime, cat)) ? 'perdu'
+    : franchirLaPorte(get, set, chargeur, faits, { mode: 'renversement', charge }, { enchaine: true });
+  if (passe === 'attend') return;
+  suivre(get, set, chargeur, passe === 'perdu' ? { ...charge, passees: (battle?.combatants ?? []).map((x) => x.id) } : { ...charge, passe });
 }
 
 const verser = (get: Get, set: Set): void => { journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) }); };
@@ -143,11 +170,12 @@ const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon
   return arme?.hand ? arme : undefined;
 };
 
-/** `victime`, renversée par la Charge `c`, esquive ou frappe la monture ou son cavalier : au choix du joueur qui la tient ; l'IA frappe
- *  quand son arme vaut mieux que son Esquive, le corps le plus entamé. AA 09 l.86, l.90 */
+/** `victime`, renversée par la Charge `c`, à qui `chargeur` s'en prend, esquive ou frappe la monture ou son cavalier : au choix du joueur qui la tient ; l'IA frappe
+ *  quand son arme vaut mieux que son Esquive, le corps le plus entamé. AA 09 l.86, l.90 ; LDB 40 l.25-31 */
 function renverser(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, monture: Combatant, victime: Combatant): void {
   const cat = get().catalogue;
   const suite: ChargeDeChoc = { ...c, passees: [...c.passees, victime.id] };
+  journaliser(get, set, jouerLAgression(get, set, garanti(c.passe, victime.id, 'laissez-passer du renversement'), chargeur, victime), 'etat', { actorId: chargeur.id });
   const frappables = [monture, chargeur].flatMap((corps) => { const arme = armeDeLaRiposte(get, victime, corps); return arme ? [{ corps, arme }] : []; });
   if (frappables.length && tenuParUnHumain(get(), victime.id)) {
     return pushChoice(set, (index) => ({
@@ -229,9 +257,8 @@ export const GENRES_D_ETAPE = ['chargeDeChoc', 'reponseALaCharge', 'cibleDeLaCha
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Écartées, les créatures du passage comptent toutes pour passées. LDB 85 l.373-374 */
     chargeDeChoc: (get, set, step) => reprendre(get, step, (c, chargeur, choix) =>
-      suivre(get, set, chargeur, choix === 'renverser' ? c : { ...c, passees: (get().battle?.combatants ?? []).map((x) => x.id) })),
+      reprendreLaChargeDeChoc(get, set, chargeur, c, choix === 'renverser')),
     reponseALaCharge: (get, set, step) => reprendre(get, step, ({ riposteDe, ...c }, chargeur, choix) => repondre(get, set, c, chargeur, riposteDe, choix === ESQUIVER ? undefined : choix)),
     cibleDeLaCharge: (get, set, step) => reprendre(get, step, (c, chargeur, choix) => frapper(get, set, c, chargeur, inBattleId(get().battle, choix))),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

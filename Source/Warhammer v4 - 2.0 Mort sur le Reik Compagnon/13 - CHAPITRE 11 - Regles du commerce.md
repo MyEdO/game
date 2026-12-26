@@ -14,7 +14,7 @@ Toute action commerciale comporte trois étapes de base : acheter un bien à bas
 
 ### **ACHAT**
 
-Dans la plupart des cas, le transporteur achète une cargaison à un endroit et la revend à un autre, au lieu d'être simplement payé pour la transporter. Il s'agit principalement d'une manière de protéger le marchand : après tout, payer un équipage inconnu
+Dans la plupart des cas, le transporteur achète une cargaison à un endroit et la revend à un autre, au lieu d'être simplement payé pour la transporter. Il s'agit principalement d'une manière de protéger le marchand : après tout, payer un équipage inconnu pour livrer une cargaison risque de faire perdre au marchand
 
 <span id="page-70-0" data-folio="71"></span>
 à la fois ses honoraires et ses marchandises ! Lorsque les Personnages arrivent à un endroit et sont à la recherche d'une cargaison, ils veulent savoir quatre choses : la disponibilité, la nature, la quantité et le prix.

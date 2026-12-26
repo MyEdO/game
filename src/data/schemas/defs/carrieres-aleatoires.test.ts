@@ -49,17 +49,51 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/ogre : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
   });
 
-  it('la variante d’une colonne sous un cœur couvre le d100, et sa portion s’y pose', () => {
-    const sousLe5e = (entries: Rangee[]) => {
+  it('la variante d’une colonne sous un cœur couvre le d100', () => {
+    const docs = clone();
+    const cinq = doc(docs, 'humain').variants![0];
+    cinq.entries = cinq.entries.filter((r) => r.min !== 1);
+    expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/humain : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
+  });
+
+  describe('chaque forme d’une portion se juge contre la forme de sa colonne au même cœur (MDG 09 l.9 ; CRB 013 l.77-84)', () => {
+    const refus = (modifier: (docs: Colonne[]) => void) => {
       const docs = clone();
-      doc(docs, 'humain').variants = [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 36 }, entries }];
+      modifier(docs);
       return validateDataset(FICHIER, docs, catalogueDuProcessus());
     };
-    const base = doc(clone(), 'humain').entries;
-    expect(sousLe5e(base)).toBeNull();
-    expect(sousLe5e(base.filter((r) => r.min !== 1))).toMatch(/humain : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
-    const decalees = base.map((r) => (r.max === 59 ? { ...r, max: 60 } : r.min === 60 ? { ...r, min: 61 } : r));
-    expect(sousLe5e(decalees)).toMatch(/cotiers-humain : la rangée 59-60 \(sorcier\) de la colonne « humain » chevauche une borne de l'étendue 60-73 de la portion/);
+    /** Décale d'un cran la coupure `de`|`de + 1` d'une liste de rangées. */
+    const decaler = (rangees: Rangee[], de: number) => {
+      rangees.find((r) => r.max === de)!.max++;
+      rangees.find((r) => r.min === de + 1)!.min++;
+    };
+
+    it('REFUSE une portion 5e qui chevauche sa colonne 5e, la forme de base restant admise', () => {
+      const message = refus((docs) => decaler(doc(docs, 'humain').variants![0].entries, 60));
+      expect(message).toMatch(/cotiers-humain : la rangée 60-61 \(repurgateur\) de la colonne « humain » chevauche une borne de l'étendue 61-74 de la portion — sous le cœur 5e/);
+      expect(message).not.toMatch(/60-73/);
+    });
+
+    it('REFUSE une portion 4e qui chevauche sa colonne 4e, sans la juger contre la colonne 5e', () => {
+      const message = refus((docs) => decaler(doc(docs, 'humain').entries, 59));
+      expect(message).toMatch(/cotiers-humain : la rangée 59-60 \(sorcier\) de la colonne « humain » chevauche une borne de l'étendue 60-73 de la portion/);
+      expect(message).not.toMatch(/sous le cœur 5e/);
+    });
+
+    it('REFUSE une portion sans forme 5e que sa colonne 5e coupe autrement', () => {
+      expect(refus((docs) => { delete doc(docs, 'cotiers-halfling').variants; }))
+        .toMatch(/cotiers-halfling : la rangée 76-79 \(contrebandier\) de la colonne « halfling » chevauche une borne de l'étendue 64-77 de la portion — sous le cœur 5e/);
+    });
+
+    it('REFUSE une portion 5e sur une colonne sans forme 5e', () => {
+      expect(refus((docs) => { delete doc(docs, 'humain').variants; }))
+        .toMatch(/cotiers-humain : la rangée 60-61 \(batelier\) de la colonne « humain » chevauche une borne de l'étendue 61-74 de la portion — sous le cœur 5e/);
+    });
+
+    it('REFUSE, en nommant le trou, une forme 5e de la portion qui ne couvre pas son étendue d’un seul tenant', () => {
+      expect(refus((docs) => { const v = doc(docs, 'cotiers-humain').variants![0]; v.entries = v.entries.filter((r) => r.min !== 68); }))
+        .toMatch(/cotiers-humain : les rangées de la portion ne couvrent pas 61-74 d'un seul tenant — .*68.* — sous le cœur 5e/);
+    });
   });
 
   it('REFUSE une portion dont `colonne` désigne une autre portion', () => {

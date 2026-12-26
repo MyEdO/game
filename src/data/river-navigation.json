@@ -171,6 +171,53 @@
   "navBaseDifficulty": "intermediaire",
   "tackDifficulty": "accessible",
   "savoirVoiesFluvialesDR": 1,
+  "surcharge": {
+    "pctPlafond": 150,
+    "seuilInclus": true,
+    "paliers": [
+      {
+        "id": "surcharge-1",
+        "pctDepuis": 110,
+        "label": "Surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -1
+      },
+      {
+        "id": "surcharge-2",
+        "pctDepuis": 120,
+        "label": "Nettement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -2
+      },
+      {
+        "id": "surcharge-3",
+        "pctDepuis": 130,
+        "label": "Fortement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -3
+      },
+      {
+        "id": "surcharge-4",
+        "pctDepuis": 140,
+        "label": "Dangereusement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -4
+      },
+      {
+        "id": "surcharge-5",
+        "pctDepuis": 150,
+        "label": "À la limite de la rupture",
+        "mMod": 0,
+        "drDeManoeuvre": -5
+      }
+    ],
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 33,
+      "note": "MSRC 07 l.182"
+    },
+    "maison": "MSRC 07 l.182 n’imprime ni plafond ni perte de Mouvement : le plafond est celui des navires, MDG 12 l.77, et le Mouvement ne change pas. #7865"
+  },
   "capsize": {
     "removeSailDifficulty": "accessible",
     "rightDifficulty": "accessible",

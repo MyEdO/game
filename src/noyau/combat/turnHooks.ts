@@ -21,11 +21,17 @@ import { applyOps } from '../../engine/ops';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
-import { auContact } from '../monde/footprint';
+import {
+  corpsDe,
+  expositionDesDecors,
+  auContact,
+} from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
+import { coqueDuSansTour } from '../monde/shipPostes';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { pireExposition } from '../../engine/corruption';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -34,17 +40,20 @@ import { rollSansPilote } from '../testSansFenetre';
 import { fireTriggers } from '../triggeredEffects';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlow';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
+import { perdreLAction } from '../endTurnGuard';
 import { t } from '../../i18n';
 import type { Combatant, EchecDuTestDAgir } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { retirerLesConsentements } from '../infraction';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { effetsAgissants } from '../../engine/suspension';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
  *  Journalisé en `detail` (kind agnostique — l'IA comme le héros). No-op si hors d'action. Il matérialise d'abord la
- *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour. */
+ *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour, et retient le Degré des décors
+ *  corrupteurs qu'il côtoie (`expositionDesDecors`). */
 export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const cat = catalogueDu(etat);
@@ -52,6 +61,10 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
     const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat));
     if (barre !== c.barre) c.barre = barre;
   }
+  // LDB 19 l.40
+  const corps = corpsDe(c);
+  const degre = etat.scene && corps && expositionDesDecors(etat.scene, corps, cat);
+  if (degre) c.corruptionExposure = pireExposition([c.corruptionExposure, degre]) ?? undefined;
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
   // Mode « Avantage de groupe » : l'op `topUpAdvantage` (Redoutable) écrit sur la projection, la réserve du camp
   // se relève d'elle. AA 11 l.30-38
@@ -60,11 +73,27 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
 
 /** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
  *  combattant suivant. Même canal/garde que `onTurnStart` : `onCorpseFound` une fois s'il tombe sur un cadavre récent
- *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`, puis l'Interruption de la Focalisation (`rompreLaFocalisationEnFinDeTour`). */
+ *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`, puis l'Interruption de la Focalisation (`rompreLaFocalisationEnFinDeTour`) ; ce qu'il a consenti sans l'accomplir,
+ *  et les gestes que sa Conscience lui a fermés, tombent (`oublierLeTour`). */
 export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefined): void {
   if (c && tombeSurDesCadavresRecents(get(), c)) fireTurnEdgeTriggers(get, set, c, 'onCorpseFound');
   fireTurnEdgeTriggers(get, set, c, 'onTurnEnd');
-  if (c) rompreLaFocalisationEnFinDeTour(get, set, c);
+  if (!c) return;
+  rompreLaFocalisationEnFinDeTour(get, set, c);
+  oublierLeTour(get, set, c.id);
+}
+
+/** Le tour de `id` finit, joué ou sauté : ce que consentaient, et les gestes que s'était fermés, lui et ceux dont c'est le
+ *  tour faute d'en avoir un, l'équipage qu'il porte, ou quiconque n'a ni tour ni coque qui en ait un. LDB 40 l.25-31 ;
+ *  LDB 41 l.76 ; MDG 14 l.37, l.53 */
+export function oublierLeTour(get: Get, set: SetFn, id: string): void {
+  const { battle } = get();
+  const duTour = (c: Combatant): boolean => {
+    if (!battle || c.id === id || battle.order.includes(c.id)) return c.id === id;
+    const coque = coqueDuSansTour(battle, c.id);
+    return !coque || !battle.order.includes(coque.id) || coque.id === id;
+  };
+  for (const c of battle?.combatants ?? []) if (c.infractionsConsenties && duTour(c)) retirerLesConsentements(get, set, c.id);
 }
 
 /** Le Test d'Interruption (`checkFocusInterruption`) du focaliseur dont l'Action du Tour, lue à sa fin, a fait autre
@@ -216,7 +245,7 @@ function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir):
 function perdreDuTour(get: Get, set: SetFn, hero: Combatant, part: PartDuTour): void {
   const { battle, scene, catalogue } = get();
   if (!battle) return;
-  set({ battle: part === 'action' ? { ...battle, acted: true, reserveTenue: 'actionPerdue' } : { ...battle, ...mouvementDonne(scene, battle, hero, catalogue) } });
+  set({ battle: part === 'action' ? perdreLAction(battle) : { ...battle, ...mouvementDonne(scene, battle, hero, catalogue) } });
 }
 
 /** Résout les gates d'action du combattant qui DEVIENT actif. UN Test par Caractéristique ou Compétence gatée et par

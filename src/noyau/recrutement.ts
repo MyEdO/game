@@ -120,11 +120,12 @@ export function lieuDeRecrutement(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDe
 const futurHeros = memoParIdentite((cat: Catalogue) => memoParIdentite((engagement: RemplacantEngage): Combatant => herosDeLEngagement(engagement, fabriqueLocale('candidat'), cat)));
 
 /** Le candidat de clé `cle` au poste `poste` du lieu `lieu`, d'un des `metiers`, levé des seuls dés de cette clé dans la
- *  partie (`Jeu.suiteDesBrouillons`) ; aucun si aucune espèce n'offre sa carrière. */
+ *  partie (`Jeu.suiteDesBrouillons`), de la faction dont l'affiche l'amène ; aucun si aucune espèce n'offre sa carrière. */
 function leverLeCandidat(lire: Get, cle: string, metiers: readonly MetierDuPoste[], c: Omit<CandidatALaRoute, 'id' | 'engagement'>): CandidatALaRoute[] {
   const flux = `${lire().suiteDesBrouillons.graine}/${cle}`, graine = hashSeed(flux);
   const { carriere, niveau } = sourceDeLaGraine(flux).parmi(metiers, t('recrutement.metier'))!;
-  const engagement = engagementDeLaRecrue(lire, { carriere, niveau }, graine);
+  const employeur = c.affiche === undefined ? undefined : compagnieParId(lire(), c.affiche);
+  const engagement = engagementDeLaRecrue(lire(), lire(), { carriere, niveau }, graine, employeur?.faction);
   return engagement ? [{ ...c, id: cle, engagement: structuredClone(engagement) }] : [];
 }
 

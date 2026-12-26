@@ -9,8 +9,6 @@ import { document, exigerLesProvenances } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
-  baremeDEmbaucheSchema,
-  pitanceDeBeteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
@@ -18,8 +16,10 @@ import {
   moneySchema,
   venteDeJeuneSchema,
   profilChiffreSchema,
+  pitanceDeBeteSchema,
 } from '../grammaire/valeurs';
 import {
+  embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
   possessionDeCreatureSchema,
@@ -43,7 +43,7 @@ export const famille = 'entite';
 /** Un élément d'`optionals` (LDB 76, `OptionalEntry` en dérive, `src/engine/statEntry.ts`) : soit un
  *  `TraitPose` ordinaire, soit une NOTE composée irréductible à un trait (discriminée par `note`) :
  *  joker « tous les traits » (Mutant, LDB 83 l.91) ou variante « remplacer des Traits par un bonus »
- *  (Grand Loup ZI 1 l.229, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
+ *  (Grand Loup ZI 1 l.251, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
 const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
   note: z.literal('all-traits'),
   label: z.string(),
@@ -131,7 +131,7 @@ const champs = {
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
-     *  marais : LDB 79 l.14, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
+     *  marais : LDB 79 l.21, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
     /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.319-385 ; MyEdO/game#738 */
@@ -165,8 +165,8 @@ const champs = {
       jeune: venteDeJeuneSchema.optional(),
       dresse: refs('trait').optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
-    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
-    embauche: baremeDEmbaucheSchema.optional(),
+    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
+    embauche: embaucheSchema.optional(),
     /** AA 09 l.167 */
     pitance: pitanceDeBeteSchema.optional(),
     /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */

@@ -411,11 +411,12 @@ Les Rumster ne sont pas très regardants quant à la viande qu'ils utilisent. Le
 
 ### BOUCHERS D'EN HAUT
 
+- Lors de la dernière Semaine de la Tourte, une délégation d'ogres s'est rendue au palais. Ils ont demandé à utiliser les énergies émises par la Haus de Production pour un grand rituel. L'Empereur a dit qu'il donnerait sa réponse pour l'année suivante. Les autorités demandent aux Personnages de se renseigner sur la religion ogre, pour voir si un tel rituel serait bénéfique ou désastreux. Dans la foulée, ils recevront peut-être la tâche plus délicate encore d'annoncer à la délégation le refus de l'Empereur…
+
 # À QUOI ÇA CERF ?
 
 - Quand des morceaux de venaison étrangement larges commencent à apparaître chez les bouchers du Fleischmarkt, les elfes sylvains d'Altdorf se posent des questions sur leur origine. Un champion de Hinterglade, qui chevauche un magnifique Cerf géant, devait venir rendre visite à ses compatriotes en ville. Ça fait plusieurs semaines que personne ne l'a vu. Les elfes ne s'inquiètent pas seulement pour leur champion disparu : ils informent les Personnages que les Cerfs géants ne sont que partiellement réels, et que la consommation de leur viande n'est pas bonne pour la santé.
 - Les débandades ne sont pas rares au Fleischmarkt. Mais quand un troupeau de bœufs effrayés tuent le jeune fils d'un cousin du Baron Holzkrug, des questions se posent. Comment leur enclos s'est-il retrouvé ouvert pile au moment où une énorme explosion a détonné à l'école d'ingénieurs ?
-
 
 <span id="page-146-0" data-folio="144"></span># **Bureau de la guilde des bouchers**
 
@@ -448,7 +449,6 @@ Tous ceux qui travaillent le cuir endurent l'odeur pestilentielle de ce quartier
 # INTENTIONS MASQUÉES
 
 - Paeter fabrique aussi des masques en cuir pour des rituels de guilde ou des bals costumés. Récemment, un nouveau client lui a commandé neuf masques, dans des nuances d'or et de pourpre. Ils seront portés par le Cercle intérieur de la Main Pourpre lors de la prochaine réunion de Geheimnisnacht. Ça, Paeter ne le sait pas. Mais il a quelques suspicions l'étrange personnage qui lui a demandé avec insistance s'il était facile d'enlever des taches « de sang et de substances alchimiques » de son cuir.
-
 
 <span id="page-147-0" data-folio="145"></span># **L'épicerie fine de Tripes-Morfales**
 
@@ -581,11 +581,13 @@ Kazran n'accepte de nouveaux clients que s'ils sont parrainés par un de ses cli
 
 <span id="page-152-0" data-folio="150"></span>**SUDWAND**
 
-Le district de Sudwand est exigu, surpeuplé, et en constante agitation. Coincés entre le mur du sud et le Nulnerweg, ses habitants doivent en permanence reconstruire et remodeler leurs habitations pour accommoder la population grandissante. Ils sont peu à quitter le district, et préfèrent généralement agrandir leurs masures par des extensions en bois grossières, ou en ajoutant des étages instables sur leur toit. Le résultat est un bricà-brac de constructions temporaires et de cabanes branlantes. De nouvelles allées exiguës apparaissent et disparaissent chaque mois.
+Le district de Sudwand est exigu, surpeuplé, et en constante agitation. Coincés entre le mur du sud et le Nulnerweg, ses habitants doivent en permanence reconstruire et remodeler leurs habitations pour accommoder la population grandissante. Ils sont peu à quitter le district, et préfèrent généralement agrandir leurs masures par des extensions en bois grossières, ou en ajoutant des étages instables sur leur toit. Le résultat est un bric-à-brac de constructions temporaires et de cabanes branlantes. De nouvelles allées exiguës apparaissent et disparaissent chaque mois.
 
 Les rues les plus à l'est accueillent les halflings les plus pauvres d'Altdorf, ceux qui n'ont ni l'influence ni les connexions de leurs comparses d'Haffenstadt. Ce sont des commis de cuisine, des serviteurs opprimés, des roublards malchanceux et des garçons de tavernes méprisés. Pour ne rien arranger, Lefra et Ambur Havrebas, un couple de halflings, contrôlent la vie du district. Leur pouvoir repose sur l'intimidation et le chantage. Grâce à un réseau de colporteurs terrifiés, Lefra connaît les secrets de tous les halflings, et Ambur possède la clé de toutes les maisons. Le couple a même des familles d'humains à sa botte.
 
-bon marché, mais pas mauvaise, populaire dans les tavernes du Quartier Est. Comme toutes les brasseries, celle-ci émet du bruit et des odeurs désagréables à toute heure du jour et de la nuit.
+# **La Brasserie et imprimerie de Pendersen**
+
+La brasserie de Pendersen se tient à l'angle de Nulnerweg et Heidelstrasse. C'est un bâtiment à deux étages doté d'un toit en pignon à gradins et d'une porte assez grande pour laisser passer les charrettes des livreurs et leurs chevaux. Sous la supervision d'Eleonore Pendersen, la brasserie fabrique de la bockbière bon marché, mais pas mauvaise, populaire dans les tavernes du Quartier Est. Comme toutes les brasseries, celle-ci émet du bruit et des odeurs désagréables à toute heure du jour et de la nuit.
 
 Mais contrairement aux autres, elle cache aussi un secret. Son sous-sol petit et miteux accueille l'imprimerie qui produit *La Queue du griffon*, un pamphlet satirique dédié à La Glorieuse révolution du peuple (Réformé), un groupe kloszowskiste. Les bruits constants de la brasserie cachent ceux de la presse à imprimer, et l'allée et venue des charrettes de livraison permet de couvrir la distribution du pamphlet.
 
@@ -596,7 +598,6 @@ Mais contrairement aux autres, elle cache aussi un secret. Son sous-sol petit et
 - Calvin Kenzig, du *Corps céleste*, déteste *La Queue du griffon*. Ce pamphlet représente tout ce qu'il méprise : les gens idéalistes, séditieux, qui ont la langue acérée… et le pire dans tout ça, c'est qu'il se vend mieux que son pamphlet à lui. Kenzig veut savoir où est imprimée *La Queue du griffon*, et est prêt à payer les Personnages pour qu'ils le découvrent.
 - « Caramel Mûre » cherche un gros scandale. Une histoire qui mettra le peuple en colère, plutôt que de le faire rire. Si les Personnages lui fournissent une affaire assez juteuse, elle pourra les récompenser avec des informations, en les faisant entrer dans son cercle, et même en leur présentant le prince Kloszowski.
 
-
 <span id="page-153-0" data-folio="151"></span># **Le Sanatorium de la Miséricorde**
 
 Le Sanatorium de la Miséricorde est un ensemble de bâtiments tentaculaires, et une vision incongrue au cœur de Sudwand : une grande présence immanente blanchie à la chaux qui détone parmi les cabanes branlantes des résidents. Très peu savent ce qui se passe derrière ses grilles. Contrairement à l'hospice du temple de Krankenfield, les Shallyens d'ici sont très regardants sur leurs pensionnaires. Les visites sont interdites. Les parents qui veulent des nouvelles d'un patient reçoivent des excuses peu convaincantes, et les pensionnaires qui finissent par sortir ne parlent pas de leur traitement. On entend de nombreuses rumeurs sur le Sanatorium de la Miséricorde, mais tout le monde sait qu'il prodigue les meilleurs soins dans tout Altdorf.
@@ -604,6 +605,8 @@ Le Sanatorium de la Miséricorde est un ensemble de bâtiments tentaculaires, et
 Le bâtiment principal est une ancienne caserne, réquisitionnée comme zone de quarantaine lors de l'épidémie de Tremblements jaunes de 2472. Le reste de l'édifice s'étend sur plusieurs annexes à colombages. L'ensemble du complexe est entouré par une grille en fer forgé aux épais pylônes en pierre surmontés de colombes sculptées. Chaque matin, des dizaines de malades et d'infirmes attendent devant le portail, mais les prêtres considèrent que peu sont dignes d'être soignés.
 
 La directrice actuelle du sanatorium est la Mère Berga Hirkeit, une figure distante qu'on voit rarement hors de l'enceinte du bâtiment. Herr Doktor Kahler est son bras droit : c'est un médecin séculaire qui a des liens avec l'université. Il semblerait qu'ils soient mariés.
+
+### REMÈDE MIRACLE EN CAGE
 
 - Hirkeit et Kahler ont un remède miracle. En extrayant des tissus vivants d'un Jumeau maléfique en pleine transformation, ils peuvent guérir le patient imité par la créature. Ils avaient deux Jumeaux maléfiques enfermés au sous-sol, mais l'un d'eux vient de s'échapper. Les guérisseurs savent qu'il est dangereux de jouer avec des créatures du Chaos. S'ils veulent garder les Répurgateurs à distance, ils doivent retrouver la créature le plus vite possible.
 

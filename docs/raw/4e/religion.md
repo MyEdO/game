@@ -342,6 +342,7 @@ Règles précises :
 - Ne s'applique que si le personnage **a péché** (sinPoints > 0). À 0 Points de Péché, aucun déclenchement automatique.
 - Le **dé des unités** du jet d100 est comparé au total de Péché. Un résultat 00 compte comme unité = 0.
 - Se cumule avec la Maladresse : une Maladresse déclenche la Colère des dieux **indépendamment** du Péché.
+- « Chaque fois » : tout Test de Prière, incantation, scène, Activité ou acte de pénitence, est lu une fois, à son dénouement.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ereligionpeche-et-colere-divine-declenchement)
 
@@ -450,7 +451,7 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 | 146–150 | **Je te chasse** : votre dieu vous abandonne. Vous perdez les Talents *Béni* et *Invocation* de façon permanente, et toutes les Améliorations de Prière. De plus, tous les fidèles de votre dieu sont automatiquement informés de votre situation : tous les Tests pour interagir avec eux sont automatiquement *Très difficile (−30)*, et ne peuvent être modifiés positivement. |
 | 151+ | **Appelé à rendre des comptes** : vous êtes convoqué devant votre dieu pour affronter le jugement dernier. À moins que vous n'ayez des Points de Destin, vous ne reviendrez jamais. Si vous dépensez un Point de Destin, vous êtes renvoyé à un moment choisi par le MJ, et vous subissez également les effets de *Je te chasse* (ci-dessus). |
 
-**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), codé dans `miscast.ts` comme `MiscastEntry.fumbleThreshold`. `LDB 40 l.93-95`.
+**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.93-95`.
 
 ---
 
@@ -474,7 +475,39 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 
 Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ détermine une pénitence appropriée à la faute (ou laisse le joueur proposer, avec châtiment supplémentaire si non repentant). Des exemples typiques sont listés dans la description de chaque culte. Les Pénitences peuvent se manifester via des visions, de l'inspiration divine, un autre membre du culte, ou un Serviteur divin.
 
-**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96`
+**Ce que le jeu reconnaît** — les actes jouables, au champ `penitences` du dieu (`src/data/gods.json`) ; un aspect a ceux de son dieu :
+
+| Dieu | Acte | Réf |
+|---|---|---|
+| Manann | Test de Voile ; tuer un adorateur de Stromfels | `LDB 26 l.29` |
+| Morr | détruire un mort-vivant ou un nécromancien | `LDB 27 l.39` |
+| Myrmidia | Test de Commandement ; tuer un serviteur du Chaos | `LDB 28 l.35` |
+| Ranald | Test de Crochetage ; cambriolage | `LDB 29 l.37` |
+| Rhya | Test de Guérison ; Test de Soin aux animaux | `LDB 30 l.35` |
+| Shallya | Test de Guérison | `LDB 31 l.33` |
+| Sigmar | tuer un serviteur du Chaos | `LDB 32 l.23` |
+| Taal | tuer un mutant ; Test d'Escalade | `LDB 33 l.41` |
+| Ulric | tuer un homme-bête, un hors-la-loi ou un monstre | `LDB 34 l.37` |
+| Verena | rechercher un savoir perdu | `LDB 35 l.29` |
+| Solkan | tuer un serviteur du Chaos | `ADE3 44 l.5` |
+| Vieille Foi | Test de Survie en extérieur | `ADE3 51 l.5` |
+| Handrich, Stromfels, Evawn, Mabyn, Ringil, déesse-araignée | un acte de leur domaine (maison) | — |
+| Tout dieu qui a des Bénis | l'Activité *Don à son culte* (règle `actes-de-foi`) | `LDB 40 l.50` |
+
+- **Une fois par semaine** pour le culte entier, tous actes confondus (maison).
+- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.100`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
+- **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 12 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
+- L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 12 l.15`
+- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.100`
+- Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.78-86`
+- Chaque châtiment dû coexiste avec les autres, la même rangée deux fois comprise. `LDB 40 l.78-86`
+- Rangées levées par un Test de Prière : 16–20 (Accessible), 66–70 (Intermédiaire). Le Test se rejoue à la fin de chaque Round, en combat et hors combat, sans coûter d'Action. `LDB 40 l.59`, `LDB 40 l.71`
+- Rangée 88 : la sorte des démons inférieurs se tire au dé (table `demons-inferieurs`, maison). `LDB 40 l.76`
+- Rangée 121–125 : le joueur choisit son Trait Psychologique parmi six (maison) ; l'IA le tire. `LDB 40 l.83`
+- Rangée 151+ : les effets de 146–150, puis la mort, que seul un Point de Destin évite. `LDB 40 l.89`
+- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder, et l'interlocuteur qui sert ce dieu ou l'un de ses aspects. `LDB 40 l.86`, `LDB 40 l.88`
+
+**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.87`
 
 ---
 
@@ -495,6 +528,8 @@ Deux seuls moyens de retirer des Points de Péché :
 
 1. **Jet de Colère des dieux** : après chaque déclenchement, réduire le total de 1 (minimum 0) automatiquement.
 2. **Comportement pieux** (règle optionnelle) : un pèlerinage difficile, une donation importante, ou une acte d'expiation notable → le MJ peut accorder le retrait de 1 Point de Péché ou plus avec un **Test de Prière réussi** (pour illustrer l'imploration d'absolution). Ce Test risque lui-même de déclencher la Colère des dieux.
+
+**La donation importante, en jeu** : l'Activité *Don à son culte* (`don-au-culte`), 1 CO et une Activité (maison), au temple du dieu du héros ou de l'un de ses aspects (maison ; le temple dit son dieu, `PlaceService.dieu`). Elle vaut un acte de [Pénitence](#pénitence), à la même cadence, et ne s'ouvre qu'à qui a une faute à racheter et n'a pas déjà fait pénitence de la semaine. `LDB 40 l.50` La Vieille Foi n'a pas de temple : ses fidèles lisent le refus. L'Activité *Pénitence* d'Altdorf reste un pèlerinage (`ACE 12 l.15`).
 
 > « Sinon, la seule façon de retirer des Points de Péché est d'effectuer un lancer sur le tableau de la Colère des dieux. »
 > — LDB 40 l.50
@@ -541,6 +576,16 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 | Taal | Bataille, Conscience, La Chasse, Sauvagerie, Souffle, Vigueur |
 | Ulric | Bataille, Courage, Puissance, Sauvagerie, Ténacité, Vigueur |
 | Verena | Chance, Conscience, Courage, Droiture, Sagesse, Vivacité |
+
+**Vieille Foi** (`vieille-foi`, `ADE3 53 l.5-15`, livre VO) — un panthéon sans liste de culte :
+
+| Talent | Ce qu'il donne |
+|---|---|
+| Béni | six Bénédictions au choix, parmi toutes `ADE3 53 l.13` |
+| Invocation | aucun Miracle ; une Bénédiction de plus au choix `ADE3 53 l.15` |
+| Prière suivante, avec Invocation | une Bénédiction, au prix qu'Invocation donne aux Miracles (`LDB 10`) `ADE3 53 l.15` |
+
+Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 ---
 
@@ -847,57 +892,57 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Dieux des autres peuples › Déesse-Araignée, déesse des gobelins
 
-**Bénédictions :** =. (ZI 01 l.171)
+**Bénédictions :** =. (ZI 01 l.193)
 
-**Miracles :** =. (ZI 01 l.173)
+**Miracles :** =. (ZI 01 l.195)
 
 #### Dieux des autres peuples › Evawn, déesse gnome
 
-**Domaine :** voyage, commerce et vol. (NADJ 15 l.125)
-
-**Bénédictions :** =. (NADJ 15 l.125)
-
-**Miracles :** =. (NADJ 15 l.125)
-
-**Commandements :** (NADJ 15 l.139)
-
-- Une pièce sur dix appartient à Evawn. (NADJ 15 l.141)
-- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.142)
-- Ne te fais jamais prendre à mentir. (NADJ 15 l.143)
-- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.144)
-- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.145)
-
-#### Dieux des autres peuples › Mabyn, déesse gnome
-
-**Domaine :** ombres, vengeance et magie. (NADJ 15 l.126)
+**Domaine :** voyage, commerce et vol. (NADJ 15 l.126)
 
 **Bénédictions :** =. (NADJ 15 l.126)
 
-**Miracles :** = (NADJ 15 l.126)
+**Miracles :** =. (NADJ 15 l.126)
 
-**Commandements :** (NADJ 15 l.151)
+**Commandements :** (NADJ 15 l.140)
 
-- Protège à tout prix les galeries des gnomes. (NADJ 15 l.153)
-- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.154)
-- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.155)
-- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.156)
-- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.157)
+- Une pièce sur dix appartient à Evawn. (NADJ 15 l.142)
+- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.143)
+- Ne te fais jamais prendre à mentir. (NADJ 15 l.144)
+- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.145)
+- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.146)
 
-#### Dieux des autres peuples › Ringil, dieu gnome
+#### Dieux des autres peuples › Mabyn, déesse gnome
 
-**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.127)
+**Domaine :** ombres, vengeance et magie. (NADJ 15 l.127)
 
 **Bénédictions :** =. (NADJ 15 l.127)
 
-**Miracles :** =. (NADJ 15 l.127)
+**Miracles :** = (NADJ 15 l.127)
 
-**Commandements :** (NADJ 15 l.163)
+**Commandements :** (NADJ 15 l.152)
 
-- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.165)
-- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.166)
-- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.167)
-- Une farce est la meilleure des vengeances. (NADJ 15 l.168)
-- Apprends un secret utile chaque semaine. (NADJ 15 l.169)
+- Protège à tout prix les galeries des gnomes. (NADJ 15 l.154)
+- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.155)
+- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.156)
+- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.157)
+- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.158)
+
+#### Dieux des autres peuples › Ringil, dieu gnome
+
+**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.128)
+
+**Bénédictions :** =. (NADJ 15 l.128)
+
+**Miracles :** =. (NADJ 15 l.128)
+
+**Commandements :** (NADJ 15 l.164)
+
+- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.166)
+- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.167)
+- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.168)
+- Une farce est la meilleure des vengeances. (NADJ 15 l.169)
+- Apprends un secret utile chaque semaine. (NADJ 15 l.170)
 
 #### Dieux des autres peuples › Prêtres nains, elfes et halflings
 
@@ -911,6 +956,34 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 Les commandements sont les préceptes spécifiques à chaque culte dont la violation génère des Points de Péché. Chaque culte (ch. 26-39) liste ses propres commandements. La **Bénédiction de Conscience** oblige à réussir un Test de Force Mentale pour briser un commandement de la divinité du prêtre. Catalogue séparé : commandements de chaque culte (ch. 26-39).
 
+**Ce que le jeu reconnaît** — les actes jouables, au champ `commandements` du dieu (`src/data/gods.json`), leur prix en valeur maison (`LDB 40 l.25-31` laisse le nombre de Points au MJ) :
+
+| Dieu | Acte | Péché | Réf |
+|---|---|---|---|
+| Myrmidia | s'en prendre à un humain, nain, elfe ou halfling Inconscient, hors Chaos ; à un neutre éveillé | 3 ; 2 | `LDB 28 l.38` ; `LDB 28 l.41` |
+| Myrmidia | extorquer, voler | 1 | `LDB 28 l.37` |
+| Ranald | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 29 l.41` |
+| Ranald | rejoindre la guilde des chasseurs de primes | 2 | `LDB 29 l.40` |
+| Rhya | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 30 l.39` |
+| Shallya | violence hors légitime défense, sur un Inconscient, hors suivant de Nurgle | 2 ; 3 | `LDB 31 l.36-37` |
+| Shallya | prendre une arme autre qu'un bâton ; tripot | 2 ; 1 | `LDB 31 l.39` ; `LDB 31 l.38` |
+| Sigmar | s'en prendre à un Nain | 2 | `LDB 32 l.26` |
+| Taal | blesser une bête hors légitime défense | 2 | `LDB 33 l.47` |
+| Taal | porter une armure de métal ; prendre une arme à poudre ou technologique | 1 | `LDB 33 l.45-46` |
+| Ulric | porter poudre, arbalète, heaume | 1 | `LDB 34 l.43` |
+| Ulric | mentir, duper, voler | 1 | `LDB 34 l.41` |
+| Verena | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 35 l.34` |
+| Verena | extorquer ; mentir ou répandre des rumeurs | 2 ; 1 | `LDB 35 l.35` ; `LDB 35 l.32` |
+| Handrich | répandre des rumeurs | 1 | `ADE3 31 l.25` |
+| Solkan | se livrer aux amusements | 1 | `ADE3 45 l.8` |
+| Stromfels | augmenter une autre Caractéristique avant la Force | 1 | `MDG 11 l.72-74` |
+| Vieille Foi | blesser une bête hors légitime défense ; abattre la forêt | 2 | `ADE3 52 l.6` ; `ADE3 52 l.5` |
+
+- Le prêtre est averti avant l'acte, pour tous ceux que son geste atteint (Explosion, Tir de zone, tas, pilonnage, volée, zone et cibles d'un sort), et renonce ou persiste (`LDB 40 l.25-31`), pour toute la volée quand il renonce à une cible (maison) ; une fenêtre qui offre déjà ce choix (attaque gratuite, coup sur un fuyard, arme saisie au vol) porte l'avertissement sur l'option qui l'enfreint. Un sort qui arme son lanceur avertit sur l'arme choisie, en combat et hors combat ; inscrit sur un parchemin, un sort n'est pas lancé et n'avertit pas (`VDM 12 l.79`). Servir une pièce de siège, chef ou renfort, c'est prendre une arme (`LDB 31 l.39`). Le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
+- « Légitime défense » : la règle `legitime-defense` (`src/data/regles.json`, `LDB 40 l.29`, maison).
+- Un prêtre que nul joueur ne tient n'enfreint jamais de plein gré : il choisit une autre cible s'il lui en reste une, sous Frénésie seulement parmi les ennemis les plus proches (`LDB 21 l.33`) ; au contact des seules cibles que son dieu protège, il se désengage par Esquive, sinon se met sur la défensive ; si tout le camp adverse lui est interdit, il se bat, et ne pèche pas (maison). Un coup ordonné que son dieu retient (la bordée d’une coque, le coup dû au fuyard, `LDB 15 l.63`) ne part pas, et le journal le dit ; une cible qu’il contourne de lui-même ne dit rien. Un coup de plus (Tir rapide, 2ᵉ frappe, enchaînement, attaque gratuite, Riposte choisie, rebond ou cible en plus d’un sort) ne part pas s’il ne lui reste qu’une cible protégée, et ne dit rien non plus ; un projectile de volée peut encore suivre le premier sur sa cible (maison).
+- Sous la **Bénédiction de Conscience**, ami ou ennemi, prêtre ou non, le béni passe un Test de Force Mentale Accessible (+20) avant chacun de ces actes, pour le dieu du lanceur ; raté, il perd son Action (`LDB 41 l.76`) : à son tour, celle de ce tour, que rien ne lui rend, ni la suite d’une attaque gratuite ni une Action de plus ; hors de son tour (Riposte, attaque gratuite, coup sur un fuyard), celle de son prochain tour, et elle seule : une Action de plus y reste offerte, le livre ne disant pas laquelle il perd (maison) ; servant d’une pièce sans tour propre, celle du Round. L’échec tient : le même geste contre les mêmes commandements reste refusé jusqu’à la fin du tour en combat (sans tour propre, celui de la coque qu’il sert), jusqu’au lendemain hors combat (maison).
+
 ---
 
 ## Implémente
@@ -921,10 +994,18 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Test de Prière et évaluation | `src/engine/magic.ts` | `resolveCasting()`, `evaluateCasting()` |
 | Péché et Colère Divine (dé unités ≤ sinPoints) | `src/engine/magic.ts` | `uniteDeLaColere(roll, sinPoints)` |
 | « Pensez à vos actes » (0 DR plafonné) | `src/engine/magic.ts` | `plafondDeDR(c, skill)` |
+| Prières au choix (Vieille Foi) : quota par Talent, prix | `src/engine/sortsDuPnj.ts`, `src/engine/grimoire.ts` | `choixDeSorts()`, `spellCost()` ; quota au `prieresAuChoix` du dieu |
+| Commandements reconnus, culte du prêtre, infractions d'un geste | `src/engine/magic.ts` | `commandementsDe()`, `culteDe()`, `infractionsDuGeste()` |
+| Avertissement avant l'infraction (renoncer, persister) | `src/noyau/infraction.ts` | `franchirLaPorte()`, `franchirLaConscience()`, `sansChoix()` : seul module à délivrer le `LaissezPasser` que tout coup et toute arme prise en main exigent |
+| Péché à l'acte accompli | `src/noyau/triggeredEffects.ts` | `jouerLAgression()`, `jouerLePort()`, `jouerLActivite()`, `jouerLAugmentation()` |
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
 | Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
 | Expiation Péché (−1 après jet Colère) | `src/noyau/combatFlow.ts` | `finishMiscast()` |
-| Déclenchement Colère (Maladresse + Péché) | `src/noyau/combatFlow.ts` | `applyCast()` : `contrecoup('colere')` |
+| Colère au dé de tout Test de Prière (Maladresse + Péché) | `src/noyau/combatFlow.ts`, `src/noyau/triggeredEffects.ts` | `jouerLaColereDuTest()`, lue par `jouerLIssueDuTest()` et par l'incantation |
+| Actes de pénitence, une fois par semaine | `src/engine/magic.ts`, `src/engine/actesReconnus.ts` | `penitencesDe()`, `acteDejaPaye()` |
+| Offre d'absolution, Pénitence achevée par l'acte | `src/noyau/triggeredEffects.ts` | `sourceDesPenitences()`, `prendreLActe()` |
+| Ce que lève une Pénitence | `src/engine/conditions.ts` | `effetsAPenitence()`, `acheverUnePenitence()`, op `penitenceAchevee` |
+| Tests envers les fidèles (136–140, 146–150) | `src/engine/magic.ts` | `groupesDesFideles()`, `difficulteEnversLesFideles()` |
 | Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combatFlow.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
 | sinPoints persisté | `src/data/types` → `Combatant.sinPoints` | — |
 | Dissipation (Miracles NON dissipables) | `src/engine/magic.ts` | `isDispellableSpell()` : `castInfoIsPrayer` → `false` |
@@ -968,9 +1049,7 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - Commandements de chaque culte — ch. 26-39 (un fichier par culte ou catalogue unique).
 
 **Écarts code identifiés** :
-- L'entrée 88 (démons inférieurs) est journalisée et laissée à l'arbitrage MJ (comportement documenté dans `miscast.ts` : le texte canonique est journalisé sans spawn automatique). Conforme au commentaire source.
-- L'entrée 121-125 (Trait Psychologique personnalisé) est journalisée MJ-only. Pas d'automation possible sans discussion table. Conforme.
-- Les entrées 141-145 (Serviteur divin), 146-150 (Je te chasse permanente), 151+ (convocation) sont journalisées MJ-only. Conforme.
+- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, ou sans place pour la créature, combat compris, l'appel reste sur le prêtre jusqu'à la prochaine scène du groupe où elle tient, et ne se perd qu'avec lui, mort ou sorti de la partie (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).
 
 ---
 

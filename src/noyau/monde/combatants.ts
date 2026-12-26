@@ -30,10 +30,10 @@ import {
   effectifDesVoyageurs,
   membreSoumisALEntretien,
   placeDuHeros,
-  placeDuPorteur,
   possessionLaOuEstLeGroupe,
   possessionQuiPorte,
   type VoyageursDuTrajet,
+  placeDuPorteur,
 } from '../compagnies';
 import type { IdDeCompagnie } from '../designations';
 
@@ -244,6 +244,12 @@ export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' 
 export function estMembreHorsGroupe(s: Parameters<typeof actorIn>[0] & Parameters<typeof placeDuPorteur>[0] & Pick<Jeu, 'compagnieDuGroupe'>, id: string): boolean {
   const place = actorIn(s, id) ? undefined : placeDuPorteur(s, id);
   return !!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe;
+}
+
+/** La minute jusqu'où le héros ou la bête `id` a vécu chez son joueur (`Compagnie.vecu`). MyEdO/game#5325 */
+export function minuteVecue(s: Jeu, id: string): number | undefined {
+  const place = placeDuPorteur(s, id);
+  return place && s.compagnies.find((c) => c.id === compagnieDeLaPlace(s, place))?.vecu?.minute;
 }
 
 /** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */

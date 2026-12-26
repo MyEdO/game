@@ -1,0 +1,13 @@
+{
+  "model": "decor--trophee-de-cerf.glb",
+  "model_sha256": "a12a4ac331c65c0a8491bf1ff94a4bb8229aa8a105e4e15b181010ba7000385f",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -179,7 +179,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
     onCorruption: (cible, n, suite) => gainCorruption(get, set, cible, n, suite),
     onCorruptionExposure: (cible, source, nature, difficulty) => {
       const { catalogue: cat } = get();
-      if (!recoitLaCorruption(cible, cat)) return [];
+      if (!recoitLaCorruption(cible, cat, source.sort !== undefined)) return [];
       const lies = liesParLaCorruption(get(), cible);
       const sort = entreeDe('spells', source.sort, cat);
       const domaine = sort && domaineDuLancement(cible, sort, cat);
@@ -262,8 +262,8 @@ export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number
  *  `gainCorruption` et par la fenêtre qui le prévoit. */
 export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
-  const pos = inBattleId(s.battle, hero.id)?.pos ?? hero.pos;
-  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos }, s.scene, cat))) {
+  const corps = inBattleId(s.battle, hero.id) ?? hero;
+  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos: corps.pos ?? hero.pos, altitude: corps.altitude }, s.scene, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };

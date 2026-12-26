@@ -270,7 +270,7 @@ function avitaillement(etat: Partie, tenue: TenueAuCommerce, vessel: NonNullable
   const { devis } = a, quantites: Readonly<Record<string, number | undefined>> = tenue.vivres ?? {}, pleins: Readonly<Record<string, number | undefined>> = tenue.carburants ?? {};
   const provision = (id: string, nom: string, sous: string | null, prix: string, nombre: number, args: string[], max = PROVISIONS_AU_PLUS) =>
     entite(`vivres/${id}`, nom, [...(sous ? [ligne('sous', sous)] : []), puce('prix', t('ecran.marche.prix'), prix), curseur('nombre', nom, [nombre, 0, max], { type: PREPARER, args })]);
-  const nomDe = (id: string) => [...a.vivres, ...a.carburants].find((v) => v.id === id)?.nom ?? id;
+  const nomDe = (id: string) => [...a.vivres, ...a.materiel, ...a.carburants].find((v) => v.id === id)?.nom ?? id;
   const enCale = [a.rations !== null && t('ecran.commerce.rations', { n: a.rations }), a.eau && t('ecran.commerce.litres', { n: a.eau.reserve })].filter(Boolean).join(t('ecran.separateur'));
   const vendu = t(!a.eau && !a.vivres.length && a.carburants.length ? 'ecran.escale.carburant' : 'ecran.commerce.vivresEtEau');
   return {
@@ -280,6 +280,7 @@ function avitaillement(etat: Partie, tenue: TenueAuCommerce, vessel: NonNullable
     ],
     page: page(vendu, t('ecran.commerce.lAvitaillement'), t('ecran.commerce.enComposition'), [
       ...a.vivres.map((v) => provision(v.id, v.nom, null, formatMoney(v.prix), quantites[v.id] ?? 0, ['vivres', v.id])),
+      ...a.materiel.map((m) => provision(m.id, m.nom, null, formatMoney(m.prix), quantites[m.id] ?? 0, ['vivres', m.id], m.max)),
       ...(a.eau ? [provision('eau', t('ecran.commerce.tonneau'), t('ecran.commerce.tonneauDe', { n: a.eau.litres }), formatMoney(a.eau.prix), tenue.tonneaux ?? 0, ['tonneaux'])] : []),
       ...a.carburants.map((c) => provision(c.id, c.nom, null, t('ecran.marche.parEnc', { prix: formatMoney(c.prix) }), pleins[c.id] ?? 0, ['carburants', c.id], c.max)),
       ...devis.lignes.map((l) => puce(l.id, nomDe(l.id), formatMoney(l.montant), t('ecran.commerce.nombreA', { n: l.nombre, prix: formatMoney(l.prix) }))),

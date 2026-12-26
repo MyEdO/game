@@ -4,39 +4,11 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { isOutOfAction } from '../engine/conditions';
 import { canStrikeFirst } from '../engine/qualities/dispatch';
 import { chanceInterdite } from '../engine/skills';
-import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
-import type { GateDAction } from '../data/schemas/defs/actions';
-import { desengagementSansAction } from './combat/desengagement';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { catalogueDu } from '../engine/catalogueDu';
 import { depenseOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-
-/**
- * Le héros actif a-t-il ENCORE une option UTILE ce tour ? (R6 du diagnostic lisibilité-combat). Sert au
- * garde-fou « tour gâché » et au surlignage « Fin du tour ».
- *
- * Les prédicats viennent du REGISTRE (`ACTION_GATES`, `src/noyau/actionRegistry.ts`) : ce module et
- * les surfaces (console, barre) lisent LA MÊME table — il n'y a plus de 2ᵉ dérivation manuscrite ici
- * (la divergence entre les deux dérivations a déjà coûté un bug, Détermination, commit `0e14119b`).
- * Pur : les gates consommés ne lisent que l'acteur et son combat.
- */
-export function hasMeaningfulOption(ctx: ActionCtx): boolean {
-  if (ctx.active.kind !== 'heros') return false;
-  // Action disponible · Mouvement restant · désengagement sans Action (LDB 15 l.47, LDB 85 l.253, l.373-374) · Piétinement gratuit
-  // (LDB 85) · attaque d'Arme gratuite de Frénésie (LDB 21 l.33) · dépense de Détermination sans État offerte et payable
-  // (LDB 17 l.59-60).
-  const gates: GateDAction[] = [
-    'action-libre',
-    'mouvement-restant',
-    'pietinement-gratuit',
-    'attaque-libre-frenesie',
-  ];
-  return gates.some((g) => ACTION_GATES[g](ctx).ok)
-    || ['determination-psychologie', 'determination-critique', 'determination-ivresse'].some((id) => actionGate(id, ctx).ok)
-    || desengagementSansAction(ctx, catalogueDu(ctx));
-}
 
 /**
  * Ce combattant peut-il AGIR EN PREMIER ce Round (réordonnancement d'initiative) sous `cat` ? Lu par la frise

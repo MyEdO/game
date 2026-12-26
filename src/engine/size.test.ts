@@ -45,7 +45,7 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
     expect(SIZE_ORDER.moyenne).toBe(3);
     expect(SIZE_ORDER.monstrueuse).toBe(6);
   });
-  it('l’Enc à bord se lit dans le catalogue reçu (MDG 12 l.25-33)', () => {
+  it('l’Enc à bord se lit dans le catalogue reçu (MDG 12 l.27-35)', () => {
     const barre = (base: number): Record<SizeCategory, number> =>
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
     const catalogueDesTailles = (aBord: number) => catalogueDeTest({

@@ -82,7 +82,7 @@ export interface CreatureAttack {
   perTentacle?: boolean;
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
-  /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.357 ; SWC 06 l.19 */
+  /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.358 ; SWC 06 l.19 */
   qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
   /** La valeur de Test que l'instance imprime pour l'attaque (`profilDArme.valeur`). TOS 15 l.57, l.157-159 */
   valeur?: number;
@@ -219,7 +219,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
     if (!trait) continue;
     for (const g of trait.grantsManeuvers ?? []) {
       const def = manoeuvreDeLInstance(g.id, inst, trait, cat);
-      if (!def || def.ecartDeTailleMin != null || def.ciblage === 'soi') continue;
+      if (!def || def.ecartDeTailleMin != null || def.ciblage === 'soi' || def.surLAttaque) continue;
       const indice = inst.value ?? 0;
       out.push({
         cle: def.id, kind: def.kind, label: traitLisible(inst, undefined, cat), bonus: indice, indice, type: inst.arg, def,

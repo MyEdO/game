@@ -20,7 +20,7 @@ describe('l’écran de combat annonce un coup porté sur son propre camp', () =
     const [coup] = coupsSurUnAllie(issue);
     expect(coup).toMatchObject({ genre: 'distance', touche: true });
     const victime = issue.pas.flatMap((x) => x.plateau).find((q) => q.id === coup.vers)!.nom;
-    expect(coup.coup?.incidents, 'la cause du coup est un incident typé').toContainEqual({ id: 'tirDevieDansLaMelee' });
+    expect(coup.coup?.incidents, 'la cause du coup est un incident typé').toContainEqual({ id: 'tirDevieDansLaMelee', visee: expect.any(String) });
     expect(annonceDuCoupSurUnAllie(coup, true)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
   });
 

@@ -195,8 +195,9 @@ export type Porteur = 'personnage' | 'structure' | 'coque' | 'inerte';
  *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
  *  (op `blessureCritique`, CRB 037 l.45). */
 export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'imposee';
-/** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), Incantation critique (LDB 46 l.28, l.30). */
-export type CauseCoupCritique = 'double' | 'empaleuse' | 'incantation-critique';
+/** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), palier d'une manœuvre déclarée
+ *  (AA 12 l.15), Incantation critique (LDB 46 l.28, l.30). */
+export type CauseCoupCritique = 'double' | 'empaleuse' | 'palier' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
 /** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 07 l.36 ;
  *  AA 10 l.114 ; MDG 13 l.656), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;

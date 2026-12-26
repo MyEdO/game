@@ -1,12 +1,14 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCoupCritiqueSec, applyCriticalToTarget, instantaneAvantLeCoup } from './combatFlow';
+import { applyCoupCritiqueSec, applyCriticalToTarget, instantaneAvantLeCoup, jouerLaFinDuRound, resolveAttack } from './combatFlow';
 import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import { stacks } from '../engine/conditions';
+import { faitsDe } from '../engine/faits';
 import { toucheAuJetPose } from '../engine/combat';
+import { reverseRoll } from '../engine/tests';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { hydratePoste } from '../engine/items';
 import { nomDe } from '../engine/nom';
@@ -16,7 +18,7 @@ import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from '.
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { intentAllowedFor } from './netOwnership';
 import { voyageShip } from './seaVoyageFlow';
@@ -257,7 +259,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect([touchee('langskip'), touchee('cogue')]).toEqual(['avirons', 'coque']);
   });
 
-  it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.488 ; l.702)', () => {
+  it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.488 ; l.703)', () => {
     const s = { ...ship(), id: 'nav' };
     const a: Combatant = { ...auteur(), talents: [{ talentId: 'frappe-blessante', times: 1 }] };
     const banc = enBataille([a, s]);
@@ -325,6 +327,89 @@ describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne
     const banc = enBataille([ballon(cat, 'ballon-de-route')], null, cat);
     expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 61 })).toEqual(['localisationDeNavire']);
     expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual(['nacelle-crevee']);
+  });
+});
+
+describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
+  beforeEach(() => seedBattleRng(1));
+  const dirigeable = (equipage: string[] = []): Combatant => ({ ...vehicleCombatant(garanti(findVehicleById('dirigeable-moyen'), 'dirigeable-moyen', 'véhicule'), 'dirigeable')!, kind: 'heros', crewIds: equipage });
+
+  it.each([[undefined, 'ballon'], ['cote', 'ballon'], ['avant', 'coque'], ['arriere', 'moteur']] as const)('au d100 de 50, le côté %s lit %s', (cote, lieu) => {
+    const banc = enBataille([dirigeable()]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: ['aTirer'], ...(cote ? { cote } : {}) }, { localisation: 50 });
+    expect(critiquesDits(banc).map((c) => c.localisation)).toEqual([lieu]);
+  });
+
+  it('sans côté connu, une touche se lit à la colonne Côté, au dé inversé', () => {
+    expect(toucheAuJetPose(sailor('tireur'), dirigeable(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement).toBe('coque');
+    expect(toucheAuJetPose(sailor('tireur'), ship(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement, 'MDG 13 l.571 : un bateau garde son d100').toBeUndefined();
+  });
+
+  it.each(['melee', 'distance'] as const)('une attaque (%s) venue de l’arrière naît au lieu de son dé inversé', (type) => {
+    const banc = enBataille([{ ...dirigeable(), pos: { x: 5, y: 2 } }, { ...sailor('auteur'), pos: { x: 5, y: 5 } }]);
+    banc.setState({ facing: { dirigeable: 'N' } });
+    const arme = { ...hache, type, range: 50 } as Weapon;
+    const touches = Array.from({ length: 60 }, () => garanti(resolveAttack(banc.getState, enJeu(banc, 'auteur'), enJeu(banc, 'dirigeable'), arme), type, 'attaque').res).filter((r) => r.hit);
+    const lieu = (de: number) => (de <= 50 ? 'moteur' : de <= 60 ? 'pont' : de <= 70 ? 'coque' : 'ballon');
+    expect(touches.length).toBeGreaterThan(5);
+    expect(touches.map((r) => r.emplacement)).toEqual(touches.map((r) => lieu(reverseRoll(r.attackerRoll))));
+  });
+
+  it('un Critique sans dé d’attaque tire son d100 du côté de son auteur', () => {
+    const cible = { ...dirigeable(), pos: { x: 5, y: 2 } };
+    const banc = enBataille([cible, { ...sailor('auteur'), pos: { x: 5, y: 8 } }]);
+    banc.setState({ facing: { dirigeable: 'N' } });
+    applyCriticalToTarget(enJeu(banc, 'dirigeable'), 'corps', 0, [], banc.setState, { get: banc.getState, origine: 'coup-critique', ctx: { attackerId: 'auteur', attackerKind: 'pnj' } });
+    expect(jouerLaFile(banc.getState, { localisation: 50 })[0]).toBe('localisationDeNavire');
+    expect(critiquesDits(banc).map((c) => c.localisation)).toEqual(['moteur']);
+  });
+
+  it('la file garde son côté d’un Critique au suivant', () => {
+    const banc = enBataille([dirigeable()]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: ['aTirer', 'aTirer'], cote: 'arriere' }, { localisation: 50 });
+    expect(critiquesDits(banc).map((c) => c.localisation)).toEqual(['moteur', 'moteur']);
+  });
+
+  it('le pont éprouve tous ceux qui s’y tiennent, et eux seuls : échec, 6 Dégâts moins le BE et les PA (l.83)', () => {
+    const aBord = (id: string, station: string | undefined, corps = 0): Combatant => ({ ...sailor(id), kind: 'heros', station, armour: { corps } as Combatant['armour'] });
+    const marins = [aBord('nu', 'pont'), aBord('cuirasse', 'pont', 2), aBord('ailleurs', undefined)];
+    const avant = marins.map((m) => m.wounds.current);
+    const banc = enBataille([dirigeable(marins.map((m) => m.id)), ...marins]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: [{ id: 'pont' }] });
+    draineCascade(banc.getState, 50, () => 99);
+    expect(marins.map((m, i) => avant[i] - enJeu(banc, m.id).wounds.current)).toEqual([3, 1, 0]);
+  });
+
+  it('deux brèches vident deux Enc de la cale à chaque fin de Round, au fil des lots, jusqu’à la cale vide (l.66)', () => {
+    const vessel = { uid: 'aero', vehicleId: 'dirigeable-moyen', jauges: moralDeTest(), cargo: [
+      { uid: 'soute', cargoId: 'charbon', enc: 3, basePriceGold: 1 }, { uid: 'fret', cargoId: 'sel', enc: 2, basePriceGold: 1 },
+    ] };
+    const coque = dirigeable();
+    lierLaCoqueDeCampagne(coque, vessel);
+    const banc = enBataille([coque], vessel);
+    const cale = () => banc.getState().vessel!.cargo!.map((l) => [l.cargoId, l.enc]);
+    const finDuRound = () => jouerLaFinDuRound(banc.getState, banc.setState, { round: 2, lignes: [] });
+    finDuRound();
+    expect(cale(), 'sans brèche').toEqual([['charbon', 3], ['sel', 2]]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: [{ id: 'coque' }, { id: 'coque' }] });
+    finDuRound();
+    expect(cale()).toEqual([['charbon', 1], ['sel', 2]]);
+    finDuRound();
+    expect(cale()).toEqual([['sel', 1]]);
+    finDuRound();
+    finDuRound();
+    expect(cale()).toEqual([]);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((f) => (f.genre === 'chargement' ? [[f.valeur, f.total]] : [])))
+      .toEqual([[-2, 3], [-1, 2], [-1, 1], [-1, 0]]);
+  });
+
+  it('la brèche d’une coque ennemie ne touche pas la cale du groupe', () => {
+    const vessel = { uid: 'aero', vehicleId: 'dirigeable-moyen', jauges: moralDeTest(), cargo: [{ uid: 'soute', cargoId: 'charbon', enc: 3, basePriceGold: 1 }] };
+    const banc = enBataille([{ ...dirigeable(), kind: 'ennemi' }], vessel);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: [{ id: 'coque' }] });
+    jouerLaFinDuRound(banc.getState, banc.setState, { round: 2, lignes: [] });
+    expect(enJeu(banc, 'dirigeable').critEntriesSuffered).toEqual(['coque-aerien']);
+    expect(banc.getState().vessel!.cargo!.map((l) => l.enc)).toEqual([3]);
   });
 });
 

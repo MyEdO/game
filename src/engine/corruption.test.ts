@@ -176,7 +176,7 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
     expect(mutationKindFor('ogres', 10, cat)).toBe('physique');
     expect(mutationKindFor('ogres', 11, cat)).toBe('mentale');
   });
-  it('Gnome : comme les humains (NADJ 15 l.173)', () => {
+  it('Gnome : comme les humains (NADJ 15 l.174)', () => {
     expect(mutationKindFor('gnomes', 50, cat)).toBe('physique');
     expect(mutationKindFor('gnomes', 51, cat)).toBe('mentale');
   });

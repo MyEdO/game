@@ -344,6 +344,9 @@
     "shape": {
       "id": "poing"
     },
+    "rangement": {
+      "id": "ceinture_d"
+    },
     "matiere": "metal",
     "variants": [
       {
@@ -4190,6 +4193,33 @@
         "damage": {
           "plusBF": false,
           "flat": 8
+        },
+        "onHitEffects": []
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
         }
       }
     ]
@@ -8723,8 +8753,11 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "container": {
+      "capacity": 8
+    },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25). Contenance 8, celle des fontes de selle au même Encombrement.",
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -9875,11 +9908,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3785-3787) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3786-3788) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3785-3787"
+      "note": "LDB 08 l.3786-3788"
     }
   },
   {
@@ -9948,11 +9981,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.307) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.309) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.307"
+      "note": "MDG 16 l.309"
     }
   },
   {
@@ -10584,11 +10617,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.411) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.411).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.413) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.413).",
     "source": {
       "book": "mer-des-griffes",
       "page": 152,
-      "note": "MDG 16 l.411"
+      "note": "MDG 16 l.413"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -10919,7 +10952,10 @@
           }
         ]
       }
-    ]
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    }
   },
   {
     "id": "binette",
@@ -11436,7 +11472,10 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "clientele": {
+      "difficulty": "difficile"
+    }
   },
   {
     "id": "necessaire-antipoison",
@@ -11619,7 +11658,7 @@
       "page": 84,
       "note": "HEPG 40 l.5-15"
     },
-    "maison": "Le livre ne chiffre pas ces pierres semi-précieuses : prix, Disponibilité et Encombrement du nécessaire d’écriture qu’elles remplacent. Valeurs révisables."
+    "maison": "Encombrement, prix et Disponibilité posés sur ceux du nécessaire d’écriture que ces pierres remplacent. Valeurs révisables."
   },
   {
     "id": "necessaire-de-deguisement",
@@ -11820,6 +11859,9 @@
           }
         ]
       }
+    },
+    "clientele": {
+      "difficulty": "complexe"
     }
   },
   {
@@ -12322,7 +12364,29 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "objetsEloignes"
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 52,
+        "note": "VDM 03 l.732"
+      }
+    ]
   },
   {
     "id": "loupe",
@@ -12334,18 +12398,25 @@
       "id": "outils-et-necessaires"
     },
     "enc": 0,
-    "availability": null,
+    "availability": "exotique",
     "reach": null,
     "loc": null,
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2206) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "price": {
+      "gold": 1,
+      "silver": 1,
+      "brass": 6
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2206) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 03 l.681 fabrique du même Test.",
     "source": {
       "book": "livre-de-base",
       "page": 88,
       "note": "LDB 08 l.2206"
+    },
+    "clientele": {
+      "difficulty": "difficile"
     }
   },
   {
@@ -12605,11 +12676,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3282) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3283) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3282"
+      "note": "LDB 08 l.3283"
     }
   },
   {
@@ -12782,11 +12853,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.364) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.366) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "mer-des-griffes",
       "page": 151,
-      "note": "MDG 16 l.364"
+      "note": "MDG 16 l.366"
     }
   },
   {
@@ -20965,11 +21036,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3757) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3758) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3757"
+      "note": "LDB 08 l.3758"
     }
   },
   {
@@ -21390,11 +21461,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3274) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3275) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3274"
+      "note": "LDB 08 l.3275"
     }
   },
   {
@@ -21414,11 +21485,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 03 l.414) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 03 l.416) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
     "source": {
       "book": "aux-armes",
       "page": 36,
-      "note": "AA 03 l.414"
+      "note": "AA 03 l.416"
     }
   },
   {
@@ -21451,7 +21522,7 @@
       {
         "book": "aux-armes",
         "page": 46,
-        "note": "AA 04 l.222"
+        "note": "AA 04 l.223"
       }
     ]
   },
@@ -23984,6 +24055,32 @@
         "page": 102,
         "quote": "Bombe incendiaire"
       }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -24313,7 +24410,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.153"
+      "note": "ZI 01 l.175"
     },
     "shape": {
       "id": "lance"
@@ -24339,7 +24436,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.167"
+      "note": "ZI 01 l.189"
     },
     "shape": {
       "id": "baton"
@@ -25050,7 +25147,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.321-327"
+      "note": "MDG 16 l.323-329"
     },
     "shape": {
       "id": "pertuisane"
@@ -25116,7 +25213,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.508-513"
+      "note": "MDG 16 l.510-515"
     },
     "shape": {
       "id": "pistolet_griffon"
@@ -25826,7 +25923,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.474 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.475 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.477 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -25911,7 +26008,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, que la table ne vend pas (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.489 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.481 nomme aussi une préparation crue, que la table ne vend pas (l.727) : elle n’est pas offerte. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -26105,7 +26202,7 @@
     "consumableDuration": {
       "hours": 8
     },
-    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.497-506 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26523,7 +26620,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.514-516 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.722-729 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26572,6 +26669,23 @@
     "shape": {
       "id": "fiole"
     },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 40,
+            "menace": "poison"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.528 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709).",
     "preparation": "potion",
     "preparations": [
       {
@@ -26625,6 +26739,37 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "retirerLIvresse"
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1,
+            "durationHours": {
+              "sum": [
+                10,
+                {
+                  "times": {
+                    "of": {
+                      "bonusOf": "endurance"
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26655,7 +26800,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 106,
-      "note": "ZI 13 l.548-550"
+      "note": "ZI 13 l.549-551"
     },
     "qualities": [],
     "specsSource": "poisons",
@@ -26673,7 +26818,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
+    "maison": "ZI 13 l.549 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
     "variants": [
       {
         "when": {
@@ -26729,7 +26874,7 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 13 l.549 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ],
     "descRef": {
@@ -26753,10 +26898,47 @@
     "type": "trappings",
     "label": "Acide de troll",
     "accord": "masculin",
-    "categorie": "trapping",
+    "categorie": "distance",
     "subType": {
-      "id": "herbes-et-potions"
+      "id": "lancer"
     },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 3
+    },
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.563 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu.",
     "enc": 0,
     "availability": "rare",
     "price": {
@@ -26782,7 +26964,6 @@
         }
       ]
     },
-    "qualities": [],
     "preparation": "potion",
     "preparations": [
       {
@@ -26909,6 +27090,54 @@
       ]
     },
     "qualities": [],
+    "doses": 4,
+    "dosesParUsage": 4,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 40,
+            "skills": [
+              {
+                "id": "discretion"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "preparations": [
+      {
+        "id": "onguent-partiel",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 10,
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "maison": "ZI 13 l.588 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -26954,6 +27183,58 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "choix",
+      "invite": "Combien de questions poser au cadavre ?",
+      "options": [
+        {
+          "id": "trois",
+          "label": "Trois questions",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "quatre",
+          "label": "Une quatrième question",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                },
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "choses-du-bois-mort"
+                  },
+                  "count": 1,
+                  "camp": "adverse",
+                  "surLaCible": true,
+                  "aiControlled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -26999,6 +27280,30 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "a-sang-froid"
+            }
+          },
+          {
+            "op": "retraitDiffere",
+            "etat": {
+              "id": "surpris"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.605-607 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27044,6 +27349,83 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "souffle",
+              "arg": "feu",
+              "value": 10
+            }
+          },
+          {
+            "op": "manoeuvreOfferte",
+            "manoeuvre": {
+              "id": "souffle"
+            },
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "origine": {
+                          "id": "feu-de-carroburg"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "endurance",
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Feu de Carroburg"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "en-flammes"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.621 fait durer l’effet « un court instant » (l.619), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure.",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27059,9 +27441,92 @@
     "type": "trappings",
     "label": "Feu liquide",
     "accord": "masculin",
-    "categorie": "trapping",
+    "categorie": "distance",
     "subType": {
-      "id": "herbes-et-potions"
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 0,
+                    "valuePerSL": {
+                      "every": 1,
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "en-flammes"
+                },
+                "op": ">",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "etatRetenu",
+                      "etat": {
+                        "id": "en-flammes"
+                      },
+                      "durationRounds": 3
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
     },
     "enc": 0,
     "availability": "rare",
@@ -27088,7 +27553,6 @@
         }
       ]
     },
-    "qualities": [],
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27097,7 +27561,69 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 4
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        },
+        "onHitEffects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "en-flammes"
+                },
+                "op": ">",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "etatRetenu",
+                      "etat": {
+                        "id": "en-flammes"
+                      },
+                      "durationRounds": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fleau-de-la-sorciere",
@@ -27134,6 +27660,154 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "objet",
+        "ref": {
+          "id": "fleau-de-la-sorciere"
+        }
+      },
+      "alors": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "label": "Fléau de la sorcière"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 1,
+                    "perRound": true,
+                    "durationRounds": 10
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "durationRounds": 10,
+                    "effects": [
+                      {
+                        "trigger": "onHitTaken",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "armeAdverse",
+                            "is": "corps"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": 10,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "origine": {
+                              "id": "fleau-de-la-sorciere"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "indiceMod",
+                  "trait": {
+                    "id": "resistance-a-la-magie"
+                  },
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "prolongerLEffet",
+                  "origine": {
+                    "id": "fleau-de-la-sorciere"
+                  },
+                  "heures": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "resistance-a-la-magie",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27179,6 +27853,50 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "beginPsych",
+            "type": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "atExpiry",
+            "effet": "frenesie-tenace",
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "endPsych",
+                    "type": {
+                      "id": "frenesie"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "preparations": [
       {
@@ -27195,7 +27913,88 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 184,
+          "note": "CRB 041 l.27-33"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "frenesie"
+                }
+              },
+              {
+                "op": "atExpiry",
+                "effet": "frenesie-tenace",
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "endPsych",
+                            "type": {
+                              "id": "frenesie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "capability",
+                          "who": "target",
+                          "id": "frenesieMaitrisee"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "durationMinutes": 5
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "liqueur-de-serpent-du-prophete",
@@ -27232,6 +28031,53 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "difficulty": "intermediaire",
+            "label": "Liqueur de serpent du prophète"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "illimite": true,
+                  "coutEnChance": 1,
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "maison": "ZI 13 l.656 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable.",
     "preparation": "potion",
     "preparations": [
       {
@@ -27285,6 +28131,113 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "label": "Malveillance"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "sang-corrosif"
+              },
+              "durationRounds": {
+                "sum": [
+                  3,
+                  {
+                    "sl": true
+                  }
+                ]
+              }
+            },
+            {
+              "op": "effetsDeclenches",
+              "durationRounds": {
+                "sum": [
+                  3,
+                  {
+                    "sl": true
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "trigger": "onHitTaken",
+                  "on": "victime",
+                  "attackType": "melee",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "attackKind",
+                          "is": "morsure"
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "bestial"
+                          }
+                        },
+                        {
+                          "kind": "woundsDealt",
+                          "op": ">",
+                          "value": 0
+                        }
+                      ]
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur",
+                            "manoeuvre": {
+                              "id": "morsure"
+                            },
+                            "finDeRencontre": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "empoisonne"
+              },
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27314,7 +28267,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 13 l.665"
+      "note": "ZI 13 l.666"
     },
     "qualities": [],
     "consumable": {
@@ -27616,12 +28569,72 @@
       ]
     },
     "qualities": [],
-    "preparation": "potion",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "arme": {
+              "id": "bombe-incendiaire"
+            },
+            "addQualities": [
+              "magique"
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.699 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
-        "id": "onguent"
+        "id": "onguent",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "addQualities": [
+                  "magique"
+                ],
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
       }
     ],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
@@ -27666,6 +28679,23 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "insensible-a-la-douleur"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
     "preparation": "potion",
     "preparations": [
       {
@@ -27716,6 +28746,104 @@
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 3
+          },
+          {
+            "op": "heal",
+            "amount": {
+              "bonusOf": "endurance"
+            }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "regeneration"
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "empoisonne"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "origine": {
+                            "id": "sang-de-la-mer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 1
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "empoisonne"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "origine": {
+                            "id": "sang-de-la-mer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -27850,7 +28978,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.802 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 13 l.803 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -28321,7 +29449,7 @@
         "id": "arme-simple"
       }
     },
-    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée. ZI 13 l.905 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
+    "maison": "ZI 13 l.898 : une épée ou une dague ; la fiche est une épée. ZI 13 l.906 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
   },
   {
     "id": "vision-de-vie",
@@ -28408,7 +29536,7 @@
         "id": "bouclier"
       }
     },
-    "maison": "ZI 13 l.915 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
+    "maison": "ZI 13 l.916 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
   },
   {
     "id": "cape-du-loup",
@@ -28468,7 +29596,7 @@
         "id": "cape"
       }
     },
-    "maison": "ZI 13 l.933 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
+    "maison": "ZI 13 l.934 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -28722,7 +29850,7 @@
         "id": "amulette"
       }
     },
-    "maison": "ZI 13 l.972 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
+    "maison": "ZI 13 l.973 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
   },
   {
     "id": "carreau-de-baliste",
@@ -28905,6 +30033,60 @@
     }
   },
   {
+    "id": "bombe-aerienne",
+    "type": "trappings",
+    "label": "Bombe aérienne",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.110"
+    }
+  },
+  {
+    "id": "bombe-vengeresse",
+    "type": "trappings",
+    "label": "Bombe vengeresse",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.111"
+    }
+  },
+  {
     "id": "bombe-incendiaire-mortier",
     "type": "trappings",
     "label": "Bombe incendiaire",
@@ -28953,7 +30135,33 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "balles-et-poudre-pierrier",
@@ -30925,7 +32133,7 @@
         }
       }
     },
-    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.651 : lire demande le Talent Lire/Écrire.",
     "artefact": {
       "id": "parchemin"
     },
@@ -33136,6 +34344,93 @@
       "id": "poing"
     },
     "matiere": "metal"
+  },
+  {
+    "id": "bouton-brulant",
+    "type": "trappings",
+    "label": "Bouton Brûlant",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "bagarre"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 216,
+      "note": "ACE 11 l.98-100"
+    },
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouton-brulant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff21600a2e42a581"
+        }
+      ]
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Toucher sa cible est une attaque du bouton, sans Dégâts : sans résistance possible, comme sous la surprise, elle brûle sans opposition. Le livre ne dit pas à quel rythme le bouton corrompt : une Exposition Mineure par jour où il est porté ou tenu, le rythme du Bâton enchanté qui attire Dhar. Valeur maison révisable.",
+    "shape": {
+      "id": "poing"
+    }
   },
   {
     "id": "anneau-d-opsianon",
@@ -35834,6 +37129,9 @@
     },
     "shape": {
       "id": "cape"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36375,6 +37673,9 @@
           "sum": "26475baf76dfd352"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36519,6 +37820,9 @@
           "sum": "35cbf2eef7b630d3"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36818,29 +38122,40 @@
     "enc": 1,
     "availability": "exotique",
     "price": {
-      "gold": 2,
+      "gold": 3,
       "silver": 0,
       "brass": 0
     },
     "source": {
-      "book": "deft-steps-light-fingers",
-      "page": 33,
-      "note": "DSLF 030 l.62"
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.728, l.705"
     },
     "descRef": {
-      "book": "deft-steps-light-fingers",
-      "ch": "030",
+      "book": "vents-de-la-magie",
+      "ch": "03",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "periscope",
+          "sec": "produits-alchimiques",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "11b7ba499cffda06"
+          "b0": 8,
+          "b1": 8,
+          "sum": "33e87d612597e37c"
         }
       ]
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 33,
+        "quote": "Periscope"
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "maison": "Encombrement et Disponibilité de DSLF 030 l.62, que la table des Produits alchimiques (VDM 03 l.705) ne donne pas."
   },
   {
     "id": "mummit-d-acier",
@@ -37005,6 +38320,9 @@
           "sum": "af43ecccca2f55ab"
         }
       ]
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -39227,6 +40545,9 @@
       "page": 27,
       "note": "EER 010 l.545"
     },
+    "artefact": {
+      "id": "talisman"
+    },
     "matiere": "metal"
   },
   {
@@ -39431,6 +40752,9 @@
     },
     "rangement": {
       "id": "ceinture_avant"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -39477,6 +40801,9 @@
       "book": "empire-en-ruine",
       "page": 67,
       "note": "EER 039 l.19"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -39874,6 +41201,9 @@
       "book": "empire-en-ruine-compagnon",
       "page": 58,
       "note": "EERC 075 l.11"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -41966,7 +43296,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.276-316"
+      "note": "ZI 13 l.275-316"
     },
     "specsSource": "creatures"
   },
@@ -44100,6 +45430,221 @@
           "sum": "b4fd3cbf74eab6a2"
         }
       ]
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "priere"
+        },
+        "difficulty": "intermediaire",
+        "label": "Éclat de pierre gardienne"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone."
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "reutilisable": true
+  },
+  {
+    "id": "mineraux-rares",
+    "type": "trappings",
+    "label": "Minéraux rares",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.169"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ae9f1dab580bf382"
+        }
+      ]
+    },
+    "ingredientDArtefact": 2,
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.169) : nul, hors commerce ; une unité sert une séance d’artefact. Valeur maison révisable."
+  },
+  {
+    "id": "minerai-d-ithilmar",
+    "type": "trappings",
+    "label": "Minerai d’ithilmar",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.175"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8d2e196cf754c935"
+        }
+      ]
+    },
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable."
+  },
+  {
+    "id": "bidon-d-eau-pressurise",
+    "type": "trappings",
+    "label": "Bidon d’eau pressurisé",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "extinction": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "accessible",
+      "retire": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      },
+      "usages": 1
+    },
+    "maison": "EER 014 l.79 n’imprime ni prix, ni Encombrement, ni Disponibilité : 1 CO, 2 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79"
+    }
+  },
+  {
+    "id": "bache-humide",
+    "type": "trappings",
+    "label": "Bâche humide",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 16,
+      "brass": 0
+    },
+    "extinction": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "complexe",
+      "retire": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      },
+      "usages": 3
+    },
+    "maison": "EER 014 l.79 n’imprime ni prix, ni Encombrement, ni Disponibilité : le double d’une bâche de toile (LDB 64) pour son revêtement imperméable, 2 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79"
+    }
+  },
+  {
+    "id": "lot-de-materiaux-d-aeronef",
+    "type": "trappings",
+    "label": "Lot de matériaux d’aéronef",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 10,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "EER 014 l.115 dit que le vaisseau porte de quoi faire trois réparations, sans prix, Encombrement ni Disponibilité : un lot par réparation, 5 CO, 10 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.115"
     }
   },
   {
@@ -50882,5 +52427,1129 @@
         }
       ]
     }
+  },
+  {
+    "id": "demi-kilo-d-argent",
+    "type": "trappings",
+    "label": "Demi-kilo d’argent",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "facile",
+      "partout": true
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.663, l.691"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "isoler-des-elements-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4dade96837279f49"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.691) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "vessie-de-gaz-porteur",
+    "type": "trappings",
+    "label": "Vessie de gaz porteur",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 6,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.692, l.712"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aa3099aa8a22b659"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.692) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "tonnelet-de-poudre-noire",
+    "type": "trappings",
+    "label": "Tonnelet de poudre noire",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "poire-de-poudre-noire"
+            },
+            "count": 144,
+            "aLUnite": true
+          }
+        ]
+      }
+    },
+    "clientele": {
+      "difficulty": "intermediaire"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.693, l.714"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "24cf79b360c71ed6"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.693) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze tirs, balles comprises, que personne ne rachète : le livre ne chiffre pas les balles."
+  },
+  {
+    "id": "tonnelet-de-poudre-noire-amelioree",
+    "type": "trappings",
+    "label": "Tonnelet de poudre noire améliorée",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "poire-de-poudre-noire-amelioree"
+            },
+            "count": 144,
+            "aLUnite": true
+          }
+        ]
+      }
+    },
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.694, l.716-719"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cee37e84faac643b"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.694) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze munitions, que personne ne rachète."
+  },
+  {
+    "id": "teinture-verte-ou-jaune",
+    "type": "trappings",
+    "label": "Fiole de teinture verte ou jaune",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.696"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.696) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "teinture-rouge-ou-bleue",
+    "type": "trappings",
+    "label": "Fiole de teinture rouge ou bleue",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 6
+    },
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.697"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.697) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "teinture-pourpre-ou-violette",
+    "type": "trappings",
+    "label": "Fiole de teinture pourpre ou violette",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.698"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.698) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "aimant",
+    "type": "trappings",
+    "label": "Aimant",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.677, l.700"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-magnetisme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "10bb6744d635b2c1"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.700) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "boussole-aimantee",
+    "type": "trappings",
+    "label": "Boussole aimantée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "orientation"
+        },
+        "bonus": 2
+      }
+    ],
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.722, l.701"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "cd10b207b6a61e8a"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.701) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. Son nom la distingue de la boussole rudimentaire de Mort sur le Reik (MDG)."
+  },
+  {
+    "id": "prisme",
+    "type": "trappings",
+    "label": "Prisme",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.730, l.702"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "f6b5aedb67b68b5e"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.702) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "liquide-caustique",
+    "type": "trappings",
+    "label": "Fiole de liquide caustique",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 3
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.673, l.699"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-substances-caustiques-ou-corrosives",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "20ccab95bb129254"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 4
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        },
+        "onHitEffects": []
+      }
+    ],
+    "maison": "La table des Produits alchimiques (VDM 03 l.699) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "al-kahest",
+    "type": "trappings",
+    "label": "Fiole d’Al-kahest",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true,
+      "dissoutLObstacle": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "price": {
+      "gold": 52,
+      "silver": 10,
+      "brass": 0
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 5,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.750-752"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "al-kahest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "961358769bb04171"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        }
+      }
+    ],
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.750). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Étalé avec précision (VDM 03 l.752), il fait céder la porte ou le mur qu’un héros enfonce ; lancé en combat, il brûle qui il touche et n’ouvre pas un rempart."
+  },
+  {
+    "id": "poire-de-poudre-noire",
+    "type": "trappings",
+    "label": "Poire de poudre noire",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.693"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": null
+      }
+    ],
+    "maison": "Douze tirs d’un tonnelet de poudre noire (VDM 03 l.693), chargés comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+  },
+  {
+    "id": "poire-de-poudre-noire-amelioree",
+    "type": "trappings",
+    "label": "Poire de poudre noire améliorée",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "recharge",
+        "majoration": -1
+      },
+      {
+        "id": "poudre-noire-amelioree"
+      }
+    ],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.694, l.716-719"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": null
+      }
+    ],
+    "maison": "Douze munitions d’un tonnelet de poudre noire améliorée (VDM 03 l.694), chargées comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+  },
+  {
+    "id": "poudre-alchimique-de-leonardo",
+    "type": "trappings",
+    "label": "Poudre alchimique de Leonardo",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "availability": "exotique",
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.757-759"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-alchimique-de-leonardo",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "02555f34e3d5234b"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 2
+        }
+      }
+    ],
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.757). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables."
+  },
+  {
+    "id": "bombe-de-leonardo",
+    "type": "trappings",
+    "label": "Bombe de Leonardo",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 14
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 5
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.757-759"
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.185, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 5
+          },
+          {
+            "id": "inflige-assourdi"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-alchimique-de-leonardo",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "02555f34e3d5234b"
+        }
+      ]
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.757). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. La bombe est celle du Livre de base, ses Dégâts portés de 12 à 14."
+  },
+  {
+    "id": "boussole-d-argent-meteorique",
+    "type": "trappings",
+    "label": "Boussole d’argent météorique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 50,
+      "silver": 0,
+      "brass": 0
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "skills": [
+          {
+            "id": "orientation"
+          }
+        ],
+        "contexte": "lieuxMagiques"
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.763-767"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boussole-d-argent-meteorique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f2109926214cac29"
+        }
+      ]
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.763). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique."
+  },
+  {
+    "id": "prisme-de-pouvoir",
+    "type": "trappings",
+    "label": "Prisme de pouvoir",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "refraction": [
+      {
+        "voie": "attirer",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "complexe"
+        },
+        "drCible": 5,
+        "de": {
+          "id": "dhar"
+        }
+      },
+      {
+        "voie": "alterer",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        },
+        "drCible": 20
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.771-789"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prisme-de-pouvoir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 9,
+          "sum": "4738aee08004fde9"
+        }
+      ]
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.773). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 03 l.781) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
   }
 ]

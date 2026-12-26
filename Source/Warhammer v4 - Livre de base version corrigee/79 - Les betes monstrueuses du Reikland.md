@@ -10,6 +10,13 @@ Ces créatures reptiliennes à huit pattes sont solitaires et insaisissables. Co
 
 Rarement rencontrés aujourd'hui, les basilics sont des ennemis des plus dangereux. Leurs glandes et leurs organes sont très prisés des Sorciers et Alchimistes. Des chasseurs opportunistes écoutent donc souvent les rumeurs sur la présence de basilics dans les espaces sauvages du Vorbergland, et bien peu en reviennent.
 
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 35 | 55 | 55 | 25 | 15 | –   | 15  | 15 | –   | 64 |
+
+**Traits :** À Sang-froid, Arme +9, Armure 2, Attaque caudale +8, Bestial, Foulée, Immunité (Poison), Infecté, Morsure +9, Regard pétrifiant, Taille (Énorme), Venin, Vision nocturne.
+
+**Facultatif :** Mutation, Territorial
 
 # <span id="page-319-0" data-folio="318"></span>**Bête des marais**
 
@@ -36,7 +43,6 @@ Avec leur tête d'aigle et leur corps de lion, les demigriffons sont de puissant
 **Traits :** Arme +9, Armure 1, Bestial, Foulée, Morsure +9, Taille (Grande), Vision nocturne
 
 **Facultatif :** Dressé (Dompté, Garde, Guerre, Monture, Trait)
-
 
 # <span id="page-320-0" data-folio="319"></span>**Dragon**
 
@@ -70,7 +76,6 @@ Les Fimirs sont des créatures reptiliennes discrètes, pourvues d'un seul œil.
 
 – Oleg Grauhof, Marchand reiklander, avant d'être pendu pour le meurtre de sa femme
 
-
 # <span id="page-321-0" data-folio="320"></span>**Géant**
 
 Les géants sont des créatures solitaires qui évitent généralement la civilisation. La plupart chassent dans les endroits éloignés et montagneux entourant l'Empire ou se cachent dans des grottes et des ruines oubliées, loin des peuples plus petits, bien qu'ils migrent parfois dans les contreforts à la recherche de nourriture. Ils ont la réputation d'être belliqueux et féroces, à cause de leur taille impressionnante, de leur régime alimentaire à base de bétail et de leur association avec des armées peaux-vertes en maraude qui les asservissent. En réalité, beaucoup de géants ont un bon fond, sont en proie à des crises de colère et défendent farouchement leur vie privée, mais ne sont pas nécessairement hostiles aux autres.
@@ -98,7 +103,6 @@ Le griffon le plus célèbre du Reikland est sans doute Griffe-de-Mort. Install�
 nocturne, Vol 80
 
 **Facultatif :** Dressé (Dompté, Garde, Guerre, Magie, Monture)
-
 
 # <span id="page-322-0" data-folio="321"></span>**Hippogriffe**
 
@@ -129,7 +133,6 @@ L'hydre possède plusieurs têtes semblables à celle d'un lézard et un corps m
 Régénération, Taille (Énorme), Souffle +10 (Feu), Vision nocturne
 
 **Facultatif :** Belliqueux, Territorial, Venin
-
 
 # <span id="page-323-0" data-folio="322"></span>**Jabberslythe**
 
@@ -162,7 +165,6 @@ Heureusement assez rares, les manticores sont féroces à l'extrême, animées p
  *« Quand je voyageais avec les elfes d'Ulthuan, j'ai vu beaucoup de choses qui sidéreraient la plupart des gens. Une fois, j'ai aperçu une manticore, avec au beau milieu de sa crinière de lion un visage de haut elfe ! Je suppose que c'était moins une manticore qu'une elfticore. »*
 
 – Adhemar Fitztancred, Gardien Gris, conteur et menteur
-
 
 # <span id="page-324-0" data-folio="323"></span>**Pégase**
 
@@ -207,7 +209,6 @@ Les squigs sont de grandes créatures fongoïdes, en général de forme ronde, q
 **Facultatif :** Amphibie, Cornes, Frénésie, Infravision, Rage, Souffle (acide ou
 
 gaz), Taille (Minuscule-Énorme)
-
 
 # <span id="page-325-0" data-folio="324"></span>**Troll**
 

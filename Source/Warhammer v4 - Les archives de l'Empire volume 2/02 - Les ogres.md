@@ -111,15 +111,15 @@ Si vous le souhaitez, votre Personnage peut être un ogre. Si vous préférez ti
 
 ## TABLEAU DES RACES ALÉATOIRES
 
-| Race         |
-|--------------|
-| Humain       |
-| Halfling     |
-| Nain         |
-| Ogre         |
-| Haut elfe    |
-| Elfe sylvain |
-|              |
+| 1d100 | Race         |
+|-------|--------------|
+| 01–89 | Humain       |
+| 90–93 | Halfling     |
+| 94–97 | Nain         |
+| 98    | Ogre         |
+| 99    | Haut elfe    |
+| 100   | Elfe sylvain |
+
 
 #### **Classes et C arriè res**
 

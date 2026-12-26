@@ -7,7 +7,16 @@
  */
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
-import type { CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
+import type {
+  CharKey,
+  Combatant,
+  ContexteDeTest,
+  Difficulty,
+  ItemInstance,
+  SkillInstance,
+  Availability,
+  OuvrageEnCours,
+} from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
@@ -137,7 +146,7 @@ export type ActivityResolver =
   | 'income' | 'learnTalent' | 'identify' | 'entrainement' | 'mecenat'
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
-  | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
+  | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'dissensionScout'
   | 'dissensionEmeute' | 'invention' | 'dressageAnimal' | 'reparationDArmure'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
@@ -169,7 +178,7 @@ export const RESOLVER_OWNER = {
   entrainement: 'interlude', mecenat: 'interlude', ritualFocus: 'interlude', masterWeapon: 'interlude',
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
-  wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
+  dissensionScout: 'interlude', dissensionEmeute: 'interlude',
   invention: 'interlude', dressageAnimal: 'interlude', reparationDArmure: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   evasion: 'interlude',
@@ -289,6 +298,12 @@ function difficulteDeclaree(def: Pick<ActivityDef, 'tests' | 'difficulty'>, test
 /** Les Tests au choix d'une Activité, désignés, dans l'ordre de la donnée. PUR. */
 export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[] {
   return (def.tests ?? []).map(designeDe);
+}
+
+/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 08 l.75 ; LDB 12 l.202-206 */
+export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
+  const commun = tests[tests.length - 1];
+  return commun === undefined ? [] : tests.slice(0, -1).map((test) => [test, commun] as const);
 }
 
 /**
@@ -905,36 +920,36 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
 }
 
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
-/** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 13 l.443-468 */
+/** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 13 l.444-469 */
 type FormeDePreparation = NonNullable<NonNullable<EntreeDuDataset<'regles'>['preparations']>['potion']>;
 type VoieDePreparation = NonNullable<FormeDePreparation['voies']>[number];
 
-/** Ce que la règle dit de la forme `forme`, `undefined` hors de sa table. ZI 13 l.443-468 */
+/** Ce que la règle dit de la forme `forme`, `undefined` hors de sa table. ZI 13 l.444-469 */
 export const formeDePreparation = (forme: PreparationId, cat: Catalogue): FormeDePreparation | undefined =>
   garanti(entreeDe('regles', 'preparation-alchimique', cat)?.preparations, 'preparation-alchimique', 'formes des préparations')[forme];
 
-/** Les formes que déclare l'objet `t`, aux règles de chacune. ZI 13 l.443-468 */
+/** Les formes que déclare l'objet `t`, aux règles de chacune. ZI 13 l.444-469 */
 const formesDeLObjet = (t: FormesDeLObjet, cat: Catalogue): FormeDePreparation[] =>
   [...(t.preparation ? [t.preparation] : []), ...(t.preparations ?? []).map((p) => p.id)].flatMap((id) => formeDePreparation(id, cat) ?? []);
 
 /** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test : ceux de ses formes de préparation, sinon ceux de son
- *  Groupe ; `undefined` : tout Métier. LDB 23 l.76 ; ZI 13 l.447, l.457, l.468 */
+ *  Groupe ; `undefined` : tout Métier. LDB 23 l.76 ; ZI 13 l.448, l.458, l.469 */
 export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
   if (!t) return undefined;
   const voies = formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id);
   return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
-/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 13 l.447-466, l.761 */
+/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 13 l.448-467, l.762 */
 export type ComposantEssentiel = OrigineDeLaMatiere & { unites: number; etats?: readonly EtatDeRecolte[] };
 
-/** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 13 l.761 */
+/** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 13 l.762 */
 export const composantsACommander = (t: Pick<TrappingData, 'fabrication' | 'preparation'>): ComposantEssentiel[] =>
   (t.preparation || !t.fabrication?.composant ? [] : [{ ...t.fabrication.composant, etats: ETATS_UTILISABLES }]);
-/** Les états d'une pièce qui sert encore à un ouvrage. ZI 13 l.388-398 */
+/** Les états d'une pièce qui sert encore à un ouvrage. ZI 13 l.389-399 */
 const ETATS_UTILISABLES: readonly EtatDeRecolte[] = conservationSchema.options;
 
-/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 13 l.763-773, l.808-818 */
+/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 13 l.764-774, l.809-819 */
 function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Catalogue) {
   const retenues = new Set<string>(matieresDeLObjet(t, cat));
   const ajoutees = visees.filter((id) => retenues.has(id) || !entreeDe('qualities', id, cat)?.matiere).map((id) => ({ id }));
@@ -942,7 +957,7 @@ function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Ca
 }
 type ObjetDOuvrage = Pick<TrappingData, 'id' | 'categorie' | 'subType' | 'weaponGroup' | 'matiere' | 'enc' | 'qualities'>;
 
-/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 13 l.761-773, l.808-818 */
+/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 13 l.762-774, l.809-819 */
 export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<TrappingData, 'fabrication'>, visees: readonly string[], cat: Catalogue): ComposantEssentiel[] {
   const formes = formesDeLObjet(t, cat);
   const etats = formes.length ? ETATS_UTILISABLES.filter((e) => e !== 'perdu' && formes.some((f) => f.jours[e] !== undefined)) : ETATS_UTILISABLES;
@@ -953,7 +968,7 @@ export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<Tr
 }
 
 /** Les unités des pièces de `h` que consomment les `composants` d'un ouvrage, ou le premier dont il ne porte pas assez.
- *  SEULE lecture des composants dans un sac. ZI 13 l.761 */
+ *  SEULE lecture des composants dans un sac. ZI 13 l.762 */
 export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composants: readonly ComposantEssentiel[], cat: Catalogue): { prises: Record<string, number> } | { manque: ComposantEssentiel } {
   const prises: Record<string, number> = {};
   for (const composant of composants) {
@@ -965,12 +980,14 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
   return { prises };
 }
 
-/** Les crans dont la pièce de créature `it` allège le Savoir (Magie) d'une séance, selon sa rareté de récolte ;
- *  `undefined` : elle n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 */
+/** Les crans dont l'objet `it` allège le Savoir (Magie) d'une séance : ceux de sa fiche, ou ceux de la rareté de récolte
+ *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 ; HEPG 45 l.169 */
 export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | undefined {
   const { crans, parSeance } = creationDArtefact(cat).ingredient;
+  if (it.destroyed || unitesDeLObjet(it) < parSeance) return undefined;
   const rarete = rareteDeLaPiece(it, cat);
-  return rarete && !it.destroyed && unitesDeLObjet(it) >= parSeance ? crans[rarete] : undefined;
+  const fiche: Pick<TrappingData, 'ingredientDArtefact'> | undefined = entreeDe('trappings', it.trappingId, cat);
+  return fiche?.ingredientDArtefact ?? (rarete && crans[rarete]);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -1013,6 +1030,41 @@ export interface OuvrageVise { atouts: readonly string[]; defauts: readonly stri
 export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
   !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
 
+type OpDeLOuvrage = Extract<GameOp, { op: 'ouvrageEnCours' }>;
+type CauseDuRefus = 'aucun' | 'dejaAmeliore' | 'horsDeSaCible';
+
+/** Pourquoi l'op `o` ne change rien à l'objet `objet` d'un ouvrage ; `null` : elle joue. HEPG 45 l.87, l.99, l.123, l.195 */
+function refusDeLObjet(objet: NonNullable<OuvrageEnCours['objet']>, o: OpDeLOuvrage, cat: Catalogue): CauseDuRefus | null {
+  if (o.rouvre) return objet.sort === 'pris' ? null : 'horsDeSaCible';
+  if (objet.sort === 'pris') return 'dejaAmeliore';
+  const t = entreeDe('trappings', objet.id, cat);
+  if (o.categories && !(t && o.categories.some((c) => c === t.categorie))) return 'horsDeSaCible';
+  return objet.sort === 'rouvert' || estUnArtefact(t, objet.atouts, cat) === (o.sur === 'magique') ? null : 'horsDeSaCible';
+}
+
+/** Le premier engagé des ouvrages de `h` que change l'op `o`, ou la cause qu'elle n'en change aucun. PUR. HEPG 45 l.87-215 */
+export function ouvrageAAmeliorer(h: Pick<Combatant, 'ouvrages'>, o: OpDeLOuvrage, cat: Catalogue): { uid: string } | { cause: CauseDuRefus } {
+  const juges = (h.ouvrages ?? []).flatMap(({ uid, objet }) => (objet ? [{ uid, cause: refusDeLObjet(objet, o, cat) }] : []));
+  const admis = juges.find((j) => !j.cause);
+  return admis ? { uid: admis.uid } : { cause: juges[0]?.cause ?? 'aucun' };
+}
+
+/** L'ouvrage `ouvrage` sous l'op `o`, que `ouvrageAAmeliorer` a choisi. PUR. HEPG 45 l.87-215 */
+export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): OuvrageEnCours {
+  const { objet } = ouvrage;
+  if (!objet) return ouvrage;
+  if (o.rouvre) return { ...ouvrage, objet: { ...objet, sort: 'rouvert' } };
+  return {
+    ...ouvrage, ...(o.drDivise ? { cible: Math.ceil(ouvrage.cible / o.drDivise) } : {}),
+    objet: {
+      ...objet, sort: 'pris',
+      atouts: [...new Set([...objet.atouts, ...(o.qualites ?? [])])],
+      ...(o.enc ? { enc: (objet.enc ?? 0) + o.enc } : {}),
+      ...(o.sansAleas ? { sansAleas: true } : {}),
+    },
+  };
+}
+
 /** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
 
@@ -1034,7 +1086,7 @@ export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: n
  *  d'objet, et le prix d'une matière s'ajoute au sien.
  *  Un prix, une Disponibilité que sa fiche n'imprime pas sont ceux de son objet ordinaire (`fabrication.modele`) ; les DR d'un artefact, ceux de sa fiche d'abord.
  *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
- *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 13 l.808-818, l.855, l.884 */
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 13 l.809-819, l.856, l.885 */
 export function ouvrageDArtisanat(
   t: ObjetDOuvrage & Partial<Pick<TrappingData, 'qualities'>> & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
@@ -1175,7 +1227,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
  *  - `'sans-prix'` : rien à payer à la commande, donc rien à commander (« Les licences de Guilde ne
  *    s'achètent pas », LDB 68 l.25), prix qui n'est qu'une revente (`valeurDeRevente`) compris ;
  *  - `'stock-ordinaire'` : Commune/Limitée/Rare — celles-là se tiennent en stock (LDB 59 l.17-19),
- *    elles passent par le marchand, sauf l'ouvrage dont qui commande fournit le composant (`composantsACommander`, ZI 13 l.761).
+ *    elles passent par le marchand, sauf l'ouvrage dont qui commande fournit le composant (`composantsACommander`, ZI 13 l.762).
  *  Restent donc les Exotiques (« seulement disponibles si le MJ le dit, ou si vous passez commande »,
  *  LDB 59 l.21) ET les objets chiffrés hors des quatre classes, que `isTradable` exclut justement du
  *  stock ordinaire — cas imprimé : le bâton enchanté, qui « nécessite l'Activité Passer commande et

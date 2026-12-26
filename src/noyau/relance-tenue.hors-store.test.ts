@@ -14,6 +14,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
@@ -37,7 +38,7 @@ function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefine
   const acteur = (id: string): Combatant => g().battle!.combatants.find((x) => x.id === id)!;
   const ouvrir: Record<Flux, () => void> = {
     attaque: () => cliquerSurLeCombattant(g, 'c', { confirm: true }),
-    defense: () => { maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], undefined, false); },
+    defense: () => { maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], { passe: PASSE }, false); },
     incantation: () => { g().incanterLeSort('h', SORT.id); cliquerSurLeCombattant(g, 'c', { confirm: true }); },
   };
   /** Le jet du flux tombe à `de` ; rend ce qui ferme sa relance, et si elle ne coûte rien. */
@@ -101,7 +102,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
   it.each([[true, 5], [false, 95]])('l’attaque du moteur qui ouvre la Défense (gardée : %s) retient le dé %i', (garde, retenu) => {
     const { g, banc, acteur, arme } = assaillant(garde);
     imposerLesD100(95, 5);
-    maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), arme, undefined, false);
+    maybeOpenDefense(g, banc.setState, acteur('c'), acteur('h'), arme, { passe: PASSE }, false);
     expect(g().pendingDefense!.atk.roll).toBe(retenu);
   });
 

@@ -91,4 +91,4 @@ export function effectTableDie(id: string, cat: Catalogue): DeDeTable {
 
 export const rangeesNommees = memoParIdentite((cat: Catalogue): readonly RangeeNommee[] =>
   collectionDuCatalogue('effectTables', cat).flatMap((table) =>
-    table.entries.flatMap((rangee) => rangee.id !== undefined ? [{ table, rangee: { ...rangee, id: rangee.id } }] : [])));
+    table.entries.filter((rangee): rangee is typeof rangee & { id: string } => rangee.id !== undefined).map((rangee) => ({ table, rangee }))));

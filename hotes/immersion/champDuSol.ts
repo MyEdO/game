@@ -35,8 +35,9 @@ const RUE_M = 1.3;
 const USURE = 0.5;
 
 /** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
- *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. */
-export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }): ChampDuSol {
+ *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. L'`eau`
+ *  ferme une place comme un mur : le quai garde le terrain de la ville. */
+export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }, eau: readonly Plan[] = []): ChampDuSol {
   const points = contours.flat();
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const { x, z } of points) {
@@ -93,7 +94,9 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
 
   const terrains = [...new Set([ville, cour, campagne, ...traces.map((t) => t.terrain)])];
   const [enVille, enCour, auLoin] = [ville, cour, campagne].map((t) => terrains.indexOf(t));
-  const abords = abordsDesRues(distances, cote, pas), loin = depuisLeDehors(cote, (k) => distances[k] > ABORDS_M);
+  const noye = new Uint8Array(cote * cote);
+  if (eau.length) remplir(eau, (k) => { noye[k] = 1; });
+  const abords = abordsDesRues(distances, cote, pas), loin = depuisLeDehors(cote, (k) => distances[k] > ABORDS_M && !noye[k]);
   const bords = new Float32Array(cote * cote).fill(Infinity);
   for (let k = 0; k < rangs.length; k++) rangs[k] = loin[k] ? auLoin : abords[k] ? enVille : enCour;
   for (const { terrain, usure, contour } of traces) {
@@ -108,12 +111,12 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
 /** Les texels voisins de `k`, par un côté. */
 const voisinsDe = (k: number, cote: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < cote * cote);
 
-/** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le coin du relevé, hors de la ville. */
+/** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le bord du relevé, hors de la ville. */
 function depuisLeDehors(cote: number, libre: (k: number) => boolean): Uint8Array {
   const vus = new Uint8Array(cote * cote), pile = new Int32Array(cote * cote);
-  let haut = 1;
-  vus[0] = 1;
+  let haut = 0;
   const gagner = (k: number) => { if (!vus[k] && libre(k)) { vus[k] = 1; pile[haut++] = k; } };
+  for (let i = 0; i < cote; i++) for (const k of [i, vus.length - 1 - i, i * cote, (i + 1) * cote - 1]) gagner(k);
   while (haut) {
     const k = pile[--haut], i = k % cote;
     if (i) gagner(k - 1);

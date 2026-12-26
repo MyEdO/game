@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
+import { quitterLAccueil } from './accueil.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
@@ -190,4 +194,57 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       page.remove();
     }, 120000);
   });
+}
+
+/** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
+ *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  MyEdO/game#5215 */
+export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+  const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
+  const racine = document.createElement('main');
+  racine.dataset.theme = 'campagne';
+  document.body.replaceChildren(racine);
+  demarrer(racine, stockage, graine);
+  quitterLAccueil(racine);
+  const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
+  const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(sel)];
+  /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
+  const cliquer = (cible: HTMLElement | null) => {
+    expect(cible, 'élément rendu').toBeTruthy();
+    cible!.click();
+    expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
+  };
+  /** Regarde la faction par son écu. */
+  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .rang-des-ecus [data-id="faction/${faction}"]:enabled`));
+  return {
+    racine, stockage, $, tous, cliquer, regarder,
+    clic: (sel: string) => cliquer($(sel)),
+    /** L'emplacement où la page garde la partie du groupe. */
+    cle: cleDEmplacement(duGroupe, AUTO_SLOT),
+    /** La partie du groupe telle que la page la garde, `null` sans sauvegarde. */
+    gardee() {
+      const save = lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT);
+      if (!save) return null;
+      const o = partie.recharger(save);
+      const etat = o.partie.etat();
+      o.partie.fermer();
+      return etat;
+    },
+    /** Regarde la faction, puis fonde sa bande. */
+    choisir(faction: string) {
+      regarder(faction);
+      cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+    },
+    /** Engage le premier chef prêt de la faction choisie. */
+    prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
+    /** Engage des recrues jusqu'à `n` membres de plus, celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
+    engager(n: number) {
+      const membres = () => tous('.joueur-de-campagne .membre').length;
+      for (const but = membres() + n; membres() < but;) {
+        const avant = membres();
+        $('.joueur-de-campagne [data-id^="engager/"]:enabled')!.click();
+        expect($('.joueur-de-campagne .refus')?.textContent ?? null).toEqual(membres() === avant ? expect.stringMatching(/ a disparu avec l’argent reçu\.$/) : null);
+      }
+    },
+  };
 }

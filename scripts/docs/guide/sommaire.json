@@ -1124,6 +1124,12 @@
         "sections": [
           "4e/magie#prêtres-mages-des-hauts-elfes--hepg-44-à-47",
           "4e/elfes#sanctuaires-et-prêtres-elfes"
+        ],
+        "dites": [
+          "4e/magie#prêtres-elfes-et-sanctuaires-hepg",
+          "4e/magie#prêtre-forgeron-de-vaul-hepg",
+          "4e/magie#tisseur-de-tempêtes-prêtre-de-mathlann-hepg",
+          "4e/magie#maître-du-savoir-de-hoeth-hepg"
         ]
       },
       {
@@ -1145,6 +1151,10 @@
         "titre": "Magie des peaux-vertes",
         "sections": [
           "4e/magie#magie-des-peaux-vertes--tt-11"
+        ],
+        "dites": [
+          "4e/magie#magie-de-la-waaagh-tt",
+          "4e/magie#oubli-définitif-dun-sort-tt"
         ]
       },
       {
@@ -1401,7 +1411,8 @@
       {
         "titre": "Objets maudits",
         "sections": [
-          "4e/objets-magiques#objets-maudits--vdm-12"
+          "4e/objets-magiques#objets-maudits--vdm-12",
+          "4e/objets-magiques#le-bouton-brûlant--ace-11"
         ]
       },
       {
@@ -1653,6 +1664,7 @@
         ],
         "dites": [
           "4e/aeronefs#profils-des-aéronefs",
+          "4e/aeronefs#armement-dun-aéronef",
           "4e/aeronefs#gyrocoptères--pointe-de-vitesse-et-variantes",
           "4e/aeronefs#bombes-aériennes"
         ]

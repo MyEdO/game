@@ -91,9 +91,9 @@ describe('le niveau et la place d’un corps', () => {
 
   it('une aire prend le corps qu’elle touche, à son niveau', () => {
     const a = (m: number, size?: Combatant['size']) => pose({ x: RUE.x, y: RUE.y + m / M }, { id: `${m}`, size });
-    expect(combatantsWithinRadius(rue, RUE, 3 / M, [a(3.4, 'grande'), a(2.9), a(3.1), a(3.5, 'grande')]).map((c) => c.id)).toEqual(['2.9', '3.4']);
+    expect(combatantsWithinRadius(rue, RUE, 0, 3 / M, [a(3.4, 'grande'), a(2.9), a(3.1), a(3.5, 'grande')]).map((c) => c.id)).toEqual(['2.9', '3.4']);
     const [bas, haut] = [1, 2].map((z) => pose({ ...CHAMBRE, z }, { id: `etage-${z}` }));
-    expect(combatantsWithinRadius(rue, { ...CHAMBRE, z: 2 }, 3, [bas, haut])).toEqual([haut]);
+    expect(combatantsWithinRadius(rue, { ...CHAMBRE, z: 2 }, 0, 3, [bas, haut])).toEqual([haut]);
   });
 
   it('l’environnement d’un mobile porte les corps des autres, le plus petit traversé sans arrêt, et son rayon', () => {
@@ -158,7 +158,7 @@ describe('une porte de la ville s’actionne au contact', () => {
     const decision = (ici: Pt, la: Pt) => {
       const moi = pose(ici, { ...arme, id: 'moi', kind: 'ennemi' }), lui = pose(la, { ...arme, id: 'lui', kind: 'heros' });
       const p = auMonde('battle', ici, rue, [lui]), battle = { ...p.g().battle!, combatants: [moi, lui], order: ['moi', 'lui'], movementUsed: 0, reachable: new Map() };
-      return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: new Set(), catalogue: cat });
+      return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: () => new Set(), catalogue: cat });
     };
     for (const [ici, la] of [[auMur(0, -0.7), RUE], [auMur(-0.7, -0.8), RUE], [auMur(0.7, -0.8), RUE], [RUE, CHAMBRE]] as const) {
       const pas = decision(ici, la);

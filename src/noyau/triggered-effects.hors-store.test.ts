@@ -546,7 +546,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 
 /** L'issue d'un Test de Résistance raté de `c`. */
 const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'set'>) =>
-  jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+  jouerLIssueDuTest(get, c, { reussi: false, de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
@@ -667,6 +667,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
@@ -678,7 +679,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H);
     const res: AttackResult = { hit: false, attackerRoll: 98, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: MANQUE_DE_TEST };
-    applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
+    applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 
@@ -687,7 +688,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H); // H se défend
     const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
-    applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res);
+    applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 });

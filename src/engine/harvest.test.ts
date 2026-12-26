@@ -48,7 +48,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect([lire(catalogueGrand), lire(cataloguePetit), lire(catalogueGrand)]).toEqual([a, b, a]);
   });
 
-  // ZI 13 l.414
+  // ZI 13 l.415
   it('exemple du livre, 4 Enc et le prix selon la conservation', () => {
     const conserve = harvestYield(exotique, 'grande', 0, 'conserve');
     expect(conserve.enc).toBe(4);
@@ -56,7 +56,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'pourri').total)).toBe('3 CO');
   });
 
-  // ZI 13 l.402-405
+  // ZI 13 l.403-406
   it('Frais double le prix standard', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'frais').total)).toBe('48 CO');
   });
@@ -102,7 +102,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
   });
 });
 
-// ZI 13 l.761
+// ZI 13 l.762
 it('chaque créature d’un composant essentiel se récolte, sur elle ou sur une de son genre', () => {
   const cat = catalogueDuProcessus();
   const pieces = collectionDuCatalogue('trappings', cat).filter((t) => t.specsSource === 'creatures')

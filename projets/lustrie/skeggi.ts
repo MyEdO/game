@@ -4,6 +4,8 @@
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { debut } from './debutDeSkeggi';
+import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
 
 /** Le paquet : la Playa, le Stockade, la tour d'Eriksson, le Cast Away et Pahuax, leurs compagnies de départ, la scène de
@@ -16,9 +18,10 @@ const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops',
 const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { sl: true }] }, factor: PA_PER_CO } } } });
 const auService = (skill: object) => ({ kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: PECULE, echec: { kind: 'sequence', etapes: [] } });
 
-/** Le livre de Skeggi : le service du thrall, qui se bat pour son sterk ou endure, et gagne de quoi se racheter.
- *  Valeur d'adaptation MyEdO/game#7658 */
+/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), et le service du thrall, qui se bat pour son sterk ou endure,
+ *  et gagne de quoi se racheter. Valeur d'adaptation MyEdO/game#7658 */
 const LIVRE_DE_SKEGGI = {
+  'especesCrb.json': PEUPLES_DE_SKEGGI,
   'activities.json': [{
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
@@ -69,23 +72,21 @@ const PROFILS_DES_LEZARDS: Profils = {
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
- *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
- *  du corps et son guide (Lustria 18 l.19), le négociant à 40 couronnes d'or de plus, la plus haute Value d'une prise
- *  (Lustria 85 l.7, l.17) ; la maisonnée du sterk, le sterk et ses fidèles (Lustria 18 l.11), quatre jakkers, la taille
- *  des autres compagnies qui gardent une place de Skeggi ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
+ *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; le négociant de la Playa, seul à son comptoir, à 40 couronnes d'or de plus, la plus haute Value d'une prise
+ *  (Lustria 85 l.7, l.17) ; le sterk de la tour, seul à la sienne ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
  *  leur médecin, qui soigne la route de retour. La
- *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), les deux maisonnées
- *  défendent, celle du sterk à la tour d'Eriksson où se paie la chasse au butin, les Défricheurs explorent d'abord les
+ *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant et le sterk
+ *  tiennent leur place, ceux qui la gardent étant du lieu (`MapPlace.effectif`), les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
  *  un déserteur, un jakker sorti des rangs, se terre au Cast Away (Lustria 22 l.17). La garnison prend un soldat qui s'y
  *  présente, les Défricheurs un garde, un éclaireur, un pilleur de tombes et un médecin (MyEdO/game#7781).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
- *  MyEdO/game#7460, MyEdO/game#7467 */
+ *  MyEdO/game#7460, MyEdO/game#7467, MyEdO/game#7827 */
 const PROFILS: Profils = {
   'garnison-de-la-dodvakt': { ...profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')), accueille: ['soldat'] },
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
-  'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
-  'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
+  'negociant-de-la-playa': profil({ defendre: 1 }, recrues(1, 'marchand', 40)),
+  'sterk-de-la-tour': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   'compagnie-de-defricheurs': { ...profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'abri', 'pansement', 'carte', 'orientation'],
     [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }, { poste: 'eviter-les-guetteurs', valeur: 45 }, { poste: 'fouiller-la-cite', valeur: 45 }]),
     accueille: ['garde', 'eclaireur', 'pilleur-de-tombes', 'medecin'] },
@@ -96,9 +97,9 @@ const PROFILS: Profils = {
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
  *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
  *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
- *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
+ *  au Cast Away, les autres à la Playa) ; le négociant de la Playa relevé à son lieu, au plafond d'une compagnie, la
  *  bande du sterk au plafond de deux, la bande
- *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, sorti des rangs du sterk, que la bande
+ *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, sorti des rangs du sterk, que la bande
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
  *  Lustria 65 l.19).
@@ -107,7 +108,7 @@ const PROFILS: Profils = {
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
-  'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
+  'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'Patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
@@ -131,7 +132,7 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
  *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99 };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
@@ -180,11 +181,13 @@ const JUSTICE_DE_SKEGGI = {
   },
 } as NonNullable<ContenuDUnJeu['composition']['modifications']>['effectTables'];
 
-/** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
+/** Un groupe de quatre, le héros du joueur et ceux qui s'engagent auprès de lui en route, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
- *  valeur d'adaptation MyEdO/game#7616) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`,
+ *  NADJ 16 l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
+ *  MyEdO/game#7827) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
@@ -192,12 +195,12 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
-  tailleDuGroupe: 1,
+  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
+  tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],
   dossiers: [],
 };
 
 /** La partie de Skeggi et Pahuax. */
-export const partie = partieDeCampagne(paquet, contenu);
+export const partie = partieDeCampagne(paquet, contenu, { debut });

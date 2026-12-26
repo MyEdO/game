@@ -231,6 +231,8 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 *Voilà, c'est bien. »*
 
+– Sergent templier Lars Gustafson à son écuyer, Wulfgardt
+
 #### **SCHÉMA DE PROGRESSION DU CHEVALIER DU LOUP BLANC**
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
@@ -481,4 +483,7 @@ Les modèles de heaume portés par les hominets chevaliers sont d'une variété 
 ce nom sont doublés de cuir rembourré dur, moins confortable, mais bien plus résistance et donnant une meilleure absorption des chocs. La visière du heaume se relève en retirant une goupille de chaque côté. Ces goupilles se perdent souvent lors d'un combat, ce qui compromet la protection du heaume. Les heaumes des Brise-Fer dawi ne souffrent pas de ce défaut car nos forgerons savent qu'il est important de prendre le temps de fabriquer une vraie charnière. La plaque faciale, aussi appelée masque, couvre la visière et les plaques des joues. Le grand nombre de morceaux de métal nécessaires pour former un seul et unique casque compromet gravement sa solidité et son intégrité. Seuls les aveugles parmi vous auront raté le fait qu'un forgeron impérial a ajouté des décorations sophistiquées proclamant son allégeance envers l'ami des nains Sigmar. Admirable, mais pourquoi des ornementations si excessivement recherchées, là où une inscription runique soignée aurait rempli la même fonction sans affaiblir la résistance de la structure ? Quant au cimier ridicule, mieux vaut ne pas s'attarder dessus.
 
 <span id="page-41-0" data-folio="39"></span>
+Les umgi appellent ces grands protège-épaules des garde-brassards. Ce sont des pièces d'armure trop grandes et inutilement complexes, épinglées sur l'épaulière en raison de l'amour des hominets pour la guerre à dos de canasson au galop, car leur forme permet d'absorber au mieux l'impact d'une lance de cavalerie. D'autres lanières de cuir et d'autres rivets servent à maintenir l'armure en place et toute l'affaire est si compliquée qu'un hominet en armure a besoin de l'aide d'un assistant appelé un écuyer d'armes, simplement pour enfiler et enlever son armure complète. Les fines bandes d'acier utilisées pour rendre l'armure articulée sont appelées des lamés et attachées à la cubitière (ce que nous appellerions un protège-coude) par un système de rivets élaboré. Le modèle en lui-même n'est d'ailleurs pas si mal, car il est inspiré du travail de nos propres forgerons à l'époque du haut roi Barbe-de-fer, dont les umgi maîtrisent maintenant à peu près les fondamentaux.
+
+La cuissière est une bride percée de trous reliée au bas du doublet fragile que portent la plupart des hominets sous leur plastron. Elle est faite de cuir et ne résistera donc même pas à un siècle d'utilisation. Le poleyn, que les gens sensés appelleraient une genouillère, est fixé sur d'autres lamés permettant à la jambe de se plier sans exposer de peau non protégée. La grève, l'armure du mollet, est coincée sur l'intérieur de la jambe. Vous aurez peut-être remarqué les ridicules solerets en pointe que les hominets portent aux pieds. Vous trébucheriez constamment si vous deviez parcourir l'Ungdrin Ankor en portant ces monstruosités ! Là encore, leur forme s'explique par l'étrange désir de faire la guerre à cheval. Grâce au bout pointu, un chevalier umgi peut plus facilement enfiler ses étriers.
 <span id="page-42-0" data-folio="40"></span>

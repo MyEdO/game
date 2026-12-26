@@ -172,7 +172,7 @@ describe('Le lanceur', () => {
 
   it('double les DR de Focalisation du seul Vent nommé (TOS 28 l.65)', () => {
     const { banc, acteur } = ouvrir();
-    const focalise = () => [DU_DHAR, DU_FEU].map((s) => drDuJetDeFocalisation(acteur('lanceur'), s, { success: true, sl: 3 }, false, banc.getState().catalogue).dr);
+    const focalise = () => [DU_DHAR, DU_FEU].map((s) => drDuJetDeFocalisation(acteur('lanceur'), s, { success: true, sl: 3 }, false, {}, banc.getState().catalogue).dr);
     const avant = focalise();
     incanterEnCombat(banc, CAPE);
     expect([avant, focalise()]).toEqual([[3, 3], [6, 3]]);

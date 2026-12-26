@@ -33,6 +33,10 @@ export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictOb
   partDuPrix: { label: 'Matériaux', hint: 'La part du prix de l’objet, en pour cent' },
 }), admission('le barème d’Artisanat : seule sa fiche de `regles.json` le déclare'));
 
+const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
+  objet: { label: 'Objet' }, unites: { label: 'Unités' },
+}), admission('l’objet que donne un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
+
 const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1).optional(),
@@ -40,19 +44,27 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   moitie: z.literal(true).optional(),
   qualite: ref('quality').optional(),
   specialisation: z.string().min(1).optional(),
+  donne: donDOuvrageSchema.optional(),
+  materiaux: moneyPartialSchema.optional(),
+  difficulty: difficultySchema.optional(),
+  activites: z.number().int().min(2).optional(),
   acheve: sceneFlowSchema.optional(),
   ...champsDAcces,
 }).superRefine((v, ctx) => {
   if (v.dr !== undefined && v.moitie) ctx.addIssue({ code: 'custom', path: ['moitie'], message: `option « ${v.id} » : elle ajoute des DR ou les divise par deux, jamais les deux.` });
-  if (!v.label && !v.qualite && !v.specialisation) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité ni spécialisation qui la nomme, elle porte son libellé.` });
+  if (!v.label && !v.qualite && !v.specialisation && !v.donne) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité, spécialisation ni objet qui la nomme, elle porte son libellé.` });
   refuserLAccesMuet(v, ctx, 'une option d’ouvrage');
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
-  label: { label: 'Libellé', texte: { regime: 'designation' }, hint: 'Absent : celui de sa Qualité ou de sa spécialisation' },
+  label: { label: 'Libellé', texte: { regime: 'designation' }, hint: 'Absent : celui de sa Qualité, de sa spécialisation ou de son objet' },
   dr: { label: 'DR', hint: 'Ajoutés aux DR à réunir, ou retranchés' },
   moitie: { label: 'DR divisés par deux', hint: 'Arrondis au supérieur' },
   qualite: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
   specialisation: { label: 'Spécialisation donnée', hint: 'De l’objet achevé, dans le registre que déclare sa fiche', texte: { regime: 'technique' } },
+  donne: { label: 'Objet achevé', hint: 'À la place de celui de l’ouvrage' },
+  materiaux: { label: 'Matériaux', hint: 'Payés à l’engagement, en plus de ceux de l’ouvrage' },
+  difficulty: { label: 'Difficulté', hint: 'Du Test qui l’achève, à la place de celle de l’Activité' },
+  activites: { label: 'Activités', hint: 'Que prend son premier Test, préparation comprise ; absent : une' },
   acheve: { label: 'À l’achèvement' },
   ...META_DE_L_ACCES,
 }), admission('une option d’un ouvrage à DR fixe : seule l’Activité qui le mène en déclare'));
@@ -78,10 +90,6 @@ const aideDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({ sorte
   sorte: { label: 'Établissement' }, marque: { label: 'Ses gens', texte: { regime: 'technique' } },
 }), admission('les gens qui aident l’équipe d’un ouvrage : seule l’Activité qui le mène les déclare'));
 
-const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
-  objet: { label: 'Objet' }, unites: { label: 'Unités' },
-}), admission('l’objet que donne un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
-
 const equipeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   voie: voieDEquipeSchema.optional(),
   aide: aideDEquipeSchema.optional(),
@@ -90,11 +98,17 @@ const equipeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   aide: { label: 'Aide de gens', hint: 'Une séance faite, chaque personne de cette marque, dans la même ville, ajoute 1 DR à la clôture de l’interlude' },
 }), admission('l’équipe d’un ouvrage que plusieurs héros poursuivent : seule l’Activité qui le mène en déclare'));
 
+const rendementSchema = structureDuDomaine(nommerChamps(z.strictObject({ parDR: z.number().int().positive(), max: z.number().int().positive() }), {
+  parDR: { label: 'Par DR (%)' }, max: { label: 'Au plus (%)' },
+}), admission('les unités qu’ajoutent les DR du Test qui achève un ouvrage : seule l’Activité qui le mène les déclare'));
+
 const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cote: z.literal('fixe'),
-  dr: z.number().int().min(0),
+  dr: z.number().int().min(0).optional(),
+  prealable: difficultySchema.optional(),
   materiaux: moneyPartialSchema.optional(),
   outillage: z.literal(true).optional(),
+  rendement: rendementSchema.optional(),
   surPlace: z.literal(true).optional(),
   donne: donDOuvrageSchema.optional(),
   acheve: sceneFlowSchema.optional(),
@@ -104,15 +118,18 @@ const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }).superRefine((o, ctx) => {
   const { donne, options } = o;
   refuserLAccesMuet(o, ctx, 'un ouvrage');
-  if (donne) return;
+  if (o.dr === undefined && o.prealable) ctx.addIssue({ code: 'custom', path: ['prealable'], message: 'un Test préalable précède des DR à réunir (« dr »).' });
   options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
-    if (v.qualite || v.specialisation !== undefined) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
+    if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
+    if (!donne && !v.donne && (v.qualite || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
   }));
 }), {
   cote: { label: 'Cote', hint: 'Les DR de l’Activité et de ses options' },
-  dr: { label: 'DR', hint: 'À réunir avant les options' },
+  dr: { label: 'DR', hint: 'À réunir avant les options ; absent : un seul Test réussi l’achève' },
+  prealable: { label: 'Test préalable', hint: 'Difficulté du Test simple à réussir avant de réunir ses DR' },
   materiaux: { label: 'Matériaux', hint: 'Payés à l’engagement' },
   outillage: { label: 'Outils et atelier exigés', hint: 'Ceux du Métier de son Test' },
+  rendement: { label: 'Rendement', hint: 'Unités en plus, par DR du Test qui l’achève' },
   surPlace: { label: 'Sur place', hint: 'Poursuivi dans la seule ville où il a commencé' },
   donne: { label: 'Objet achevé' },
   acheve: { label: 'À l’achèvement', hint: 'Avant ce que jouent ses options' },

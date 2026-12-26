@@ -19,6 +19,8 @@ import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/cata
 import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
+import { conditionLockCtx } from './actorView';
+import { evalCondition } from './flowCore';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
 import type { PorteurDeChiffres } from './contrecoup';
@@ -35,9 +37,9 @@ import { t } from '../i18n';
 
 export type { PhenomenonTest };
 
-/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille, et les Vents dont
- *  le Test est celui de la Focalisation. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: string; focalisation?: readonly string[] };
+/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), ses Vents quand il en réunit plusieurs, sa famille, et
+ *  les Vents dont le Test est celui de la Focalisation. */
+type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: string; focalisation?: readonly string[] };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
 export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
@@ -68,6 +70,17 @@ export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: 
   return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) =>
     phenomene.seulsSesVents && occ.winds?.length && !occ.winds.some((v) => v === domaine) ? [occ.winds[0]] : [])[0] ?? null;
 }
+
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.777-789 */
+export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
+  if (!r) return spell;
+  const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
+  return { ...spell, ...(spell.domainId && { domainId: { id: recu(spell.domainId.id) } }), ...(spell.vents && { vents: spell.vents.map(recu) }) };
+}
+
+/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.777-789 */
+export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
+  dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 
 /** Le modificateur porte-t-il sur CE Sort ? Plusieurs clés de `scope` = OU (le RAW énumère
  *  « la Sorcellerie, la Magie noire ou le Chaos »). `scope` absent = tous les Domaines. */
@@ -121,6 +134,10 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
   return out;
 }
 
+/** `caster` a-t-il l'accès que demande `porteur` (`acces`) ? Oui quand il n'en demande aucun. HEPG 44 l.195 */
+const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant | undefined, cat: Catalogue): boolean =>
+  !('acces' in porteur) || !porteur.acces || (caster !== undefined && evalCondition(porteur.acces, conditionLockCtx(caster, cat), cat));
+
 /**
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
@@ -137,7 +154,7 @@ export function lignesDuLieu(
 ): LigneDeDR[] {
   if (isPrayerFamily(spell.family)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
-  return modsOf(env, cat).flatMap(({ porteur, label, occ }) => {
+  return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
       mod.tests.includes(test)
       && (mod.surReussite === true) === (part === 'reussite')

@@ -1,6 +1,6 @@
 /**
  * LA VILLE À GOUVERNER, EN VUE (MyEdO/game#7769) : ce que le groupe lit au conseil est ce que ses gestes jouent, refus compris ; hors d'une
- * ville gouvernée, rien. EERC 100 l.63 ; MSR 04 l.303
+ * ville gouvernée, rien. EERC 100 l.63 ; MSR 04 l.327
  */
 import { describe, expect, it } from 'vitest';
 import { withBourseMoney } from '../engine/bourse';

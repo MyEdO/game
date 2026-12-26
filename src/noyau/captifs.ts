@@ -2,7 +2,7 @@
  * LES CAPTIFS DE GUERRE, LUS (MyEdO/game#7707) : ceux que tient la partie, en fiche (`Detenu.captif`) ou en nombre à un lieu
  * (`EtatDesPostes.prisonniers`), qui les garde, qui les nourrit et touche leur rançon, et ce qu'ils valent.
  */
-import type { Compagnie, Detenu, EtatDesPostes, Jeu, LotDePrisonniers } from './etat';
+import type { CaptifARegler, Compagnie, Detenu, EtatDesPostes, Jeu, LotDePrisonniers } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -17,7 +17,16 @@ import { nomDe } from '../engine/nom';
 import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { creditBourse, payerLesGages } from './bourseFlow';
-import { compagnieParId, effectifDeLaCompagnie, estDUnJoueur, hommesDebout, membresDebout } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  estDUnJoueur,
+  hommesDebout,
+  membresDebout,
+  partieDUneBande,
+  seJoueAilleurs,
+} from './compagnies';
 import { estEnferme, lieuAffame } from './etatsDesLieux';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { ecrireLaVille, gouvernementEnPlace, villeDe } from './villes';
@@ -76,6 +85,10 @@ export function gardiensDe(s: EnJeu, { lieu, gardien }: Garde): number {
     + s.compagnies.reduce((n, c) => n + (c.position?.lieu === lieu && sertLeTenant(s, lieu, c) ? Math.max(0, hommesDebout(s, c.id) - occupes(c.id)) : 0), 0);
 }
 
+/** Ce qu'on fait du captif `c` se joue-t-il hors de `s` : les siens, ou d'un lot le lieu qui le garde (`seJoueAilleurs`,
+ *  `partieDUneBande`) ? PUR. MyEdO/game#5325 */
+export const captifDAilleurs = (s: Pick<Jeu, 'compagnies'>, { detenu }: Captif): boolean => (detenu ? seJoueAilleurs(s, detenu.compagnie) : partieDUneBande(s));
+
 /** Le captif `c`, gardé à un lieu, y est-il chez les siens. PUR. */
 export function chezLesSiens(s: EnJeu, { lieu, gardien, faction, detenu }: Captif): boolean {
   if (gardien !== undefined) return false;
@@ -122,11 +135,18 @@ export function nourrir(get: Get, set: Set, g: Garde, nombre: number, jours: num
   return (c.pilotage !== undefined && compteLesSiens(s, c.faction)) || payerLesGages(get, set, fromBrass(cout), bourse) === null;
 }
 
-/** La garde `g` touche `montant` sous de rançon. */
+/** La compagnie `compagnie` laisse `affaire` au monde, qui la règle au départ du tour (`reglerLesCaptifs`). */
+export const laisserAuMonde = (set: Set, compagnie: IdDeCompagnie, affaire: CaptifARegler): void =>
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, captifsARegler: [...c.captifsARegler ?? [], affaire] })) }));
+
+/** La garde `g` touche `montant` sous de rançon, au départ du tour si sa bourse se joue ailleurs : le groupe en garde la dette (`laisserAuMonde`). */
 export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): void {
   const s = get();
   const bourse = bourseDe(s, g);
   if (bourse === null) return;
+  if ('ville' in bourse ? partieDUneBande(s) : seJoueAilleurs(s, bourse.compagnie)) {
+    return laisserAuMonde(set, s.compagnieDuGroupe, { verse: montant, lieu: g.lieu, ...(g.gardien === undefined ? {} : { gardien: g.gardien }) });
+  }
   if ('ville' in bourse) return ecrireLaVille(get, set, bourse.ville, bourse.g, (v) => ({ ...v, caisse: v.caisse + montant }));
   const [tresorier] = [...membresDebout(s, bourse.compagnie), ...effectifDeLaCompagnie(s, bourse.compagnie)];
   if (tresorier) creditBourse(get, set, tresorier.id, fromBrass(montant));

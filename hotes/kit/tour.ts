@@ -1,7 +1,7 @@
 /** Le socle du tour manuel, posé par l'hôte sous le plateau vivant. MyEdO/game#5236, #5742, #5209 */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
-import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
+import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   eprouve,
   quiJette,
@@ -126,12 +126,14 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
 }
 
 /** Le chrome du combat (`CHROME`), chaque pièce posée quand sa zone la porte : le round et le tour (`Ligne.tour`),
+ *  l'état de l'objectif à leur droite,
  *  l'ordre du tour quand il a un rang, de haut en bas (le round suivant en fantômes au-delà de sa borne, sans borne sans
  *  eux, ceux qui restent à jouer, l'actif à sa place au pied ; ceux que sa place ne tient pas y défilent, `defile`), chaque rang désigné par son entité ; le journal (pressé, `pressee` vaut son id : il s'ouvre entier,
  *  une rubrique par round, et son coin se vide ; `cede`, le rect du journal pris par ce qui s'y pose), la fin du tour,
  *  fermée de son refus, sous la bulle qui la dit armée (`combat.avis`). Rien hors combat. */
 export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, cede = false }: { pressee?: string; cede?: boolean } = {}): string {
   const tour = z['combat.tour']?.[0]?.tour;
+  const objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
   const ordre = z['combat.ordre'] ?? [];
   const suites = ordre.filter((r) => r.id.startsWith('suite/'));
   let actif = '';
@@ -158,6 +160,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const armee = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
+    objectif ? `<p id="objectif" class="ombre" data-piece="objectif" ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: gesteDuBouton(fin), ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
@@ -201,18 +204,19 @@ function apercuDuSort(p: Entite, nature: string, vers: 'droite' | 'bas'): string
 }
 
 /** L'aperçu de la cible survolée (`combat.apercu`) : son nom, ses Blessures en jauge, l'arme et le jet d'attaque qu'il
- *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, sa note au pied. */
+ *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, ce qu'il coûte à la foi de l'attaquant, sa note au pied. */
 function apercuDeLaCible(p: Entite): string {
   const pv = p.elements.find((e) => e.type === 'jauge');
   const arme = p.elements.find((e) => e.type === 'ligne' && e.id === 'arme');
   const note = p.elements.find((e) => e.type === 'ligne' && e.id === 'note');
+  const infraction = p.elements.find((e) => e.type === 'ligne' && e.id === 'infraction');
   const lignes = p.elements.map((e) => {
     if (e.type === 'jet') {
       return regle({ libelle: esc(e.libelle), valeur: esc(e.cible ?? ''), variante: 'tabulaire', etat: 'seuil' })
         + e.modificateurs.map((m) => regle({ libelle: esc(m.libelle), valeur: esc(m.valeur ?? ''), variante: 'tabulaire', format: enNombre(m.valeur ?? '') })).join('');
     }
     return e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? ''), variante: 'tabulaire', format: enNombre(e.valeur ?? '') }) : '';
-  }).join('');
+  }).join('') + (infraction?.type === 'ligne' ? glose({ texte: esc(infraction.texte), variante: 'avertissement' }) : '');
   return `<div id="apercu-cible">${apercuDuTour({ nom: esc(p.nom), nature: MOTS.cible, corps: corpsDuTour({
     pv: pv?.type === 'jauge' ? `${jauge(pv.courant / pv.max, { taille: 'forte' })}<b>${pv.courant} / ${pv.max}</b>` : '',
     titre: `${MOTS.attaque}${arme?.type === 'ligne' ? `${separateur()}${esc(arme.texte)}` : ''}`, lignes, pied: note?.type === 'ligne' ? `${esc(note.texte)}. ${MOTS.confirmer}` : '',
@@ -412,11 +416,11 @@ export const FENETRE_DE_COMBAT = {
         axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
-        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
+        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
-        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('tirDeBatterie')('munition')] },
+        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie'), REGLAGE('test')('voie')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants'), REGLAGE('test')('participants'), REGLAGE('testEtendu')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade')] },
@@ -433,8 +437,8 @@ export const FENETRE_DE_COMBAT = {
         verdict: { zone: 'fenetre.corps', ids: ['verdict'] },
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
-        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'manoeuvre', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 
@@ -706,14 +710,14 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
- *  libellé et sa valeur), sa `marque` ; funeste quand ce qu'elle désigne alerte. */
+ *  libellé et sa valeur), sa `marque` ; son détail entier en bulle ; funeste quand ce qu'elle désigne alerte. */
 export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
@@ -815,6 +819,9 @@ const LETTRES_DE_LA_CARTE = 90;
 /** Le texte que la place du centre tient, en lettres : cinq lignes. */
 const LETTRES_DU_CENTRE = 160;
 
+/** Le nom du menu où se replient, sous un jet, les réglages que la fenêtre ne place pas. */
+const AUTRES_MOYENS = 'Autres moyens';
+
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
 
@@ -822,7 +829,7 @@ const CARTES_DE_LA_FENETRE = 3;
  *  le Test, au dé près qu'il nomme (« Désertion (4d100) »), le nom de l'enjeu qui les répète, le poste qui répète le titre. */
 function sansRedite(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>): Partial<ZonesDeLEcran & ZonesDeLaSuite> {
   const titre = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(''), corps = z['fenetre.corps'] ?? [];
-  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].map((nom) => `${nom} (${e.libelle})`)] : []))].filter(Boolean);
+  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].flatMap((nom) => [`${nom} (${e.libelle})`, `${quiJette(e)} — ${nom} (${e.libelle})`])] : []))].filter(Boolean);
   const dit = (texte: string) => redit(dits, texte);
   const redite = (e: Element) => e.type === 'ligne' && dit(e.texte);
   const allege = (e: Element): Element => (e.type === 'entite' && e.id === 'enjeu' && dit(e.nom) ? { ...e, nom: '' } : e.type === 'jet' && e.poste?.nom === titre ? { ...e, poste: { ...e.poste, nom: '' } } : e);
@@ -847,6 +854,8 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const html = (p: typeof placees[number][0]) => pieces[p].join('');
   const de = (p: typeof placees[number][0]) => placees.find(([q]) => q === p)?.[1] ?? [];
   const sous = [html('etape'), html('sous')].filter(Boolean).join(separateur());
+  // Une table sans personne à ses côtés prend toute la fenêtre, sa consigne au-dessus d'elle.
+  const seulAuLarge = !!html('large') && !de('gauche').length && !de('droite').length;
   const testeurALaPlace = de('gauche').find((e) => e.type === 'jet');
   const horsTable = [etape, corps, reglages].flatMap((cle): readonly Element[] => z[cle] ?? []).filter((e) => !prises.has(e));
   // Un choix que la table ne nomme pas s'offre en cartes comme les autres, tant qu'aucun jet ne tient la fenêtre.
@@ -855,7 +864,11 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   // Au-delà, un seul choix, que rien ne vise, tient au large en liste paginée.
   const [pagine] = !enCartes && offerts.length === 1 && !de('droite').length ? offerts : [];
   const choisis = enCartes ? offerts : pagine ? [pagine] : [];
-  const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
+  const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
+  // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
+  const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
+  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d)
+    + (replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '');
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
@@ -863,7 +876,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
     gauche: html('gauche') + restes,
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
   } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), z[gestes]?.length ? 'large' : 'pleine-large', d) : {
-    gauche: html('gauche'), droite, large: html('large'), testeurs: html('testeurs'),
+    gauche: html('gauche'), droite, large: seulAuLarge ? '' : html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || (tombe && !html('large'))) && !z[reglages]?.length
@@ -876,7 +889,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
-      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre') }),
+      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),
   };
   const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.

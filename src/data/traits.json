@@ -123,12 +123,14 @@
           "page": 357,
           "note": "CRB 115 l.62"
         },
-        "capabilities": {
-          "premierRetraitDiffere": [
-            "surpris"
-          ]
-        },
+        "capabilities": {},
         "passive": [
+          {
+            "op": "retraitDiffere",
+            "etat": {
+              "id": "surpris"
+            }
+          },
           {
             "op": "testMod",
             "amount": 1,
@@ -4150,6 +4152,14 @@
         "mort-vivant"
       ]
     },
+    "passive": [
+      {
+        "op": "noHunger"
+      },
+      {
+        "op": "noBreath"
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -6264,6 +6274,7 @@
     "type": "traits",
     "label": "Vol",
     "icon": "nautique/vent",
+    "marqueCouleur": "#8ab8e0",
     "indice": {
       "label": "Indice"
     },
@@ -11599,6 +11610,64 @@
     "rendu": null
   },
   {
+    "id": "tir-parfait-de-fanmaris",
+    "type": "traits",
+    "label": "Tir parfait de Fanmaris",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tir-parfait-de-fanmaris-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "19ccf380bbd123c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "grantsManeuvers": [
+      {
+        "id": "tir-parfait-de-fanmaris"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "defense-de-leitdorf",
+    "type": "traits",
+    "label": "Défense de Leitdorf",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defense-de-leitdorf-guerriers",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "1bbeb3409ae5e035"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "grantsManeuvers": [
+      {
+        "id": "defense-de-leitdorf"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
     "id": "envol-du-phenix",
     "type": "traits",
     "label": "Envol du Phénix",
@@ -12547,6 +12616,191 @@
               {
                 "op": "leverLEffetDurable",
                 "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "chant-des-profondeurs",
+    "type": "traits",
+    "label": "Chant des profondeurs",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 20
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "sourd-au-chant"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe",
+              "menace": "magie",
+              "label": "Chant des profondeurs"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "envoute",
+                    "durationRounds": 1,
+                    "passive": [
+                      {
+                        "op": "sansDefense"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "surLaCible": {
+                        "mouvement": true
+                      }
+                    },
+                    "direction": "lanceur"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "simple-chanteuse",
+    "type": "traits",
+    "label": "Simple chanteuse",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "chanteuse-guidee",
+    "type": "traits",
+    "label": "Chanteuse guidée",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a74aeac8bfeec1d3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.209"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -2
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn",
+                "what": "action"
               }
             ]
           }

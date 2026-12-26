@@ -1,6 +1,6 @@
 /**
  * Un véhicule dont la voie et les propulsions n'existent que dans le catalogue de la partie : il voyage, combat, change de
- * propulsion sous ses Critiques et s'immobilise. MDG 12 l.311 ; MDG 13 l.17-24, l.262-298, l.573-582, l.710-756
+ * propulsion sous ses Critiques et s'immobilise. MDG 12 l.313 ; MDG 13 l.17-24, l.262-298, l.573-582, l.710-756
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -50,8 +50,8 @@ const CAT = (() => {
       { id: CHAUDIERE, type: 'propulsions', label: 'Chaudière', source: SOURCE, competence: { id: 'metier', spec: 'ingenieur' }, colonne: 'avirons', localisations: ['coque'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
-      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
-      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', metresParPoint: 2, tableDeCoque: { id: 'navire-fluvial' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
     ],
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
@@ -125,6 +125,19 @@ describe('un véhicule à voie et propulsions inédites', () => {
     expect(propulsionEnJeu(get, get().travelPlan!.vehicle!).propulsion.id).toBe(PEDALES);
   });
 
+  it('au combat, une zone qui calme le vent alentour encalmine la seule coque à sa portée (HEPG 46 l.135)', () => {
+    get().partirEnVoyage('r1', 'mer');
+    const plan = get().travelPlan!;
+    const scene = { ...emptyScene('au-large'), metresPerTile: 2 as const };
+    const sous = (x: number) => {
+      const ship = { ...plan.vehicle!, pos: { x, y: 0 } };
+      const travelPlan = { ...plan, vehicle: ship, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'legere-brise' }, windFrom: 'est' as const } };
+      const battle = { zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], rounds: 3, cielAlentour: { metres: 50, vent: -1 } }] };
+      return propulsionEnJeu(() => ({ ...get(), scene, travelPlan, battle }) as never, ship).propulsion.id;
+    };
+    expect([sous(10), sous(60)]).toEqual([PEDALES, CERF_VOLANT]);
+  });
+
   it('au combat, il lit la colonne et les Critiques de sa voie, et manœuvre à la Compétence de sa propulsion', () => {
     const coque = nacelle();
     expect(rigDuNavire(entreeDe('vehicles', NACELLE, CAT)!, CAT)).toBe('mixte');
@@ -179,7 +192,7 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   });
 });
 
-// MDG 12 l.313
+// MDG 12 l.315
 describe('à la vapeur, la panne naît du Test de la propulsion', () => {
   /** Les tirages de panne qu'ouvre la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
   const pannes = (rate: (skill: string | undefined) => boolean, de = 99, catalogue = CAT) => {
@@ -214,7 +227,7 @@ describe('le catalogue livré', () => {
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 
-  // MDG 12 l.293, l.311
+  // MDG 12 l.295, l.313
   it('une cogue à vapeur lissée fait M 5, en croisière comme au combat', () => {
     const upgrades = [{ id: 'propulsion-a-vapeur' as const }, { id: 'lissage' as const }];
     const coque = vehicleCombatant(entreeDe('vehicles', 'cogue', CAT)!, undefined, 'maritime', CAT)!;

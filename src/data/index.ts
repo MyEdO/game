@@ -66,7 +66,7 @@ import qualitiesJson from './qualities.json';
 import mutationsJson from './mutations.json';
 import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { OPTIONAL_RULES } from '../engine/policy';
 import {
@@ -490,7 +490,8 @@ const STAKE_ENTRY_POOLS = {
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
-  // L'attribut d'un Dieu Sombre (`effects`, source `dieu`) : sa fiche porte la règle. CRB 074
+  // Le dieu dont un commandement est enfreint, ou l'attribut d'un Dieu Sombre (`effects`), source `dieu` : sa fiche porte la règle.
+  // LDB 40 l.25-31 ; CRB 074
   gods: (id) => findGodById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
@@ -790,7 +791,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.276-316, l.388-405 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-316, l.389-406 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -941,7 +942,7 @@ export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisati
 export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
 
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
- *  MDG 12 l.120-129 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
+ *  MDG 12 l.122-131 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
 export type ShipSize = 'minuscule' | 'tres-petite' | 'petite' | 'moyenne' | 'grande' | 'enorme' | 'monstrueuse';
 /** Trait naval ou Amélioration (`naval-traits.json`), keyé par id STABLE (`NavalTraitRef.id`). */
 type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
@@ -985,7 +986,7 @@ export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstr
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
-/** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
+/** Le tableau PANNE DE VAPEUR (MDG 12 l.315-354), lu par `engine/shipBuild.ts`. */
 export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
 export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
@@ -998,7 +999,7 @@ export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJso
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
-/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-179 */
+/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-178 */
 export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 /** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
@@ -1230,8 +1231,6 @@ export type GabaritDeCreature = EntreeDe<typeof creatureTemplatesDef>;
 export const creatureTemplates: readonly GabaritDeCreature[] = datasetDe<typeof creatureTemplatesDef>(creatureTemplatesJson);
 /** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
 export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
-/** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */
-export const findDoctrineById = indexParId('doctrines', doctrines);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1292,18 +1291,15 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
   return creationSousCatalogue.tableDesRacesAleatoires(races, catalogueDuProcessus());
 }
 /** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
- *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
+ *  NADJ 15 l.174) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
-/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
-export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
-/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
-export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
-/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
-export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
+/** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
+ *  référence. */
+export const tablesDeSites = datasetDe<typeof sitesDef>(sitesJson);
 
 /** Résout un État par son `id` STABLE (`ConditionId`). */
 export function findConditionById(id: string): EtatData | undefined {
@@ -1521,7 +1517,7 @@ export function findManeuverById(id: string): ManeuverDef | undefined {
 export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined {
   return porteurDeLaManoeuvreSousCatalogue(id, catalogueDuProcessus());
 }
-/** Résout un Culte/Dieu par son id STABLE (« sigmar »), sous sa forme EFFECTIVE (`composer`). */
+/** Le Culte/Dieu `id` (id STABLE, « sigmar ») du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findGodById(id: string): GodData | undefined {
   return entreeDe('gods', id, catalogueDuProcessus());
 }
@@ -1576,7 +1572,6 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
   const entrees = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin) as readonly { id: string; label: string }[] | undefined;
   return entrees && indexParId(d.cle, entrees)(id);
 }
-export { categorieDeLaNiche } from './schemas/catalogue/libelles';
 /** Résout une entrée de dataset par (catégorie, `id`) — rendu/lookup des refs structurées. Une catégorie
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {
@@ -1613,7 +1608,7 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
  *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Une source de lieux n'a ni pool, ni entrée :
  *  son sujet se pose en jeu. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
- *  Triton compris (MDG 16 l.301). */
+ *  Triton compris (MDG 16 l.303). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {

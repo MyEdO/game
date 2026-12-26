@@ -6,6 +6,8 @@ import { ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../grammaire/sort';
+import { conditionSurLaVue } from '../grammaire/mecanique';
+import { offresDuCatalogueSchema } from '../grammaire/offre';
 import {
   diceSpecSchema,
   difficultySchema,
@@ -265,6 +267,11 @@ const doc = document(
         source: { label: 'source' },
       }).optional(),
 
+      /** HEPG 44 l.195 */
+      acces: conditionSurLaVue('Accès au phénomène').optional(),
+      /** HEPG 44 l.195 */
+      offres: offresDuCatalogueSchema.optional(),
+
       tableId: ref(TABLES).optional(),
       draws: z.number().optional(),
       source: sourceRefSchema,
@@ -289,6 +296,8 @@ const doc = document(
       fluxTableId: { label: 'table de flux' },
       controlFlux: { label: 'contrôle du flux' },
       overcastPerSpell: { label: 'surincantation par sort' },
+      acces: { label: 'accès', hint: 'Ses modificateurs de Test ne jouent que pour qui la remplit' },
+      offres: { label: 'offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },

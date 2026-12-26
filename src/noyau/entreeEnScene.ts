@@ -32,18 +32,19 @@ import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import { poserLesContactsDeDepart } from './contacts';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
-import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { compteursDeRencontreRemis } from '../engine/persistence';
+import { compteursDeRencontreRemis, horsDeLaScene } from '../engine/persistence';
 import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
+import type { Applique } from '../engine/faits';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
- *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
-function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
+ *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
+ *  PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 ; HEPG 44 l.195 */
+function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, sortis: Applique, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
   return {
-    party: s.party.map((h) => compteursDeRencontreRemis(h, cat)),
+    party: s.party.map((h) => horsDeLaScene(compteursDeRencontreRemis(h, cat), sortis, cat)),
     fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche, cat) } : g)),
   };
 }
@@ -57,6 +58,16 @@ export const refusDeQuitterLaScene = (sceneId: string): RaisonDuRefus | null =>
  *  ce que seules la pose des compagnies de départ (`poserLesCompagniesDeDepart`) et les levées du tour qui la suit
  *  font naître. PUR. MyEdO/game#7148 */
 const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c) => c.pilotage !== undefined);
+
+/** Les instances de scène `instances` une fois la scène `quittee` quittée, sans place de héros : son delta contre sa scène
+ *  auteur (`mutationDeLaScene`), retiré quand elle n'en a pas. PUR. #707 */
+export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Jeu['scene'], cat: Catalogue): Jeu['sceneInstances'] {
+  if (!quittee) return instances;
+  const { [quittee.id]: _passee, ...autres } = instances;
+  const auteur = sceneAuteurDuRegistre(quittee.id);
+  const mutation = auteur && mutationDeLaScene(quittee, auteur, cat);
+  return mutation ? { ...autres, [quittee.id]: mutation } : autres;
+}
 
 /** Avant la première scène de la partie, les séquences ouvertes (les dés d'un héros entré au groupe, `recruterLeHeros`, et
  *  ce qu'ils ouvrent) se résolvent d'office : l'état neuf du lancement ne les garde pas. #7589 */
@@ -140,17 +151,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const leaving = partyFlow.releaseHeroSeats(get().scene);
-    const sceneInstances = { ...get().sceneInstances };
-    if (leaving) {
-      const leavingAuthored = sceneAuteurDuRegistre(leaving.id);
-      const mut = leavingAuthored ? mutationDeLaScene(leaving, leavingAuthored, get().catalogue) : undefined;
-      if (mut) sceneInstances[leaving.id] = mut;
-      else delete sceneInstances[leaving.id];
-    }
+    const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
     // courant n'atteint pas).
-    if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue));
+    const sortis: Applique = [];
+    if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, sortis, get().catalogue));
     const gardees = construite ? sansLaScenePrecedente({ ...get(), sceneInstances }, sceneId) : { sceneInstances };
     const scene = garanti(sceneOuLOnEntre({ ...get(), ...gardees }, sceneId), sceneId, 'scène auteur d’arrivée');
     set((s) => ({
@@ -172,6 +178,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
     }));
+    if (sortis.length) get().ecrireAuJournal(sortis);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);
@@ -244,12 +251,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, [...ambitionsDeLaPartie(narratif, get().catalogue).values()], get().catalogue) : null;
-      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
         if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${JSON.stringify(refus)}`);
       }
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
+      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       const { reglageDuTour } = get();
       const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
@@ -286,11 +293,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     /** Transition vers une autre scène (conserve groupe, flags, inventaire, argent).
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => changerDeScene(sceneId, entry, pos),
-    poserLeDepart: (entree) => {
+    poserLeDepart: (entree, humaines) => {
       const { worldMap } = get();
       const lieu = lieuDeLaScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
-      if (!departPose(get())) get().poserLesCompagniesDeDepart();
+      if (!departPose(get())) get().poserLesCompagniesDeDepart(humaines);
     },
     entrerDansLaScene: (scene, combat, entree) => {
       registerScene(scene, get().catalogue);

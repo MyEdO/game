@@ -27,11 +27,12 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { nomEnVue } from './visionDuGroupe';
+import { PASSE } from './laissezPasser.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-const CHARME = 'social:charme';
-const INTIMIDATION = 'social:intimidation';
+const CHARME = 'substituee:charme';
+const INTIMIDATION = 'substituee:intimidation';
 
 describe('la défense dans une Compétence sociale', () => {
   let banc: Banc;
@@ -63,11 +64,15 @@ describe('la défense dans une Compétence sociale', () => {
   }
   const poursuivre = (E: Combatant): void => { banc.jusquA((s) => !!s.pendingDefense || combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id)); };
   const offertes = () => fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur);
-  /** Défend par `reaction`, au d100 `de`, et valide. */
-  function defendre(reaction: 'esquive' | typeof CHARME | typeof INTIMIDATION, de: number): void {
+  /** Jette la défense `reaction`, au d100 `de`. */
+  function jeter(reaction: 'esquive' | typeof CHARME | typeof INTIMIDATION, de: number): void {
     g().jetRegler('defense', 'reaction', reaction);
     g().jetLancer('defense');
     g().jetImposerLeResultat('defense', de);
+  }
+  /** Défend par `reaction`, au d100 `de`, et valide. */
+  function defendre(reaction: 'esquive' | typeof CHARME | typeof INTIMIDATION, de: number): void {
+    jeter(reaction, de);
     g().jetValider('defense');
   }
 
@@ -79,7 +84,7 @@ describe('la défense dans une Compétence sociale', () => {
     for (const reaction of [CHARME, INTIMIDATION] as const) {
       g().jetRegler('defense', 'reaction', reaction);
       expect(fenetreDeDefense(g())).toMatchObject({ reaction: { choisie: reaction }, test: reaction === CHARME ? 'Charme' : 'Intimidation' });
-      expect(g().pendingDefense).toMatchObject({ mode: 'social', substituteSkillId: reaction.slice('social:'.length) });
+      expect(g().pendingDefense).toMatchObject({ mode: 'substituee', competenceSubstituee: { id: reaction.slice('substituee:'.length) } });
     }
   });
 
@@ -94,13 +99,19 @@ describe('la défense dans une Compétence sociale', () => {
     expect(vif(H).influencesDeRencontre).toEqual({ charmer: 'ceRound' });
   });
 
-  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée', () => {
+  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée, ses Avantages perdus une fois (LDB 14 l.219)', () => {
     const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
     effrayer(E, H);
     jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
     expect(estDetourne(F, H), 'prémisse').toBe(true);
+    poserLElan(vif(H), 2);
     tourDeLIA(E, 1);
-    defendre(CHARME, 99);
+    jeter(CHARME, 99);
+    const { faits } = fenetreDeDefense(g())!.issue!;
+    expect(g().pendingDefense!.result!.woundsLost, 'prémisse : blessé').toBeGreaterThan(0);
+    expect(faits.filter((f) => f.genre === 'avantage' && f.cible === H.id)).toEqual([expect.objectContaining({ valeur: -2, total: 0 })]);
+    g().jetValider('defense');
+    expect(elanDe(vif(H))).toBe(0);
     expect(estDetourne(F, H)).toBe(false);
     expect([vif(H).influencesDeRencontre, peurs(E)]).toEqual([{ charmer: 'sansIncidence' }, [[H.id, 1]]]);
     banc.jusquA((s) => !combatAdvanceBlocked(s) && !tientLeTour(s.battle, E.id));
@@ -108,7 +119,7 @@ describe('la défense dans une Compétence sociale', () => {
     expect(g().pendingDefense, 'prémisse : F attaque').toBeTruthy();
     expect(offertes()).toEqual(['parade', 'esquive']);
     g().jetRegler('defense', 'reaction', CHARME);
-    expect(g().pendingDefense!.mode, 'le réglage la refuse').not.toBe('social');
+    expect(g().pendingDefense!.mode, 'le réglage la refuse').not.toBe('substituee');
   });
 
   it('perdue à l’Intimidation : la Peur qu’elle a causée tombe, le Charme reste ouvert (LDB 09 l.287)', () => {
@@ -162,9 +173,9 @@ describe('la défense dans une Compétence sociale', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } as never });
     tourDeLIA(E);
     expect(appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['defense', 'reaction', CHARME])).toBe('appliquee');
-    expect(g().pendingDefense).toMatchObject({ mode: 'social', substituteSkillId: 'charme' });
+    expect(g().pendingDefense).toMatchObject({ mode: 'substituee', competenceSubstituee: { id: 'charme' } });
     appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['defense', 'reaction', INTIMIDATION]);
-    expect(g().pendingDefense, 'sans Peur, l’Intimidation est refusée').toMatchObject({ substituteSkillId: 'charme' });
+    expect(g().pendingDefense, 'sans Peur, l’Intimidation est refusée').toMatchObject({ competenceSubstituee: { id: 'charme' } });
   });
 
   it('un tireur engagé : son tir n’ouvre aucune défense sociale (LDB 09 l.287, LDB 62 l.70)', () => {
@@ -172,7 +183,7 @@ describe('la défense dans une Compétence sociale', () => {
     effrayer(E, H);
     vif(E).engagedWith = [H.id];
     const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc)).toBe(true);
+    expect(maybeOpenDefense(g, banc.setState, vif(E), vif(H), arc, { passe: PASSE })).toBe(true);
     expect(offertes(), 'la Parade s’offre, pas la Compétence qui la remplace').toEqual(['parade', 'esquive']);
   });
 

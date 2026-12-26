@@ -113,7 +113,7 @@ function projeter(magie: MagicEnvironment, de: number): void {
   const m = mage('m');
   entrer(magie, m);
   combattre(m, combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', pos: { x: 7, y: 5 } }));
-  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id);
+  castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id, null);
   imposerLesD100(de);
   g().jetLancer('incantation');
 }

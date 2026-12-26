@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { rumeursDePrix } from '../rumeurs';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { gestesDExploration } from '../gestesDExploration';
@@ -140,7 +141,7 @@ describe('les offres de la taverne', () => {
     const ragot = prendre('parler-clients-convoyeurs-de-betes', 5, d100);
     expect(offre('parler-clients-convoyeurs-de-betes').flow).toMatchObject({ effet: { difficulty: ragot[0].difficulty } });
     expect(ragot[0].difficulty).toBe('accessible');
-    expect(s().tradeRumours.map((r) => r.placeId)).toEqual(Array(rumeurs).fill('bourg-voisin'));
+    expect(rumeursDePrix(s()).map((r) => r.placeId)).toEqual(Array(rumeurs).fill('bourg-voisin'));
   });
 
   it('le guérisseur s’engage aux gages que montre son offre et quitte la taverne ; attendre quatre heures fait venir d’autres clients', () => {

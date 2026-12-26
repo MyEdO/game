@@ -441,6 +441,49 @@
         }
       },
       {
+        "id": "pretre-de-mathlann-a-bord",
+        "label": "Un Tisseur de tempêtes à bord, au yenlui clair ou équilibré",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "aBord": {
+          "quand": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "career",
+                "id": "tisseur-de-tempetes"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "min": 1
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 105,
+          "note": "HEPG 46 l.83"
+        }
+      },
+      {
         "id": "heritiers-de-mathlann-a-bord",
         "label": "Une unité d’au moins dix Héritiers de Mathlann à bord",
         "effect": {
@@ -451,8 +494,13 @@
           }
         },
         "aBord": {
-          "groupe": {
-            "id": "heritiers-de-mathlann"
+          "quand": {
+            "kind": "has",
+            "who": "caster",
+            "what": "group",
+            "ref": {
+              "id": "heritiers-de-mathlann"
+            }
           },
           "min": 10
         },
@@ -925,6 +973,23 @@
             "sides": 10
           }
         },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "famine",
+        "label": "L'équipage souffre de la famine",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 4,
+            "sides": 10
+          }
+        },
+        "groupe": "nourriture",
         "source": {
           "book": "mer-des-griffes",
           "page": 124,
@@ -3010,7 +3075,7 @@
       },
       {
         "id": "du-regle",
-        "label": "Un dû versé à temps",
+        "label": "Un engagement tenu",
         "effect": {
           "sign": 1,
           "dice": {
