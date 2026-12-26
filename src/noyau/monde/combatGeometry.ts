@@ -37,6 +37,7 @@ import {
   casesBarrees,
   contourDeLaPart,
   coteDeLaBarriere,
+  discTiles,
   barrierePassee,
   poseurDeLaZone,
   zonesEnJeu,
@@ -45,7 +46,7 @@ import {
 } from './zones';
 import { terrainsFermesA } from './passages';
 import { memoByRef } from './sceneMemo';
-import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
+import { casesDansLaPortee, chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -105,15 +106,25 @@ export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly Battl
 
 type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
 
+/** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
+ *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.434 ; VDM 10 l.314, l.400 */
+function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
+  const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
+  const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? battle.combatants.find((c) => c.id === byId)?.pos : undefined;
+  if (!scene || !centre || !laisse || !mover?.pos) return zones;
+  const echelle = echelleDe(scene), rayon = Math.max(casesDansLaPortee(laisse.metres, echelle), distanceEntre(echelle, mover.pos, centre));
+  return [...zones, { label: '', duration: { scale: 'permanent' }, barriere: { deuxSens: true }, tiles: scene.layers.flatMap((l) => discTiles(centre, rayon, l.z, echelle)) }];
+}
+
 /** Les tuiles que les barrières ferment à `mover` (`casesBarrees`), en clés z-aware. */
 const tuilesBarrees = (scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined, cat: Catalogue): string[] =>
-  casesBarrees(zonesEnJeu({ battle }), mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
+  casesBarrees(zonesQuiBornent(scene, battle, mover), mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
 
 /** Les corps qui tiennent, au déplacement libre, le bord des barrières de `battle` contre `mover` : le disque entier, ou son pourtour à qui y est
  *  retenu et celui d'une ligne. LDB 48 l.387-393, l.558 */
 function corpsDesBarrieres(scene: Scene, battle: ZonesPosees, mover: Combatant, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene), rayonM = rayonDuCorps(mover, mpt, cat);
-  return zonesEnJeu({ battle }).flatMap((z) => {
+  return zonesQuiBornent(scene, battle, mover).flatMap((z) => {
     const cote = coteDeLaBarriere(z, mover, battle.combatants, scene, cat);
     return !cote ? [] : z.tiles.flatMap((t): CorpsEnPlace[] => {
       if (!t.forme) return [];
@@ -259,7 +270,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
  *  corps y tient-il parmi les autres, sans avoir passé une barrière (`coteDeLaBarriere`) ? */
 export function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
   const env = moveEnv(scene, battle, mover, cat);
-  const passe = scene.deplacement === 'libre' && barrierePassee(zonesEnJeu({ battle }), mover, to, battle.combatants, scene, cat);
+  const passe = scene.deplacement === 'libre' && barrierePassee(zonesQuiBornent(scene, battle, mover), mover, to, battle.combatants, scene, cat);
   if (passe) return true;
   if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
   const k = tileKey(to.x, to.y, to.z ?? 0);

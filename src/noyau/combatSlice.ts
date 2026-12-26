@@ -23,6 +23,7 @@ import {
   ACTION_GATES,
   actionGate,
   armeADistanceParDefaut,
+  ciblesAAsperger,
   etatDeLaBarre,
   refusDeFocalisation,
   refusDeLOffreHorsDuTour,
@@ -305,8 +306,11 @@ import {
   objetTenu,
   bouclierUtilisable,
   refusDuMecanisme,
+  retirerLesUnites,
 } from '../engine/items';
+import { itemCapability } from '../engine/capabilities';
 import { decorVise } from './monde/decorVise';
+import { batimentDeLArete } from './batimentDeplace';
 import { portesDuMobile } from './marcheDuGroupe';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
@@ -360,7 +364,6 @@ import {
   soinSousLaFourniture,
 } from './soin';
 import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
-import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
@@ -629,11 +632,12 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** Les ids de décor que `quoi` fait viser hors combat : les objets de la scène, ou les contenants que le groupe atteint pour une cible
- *  `porte` seule ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.267 */
+ *  `porte` seule ; les bâtiments, chacun par une de ses portes ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.267 */
 function decorsAPortee(s: Jeu & Partial<CatalogueDeLaPartie>, quoi: readonly string[]): string[] {
   const portes = quoi.includes('porte') ? portesDuMobile(s).map((p) => ({ id: 'edge' in p ? idDeLaStructure({ ...p.edge, z: p.z }) : p.id, tenue: !!p.verrous })) : [];
+  const batis = quoi.includes('batiment') ? (s.scene?.architecture ?? []).flatMap((b) => s.scene!.walls?.find((w) => w.door && batimentDeLArete(s.scene!, w) === b.id) ?? []).map((w) => ({ id: idDeLaStructure(w) })) : [];
   const decors = (s.scene?.entities ?? []).filter((e) => quoi.includes('objet') || (quoi.includes('porte') && aPorteeDe(s.scene, s.partyPos, e, catalogueDu(s))));
-  return [...decors, ...portes.filter((p) => p.tenue), ...portes.filter((p) => !p.tenue)].map((x) => x.id);
+  return [...decors, ...batis, ...portes.filter((p) => p.tenue), ...portes.filter((p) => !p.tenue)].map((x) => x.id);
 }
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
@@ -2660,22 +2664,27 @@ export function createCombatSlice(get: Get, set: Set) {
       });
     },
 
-    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497) — Créature marine hors de l'eau ──
+    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.314) ──
 
     /** « Asperger d'eau » : Action DIRECTE (aucun jet, aucune modale) — pose `wateredThisRound` sur
-     *  une Créature marine adjacente hors de l'eau, consomme l'Action. `cibleId` explicite (choix
+     *  la cible, lui joue ses effets `onAsperge`, dépense le contenant et l'Action. `cibleId` explicite (choix
      *  parmi plusieurs candidats) sinon le 1ᵉʳ candidat éligible (MÊME patron que `servirLePoste`).
-     *  Gate : l'aspergeur PORTE un contenant d'eau (`hasWaterContainer`, trapping `waterContainer`). */
+     *  Candidats : `ciblesAAsperger`. */
     aspergerDEau: (cibleId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || battle.acted || !canTakeAction(active, get().catalogue) || !hasWaterContainer(active)) return;
-      const candidates = waterSprayCandidates(active, campAuContact(get().scene, battle, active));
+      if (!active || battle.acted || !canTakeAction(active, get().catalogue)) return;
+      const cat = get().catalogue;
+      const candidates = ciblesAAsperger({ active, battle, scene: get().scene, campaignNarratif: get().campaignNarratif }, cat);
       const target = cibleId ? candidates.find((c) => c.id === cibleId) : candidates[0];
       if (!target) return;
+      const lignes = [entreeDeGeste({ id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'aspersion' }, cible: { id: target.id, nom: nomDe(target) } })];
+      const contenant = garanti(active.items?.find((it) => itemCapability(it, 'waterContainer')), 'aspersion', 'contenant d’eau');
+      retirerLesUnites(active, { [contenant.uid]: 1 }, lignes, { entite: { kind: 'action', id: 'aspersion' } }, cat);
       target.wateredThisRound = true;
-      finishPlayerAction(get, set, { auteur: active.id, action: 'aspersion' }, [entreeDeGeste({ id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'aspersion' }, cible: { id: target.id, nom: nomDe(target) } })], 'detail');
+      emitCombatEvent('onAsperge', { get, set, battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: active } });
+      finishPlayerAction(get, set, { auteur: active.id, action: 'aspersion' }, lignes, 'detail');
     },
 
     /** Incante le sort `spellId` de `lanceurId` (LDB 46). En combat, la cible se désigne au clic : le sort ARME le mode

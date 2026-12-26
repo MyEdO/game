@@ -2328,6 +2328,8 @@ export interface CascadeStepMeta {
   vortex?: EtapeDeVortex;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 08 l.403 */
+  arriveeDuDecor?: { decorId: string; source: string; ecarts: [dx: number, dy: number][]; dx?: number };
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */

@@ -6372,11 +6372,35 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Menace rampante : Pour votre Action, vous pouvez effectuer un Test d'**Emprise sur les animaux Intermédiaire (+0)** afin d'envoyer une nuée, ou plus, attaquer une autre cible."
+                  "op": "gesteOffert",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "emprise-sur-les-animaux"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "donnerUnOrdre"
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
@@ -6407,6 +6431,10 @@
                         ],
                         "camp": "lanceur",
                         "surLaCible": true
+                      },
+                      {
+                        "op": "donnerUnOrdre",
+                        "nombre": 1
                       }
                     ]
                   }
@@ -6434,6 +6462,10 @@
                         ],
                         "camp": "lanceur",
                         "surLaCible": true
+                      },
+                      {
+                        "op": "donnerUnOrdre",
+                        "nombre": 1
                       }
                     ]
                   }
@@ -6461,6 +6493,10 @@
                         ],
                         "camp": "lanceur",
                         "surLaCible": true
+                      },
+                      {
+                        "op": "donnerUnOrdre",
+                        "nombre": 1
                       }
                     ]
                   }
@@ -6841,17 +6877,35 @@
                               "etapes": []
                             },
                             "echec": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "allegeance",
-                                    "conduite": "lanceur"
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "allegeance",
+                                        "conduite": "lanceur"
+                                      }
+                                    ]
                                   }
-                                ]
-                              }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "donnerUnOrdre",
+                                        "uneFois": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
                             }
                           },
                           {
@@ -14877,19 +14931,31 @@
                   "trigger": "onRoundStart",
                   "on": "engages",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14897,19 +14963,31 @@
                   "trigger": "onRoundStart",
                   "on": "engages",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14917,19 +14995,31 @@
                   "trigger": "onRoundStart",
                   "on": "engages",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14937,19 +15027,31 @@
                   "trigger": "onCharged",
                   "on": "victime",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14957,19 +15059,31 @@
                   "trigger": "onCharged",
                   "on": "victime",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14977,27 +15091,131 @@
                   "trigger": "onCharged",
                   "on": "victime",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 8,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "localisationAuHasard": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "<=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundEnd",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "==",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundEnd",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "==",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundEnd",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "allonge"
+                      },
+                      "op": "==",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          }
+                        ]
+                      }
                     }
                   }
                 }
               ]
-            },
-            {
-              "op": "narrative",
-              "text": "Lames d'Azur : S'il manie une arme d'allonge Très longue ou Considérable, il peut passer à travers les lames ; avec une arme Longue son attaque est simultanée avec celle des lames"
             }
           ]
         }
@@ -15918,53 +16136,46 @@
             "id": "prudente",
             "label": "(Bonus d’Initiative) éclairs",
             "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "repartition",
-                  "nombre": {
-                    "bonusOf": "initiative"
-                  },
-                  "distinctes": true,
-                  "parmi": {
-                    "kind": "not",
+              "kind": "repartition",
+              "nombre": {
+                "bonusOf": "initiative"
+              },
+              "distinctes": true,
+              "parmi": {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "soi"
+                }
+              },
+              "effets": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 6,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "projectile": true
+                    }
+                  ]
+                }
+              },
+              "autour": {
+                "de": "lanceur",
+                "metres": {
+                  "times": {
                     "of": {
-                      "kind": "relation",
-                      "who": "target",
-                      "is": "soi"
-                    }
-                  },
-                  "effets": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 6,
-                          "ignoreTB": false,
-                          "ignoreAP": false,
-                          "projectile": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Tempête de Shemtek : dans une zone cible située à votre (Bonus de Force Mentale) × 2 mètres."
-                      }
-                    ]
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 2
                   }
                 }
-              ]
+              }
             }
           }
         ]
@@ -18310,11 +18521,11 @@
                     "id": "chien-d-ombre"
                   },
                   "count": 2,
-                  "camp": "lanceur"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Parent sauvage de Zandox : Lors de votre Round, les chiens peuvent attaquer des ennemis situés dans un rayon de 4 mètres."
+                  "camp": "lanceur",
+                  "laisse": {
+                    "metres": 4,
+                    "autour": "lanceur"
+                  }
                 }
               ]
             }
@@ -18864,7 +19075,11 @@
                       "charOf": "force-mentale"
                     }
                   },
-                  "camp": "lanceur"
+                  "camp": "lanceur",
+                  "laisse": {
+                    "metres": 12,
+                    "autour": "feu"
+                  }
                 },
                 {
                   "op": "effetsDeclenches",
@@ -18903,16 +19118,35 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onTurnEnd",
+                      "on": "invocation",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "trait",
+                          "ref": {
+                            "id": "sans-parole"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Cognat de l'âtre : Il ne peut pas s'éloigner à plus de 12 mètres du feu et vous devez lui donner des ordres verbalement."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Cognat de l'âtre : L'élémentaire ne peut être blessé qu'en l'arrosant avec de l'eau ; il est détruit si le volume est supérieur ou égal à celui d'une pinte (un demi-litre)."
                 }
               ]
             }
@@ -19035,50 +19269,76 @@
     "avant": "1947bbc25395b42f",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "en-flammes"
-                  },
-                  "value": 2
-                }
-              ]
-            }
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "en-flammes"
           },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "compare",
-              "subject": {
-                "who": "target",
-                "condition": "en-flammes"
-              },
-              "op": ">=",
-              "value": 3
-            },
-            "alors": {
+          "op": ">=",
+          "value": 1
+        },
+        "alors": {
+          "kind": "sequence",
+          "etapes": [
+            {
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "caster",
+                "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Embrasement : Si vous lancez Embrasement sur une cible déjà En flammes, vous pouvez étendre les flammes. Distribuez 3 États *En flammes* à d'autres cibles qui se trouvent à 2 mètres ou moins de celle d'origine."
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 2
                   }
                 ]
               }
+            },
+            {
+              "kind": "repartition",
+              "nombre": 3,
+              "autour": {
+                "de": "cible",
+                "metres": 2
+              },
+              "effets": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "en-flammes"
+                      }
+                    }
+                  ]
+                }
+              }
             }
+          ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 2
+              }
+            ]
           }
-        ]
+        }
       }
     }
   },
@@ -19101,7 +19361,15 @@
                     "id": "epee-sanguine"
                   },
                   "count": 1,
-                  "camp": "lanceur"
+                  "camp": "lanceur",
+                  "laisse": {
+                    "metres": {
+                      "charOf": "force-mentale"
+                    },
+                    "autour": "lanceur",
+                    "retour": true
+                  },
+                  "ciblesDistinctes": true
                 },
                 {
                   "op": "gesteOffert",
@@ -19157,14 +19425,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Épées sanguines : Une cible ne peut être attaquée que par une seule épée à la fois."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Épées sanguines : avant de revenir rapidement vers vous."
                 }
               ]
             }
@@ -19445,8 +19705,32 @@
                   ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "Fournaise flétrissante : Retirer l'armure et les vêtements élimine 1 État *Exténué* ainsi obtenu."
+                  "op": "gesteOffert",
+                  "effet": "fievre-dessechante",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "suspendreLObjet",
+                          "parmi": "armure"
+                        },
+                        {
+                          "op": "removeCondition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        },
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "fievre-dessechante"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -21739,11 +22023,13 @@
                     "op": "teleport",
                     "meters": {
                       "charOf": "force-mentale"
+                    },
+                    "devie": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "complexe"
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "La victime peut effectuer un Test de **Calme Complexe (-10)** pour changer sa destination de + DR mètres."
                   }
                 ]
               }

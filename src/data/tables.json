@@ -48210,10 +48210,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48251,10 +48257,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48273,10 +48285,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48295,10 +48313,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48317,10 +48341,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48357,10 +48387,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48379,10 +48415,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48401,10 +48443,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48423,10 +48471,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48463,10 +48517,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48485,10 +48545,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48507,10 +48573,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48529,10 +48601,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }

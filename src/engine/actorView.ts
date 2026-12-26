@@ -40,6 +40,7 @@ import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';
+import { meleeReachRank } from './engagement';
 
 /** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
@@ -91,6 +92,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  champParesseux(vue, 'allonge', () => meleeReachRank(c.weapons.find((w) => w.type === 'melee')) ?? 0);
   champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   champParesseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   vue.blessuresCritiques = c.criticalWounds ?? 0;

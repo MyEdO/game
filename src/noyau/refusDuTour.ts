@@ -81,15 +81,15 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
   return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
 }
 
-/** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale la plus blessée,
+/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale la plus blessée,
  *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
  *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
 export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
-  const imposee = attaqueImposee(c, cat);
+  const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
   const couple = corpsDuCouple(battle, c);
   const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
-    && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
+    && (imposee.parmi === 'designee' ? e.id === imposee.designee : imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
   return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
 

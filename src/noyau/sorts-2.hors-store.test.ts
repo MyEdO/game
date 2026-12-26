@@ -187,8 +187,8 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([tenuSansDefense(c.qui('l'), CAT), invoques(c).filter((x) => !x.exitReason && !x.dead).length]).toEqual([false, 0]);
   });
 
-  it.each([['croix', 8, 1], ['prudente', 4, 0]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.477-479)', (choix, n, sonne) => {
-    const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: 4 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
+  it.each([['croix', 8, 1, 4], ['prudente', 4, 0, 1]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.477-481)', (choix, n, sonne, x0) => {
+    const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: x0 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
     const c = lancer(combat, 'tempete-de-shemtek', { choix });
     expect(Array.from({ length: 9 }, (_x, i) => perdues(c, `e${i}`) > 0).filter(Boolean)).toHaveLength(n);
     expect(stacks(c.qui('l'), COND.sonne, CAT)).toBe(sonne);

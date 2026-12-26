@@ -332,7 +332,7 @@ function paDeLaMutation(m: Mutation, loc: HitLocation): { deviables: number; hor
 }
 
 /** PA naturels de mutation à `loc` (Peau d'acier, Écailles épineuses, Cornes…), additifs. LDB 19 */
-export function mutationArmourBonus(c: Combatant, loc: HitLocation): number {
+export function mutationArmourBonus(c: Pick<Combatant, 'mutations'>, loc: HitLocation): number {
   return (c.mutations ?? []).reduce((n, m) => { const pa = paDeLaMutation(m, loc); return n + pa.deviables + pa.horsDeviation; }, 0);
 }
 

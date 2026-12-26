@@ -90,6 +90,28 @@ describe('un décor visé par un Sort', () => {
   });
 });
 
+/** Répond à l'étape `arriveeDuDecor` : l'écart d'Est en Ouest, puis celui du Nord au Sud ; rend ce que chacune offrait. */
+function surgir(b: Banc, ...ecarts: [number, number]): string[][] {
+  const offerts: string[][] = [];
+  draineCascade(b.getState, 20, undefined, (e) => { if (e.kind !== 'arriveeDuDecor') return undefined; offerts.push(e.options!.map((o) => o.key)); return String(ecarts[offerts.length - 1]); });
+  return offerts;
+}
+const horsCombat = (b: Banc, partyPos: { x: number; y: number }): Banc => { b.setState({ battle: null, mode: 'exploration', partyPos }); return b; };
+const lancerHorsCombat = (b: Banc, sort: { id: string }, cible: string) => applyCast(b.getState, b.setState, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!],
+  b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+
+describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
+  it('surgit où le siège du lanceur le dit, jamais sur le groupe, une personne ou l’eau ; la scène le garde', () => {
+    const b = horsCombat(ouvrir([prop('caisse', 6, 5), prop('dessus', 6, 5, { sur: 'caisse' }), { id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 8, y: 8 } } as unknown as SceneEntity]), { x: 8, y: 6 });
+    const auteur = structuredClone(b.getState().scene!);
+    lancerHorsCombat(b, TELEPORTER, 'caisse');
+    const [colonnes, rangs] = surgir(b, 2, 2);
+    expect([colonnes.includes('6'), rangs.includes('1'), rangs.includes('3'), rangs.includes('2')]).toEqual([false, false, false, true]);
+    expect([ou(b, 'caisse'), ou(b, 'dessus')]).toEqual([[8, 7], [8, 7]]);
+    expect(mutationDeLaScene(b.getState().scene!, auteur, cat)?.entitesChangees?.map((e) => e.id).sort()).toEqual(['caisse', 'dessus']);
+  });
+});
+
 describe('un bâtiment téléporté', () => {
   const TRANSLATER = { ...surLeDecor('teleporter-un-batiment', { op: 'teleport', meters: 6 }), target: { kind: 'decor', quoi: ['batiment', 'objet'] } } as unknown as SpellData;
   poserLesSorts(TRANSLATER);
@@ -123,5 +145,13 @@ describe('un bâtiment téléporté', () => {
     const rendue = sceneDeLaMutation(auteur, mutationDeLaScene(s, auteur, cat), undefined, cat);
     expect([rendue.emprises, rendue.restZones]).toEqual([s.emprises, s.restZones]);
     expect([rendue.walls, rendue.layers, rendue.architecture, rendue.flags, rendue.entities, rendue.batimentsDeplaces]).toEqual([s.walls, s.layers, s.architecture, s.flags, s.entities, s.batimentsDeplaces]);
+  });
+  it('hors combat, il emmène le groupe qui s’y tient, et la carte le garde', () => {
+    const b = horsCombat(maison(), { x: 5, y: 5 }), auteur = structuredClone(b.getState().scene!);
+    lancerHorsCombat(b, TRANSLATER, 'structure-3-5-E-0');
+    surgir(b, 4, 0);
+    const s = b.getState().scene!;
+    expect([s.architecture?.[0].storeys?.[0].parts[0].foot, ou(b, 'coffre'), b.getState().partyPos]).toEqual([{ x: 8, y: 4, w: 3, h: 3 }, [9, 6], { x: 9, y: 5 }]);
+    expect(sceneDeLaMutation(auteur, mutationDeLaScene(s, auteur, cat), undefined, cat).architecture).toEqual(s.architecture);
   });
 });

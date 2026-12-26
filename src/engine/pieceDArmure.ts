@@ -1,5 +1,5 @@
 /** LDB 63 l.19-21 ; ADE II 04 l.343-371 ; DPG 33 l.19, 34 l.119 */
-import type { HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
+import type { Combatant, HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -8,13 +8,14 @@ import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
+import { armureOtee } from './suspension';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 import {
   estAuFourreau,
   isHeld,
 } from './weaponLoad';
 
-type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string; hand?: Main }[] };
+type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string; hand?: Main }[] } & Partial<Pick<Combatant, 'activeEffects' | 'passifsProjetes'>>;
 type Piece = QualityCarrier & Pick<ItemInstance, 'pa' | 'usure'>;
 
 /** Les PA de la pièce neuve : ceux de sa fiche et la variation de ses Qualités (`paDelta`). SEULE somme des PA d'une
@@ -69,8 +70,9 @@ export function armureUtilisable(i: ItemInstance, cat: Catalogue = catalogueDuPr
   return (i.locs ?? []).some((l) => armureUtilisableA(i, l, cat));
 }
 
-/** Pièces d'armure équipées et utilisables qui protègent `loc`. */
+/** Pièces d'armure équipées et utilisables qui protègent `loc`, aucune chez qui les a ôtées (`armureOtee`). */
 export function piecesPorteesA(c: Porteur, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  if (armureOtee(c)) return [];
   return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(pieceEtendue(c.items, i, cat), loc, cat));
 }
 

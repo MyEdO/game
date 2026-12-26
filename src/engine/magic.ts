@@ -198,7 +198,7 @@ import { passifsAvecLesTraits, passiveMods, passivePartLine } from './trauma';
 import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
-import { effetsAgissants } from './suspension';
+import { armureOtee, effetsAgissants } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -550,6 +550,7 @@ export function armourCastDRPenalty(
   items: readonly GabaritDObjet[] = c.items ?? [],
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (armureOtee(c)) return 0;
   const ignorees = new Set<MatiereDArmure>([
     ...(entreeDe('domains', domaine, cat)?.armureIgnoree ?? []),
     ...(sorcierDuChaos(c, cat) ? ['chaos' as const] : []),
