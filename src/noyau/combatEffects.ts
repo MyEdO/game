@@ -207,6 +207,7 @@ import {
 import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionsDeLaPartie, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { recitDeLaRangee } from './recitDeRangee';
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
 import { jaugesNeuves } from '../engine/jauges';
@@ -2904,6 +2905,8 @@ export interface EffectHandler<T extends Effect = Effect> {
    *  avant de le jouer (`refusDOuvrirLeFlow`) ; qui l'affiche la rédige (`humanizeRefus`). `sansRefus` : l'effet s'ouvre
    *  toujours, ou n'ouvre rien. PUR. */
   refusDOuverture(e: T, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId?: string): RaisonDuRefus | null;
+  /** Refusé, il refuse le Flow entier dont il est une étape (`refusDOuvrirLeFlow`) : ce que le Flow raconte tient à lui. */
+  tientLeFlow?: true;
   /** Le dialogue de la scène que cet effet OUVRE — `validateScene` avertit d'un dialogue qu'aucun
    *  ouvreur ne cite. Absent = l'effet n'en ouvre aucun. */
   ouvreDialogue?(e: T): string;
@@ -3038,15 +3041,23 @@ function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Com
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
 const porteLaMaladie = (h: Combatant, disease: string): boolean => (h.diseases ?? []).some((d) => d.id === disease);
 
+/** La raison du refus d'un effet qui tient le Flow `flow` (`tientLeFlow`), parmi les étapes que rien ne garde. */
+const refusDeCeQuiTient = (s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow, porteurId?: string): RaisonDuRefus | null => {
+  if (flow.kind === 'sequence') return flow.etapes.reduce<RaisonDuRefus | null>((refus, etape) => refus ?? refusDeCeQuiTient(s, etape, porteurId), null);
+  if (flow.kind !== 'effet') return null;
+  const effet = EFFECT_HANDLERS[flow.effet.type] as EffectHandler;
+  return effet.tientLeFlow ? effet.refusDOuverture(flow.effet, s, porteurId) : null;
+};
+
 /** La raison du refus d'ouverture du Flow `flow` sur l'état `s`, porté par le héros `porteurId` : celle de son effet
- *  (`refusDOuverture`) ; une `sequence` n'est
- *  refusée que si CHACUNE de ses étapes l'est, et dit le refus de la première ; `null` quand il s'ouvre, ou pour une
+ *  (`refusDOuverture`) ; une `sequence` est refusée quand l'est une étape qui la tient (`tientLeFlow`), ou quand
+ *  CHACUNE de ses étapes l'est, et dit alors le refus de la première ; `null` quand il s'ouvre, ou pour une
  *  décision (`si`, `choix`, `test`) qui se tranche au jeu. Une étape refusée ne change pas l'état : aucune ne rend
  *  jouable la suivante. PUR. */
 export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow, porteurId?: string): RaisonDuRefus | null {
   if (flow.kind === 'sequence') {
     const refus = flow.etapes.map((etape) => refusDOuvrirLeFlow(s, etape, porteurId));
-    return refus.length && refus.every((r) => r !== null) ? refus[0] : null;
+    return refusDeCeQuiTient(s, flow, porteurId) ?? (refus.length && refus.every((r) => r !== null) ? refus[0] : null);
   }
   return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s, porteurId) : null;
 }
@@ -3482,6 +3493,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   engagerAGages: {
     group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',
     make: (cat) => ({ type: 'engagerAGages', personne: personneSemee(cat) }),
+    tientLeFlow: true,
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
       const { personne } = e;
@@ -4790,8 +4802,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       rows: issue.entries,
       lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
-        const recit = ctx?.get().campaignNarratif?.recits?.find((r) => r.rangee === rangee.id);
-        return [recit?.prose ?? rangee.desc ?? rangee.label ?? rangee.id];
+        return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
     });

@@ -47,8 +47,8 @@ function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['pla
   return scene;
 }
 
-/** La page de Skeggi où la première origine est choisie, puis le héros prêt `id` ; `touche` presse une touche. */
-function pageDuHeros(id: string) {
+/** La page de Skeggi où la première origine est choisie, devant les personnages ; `touche` presse une touche, `presser` clique. */
+function devantLesHeros() {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -61,6 +61,12 @@ function pageDuHeros(id: string) {
   presser('[data-id="jouer"]');
   expect(page.querySelector('[data-origine]'), 'les origines d’abord').toBeTruthy();
   touche('Enter');
+  return { page, touche, presser };
+}
+
+/** La page de Skeggi où commence la première origine, avec le héros prêt `id`. */
+function pageDuHeros(id: string) {
+  const { page, touche, presser } = devantLesHeros();
   presser(`[data-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
@@ -121,6 +127,61 @@ describe('la première heure à Skeggi', () => {
       page.remove();
     }
   });
+
+  it('un personnage se compose sur un seul écran : son peuple, son métier, son sexe et son nom, puis l’histoire commence avec lui', () => {
+    const { page, presser, touche } = devantLesHeros();
+    const champ = () => page.querySelector<HTMLInputElement>('[data-champ="nom-du-heros"]')!;
+    const qui = () => page.querySelector('.gs-qui > span')!.textContent!;
+    try {
+      presser('[data-geste="creer"]');
+      const tire = champ().value;
+      expect(tire, 'un nom tiré').not.toBe('');
+      presser('[data-choix="classe"]:not(.choisi)');
+      expect(champ().value, 'une classe ouverte ne change pas le héros').toBe(tire);
+      const [metier] = [...page.querySelectorAll<HTMLElement>('[data-choix="carriere"]')];
+      const nomDuMetier = metier.textContent!;
+      metier.click();
+      expect(qui()).toContain(nomDuMetier);
+      presser('[data-volet-du-heros="peuple"]');
+      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"]:not(.choisi)')!.dataset.choisi!;
+      presser(`[data-choisi="${peuple}"]`);
+      expect(page.querySelector('.gs-refus')?.textContent ?? null).toBeNull();
+      champ().value = 'Brunhilde';
+      champ().dispatchEvent(new Event('change', { bubbles: true }));
+      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"]:not(.choisi)')!.dataset.choisi!;
+      presser(`[data-choix="sexe"][data-choisi="${autre}"]`);
+      expect(champ().value, 'le nom écrit reste').toBe('Brunhilde');
+      presser('[data-origine-dite]:not([data-origine-dite=""])');
+      presser('[data-geste="composer"]');
+      expect(champ().value, 'le personnage composé attend parmi les autres').toBe('Brunhilde');
+      touche('Enter');
+      expect(page.querySelector('.gs-lieu h1'), 'l’histoire commence').toBeTruthy();
+    } finally {
+      page.remove();
+    }
+  });
+
+  it('chaque métier et chaque peuple que l’écran offre donnent un héros, présenté en français', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const depart = j.aComposer(j.origines()[0].id, PRETS[0]);
+      const vus = new Set<string>();
+      const essayer = (d: typeof depart, choix: 'espece' | 'carriere', id: string) => {
+        const suivant = j.apresLeChoix(d, choix, id);
+        j.menerPar(suivant, null);
+        const { peuple, metier, forts, porte } = j.presentation(s().party[0]);
+        expect([peuple.nom, metier.nom, forts.length > 0, porte.length > 0], `${choix} ${id}`).toEqual([expect.any(String), expect.any(String), true, true]);
+        for (const { texte } of [peuple, metier]) expect(texte, `${choix} ${id}`).not.toMatch(/\b(the|you|your|with)\b/i);
+        vus.add(`${choix} ${id}`);
+      };
+      const { peuples, classes } = j.choixDuPersonnage(depart);
+      for (const p of peuples) {
+        essayer(depart, 'espece', p.id);
+        for (const l of j.choixDuPersonnage(j.apresLeChoix(depart, 'espece', p.id)).lignees) essayer(depart, 'espece', l.id);
+      }
+      for (const c of classes) for (const m of j.choixDuPersonnage(j.apresLeChoix(depart, 'classe', c.id)).metiers) essayer(depart, 'carriere', m.id);
+      expect(vus.size).toBeGreaterThan(peuples.length + classes.length);
+    });
+  }, 120_000);
 
   it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
     const { page, touche } = pageDuHeros(PRETS[0].id);

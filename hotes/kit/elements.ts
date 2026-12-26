@@ -103,6 +103,10 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
 /** Les attributs d'un geste : son jeu en JSON. */
 export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
+/** L'élément de type `type` et d'id `id` parmi `els`. */
+export const elementDe = <T extends Element['type']>(els: readonly Element[], type: T, id: string): Extract<Element, { type: T }> | undefined =>
+  els.find((e): e is Extract<Element, { type: T }> => e.type === type && e.id === id);
+
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
  *  son aperçu. MyEdO/game#7525 */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;

@@ -1,9 +1,11 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
 import {
   actorStatus,
+  admisParLOrigine,
   careerLabelFor,
   departVers,
   entreeDe,
+  ficheDuPorteur,
   flowFromEffects,
   fxDuLieu,
   libelleDuStatut,
@@ -27,6 +29,7 @@ import {
   humanizeRefus,
   originesDuGroupe,
   type Combatant,
+  type CreatorDraft,
   type Jeu,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
@@ -42,7 +45,7 @@ import {
   type CoupJoue,
   type PartieDeLHote,
 } from './jouerLeJeu';
-import { brouillonDuHerosPret, type HerosPret } from './herosPrets';
+import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
@@ -115,7 +118,18 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
-  const nomDeLEspece = (id: string) => entreeDe('species', id, etat().catalogue)?.label ?? id;
+  /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
+  const nomDeLEspece = (id: string) => {
+    const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
+    const { individu } = garanti(entreeDe('races', sp.refChar, etat().catalogue), sp.refChar, 'race d’une espèce');
+    return sp.variant ? `${individu} (${sp.variant})` : individu;
+  };
+  /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
+  const menerPar = (d: CreatorDraft, panneau: PanneauDeLHote): CoupJoue => {
+    const brouillon = leverLeHeros(o.partie, d);
+    for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
+    return jouerLeResultat(o, o.partie.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ brouillon }] } as never), panneau);
+  };
   return {
     o,
     depart: etat().worldMap!.places.find((x) => x.id === depart)!.label,
@@ -137,15 +151,27 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     /** Met à la tête du groupe le héros prêt `id` de la campagne, à la place de qui s'y tenait. MyEdO/game#7827 */
     prendre(id: string, panneau: PanneauDeLHote): CoupJoue {
       const pret = campagne.prets.find((p) => p.id === id)!;
-      const brouillon = brouillonDuHerosPret(o.partie, pret, o.partie.etat().suiteDesBrouillons.graine, campagne.prets.indexOf(pret) + 1);
-      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
-      return jouerLeResultat(o, o.partie.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ brouillon }] } as never), panneau);
+      return menerPar(brouillonAuxChoix(pret, etat().suiteDesBrouillons.graine, campagne.prets.indexOf(pret) + 1, etat().catalogue), panneau);
     },
-    /** Ouvre la création d'un personnage que l'origine `origine` admet, à la place de qui se tenait à la tête du groupe.
-     *  MyEdO/game#7827 */
-    creer(origine: string, panneau: PanneauDeLHote): CoupJoue {
-      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
-      return jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [undefined, origine] } }, panneau);
+    /** Le personnage que le joueur compose, que l'origine `origine` admet, parti de l'Espèce et de la Carrière du héros prêt
+     *  `depuis`. */
+    aComposer: (origine: string, depuis: HerosPret): CreatorDraft => ({
+      ...brouillonAuxChoix({ ...depuis, nom: '' }, etat().suiteDesBrouillons.graine, campagne.prets.length + 1, etat().catalogue), admis: admisParLOrigine(etat(), origine),
+    }),
+    menerPar,
+    apresLeChoix: (d: CreatorDraft, choix: ChoixDuPersonnage, id: string) => apresLeChoix(d, choix, id, etat().catalogue),
+    choixDuPersonnage: (d: CreatorDraft) => choixDuPersonnage(d, etat().catalogue),
+    /** Ce qu'il faut savoir du héros `h` avant de le jouer : son peuple et son métier, ce qu'il sait le mieux faire, ce qu'il
+     *  porte. */
+    presentation(h: Combatant) {
+      const cat = etat().catalogue;
+      const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
+      return {
+        peuple: { nom: nomDeLEspece(h.species!), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
+        metier: { nom: careerLabelFor(h), texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
+        forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
+        porte: fiche.possessions.map((x) => x.libelle),
+      };
     },
     /** Ce qu'est le héros prêt `p` en une ligne : son Espèce et sa Carrière. */
     quiEstPret: (p: HerosPret) => [nomDeLEspece(p.espece), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),

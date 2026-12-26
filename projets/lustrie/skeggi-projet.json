@@ -222,7 +222,7 @@
    },
    {
     "id": "commande-du-cast-away",
-    "label": "La commande du Cast Away",
+    "label": "La commande du Naufragé",
     "maison": "Une commande de vingt charges par mois : valeur d’adaptation MyEdO/game#7625",
     "forme": {
      "kind": "enum",
@@ -243,7 +243,7 @@
    {
     "id": "trouver-une-carte",
     "titre": "Trouver une carte de la cité perdue de Huatl",
-    "desc": "On en parle à la taverne du Cast Away.",
+    "desc": "On en parle à la taverne du Naufragé.",
     "adapteDe": {
      "book": "lustria",
      "page": 189
@@ -315,7 +315,7 @@
      },
      {
       "id": "laisser-un-nom-oiseau",
-      "desc": "Rapporter un oiseau du Scarp, comme tous les grands guerriers norses.",
+      "desc": "Rapporter un oiseau de l’Escarpe, comme tous les grands guerriers norses.",
       "quand": {
        "kind": "flag",
        "expr": "oiseau_rapporte"
@@ -364,7 +364,7 @@
    {
     "id": "rentrer-chez-soi",
     "titre": "Rentrer chez soi",
-    "desc": "Vous n’avez jamais voulu venir en Lustrie, et vous voulez repartir. Ragnhild, au Corpse Reef, connaît tous les capitaines du port.",
+    "desc": "Vous n’avez jamais voulu venir en Lustrie, et vous voulez repartir. Ragnhild, au Récif aux Cadavres, connaît tous les capitaines du port.",
     "sorte": {
      "id": "ambition-longue"
     },
@@ -379,7 +379,7 @@
      },
      {
       "id": "rentrer-chez-soi-piste",
-      "desc": "Demander à Ragnhild, au Corpse Reef, pourquoi plus aucun navire ne part."
+      "desc": "Demander à Ragnhild, au Récif aux Cadavres, pourquoi plus aucun navire ne part."
      }
     ]
    },
@@ -506,7 +506,7 @@
      },
      {
       "id": "la-source-deserteur",
-      "desc": "Apprendre ce que rêve l’homme sans bottes, au Cast Away.",
+      "desc": "Apprendre ce que rêve l’homme sans bottes, au Naufragé.",
       "quand": {
        "kind": "flag",
        "expr": "nombres_deserteur"
@@ -613,7 +613,7 @@
         "lettres"
        ]
       },
-      "desc": "Tous vos livres sont dans ce sac."
+      "desc": "Tous vos livres sont dans le sac que le porteur a pris."
      },
      {
       "when": {
@@ -780,7 +780,7 @@
         "cotiers"
        ]
       },
-      "desc": "Quand vous étiez enfant, vous regardiez les autres grimper le Scarp."
+      "desc": "Quand vous étiez enfant, vous regardiez les autres grimper l’Escarpe."
      },
      {
       "when": {
@@ -1513,6 +1513,134 @@
    {
     "rangee": "vent-contraire",
     "prose": "Le vent souffle en face. Il faut ranger la voile et ramer."
+   },
+   {
+    "rangee": "destinee-5e-01",
+    "prose": "Tu suivras une voix que tu connais. Elle ne sera pas à qui tu crois."
+   },
+   {
+    "rangee": "destinee-5e-04",
+    "prose": "Le soleil se lèvera rouge. Ce jour-là, reste à terre."
+   },
+   {
+    "rangee": "destinee-5e-07",
+    "prose": "Tu t’endormiras au mauvais endroit, et tu ne te réveilleras pas."
+   },
+   {
+    "rangee": "destinee-5e-10",
+    "prose": "Des racines te prendront la jambe, et personne ne t’entendra crier."
+   },
+   {
+    "rangee": "destinee-5e-13",
+    "prose": "Quand la lune verte sera pleine, garde ta porte fermée."
+   },
+   {
+    "rangee": "destinee-5e-16",
+    "prose": "Tu gagneras aux dés. C’est ce soir-là que tu perdras tout."
+   },
+   {
+    "rangee": "destinee-5e-19",
+    "prose": "Tu mourras loin de la mer, dans un pays où les oiseaux se taisent."
+   },
+   {
+    "rangee": "destinee-5e-22",
+    "prose": "Tu te moqueras d’un dieu. Il t’aura entendu."
+   },
+   {
+    "rangee": "destinee-5e-25",
+    "prose": "Le pont a l’air solide. Il ne l’est pas."
+   },
+   {
+    "rangee": "destinee-5e-29",
+    "prose": "Les loups te trouveront avant tes amis."
+   },
+   {
+    "rangee": "destinee-5e-32",
+    "prose": "Un soir, plus personne ne chantera. Au matin, tu ne seras plus là."
+   },
+   {
+    "rangee": "destinee-5e-35",
+    "prose": "Il te manquera une clé, et la porte restera fermée."
+   },
+   {
+    "rangee": "destinee-5e-39",
+    "prose": "Un ogre t’appellera son ami. Il aura faim quand même."
+   },
+   {
+    "rangee": "destinee-5e-42",
+    "prose": "La cloche sonnera trois fois. Sors avant la troisième."
+   },
+   {
+    "rangee": "destinee-5e-45",
+    "prose": "Quelqu’un décidera pour toi, et tu le comprendras trop tard."
+   },
+   {
+    "rangee": "destinee-5e-48",
+    "prose": "Tu aimeras quelqu’un qu’il ne fallait pas aimer."
+   },
+   {
+    "rangee": "destinee-5e-51",
+    "prose": "Laisse dormir la grande bête. C’est elle qui te tuera."
+   },
+   {
+    "rangee": "destinee-5e-53",
+    "prose": "Ne bois pas avec les nains. L’un d’eux aura une hache."
+   },
+   {
+    "rangee": "destinee-5e-56",
+    "prose": "La fièvre t’emportera. Tu auras les mains qui tremblent, et très soif."
+   },
+   {
+    "rangee": "destinee-5e-59",
+    "prose": "Tu tireras l’épée pour avoir raison. L’autre sera plus rapide."
+   },
+   {
+    "rangee": "destinee-5e-63",
+    "prose": "Tu mourras à table, la bouche pleine."
+   },
+   {
+    "rangee": "destinee-5e-66",
+    "prose": "Celle qui te soigne perdra patience, un jour où tu saigneras beaucoup."
+   },
+   {
+    "rangee": "destinee-5e-69",
+    "prose": "Quelque chose de petit et de vert t’attendra dans le trésor."
+   },
+   {
+    "rangee": "destinee-5e-72",
+    "prose": "Tu devras de l’argent à quelqu’un qui n’oublie pas."
+   },
+   {
+    "rangee": "destinee-5e-75",
+    "prose": "On te tendra un verre. Sens-le avant de boire."
+   },
+   {
+    "rangee": "destinee-5e-79",
+    "prose": "Tu tricheras une fois de trop, et un elfe te regardera faire."
+   },
+   {
+    "rangee": "destinee-5e-82",
+    "prose": "Tu riras d’un malade, et tu attraperas son mal."
+   },
+   {
+    "rangee": "destinee-5e-85",
+    "prose": "Tu te noieras, et la mer sera loin."
+   },
+   {
+    "rangee": "destinee-5e-88",
+    "prose": "Un enfant naîtra la nuit de ta mort, dans la maison d’à côté."
+   },
+   {
+    "rangee": "destinee-5e-92",
+    "prose": "Tu entendras chanter sur l’eau. N’y va pas."
+   },
+   {
+    "rangee": "destinee-5e-95",
+    "prose": "Tu te lèveras avant tout le monde. Quelqu’un d’autre aussi."
+   },
+   {
+    "rangee": "destinee-5e-98",
+    "prose": "Une jeune fille viendra te chercher. Tu la suivras sans discuter."
    }
   ]
  },
@@ -3405,7 +3533,7 @@
         {
          "id": "r5",
          "label": "Lui arracher le sac des mains.",
-         "note": "Une bagarre à mains nues, jusqu’au premier sang",
+         "note": "Une bagarre. Le premier qui saigne a perdu",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -3771,7 +3899,7 @@
       },
       {
        "id": "temple",
-       "desc": "« Pahuax. Une vieille cité, vide depuis longtemps. Il faut marcher un jour et une nuit jusqu’au Cast Away, puis traverser le lac en barque. Quatre nuits. »\n\n*Il hésite.*\n\n« On était douze à y aller. »",
+       "desc": "« Pahuax. Une vieille cité, vide depuis longtemps. Il faut marcher un jour et une nuit jusqu’au Naufragé, puis traverser le lac en barque. Quatre nuits. »\n\n*Il hésite.*\n\n« On était douze à y aller. »",
        "choices": [
         {
          "id": "r1",
@@ -4304,7 +4432,7 @@
       },
       {
        "id": "fouille",
-       "desc": "*Le guet bloque la passerelle de votre navire. Vous savez que trois personnes se cachent dans la cale, derrière les barriques.*\n\n« Sergent Ulf. Trois thralls se sont échappés de la vente du Keðja Nes. On m’a dit qu’ils étaient montés sur ce bateau. Vous avez vu quelqu’un ? »",
+       "desc": "*Le guet bloque la passerelle de votre navire. Vous savez que trois personnes se cachent dans la cale, derrière les barriques.*\n\n« Sergent Ulf. Trois prisonniers se sont échappés de la vente du Keðja Nes. On m’a dit qu’ils étaient montés sur ce bateau. Vous avez vu quelqu’un ? »",
        "choices": [
         {
          "id": "r-metier-ici",
@@ -4664,7 +4792,7 @@
       },
       {
        "id": "deserteurs",
-       "desc": "« Au Cast Away, à un jour et une nuit de marche. Six hommes. Ils ont vendu leurs lances pour boire, et maintenant ils n’osent plus rentrer. Ramenez-les, ou au moins ramenez les lances. Je paie deux couronnes. »",
+       "desc": "« Au Naufragé, à un jour et une nuit de marche. Six hommes. Ils ont vendu leurs lances pour boire, et maintenant ils n’osent plus rentrer. Ramenez-les, ou au moins ramenez les lances. Je paie deux couronnes. »",
        "choices": [
         {
          "id": "r1",
@@ -4688,8 +4816,8 @@
             "effet": {
              "type": "setObjective",
              "id": "les-deserteurs",
-             "titre": "Les déserteurs du Cast Away",
-             "desc": "Six hommes du guet se cachent au Cast Away. Le sergent Ulf paie deux couronnes si vous ramenez les hommes, ou au moins leurs lances.",
+             "titre": "Les déserteurs du Naufragé",
+             "desc": "Six hommes du guet se cachent au Naufragé. Le sergent Ulf paie deux couronnes si vous ramenez les hommes, ou au moins leurs lances.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -4834,7 +4962,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4858,7 +4986,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4882,7 +5010,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4906,8 +5034,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -4930,8 +5058,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -4955,7 +5083,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4979,7 +5107,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5003,8 +5131,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -5263,7 +5391,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5287,7 +5415,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5311,7 +5439,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5335,8 +5463,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -5359,8 +5487,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -5384,7 +5512,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5408,7 +5536,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5432,8 +5560,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -5728,7 +5856,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le sergent recule d’un pas. Ses hommes sont déjà sur le quai.*\n\n« La fièvre jaune ? Personne ne remonte sur ce bateau. Et vous, allez-vous-en, ne restez pas près de nous. »\n\n*Cette nuit-là, trois personnes nagent jusqu’aux mangroves. La plus jeune vous a dit son nom : Inga.*",
+       "desc": "*Le sergent recule d’un pas. Ses hommes sont déjà sur le quai.*\n\n« La fièvre jaune ? Personne ne remonte sur ce bateau. Et vous, allez-vous-en, ne restez pas près de nous. »\n\n*Derrière lui, trois personnes se laissent glisser dans l’eau et nagent vers les mangroves. La plus jeune se retourne vers vous. Elle s’appelle Inga, elle vous l’avait dit dans la cale.*",
        "choices": [
         {
          "id": "r1",
@@ -6155,7 +6283,8 @@
       }
      ],
      "victoryCondition": {
-      "type": "firstBlood"
+      "type": "firstBlood",
+      "threshold": 0
      },
      "onVictory": {
       "kind": "effet",
@@ -6739,7 +6868,7 @@
         },
         {
          "id": "r-ravitailler",
-         "label": "« Il paraît que le Cast Away a besoin d’être ravitaillé. »",
+         "label": "« Il paraît que le Naufragé a besoin d’être ravitaillé. »",
          "offre": {
           "etablissement": {
            "id": "comptoir-du-negociant"
@@ -6964,7 +7093,7 @@
       },
       {
        "id": "travail",
-       "desc": "« J’ai une lettre à porter à Willsen, au Cast Away. C’est à une journée de marche. Vous la lui donnez en main propre, vous attendez sa réponse et vous me la rapportez. Je paie une couronne. »",
+       "desc": "« J’ai une lettre à porter à Willsen, au Naufragé. C’est à une journée de marche. Vous la lui donnez en main propre, vous attendez sa réponse et vous me la rapportez. Je paie une couronne. »",
        "choices": [
         {
          "id": "r1",
@@ -6992,7 +7121,7 @@
              "type": "setObjective",
              "id": "le-pli",
              "titre": "La lettre d’Aldegonde",
-             "desc": "Porter la lettre à Willsen, au Cast Away, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
+             "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -7052,7 +7181,7 @@
               "type": "setObjective",
               "id": "le-pli",
               "titre": "La lettre d’Aldegonde",
-              "desc": "Porter la lettre à Willsen, au Cast Away, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne et dix pistoles.",
+              "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne et dix pistoles.",
               "vers": {
                "lieu": {
                 "id": "cast-away"
@@ -7250,7 +7379,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7274,7 +7403,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7298,7 +7427,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7322,8 +7451,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -7346,8 +7475,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -7371,7 +7500,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7395,7 +7524,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7419,8 +7548,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -8290,7 +8419,7 @@
              "type": "setObjective",
              "id": "le-pli",
              "titre": "La lettre d’Aldegonde",
-             "desc": "Porter la lettre à Willsen, au Cast Away, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
+             "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -8494,7 +8623,7 @@
   {
    "type": "scene",
    "id": "skeggi-stockade",
-   "label": "Le Stockade",
+   "label": "La Palissade",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -10717,7 +10846,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "« Torunn. Je commande la garde du Stockade. »\n\n*Le plancher bouge avec la houle. Elle n’y fait pas attention.*",
+       "desc": "« Torunn. Je commande la garde de la Palissade. »\n\n*Le plancher bouge avec la houle. Elle n’y fait pas attention.*",
        "choices": [
         {
          "id": "r1",
@@ -11603,7 +11732,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11627,7 +11756,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11651,7 +11780,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11675,8 +11804,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -11699,8 +11828,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -11724,7 +11853,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11748,7 +11877,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11772,8 +11901,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -12046,7 +12175,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12070,7 +12199,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12094,7 +12223,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12118,8 +12247,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -12142,8 +12271,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -12167,7 +12296,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12191,7 +12320,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12215,8 +12344,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -12465,7 +12594,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12489,7 +12618,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12513,7 +12642,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12537,8 +12666,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -12561,8 +12690,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -12586,7 +12715,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12610,7 +12739,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12634,8 +12763,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -12895,7 +13024,7 @@
       },
       {
        "id": "navire",
-       "desc": "« Comptez vingt couronnes. Mais il y a un autre problème : un navire à la coque noire attaque au large, et plus aucun capitaine ne veut traverser. Allez voir les ramasseurs d’épaves, au Corpse Reef. Ils savent peut-être quelque chose. »",
+       "desc": "« Comptez vingt couronnes. Mais il y a un autre problème : un navire à la coque noire attaque au large, et plus aucun capitaine ne veut traverser. Allez voir les ramasseurs d’épaves, au Récif aux Cadavres. Ils savent peut-être quelque chose. »",
        "choices": [
         {
          "id": "r1",
@@ -13545,7 +13674,8 @@
       }
      ],
      "victoryCondition": {
-      "type": "firstBlood"
+      "type": "firstBlood",
+      "threshold": 0
      },
      "onVictory": {
       "kind": "effet",
@@ -16989,7 +17119,7 @@
       },
       {
        "id": "portes",
-       "desc": "« Il y a trois personnes qui embauchent en ce moment. Elsabeth Vogt, la femme au chapeau, là-bas : elle prépare une expédition. Hallvard, avec ses deux gardes : c’est le chef de cette rue, il paie bien, mais ce n’est pas un tendre. Et Aldegonde Brask, une négociante. Elle est à la Playa. »",
+       "desc": "« Il y a trois personnes qui embauchent en ce moment. Elsabeth Vogt, devant le tableau, là-bas : elle prépare une expédition dans la jungle. Hallvard, de l’autre côté de la tour : c’est un sterk, le chef de cette rue. Il paie bien, mais ce n’est pas un tendre. Et Aldegonde Brask, une négociante. Elle est à la Playa. »",
        "choices": [
         {
          "id": "r1",
@@ -17101,7 +17231,7 @@
              "type": "setObjective",
              "id": "le-culte",
              "titre": "Les capuches",
-             "desc": "Des gens montent au palais la nuit. Silemon, le vieux sorcier au bas de King’s Hill, dort à côté de l’escalier. Lui demander qui il a vu.",
+             "desc": "Des gens montent au palais la nuit. Silemon, le vieux sorcier au bas de la Colline du Roi, dort à côté de l’escalier. Lui demander qui il a vu.",
              "vers": {
               "lieu": {
                "id": "kings-hill"
@@ -17137,7 +17267,7 @@
       },
       {
        "id": "projet",
-       "desc": "« Commence par Silemon, au bas de King’s Hill. C’était un sorcier de la cour. Maintenant il dort près du fumier, et plus personne ne fait attention à lui. Il voit passer tout le monde. »",
+       "desc": "« Commence par Silemon, au bas de la Colline du Roi. C’était un sorcier de la cour. Maintenant il dort près du fumier, et plus personne ne fait attention à lui. Il voit passer tout le monde. »",
        "choices": [
         {
          "id": "r1",
@@ -17319,7 +17449,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Une femme en chapeau à large bord raye des noms sur une liste.*\n\n« Elsabeth Vogt. Je monte une expédition, et je n’ai que des gens qui n’ont jamais mis un pied dans la jungle. Vous venez pour ça ? »",
+       "desc": "*Une femme raye des noms sur une liste.*\n\n« Elsabeth Vogt. Je monte une expédition, et je n’ai que des gens qui n’ont jamais mis un pied dans la jungle. Vous venez pour ça ? »",
        "choices": [
         {
          "id": "r1",
@@ -17542,11 +17672,11 @@
       },
       {
        "id": "offre",
-       "desc": "« J’ai trois candidats, et je n’arrive plus à juger. Regardez-les avec moi et dites-moi qui vous prendriez. Une pistole par bon conseil. »",
+       "desc": "« J’ai trois candidats qui attendent chez Gudrun, à deux rues d’ici, et je n’arrive plus à juger. Venez les voir avec moi et dites-moi qui vous prendriez. Une pistole par bon conseil. »",
        "choices": [
         {
          "id": "r1",
-         "label": "« Voyons le premier. »",
+         "label": "« Allons les voir. »",
          "next": {
           "id": "un"
          }
@@ -17559,7 +17689,7 @@
       },
       {
        "id": "un",
-       "desc": "*Un grand blond pose une hache sur la table.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
+       "desc": "*Vous la suivez chez Gudrun. Dans l’arrière-salle, un grand blond pose une hache sur la table.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
        "choices": [
         {
          "id": "r1",
@@ -17695,7 +17825,7 @@
       },
       {
        "id": "bilan",
-       "desc": "*Elle relit sa liste.*\n\n« Bien. Ça me fait une équipe. »",
+       "desc": "*Vous revenez ensemble à la tour. Elle relit sa liste.*\n\n« Bien. Ça me fait une équipe. »",
        "choices": [
         {
          "id": "r1",
@@ -18223,7 +18353,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-guerriers",
-                 "titre": "Votre métier : voir Karl",
+                 "titre": "Karl veut vous voir",
                  "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18247,7 +18377,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-roublards",
-                 "titre": "Votre métier : voir Hallvard",
+                 "titre": "Hallvard veut vous voir",
                  "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18271,7 +18401,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-lettres",
-                 "titre": "Votre métier : voir Anselm Vogelsang",
+                 "titre": "Anselm Vogelsang veut vous voir",
                  "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18295,8 +18425,8 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-riverains",
-                 "titre": "Votre métier : voir Willsen",
-                 "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "titre": "Willsen veut vous voir",
+                 "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "cast-away"
@@ -18319,8 +18449,8 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-cotiers",
-                 "titre": "Votre métier : voir Ragnhild",
-                 "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                 "titre": "Ragnhild veut vous voir",
+                 "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "corpse-reef"
@@ -18344,7 +18474,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-ruraux",
-                 "titre": "Votre métier : voir Elsabeth Vogt",
+                 "titre": "Elsabeth Vogt veut vous voir",
                  "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18368,7 +18498,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-citadins",
-                 "titre": "Votre métier : voir Aldegonde Brask",
+                 "titre": "Aldegonde Brask veut vous voir",
                  "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18392,8 +18522,8 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-courtisans",
-                 "titre": "Votre métier : voir Silemon",
-                 "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "titre": "Silemon veut vous voir",
+                 "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "kings-hill"
@@ -18937,7 +19067,7 @@
       },
       {
        "id": "epreuve",
-       "desc": "« J’embauche pas des inconnus. Tu vois la falaise, là-bas ? Le Scarp. Il y a des nids de razorbeaks tout en haut. Tu me ramènes un oiseau vivant, ou au moins un nid. Tous mes hommes l’ont fait. Après, on parlera argent. »",
+       "desc": "« J’embauche pas des inconnus. Tu vois la falaise, là-bas ? L’Escarpe. Il y a des nids de becs-rasoirs tout en haut. Tu me ramènes un oiseau vivant, ou au moins un nid. Tous mes hommes l’ont fait. Après, on parlera argent. »",
        "choices": [
         {
          "id": "r1",
@@ -18964,8 +19094,8 @@
             "effet": {
              "type": "setObjective",
              "id": "l-oiseau",
-             "titre": "Un oiseau du Scarp",
-             "desc": "Hallvard n’embauche que ceux qui sont montés au Scarp. Lui rapporter un razorbeak vivant, ou au moins un nid.",
+             "titre": "Un oiseau de l’Escarpe",
+             "desc": "Hallvard n’embauche que ceux qui sont montés à l’Escarpe. Lui rapporter un bec-rasoir vivant, ou au moins un nid.",
              "vers": {
               "lieu": {
                "id": "scarp"
@@ -18992,13 +19122,13 @@
        "choices": [
         {
          "id": "r1",
-         "label": "Partir pour le Scarp."
+         "label": "Partir pour l’Escarpe."
         }
        ]
       },
       {
        "id": "oiseau",
-       "desc": "*Le razorbeak mord un des gardes. Hallvard éclate de rire.*\n\n« Vivant ! D’habitude, on me les ramène morts. Tiens, tu l’as mérité. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à King’s Hill. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "desc": "*Le bec-rasoir mord un des gardes. Hallvard éclate de rire.*\n\n« Vivant ! D’habitude, on me les ramène morts. Tiens, tu l’as mérité. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
        "choices": [
         {
          "id": "r1",
@@ -19090,7 +19220,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19114,7 +19244,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19138,7 +19268,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19162,8 +19292,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -19186,8 +19316,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -19211,7 +19341,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19235,7 +19365,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19259,8 +19389,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -19431,7 +19561,7 @@
       },
       {
        "id": "nid",
-       "desc": "*Il retourne le nid dans ses mains.*\n\n« Un nid, ça ira. T’es monté, c’est ce que je voulais voir. Tiens. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à King’s Hill. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "desc": "*Il retourne le nid dans ses mains.*\n\n« Un nid, ça ira. T’es monté, c’est ce que je voulais voir. Tiens. »\n\n*Il vous donne votre argent, puis se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
        "choices": [
         {
          "id": "r1",
@@ -19516,7 +19646,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19540,7 +19670,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19564,7 +19694,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19588,8 +19718,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -19612,8 +19742,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -19637,7 +19767,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19661,7 +19791,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19685,8 +19815,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -19875,7 +20005,7 @@
         },
         {
          "id": "r2",
-         "label": "« Que se passe-t-il à King’s Hill, la nuit ? »",
+         "label": "« Que se passe-t-il à la Colline du Roi, la nuit ? »",
          "next": {
           "id": "nuit"
          }
@@ -20180,7 +20310,7 @@
       },
       {
        "id": "collier",
-       "desc": "*Hallvard tire sur votre collier pour voir s’il tient.*\n\n« Dix couronnes, tu m’as coûté. Tu vois la falaise, là-bas ? Le Scarp. Il y a des nids de razorbeaks tout en haut. Tu me ramènes un oiseau vivant, ou au moins un nid, et j’enlève ce truc. »",
+       "desc": "*Hallvard tire sur votre collier pour voir s’il tient.*\n\n« Dix couronnes, tu m’as coûté. Tu vois la falaise, là-bas ? L’Escarpe. Il y a des nids de becs-rasoirs tout en haut. Tu me ramènes un oiseau vivant, ou au moins un nid, et j’enlève ce truc. »",
        "choices": [
         {
          "id": "r1",
@@ -20212,7 +20342,7 @@
              "type": "setObjective",
              "id": "l-oiseau",
              "titre": "Un oiseau contre votre liberté",
-             "desc": "Hallvard vous enlèvera le collier si vous lui rapportez un razorbeak vivant du Scarp, ou au moins un nid.",
+             "desc": "Hallvard vous enlèvera le collier si vous lui rapportez un bec-rasoir vivant de l’Escarpe, ou au moins un nid.",
              "vers": {
               "lieu": {
                "id": "scarp"
@@ -20335,7 +20465,7 @@
       },
       {
        "id": "rachat-oiseau",
-       "desc": "*Hallvard sort une clé de sa botte et ouvre le collier.*\n\n« Voilà. Dix couronnes pour un oiseau. Raconte ça à personne, je dois faire peur aux gens, moi. Et tiens, pour manger ce soir. »\n\n*Il se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à King’s Hill. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
+       "desc": "*Hallvard sort une clé de sa botte et ouvre le collier.*\n\n« Voilà. Dix couronnes pour un oiseau. Raconte ça à personne, je dois faire peur aux gens, moi. Et tiens, pour manger ce soir. »\n\n*Il se penche vers vous.*\n\n« Une chose. Des gens m’ont payé pour que je regarde pas ce qui se passe la nuit à la Colline du Roi. J’ai pris l’argent, mais ça me plaît pas. Si tu apprends quelque chose, viens me le dire. »",
        "choices": [
         {
          "id": "r1",
@@ -20435,7 +20565,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -20459,7 +20589,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -20483,7 +20613,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -20507,8 +20637,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -20531,8 +20661,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -20556,7 +20686,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -20580,7 +20710,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -20604,8 +20734,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -20808,7 +20938,7 @@
   {
    "type": "scene",
    "id": "skeggi-cast-away",
-   "label": "Le Cast Away",
+   "label": "Le Naufragé",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -21471,7 +21601,7 @@
       "x": 15,
       "y": 8
      },
-     "label": "Le Cast Away",
+     "label": "Le Naufragé",
      "etablissement": {
       "id": "cast-away"
      }
@@ -22585,7 +22715,7 @@
             "effet": {
              "type": "setObjective",
              "id": "les-deserteurs",
-             "titre": "Les déserteurs du Cast Away",
+             "titre": "Les déserteurs du Naufragé",
              "desc": "Vous avez les six lances. Les rapporter au sergent Ulf, à la Playa.",
              "vers": {
               "lieu": {
@@ -22729,7 +22859,7 @@
           "effet": {
            "type": "setObjective",
            "id": "les-deserteurs",
-           "titre": "Les déserteurs du Cast Away",
+           "titre": "Les déserteurs du Naufragé",
            "desc": "Les six hommes rentrent à Skeggi. Aller prévenir le sergent Ulf, à la Playa.",
            "vers": {
             "lieu": {
@@ -22991,7 +23121,7 @@
   {
    "type": "scene",
    "id": "cast-away-salle",
-   "label": "Le Cast Away",
+   "label": "Le Naufragé",
    "dimensions": {
     "w": 14,
     "h": 11
@@ -23485,7 +23615,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Un vieil homme tire de la bière derrière un comptoir en planches. Par la fenêtre, on voit le lac.*\n\n« Willsen. Bienvenue au Cast Away. J’ai de la bière, de la soupe, des lits, et une barque pour ceux qui vont de l’autre côté. Qu’est-ce que ce sera ? »",
+       "desc": "*Un vieil homme tire de la bière derrière un comptoir en planches. Par la fenêtre, on voit le lac.*\n\n« Willsen. Bienvenue au Naufragé. J’ai de la bière, de la soupe, des lits, et une barque pour ceux qui vont de l’autre côté. Qu’est-ce que ce sera ? »",
        "choices": [
         {
          "id": "r1",
@@ -23546,7 +23676,7 @@
         {
          "id": "r5",
          "label": "« Un repas et un lit. »",
-         "note": "Passer la nuit au Cast Away",
+         "note": "Passer la nuit au Naufragé",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -23963,7 +24093,7 @@
              "type": "setObjective",
              "id": "le-metier-riverains",
              "titre": "Tenir les rames",
-             "desc": "La rameuse du Cast Away s’est blessée à la main. Aller la voir et faire la traversée à sa place.",
+             "desc": "La rameuse du Naufragé s’est blessée à la main. Aller la voir et faire la traversée à sa place.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -24129,7 +24259,7 @@
                   "type": "setObjective",
                   "id": "le-reve",
                   "titre": "Le dernier rêveur",
-                  "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+                  "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                   "vers": {
                    "lieu": {
                     "id": "cast-away"
@@ -24150,7 +24280,7 @@
                    "type": "setObjective",
                    "id": "le-reve",
                    "titre": "Les autres rêveurs",
-                   "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                   "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                    "vers": {
                     "lieu": {
                      "id": "taudis"
@@ -24186,7 +24316,7 @@
                     "type": "setObjective",
                     "id": "le-reve",
                     "titre": "Les autres rêveurs",
-                    "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                    "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                     "vers": {
                      "lieu": {
                       "id": "quartier-des-etrangers"
@@ -24304,7 +24434,7 @@
                "type": "setObjective",
                "id": "le-reve",
                "titre": "Le dernier rêveur",
-               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                "vers": {
                 "lieu": {
                  "id": "cast-away"
@@ -24325,7 +24455,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "Les autres rêveurs",
-                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "taudis"
@@ -24361,7 +24491,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Les autres rêveurs",
-                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -24455,7 +24585,7 @@
                "type": "setObjective",
                "id": "le-reve",
                "titre": "Le dernier rêveur",
-               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                "vers": {
                 "lieu": {
                  "id": "cast-away"
@@ -24476,7 +24606,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "Les autres rêveurs",
-                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "taudis"
@@ -24512,7 +24642,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Les autres rêveurs",
-                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -24705,7 +24835,7 @@
                 "type": "setObjective",
                 "id": "le-metier-riverains",
                 "titre": "Le travail est fait",
-                "desc": "Retourner le dire à Willsen, au comptoir du Cast Away.",
+                "desc": "Retourner le dire à Willsen, au comptoir du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "cast-away"
@@ -24766,7 +24896,7 @@
                 "type": "setObjective",
                 "id": "le-metier-riverains",
                 "titre": "Le travail est fait",
-                "desc": "Retourner le dire à Willsen, au comptoir du Cast Away.",
+                "desc": "Retourner le dire à Willsen, au comptoir du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "cast-away"
@@ -24817,7 +24947,7 @@
              "type": "setObjective",
              "id": "le-metier-riverains",
              "titre": "Le travail est fait",
-             "desc": "Retourner le dire à Willsen, au comptoir du Cast Away.",
+             "desc": "Retourner le dire à Willsen, au comptoir du Naufragé.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -35736,7 +35866,7 @@
   {
    "type": "scene",
    "id": "skeggi-corpse-reef",
-   "label": "Le Corpse Reef",
+   "label": "Le Récif aux Cadavres",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -37955,7 +38085,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "Celui qui s’est échappé",
-             "desc": "Eirik, le cousin de Ragnhild, a été prisonnier sur le navire noir. Il est assis sur la plage du Corpse Reef. Il ne parle plus : trouver un autre moyen.",
+             "desc": "Eirik, le cousin de Ragnhild, a été prisonnier sur le navire noir. Il est assis sur la plage du Récif aux Cadavres. Il ne parle plus : trouver un autre moyen.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -38128,7 +38258,7 @@
              "type": "setObjective",
              "id": "le-metier-cotiers",
              "titre": "Un homme sur le récif",
-             "desc": "Une barque vient de se casser devant le Corpse Reef. Rejoindre Ragnhild au bord de l’eau.",
+             "desc": "Une barque vient de se casser devant le Récif aux Cadavres. Rejoindre Ragnhild au bord de l’eau.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -38211,7 +38341,7 @@
                 "type": "setObjective",
                 "id": "le-metier-cotiers",
                 "titre": "Le travail est fait",
-                "desc": "Retourner le dire à Ragnhild, au Corpse Reef.",
+                "desc": "Retourner le dire à Ragnhild, au Récif aux Cadavres.",
                 "vers": {
                  "lieu": {
                   "id": "corpse-reef"
@@ -38272,7 +38402,7 @@
                 "type": "setObjective",
                 "id": "le-metier-cotiers",
                 "titre": "Le travail est fait",
-                "desc": "Retourner le dire à Ragnhild, au Corpse Reef.",
+                "desc": "Retourner le dire à Ragnhild, au Récif aux Cadavres.",
                 "vers": {
                  "lieu": {
                   "id": "corpse-reef"
@@ -38342,7 +38472,7 @@
                "type": "setObjective",
                "id": "le-metier-cotiers",
                "titre": "Le travail est fait",
-               "desc": "Retourner le dire à Ragnhild, au Corpse Reef.",
+               "desc": "Retourner le dire à Ragnhild, au Récif aux Cadavres.",
                "vers": {
                 "lieu": {
                  "id": "corpse-reef"
@@ -40155,7 +40285,11 @@
      "pos": {
       "x": 7,
       "y": 17
-     }
+     },
+     "dialogueId": {
+      "id": "la-barque"
+     },
+     "label": "La barque"
     },
     {
      "id": "pirogue-1",
@@ -40590,7 +40724,7 @@
       "x": 11,
       "y": 10
      },
-     "label": "Osric, thrall",
+     "label": "Osric",
      "facing": "S",
      "creature": {
       "id": "humain"
@@ -40613,7 +40747,7 @@
       "x": 12,
       "y": 15
      },
-     "label": "Runa, pêcheuse",
+     "label": "Runa",
      "facing": "O",
      "creature": {
       "id": "humain"
@@ -40792,7 +40926,7 @@
       },
       {
        "id": "service",
-       "desc": "« Ma sœur s’appelle Ragna. Elle est attachée à la Pierre aux Chaînes, en ville. Elle a insulté un sterk. Dites-lui qu’Osric va bien. »\n\n*Il baisse les yeux.*\n\n« Ce n’est pas vrai, mais dites-le-lui. Elle a assez de soucis. »",
+       "desc": "« Ma sœur s’appelle Ragna. Elle est attachée à la Pierre aux Chaînes, en ville. Elle a insulté un sterk, un de ces chefs qui commandent les rues. Dites-lui qu’Osric va bien. »\n\n*Il baisse les yeux.*\n\n« Ce n’est pas vrai, mais dites-le-lui. Elle a assez de soucis. »",
        "choices": [
         {
          "id": "r1",
@@ -40814,7 +40948,7 @@
              "type": "setObjective",
              "id": "le-mot-d-osric",
              "titre": "Le message d’Osric",
-             "desc": "Osric, un thrall du Keðja Nes, veut faire dire à sa sœur Ragna qu’il va bien. Elle est attachée à la Pierre aux Chaînes.",
+             "desc": "Osric, un prisonnier du Keðja Nes, veut faire dire à sa sœur Ragna qu’il va bien. Elle est attachée à la Pierre aux Chaînes, en ville.",
              "vers": {
               "lieu": {
                "id": "chain-rock"
@@ -40873,7 +41007,7 @@
         {
          "id": "r1",
          "label": "« Un jour, je vous ferai sortir. Tenez-vous prêts. »",
-         "note": "Les thralls du Nes s’en souviendront",
+         "note": "Les prisonniers du Nes s’en souviendront",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -41007,7 +41141,7 @@
       },
       {
        "id": "libre",
-       "desc": "*Il a les larmes aux yeux.*\n\n« Elle est libre. Elle est passée me voir. Elle m’a crié dessus pendant une heure, parce que je lui avais menti. »\n\n*Il vous donne un anneau d’argent.*\n\n« Il était à notre mère. Je l’avais caché. Prenez-le, c’est tout ce que j’ai. »",
+       "desc": "*Il a les larmes aux yeux.*\n\n« Elle est passée me voir. Elle est libre ! Elle m’a crié dessus, parce que je lui avais menti. »\n\n*Il sort un anneau d’argent de sa ceinture.*\n\n« Il était à notre mère. C’est tout ce que j’ai. Il est à vous. »",
        "choices": [
         {
          "id": "r-regret",
@@ -41033,8 +41167,8 @@
         },
         {
          "id": "r1",
-         "label": "Prendre l’anneau.",
-         "note": "L’argent vaut 15 pistoles",
+         "label": "« Merci. J’en prendrai soin. »",
+         "note": "Un anneau d’argent, qui vaut 15 pistoles",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -41043,6 +41177,13 @@
             "effet": {
              "type": "setFlag",
              "flag": "osric_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-mot-d-osric"
             }
            },
            {
@@ -41077,14 +41218,87 @@
           ]
          },
          "next": {
-          "id": "fin-prevenue"
+          "id": "anneau"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Gardez-le. Il est à vous deux. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "osric_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-mot-d-osric"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 50
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "garde-l-anneau"
+         }
+        }
+       ]
+      },
+      {
+       "id": "anneau",
+       "desc": "*Il referme votre main sur l’anneau.*\n\n« Je peux encore vous dire une chose. Au marché, méfiez-vous d’Egil : sa balance est truquée. J’ai travaillé pour lui, je l’ai vu faire. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "balance_soupconnee"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "garde-l-anneau",
+       "desc": "*Il regarde l’anneau, puis vous. Il le remet dans sa ceinture sans rien dire.*\n\n« Je peux encore vous dire une chose. Au marché, méfiez-vous d’Egil : sa balance est truquée. J’ai travaillé pour lui, je l’ai vu faire. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "balance_soupconnee"
+          }
          }
         }
        ]
       },
       {
        "id": "apres",
-       "desc": "« La vente est dans quelques jours. J’espère tomber sur un colon. Il paraît qu’ils traitent mieux les gens que les sterks. »\n\n« Merci d’être venu me parler. Personne ne le fait. »",
+       "desc": "« La prochaine vente approche. J’espère tomber sur un colon. Il paraît qu’ils traitent mieux les gens que les sterks. »\n\n« Merci d’être venu me parler. Personne ne le fait. »",
        "choices": [
         {
          "id": "r-regret",
@@ -41265,7 +41479,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -41507,7 +41721,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -41670,7 +41884,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -41988,7 +42202,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -42691,6 +42905,45 @@
        ]
       }
      ]
+    },
+    {
+     "id": "la-barque",
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "au_collier"
+       },
+       "noeud": {
+        "id": "chaine"
+       }
+      }
+     ],
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*La barque de Runa, la pêcheuse. Le fond est encore plein d’eau.*",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chaine",
+       "desc": "*Les rames sont dans la barque. Mais d’ici, le garde vous voit très bien. Il faudrait partir la nuit, et que la pêcheuse soit d’accord : c’est sa barque.*",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
     }
    ],
    "triggers": [],
@@ -42712,7 +42965,8 @@
       }
      ],
      "victoryCondition": {
-      "type": "firstBlood"
+      "type": "firstBlood",
+      "threshold": 0
      },
      "onVictory": {
       "kind": "effet",
@@ -42739,7 +42993,7 @@
    "lisiere": {
     "id": "large-de-skeggi"
    },
-   "desc": "La langue de sable où les thralls attendent d’être vendus."
+   "desc": "La langue de sable où les prisonniers attendent d’être vendus."
   },
   {
    "type": "scene",
@@ -44695,7 +44949,7 @@
       },
       {
        "id": "eau",
-       "desc": "« Du puits des taudis. Il faut la faire bouillir. Il y en a de la meilleure sur King’s Hill, mais on ne nous laisse pas y puiser. »",
+       "desc": "« Du puits des taudis. Il faut la faire bouillir. Il y en a de la meilleure sur la Colline du Roi, mais on ne nous laisse pas y puiser. »",
        "choices": [
         {
          "id": "r1",
@@ -44722,7 +44976,7 @@
       },
       {
        "id": "klara",
-       "desc": "« Au Blood Gutter, chez Gríma, la bouchère. Elle porte un tablier, maintenant. Dites-lui qu’elle me doit six sous. »",
+       "desc": "« Au Caniveau de Sang, chez Gríma, la bouchère. Elle porte un tablier, maintenant. Dites-lui qu’elle me doit six sous. »",
        "choices": [
         {
          "id": "r1",
@@ -44743,7 +44997,7 @@
              "type": "setObjective",
              "id": "klara",
              "titre": "Retrouver sœur Klara",
-             "desc": "Elle travaille au Blood Gutter, chez Gríma, la bouchère.",
+             "desc": "Elle travaille au Caniveau de Sang, chez Gríma, la bouchère.",
              "vers": {
               "lieu": {
                "id": "blood-gutter"
@@ -45382,6 +45636,9 @@
      "pos": {
       "x": 7,
       "y": 1
+     },
+     "dialogueId": {
+      "id": "le-coffre"
      }
     },
     {
@@ -45686,7 +45943,7 @@
       },
       {
        "id": "piste-secret",
-       "desc": "*Doña Remedios a fermé la porte à clé. Il y a des feuilles partout sur la table, couvertes de nombres.*\n\n« J’ai compris ! Ce que la voix compte, ce sont des marches et des pas. C’est un chemin. Quelqu’un veut que vous veniez. Et il appelle des dizaines de gens à la fois. »",
+       "desc": "*Doña Remedios a fermé la porte à clé. Il y a des feuilles partout sur la table, couvertes de nombres.*\n\n« J’ai compris ! Tous ces gens font le même rêve : une voix qui compte. Ce qu’elle compte, ce sont des marches et des pas. C’est un chemin. Quelqu’un veut qu’on vienne à lui, et il appelle des dizaines de gens à la fois. »",
        "choices": [
         {
          "id": "r1",
@@ -45750,7 +46007,7 @@
              "type": "setObjective",
              "id": "le-reve",
              "titre": "Les autres rêveurs",
-             "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+             "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
              "vers": {
               "lieu": {
                "id": "quartier-des-etrangers"
@@ -45773,7 +46030,7 @@
       },
       {
        "id": "projet",
-       "desc": "« Il me manque des morceaux. Chacun ne se souvient que d’une partie. Il y a un jeune homme chez Gudrun, à côté. Un gamin dans les taudis, Kári. Et un homme sans bottes, au Cast Away. »",
+       "desc": "« Il me manque des morceaux. Chacun ne se souvient que d’une partie. Il y a un jeune homme chez Gudrun, à côté. Un gamin dans les taudis, Kári. Et un homme sans bottes, au Naufragé. »",
        "choices": [
         {
          "id": "r1",
@@ -46055,6 +46312,24 @@
            }
           ]
          }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "le-coffre",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Le coffre est fermé à clé.*\n\n« Ce sont les rêves des autres », dit doña Remedios. « Je les garde pour eux. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -46604,7 +46879,7 @@
       },
       {
        "id": "ou",
-       "desc": "« Au Blood Gutter, chez Gríma, la bouchère. La maison était vide, alors j’ai mis mes bêtes. Au moins, ici, il pleut pas. »",
+       "desc": "« Au Caniveau de Sang, chez Gríma, la bouchère. La maison était vide, alors j’ai mis mes bêtes. Au moins, ici, il pleut pas. »",
        "choices": [
         {
          "id": "r1",
@@ -46625,7 +46900,7 @@
              "type": "setObjective",
              "id": "klara",
              "titre": "Retrouver sœur Klara",
-             "desc": "Elle travaille au Blood Gutter, chez Gríma, la bouchère.",
+             "desc": "Elle travaille au Caniveau de Sang, chez Gríma, la bouchère.",
              "vers": {
               "lieu": {
                "id": "blood-gutter"
@@ -46978,12 +47253,12 @@
       },
       {
        "id": "question",
-       "desc": "« J’ai une question. La nuit, je ramène des bêtes par King’s Hill. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
+       "desc": "« J’ai une question. La nuit, je ramène des bêtes par la Colline du Roi. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
        "choices": [
         {
          "id": "r1",
          "label": "« Je vais essayer de le savoir. »",
-         "note": "La chapelle est ouverte. Silemon dort au bas de King’s Hill : il a peut-être vu ces gens",
+         "note": "La chapelle est ouverte. Silemon dort au bas de la Colline du Roi : il a peut-être vu ces gens",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -47224,12 +47499,12 @@
       },
       {
        "id": "question",
-       "desc": "« J’ai une question. La nuit, je ramène des bêtes par King’s Hill. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
+       "desc": "« J’ai une question. La nuit, je ramène des bêtes par la Colline du Roi. Je vois des gens avec des capuches qui montent au palais. Ils vont prier, et ils se cachent. Ici, tout le monde prie dans la rue. Pourquoi eux, ils se cachent ? »",
        "choices": [
         {
          "id": "r1",
          "label": "« Je vais essayer de le savoir. »",
-         "note": "La chapelle est ouverte. Silemon dort au bas de King’s Hill : il a peut-être vu ces gens",
+         "note": "La chapelle est ouverte. Silemon dort au bas de la Colline du Roi : il a peut-être vu ces gens",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -47372,7 +47647,8 @@
       }
      ],
      "victoryCondition": {
-      "type": "firstBlood"
+      "type": "firstBlood",
+      "threshold": 0
      },
      "onVictory": {
       "kind": "effet",
@@ -48109,7 +48385,7 @@
                   "type": "setObjective",
                   "id": "le-reve",
                   "titre": "Le dernier rêveur",
-                  "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+                  "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                   "vers": {
                    "lieu": {
                     "id": "cast-away"
@@ -48130,7 +48406,7 @@
                    "type": "setObjective",
                    "id": "le-reve",
                    "titre": "Les autres rêveurs",
-                   "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                   "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                    "vers": {
                     "lieu": {
                      "id": "taudis"
@@ -48166,7 +48442,7 @@
                     "type": "setObjective",
                     "id": "le-reve",
                     "titre": "Les autres rêveurs",
-                    "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                    "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                     "vers": {
                      "lieu": {
                       "id": "quartier-des-etrangers"
@@ -48286,7 +48562,7 @@
                "type": "setObjective",
                "id": "le-reve",
                "titre": "Le dernier rêveur",
-               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                "vers": {
                 "lieu": {
                  "id": "cast-away"
@@ -48307,7 +48583,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "Les autres rêveurs",
-                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "taudis"
@@ -48343,7 +48619,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Les autres rêveurs",
-                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -48634,7 +48910,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Le dernier rêveur",
-                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                  "vers": {
                   "lieu": {
                    "id": "cast-away"
@@ -48655,7 +48931,7 @@
                   "type": "setObjective",
                   "id": "le-reve",
                   "titre": "Les autres rêveurs",
-                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                   "vers": {
                    "lieu": {
                     "id": "taudis"
@@ -48691,7 +48967,7 @@
                    "type": "setObjective",
                    "id": "le-reve",
                    "titre": "Les autres rêveurs",
-                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -48778,7 +49054,7 @@
                "type": "setObjective",
                "id": "le-reve",
                "titre": "Le dernier rêveur",
-               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                "vers": {
                 "lieu": {
                  "id": "cast-away"
@@ -48799,7 +49075,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "Les autres rêveurs",
-                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "taudis"
@@ -48835,7 +49111,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Les autres rêveurs",
-                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -53218,7 +53494,7 @@
       },
       {
        "id": "pahuax",
-       "desc": "« Trois fois. À la première, j’ai perdu mon frère. J’y suis retourné pour lui, et j’ai perdu l’oreille. La troisième fois, j’ai fait demi-tour au Cast Away. Depuis, j’aiguise les épées des autres. »",
+       "desc": "« Trois fois. À la première, j’ai perdu mon frère. J’y suis retourné pour lui, et j’ai perdu l’oreille. La troisième fois, j’ai fait demi-tour au Naufragé. Depuis, j’aiguise les épées des autres. »",
        "choices": [
         {
          "id": "r1",
@@ -54103,7 +54379,7 @@
              "type": "setObjective",
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
-             "desc": "Un jour et une nuit de marche jusqu’au Cast Away, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "desc": "Un jour et une nuit de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -54214,7 +54490,7 @@
              "type": "setObjective",
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
-             "desc": "Un jour et une nuit de marche jusqu’au Cast Away, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "desc": "Un jour et une nuit de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -54247,7 +54523,7 @@
       },
       {
        "id": "equipe",
-       "desc": "*Elle vérifie les nœuds, puis vos lacets.*\n\n« Allez au Cast Away et demandez Willsen, c’est lui qui loue la barque. Et revenez. Je parie toujours sur le retour de mes clients, et j’aimerais bien gagner, pour une fois. »",
+       "desc": "*Elle vérifie les nœuds, puis vos lacets.*\n\n« Allez au Naufragé et demandez Willsen, c’est lui qui loue la barque. Et revenez. Je parie toujours sur le retour de mes clients, et j’aimerais bien gagner, pour une fois. »",
        "choices": [
         {
          "id": "r1",
@@ -54834,7 +55110,7 @@
   {
    "type": "scene",
    "id": "skeggi-kings-hill",
-   "label": "King’s Hill",
+   "label": "La Colline du Roi",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -57422,7 +57698,7 @@
               "type": "setObjective",
               "id": "le-culte",
               "titre": "Un conseiller qui boite",
-              "desc": "L’un des hommes en capuche porte une chaîne de conseiller, et il boite. Gerd, qui garde la montée de King’s Hill, connaît tous les conseillers.",
+              "desc": "L’un des hommes en capuche porte une chaîne de conseiller, et il boite. Gerd, qui garde la montée de la Colline du Roi, connaît tous les conseillers.",
               "vers": {
                "lieu": {
                 "id": "kings-hill"
@@ -57442,7 +57718,7 @@
       },
       {
        "id": "boite",
-       "desc": "« Demandez à Gerd, là-haut, à la herse. Les conseillers passent devant elle tous les matins. »\n\n*Il vous retient par la manche.*\n\n« Un homme du Nord m’a posé la même question hier. Il boit à l’Eureka, au Stockade. Je ne sais pas ce qu’il veut. »",
+       "desc": "« Demandez à Gerd, là-haut, à la herse. Les conseillers passent devant elle tous les matins. »\n\n*Il vous retient par la manche.*\n\n« Un homme du Nord m’a posé la même question hier. Il boit à l’Eureka, à la Palissade. Je ne sais pas ce qu’il veut. »",
        "choices": [
         {
          "id": "r1",
@@ -57592,7 +57868,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "Votre métier : voir Karl",
+                   "titre": "Karl veut vous voir",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -57616,7 +57892,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "Votre métier : voir Hallvard",
+                   "titre": "Hallvard veut vous voir",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -57640,7 +57916,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "Votre métier : voir Anselm Vogelsang",
+                   "titre": "Anselm Vogelsang veut vous voir",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -57664,8 +57940,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "Votre métier : voir Willsen",
-                   "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Willsen veut vous voir",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -57688,8 +57964,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "Votre métier : voir Ragnhild",
-                   "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "titre": "Ragnhild veut vous voir",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -57713,7 +57989,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "Votre métier : voir Elsabeth Vogt",
+                   "titre": "Elsabeth Vogt veut vous voir",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -57737,7 +58013,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "Votre métier : voir Aldegonde Brask",
+                   "titre": "Aldegonde Brask veut vous voir",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -57761,8 +58037,8 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "Votre métier : voir Silemon",
-                   "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "titre": "Silemon veut vous voir",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -58082,7 +58358,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Harl est enchaîné à Chain Rock et la foule crie votre nom. Le roi est venu vous dire merci. Il sait que c’est vous. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
+             "desc": "Harl est enchaîné à la Pierre aux Chaînes et la foule crie votre nom. Le roi est venu vous dire merci. Il sait que c’est vous. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -58216,7 +58492,7 @@
                 "type": "setObjective",
                 "id": "le-culte",
                 "titre": "Une preuve contre Harl",
-                "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de King’s Hill, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+                "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
                 "vers": {
                  "lieu": {
                   "id": "kings-hill"
@@ -58280,7 +58556,7 @@
                 "type": "setObjective",
                 "id": "le-culte",
                 "titre": "Une preuve contre Harl",
-                "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de King’s Hill, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+                "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
                 "vers": {
                  "lieu": {
                   "id": "kings-hill"
@@ -58349,7 +58625,7 @@
                "type": "setObjective",
                "id": "le-culte",
                "titre": "Une preuve contre Harl",
-               "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de King’s Hill, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+               "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
                "vers": {
                 "lieu": {
                  "id": "kings-hill"
@@ -58417,7 +58693,7 @@
                "type": "setObjective",
                "id": "le-culte",
                "titre": "Une preuve contre Harl",
-               "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de King’s Hill, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+               "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
                "vers": {
                 "lieu": {
                  "id": "kings-hill"
@@ -58451,7 +58727,7 @@
       },
       {
        "id": "denonce",
-       "desc": "*Elle regarde la médaille, puis elle crie. Dix gardes descendent l’escalier en courant.*\n\n*Le soir même, Harl est enchaîné à Chain Rock. La foule crie votre nom. Le roi Adella vient vous remercier elle-même, enveloppée dans un grand manteau.*\n\n« Skeggi vous doit beaucoup », dit-elle. *Elle vous regarde un peu trop longtemps. Sous le manteau, quelque chose chuchote.*",
+       "desc": "*Elle regarde la médaille, puis elle crie. Dix gardes descendent l’escalier en courant.*\n\n*Le soir même, Harl est enchaîné à la Pierre aux Chaînes. La foule crie votre nom. Le roi Adella vient vous remercier elle-même, enveloppée dans un grand manteau.*\n\n« Skeggi vous doit beaucoup », dit-elle. *Elle vous regarde un peu trop longtemps. Sous le manteau, quelque chose chuchote.*",
        "choices": [
         {
          "id": "r1",
@@ -59643,7 +59919,7 @@
   {
    "type": "scene",
    "id": "skeggi-scarp",
-   "label": "Le Scarp",
+   "label": "L’Escarpe",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -61813,7 +62089,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous arrivez sur la corniche. Un razorbeak, gros comme un chien, vous regarde sans bouger. Derrière lui, il y a un nid vide.*",
+       "desc": "*Vous arrivez sur la corniche. Un bec-rasoir, gros comme un chien, vous regarde sans bouger. Derrière lui, il y a un nid vide.*",
        "choices": [
         {
          "id": "r1",
@@ -62026,7 +62302,7 @@
             "effet": {
              "type": "setObjective",
              "id": "l-oiseau",
-             "titre": "Un oiseau du Scarp",
+             "titre": "Un oiseau de l’Escarpe",
              "desc": "Rapporter votre prise à Hallvard, à la tour d’Eriksson.",
              "vers": {
               "lieu": {
@@ -62063,7 +62339,7 @@
             "kind": "effet",
             "effet": {
              "type": "giveTrapping",
-             "custom": "Nid de razorbeak"
+             "custom": "Nid de bec-rasoir"
             }
            },
            {
@@ -62071,7 +62347,7 @@
             "effet": {
              "type": "setObjective",
              "id": "l-oiseau",
-             "titre": "Un oiseau du Scarp",
+             "titre": "Un oiseau de l’Escarpe",
              "desc": "Rapporter votre prise à Hallvard, à la tour d’Eriksson.",
              "vers": {
               "lieu": {
@@ -62192,7 +62468,7 @@
   {
    "type": "scene",
    "id": "skeggi-blood-gutter",
-   "label": "Le Blood Gutter",
+   "label": "Le Caniveau de Sang",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -65064,7 +65340,7 @@
   {
    "type": "scene",
    "id": "skeggi-chain-rock",
-   "label": "Chain Rock",
+   "label": "La Pierre aux Chaînes",
    "dimensions": {
     "w": 28,
     "h": 22
@@ -67010,13 +67286,13 @@
       "x": 12,
       "y": 9
      },
-     "label": "Ragna, prisonnière",
+     "label": "Ragna",
      "facing": "S",
      "creature": {
       "id": "humain"
      },
      "carrieres": {
-      "hors-la-loi-5e": 2
+      "mendiant-5e": 1
      },
      "appearance": {
       "species": "humains-nordland",
@@ -67033,13 +67309,13 @@
       "x": 16,
       "y": 11
      },
-     "label": "Hrolf, le gardien",
+     "label": "Hrolf",
      "facing": "O",
      "creature": {
       "id": "humain"
      },
      "carrieres": {
-      "garde-5e": 3
+      "ranconneur-5e": 2
      },
      "appearance": {
       "species": "humains-skaeling-norse",
@@ -67083,10 +67359,10 @@
       {
        "when": {
         "kind": "flag",
-        "expr": "ragna_libre"
+        "expr": "ragna_bue"
        },
        "noeud": {
-        "id": "partie"
+        "id": "abreuvee"
        }
       }
      ],
@@ -67116,10 +67392,6 @@
         {
          "id": "r3",
          "label": "Lui donner à boire.",
-         "when": {
-          "kind": "flag",
-          "expr": "!ragna_bue"
-         },
          "next": {
           "id": "boire"
          }
@@ -67131,8 +67403,36 @@
        ]
       },
       {
+       "id": "abreuvee",
+       "desc": "« C’est vous. » *Elle a l’air contente de vous voir.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous êtes Ragna ? Osric m’envoie. Il va bien. »",
+         "when": {
+          "kind": "flag",
+          "expr": "osric_porte,!ragna_prevenue"
+         },
+         "next": {
+          "id": "osric"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Comment on descend de là ? »",
+         "next": {
+          "id": "regle"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
        "id": "osric",
-       "desc": "*Elle ne répond pas tout de suite.*\n\n« Il ment. Il a toujours mal menti. Il est vendu dans quelques jours, et il me fait dire que ça va. »\n\n*Elle s’essuie la joue contre son épaule.*\n\n« Dites-lui que je sais. Et que je vais sortir d’ici et venir le chercher. »",
+       "desc": "*Elle ne répond pas tout de suite.*\n\n« Il ment. Il a toujours mal menti. Il va être vendu, et il me fait dire que ça va. »\n\n*Elle s’essuie la joue contre son épaule.*\n\n« Dites-lui que je sais. Et que je vais sortir d’ici et venir le chercher. »",
        "choices": [
         {
          "id": "r1",
@@ -67225,16 +67525,6 @@
            "flag": "ragna_bue"
           }
          }
-        }
-       ]
-      },
-      {
-       "id": "partie",
-       "desc": "*Ragna est assise au pied du rocher, libre.*\n\n« J’attends la prochaine relève. Il y a un pauvre type qui va y passer trois jours pour une dette. Je lui apporte de l’eau. »\n\n« Merci encore. Je ne sais pas comment je vous rendrai ça, mais je n’oublierai pas. »",
-       "choices": [
-        {
-         "id": "r9",
-         "label": "S’éloigner."
         }
        ]
       }
@@ -67404,7 +67694,7 @@
            },
            "difficulty": "intermediaire",
            "stake": {
-            "authored": "Retourner la foule en faveur d’Ragna ; raté, c’est de vous qu’elle rit."
+            "authored": "Retourner la foule en faveur de Ragna ; raté, c’est de vous qu’elle rit."
            }
           },
           "reussite": {
@@ -67624,13 +67914,26 @@
       },
       {
        "id": "ouvre",
-       "desc": "*Hrolf ouvre la chaîne. Ragna descend en se tenant au rocher. Ses jambes tremblent.*\n\n« Vingt pistoles, pour moi ! » Elle vous serre le bras. « Merci. Je vais voir mon frère. »",
+       "desc": "*Hrolf ouvre la chaîne. Ragna descend en se tenant au rocher. Ses jambes tremblent.*\n\n« Vingt pistoles, pour moi ! »\n\n*Elle vous serre le bras.*\n\n« Merci. Je vais voir mon frère. »",
        "choices": [
         {
          "id": "r9",
-         "label": "S’éloigner."
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "ragna"
+           },
+           "remove": true
+          }
+         }
         }
-       ]
+       ],
+       "speakerId": {
+        "id": "ragna"
+       }
       },
       {
        "id": "vide",
@@ -67656,7 +67959,17 @@
        "choices": [
         {
          "id": "r9",
-         "label": "S’éloigner."
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "ragna"
+           },
+           "remove": true
+          }
+         }
         }
        ]
       }
@@ -67692,7 +68005,17 @@
        "choices": [
         {
          "id": "r9",
-         "label": "S’éloigner."
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "ragna"
+           },
+           "remove": true
+          }
+         }
         }
        ]
       }
@@ -70150,7 +70473,7 @@
       },
       {
        "id": "metier",
-       "desc": "*Elle rit et vous rend votre bourse.*\n\n« Pardon, je ne savais pas. Tenez, un conseil pour me faire pardonner : à la Stockade, la cage où ils gardent les objets saisis ferme mal. »",
+       "desc": "*Elle rit et vous rend votre bourse.*\n\n« Pardon, je ne savais pas. Tenez, un conseil pour me faire pardonner : à la Palissade, la cage où ils gardent les objets saisis ferme mal. »",
        "choices": [
         {
          "id": "r9",
@@ -74134,7 +74457,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Le dernier rêveur",
-                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                  "vers": {
                   "lieu": {
                    "id": "cast-away"
@@ -74155,7 +74478,7 @@
                   "type": "setObjective",
                   "id": "le-reve",
                   "titre": "Les autres rêveurs",
-                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                   "vers": {
                    "lieu": {
                     "id": "taudis"
@@ -74191,7 +74514,7 @@
                    "type": "setObjective",
                    "id": "le-reve",
                    "titre": "Les autres rêveurs",
-                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -74277,7 +74600,7 @@
                "type": "setObjective",
                "id": "le-reve",
                "titre": "Le dernier rêveur",
-               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+               "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                "vers": {
                 "lieu": {
                  "id": "cast-away"
@@ -74298,7 +74621,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "Les autres rêveurs",
-                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                 "vers": {
                  "lieu": {
                   "id": "taudis"
@@ -74334,7 +74657,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Les autres rêveurs",
-                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                 "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -74423,7 +74746,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "Le dernier rêveur",
-                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Cast Away, au bord du lac.",
+                 "desc": "Il manque encore les nombres de l’homme sans bottes. Il se cache dans la salle du Naufragé, au bord du lac.",
                  "vers": {
                   "lieu": {
                    "id": "cast-away"
@@ -74444,7 +74767,7 @@
                   "type": "setObjective",
                   "id": "le-reve",
                   "titre": "Les autres rêveurs",
-                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Cast Away.",
+                  "desc": "Il manque encore les nombres de Kári, le gamin des taudis, et ceux de l’homme sans bottes, dans la salle du Naufragé.",
                   "vers": {
                    "lieu": {
                     "id": "taudis"
@@ -74480,7 +74803,7 @@
                    "type": "setObjective",
                    "id": "le-reve",
                    "titre": "Les autres rêveurs",
-                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Cast Away.",
+                   "desc": "Chacun n’a retenu qu’une partie des nombres. Il en manque trois : celle d’un pensionnaire de Gudrun, au quartier des Étrangers, celle de Kári, un gamin des taudis, et celle d’un homme sans bottes, dans la salle du Naufragé.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -77891,7 +78214,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -77943,7 +78266,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "La nuit du Regret",
-             "desc": "Tout est prêt. Ragnhild attend au Corpse Reef pour surveiller la mer avec vous.",
+             "desc": "Tout est prêt. Ragnhild attend au Récif aux Cadavres pour surveiller la mer avec vous.",
              "vers": {
               "lieu": {
                "id": "corpse-reef"
@@ -83030,7 +83353,7 @@
              "type": "setObjective",
              "id": "le-metier-courtisans",
              "titre": "Le travail est fait",
-             "desc": "Retourner le dire à Silemon, au bas de King’s Hill.",
+             "desc": "Retourner le dire à Silemon, au bas de la Colline du Roi.",
              "vers": {
               "lieu": {
                "id": "kings-hill"
@@ -83072,7 +83395,7 @@
              "type": "setObjective",
              "id": "le-metier-courtisans",
              "titre": "Le travail est fait",
-             "desc": "Retourner le dire à Silemon, au bas de King’s Hill.",
+             "desc": "Retourner le dire à Silemon, au bas de la Colline du Roi.",
              "vers": {
               "lieu": {
                "id": "kings-hill"
@@ -90503,7 +90826,7 @@
       "offres": [
        {
         "id": "ravitailler-le-cast-away",
-        "label": "Porter des marchandises au Cast Away",
+        "label": "Porter des marchandises au Naufragé",
         "prix": {
          "montant": {
           "brass": 720
@@ -90601,8 +90924,8 @@
            "effet": {
             "type": "setObjective",
             "id": "ravitaillement-du-cast-away",
-            "titre": "Ravitailler le Cast Away",
-            "desc": "Porter vingt charges de marchandises au Cast Away, à une journée de marche de la Playa : le négociant de la Playa rend la caution de 3 couronnes d’or et en paie 2 de plus.",
+            "titre": "Ravitailler le Naufragé",
+            "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa : le négociant de la Playa rend la caution de 3 couronnes d’or et en paie 2 de plus.",
             "afterDays": 16,
             "quand": {
              "kind": "all",
@@ -90672,7 +90995,7 @@
          }
         },
         "refus": {
-         "texte": "La commande du mois est déjà confiée : le Cast Away n’attend rien d’autre."
+         "texte": "La commande du mois est déjà confiée : le Naufragé n’attend rien d’autre."
         },
         "exclusif": true
        }
@@ -90740,7 +91063,7 @@
    },
    {
     "id": "stockade",
-    "label": "Le Stockade",
+    "label": "La Palissade",
     "pos": {
      "x": 51.5,
      "y": 77.4
@@ -90755,19 +91078,19 @@
       "kind": {
        "id": "fortification"
       },
-      "label": "Le Stockade de la Dodvakt",
+      "label": "La Palissade de la Dodvakt",
       "niveau": 1,
       "offres": [
        {
         "id": "garde",
-        "label": "Renforcer la garde du Stockade",
+        "label": "Renforcer la garde de la Palissade",
         "flow": {
          "kind": "effet",
          "effet": {
           "type": "setObjective",
           "id": "garde-du-stockade",
-          "titre": "Tenir le Stockade",
-          "desc": "Tenir le Stockade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
+          "titre": "Tenir la Palissade",
+          "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
           "afterDays": 24,
           "quand": {
            "kind": "position",
@@ -90822,7 +91145,7 @@
          ]
         },
         "refus": {
-         "texte": "Aucun pillage de la cité-temple n’est signalé, ou vous avez déjà renforcé la garde du Stockade."
+         "texte": "Aucun pillage de la cité-temple n’est signalé, ou vous avez déjà renforcé la garde de la Palissade."
         },
         "exclusif": true
        }
@@ -90988,7 +91311,7 @@
       "kind": {
        "id": "maison-de-maitre"
       },
-      "label": "Les thralls du sterk"
+      "label": "Les esclaves du sterk"
      }
     ],
     "compagnies": [
@@ -91020,7 +91343,7 @@
    },
    {
     "id": "cast-away",
-    "label": "Le Cast Away",
+    "label": "Le Naufragé",
     "pos": {
      "x": 61.9,
      "y": 71.3
@@ -91035,7 +91358,7 @@
       "kind": {
        "id": "auberge"
       },
-      "label": "Le Cast Away",
+      "label": "Le Naufragé",
       "offres": [
        {
         "id": "rumeur-de-huatl",
@@ -91050,7 +91373,7 @@
        },
        {
         "id": "se-renseigner",
-        "label": "Faire parler le Cast Away du roi",
+        "label": "Écouter ce qu’on dit du roi, au Naufragé",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -91129,7 +91452,7 @@
    },
    {
     "id": "corpse-reef",
-    "label": "Le Corpse Reef",
+    "label": "Le Récif aux Cadavres",
     "pos": {
      "x": 74.3,
      "y": 70.2
@@ -91444,7 +91767,7 @@
    },
    {
     "id": "kings-hill",
-    "label": "King’s Hill",
+    "label": "La Colline du Roi",
     "pos": {
      "x": 66.8,
      "y": 47.1
@@ -91498,7 +91821,7 @@
           "type": "setObjective",
           "id": "garde-de-la-montee",
           "titre": "La garde de la montée",
-          "desc": "Chaque matin, les conseillers du roi Adella montent au Highholt en courant, au milieu des pièges. Elle cherche quelqu’un pour garder la montée et paie 2 couronnes d’or. Observez la course, renseignez-vous sur le roi au Cast Away, puis présentez votre demande.",
+          "desc": "Chaque matin, les conseillers du roi Adella montent au Highholt en courant, au milieu des pièges. Elle cherche quelqu’un pour garder la montée et paie 2 couronnes d’or. Observez la course, renseignez-vous sur le roi au Naufragé, puis présentez votre demande.",
           "quand": {
            "kind": "intrigue",
            "objectif": "garde-de-la-montee",
@@ -91658,7 +91981,7 @@
    },
    {
     "id": "scarp",
-    "label": "Le Scarp",
+    "label": "L’Escarpe",
     "pos": {
      "x": 72.4,
      "y": 46.1
@@ -91697,7 +92020,7 @@
    },
    {
     "id": "blood-gutter",
-    "label": "Le Blood Gutter",
+    "label": "Le Caniveau de Sang",
     "pos": {
      "x": 62.5,
      "y": 42.5
@@ -91734,7 +92057,7 @@
    },
    {
     "id": "chain-rock",
-    "label": "Chain Rock",
+    "label": "La Pierre aux Chaînes",
     "pos": {
      "x": 50.1,
      "y": 45.3
@@ -91763,7 +92086,7 @@
       "kind": {
        "id": "poste-du-guet"
       },
-      "label": "Les chaînes de Chain Rock"
+      "label": "Les chaînes de la Pierre aux Chaînes"
      }
     ],
     "presenceDuGuet": 1,

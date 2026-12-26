@@ -15,7 +15,7 @@ import { runCascadeImmediate, toutResoudre } from './cascade';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { applyEffects } from './combatEffects';
-import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { etatInitialDuJeu, type BattleState, type EtatDeJeu, type Jeu } from './etat';
 import { amorcerLaBataille } from './massBattleFlow';
 import { creerPartie } from './partie';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -25,7 +25,8 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
-import { avecLaPosition } from './compagnies';
+import { avecLaPosition, compagnieParId } from './compagnies';
+import { nouveauxDossiersDeDestinee } from './instructionDeDestinee';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
@@ -363,5 +364,18 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     expect(banc.getState().party[1].deces).toEqual({ genre: 'effet' });
     expect(banc.getState().dossiersDeDestinee).toEqual({});
     expect(banc.getState().pendingCascade).toBeNull();
+  });
+
+  it('la mort d’un héros que tient l’IA n’ouvre aucun dossier ; au groupe, elle en ouvre un (MyEdO/game#7827)', () => {
+    const mort = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0, dead: true, deces: { genre: 'effet' },
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const ouvrir = (pose: (s: Jeu) => Partial<Jeu>) => {
+      const s = ouvrirLeBanc({ etat: { party: [] } }).getState();
+      return Object.keys(nouveauxDossiersDeDestinee({ ...s, ...pose(s) }));
+    };
+    expect(ouvrir(() => ({ party: [mort] }))).toEqual(['v']);
+    expect(ouvrir((s) => ({ compagnies: [...s.compagnies, { ...compagnieParId(s, s.compagnieDuGroupe)!, id: 'c2', label: 'C2', reserve: [{ heros: mort, lieu: null }] }] }))).toEqual([]);
   });
 });

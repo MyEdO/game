@@ -9,6 +9,7 @@
 import {
   acquisDuBrouillon,
   apercuDuHeros,
+  recitDeLaRangee,
   catalogueDu,
   creationDuSiege,
   ID_D_APERCU,
@@ -91,6 +92,7 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   tirerLaBourse: 'crea.vue.tirerBourse',
   tirerLePhysique: 'crea.vue.tirerPhysique',
   tirerLAstrologie: 'crea.vue.tirerAstrologie',
+  tirerLaDestinee: 'crea.vue.tirerDestinee',
   tirerUneVariante: 'crea.vue.tirerVariante',
 };
 
@@ -548,6 +550,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return [v.nom, null, null];
       case 'motivation': return [t('crea.vue.motivation'), v.nom, null];
+      case 'destinee': return [t('crea.vue.destinee'), v.texte, null];
       case 'dotations': return [t('crea.vue.dotationDe', { source: v.source }), null, null];
       case 'bagage': return [t('crea.vue.bagage'), null, null];
       case 'age': return [t('crea.vue.age'), t('codex.fiche.ans', { v: v.ans }), null];
@@ -704,6 +707,10 @@ export interface ZonesDeLaCreation {
   'creation.horsGroupe'?: ZoneDuKit<Ligne[]>;
 }
 
+/** La rubrique `r` au récit que la campagne donne à sa prédiction (`recitDeLaRangee`). */
+const selonLeRecit = (r: RubriqueDeCreation, etat: Parameters<typeof recitDeLaRangee>[0]): RubriqueDeCreation =>
+  (r.genre === 'valeur' && r.donnee.genre === 'destinee' ? { ...r, donnee: { ...r.donnee, texte: recitDeLaRangee(etat, r.donnee.rangee) ?? r.donnee.texte } } : r);
+
 /** Les zones de la page ouverte `c` de la création en cours du siège dans la partie `etat` (`creationDuSiege`) : le bouton
  *  qui l'ouvre ou la reprend, refusé quand une autre est en cours ou que le groupe n'accueille aucun héros nouveau
  *  (`refusDOuvrirLaCreation`), ou qui l'abandonne, pressé ; puis sa page, la première quand `c.page` n'est pas l'une des
@@ -711,7 +718,7 @@ export interface ZonesDeLaCreation {
  *  rubriques, ses gestes : la précédente, la suivante, refusée par `refusDeLaPage`, et à la dernière l'engagement par
  *  l'entrée de la création, refusé par `refusDEngagement`, en focus ; `rangees`, celles que le dé en main laisse poser,
  *  chacune jouée à son option (`auDePose`). Sans page ou sans création du siège, ses zones sont vides. */
-export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] & Parameters<typeof creationDuSiege>[0], c: CreationOuverte | null, rangees: readonly RangeePosable[] = []): ZonesDeLaCreation {
+export function zonesDeLaCreation(etat: Parameters<typeof recitDeLaRangee>[0] & Parameters<typeof refusDEngagement>[0] & Parameters<typeof creationDuSiege>[0], c: CreationOuverte | null, rangees: readonly RangeePosable[] = []): ZonesDeLaCreation {
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
@@ -733,7 +740,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, creer.libelle, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
-    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits, cat, rangees)),
+    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(selonLeRecit(r, etat), faits, cat, rangees)),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante

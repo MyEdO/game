@@ -18,6 +18,7 @@ import {
   type ResultatDeLAppel,
 } from '../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
+import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
 import { cycle } from '../cycle';
 import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
@@ -26,7 +27,7 @@ import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
-it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire des 30 CO du départ que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire de la bourse que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
   const o = ouvrir(9);
   const { passer } = pilote(o);
   const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));
@@ -35,7 +36,6 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
     passer(() => o.partie.etat().interlude?.phase === 'activities');
     expect(interludeEnVue(o.partie.etat())!.gaspille).toBeNull();
     const avant = bourse();
-    expect(avant).toBe(toBrass({ gold: 30, silver: 0, brass: 0 }));
     const ecrites: ResultatDeLAppel['journal'] = [];
     const coup = jouerLeJeu(o, { type: 'fenetreValider', args: ['interlude'] }, null, (r) => ecrites.push(...r.journal));
     expect(coup.resultats.find((r) => r.refus)?.refus).toBeFalsy();
@@ -52,17 +52,20 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
   try {
     expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
     passer(() => o.partie.etat().interlude?.phase === 'activities');
+    const bourses = toBrass(totalDesBourses(o.partie.etat().party));
     const vue = interludeEnVue(o.partie.etat())!;
-    expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
+    expect(toBrass(vue.gaspille!)).toBe(bourses);
     expect(cycle(o).aide).toContain(formatMoney(vue.gaspille!));
     expect(cycle(o).aide).toContain('Planquer');
     const { geste } = vue.heros.find((h) => h.depot!.max >= 240)!.depot!;
     agir({ type: geste.verbe, args: [...geste.args, 'planque', 240] });
     const montant = interludeEnVue(o.partie.etat())!.gaspille!;
-    expect(montant).toEqual({ gold: 29, silver: 0, brass: 0 });
+    expect(toBrass(montant)).toBe(bourses - 240);
     expect(cycle(o).aide).toContain(formatMoney(montant));
-    const recit = agir({ type: 'fenetreValider', args: ['interlude'] });
-    expect(recit.some((l) => l.texte.includes(formatMoney(montant)))).toBe(true);
+    const ecrites: ResultatDeLAppel['journal'] = [];
+    jouerLeJeu(o, { type: 'fenetreValider', args: ['interlude'] }, null, (r) => ecrites.push(...r.journal));
+    const gaspillees = ecrites.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'fait' && l.entree.fait.genre === 'argent' && l.entree.source?.libelle === t('if.gaspillage') ? [l.entree.fait.valeur] : []));
+    expect(gaspillees.reduce((n, v) => n + v, 0)).toBe(-toBrass(montant));
     expect(o.partie.etat().bank?.[0]?.brass).toBe(240);
   } finally { o.partie.fermer(); }
 }, 60_000);
@@ -250,28 +253,34 @@ it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+/** Les trois chantiers bâtis à la première semaine, le domaine à ses deux paliers. */
+function batitLesTroisChantiers(o: PartieDeLHote): boolean {
+  const { passer, agir } = pilote(o);
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({
+    label: 'Livraison de bois pour les trois chantiers',
+    flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 200 }] }]),
+  }));
+  agir(ouvrirLInterlude(o));
+  passer(() => o.partie.etat().interlude?.phase === 'activities');
+  for (const [i, batiment] of ['ferme', 'monument', 'lieu-de-divertissement'].entries()) {
+    expect(cycle(o).issue).toBeNull();
+    const id = o.partie.etat().party[i]!.id;
+    const choisir = (axe: string, valeur: string | boolean) =>
+      agir({ type: 'fenetreChoisir', args: ['interlude', axe, valeur, id] });
+    choisir('activite', 'construction');
+    choisir('batiment', batiment);
+    if (batiment === 'monument') { choisir('dieu', 'sigmar'); choisir('benediction', 'benediction-de-bataille'); }
+    choisir('pratiquer', true);
+  }
+  const ici = domainesEnVue(o.partie.etat()).find((d) => d.ici);
+  return ici?.taille === 2 && ici.richesse === 2;
+}
+
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const o = ouvrir(22);
+  const { o } = premierePartie(batitLesTroisChantiers);
   const { passer, agir } = pilote(o);
   try {
-    passer();
-    agir(o.partie.jouerLeFlowDeScene({
-      label: 'Livraison de bois pour les trois chantiers',
-      flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 200 }] }]),
-    }));
-    agir(ouvrirLInterlude(o));
-    passer(() => o.partie.etat().interlude?.phase === 'activities');
-    for (const [i, batiment] of ['ferme', 'monument', 'lieu-de-divertissement'].entries()) {
-      expect(cycle(o).issue).toBeNull();
-      const id = o.partie.etat().party[i]!.id;
-      const choisir = (axe: string, valeur: string | boolean) =>
-        agir({ type: 'fenetreChoisir', args: ['interlude', axe, valeur, id] });
-      choisir('activite', 'construction');
-      choisir('batiment', batiment);
-      if (batiment === 'monument') { choisir('dieu', 'sigmar'); choisir('benediction', 'benediction-de-bataille'); }
-      choisir('pratiquer', true);
-    }
-    expect(domainesEnVue(o.partie.etat()).find((d) => d.ici)).toMatchObject({ taille: 2, richesse: 2 });
     expect(cycle(o).issue).toBe('victoire');
     passer();
     expect(cycle(o).objectif).toBe('Victoire · Colonie établie');

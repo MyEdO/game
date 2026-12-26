@@ -14,10 +14,12 @@ import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
-import type { VueDesOrigines, VueDesPersonnages } from '../kit/origines';
+import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import { poserLEcran } from '../kit/pose';
+import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
+import { solEnImage } from './solEnImage';
 import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -45,6 +47,9 @@ const BORDS_DES_SORTIES = { haut: 300, faite: 60, entre: [700, 1470], bas: 250, 
 const SEUIL = { demi: 13.5, nom: 30, auDessus: 88 };
 /** La part de l'écran que la vue montre au plus hors de la carte, de chaque côté ; au pied, ce que la conversation couvre en plus. */
 const HORS_CARTE = { haut: 0.16, bas: 0.26, cotes: 0.12, parle: 0.3 };
+
+/** Le nom d'une chose ou d'une personne se dit de lui-même quand le meneur s'en tient à ce nombre de cases, au plus. */
+const TOUT_PRES = 2;
 
 /** Un point du plateau et son rang de profondeur. */
 type Pas = readonly [px: number, py: number, rang: number];
@@ -78,26 +83,37 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let meneur = '';
   let parle = false;
   let porteurs = new Map<string, VueDeLaGrandeScene['scene']['porteurs'][number]>();
-  let seuils: { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number }[] = [];
+  let seuils: { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number; large: number }[] = [];
   // Où chaque héros se montre, pas après pas.
   let figures = new Map<string, Pas>();
   // La marche en cours : ce qui la finit d'un coup, ce qui reste au meneur à parcourir, et ce qui attend son arrivée.
   let marche: { finir: () => void; arreter: () => Pas[]; attendue: boolean; puis: (() => void) | null } | null = null;
   let nette: ReturnType<typeof setTimeout> | undefined;
-  const zoom = () => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * cran)) * (Math.min(racine.clientHeight / VUE.hauteur, racine.clientWidth / VUE.largeur) || 1);
+  // Un doigt n'a pas de survol : ce qu'il touche dit d'abord son nom, puis agit.
+  let auDoigt = false;
+  // Le sol dont l'image est posée, ou se peint.
+  let peint: SolDuCombat | null = null;
+  addEventListener('pointerdown', (ev) => { auDoigt = ev.pointerType === 'touch'; }, true);
+  // La taille de l'écran, l'unité de ses cotes et la largeur de chaque sortie : relues quand l'un d'eux change, jamais pendant la marche.
+  let taille = { l: 0, h: 0, u: 0 };
+  const mesurer = () => {
+    taille = { l: racine.clientWidth, h: racine.clientHeight, u: (parseFloat(getComputedStyle(racine).fontSize) || 0) / CORPS };
+    for (const x of seuils) x.large = x.bouton.offsetWidth / 2;
+  };
+  const zoom = () => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * cran)) * (Math.min(taille.h / VUE.hauteur, taille.l / VUE.largeur) || 1);
   /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres. */
   const poserLesSorties = (x: number, y: number, k: number) => {
-    const u = (parseFloat(getComputedStyle(racine).fontSize) || 0) / CORPS;
-    const posees: { x: number; y: number }[] = [];
-    for (const { bouton, px, py } of [...seuils].sort((a, b) => a.py - b.py)) {
+    const { u } = taille;
+    const posees: { x: number; y: number; large: number }[] = [];
+    for (const { bouton, px, py, large } of [...seuils].sort((a, b) => a.py - b.py)) {
       const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];
-      const demi = bouton.offsetWidth / 2 + BORDS_DES_SORTIES.cotes * u;
-      const x0 = Math.min(racine.clientWidth - demi, Math.max(demi, vrai[0]));
+      const demi = large + BORDS_DES_SORTIES.cotes * u;
+      const x0 = Math.min(taille.l - demi, Math.max(demi, vrai[0]));
       const [de, a] = BORDS_DES_SORTIES.entre;
       const haut = BORDS_DES_SORTIES[x0 - demi > de * u && x0 + demi < a * u ? 'faite' : 'haut'] * u;
-      const ou = { x: x0, y: Math.min(racine.clientHeight - BORDS_DES_SORTIES.bas * u, Math.max(haut, vrai[1])) };
-      for (const p of posees) if (Math.abs(p.x - ou.x) < 2 * demi && Math.abs(p.y - ou.y) < 74 * u) ou.y = p.y + 74 * u;
-      posees.push(ou);
+      const ou = { x: x0, y: Math.min(taille.h - BORDS_DES_SORTIES.bas * u, Math.max(haut, vrai[1])) };
+      for (const p of posees) if (Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 56 * u) ou.y = p.y + 56 * u;
+      posees.push({ ...ou, large });
       const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
       bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
       bouton.style.setProperty('--vers', `${Math.atan2(dy, dx)}rad`);
@@ -108,7 +124,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   const surLaCarte = (r: [number, number]): [number, number] => {
     if (!sol) return r;
     const { x, y, largeur, hauteur } = sol.cadrage, k = zoom();
-    const [vw, vh] = [racine.clientWidth / k, racine.clientHeight / k], part = HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre'];
+    const [vw, vh] = [taille.l / k, taille.h / k], part = HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre'];
     const tenir = (v: number, bas: number, haut: number) => (bas > haut ? (bas + haut) / 2 : Math.min(haut, Math.max(bas, v)));
     return [
       tenir(r[0], x + vw * (0.5 - HORS_CARTE.cotes), x + largeur - vw * (0.5 - HORS_CARTE.cotes)),
@@ -117,7 +133,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   };
   const viser = () => {
     const k = zoom(), vu = surLaCarte(regard);
-    const [x, y] = [racine.clientWidth / 2 - vu[0] * k, racine.clientHeight * HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre'] - vu[1] * k];
+    const [x, y] = [taille.l / 2 - vu[0] * k, taille.h * HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre'] - vu[1] * k];
     if (plateau.style.getPropertyValue('--k') !== String(k)) {
       plateau.style.setProperty('--k', String(k));
       // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint.
@@ -129,6 +145,45 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     }
     plateau.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
     poserLesSorties(x, y, k);
+  };
+  let dite = '';
+  /** Dit le nom de la chose, de la personne ou du lieu `id`, et tait celui d'avant. */
+  const dire = (id: string) => {
+    if (id === dite) return;
+    dite = id;
+    for (const el of racine.querySelectorAll<HTMLElement>('.gs-nom, .gs-sortie, .pion')) el.classList.toggle('vise', id !== '' && (el.dataset.id ?? el.dataset.partir) === id);
+    recadrer();
+  };
+  /** Vrai quand un doigt touche ce dont le nom est caché : ce toucher le dit, et rien d'autre. */
+  const ditDAbord = (el: HTMLElement | null | undefined): boolean => {
+    if (!auDoigt || !el || racine.matches('.noms') || el.matches('.vise, .pres, .cle')) return false;
+    dire(garanti(el.dataset.id ?? el.dataset.partir, el.className, 'nom de la scène'));
+    return true;
+  };
+  const sortieDe = (cible: EventTarget | null) => (cible as Element | null)?.closest<HTMLElement>('.gs-sortie');
+  sorties.addEventListener('click', (ev) => { if (ditDAbord(sortieDe(ev.target))) ev.stopImmediatePropagation(); }, true);
+  sorties.addEventListener('pointerover', (ev) => {
+    const el = sortieDe(ev.target);
+    if (el && ev.pointerType !== 'touch') dire(garanti(el.dataset.id ?? el.dataset.partir, el.className, 'nom de la scène'));
+  });
+  sorties.addEventListener('pointerout', (ev) => { if (ev.pointerType !== 'touch' && !sortieDe(ev.relatedTarget)) dire(''); });
+  const marquerLesNoms = () => pose.querySelector('[data-noms]')?.setAttribute('aria-pressed', String(racine.classList.contains('noms')));
+  pose.addEventListener('click', (ev) => {
+    if (!(ev.target as Element).closest('[data-noms]')) return;
+    racine.classList.toggle('noms');
+    marquerLesNoms();
+    recadrer();
+  });
+  const recadrer = () => { mesurer(); viser(); };
+  /** Retire l'image d'un sol que la scène ne montre plus. */
+  const quitterLeSol = () => { if (peint !== sol) plateau.querySelector(':scope > .sol-en-image')?.remove(); };
+  /** Pose l'image du sol montré dès qu'elle est peinte ; un navigateur qui ne peint pas garde le dessin. */
+  const peindreLeSol = async () => {
+    const dessin = plateau.querySelector<SVGSVGElement>(':scope > svg.plateau-sol'), voulu = sol;
+    if (!dessin || peint === voulu || !('decode' in HTMLImageElement.prototype)) return;
+    peint = voulu;
+    const toile = await solEnImage(dessin, zoom() * devicePixelRatio);
+    if (sol === voulu) dessin.before(toile);
   };
   /** Mène chaque marcheur le long de ses pas, le meneur en tête, la vue avec lui, puis joue `arriver`. */
   const marcher = (marcheurs: readonly Marcheur[], attendue: boolean, arriver: () => void) => {
@@ -179,7 +234,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
-  addEventListener('resize', () => { if (!racine.hidden) viser(); });
+  addEventListener('resize', () => { if (!racine.hidden) recadrer(); });
   addEventListener('keydown', (e) => {
     if (marche?.attendue && !racine.hidden) return void (e.preventDefault(), marche.finir());
     if (racine.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
@@ -197,7 +252,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   /** Le point du plateau sous le point (x, y) de l'écran. */
   const auPlateau = (x: number, y: number): [number, number] => {
     const k = zoom(), r = racine.getBoundingClientRect(), vu = surLaCarte(regard);
-    return [vu[0] + (x - r.left - racine.clientWidth / 2) / k, vu[1] + (y - r.top - racine.clientHeight * HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre']) / k];
+    return [vu[0] + (x - r.left - taille.l / 2) / k, vu[1] + (y - r.top - taille.h * HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre']) / k];
   };
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
@@ -226,12 +281,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const { case: c, id } = viseeA(ev);
     const seuil = id === undefined && seuils.find((x) => x.pos.x === c.x && x.pos.y === c.y);
     if (seuil) return seuil.bouton.click();
+    if (id !== undefined && ditDAbord([...noms.children].find((el): el is HTMLElement => (el as HTMLElement).dataset.id === id))) return;
     cliquer(c, id);
   });
   champ.addEventListener('pointermove', (ev) => {
-    if (!sol || !meneur) return;
-    const { id } = viseeA(ev);
-    for (const el of racine.querySelectorAll<HTMLElement>('.gs-nom, .pion')) el.classList.toggle('vise', !!id && el.dataset.id === id);
+    if (!sol || !meneur || ev.pointerType === 'touch') return;
+    const { id, case: c } = viseeA(ev);
+    dire(id ?? seuils.find((x) => x.pos.x === c.x && x.pos.y === c.y)?.bouton.dataset.partir ?? '');
   });
   const montrer = (ecran: Parameters<typeof poserLEcran>[1], { moment, au }: { moment: string; au: 'depart' | 'jeu' | 'fond' }) => {
     racine.hidden = false;
@@ -240,14 +296,15 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     racine.classList.toggle('en-fond', au === 'fond');
     racine.classList.toggle('parle', parle);
     poserLEcran(pose, ecran);
+    marquerLesNoms();
   };
   return {
     cacher: () => { racine.hidden = true; },
-    /** Assombrit la scène montrée derrière la page du groupe, ou la fenêtre qui s'ouvre sur le héros `heros` ; aucune scène
+    /** Assombrit la scène montrée derrière la page du groupe ou celle de son recrutement, ou la fenêtre qui s'ouvre sur le héros `heros` ; aucune scène
      *  montrée encore : rien. */
-    enFond(ecran: { compagnie: VueDeLaCompagnie } | { heros: string | null }): void {
+    enFond(ecran: { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { heros: string | null }): void {
       if (!sol) return;
-      montrer('compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : monterLeGabarit('fondDeScene', ecran, dessins), { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
+      montrer('compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'recrutement' in ecran ? monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins) : monterLeGabarit('fondDeScene', ecran, dessins), { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
     aLArrivee: (suite: () => void) => { if (marche) marche.puis = suite; else suite(); },
@@ -258,7 +315,10 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       const vus = plateauEnVue(etat);
       const [chef] = vus;
       sol = poserLePas(plateau, { plateau: vus, marques: {}, terrain: terrainEnVue(etat), actif: null });
+      quitterLeSol();
       porteurs = new Map(v.scene.porteurs.map((p) => [p.id, p]));
+      dite = '';
+      const presDuMeneur = ({ x, y }: { x: number; y: number }) => (chef?.pos && Math.hypot(x - chef.pos[0], y - chef.pos[1]) <= TOUT_PRES ? ' pres' : '');
       for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
         el.classList.toggle('abordable', porteurs.has(el.dataset.id!));
         el.classList.toggle('cle', !!porteurs.get(el.dataset.id!)?.cle);
@@ -266,7 +326,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       }
       noms.replaceChildren(...v.scene.porteurs.filter((p) => !estUnePorte(p)).map((p) => {
         // `cle` : c'est vers elle que mène le but.
-        const el = boite(`gs-nom${p.cle ? ' cle' : ''}${p.personne ? '' : ' chose'}`);
+        const el = boite(`gs-nom${p.cle ? ' cle' : ''}${p.personne ? '' : ' chose'}${presDuMeneur(p.pos)}`);
         el.dataset.id = p.id;
         const ecrit = (balise: 'b' | 'small', textContent: string) => Object.assign(document.createElement(balise), { textContent });
         el.append(...(p.cle ? [Object.assign(document.createElement('i'), { className: 'gs-marque' })] : []), ecrit('b', p.nom), ...(p.role ? [ecrit('small', p.role)] : []));
@@ -279,31 +339,33 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       }));
       plateau.append(noms);
       const [offertes, portes] = v.scene.conversation || v.fenetre ? [[], []] : [v.scene.sorties, v.scene.porteurs.filter(estUnePorte)];
-      const pastille = (nom: string, dessous: string | null, bulle: string): HTMLButtonElement => {
-        const bouton = Object.assign(document.createElement('button'), { type: 'button', className: 'gs-sortie' });
+      const pastille = (nom: string, dessous: string | null, classes: string): HTMLButtonElement => {
+        const bouton = Object.assign(document.createElement('button'), { type: 'button', className: `gs-sortie${classes}` });
         const ecrit = (balise: 'b' | 'small' | 'i', textContent = '') => Object.assign(document.createElement(balise), { textContent });
         bouton.append(ecrit('i'), ecrit('b', nom), ...(dessous ? [ecrit('small', dessous)] : []));
-        bouton.dataset.bulle = bulle;
+        bouton.setAttribute('aria-label', nom);
         return bouton;
       };
       seuils = [
         ...offertes.map(({ nom, pos, depart }) => {
-          const bouton = pastille(nom, precisionsDuDepart({ ...depart, vivres: null }).join(' · '), depart.refus ?? depart.geste);
+          const bouton = pastille(nom, precisionsDuDepart({ ...depart, vivres: null }).join(' · '), `${depart.lieu === v.scene.but?.depart?.lieu ? ' cle' : ''}${presDuMeneur(pos)}`);
           bouton.dataset.partir = depart.lieu;
-          if (depart.refus !== null) bouton.setAttribute('aria-disabled', 'true');
+          if (depart.refus !== null) {
+            bouton.setAttribute('aria-disabled', 'true');
+            bouton.dataset.bulle = depart.refus;
+          }
           const { px, py } = placeDuPion(sol!, pos.x, pos.y, 1, pos.z);
           const seuil = boite('gs-seuil');
           Object.assign(seuil.style, { left: `${px}px`, top: `${py}px` });
           noms.append(seuil);
-          return { bouton, pos, px, py };
+          return { bouton, pos, px, py, large: 0 };
         }),
         ...portes.map(({ id, nom, role, pos, cle }) => {
-          const bouton = pastille(nom, role, role!);
-          bouton.classList.add('porte', ...(cle ? ['cle'] : []));
+          const bouton = pastille(nom, role, ` porte${cle ? ' cle' : ''}${presDuMeneur(pos)}`);
           bouton.dataset.id = id;
           bouton.onclick = () => meneur && !marche?.attendue && cliquer(pos, id);
           const { px, py } = placeDuPion(sol!, pos.x, pos.y, 1, pos.z);
-          return { bouton, pos, px, py: py - SEUIL.auDessus };
+          return { bouton, pos, px, py: py - SEUIL.auDessus, large: 0 };
         }),
       ];
       sorties.replaceChildren(...seuils.map((x) => x.bouton));
@@ -324,7 +386,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         meneur = ou;
         montrer(monterLeGabarit('grandeScene', v, dessins), { moment: v.scene.moment, au: 'jeu' });
         racine.classList.toggle('sous-fenetre', v.fenetre);
-        viser();
+        recadrer();
+        void peindreLeSol();
       };
       const cases = chemin.map((c): Pas => { const { px, py, rang } = placeDuPion(sol!, c.x, c.y, 1, c.z); return [px, py, rang]; });
       const depuis = parti.get(chef?.id ?? '');
@@ -335,11 +398,11 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
         el: garanti(plateau.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(c.id)}"]`), c.id, 'pion du groupe'),
         pas: i === 0 ? duMeneur : [parti.get(c.id) ?? depuis, ...duMeneur.slice(0, Math.max(1, duMeneur.length + 1 - 2 * i)), figures.get(c.id)!],
       }));
-      viser();
+      recadrer();
       marcher(marcheurs, !!v.scene.conversation || v.fenetre, poser);
     },
     /** Montre le choix d'un personnage ou d'une origine, devant la scène `scene` où l'histoire commence. */
-    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines }, scene: string): void {
+    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition }, scene: string): void {
       const document = garanti(etat.campaignDoc?.scenes.find((s) => s.id === scene), scene, 'scène d’une origine');
       const terrain = terrainDeLaScene(document, etat.catalogue);
       parle = false;
@@ -351,11 +414,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       noms.replaceChildren();
       sorties.replaceChildren();
       sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null });
+      quitterLeSol();
       const { x, y, largeur, hauteur } = sol.cadrage;
       regard = [x + largeur / 2, y + hauteur / 2];
       champ.classList.add('tout-de-suite');
-      montrer('origines' in ecran ? monterLeGabarit('origines', ecran.origines, dessins) : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'depart' });
-      viser();
+      montrer('origines' in ecran ? monterLeGabarit('origines', ecran.origines, dessins) : 'composition' in ecran ? monterLeGabarit('composition', ecran.composition, dessins)
+        : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'depart' });
+      recadrer();
+      void peindreLeSol();
     },
   };
 }

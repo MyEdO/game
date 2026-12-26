@@ -143,9 +143,12 @@ export function ficheDeLEngage({ nom: donne, sexe, ...porteur }: FicheDeCreature
   return { ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, ...(sexe && { appearance: { sex: sexe } }) }, cat), ...(nom ? { label: dataLabel(nom) } : {}) };
 }
 
-/** Les gages d'une semaine de la personne `p`, au Statut de sa carrière sous l'édition de `cat`. LDB 75 l.5 ; CRB 101 l.13 */
-export const gagesDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): Money =>
-  gagesHebdo(statutTenu(carriereDeLEngagement(engagementDeLaPersonne(p, cat), cat), cat), cat);
+/** Les gages d'une semaine de l'engagé `heros`, au Statut de sa carrière sous l'édition de `cat`. LDB 75 l.5 ; CRB 101 l.13 */
+export const gagesDeLEngagement = (heros: HerosEngage, cat: Catalogue): Money =>
+  gagesHebdo(statutTenu(carriereDeLEngagement(heros, cat), cat), cat);
+
+/** Les gages d'une semaine de la personne `p` (`gagesDeLEngagement`). */
+export const gagesDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): Money => gagesDeLEngagement(engagementDeLaPersonne(p, cat), cat);
 
 /** Le métier de la personne `p`, de sexe `sexe` : le libellé de sa carrière sous l'édition de `cat`. */
 export const metierDeLaPersonne = (p: PersonneAEngager, sexe: Sexe | undefined, cat: Catalogue): PlayerText =>

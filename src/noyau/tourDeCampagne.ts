@@ -1080,13 +1080,13 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
  *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), les jours et le prix de tout le chemin ; vers un
- *  voisin dont la route est fermée, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
+ *  voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
 export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; jours: number; prix: number }) | null {
   const ici = lieuDuGroupe(s)?.id;
   if (ici === undefined || ici === cible) return null;
   const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (!chemin.length) {
-    const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route, ouverte }) => !ouverte && otherEnd(route, ici) === cible)?.route;
+    const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
     if (!fermee) return null;
     const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
     return { geste, refus, par: cible, surLeChamp, jours: 0, prix: 0 };

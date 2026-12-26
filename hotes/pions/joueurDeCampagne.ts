@@ -22,6 +22,7 @@ import {
   sansChemin,
   type SujetDeConversation,
 } from '../../src/hote/enScene';
+import type { ChoixDuPersonnage } from '../../src/hote/herosPrets';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
@@ -30,7 +31,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { t } from '../../src/i18n';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
 import { COMMANDES } from '../kit/commandes';
-import { dessinerLesElements, joue, journalAuPied } from '../kit/elements';
+import { dessinerLesElements, elementDe, joue, journalAuPied } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque, type GesteEnRond } from '../kit/kit';
 import { OUVRIR_LE_MENU } from '../kit/ouverture';
@@ -139,8 +140,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (passant && arrive(ou)) poserLeCoup(jouerLeJeu(table(), passant.jeu, panneau));
     });
     const grandeScene = monterLEcranDeScene(scene, dessins, { cliquer: marcher });
-    // `lieuTenu` : une page du lieu que le groupe tient (`PLAQUES_DU_LIEU`), ouverte de sa compagnie.
-    let ouvert: 'carte' | 'carnet' | 'compagnie' | 'lieuTenu' | null = null;
+    // `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare.
+    let ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | null = null;
     // Le membre du groupe que montre la page de sa compagnie.
     let membre: string | null = null;
     // Le lieu dont le groupe a rejoint la scène : l'écran d'un lieu où il vient d'arriver, ou que le tour a rouvert, y mène.
@@ -149,6 +150,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     // Le joueur a dit où son histoire commence, et choisit qui la vit ; le héros prêt qu'il y a pris.
     let origineDite = false;
     let pret: string | null = null;
+    type Brouillon = ReturnType<typeof joueur.aComposer>;
+    /** Le personnage que le joueur compose : son brouillon, le héros qu'il a donné, le volet montré ; `ouvert` : il tient l'écran. */
+    let enComposition: { brouillon: Brouillon; heros: ReturnType<typeof etat>['party'][number]; volet: 'peuple' | 'metier'; ouvert: boolean } | null = null;
     // Ce que le journal a dit depuis le dernier geste du joueur, que la scène montre.
     let depuis = 0;
     // Où commence au journal le voyage en cours, que la carte raconte.
@@ -308,19 +312,34 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         // Un personnage composé pour une autre origine ne tient plus la scène si celle-ci lui est fermée.
         const heros = devant && !devant.refus ? compose : undefined;
         const cree = heros && pret === null;
+        // L'assistant complet a refait le héros : le brouillon ne le dit plus.
+        if (enComposition && enComposition.heros !== s.party[0]) enComposition = null;
+        const retoucher = cree ? joue({ creation: { geste: 'ouvrir', args: [heros.id, choisie.id] } }) : null;
+        if (enComposition?.ouvert && cree) {
+          const { brouillon, volet } = enComposition;
+          const { peuples, lignees, classes, metiers } = joueur.choixDuPersonnage(brouillon);
+          const { peuple, metier, forts, porte } = joueur.presentation(heros);
+          const { nom, texte } = volet === 'peuple' ? peuple : metier;
+          grandeScene.montrerLeDepart(s, { composition: {
+            volet, ...(volet === 'peuple' ? { entrees: peuples, sous: lignees } : { entrees: classes, sous: metiers }),
+            heros: { id: heros.id, nom: heros.label, qui: joueur.quiEst(heros) }, sexe: brouillon.apparence.sex ?? 'M',
+            recit: { titre: nom, texte }, forts, porte, selonLui: devant!.selonLui, commencer: choisie.id, retoucher: retoucher!, refus,
+          } }, choisie.scene);
+          return true;
+        }
         const montre = prets.find((p) => heros && p.id === pret);
         const perd = compose && pret === null ? `${compose.label} sera perdu : cliquez encore pour le remplacer.` : undefined;
         const ouvrant = (p: { refus: string | null }) => (p.refus ? { refus: p.refus } : perd ? { perd } : {});
         grandeScene.montrerLeDepart(s, { personnages: {
           personnages: [
-            cree ? { nom: heros.label, sous: joueur.quiEst(heros), attrs: '', choisi: true }
-              : { nom: 'Créer un personnage', sous: choisie.reserve ?? 'Race, carrière, tout ce qui fait le vôtre', attrs: 'data-geste="creer"', choisi: false, ...(perd ? { perd } : {}) },
+            cree ? { nom: heros.label, sous: joueur.quiEst(heros), attrs: enComposition ? 'data-geste="composer"' : '', choisi: true }
+              : { nom: 'Créer un personnage', sous: choisie.reserve ?? 'Son peuple, son métier, son nom', attrs: 'data-geste="creer"', choisi: false, ...(perd ? { perd } : {}) },
             ...prets.map((p) => ({ nom: p.nom, sous: joueur.quiEstPret(p), attrs: `data-pret="${esc(p.id)}"`, choisi: p === montre, ...ouvrant(joueur.devantLOrigine(choisie.id, p)) })),
           ],
           heros: heros ? { id: heros.id, nom: heros.label, qui: joueur.quiEst(heros) } : null,
           recit: montre ? { titre: montre.nom, texte: montre.desc } : cree ? { titre: heros.label, texte: joueur.quiEst(heros) } : { titre: choisie.titre, texte: choisie.desc },
           selonLui: heros ? devant!.selonLui : null,
-          commencer: choisie.id, retoucher: cree ? joue({ creation: { geste: 'ouvrir', args: [heros.id, choisie.id] } }) : null, refus,
+          commencer: choisie.id, retoucher, refus,
         } }, choisie.scene);
         return true;
       }
@@ -351,30 +370,35 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         return true;
       }
       const fermer = { ...COMMANDES.menu, nom: 'Fermer', attrs: 'data-geste="scene"' };
-      if (ouvert === 'compagnie' && !disposition) {
+      const nuit = { ...COMMANDES.nuit, attrs: 'data-geste="nuit"' };
+      if (ouvert === 'compagnie' ? !disposition : ouvert === 'roles' && disposition === 'preparatifs') {
         const { membres, bourse, vivres } = groupeEnScene(s);
         const choisi = membres.find((m) => m.id === membre) ?? membres[0];
         if (choisi) {
           posee({ type: 'repos', refus: null });
           grandeScene.enFond({ compagnie: {
-            membres, choisi: choisi.id, refus, outils: [fermer],
+            membres, choisi: choisi.id, route: ouvert === 'roles', refus, outils: [ouvert === 'roles' ? { ...fermer, nom: 'Retour au départ' } : fermer],
             bagages: [bourse, ...(vivres === null ? [] : [joursDeVivres(vivres)])],
-            gestes: [
-              { ...COMMANDES.fiche, nom: 'Sa fiche', attrs: joue({ fiche: { porteur: choisi.id } }) },
-              ...(Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).flatMap((p, i) => (pagesDuLieu[p]({}) ? [{ touche: 'TGV'[i], nom: t(PLAQUES_DU_LIEU[p]), attrs: `data-page-du-lieu="${p}"` }] : [])),
-            ],
+            gestes: ouvert === 'roles' ? [] : [...(v.captif ? [] : [nuit]), { ...COMMANDES.fiche, nom: 'Sa fiche', attrs: joue({ fiche: { porteur: choisi.id } }) }],
           } });
           return true;
         }
       }
       if (ouvert === 'lieuTenu' && !disposition) {
         grandeScene.enFond({ heros: null });
-        posee({ type: 'panneau', disposition: 'ecranDuLieu', zones: { ...vue, 'journal.lignes': [] }, monde: null, refus, pagesDuLieu, duJet, quitterLeLieu: () => { ouvert = 'compagnie'; rendre(); } });
+        posee({ type: 'panneau', disposition: 'ecranDuLieu', zones: { ...vue, 'journal.lignes': [] }, monde: null, refus, pagesDuLieu, duJet, quitterLeLieu: () => { ouvert = null; rendre(); } });
+        return true;
+      }
+      const offre = vue['fenetre.corps'].filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
+      if (disposition === 'preparatifs' && elementDe(offre, 'ligne', 'recrutement/poste')) {
+        const { membres, bourse, places } = groupeEnScene(s);
+        posee({ type: 'repos', refus: null });
+        grandeScene.enFond({ recrutement: { offre, membres, refus, bagages: [bourse, places] } });
         return true;
       }
       const dialogue = !!v.conversation;
       if (dialogue || !disposition) posee({ type: 'repos', refus: null, menu: menuDeLaPage(stockage, projet, s, (jeu) => 'quitter' in jeu) });
-      else posee({ type: 'panneau', refus, disposition, duJet, monde: null, zones: { ...vue, 'journal.lignes': [] }, surLaCarte: true });
+      else posee({ type: 'panneau', refus, disposition, duJet, monde: null, zones: { ...vue, 'journal.lignes': [] }, surLaCarte: true, rolesDeRoute: groupeEnScene(s).membres.some((m) => m.roles.length) ? 'data-ouvrir="roles"' : undefined });
       const { depart, aborder } = v.but ?? {};
       const clos = v.chapitre?.id ?? null;
       if (chapitreLu === undefined || clos === null) chapitreLu = clos;
@@ -385,12 +409,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           ...(v.captif ? [] : [{ ...COMMANDES.carte, attrs: 'data-ouvrir="carte"' }]),
           { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"', fermee: vue['carnet.titre'].length ? null : 'Rien au journal pour le moment.' },
           { ...COMMANDES.compagnie, attrs: 'data-ouvrir="compagnie"' },
-          { ...COMMANDES.fiche, attrs: v.equipe[0] ? joue({ fiche: { porteur: v.equipe[0].id } }) : '' },
           { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
         ],
-        equipe: v.equipe.map((h) => ({ ...h, attrs: joue({ fiche: { porteur: h.id } }) })),
-        pied: v.captif ? [] : [
-          { ...COMMANDES.nuit, attrs: 'data-geste="nuit"' },
+        equipe: v.equipe.map((h, i) => ({ ...h, attrs: joue({ fiche: { porteur: h.id } }) + (i === 0 ? ` data-touche="${COMMANDES.fiche.touche}"` : '') })),
+        pied: [
+          { ...COMMANDES.noms, attrs: 'data-noms' },
+          ...(Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).flatMap((p, i) => ((p === 'garder' || v.commande) && pagesDuLieu[p]({}) ? [{ touche: 'TGO'[i], nom: t(PLAQUES_DU_LIEU[p]), attrs: `data-page-du-lieu="${p}"` }] : [])),
+          ...(!v.captif && v.sommeil ? [nuit] : []),
         ],
         mener: depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: precisionsDuDepart(depart) }
           : aborder ? { ...COMMANDES.agir, nom: aborder.geste, attrs: joue(aborder.jeu), precisions: [] }
@@ -446,7 +471,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       poserLeCoup(jouerLeJeu(table(), { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau));
     };
     const poserLeCoup = (c: CoupJoue) => {
-      panneau = c.panneau;
+      // Un dé lancé depuis la fiche se lance devant elle, pas derrière.
+      panneau = c.panneau && 'fiche' in c.panneau && etat().pendingCascade ? null : c.panneau;
       sujet = null;
       dire(c.journal);
       if (recusDits) { recus = []; recusDits = false; }
@@ -583,7 +609,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
      *  (`prendreLaRoute`). MyEdO/game#7827 */
     const partir = (lieu: string) => {
       const d = departEnScene(etat(), lieu);
-      if (!d || d.refus !== null || voile.tenu()) return;
+      if (!d || voile.tenu()) return;
+      const { refus } = d;
+      if (refus !== null) return tenter(() => { throw new Error(refus); });
       const mener = () => poserLeCoup(joueur.partir(lieu, panneau));
       if (!d.surLeChamp) return prendreLaRoute(mener);
       voile.passer(() => {
@@ -598,7 +626,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const prendreLePret = (id: string) => tenter(() => {
       poserLeCoup(joueur.prendre(id, panneau));
       pret = id;
+      enComposition = null;
     });
+    /** Le héros du brouillon `brouillon` tient la scène, au volet `volet` de sa composition. */
+    const composer = (brouillon: Brouillon, volet: 'peuple' | 'metier') => {
+      poserLeCoup(joueur.menerPar(brouillon, panneau));
+      enComposition = { brouillon, heros: etat().party[0], volet, ouvert: true };
+    };
     /** Mène le groupe hors de sa scène vers le lieu `lieu` : à pied jusqu'à la sortie qui y mène, d'où il part (`partir`)
      *  si rien ne l'a retenu en chemin ; sur-le-champ depuis la carte. MyEdO/game#7827 */
     const sortir = (lieu: string) => {
@@ -690,17 +724,33 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (dite !== undefined) {
         origine = dite || origine;
         origineDite = dite !== '';
+        if (enComposition) enComposition = { ...enComposition, ouvert: false };
         const tenue = o.partie.etat().party.length > 0 && !joueur.devantLOrigine(origine!).refus;
         const premier = origineDite && !tenue && campagne.prets.find((p) => !joueur.devantLOrigine(origine!, p).refus);
         return premier ? prendreLePret(premier.id) : rendre();
       }
       if (cible.closest('[data-geste="creer"]')) return tenter(() => {
+        const depuis = campagne.prets.find((p) => p.id === pret) ?? campagne.prets.find((p) => !joueur.devantLOrigine(origine!, p).refus)!;
         pret = null;
-        poserLeCoup(joueur.creer(origine!, panneau));
+        composer(joueur.aComposer(origine!, depuis), 'metier');
       });
+      const volet = cible.closest<HTMLElement>('[data-volet-du-heros]')?.dataset.voletDuHeros;
+      if (enComposition && (volet || cible.closest('[data-geste="composer"]'))) {
+        enComposition = { ...enComposition, ouvert: true, volet: (volet ?? enComposition.volet) as 'peuple' | 'metier' };
+        return rendre();
+      }
+      const auChoix = cible.closest<HTMLElement>('[data-choix]')?.dataset;
+      if (auChoix && enComposition) {
+        const { brouillon, volet: montre } = enComposition;
+        const choix = auChoix.choix as ChoixDuPersonnage;
+        const suivant = joueur.apresLeChoix(brouillon, choix, auChoix.choisi!);
+        if (choix !== 'classe') return tenter(() => composer(suivant, montre));
+        enComposition = { ...enComposition, brouillon: suivant };
+        return rendre();
+      }
       const pris = cible.closest<HTMLElement>('[data-pret]')?.dataset.pret;
       if (pris) return prendreLePret(pris);
-      const vers = cible.closest<HTMLElement>('[data-partir]:not([aria-disabled="true"], :disabled)')?.dataset.partir;
+      const vers = cible.closest<HTMLElement>('[data-partir]:not(:disabled)')?.dataset.partir;
       if (vers) return sortir(vers);
       if (cible.closest('[data-tour]')) return prendre(() => calculer(jouerLeTour));
       if (cible.closest('[data-repartir]:enabled')) return tenter(repartir);
@@ -708,6 +758,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau));
         poserLeCoup(joueur.semaine(panneau));
       });
+    });
+    section.addEventListener('change', (e) => {
+      const nom = (e.target as Element).closest<HTMLInputElement>('[data-champ="nom-du-heros"]');
+      if (!nom || !enComposition) return;
+      const { brouillon, volet } = enComposition;
+      tenter(() => composer({ ...brouillon, label: nom.value.trim() }, volet));
     });
     tenter(() => {});
   };

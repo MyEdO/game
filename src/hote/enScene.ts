@@ -8,6 +8,7 @@ import {
   ambitionsDuPorteur,
   bourseDeLaCompagnie,
   careerLabelFor,
+  commandeIci,
   conditionLabel,
   catalogueDu,
   CLIC_DU_CHAMP,
@@ -19,12 +20,13 @@ import {
   effectifDeLaCompagnie,
   employeurDuGroupe,
   enVille,
-  formatMoney,
+  argentEnMots,
   fromBrass,
   humanizeRefus,
   intentionDuClicDExploration,
   interlocuteursEnScene,
   fenetreDuJeu,
+  itemLabel,
   joursALaTable,
   lieuDuGroupe,
   lieuEnVue,
@@ -92,6 +94,8 @@ export interface EnScene {
   quand: string;
   /** Le moment du jour (`dayPhase`), qui teinte la scène. */
   moment: string;
+  /** Il fait nuit, ou l'un des siens est blessé : une nuit de sommeil se propose. */
+  sommeil: boolean;
   bourse: string;
   /** L'Ambition en cours du meneur, puis de la partie ; `null` sans elle. */
   ambition: string | null;
@@ -109,6 +113,8 @@ export interface EnScene {
   conversation: { orateur: { id: string; nom: string } | null; replique: string; reponses: ReponseEnScene[] } | null;
   /** Plus aucun des siens n'est libre : le groupe attend en geôle, où ses semaines se jouent. */
   captif: boolean;
+  /** Le groupe commande au lieu où il se tient (`commandeIci`). */
+  commande: boolean;
 }
 
 /** Une sortie de la scène : sa case, le nom du lieu qu'elle gagne et le départ vers lui. */
@@ -143,7 +149,7 @@ function chancesDe(s: Partie, test: TestAnnonce | undefined): number | null {
 function marquesDuCout(s: Partie, { prix, test }: Pick<GesteDuService, 'prix' | 'test'>): MarqueDeReponse[] {
   const chances = chancesDe(s, test);
   return [
-    ...(prix ? [{ genre: 'prix' as const, texte: formatMoney(prix) }] : []),
+    ...(prix ? [{ genre: 'prix' as const, texte: argentEnMots(prix) }] : []),
     ...(test ? [{ genre: 'test' as const, texte: [testSkillLabel(test), chances === null ? null : t('ecran.enScene.chances', { chances })].filter(Boolean).join(' ') }] : []),
   ];
 }
@@ -155,6 +161,7 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
     marques: [
       ...(r.titre ? [{ genre: 'titre' as const, texte: r.titre }] : []),
       ...marquesDuCout(s, r),
+      ...(r.gages ? [{ genre: 'prix' as const, texte: t('ecran.enScene.parSemaine', { prix: argentEnMots(r.gages) }) }] : []),
       ...(r.combat ? [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }] : []),
     ],
     note: r.note ?? null,
@@ -189,7 +196,7 @@ function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): Repons
   const gain = engage?.montantAuSolde ?? engage?.gages;
   const note = affiche ? annonceDeLAffiche(affiche) : !engage ? g.note ?? null : [
     engage.recit,
-    engage.montantAuSolde === undefined || gain === undefined ? null : t('ecran.enScene.auSolde', { montant: formatMoney(fromBrass(gain)) }),
+    engage.montantAuSolde === undefined || gain === undefined ? null : t('ecran.enScene.auSolde', { montant: argentEnMots(fromBrass(gain)) }),
     engage.delaiJours === undefined ? null : t('ecran.enScene.delai', { jours: engage.delaiJours, s: pluriel(engage.delaiJours) }),
   ].filter(Boolean).join(' ');
   const reponse = (id: string, texte: string, geste: GesteDuService['geste'], reste: Partial<ReponseEnScene> = {}): ReponseEnScene =>
@@ -243,7 +250,7 @@ export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   if (!lieu || !depart) return null;
   const vivres = joursALaTable(effectifDeLaCompagnie(s, s.compagnieDuGroupe), catalogueDu(s));
   return {
-    lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: Number.isFinite(vivres) ? vivres : null, prix: depart.prix ? formatMoney(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
+    lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: Number.isFinite(vivres) ? vivres : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
     refus: humanizeRefus(depart.refus, catalogueDu(s)), jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
   };
 }
@@ -320,21 +327,23 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 /** Le héros `h` au pied de l'écran : ses Blessures et ses États. */
 const membreEnScene = (h: Combatant): EnScene['equipe'][number] => ({ id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
-/** Un membre du groupe en route : ce qu'il est, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
-export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+/** Un membre du groupe en route : ce qu'il est, ce qu'il a sur lui (`porte`) et dans son sac, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
+export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; porte: string[]; sac: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
-/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse, les jours que tiennent ses vivres (`null` : nul n'y a faim). */
-export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null } {
+/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse, les jours que tiennent ses vivres (`null` : nul n'y a faim), et la place qu'il lui reste. */
+export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null; places: string } {
   const cat = catalogueDu(s);
   const membres = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
-  const vivres = joursALaTable(membres, cat);
+  const vivres = joursALaTable(membres, cat), libres = Math.max(0, s.tailleDuGroupe - s.party.length);
   return {
     membres: membres.map((h) => ({
       ...membreEnScene(h), qui: careerLabelFor(h) || null,
+      porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), vivres: Number.isFinite(vivres) ? vivres : null,
+    bourse: argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), vivres: Number.isFinite(vivres) ? vivres : null,
+    places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }
 
@@ -370,12 +379,13 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const suspendue = surfaceTientLaMain(s);
   const conversation = suspendue ? null : conversationEnVue(s);
   const entree = s.site ? null : siteDuLieuEnVue(s);
+  const moment = dayPhase(s.gameTime, cat);
   return {
     lieu: ici ? (aLInterieur(s) ? s.scene.label : ici.label) : null,
     enVille: !!ici && enVille(s.worldMap, { lieu: ici.id }, cat),
     quand: quandDuMonde(s.gameTime),
-    moment: dayPhase(s.gameTime, cat).id,
-    bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)),
+    moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
+    bourse: argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
     but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
@@ -390,6 +400,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     sorties: geole || s.site ? [] : sortiesEnScene(s),
     conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
+    commande: commandeIci(s),
   };
 }
 

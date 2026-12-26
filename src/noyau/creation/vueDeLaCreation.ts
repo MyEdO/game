@@ -15,6 +15,7 @@ import {
   carrieresDeLEspece,
   carrieresOffertes,
   careerTalentOptions,
+  destineeDuBrouillon,
   gainDeCarriere,
   gainDuProchainJet,
   charRollPairs,
@@ -247,6 +248,7 @@ const GESTES_DU_BROUILLON = {
   motivation: (d: CreatorDraft, _cat: Catalogue, motivation: string) => withEtatCivil(d, { motivation }),
   tirerUnNom: (d: CreatorDraft, cat: Catalogue, emprunt = false) => nomATirer(d, emprunt, cat),
   tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => physiqueATirer(d, cat),
+  tirerLaDestinee: (d: CreatorDraft, _cat: Catalogue) => d,
   age: (d: CreatorDraft, cat: Catalogue, ans: number) => withAge(d, ans, cat),
   couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
 } satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
@@ -409,7 +411,7 @@ type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: Rais
 
 /** Une valeur : une part d'un gain, un total de PX, le Destin des premiers tirages gardés, une Caractéristique, une
  *  entité retenue, un Talent en vue, son état et le jet qui l'a tiré, une langue courante et ses points, un nom, les dotations d'une
- *  source et leurs objets, une option de création, son jet d'accès, ses rangées et sa mutation, le bagage, un âge, une taille, des couleurs. */
+ *  source et leurs objets, une option de création, son jet d'accès, ses rangées et sa mutation, le bagage, un âge, une taille, des couleurs, la prédiction de sa mort. */
 type DonneeDeValeur =
   | { genre: 'gain'; part: keyof Gain; n: number }
   | { genre: 'pxTotal'; px: number }
@@ -419,6 +421,7 @@ type DonneeDeValeur =
   | { genre: 'blessures'; n: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null }
   | { genre: 'motivation'; nom: PlayerText; renvoi: CibleDuCompendium | null }
+  | { genre: 'destinee'; rangee: string; texte: string | null; renvoi: CibleDuCompendium | null }
   | { genre: 'espece'; id: string; nom: PlayerText; espece: EspeceEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'carriere'; id: string; nom: PlayerText; carriere: CarriereEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'variante'; id: string; nom: PlayerText; espece: PlayerText; renvoi: CibleDuCompendium | null }
@@ -1139,6 +1142,12 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   ];
 }
 
+/** La prédiction de la mort du héros de `d`, une fois tirée. LDB 10 l.315 ; CRB 021 l.203 */
+function predictionDuBrouillon(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const rangee = destineeDuBrouillon(d, cat)?.rangee;
+  return rangee ? [valeur('destinee', { genre: 'destinee', rangee: rangee.id, texte: rangee.desc ?? null, renvoi: renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat).renvoi })] : [];
+}
+
 /** Les âges que le joueur saisit de proche en proche dans la plage de l'option prise. HEPG 20 l.21-26 ; DPG 19 l.99 */
 function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const plage = ageDesOptions(prisesDuBrouillon(d, cat));
@@ -1149,7 +1158,7 @@ function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 }
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
- *  (`ModeleDeProgression.motivation`). LDB 05 l.431-443, l.701-768 ; ADE II 02 l.327 */
+ *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre. LDB 05 l.431-443, l.701-768 ; LDB 10 l.315 ; ADE II 02 l.327 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar, cat);
@@ -1163,6 +1172,7 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     ...physiqueDuBrouillon(d, cat),
     ...reglageDeLAge(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
+    ...(d.jetDeLaDestinee === undefined && destineeDuBrouillon(d, cat) ? [gesteDe('destinee', geste('tirerLaDestinee'))] : predictionDuBrouillon(d, cat)),
     ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', null, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
   ];
@@ -1183,6 +1193,7 @@ function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreati
     ...(ohFickleFate(d, cat) ? [valeur('ohFickleFate', { genre: 'ohFickleFate', destin: ohFickleFate(d, cat) })] : []),
     ...CHAR_KEYS.map((cle) => valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: effectiveChar(h, cle, cat) })),
     ...(motivation ? [valeur('motivation', { genre: 'motivation', nom: dataLabel(motivation.label), renvoi: renvoyable('motivations', motivation.id, motivation.label, cat).renvoi })] : []),
+    ...predictionDuBrouillon(d, cat),
   ];
 }
 

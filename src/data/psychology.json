@@ -510,7 +510,7 @@
           {
             "genre": "etendu",
             "titre": "Test étendu",
-            "effet": "les DR se cumulent d’un Round à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous ne gagnez pas de Momentum et les attaques de Corps à corps de sa source contre vous ont l’Avantage ; sous 0 DR, la tentative échoue et le cumul repart de 0."
+            "effet": "les DR se cumulent d’un Round à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous ne gagnez pas d’Élan et les attaques de Corps à corps de sa source contre vous ont l’Avantage ; sous 0 DR, la tentative échoue et le cumul repart de 0."
           }
         ],
         "stakeForm": "descripteur",

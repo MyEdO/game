@@ -238,8 +238,8 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
     : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? `${pleins} / ${jetons.length}` : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
   const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
   const action = puce('action'), avantage = puce('avantage');
-  const jetonDeLAction = action ? `<div class="jeton">${sceau(d.icone(DESSINS_DU_CHROME.action))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
-  const jetonDeLAvantage = avantage ? `<div class="jeton"><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
+  const jetonDeLAction = action ? `<div class="jeton"${action.ton === 'reussite' ? '' : ' data-jouee'}>${sceau(d.icone(DESSINS_DU_CHROME.action))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
+  const jetonDeLAvantage = avantage ? `<div class="jeton avantage"${avantage.valeur === '0' ? ' data-vide' : ''}><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
   const resolve = actif.reserves?.filter((p) => p.id === 'reserve/resolve') ?? [];
   const determination = resolve.length ? reserves(jetonsDesReserves(resolve, d)) : '';
   const puces = actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/'));

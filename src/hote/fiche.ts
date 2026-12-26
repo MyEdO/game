@@ -960,9 +960,9 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
 /** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.315 */
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
-  const { prediction, proposer, tirer, decision } = destinee;
+  const { succession, prediction, proposer, tirer, decision } = destinee;
   return [
-    ligne('destinee/aide', t('ecran.destinee.aide')),
+    ...(succession ? [ligne('destinee/aide', t(`ecran.destinee.aide.${succession}`))] : []),
     ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
     ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
     ...(prediction?.texte ? [ligne('destinee/prediction', prediction.texte)] : []),

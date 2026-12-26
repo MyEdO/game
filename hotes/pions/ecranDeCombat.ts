@@ -457,7 +457,7 @@ function basDegage(champ: HTMLElement): number {
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
 function gaucheCouverte(champ: HTMLElement): number {
   const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
-  return ordre && ordre.width && ordre.width < cadre.width / 2 ? Math.max(0, ordre.right - cadre.left) : 0;
+  return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
 /** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
@@ -933,6 +933,12 @@ function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
   }
 }
 
+/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`) quand nul autre siège ne l'attend. MyEdO/game#7827 */
+function passerLaPauseNue() {
+  const seul = scene?.querySelector<HTMLButtonElement>('.main .fenetre-nue [data-jeu]:enabled');
+  if (seul && enCours!.vivant!.partie.partie.etat().net.mode === 'local') differer(() => { if (seul.isConnected) seul.click(); }, 0);
+}
+
 /** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
  *  rencontre est ouverte, et close, cache l'écran et rend au projet l'issue du combat (`releveDuCombat`). */
 function rattraper() {
@@ -955,6 +961,7 @@ function rattraper() {
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     if ($('.plateau').querySelector('.pion.actif')) suivreLaMain();
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
+    passerLaPauseNue();
     return ajusterLeRecit();
   }
   retirerLEcran();

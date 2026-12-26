@@ -34,14 +34,14 @@ const debout = (id: string, label: string) => combattantDeTest({ id, label, kind
 
 /** La fin du combat du `groupe`, ses combattants en bataille `enBataille` (le groupe tel qu'il finit, puis ses
  *  adversaires), jouée par `checkBattleOver` sur le banc rendu ; `victoire` repose ce que la victoire rapporte. */
-function finDuCombat(groupe: Combatant[], enBataille: Combatant[], victoire: Partial<NonNullable<Jeu['pendingVictory']>> = {}): Banc {
+function finDuCombat(groupe: Combatant[], enBataille: Combatant[], victoire: Partial<NonNullable<Jeu['pendingVictory']>> = {}, victoryCondition?: NonNullable<Jeu['battle']>['victoryCondition']): Banc {
   const banc = ouvrirLeBanc({ desFixes: true });
   const ordre = enBataille.map((c) => c.id);
   banc.setState({
     scene: emptyScene('arene', 12, 12),
     mode: 'battle',
     party: groupe,
-    battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
+    battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...(victoryCondition ? { victoryCondition } : {}) } as never,
   });
   expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
   const pv = banc.getState().pendingVictory;
@@ -60,6 +60,16 @@ const OBJETS = [
 /** Les textes d'une zone : une ligne, son texte ; une entité, son nom et ses lignes ; un bouton, son libellé. */
 const textes = (zone: Element[]) => zone.map((e) => (e.type === 'ligne' ? e.texte : e.type === 'entite' ? [e.nom, e.elements.map((x) => (x.type === 'ligne' ? [x.texte, x.ton] : x.type))] : e.type === 'bouton' ? e.libelle : e.type));
 const titreDe = (r: ZonesDuRecit) => r['recit.titre'].map((e) => [e.nom, e.ton, textes(e.elements)]);
+
+describe('recitDeLaFenetre : le duel au premier sang (NADJ 06 l.175-177)', () => {
+  it.each([['orc', 'Orc', 'Victoire'], ['kurt', 'kurt', 'Défaite']])('%s saigne : la bannière le dit', (saigne, nom, titre) => {
+    const kurt = membre('kurt');
+    const touche = (c: Combatant): Combatant => (c.id === saigne ? { ...c, outOfRencontre: true, exitReason: 'firstBlood' } : c);
+    const r = recitDeLaFenetre(finDuCombat([kurt], [{ ...structuredClone(kurt), pos: { x: 2, y: 2 } }, { ...debout('orc', 'Orc'), pos: { x: 3, y: 2 } }].map(touche), {}, { type: 'firstBlood', threshold: 0 }).getState())!;
+    expect(r['recit.titre'][0].nom).toBe(titre);
+    expect(textes(r['recit.titre'][0].elements).join(' ')).toContain(`${nom} saigne : le duel s’arrête là.`);
+  });
+});
 
 describe('recitDeLaFenetre : la victoire', () => {
   /** Deux membres touchés (une mort ; une critique et une séquelle), un indemne, deux vaincus, deux objets. */

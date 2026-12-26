@@ -135,9 +135,11 @@ import {
 } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { banqueDeNoms } from '../../engine/names';
+import { talentDeDestinee } from '../../engine/acquisitionTalents';
 import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { resoudreLesDotations } from '../../engine/items';
@@ -253,6 +255,8 @@ export interface CreatorDraft
    *  ADE II 03 l.492-514 */
   ascendant?: string;
   dwellings?: { house: string; sign: string }[];
+  /** Le jet tombé de la prédiction de sa mort, à la table de son Talent (`destineeDuBrouillon`). LDB 10 l.315 ; CRB 021 l.203 */
+  jetDeLaDestinee?: number;
   /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
   apparence: Omit<Appearance, 'species'>;
   /** La variante d'espèce : absente tant qu'elle n'est pas tranchée, `null` pour aucune, sinon sa référence
@@ -884,6 +888,16 @@ export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, ca
 
 /** L'ascendant et les demeures célestes de `d` sont tirés. ADE II 03 l.496, l.514 */
 export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
+
+/** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
+ *  Talent, ou quand le sien nomme déjà sa prédiction. LDB 10 l.315 ; CRB 021 l.203 */
+export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
+  const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
+  if (!talent || talent.spec) return undefined;
+  const { id } = talent.table;
+  const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
+  return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
+}
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 3 l.36) ; changer de signe efface les spécialisations de l'ancien
  *  (famille `signe` de `specChoices`). */
@@ -1526,6 +1540,7 @@ export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | n
     && (!banque || d.jetsDuNom!.rangs.every((rang, i) => tombe(rang, { n: 1, sides: banque.reservoirs[i]?.length ?? 0 })))
     && Object.values(d.options ?? {}).every(({ jet, vecues }) => (jet === undefined || tombe(jet, D_100))
       && (!sp || Object.values(vecues ?? {}).every((v) => !v.jet || tombe(v.jet.roll, tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die))))
+    && (d.jetDeLaDestinee === undefined || tombe(d.jetDeLaDestinee, D_100))
     && (!physique.length || Object.entries(d.jetsDuPhysique ?? {}).every(([trait, jets]) => {
       const des = physique.filter((x) => x.trait === trait);
       if (!des.length) return true;
@@ -1601,6 +1616,8 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   if (d.star) hero.star = d.star;
   if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
   ecrireLesGrimoires(hero, cat);
+  const destinee = destineeDuBrouillon(d, cat)?.rangee;
+  if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };
   return hero;
 }
 

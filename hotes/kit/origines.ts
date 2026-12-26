@@ -1,9 +1,10 @@
 /**
- * LE DÉPART D'UN HÉROS (MyEdO/game#7827, #7883), en deux écrans d'une même forme : où commence l'histoire (`origines`), et
+ * LE DÉPART D'UN HÉROS (MyEdO/game#7827, #7883), en écrans d'une même forme : où commence l'histoire (`origines`), et
  * qui peut la vivre ; puis qui la vit (`personnages`), un héros prêt ou celui que le joueur crée, ceux à qui elle est fermée
- * et pourquoi. La liste à gauche, le héros en pied devant le lieu, le récit de ce qui est choisi à droite. Chaînes HTML que
+ * et pourquoi ; et celui qu'il compose (`composition`), peuple et métier, toujours debout devant lui. La liste à gauche, le héros en pied devant le lieu, le récit de ce qui est choisi à droite. Chaînes HTML que
  * dessine `grandeScene.css` ; le plateau du fond est à l'hôte.
  */
+import type { ChoixDuPersonnage, EntreeDeChoix } from '../../src/hote/herosPrets';
 import type { OrigineAChoisir } from '../../src/hote/joueurDeCampagne';
 import type { DessinsDeLHote } from './elements';
 import { esc } from './kit';
@@ -35,13 +36,31 @@ export interface VueDesPersonnages {
   refus: string | null;
 }
 
-/** Le gabarit des deux écrans du départ. */
+/** Le personnage que le joueur compose : le volet ouvert et ses entrées, celles que la choisie ouvre (`sous`), le héros et
+ *  son sexe, ce qui se dit de lui. */
+export interface VueDeLaComposition {
+  volet: 'peuple' | 'metier';
+  entrees: readonly EntreeDeChoix[];
+  sous: readonly EntreeDeChoix[];
+  heros: HerosAuDepart;
+  sexe: 'M' | 'F';
+  recit: { titre: string; texte: string };
+  forts: readonly string[];
+  porte: readonly string[];
+  selonLui: string | null;
+  commencer: string;
+  retoucher: string;
+  refus: string | null;
+}
+
+/** Le gabarit des écrans du départ. */
 export const ORIGINES = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
 /** Ce que le kit écrit lui-même au départ d'un héros. */
 const MOTS = {
   ou: 'Où commence votre histoire ?', vivre: 'Qui peut la vivre', chacun: 'Tout le monde.', suite: 'Choisir mon personnage',
   qui: 'Qui êtes-vous ?', fermes: 'Cette histoire n’est pas la leur', prets: 'Personnages prêts', parce: 'Ce que cela change pour vous', retoucher: 'Retoucher ce personnage', commencer: 'Commencer', revenir: 'Changer d’histoire',
+  peuple: 'Peuple', metier: 'Métier', nom: 'Nom', M: 'Homme', F: 'Femme', forts: 'Points forts', porte: 'Sur soi', prendrePret: 'Personnages prêts', regler: 'Tout régler moi-même',
 };
 
 const entree = (titre: string, sous: string, attrs: string, { choisie = false, fermee = false } = {}): string =>
@@ -53,11 +72,11 @@ const alineas = (texte: string): string => texte.split(/\n{2,}/).map((p) => `<p>
 export const herosEnPied = (id: string, d: DessinsDeLHote): string => `<div class="gs-heros">${d.figurine?.(id) ?? ''}</div>`;
 
 /** La forme commune : le titre, la liste, le héros en pied, le récit choisi, l'appel et le geste discret. */
-function depart(d: DessinsDeLHote, v: { titre: string; liste: string; heros: HerosAuDepart | null; recit: string; appel: string; discret: string; refus: string | null }): string {
+function depart(d: DessinsDeLHote, v: { titre: string; liste: string; heros: HerosAuDepart | null; nom?: string; recit: string; appel: string; discret: string; refus: string | null }): string {
   return `<div class="gs-chrome gs-origines">
     <h1>${v.titre}</h1>
-    <div class="gs-debuts">${v.liste}</div>
-    ${v.heros ? `${herosEnPied(v.heros.id, d)}<div class="gs-qui"><b>${esc(v.heros.nom)}</b><span>${esc(v.heros.qui)}</span></div>` : ''}
+    <div class="gs-debuts" data-defile="debuts">${v.liste}</div>
+    ${v.heros ? `${herosEnPied(v.heros.id, d)}<div class="gs-qui">${v.nom ?? `<b>${esc(v.heros.nom)}</b>`}<span>${esc(v.heros.qui)}</span></div>` : ''}
     <article>${v.recit}</article>
     <div class="gs-commencer">${v.refus ? `<p class="gs-refus" role="alert">${esc(v.refus)}</p>` : ''}${v.appel}${v.discret}</div>
   </div>`;
@@ -88,5 +107,22 @@ export function personnages({ personnages: tous, heros, recit, selonLui, commenc
     recit: `<h2>${esc(recit.titre)}</h2>${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}`,
     appel: heros ? appel(MOTS.commencer, `data-commencer="${esc(commencer)}"`) : '',
     discret: (retoucher ? discret(MOTS.retoucher, retoucher) : '') + discret(MOTS.revenir, 'data-origine-dite=""'),
+  });
+}
+
+const entreeDeChoix = (choix: ChoixDuPersonnage, { id, nom, choisie }: EntreeDeChoix, classe: string): string =>
+  `<button type="button" class="${classe}${choisie ? ' choisi' : ''}" aria-pressed="${choisie}" data-choix="${choix}" data-choisi="${esc(id)}"><b>${esc(nom)}</b></button>`;
+
+export function composition({ volet, entrees, sous, heros, sexe, recit, forts, porte, selonLui, commencer, retoucher, refus }: VueDeLaComposition, d: DessinsDeLHote): string {
+  const [choix, dedans] = volet === 'peuple' ? (['espece', 'espece'] as const) : (['classe', 'carriere'] as const);
+  return depart(d, {
+    titre: MOTS.qui, heros, refus,
+    liste: `<div class="gs-volets">${(['peuple', 'metier'] as const).map((v) => `<button type="button" class="${v === volet ? 'choisi' : ''}" aria-pressed="${v === volet}" data-volet-du-heros="${v}">${MOTS[v]}</button>`).join('')}</div>`
+      + entrees.map((e) => entreeDeChoix(choix, e, 'gs-debut') + (e.choisie && sous.length ? `<div class="gs-sous">${sous.map((s) => entreeDeChoix(dedans, s, 'gs-metier')).join('')}</div>` : '')).join(''),
+    nom: `<input type="text" data-champ="nom-du-heros" maxlength="40" aria-label="${MOTS.nom}" style="--lettres:${Math.max(1, heros.nom.length)}" value="${esc(heros.nom)}">`
+      + `<div class="gs-sexe">${(['F', 'M'] as const).map((s) => entreeDeChoix('sexe', { id: s, nom: MOTS[s], choisie: s === sexe }, '')).join('')}</div>`,
+    recit: `<h2>${esc(recit.titre)}</h2>${alineas(recit.texte)}${selonLui ? rubrique(MOTS.parce, selonLui) : ''}${rubrique(MOTS.forts, forts.join(', '))}${rubrique(MOTS.porte, porte.join(', '))}`,
+    appel: appel(MOTS.commencer, `data-commencer="${esc(commencer)}"`),
+    discret: discret(MOTS.regler, retoucher) + discret(MOTS.prendrePret, `data-origine-dite="${esc(commencer)}"`),
   });
 }

@@ -177,7 +177,7 @@ describe('la conversation', () => {
     const banc = enConversation(auPort());
     const { conversation } = enScene(partie(banc))!;
     expect(conversation).toMatchObject({ orateur: { id: 'ada', nom: 'Ada' }, replique: 'Que voulez-vous ?' });
-    expect(conversation!.reponses.map((r) => [r.id, r.marques.map((m) => m.genre), r.refus])).toEqual([['payer', ['prix'], null], ['mentir', ['test'], null], ['engager', [], null], ['partir', [], null]]);
+    expect(conversation!.reponses.map((r) => [r.id, r.marques.map((m) => m.genre), r.refus])).toEqual([['payer', ['prix'], null], ['mentir', ['test'], null], ['engager', ['prix'], null], ['partir', [], null]]);
     expect(conversation!.reponses[1].marques[0].texte).toMatch(/\d+ %$/);
     repondre(banc, 'payer');
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(2400 - 24);
