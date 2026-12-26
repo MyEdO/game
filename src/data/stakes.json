@@ -2617,6 +2617,23 @@
     }
   },
   {
+    "id": "desamorcage-test",
+    "type": "stakes",
+    "label": "Désamorçage",
+    "cascade": "flux",
+    "template": "Réussi, le servant éjecte le coup coincé ou en arrête la minuterie ; sinon il éclate dans la pièce, dans {rounds} Rounds.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.167"
+    }
+  },
+  {
     "id": "focalisation-test",
     "type": "stakes",
     "label": "Focalisation",

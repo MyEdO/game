@@ -153,7 +153,7 @@ import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
-import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
+import { oupsDie, tableDIncidentDeTir, tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
@@ -2228,9 +2228,11 @@ const CODEX_SPECS = {
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
-        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
+        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
+          fact(tr('codex.fiche.sousLaFlottaison'), t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
+          chips(tr('codex.fiche.incidentsDeTir'), (t.incidentDeTir?.table.entries ?? []).map(({ id }) => idRefRow('issuesDIncidentDeTir', id, undefined, undefined, cat))), // DPG 30 l.161-167
           atoutsAuChoixSection(t, cat),
           outillageSection(t.outillage, cat),
           chips(tr('codex.fiche.modsDOuvrage'), (t.modsDOuvrage ?? []).map(({ competence: { id }, valeur }) => idRefRow('skills', id, undefined, `${refLabelAuCatalogue('skills', { id }, undefined, cat)} ${avecSigne(valeur)}`, cat))),
@@ -2984,11 +2986,9 @@ const CODEX_SPECS = {
   },
   issuesDIncidentDeTir: {
     ordre: 'livre', label: 'codex.fiche.issuesDIncidentDeTir', group: 'tables',
-    // CRB 036 l.108-113 ; DPG 27 l.14-18
-    build: (_bibliotheque, cat) => {
-      const table = cat[fichierOups] && tableDIncidentDeTir(cat);
-      return table ? table.entries.map((o) => depuisEnveloppe(o, { sub: bandeAuDe(deDeLaTableTiree(table), o.min, o.max) }, cat)) : [];
-    },
+    // CRB 036 l.108-113 ; DPG 27 l.14-18 ; DPG 30 l.161-167
+    build: (_bibliotheque, cat) => [...tablesDIncidentDeTir(cat).values()].flatMap((table) =>
+      table.entries.map((o) => depuisEnveloppe(o, { sub: bandeAuDe(deDeLaTableTiree(table), o.min, o.max) }, cat))),
   },
   activities: {
     label: 'codex.fiche.activites', genre: 'codex.genre.activites', group: 'tables',

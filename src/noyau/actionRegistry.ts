@@ -161,6 +161,7 @@ import {
   crewPosteOf,
   shipOfCrew,
   stationTenue,
+  pieceADesamorcer,
   rechargeDuTour,
   vehiculeDeBord,
   objetsUtilisables,
@@ -539,6 +540,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`). */
   'arme-a-recharger': (ctx) =>
     (rechargeDuTour(ctx.active, ctx.battle, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no({ motif: 'nothingToReload' })),
+  /** Un servant du Tour a un coup coincé à désamorcer, dans la pièce de la case ou une autre (`pieceADesamorcer`). DPG 30 l.167 */
+  'piece-a-desamorcer': (ctx) =>
+    (pieceADesamorcer(ctx.active, ctx.battle, ctx.args?.posteUid, catalogueDu(ctx)) ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null })),
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme de l'actif, tient un pion (`armeTientUnPion`, lu par
    *  `mettreFinALEntrave`). LDB 62 l.258 ; CRB 086 l.238 */
   'arme-qui-entrave': (ctx) =>
@@ -707,7 +711,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -1266,6 +1270,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   plonger: {},
   remonter: {},
   eteindreLaCoque: {},
+  desarmerLaPiece: { args: [{ cle: 'posteUid', defaut: (ctx) => pieceADesamorcer(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.poste.item.uid, omissible: true }] },
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaStation: { args: [{ cle: 'shipId' }, { cle: 'stationId' }], requis: ['shipId', 'stationId'] },
@@ -1463,6 +1468,7 @@ function designe(candidat: ContexteDOffre, poses: ContexteDOffre): boolean {
 /** Les clés de case que lit chaque PRÉALABLE DE VERBE : un argument qu'il lit est jugé par lui. */
 const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffre)[]>> = {
   'arme-a-recharger': ['weaponUid'],
+  'piece-a-desamorcer': ['posteUid'],
   'place-a-bord': ['posteUid', 'shipId', 'stationId'],
   'arme-qui-entrave': ['weaponUid'],
   'battement-cible-eligible': ['targetId'],

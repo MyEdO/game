@@ -609,7 +609,7 @@ import {
   type SujetContextualise,
 } from '../engine/skills';
 import type { CeQueTeste } from '../engine/tests';
-import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
+import { entreeDuCodex, libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
@@ -715,7 +715,7 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { FormuleSansTirage } from '../engine/ops';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { payerLesVictoires } from './paieDesAmbitions';
-import { doitRemonter } from './plongee';
+import { doitRemonter, piecesSousLEau, veutPlonger } from './plongee';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { itemCapability } from '../engine/capabilities';
@@ -880,7 +880,7 @@ import {
   type OupsResolved,
   type DemandeDeCasse,
 } from '../engine/oups';
-import { documentDesOups, oupsDie, oupsTable, tableDIncidentDeTir } from '../data/schemas/catalogue/oups';
+import { documentDesOups, oupsDie, oupsTable, tablesDIncidentDeTir } from '../data/schemas/catalogue/oups';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
@@ -1043,6 +1043,7 @@ import {
   equipeComplete,
   serveAtPoste,
   crewPosteOf,
+  pieceADesamorcer,
   rechargeDuTour,
   pieceInvisible,
   posteDeLaBataille,
@@ -1056,7 +1057,7 @@ import {
   seuilDeRecharge,
   piecesDuChef, tenirLaPiece,
 } from './monde/shipPostes';
-import { isVehicle, estNavire, seDeplace } from '../engine/coque';
+import { isVehicle, estNavire, seDeplace, voieDePlongee } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
@@ -1721,7 +1722,7 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
  *  (la Recharge ne concerne que l'arme effectivement tirée, `firedWeapon`). */
 export function firedAttackBlock(get: Get, active: Combatant, target: Combatant, weaponUid?: string): Extract<RaisonDuRefus, { motif: 'equipeTropReduite'
   | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir' | 'engageSansPistolet' | 'armeARecharger'
-  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' }> | { motif: 'ligneDeVueMasquee' } | null {
+  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'pieceCoincee' }> | { motif: 'ligneDeVueMasquee' } | null {
   const b = get().battle;
   const detourne = refusDuDetourne(get, active, target);
   if (detourne) return detourne;
@@ -2093,7 +2094,7 @@ function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, attacker: Combatant, w
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
  *  `blocked` = la cause qui empêche le coup (pas de Ligne de Vue, un bord fermé, l'eau, le temps, ou le côté que la monture ne laisse pas), `null` s'il part ; `inMelee` (les engagés de la cible, tireur compris, quand le tir est dans la
  *  mêlée, vide sinon), `crowd`/`cm` servent à la résolution (tir dévié, « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
-export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee'; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
+export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau'; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -2316,7 +2317,7 @@ export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpCha
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le tir de `arme`. */
 function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon): RaisonDuRefus {
   if (blocked === 'ligneDeVue') return { motif: 'ligneDeVueMasquee' };
-  if (blocked === 'bordFerme' || blocked === 'enPlongee') return { motif: blocked };
+  if (blocked === 'bordFerme' || blocked === 'enPlongee' || blocked === 'cibleHorsDeLEau') return { motif: blocked };
   return { motif: blocked === 'temps' ? 'tirEmpecheParLeTemps' : blocked, arme: dataLabel(arme.label) };
 }
 
@@ -2756,7 +2757,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, lanceur: Combatant,
 /** `castSightBlocked` vers le point que `lanceur` vise sur `cible` (`pointVise`), bord fermé compris (`bordQuiSepare`), l'arme `arme` en main. */
 export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, lanceur: Combatant, cible: Combatant, arme?: string): boolean {
   const { scene, battle } = get();
-  if (battle && bordQuiSepare(battle.combatants, lanceur, cible, catalogueDu(get()), arme)) return true;
+  if (battle && motifDeSeparation(battle.combatants, lanceur, cible, catalogueDu(get()), arme)) return true;
   if (!scene || !lanceur.pos) return false;
   if (campOf(cible) !== campOf(lanceur) && pieceInvisible(cible, catalogueDu(get()))) return true;
   return !cibleDegagee(scene, pointDeVueDe(lanceur, lanceur.pos), cible, makeLosMemo(scene, voileDuLieu(get(), lanceur), catalogueDu(get())).clear, catalogueDu(get()));
@@ -4092,7 +4093,7 @@ export function applyCriticalToTarget(
       log.push(...poserLEtat(target, panne.id, 1, cat, { auteur: ctx?.attackerId ?? null }));
       return 'subie'; // DPG 28 l.49, l.61
     }
-    const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : ctx?.coup?.mode === 'projectile' ? ctx.coup.touche.mres.emplacement : undefined;
+    const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : ctx?.coup?.mode === 'projectile' ? ctx.coup.touche.mres.emplacement : ctx?.emplacement;
     const table = tableDeLaCoque(target, cat);
     if (!emplacement && !table?.tirage && !table?.parDefaut) {
       log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 07 l.334
@@ -5013,12 +5014,12 @@ export function perdreDesBlessures(
   const cat = get().catalogue;
   const auteur = perte.auteur && perte.auteur !== porteur.id ? porteurParId(get(), perte.auteur) : undefined; // #5347
   const compte = sansLesCritiquesIgnores(
-    critiquesDuCoup(porteur, { coupCritique: null, prise: true, current: porteur.wounds.current, touche: false, relance: false, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat),
+    critiquesDuCoup(porteur, { coupCritique: null, prise: true, current: porteur.wounds.current, touche: perte.emplacement !== undefined, relance: false, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat),
     0, () => ({ cible: porteur, lieu }), cat, // `jet` : un `jetImpair` exige un Coup critique, `coupCritique` est nul
   );
   const perdues = loseWounds(porteur, blessures, perte.auteur, log, perte.mitigation, cat, undefined, perte.source, perte.types);
   appliquerLesCritiques({
-    get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: { source: perte.source?.entite, ...(auteur ? { attackerId: auteur.id, attackerKind: auteur.kind } : {}), ...(perte.types?.length ? { typesDesDegats: perte.types } : {}) },
+    get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: { source: perte.source?.entite, ...(auteur ? { attackerId: auteur.id, attackerKind: auteur.kind } : {}), ...(perte.types?.length ? { typesDesDegats: perte.types } : {}), ...(perte.emplacement ? { emplacement: perte.emplacement } : {}) },
     auteur, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
   return perdues;
@@ -6240,7 +6241,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
         && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat) // AA 09 l.40
-        && !bordQuiSepare(battle.combatants, shooter, x.f, cat, x.weapon.uid) && !refusDeLaPiece(battle.combatants, x.weapon.uid, cat))
+        && !motifDeSeparation(battle.combatants, shooter, x.f, cat, x.weapon.uid) && !refusDeLaPiece(battle.combatants, x.weapon.uid, cat))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
       .find((x) => cibleDegagee(scene, pointDeVueDe(shooter, shooter.pos!), x.f, voit, get().catalogue))?.f;
     if (!t0) continue;
@@ -6631,7 +6632,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
     return MAIN_RENDUE;
   }
   const r = garanti(oupsTire(maladresse, des, catalogue), c.id, 'tirage de la Maladresse');
-  const log: EntreeDuJournal[] = [entreeDeDonnee({ category: r.kind === 'misfire' && tableDIncidentDeTir(catalogue) ? 'issuesDIncidentDeTir' : 'oups', id: r.id }, { nature: 'maladresse', nom: nomDe(c), jet: r.roll, libelle: dataLabel(r.label) })];
+  const log: EntreeDuJournal[] = [entreeDeDonnee({ category: r.kind === 'misfire' && entreeDuCodex('issuesDIncidentDeTir', r.id, catalogue) ? 'issuesDIncidentDeTir' : 'oups', id: r.id }, { nature: 'maladresse', nom: nomDe(c), jet: r.roll, libelle: dataLabel(r.label) })];
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
   const auPoste = aSaPiece(get(), c, weapon);
@@ -6686,8 +6687,10 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       }
       if (!r.explosion || salve?.entry.strayFire) {
         const charge = chargeApresIncident(r, des);
-        if (charge === 'chargee') garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), auPoste, weapon, coup?.res.munition, catalogue); // DPG 27 l.17
-        else unloadWeapon(auPoste, weapon, undefined, charge.degagement); // CRB 036 l.112 ; DPG 27 l.16 ; AA 10 l.277
+        if (charge === 'chargee' || 'minuterie' in charge) {
+          garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), auPoste, weapon, coup?.res.munition, catalogue); // DPG 27 l.17 ; DPG 30 l.165-167
+          if (charge !== 'chargee' && auPoste.mannedPoste) auPoste.mannedPoste.minuterie = charge.minuterie;
+        } else unloadWeapon(auPoste, weapon, undefined, charge.degagement); // CRB 036 l.112 ; DPG 27 l.16 ; AA 10 l.277
       } else if (r.jetDuTest !== undefined) effrayerDuBruit(get, set, c, (entree) => log.push(entree));
       break;
     }
@@ -6848,7 +6851,7 @@ function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, targ
   const cat = catalogueDu(s);
   const jeteur = (weapon?.type === 'melee' ? quiDefend(s, attacker, target) : undefined) ?? target;
   if (!defenseSurfaced(s, jeteur)) return { refus: 'non-surfacee' };
-  if (s.battle && bordQuiSepare(s.battle.combatants, attacker, target, cat, weapon?.uid)) return { refus: 'bord-ferme' };
+  if (s.battle && motifDeSeparation(s.battle.combatants, attacker, target, cat, weapon?.uid)) return { refus: 'bord-ferme' };
   // TIR : LDB 62 l.296 ; LDB 14 l.40 ; LDB 14 l.44. LoS acquise : l'IA ne tire que si elle voit (doAttack).
   if (weapon?.type === 'distance') {
     const distanceTiles = distanceDeLAttaque(s, attacker, target, weapon, cat);
@@ -7409,7 +7412,8 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const weapon = armeALaBandeDuTir(tir.weapon, {
     distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeMeters: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
-  const res = toucheAuJetPose(tireur, cible, weapon, tir.jet, tir.jet.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
+  const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, tir.jet, tir.jet.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
+  if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
   return applyAttackResult(get, set, tireur, cible, weapon, res,
     { suite: { depense: tir.depense, enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
 }
@@ -9621,7 +9625,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const battle = get().battle!;
   const scene = get().scene!;
   const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
-  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue) && !bordQuiSepare(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
+  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue) && !motifDeSeparation(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants); // #3045
   // Géométrie porteuse (Combat monté, LDB 14) → empreinte + Mouvement + cases bloquées.
@@ -15260,6 +15264,23 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
 }
 
+/** L'équipage de `ship` sans tour propre sert ses pièces, une Action chacun : il désamorce les coups qui vont éclater, puis, sur une coque qui
+ *  plonge, recharge ses pièces, celles qui tirent sous l'eau d'abord ; rend `true` quand une fenêtre l'arrête. DPG 30 l.107, l.167 ; MDG 14 l.37 */
+function servirSesPieces(get: Get, ship: Combatant, cat: Catalogue): boolean {
+  const essais = (ship.crewIds ?? []).length;
+  for (let n = 0; n < essais && pieceADesamorcer(ship, get().battle!, undefined, cat); n++) {
+    jouerSousLePiloteIA(get, ship, (a) => a.desarmerLaPiece());
+    if (combatAdvanceBlocked(get())) return true;
+  }
+  if (!voieDePlongee(ship.creatureId, cat)) return false;
+  for (const { item: { uid } } of [...new Set([...piecesSousLEau(ship, cat), ...(ship.postes ?? [])])]) {
+    if (!rechargeDuTour(ship, get().battle!, uid, cat)) continue;
+    jouerSousLePiloteIA(get, ship, (a) => a.rechargerLArme(uid));
+    if (combatAdvanceBlocked(get())) return true;
+  }
+  return false;
+}
+
 /** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
  *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), à défaut met sa cible
  *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
@@ -15274,8 +15295,9 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
     jouerSousLePiloteIA(get, ship, (a) => a.seRemettre(marin, etat, coque));
     if (combatAdvanceBlocked(get())) return false;
   }
-  const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const cat = get().catalogue;
+  if (servirSesPieces(get, ship, cat)) return false;
+  const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const appareil = estUnAeronef(ship.creatureId, cat);
   if (appareil && !ship.altitude) {
     if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, meneur, (a) => a.decoller());
@@ -15287,12 +15309,17 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   const pieces = piecesQuiTirent(get, ship).filter((p) => !surTerre || isPosteManned(p, battle.combatants));
   // DPG 30 l.107, l.115
   const targets = (surTerre ? adverses : coques.length ? coques : betes)
-    .filter((c) => [undefined, ...pieces.map((p) => p.item.uid)].some((arme) => motifDeSeparation(battle.combatants, ship, c, cat, arme) !== 'enPlongee'));
+    .filter((c) => [undefined, ...pieces.map((p) => p.item.uid), ...piecesSousLEau(ship, cat).map((p) => p.item.uid)].some((arme) => !['enPlongee', 'cibleHorsDeLEau'].includes(motifDeSeparation(battle.combatants, ship, c, cat, arme) ?? '')));
   if ((ship.altitude ?? 0) < 0 && (!targets.length || doitRemonter(get(), ship))) {
     jouerSousLePiloteIA(get, meneur, (a) => a.remonter());
     return false;
   }
   if (!ship.pos || !targets.length) return false;
+  // DPG 30 l.107, l.151
+  if (veutPlonger(get(), ship, targets)) {
+    jouerSousLePiloteIA(get, meneur, (a) => a.plonger());
+    return false;
+  }
   const equipage = surTerre ? battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat)) : [];
   const auSol = targets.filter((c) => !c.altitude);
   const [largueur] = auSol.length ? equipage.flatMap((c) => bombesALarguer(get, c).map((arme) => ({ c, arme }))) : [];
@@ -15402,6 +15429,13 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   if (secours) {
     const avant = etatDuGeste(get, enemy);
     jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(secours.marin, secours.etat, secours.coque));
+    if (combatAdvanceBlocked(get())) return;
+    if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
+  }
+  // Sa pièce va éclater : il la désamorce, par le geste du joueur. DPG 30 l.167
+  if (pieceADesamorcer(enemy, get().battle!, undefined, get().catalogue)) {
+    const avant = etatDuGeste(get, enemy);
+    jouerSousLePiloteIA(get, enemy, (a) => a.desarmerLaPiece());
     if (combatAdvanceBlocked(get())) return;
     if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }
@@ -16912,11 +16946,12 @@ export const TABLES = {
         });
       }
       if (cat['oups.json']) {
-        const incident = tableDIncidentDeTir(cat);
-        for (const { id, label, die, rows } of [
-          { id: 'oups', label: documentDesOups(cat).label, die: oupsDie(cat), rows: oupsTable(cat) },
-          ...(incident ? [{ id: 'incidentDeTir', label: tr('step.incidentDeTir'), die: deDeLaTableTiree(incident), rows: incident.entries }] : []),
-        ]) tables.set(id, { label: dataLabel(label), die, rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+        const rows = oupsTable(cat);
+        tables.set('oups', { label: dataLabel(documentDesOups(cat).label), die: oupsDie(cat), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+      }
+      for (const [id, table] of tablesDIncidentDeTir(cat)) {
+        const rows = [...table.entries];
+        tables.set(id, { label: tr('step.incidentDeTir'), die: deDeLaTableTiree(table), rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'issuesDIncidentDeTir' });
       }
       return tables;
     }),

@@ -178,6 +178,11 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
       return { ...banc, aBord, depense: () => avant - toBrass(partyMoneyTotal(banc.getState)) };
     };
 
+    it('la bataille finie, une torpille dont la minuterie court est éjectée, une torpille calée reste au tube (DPG 30 l.165-167)', () => {
+      const { aBord } = arme('nautilus', ([, , a, b]) => { a.minuterie = { rounds: 2, explosion: { dr: 9 } }; b.minuterie = { rounds: 1 }; });
+      expect(aBord().slice(2).map(([, , coffre]) => coffre)).toEqual([[1], [2]]);
+    });
+
     it('les munitions tirées se rachètent, au prix du catalogue ; les coffres pleins n’en prennent pas', () => {
       const { getState, setState, depense, aBord } = arme('dirigeable-petit', ([a, b]) => { a.ammo![0].qty = 9; b.ammo![0].qty = 8; });
       expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ categorie: 'trappings', id: BOULET, max: 3, prix: fromBrass(96) }]);

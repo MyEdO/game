@@ -78,7 +78,10 @@ export function rendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes
   const uids = uidsDesPieces(vessel, postes);
   const rendues = postes.map((auteur, i) => {
     const poste = coque.postes?.find((p) => p.item.uid === uids[i]);
-    const { item, ammo, ammoUid } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
+    const { item, ammoUid, ...reste } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
+    // DPG 30 l.167 (maison)
+    const coince = poste?.minuterie?.explosion ? poste.loadedAmmoUid ?? ammoUid ?? reste.ammo?.[0]?.uid : undefined;
+    const ammo = coince === undefined ? reste.ammo : reste.ammo?.flatMap((m) => (m.uid !== coince ? [m] : (m.qty ?? 0) > 1 ? [{ ...m, qty: m.qty! - 1 }] : []));
     return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) };
   });
   return [...(vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid)), ...rendues];

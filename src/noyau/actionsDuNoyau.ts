@@ -219,6 +219,9 @@ export interface VerbesDeLaBarre {
   remonter: () => void;
   /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
   eteindreLaCoque: () => void;
+  /** Un servant du Tour (`pieceADesamorcer`) tente de désamorcer le coup coincé dans la pièce `posteUid`, à défaut la première : son Test, puis
+   *  éjecter le coup ou arrêter sa minuterie. DPG 30 l.167 */
+  desarmerLaPiece: (posteUid?: IdDePoste) => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
   chanterLaChanson: (shipId: IdDeCombattant) => void;
   /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :

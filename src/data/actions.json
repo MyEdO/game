@@ -1888,6 +1888,27 @@
     "rendu": null
   },
   {
+    "id": "desamorcage-piece",
+    "type": "actions",
+    "label": "Désamorcer la pièce",
+    "icon": "journal/rechargement",
+    "surface": "situation",
+    "gate": "piece-a-desamorcer",
+    "run": "desarmerLaPiece",
+    "coutAction": "action",
+    "maison": "DPG 30 l.167 donne à l’équipage 2d3 Rounds pour éjecter la torpille ou en arrêter la minuterie, sans dire comment : une Action d’un servant de la pièce, Test de Métier (Ingénieur) Intermédiaire (+0) ; réussi, il choisit. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.167"
+    },
+    "rendu": null
+  },
+  {
     "id": "annulation-deplacement",
     "type": "actions",
     "label": "Annuler le déplacement",

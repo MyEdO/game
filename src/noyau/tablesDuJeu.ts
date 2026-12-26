@@ -22,6 +22,7 @@ import { TABLES as triggeredTest } from './combat/triggeredTest';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
 import { TABLES as airVoyageFlow } from './airVoyageFlow';
+import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
@@ -148,6 +149,7 @@ function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
     airVoyageFlow.appliers,
+    pieceCoincee.appliers,
     plongee.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,
@@ -304,7 +306,7 @@ function assembler() {
       ...travelFlow.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...pieceCoincee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,

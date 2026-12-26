@@ -1,4 +1,4 @@
-import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from './types';
+import type { Combatant, ItemInstance, MinuterieDePiece, ShipPoste, Weapon, WeaponLoadout } from './types';
 import type { TraitInstance } from './statEntry';
 
 /**
@@ -16,6 +16,8 @@ export interface WeaponLoadState {
   chambered?: number;
   /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
   atoutEntame?: string;
+  /** Le coup coincé dans une pièce de siège (`ShipPoste.minuterie`). DPG 30 l.165-167 */
+  minuterie?: MinuterieDePiece;
 }
 
 const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered'] as const satisfies readonly (keyof WeaponLoadState)[];

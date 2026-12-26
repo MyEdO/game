@@ -18,12 +18,12 @@ export function mostArmedSide(pieces: readonly ShipPoste[]): FireArc | null {
   return best;
 }
 
-/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), hors de celles
+/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), sans coup coincé (DPG 30 l.165-167), hors de celles
  *  qui se larguent (DPG 27 l.115). PUR —
  *  source unique lue par la bordée (`bearingPostes` → `batteryBlock`, commit de `ouvrirLaBordee`) et par
  *  le gate d'offre `pieces-au-navire`. */
 export function postesPretsAFaireFeu(ship: Combatant, cat: Catalogue = catalogueDuProcessus()): ShipPoste[] {
-  return (ship.postes ?? []).filter((p) => p.loaded !== false && !seLargue(p.item, cat));
+  return (ship.postes ?? []).filter((p) => p.loaded !== false && !p.minuterie && !seLargue(p.item, cat));
 }
 
 /** Pièces prêtes à faire feu (`postesPretsAFaireFeu`) montées sur le bord `side` : « le bord qui peut lâcher

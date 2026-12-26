@@ -991,11 +991,17 @@ export function posteDuMembre(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieD
 const blessureAuRang = (blessures: readonly number[] | undefined, i: number): { blessure?: number } =>
   (blessures && i < blessures.length ? { blessure: blessures[i] } : {});
 
-/** Les membres du bord sans fiche que les Éclats peuvent atteindre, ceux à 0 Blessure exceptés (`exposedCrew`). MDG 13 l.584, l.668 */
-export const membresExposes = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'party'>): PosteDuBord[] => {
+/** Ce qu'il reste de Blessures au membre du bord au `poste`, `undefined` quand aucune ne lui manque. */
+export const blessureDuMembre = (poste: PosteDuBord): number | undefined => ('homme' in poste ? poste.homme : poste).blessure;
+
+/** Les membres du bord sans fiche : les inscrits et la troupe du groupe, chacun à son poste. MDG 14 l.293-302 */
+export const membresSansFiche = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'party'>): PosteDuBord[] => {
   const { crew, troupe } = shipboardSouls(s);
-  return Array.from({ length: crew + troupe }, (_, i) => posteDuMembre(s, i)).filter((p) => ('homme' in p ? p.homme : p).blessure !== 0);
+  return Array.from({ length: crew + troupe }, (_, i) => posteDuMembre(s, i));
 };
+
+/** Ceux d'entre eux que les Éclats peuvent atteindre, ceux à 0 Blessure exceptés (`exposedCrew`). MDG 13 l.584, l.668 */
+export const membresExposes = (s: Parameters<typeof membresSansFiche>[0]): PosteDuBord[] => membresSansFiche(s).filter((p) => blessureDuMembre(p) !== 0);
 
 /** Ce qu'il reste de Blessures à chaque blessé des inscrits et de la troupe du groupe. */
 const blessuresDuBord = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): number[] => {

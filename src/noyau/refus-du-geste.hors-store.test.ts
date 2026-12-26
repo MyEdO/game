@@ -21,7 +21,7 @@ import { advanceTurn } from './combatFlow';
 import { armeADistanceParDefaut, estVerbeDeLaBarre, etatDeLaBarre, offresDeLActif, refusDuGeste } from './actionRegistry';
 import { seedBattleRng } from './battleRng';
 import { mountablesNear } from './mount';
-import { rechargeDuTour, servablePostes } from './monde/shipPostes';
+import { pieceADesamorcer, rechargeDuTour, servablePostes } from './monde/shipPostes';
 import { waterSprayCandidates } from '../engine/suffocation';
 import { battementFoes, distraireFoes } from './combatManeuvers';
 import type { Combatant } from '../engine/types';
@@ -35,6 +35,7 @@ import type { Scene } from './monde/scene';
  *  (`combatSlice.ts`), lu aux fonctions mêmes que lit le corps. */
 const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
   rechargerLArme: (a, b, _scene, s) => [{ omis: [], designe: rechargeDuTour(a, b, undefined, s.catalogue)?.arme.uid }],
+  desarmerLaPiece: (a, b, _scene, s) => [{ omis: [], designe: pieceADesamorcer(a, b, undefined, s.catalogue)?.poste.item.uid }],
   aspergerDEau: (a, b, scene, s) => [{ omis: [], designe: waterSprayCandidates(a, campAuContact(scene, b, a), s.catalogue)[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
   tenterDeDistraire: (a, b, scene, s) => [{ omis: [], designe: distraireFoes(scene, a, b, s.catalogue)[0]?.id }],
@@ -53,7 +54,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
   const autre = b.combatants.find((c) => campOf(c) !== campOf(a))?.id ?? X;
   const munition = (a.items ?? []).find((i) => i.kind === 'ammo')?.uid ?? X;
   const gestes: [string, unknown[]][] = [
-    ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['approvisionnerLArme', [X]],
+    ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['desarmerLaPiece', [X]], ['approvisionnerLArme', [X]],
     ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['gagnerLAvantage', [X]],
     ['faireUnBattement', [X]], ['tenterDeDistraire', [X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
     ['servirLePoste', [X]], ['prendreLaStation', [X, 'pont']], ['prendreLaStation', [autre, 'pont']], ['manoeuvrerLeNavire', [autre]],

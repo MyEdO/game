@@ -11,9 +11,7 @@ import {
 } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 
-const explosionSchema = structureDuDomaine(nommerChamps(z.strictObject({ dr: z.number().int() }), { dr: { label: 'DR de la touche' } }), {
-  raison: 'la touche d’une arme qui explose, que seule l’issue d’un Incident de Tir compose', ticket: 7371,
-});
+const explosionSchema = nommerChamps(z.strictObject({ dr: z.number().int() }), { dr: { label: 'DR de la touche' } });
 
 /** Une issue de l'Incident de Tir tiré sur sa table : l'arme explose, touchant à ce DR, ou ne part pas ; `degagement` se
  *  jette en Actions de recharge, `longFeu` est la chance que le coup parte encore. CRB 036 l.108-113 ; DPG 27 l.14-18 */
@@ -35,6 +33,25 @@ const issueDIncidentSchema = structureDuDomaine(nommerChamps(z.strictObject({
   source: { label: 'source' },
 }), {
   raison: 'la rangée de la table de l’Incident de Tir, que seul le Tableau des Oups ! compose', ticket: 7371,
+});
+
+/** Une issue de l'incident qu'une munition de siège cause : `minuterie` se jette en Rounds où le coup reste coincé dans sa
+ *  pièce ; à son terme il repart, ou éclate dans son tube quand l'issue porte une `explosion`. DPG 30 l.161-167 */
+const issueDIncidentDeMunitionSchema = nommerChamps(issueDIncidentSchema.extend({
+  minuterie: diceSpecSchema.optional(),
+}), {
+  ...metaDesChamps(issueDIncidentSchema, { exigees: true }),
+  explosion: { label: 'Explosion', hint: 'L’arme explose ; avec une minuterie, à son terme, sur ce qui la porte' },
+  minuterie: { label: 'Minuterie', hint: 'Rounds où la munition reste coincée dans la pièce, qui ne tire ni ne se recharge ; absent, la pièce se recharge' },
+});
+
+/** Les ratés propres à une munition, à la place de l'Incident de Tir du cœur et de l'arme. DPG 27 l.11 ; DPG 30 l.159-167 */
+export const incidentDeMunitionSchema = nommerChamps(z.strictObject({
+  jets: z.literal('doubles'),
+  table: tableTiree(issueDIncidentDeMunitionSchema),
+}), {
+  jets: { label: 'Jets de Maladresse', hint: 'Les échecs du Test de tir qui font tirer la table' },
+  table: { label: 'Table des ratés' },
 });
 
 /** Ce qui fait l'Incident de Tir : les jets de Maladresse qui le causent, et la table où il se tire. Sans table, le jet de

@@ -77,6 +77,7 @@ import {
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
 import { fabricationSchema, modDOuvrageSchema } from '../grammaire/fabrication';
+import { incidentDeMunitionSchema } from '../grammaire/incidentDeTir';
 import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
@@ -219,6 +220,8 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   id: string;
   categorie: Categorie;
   subType: { id: string } | null;
+  sousLaFlottaison?: unknown;
+  incidentDeTir?: unknown;
   shape?: { id: string };
   gatedByRule?: { id: string };
   atoutsPayants?: readonly string[];
@@ -339,6 +342,10 @@ const doc = document(
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 10 l.112 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
+    /** DPG 30 l.151 */
+    sousLaFlottaison: ref('localisationDeCoque').optional(),
+    /** DPG 30 l.159-167 */
+    incidentDeTir: incidentDeMunitionSchema.optional(),
     loc: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
@@ -478,6 +485,8 @@ const doc = document(
       label: 'Modificateur de portée (munition)',
       hint: 'Fraction, ou mètres ajoutés ou retranchés à la Portée de l’arme',
     },
+    sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
+    incidentDeTir: { label: 'Ratés de la munition', hint: 'Remplacent l’Incident de Tir de l’arme de siège qui la tire' },
     loc: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
     penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
@@ -590,6 +599,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
+          for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.subType?.id !== 'munition-de-siege')
+            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition de siège porte ce champ` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

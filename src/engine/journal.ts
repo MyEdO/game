@@ -544,8 +544,10 @@ export type RaisonDuRefus =
   /** L'État `etat` du véhicule en fait une épave. EW 19 l.122 */
   | { motif: 'vehiculeEpave'; etat: NomDeDonnee }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
-  | { motif: 'bordFerme' | 'enPlongee' }
+  | { motif: 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' }
   | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
+  /** Un coup coincé dans la pièce `arme` y reste encore `rounds` Rounds. DPG 30 l.165-167 */
+  | { motif: 'pieceCoincee'; arme: NomDeDonnee; rounds: number }
   | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
   | { motif: 'allieRetenu'; qui: NomDeDonnee }
   /** Le véhicule n'a que `reserve` points de `jauge`, le geste en coûte `cout`. */

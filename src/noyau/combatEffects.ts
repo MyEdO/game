@@ -225,7 +225,11 @@ import {
   posteDuMembre,
   shipboardSouls,
   type PorteurABord,
+  blessureDuMembre,
+  membreDuBord,
+  membresSansFiche,
 } from './shipCrew';
+import { suffocationTick } from '../engine/suffocation';
 import { etatDeLaRecolte, harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../engine/harvest';
 import { harvestProfileFor } from './recolteDeLaCreature';
 import { applySummon } from './summonFlow';
@@ -411,6 +415,7 @@ import {
   pushDie,
   tableStep,
   sourceAuxFaces,
+  sourceDeLaGraine,
   dieStep,
   jouerLaSequence,
 } from './rollSeam';
@@ -2011,6 +2016,22 @@ export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste:
   noterLaBlessure(get, set, poste, membre.wounds.current < membre.wounds.max ? membre.wounds.current : undefined);
   exposerLEquipage(get, set, equipageABord(get, set), membre.diseaseExposure ?? []);
   return sortie;
+}
+
+/** Un Round où les membres du bord sans fiche subissent `ops`, l'air qui leur manque compris (`suffocationTick`) ; qui était déjà à
+ *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.344-346 ; DPG 30 l.117 */
+export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[]): Applique {
+  const { catalogue: cat, forgerUnId, gameTime } = get();
+  const postes = membresSansFiche(get());
+  if (!postes.length) return [];
+  const rendus = postes.flatMap((poste) => {
+    const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, cat);
+    applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, catalogue: cat, now: gameTime });
+    if (blessureDuMembre(poste) === 0) membre.suffocationCountdown = 1;
+    suffocationTick(membre, cat);
+    return rendreALEquipage(get, set, membre, poste);
+  });
+  return [entreeDeNarration(t('air.bordSuffoque', { n: postes.length })), ...rendus];
 }
 
 /** Le genre de la bande de Contraction de l'équipage collectif (`appliquerALEquipage`). */

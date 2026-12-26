@@ -13,6 +13,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
+import { eprouverLesSansFiche } from './combatEffects';
 import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
@@ -176,7 +177,8 @@ export function reposSansReserve(get: Get, minutes: number): number | undefined 
   return pas < minutes ? pas : undefined;
 }
 
-/** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Ses Influences
+/** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Celle d'une coque joue
+ *  aussi ses gens sans fiche (`eprouverLesSansFiche`). Ses Influences
  *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 04 l.166, l.183 */
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get, h).get(cle);
@@ -188,7 +190,11 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
+  const effet = source.effects[rang], { vessel, catalogue } = get();
+  const lignes = applyTriggeredEffects(get, h, [effet], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
+  if (effet.on !== 'aBord' || !estLeNavireDeCampagne(h, vessel)) return lignes;
+  const ops = flattenFlow(effet.flow, combatConditionCtx(h, { caster: h, catalogue }), catalogue).flatMap((e) => (isEffectOp(e) ? e.ops : []));
+  return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops)] : lignes; // DPG 30 l.117
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */

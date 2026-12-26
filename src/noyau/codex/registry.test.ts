@@ -908,16 +908,18 @@ describe('Codex — disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () =
 });
 
 describe('les issues de l’Incident de Tir (CRB 036 l.108-113)', () => {
-  it('ont leur catégorie, chaque rangée de leur table, hors des Oups que le catalogue édite ; aucune sans table', () => {
+  it('ont leur catégorie, chaque rangée de la table du cœur puis de celle de chaque munition (DPG 30 l.161-167), hors des Oups que le catalogue édite', () => {
     const quatrieme = catalogueDuProcessus();
     const cinquieme = composer(bibliothequeDe(quatrieme), { ...quatrieme.composition, coeur: '5e' });
     const ids = (cle: string, cat: Catalogue) => categoryByKey(cle, bibliothequeDe(cat), cat)!.items.map((x) => x.id);
-    const table = garanti(tableDIncidentDeTir(cinquieme), 'oups', 'table de l’Incident de Tir').entries;
+    const ratees = quatrieme['trappings.json']!.flatMap((x) => x.incidentDeTir?.table.entries ?? []);
+    const table = [...garanti(tableDIncidentDeTir(cinquieme), 'oups', 'table de l’Incident de Tir').entries, ...ratees];
     expect(ids('issuesDIncidentDeTir', cinquieme)).toEqual(table.map((x) => x.id));
     expect(ids('oups', cinquieme).filter((id) => table.some((x) => x.id === id))).toEqual([]);
     for (const { id, label } of table) expect(refLabel('issuesDIncidentDeTir', { id }, undefined, cinquieme)).toBe(label);
     expect(isEditableCategory('issuesDIncidentDeTir')).toBe(false);
-    expect(ids('issuesDIncidentDeTir', quatrieme)).toEqual([]);
+    expect(ratees.map((x) => x.id)).toContain('torpille-coincee');
+    expect(ids('issuesDIncidentDeTir', quatrieme)).toEqual(ratees.map((x) => x.id));
   });
 });
 

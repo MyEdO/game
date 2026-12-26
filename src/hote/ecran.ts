@@ -2148,6 +2148,19 @@ function reserveDeLActif(combattants: readonly Combatant[], porteur: Combatant, 
   return [puce('reserve', reserve.label, t('ecran.jauge', { courant: score, max }), bas ? t('ecran.reserve.auBas', { score: min - 1, palier: bas.label }) : null, score < min || score > max ? 'alerte' : 'neutre')];
 }
 
+/** Les coups coincés dans les pièces de la coque qu'est `porteur`, ou qui le porte, et les Rounds qu'ils y restent (`ShipPoste.minuterie`). DPG 30 l.165-167 */
+const minuteriesDeLActif = (combattants: readonly Combatant[], porteur: Combatant): Puce[] =>
+  ((shipOfCrew(combattants, porteur.id) ?? porteur).postes ?? []).flatMap(({ item, minuterie: m }) => (m
+    ? [puce(`minuterie/${item.uid}`, item.label, t(m.explosion ? 'ecran.piece.vaEclater' : 'ecran.piece.coincee', { n: m.rounds, s: m.rounds > 1 ? 's' : '' }), null, 'alerte')] : []));
+
+/** Les coups qui restent, par munition, à la pièce que sert `porteur`, ou à toutes celles de la coque qu'il est. */
+function munitionsDeLActif(porteur: Combatant): Puce[] {
+  const lots = (porteur.mannedPoste ? [porteur.mannedPoste] : porteur.postes ?? []).flatMap((p) => p.ammo ?? []);
+  const id = (m: (typeof lots)[number]) => m.trappingId ?? m.uid;
+  return [...new Set(lots.map(id))].map((x) => lots.filter((m) => id(m) === x)).map((memes) =>
+    puce(`munitions/${id(memes[0])}`, memes[0].label, String(memes.reduce((n, m) => n + unitesDeLObjet(m), 0))));
+}
+
 /** Le véhicule où l'actif `c` est à bord : chacun de ses États, ce qui en reste et ce qui
  *  le lève, les places tenues de chaque bord, ses pièces hors service, puis celle qu'il sert, son prix, et pourquoi elle ne tire
  *  pas (`refusDeLaPiece`). EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
@@ -2175,7 +2188,7 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
 
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
  *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
- *  jetons (`mouvementEnJetons`), puis son Avantage, son Action, la réserve du véhicule qu'il est ou qui le porte et chacun de ses États en puces ; les armes qu'il tient
+ *  jetons (`mouvementEnJetons`), puis son Avantage, son Action, la réserve du véhicule qu'il est ou qui le porte, les coups coincés dans ses pièces, ceux qui leur restent et chacun de ses États en puces ; les armes qu'il tient
  *  (`armesDuCombattant`), chacune à sa main et à son dessin, ses réserves sur un Test (`reservesDuPorteur`), et le
  *  rechargement de l'arme que son tour recharge (`rechargeDuTour`) : le cumul de son porteur sur le seuil que le flux
  *  vise (`seuilDeRecharge`). LDB 62 l.335 ; CRB 086 l.296 */
@@ -2195,6 +2208,8 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
         ...reserveDeLActif(b.combatants, porteur, cat),
+        ...minuteriesDeLActif(b.combatants, porteur),
+        ...munitionsDeLActif(porteur),
         ...etatsEnPuces(porteur, cat),
         ...vehiculeDeLActif(b.combatants, porteur, cat),
     ],
@@ -2259,7 +2274,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
 }
 
 /** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
-const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'pieceCoincee', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);

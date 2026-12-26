@@ -316,7 +316,8 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   const quiTirent = piecesQuiTirent(get, ship, side);
   if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
-  if (s.battle && quiTirent.every((p) => motifDeSeparation(s.battle!.combatants, ship, target, cat, p.item.uid) === 'enPlongee')) return { reason: 'los', refus: { motif: 'enPlongee' } };
+  const eaux = quiTirent.flatMap((p) => { const motif = motifDeSeparation(s.battle?.combatants ?? [], ship, target, cat, p.item.uid); return motif === 'enPlongee' || motif === 'cibleHorsDeLEau' ? [motif] : []; });
+  if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);

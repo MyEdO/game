@@ -3532,6 +3532,16 @@
         "pool": false
       },
       {
+        "id": "nautilus",
+        "label": "Nautilus",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37, l.119"
+        },
+        "pool": false
+      },
+      {
         "id": "faucon-sanglant",
         "label": "Faucon sanglant",
         "source": {

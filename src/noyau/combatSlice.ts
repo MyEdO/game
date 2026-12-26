@@ -239,6 +239,7 @@ import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { corrompreParLaChance, depenserLaChance } from './corruptionFlow';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from './defautsDeRune';
+import { ouvrirLeDesamorcage } from './pieceCoincee';
 import { coqueQuiPlonge, ordonnerLaProfondeur } from './plongee';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
@@ -384,6 +385,7 @@ import {
   serveAtPoste,
   tenirLaPiece,
   leaveChef,
+  pieceADesamorcer,
   rechargeDuTour,
   dechargerApresUsage,
   planifierTranslationFormation,
@@ -2370,6 +2372,15 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
+    },
+    // DPG 30 l.167
+    desarmerLaPiece: (posteUid?: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre, { catalogue } = get();
+      if (refuseParSonEntree(get, set, garanti(actionDuVerbe(catalogue, 'desarmerLaPiece'), 'desarmerLaPiece', 'action de désamorçage'), active, battle)) return;
+      const piece = pieceADesamorcer(active, battle, posteUid, catalogue);
+      if (piece) ouvrirLeDesamorcage(get, set, piece.servant, piece.poste);
     },
     // LDB 62 l.258 ; CRB 086 l.238
     mettreFinALEntrave: (weaponUid: string) => {
