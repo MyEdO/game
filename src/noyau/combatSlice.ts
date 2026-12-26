@@ -305,6 +305,7 @@ import {
   objetTenu,
   bouclierUtilisable,
   refusDuMecanisme,
+  tenirEnMainLibre,
 } from '../engine/items';
 import { decorVise } from './monde/decorVise';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -2283,6 +2284,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active.pos || !aPorteeDe(get().scene, active.pos, ent, get().catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
+        set((s) => ecrireActeur(s, active.id, (c) => { const clone = structuredClone(c); tenirEnMainLibre(clone, key, get().catalogue); return clone; }));
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, faits.map((e) => evDAction('objet', 'ramassage', e, active.id))) } });
         bus.emit(EVT.SCENE_DIRTY);
         return;

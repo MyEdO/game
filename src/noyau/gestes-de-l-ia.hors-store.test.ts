@@ -7,6 +7,7 @@ import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testki
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   itemFromTrappingById,
+  lacherLaTenue,
   loadWeapon,
   recomputeLoadout,
   unloadWeapon,
@@ -32,6 +33,10 @@ import { BANDAGES } from '../engine/healing';
 import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
+import { crochetDuSol } from './objetsAuSol';
+import { opValue } from './monde/aiSpellValue';
+import { spellOps } from '../engine/flowCore';
+import { poserLElan } from '../engine/elan';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import type { ActionId, EtatData } from '../data';
@@ -203,6 +208,13 @@ describe('Les gestes de l’IA (#5042)', () => {
     const heros = fiche('heros', 'heros', ICI.x + ecart, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
     bataille(fiche('soigneur', 'ennemi', ICI.x, { weapons: [BATON], skills: [] }, blessures), ...(sien ? [fiche('allie', 'ennemi', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
     if (ecart === 1) setEngaged(vif('soigneur'), vif('heros'));
+    expect(voulu('soigneur') === 'defensive').toBe(garde);
+  });
+
+  it.each([['au bord de tomber', 1, true], ['loin de tomber', 12, false]] as const)('au cœur 5e, %s, un des siens agit : il prend la Défensive ou frappe (CRB 034 l.43)', (_cas, blessures, garde) => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    bataille(fiche('soigneur', 'ennemi', ICI.x, { weapons: [BATON], skills: [] }, blessures), fiche('allie', 'ennemi', ICI.x + 2), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    setEngaged(vif('soigneur'), vif('heros'));
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
@@ -528,6 +540,77 @@ describe('Les gestes de l’IA (#5042)', () => {
     };
     expect(aCheval(true)).toContain('pied-a-terre');
     expect(aCheval(false)).not.toContain('pied-a-terre');
+  });
+
+  it('désarmé, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
+    const lachee = (reste: readonly string[]): void => {
+      const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
+      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      c.loadouts = [{ id: 'set', main: 'arme-0' }];
+      c.activeLoadoutId = 'set';
+      recomputeLoadout(c, cat);
+      bataille(c, fiche('heros', 'heros', ICI.x + 1));
+      setEngaged(vif('desarme'), vif('heros'));
+      const moi = vif('desarme');
+      lacherLaTenue(moi, moi.weapons.find((w) => w.uid === 'arme-0')!, idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], cat);
+      if (reste.length) { moi.loadouts = [{ id: 'set', main: 'arme-1' }]; recomputeLoadout(moi, cat); }
+    };
+    lachee(['epee']);
+    expect(offre('desarme', 'ramassage'), 'prémisse : la barre l’offre').toBe(true);
+    expect(voulu('desarme')).not.toBe('ramassage');
+    banc.setState({ objetsAuSol: {} });
+    lachee([]);
+    jouer('desarme');
+    expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
+  });
+
+  it.each([['un chanteur à bord', true], ['aucun', false]])('le navire que mène l’IA entonne la chanson qui sert son équipage, %s (MDG 09 l.32-40)', (_cas, sait) => {
+    const { party, scene } = duelNaval.construire(idsDeTest, cat);
+    ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
+    const [chanteur] = vif('cogue-duel').crewIds!.map(vif);
+    if (sait) chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ talentId: 'chanson-de-marin', spec: id, times: 1 }))];
+    chanteur.skills = [...chanteur.skills ?? [], { id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 60 }];
+    deDeCombat(5);
+    const { order } = banc.getState().battle!;
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') } }));
+    jouer('cogue-duel');
+    expect(vif(chanteur.id).singingShanty !== undefined).toBe(sait);
+  });
+
+  it('l’attaque gratuite d’un Trait que son Avantage paie vaut le mal qu’elle fait, et se joue avant de frapper (LDB 85)', () => {
+    const langue = (avantage: number) => {
+      bataille(fiche('bete', 'ennemi', ICI.x, { traits: [{ id: 'langue-prehensile', value: 9 }] as never }), fiche('heros', 'heros', ICI.x + 1, IMPASSIBLE, 40));
+      poserLElan(vif('bete'), avantage);
+      return notes('bete').find(({ offre: o }) => o.args.attackId === 'langue-prehensile');
+    };
+    expect(langue(0)).toBeUndefined();
+    const notee = langue(2);
+    expect(notee?.valeur).toBeGreaterThan(0);
+    deDeCombat(5);
+    jouer('bete');
+    expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', 'langue-prehensile', 'heros'])]);
+  });
+
+  it.each([['un des siens au contact', true], ['seul', false]])('armer le Battement de lame, %s : il ne vaut que par qui en profite (CRB 021 l.63)', (_cas, accompagne) => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    bataille(soigneur({ weapons: [BATON], skills: [], talents: [{ talentId: 'battement', times: 1 }] }), ...(accompagne ? [fiche('allie', 'ennemi', ICI.x + 2, { characteristics: { ...characteristics, force: 80 } })] : []),
+      fiche('heros', 'heros', ICI.x + 1, { ...IMPASSIBLE, characteristics: { ...characteristics, 'capacite-de-combat': 60, agilite: 10 } }, 40));
+    setEngaged(vif('soigneur'), vif('heros'));
+    if (accompagne) setEngaged(vif('allie'), vif('heros'));
+    expect(offre('soigneur', 'battement-de-lame'), 'prémisse : la barre l’offre').toBe(true);
+    expect(gestesNotes('soigneur').includes('battement-de-lame')).toBe(accompagne);
+  });
+
+  it('la Malice de Ranald vaut au prêtre les Caractéristiques qu’il copie : moins face à qui n’a rien de mieux (DSLF 022 l.29)', () => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const face = (cc: number): number => {
+      const sort = entreeDe('spells', 'malice-de-ranald', cat)!;
+      const egal = { ...characteristics, 'capacite-de-combat': cc };
+      bataille(soigneur({ weapons: [EPEE], characteristics: { ...characteristics, 'capacite-de-combat': 30 } }), fiche('heros', 'heros', ICI.x + 1, { characteristics: egal }));
+      return spellOps(sort.effects, 'caster').reduce((n, op) => n + opValue(op, vif('soigneur'), vif('soigneur'), { refEnemy: vif('heros'), horizon: 3, catalogue: cat, combatants: banc.getState().battle!.combatants, scene: banc.getState().scene }), 0);
+    };
+    expect(face(70)).toBeGreaterThan(face(30));
   });
 
   it('la décision ne change rien à l’état et ne tire aucun dé', () => {

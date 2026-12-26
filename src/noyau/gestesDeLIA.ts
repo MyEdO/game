@@ -5,7 +5,7 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
-import { spellEffectOps } from '../engine/flowCore';
+import { spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
@@ -34,7 +34,7 @@ import { slBonus } from '../engine/formule';
 import { effectiveMovement } from '../engine/encumbrance';
 import { sizeGap } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
-import { bouclierUtilisable, choisirLaMunition, loadWeapon } from '../engine/items';
+import { bouclierUtilisable, choisirLaMunition, loadWeapon, recevoirEnMainLibre } from '../engine/items';
 import type { GameOp } from '../engine/ops';
 import { opSansObjet } from '../engine/ops';
 import { paDuBouclier } from '../engine/armourBypass';
@@ -282,7 +282,7 @@ const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
   }
   const gain = frappe - frappeDeLAction(get, battle, input, decision.action);
   if (gain < 0) return [];
-  const propre = valeurDeLaManoeuvre(def, moi, [moi], x.ops);
+  const propre = valeurDeLaManoeuvre(def, moi, [moi], { ...x.ops, arrivee: input.arriveesDesManoeuvres?.[def.id] });
   return [{ valeur: gain + Math.max(frenetique ? Number.EPSILON : 0, propre) }];
 };
 
@@ -693,6 +693,12 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };
 
+/** L'arme au sol que l'acteur reprend en main. CRB 036 l.80 */
+const reprendreLArme: ValeurDuGeste = (x, { args: { entityId, pickKey } }) => {
+  const [objet] = (entityId !== undefined && x.s.objetsAuSol[entityId]) || [];
+  return objet && objet.uid === pickKey ? [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), x.cat)) }] : [];
+};
+
 /** L'arme rendue à l'acteur, contre l'adversaire qu'elle ne tient plus. LDB 62 l.258 */
 const libererLArme: ValeurDuGeste = (x, { args: { weaponUid } }) => [{
   valeur: noteApres(x, (battle) => { for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); }) - noteDe(x.decision, x.moi, x.foe, x.cat)
@@ -718,16 +724,20 @@ const dissiper: ValeurDuGeste = (x, { args: { spellId, casterId } }) => {
   const etape = vise && etapeDeDissipation(x.get, moi, vise);
   if (!vise || !etape?.teste || 'puissance' in etape.teste) return [];
   const chance = chancesDuJet(s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape)) * Math.min(1, Math.max(1, drsMedians(cat).drDOption) / Math.max(1, vise.ni));
+  const lanceur = inBattleId(battle, casterId) ?? moi;
+  const duSortSeul: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: spellOps(entreeDe('spells', vise.spellId, cat)?.effects, 'target').filter((op) => op.op !== 'condition') } };
   const duSort = battle.combatants.filter((c) => !c.dead).reduce((n, c) => {
     if (c.summon && c.summon.spellId === spellId && c.summon.byId === casterId) return n - pourLActeur(x, c, HORIZON_DE_BENEFICE * bestAttackEV(c, effectivelyHostile(moi, c) ? moi : x.foe, cat));
     const apres = structuredClone(c);
     dissipateSpell([apres], vise.spellId, casterId, [], cat);
-    // Ses États se comptent par ce que vaut de les lui retirer, le reste par la force que la fiche y gagne.
+    // Ses États se comptent par ce que vaut de les lui retirer, le reste par ce que le Sort sert son lanceur.
     const pions = c.conditions.reduce((m, { id }) => {
       const value = stacks(c, id, cat) - stacks(apres, id, cat);
       return value > 0 ? m + opValue({ op: 'removeCondition', id: { id }, value }, moi, c, x.ops) : m;
     }, 0);
-    return n + pourLActeur(x, c, pions + gainDuClone(x, c, HORIZON_DE_BENEFICE, () => ({ ...apres, conditions: c.conditions })));
+    const porte = (c.activeEffects?.length ?? 0) > (apres.activeEffects?.length ?? 0);
+    const servi = porte ? valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: duSortSeul }] }, lanceur, [apres], { ...x.ops, sourceSpellId: vise.spellId }) : 0;
+    return n + pourLActeur(x, c, pions) - pourLActeur(x, lanceur, servi);
   }, 0);
   return [{ valeur: chance * duSort }];
 };
@@ -854,11 +864,11 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'emprise-sur-les-animaux': influencerLesAnimaux,
   charmer,
   'momentum-au-rang': transmettreAuRang,
-  ramassage: { horsDeLIA: 'un butin de scène va au groupe' },
+  ramassage: reprendreLArme,
   depot: { horsDeLIA: 'poser un objet ne rapporte rien au combat' },
   'manoeuvre-du-navire': DU_NAVIRE,
   bordee: DU_NAVIRE,
-  'chanson-de-marin': { horsDeLIA: 'le chant est au groupe' },
+  'chanson-de-marin': DU_NAVIRE,
   'rechargement-piece': DU_NAVIRE,
   'annulation-deplacement': { horsDeLIA: 'l’IA ne défait jamais son déplacement' },
   'fin-de-tour': { decision: 'advanceTurn' },

@@ -5,8 +5,9 @@ import type { Coeur } from '../engine/modeleDeProgression';
 
 /** Pourquoi l'IA ne sert pas une entrée : elle n'a pas d'effet en combat (`horsCombat`), elle n'est pas une décision mais une
  *  commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre cœur ne l'ouvrent pas à celui-ci (`autreCoeur`), l'IA ne
- *  la retient pas là où elle lui est ouverte (`defautDeLIA`), ou aucune situation posée ne l'ouvre (`situationAbsente`). */
-type Raison = 'horsCombat' | 'interface' | 'autreCoeur' | 'defautDeLIA' | 'situationAbsente';
+ *  la retient pas là où elle lui est ouverte (`defautDeLIA`), aucune situation posée ne l'ouvre (`situationAbsente`), ou aucune
+ *  donnée du catalogue ne la porte (`sansDonnee`). */
+type Raison = 'horsCombat' | 'interface' | 'autreCoeur' | 'defautDeLIA' | 'situationAbsente' | 'sansDonnee';
 /** Une famille de contenu : les sorts, les manœuvres, les sorts et objets qui offrent un geste, les gestes de la barre. */
 export type Famille = 'sorts' | 'manoeuvres' | 'gestesOfferts' | 'gestes';
 
@@ -234,7 +235,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'annulation-bordee': 'interface',
       'annulation-deplacement': 'interface',
       'battement-de-lame': 'autreCoeur',
-      'chanson-de-marin': 'defautDeLIA',
       'coup-bas': 'autreCoeur',
       'debut-de-round': 'interface',
       depot: 'horsCombat',
@@ -243,17 +243,14 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'evacuation-de-l-energie': 'horsCombat',
       'fin-balayage': 'interface',
       'fin-de-tour': 'interface',
-      'frappe-de-rune': 'situationAbsente',
-      'geste-offert-de-mouvement': 'situationAbsente',
+      'geste-offert-de-mouvement': 'sansDonnee',
       'incantation-gratuite': 'autreCoeur',
       'momentum-au-rang': 'autreCoeur',
       pause: 'interface',
       'prise-de-station': 'horsCombat',
       'protection-du-bouclier': 'autreCoeur',
-      ramassage: 'defautDeLIA',
       'renoncement-frappe': 'interface',
       'retour-zone': 'interface',
-      'reveil-de-rune': 'situationAbsente',
       'sur-place': 'interface',
       'validation-designation': 'interface',
       'validation-surincantation': 'interface',
@@ -486,7 +483,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       avantage: 'autreCoeur',
       battement: 'autreCoeur',
       'battement-de-lame': 'defautDeLIA',
-      'chanson-de-marin': 'defautDeLIA',
       charmer: 'autreCoeur',
       'debut-de-round': 'interface',
       depot: 'horsCombat',
@@ -502,15 +498,12 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'evacuation-de-l-energie': 'horsCombat',
       'fin-balayage': 'interface',
       'fin-de-tour': 'interface',
-      'frappe-de-rune': 'situationAbsente',
-      'geste-offert-de-mouvement': 'situationAbsente',
+      'geste-offert-de-mouvement': 'sansDonnee',
       pause: 'interface',
       'posture-tir': 'autreCoeur',
       'prise-de-station': 'horsCombat',
-      ramassage: 'defautDeLIA',
       'renoncement-frappe': 'interface',
       'retour-zone': 'interface',
-      'reveil-de-rune': 'situationAbsente',
       'sur-place': 'interface',
       'validation-designation': 'interface',
       'validation-surincantation': 'interface',

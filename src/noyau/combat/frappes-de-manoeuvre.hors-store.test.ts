@@ -338,9 +338,9 @@ describe('l’IA', () => {
   it('joue la figure qui vaut plus que sa frappe : trois Engagés plutôt qu’un', () => {
     expect(tour(M.cascade, 3)).toEqual(['X0', 'X1', 'X2']);
   });
-  it('ne joue aucune figure de déplacement, si bien qu’elle frappe', () => {
-    expect(tour(M.envol, 3)).toHaveLength(1);
-    expect(g().battle!.teleportes).toBeUndefined();
+  it('joue la figure de déplacement qui vaut plus que sa frappe, et le moteur la pose sur l’une de ses cases', () => {
+    expect(tour(M.envol, 3)).toEqual(['X0', 'X1', 'X2']);
+    expect([g().battle!.combatants.find((c) => c.id === 'E')!.pos, g().battle!.teleportes]).toEqual([expect.not.objectContaining({ x: 5, y: 5 }), undefined]);
   });
 });
 
