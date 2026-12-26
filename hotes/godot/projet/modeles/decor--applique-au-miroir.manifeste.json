@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "applique-au-miroir"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "argent",
+      "palette": "metal",
+      "matiere": "prop--argenterie"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "a1e178b63a2d65e8aeddad333e40a94a64d8c11f1639cf7e435f8fe549ee7068",
+    "octets": 58192
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--poteau-aux-ecussons.glb",
+  "model_sha256": "5967ee207774fc0f320c61536720fb61a9699bc5a884779a40dad9d814f87a83",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

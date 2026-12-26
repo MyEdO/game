@@ -12,6 +12,8 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front 
 - `eventaire-de-livres`, `eventaire-d-herbes`, `eventaire-de-curiosites` : la table d'une petite échoppe du Chemin du
   Magicien, un gradin et une perche au fond, un drap devant ; ses livres, ses herbes ou ses amulettes (`EVENTAIRES`)."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 BOIS = {"bois": ("bois", "bois-chene")}
 CORDE = {"corde": ("cuir", "corde")}
 MATERIAUX = {

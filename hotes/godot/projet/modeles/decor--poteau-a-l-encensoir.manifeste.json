@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "poteau-a-l-encensoir"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "sable",
+      "palette": "corps",
+      "matiere": "prop--gres-blond"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pgris",
+      "palette": "corps",
+      "matiere": "prop--pigment-gris"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    }
+  ],
+  "glb": {
+    "sha256": "58f2849de4afc21aa9cd87db1408df1ee0c2b5b127adda273805d8d7761cdce6",
+    "octets": 166936
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--pilier-du-graal.glb",
+  "model_sha256": "0d67ce7eeb3a48f696a946911151a529bd3499049fae15bb213ff6c2c080d249",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

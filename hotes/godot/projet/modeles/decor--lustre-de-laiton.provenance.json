@@ -1,0 +1,13 @@
+{
+  "model": "decor--lustre-de-laiton.glb",
+  "model_sha256": "2aa8d3bbc9a0a4ddefab32b5281c77e373bf24d13b7ebd39c3f68798ca186723",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

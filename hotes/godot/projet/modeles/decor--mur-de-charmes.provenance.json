@@ -1,0 +1,13 @@
+{
+  "model": "decor--mur-de-charmes.glb",
+  "model_sha256": "a636eca85906cd413f04c63140e973c637ee3ef9151c9ea3b95b39d2fd11b245",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

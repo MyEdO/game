@@ -58,6 +58,8 @@ hauban n'est ni de toile ni de bois. Le carrosse garde `bois-chene` pour ses rou
 ni toile goudronnée (`drap-terne` pour la bâche de la cargaison), ni fer rouillé. Aucun emplacement de palette ne nomme la corde
 ni l'ombre : elles prennent `accent` ; la paille prend `vegetal`, la toile `vet1`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 VIEUX = {"vieux": ("bois", "bois-mort")}

@@ -11,6 +11,8 @@ l'est, le front de la recette vers -y, z vers le haut).
   coupe usée à cernes, une marche taillée ;
 - `banniere-au-laurier` : une perche, sa traverse, un drap noir à queue d'aronde, une couronne de laurier dorée."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}
 OSIER = {"osier": ("bois", "osier")}

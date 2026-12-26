@@ -1373,6 +1373,96 @@
     "licence": "CC0-1.0",
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
+  "prop--petale-rouge.jpg": {
+    "sha256": "c1ee9d2853f261b9208b356acdb1ebe7f4aa44262a7ac856a8d400cc28bc989f",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-rouge.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#c0271d ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-rouge.neutre.jpg": {
+    "sha256": "7c6a08977b0fece36058f3c5bf45f0fdbd64f5c41408f57c1f12072a316aa007",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4810 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x30+90 -blur 0x1 -auto-level +level 72%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-rouge.normale.jpg": {
+    "sha256": "7d97ff7a99282b25c1192d7e4c1f2a70caa150d2fb01b3ef86c9d717cc7cf97f",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-rouge.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--petale-jaune.jpg": {
+    "sha256": "cd746237c91b144eceb10bc489d4a8b8bf98f8cd85a74935b1bf7a22108c69bf",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-jaune.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#eba51c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-jaune.neutre.jpg": {
+    "sha256": "36dd178d85805556c4ef946cf40e6a97127b84a81d4db7a6faf67a192badfe57",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4811 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x30+90 -blur 0x1 -auto-level +level 72%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-jaune.normale.jpg": {
+    "sha256": "6c78dee402f754dbd589cde9c222f391172722685a8c528cde09e0830a35ee3a",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-jaune.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--petale-bleu.jpg": {
+    "sha256": "024715b074fc2cc60fae7e7fd3358b455793a92527d7f29b08f77a9c2ea487ce",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-bleu.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#3b5fc4 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-bleu.neutre.jpg": {
+    "sha256": "41e8eb9450762231ec70cef5d72fc4f1590218b1888552a8cf9c82c2e421fac5",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4812 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x30+90 -blur 0x1 -auto-level +level 72%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-bleu.normale.jpg": {
+    "sha256": "d37289fe5ee97309c30839225f5635552eb526572807131783ccfa6768015a6d",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-bleu.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--petale-violet.jpg": {
+    "sha256": "846b09dde5596b3052a5bb5a4b30a9dc011ccdf578d88b7c286a7eec494264bd",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-violet.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#7d5bb5 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-violet.neutre.jpg": {
+    "sha256": "23def79db3c64edb5cd187fa83dd90d519aa9fa660db1b6b01e52ae4bdb4f493",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4813 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x30+90 -blur 0x1 -auto-level +level 72%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-violet.normale.jpg": {
+    "sha256": "ebda5111da47848b8e0d9de6532d18c6bac2ee4918f6998e28d2b118e2cd39e4",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-violet.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--petale-rose.jpg": {
+    "sha256": "9be21659f7c0737dcdd9a7808a18162c41c8088f23b96fd9cbee35b6d886b7f0",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-rose.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#dd7f97 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-rose.neutre.jpg": {
+    "sha256": "9d4c285089d7ea28c32d9fa0b8960b14eafcd944d9cc7590778b1a66b63ac775",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4814 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x30+90 -blur 0x1 -auto-level +level 72%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--petale-rose.normale.jpg": {
+    "sha256": "4cd31c9aeeecfd00fc5f51f8af3dc1b5f789df31a4d3f7c13d9def72e386eefd",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--petale-rose.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
   "prop--soie.jpg": {
     "sha256": "a547889bd82fa9be8140011ad84bda6c9ed73559794ec9a98ef07c15958cef5b",
     "source": "fabriquée par ImageMagick ; dérivée de prop--soie.neutre.jpg",
@@ -2050,5 +2140,203 @@
     "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "prop--pigment-bleu.jpg": {
+    "sha256": "e328f7fe1230ae2634efb3016b54314e9f65dec405cce097dafce69ce107923e",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-bleu.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#a3b3a8 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-bleu.neutre.jpg": {
+    "sha256": "82bec36e7d73e4acf3bb9728743b1417cc3cc41d92b09438e7a8bc6843fc5afe",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4900 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 46%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-bleu.normale.jpg": {
+    "sha256": "c11223443128a49ccfceec6b1e76d7088b64515a394d283e24ebe3054c52fc3d",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-bleu.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-or.jpg": {
+    "sha256": "deb1e92db8703ea14043778fdf50630193077f6a382e97fc554d379a72f34ad4",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-or.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#d8bd78 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-or.neutre.jpg": {
+    "sha256": "42a77cfe3b7d18bc7303e0d422d2dd9bcecbe35f7c4f22230a104e26ce81efe3",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4901 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 46%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-or.normale.jpg": {
+    "sha256": "a8cf6c0df061fe7cca256e045ebf7aceafbdb68193efbbb0e58324b95dfc4edf",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-or.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-vert.jpg": {
+    "sha256": "9169a874b4e1c56287f2641b49601dec16c9d6b7dfe51fd01bdb093bf7dcf9e0",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-vert.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#a2a373 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-vert.neutre.jpg": {
+    "sha256": "92f42b9ccdca7ba920cd0c57ed9d8d19cd8434f92edea9c0197f7fdaa65838b9",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4902 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 44%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-vert.normale.jpg": {
+    "sha256": "911fdade535590eb56cd8e51d922d7f2ceb73076e06b54b3e19076e2a2ef3dfa",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-vert.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-gris.jpg": {
+    "sha256": "b9199c76fb219de4c70730d75afcff20f18972f51c21658e9ab14b09b8c82a50",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-gris.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#a0a08c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-gris.neutre.jpg": {
+    "sha256": "1ff8540655be4f6976fb836f5327c6da080060baf29ce54c4b2a9dcca2c926eb",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4903 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 44%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-gris.normale.jpg": {
+    "sha256": "92b6e6329bdcbbca59058d92e1745a7f3f80c6f76895f321d47d79867bc09b10",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-gris.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--bois-blanchi.jpg": {
+    "sha256": "4a29e9c14ff9492aaa10f8eccaf8aeda6b1a194f0321f6f8a033ab9f5b51df00",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-blanchi.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#e0cd9f ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bois-blanchi.neutre.jpg": {
+    "sha256": "8b392f046f66805dae40d90dcf1e612be7d5ffd51e5f7d681aeebbca16c121ba",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4904 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 42%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bois-blanchi.normale.jpg": {
+    "sha256": "1eeea12f4b346c932b4fd6f8b4c99fee4524d1a6954595b7102c68aa16fe31a9",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-blanchi.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-rouille.jpg": {
+    "sha256": "4702da2deefceef9ab6f6b6214e3420b43b6986bb106de08c1952afd953edae6",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-rouille.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#ad6b48 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-rouille.neutre.jpg": {
+    "sha256": "b55ee74cdb156481c66787a5fbc73a6e9209230fc209a7c6b392b152aa9e3f35",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4910 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 44%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-rouille.normale.jpg": {
+    "sha256": "5b196caaddb3ea5c036ad9f52a56d2154c98354c9fd686690f55784bf7167e9d",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-rouille.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-brun.jpg": {
+    "sha256": "0b0fff2532a28b20446fb03db7cb24d7affb598ad96d077dfc4fac015301acce",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-brun.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#8b6f4b ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-brun.neutre.jpg": {
+    "sha256": "407893164618571f5bce59fd58a96f5e4ec4febdcc6f8cdfbf7fc2b65fca408f",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4911 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 44%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-brun.normale.jpg": {
+    "sha256": "d266a8684681149dab29bb11357904354324c63594c5845b190dca7bfe559fee",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-brun.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--cire-ambree.jpg": {
+    "sha256": "d17f9296a4a449dcfb3cdded7dc1a3e904ce7b3c9a296e4f95cef08342c45742",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--cire-ambree.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#cfb986 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--cire-ambree.neutre.jpg": {
+    "sha256": "1fb5723571c29d2e64467704cd77353cc7934995eba0b6aa7426bd26dd145e2e",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4920 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -blur 0x18 -auto-level +level 84%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--cire-ambree.normale.jpg": {
+    "sha256": "06f635887eda23ecebd5a5c8ddf89849f20217cdfd5ff68664402bdd5320a69f",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--cire-ambree.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--bois-grise.jpg": {
+    "sha256": "4f82484e092bb79a2bf9a2503585f10e2c2196e0aa567cf4d34ec90a00f7f2ff",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-grise.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#988f7c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bois-grise.neutre.jpg": {
+    "sha256": "4b87a7afd28952b5bffa056f409f4d1f0fb1a2c300777e30ebd33bd4eb690a75",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4930 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x60+90 -blur 0x1 -auto-level +level 36%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bois-grise.normale.jpg": {
+    "sha256": "435887ea67da14014b05cf2b8f9b74a6f44f813217d22f6b01e6c96f599bd130",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-grise.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pigment-suie.jpg": {
+    "sha256": "fd8434a4652deda53784188bf99e69b768cbe0ad43c2e26397e43ca20b71a458",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-suie.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#6f6a5a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-suie.neutre.jpg": {
+    "sha256": "2f0bd15aa4190e343dad61bc83b3c43dbd4467c1a0f7989a4ec43bc87d393d02",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4905 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 44%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--pigment-suie.normale.jpg": {
+    "sha256": "83157dbc3813b173c09be1bdb28d54612556bf49ded038b8514f7c31a00ae6c5",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pigment-suie.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pelage-blanc.neutre.jpg": {
+    "sha256": "4aedd485c894bc2031dc48c23086077e516a618082c7966210c384e711943a77",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--fourrure.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -level 0,70% -strip -quality 85"
+  },
+  "prop--pelage-blanc.normale.jpg": {
+    "sha256": "5fb249db16747ed3be1cbf477d993feaa1941e8415de908b759c44cf4f7bf4a0",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--fourrure.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--pelage-blanc.jpg": {
+    "sha256": "4576ba33034f0697f2dbf94bb527882953c47c1e7f69a345f0a864542e13c56b",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--pelage-blanc.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#e2dccd ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   }
 }

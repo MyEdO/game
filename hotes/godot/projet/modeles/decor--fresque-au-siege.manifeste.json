@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-au-siege"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pbleu",
+      "palette": "vet1",
+      "matiere": "prop--pigment-bleu"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "pvert",
+      "palette": "vegetal",
+      "matiere": "prop--pigment-vert"
+    },
+    {
+      "nom": "pgris",
+      "palette": "corps",
+      "matiere": "prop--pigment-gris"
+    },
+    {
+      "nom": "pbrun",
+      "palette": "cuir",
+      "matiere": "prop--pigment-brun"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    }
+  ],
+  "glb": {
+    "sha256": "211d941623b04ac86b4c6eec6e64e0ad27846373f8eb7c4b032c0af95d1ecbc7",
+    "octets": 259320
+  }
+}

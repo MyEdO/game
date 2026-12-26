@@ -152,3 +152,31 @@ class Gestes:
         self.t("bois", x, f, z, [(0, r * .84), (h * .25, r * .97), (h * .5, r), (h * .75, r * .97), (h, r * .84)], 12)
         for t in (.12, .36, .64, .88):
             self.tore("fer", "z", x, f, z + h * t, r * (.84 + .16 * math.sin(math.pi * t) ** .6), .012, (12, 3))
+
+
+def planches(g, mat, x0, x1, f, z0, z1, n, e=.022, jeu=.006, bave=.012):
+    """Des planches debout côte à côte, inégales, dans le plan du front `f`."""
+    l = (x1 - x0) / n
+    for k in range(n):
+        g.b(mat, x0 + l * (k + .5), f + g.a.uniform(-.003, .003), z0, l - jeu, e, z1 - z0 - g.a.uniform(0, bave), .003)
+
+
+def plateau(g, mat, x, f, z, lx, lf, n, e=.03, jeu=.006, bave=.02):
+    """Des planches à plat côte à côte, dans le sens de la longueur."""
+    l = lf / n
+    for k in range(n):
+        g.b(mat, x + g.a.uniform(-bave, bave) / 2, f - lf / 2 + l * (k + .5), z + g.a.uniform(-.002, .002), lx - bave, l - jeu, e, .004)
+
+
+def tourne(g, mat, x, f, z, h, r, noeuds=3, n=10):
+    """Un pied ou un montant tourné : ses boules et ses gorges."""
+    profil = [(0, r * .8), (h * .05, r), (h * .09, r * .55)]
+    for k in range(noeuds):
+        a, b = .1 + .8 * k / noeuds, .1 + .8 * (k + 1) / noeuds
+        profil += [(h * (a + .02), r * .6), (h * (a + (b - a) * .45), r * .95), (h * (b - .03), r * .5)]
+    g.t(mat, x, f, z, profil + [(h * .93, r * .55), (h * .96, r), (h, r * .85)], n)
+
+
+def clous(g, mat, pts, r=.006):
+    for x, f, z in pts:
+        g.t(mat, x, f, z, [(-.002, r), (.003, r * .8), (.005, r * .3)], 6, "f")

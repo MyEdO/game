@@ -1,0 +1,13 @@
+{
+  "model": "decor--marteaux-du-loup-blanc.glb",
+  "model_sha256": "8a4f5f997c8daf0181bfd0157a9a809093de55a7ba3104ff10e8c6f87a824f8f",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

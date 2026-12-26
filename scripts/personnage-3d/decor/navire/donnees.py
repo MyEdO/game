@@ -42,6 +42,8 @@ frettes ; la passerelle prend `corde` pour sa filière. Le cœur de la glène es
 œil. Le catalogue n'a ni goudron ni chanvre goudronné (`corde` pour tout cordage), ni fer rouillé (`fer-noirci`). Aucun
 emplacement de palette ne nomme la corde ni l'ombre : elles prennent `accent` ; la toile, `vet1`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}

@@ -29,6 +29,9 @@ const PIED_DE_RIVE_M = 0.55, TETE_DE_RIVE_M = 0.15;
 const COUDE = { droitM: 0.3, hautM: 0.75, dessous: 0.34, dessus: -0.09, rayonM: 1.05 };
 /** Une pointe recourbée : son écart, en rayons de la tourelle, et sa chute, en flèches. */
 const POINTE = { ecart: 1.15, chute: 0.1 }, COUPES_DE_LA_FLECHE = [0.3, 0.45, 0.72, 0.84];
+/** Un fût tortueux : ses écarts, en rayons de la tourelle, dans la direction de sa pointe et en travers, du faîte de la maison à sa coiffe. */
+const devieDuFut = (s: number): readonly [number, number] => [0.62 * Math.sin(1.7 * Math.PI * s) * s ** 1.2, 0.4 * Math.sin(2.6 * Math.PI * s) * s];
+const COUPES_DU_FUT = [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.8, 0.9];
 
 const borne = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -37,7 +40,7 @@ const borne = (v: number) => Math.min(1, Math.max(0, v));
 function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const maison = e.batisseur;
   if (maison?.type !== 'maisonMarchande') return undefined;
-  const pointues = (maison.tourelles ?? []).filter((t) => t.recourbee);
+  const pointues = (maison.tourelles ?? []).filter((t) => t.recourbee || t.tortueuse);
   const coudees = maison.cheminees === 'coudees' ? sorties : [];
   if (!maison.rives && !maison.affaissement && !maison.devers && !pointues.length && !coudees.length) return undefined;
   const { ring, repere, comble } = lotDe(e, scene), { h, rise } = maison, m = sceneMetresPerTile(scene), o = scene.origineDuReleve!;
@@ -76,7 +79,10 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
     return { x, z, pied: comble.hauteur(p.x, p.y) + COUDE.droitM, dx: sens * (ca * u - sa * v), dz: sens * (sa * u + ca * v) };
   });
   const cheminee = (x: number, y: number, z: number) => cheminees.find((c) => y > c.pied - 0.02 && Math.hypot(x - c.x, z - c.z) < COUDE.rayonM);
-  const fleches = tours.filter((t) => t.recourbee).map((t, i) => ({ ...t.centre, pied: h + t.futM, r: t.rayonM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9 }));
+  const fleches = tours.filter((t) => t.recourbee || t.tortueuse).map((t, i) => {
+    const pied = h + t.futM, faite = Math.min(h + rise, pied);
+    return { ...t.centre, depart: t.tortueuse ? faite : pied, pied, r: t.rayonM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9, recourbee: t.recourbee, tortueuse: t.tortueuse };
+  });
 
   /** Où une maison penchée quitte l'aplomb : à l'étage qui surmonte sa ronde, sinon au sol. */
   const charniere = maison.niveauDeRonde === undefined ? 0 : (maison.niveauDeRonde + 1) * maison.story, { devers } = maison;
@@ -92,10 +98,11 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
       const v = Math.max(0, y - c.pied), d = COUDE.dessous * Math.min(v, COUDE.hautM) + COUDE.dessus * Math.max(0, v - COUDE.hautM);
       return [x + c.dx * d, y + affaisse(c.x, y, c.z), z + c.dz * d];
     }
-    const f = fleches.find((t) => y > t.pied && Math.hypot(x - t.x, z - t.y) < t.r * 1.3);
+    const f = fleches.find((t) => y > t.depart && Math.hypot(x - t.x, z - t.y) < t.r * 1.3);
     if (f) {
-      const s = (y - f.pied) / f.haut, d = POINTE.ecart * f.r * s ** 2.4;
-      return [x + d * Math.cos(f.angle), y - POINTE.chute * f.haut * Math.max(0, s - 0.5) ** 2 * 4, z + d * Math.sin(f.angle)];
+      const s = f.recourbee ? Math.max(0, (y - f.pied) / f.haut) : 0, [long, travers] = f.tortueuse ? devieDuFut(borne((y - f.depart) / (f.pied - f.depart))) : [0, 0];
+      const d = f.r * (POINTE.ecart * s ** 2.4 + long), t = f.r * travers, c = Math.cos(f.angle), q = Math.sin(f.angle);
+      return [x + d * c - t * q, y - POINTE.chute * f.haut * Math.max(0, s - 0.5) ** 2 * 4, z + d * q + t * c];
     }
     return [x, y + affaisse(x, y, z), z];
   };
@@ -103,9 +110,9 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const coupesDuPli = (pts: readonly PointDeBati[]): [number, readonly number[]][] => {
     const haut = Math.max(...pts.map((p) => p[1])), [x, , z] = pts[0];
     if (haut < plancher) return [];
-    const c = cheminees.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.z) < COUDE.rayonM), f = fleches.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.y) < k.r * 1.3);
+    const c = cheminees.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.z) < COUDE.rayonM), f = fleches.find((k) => haut > k.depart && Math.hypot(x - k.x, z - k.y) < k.r * 1.3);
     if (c) return [[1, [c.pied, c.pied + COUDE.hautM]]];
-    if (f) return [[1, COUPES_DE_LA_FLECHE.map((s) => f.pied + s * f.haut)]];
+    if (f) return [[1, [...(f.tortueuse ? [f.depart, ...COUPES_DU_FUT.map((s) => f.depart + s * (f.pied - f.depart))] : []), ...(f.recourbee ? COUPES_DE_LA_FLECHE.map((s) => f.pied + s * f.haut) : [])]]];
     if (!(maison.rives || creux) || haut <= h + 0.02 || pts.every((p) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1], p[2] - pts[0][2]) < FACE_ENTIERE_M) || pts.every(([u, , v]) => !montee(auLot(u, v)))) return [];
     return [[1, [plancher]] as [number, readonly number[]], ...(maison.rives ? [[MONTEE, COUPES_DU_PAN] as [number, readonly number[]]] : []), ...(creux ? [[AVANCE, COUPES_DU_FAITE] as [number, readonly number[]]] : [])];
   };

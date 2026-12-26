@@ -51,6 +51,8 @@ Saisons (`SELON`, par décor et par saison de `src/data/weather.json`) : la coul
 qui teint la texture neutre du feuillage ; l'été, sans entrée, est le feuillage tel que bâti ; l'hiver, sans palette,
 cache le feuillage des `CADUCS` et montre leur ramure nue (`modele.py`)."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune illustration au corpus")
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 NOIR = {"ecorce": ("bois", "pierre-chaos")}
 REGARD = {"os": ("corps", "os"), "ombre": ("accent", "ombre")}

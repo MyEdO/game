@@ -1,11 +1,11 @@
 /** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, passages gênés, logements traversés, sol sans pièce. MyEdO/game#7260 */
-import { aireOrientee, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import { aireCommune, aireOrientee, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
 import { emprisesDuBati } from '../bati/angles';
-import type { Scene } from '../scene';
+import type { Emprise, Scene } from '../scene';
 import { convexesDe, passagesDuPlan, type PlanDuBatiment, type Point } from './plan';
 
 /** Le pas (m) des nœuds d'un parcours. */
@@ -20,6 +20,8 @@ const PAS_DE_PLACE_M = 0.1;
 const PART_D_UN_RECOIN = 0.5;
 /** Au-delà (m²), le sol d'un niveau décrit que nulle pièce ne couvre se signale. */
 const SOL_SANS_PIECE_M2 = 1;
+/** L'aire (m²) que deux maisons du tracé peuvent avoir en commun : un mur mitoyen relevé deux fois. */
+const MITOYENNETE_M2 = 2;
 
 type Pleins = MilieuDesBatiments['obstacles'];
 
@@ -136,6 +138,21 @@ function meneAuPalier(plan: PlanDuBatiment, volee: PlanDuBatiment['volees'][numb
 /** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche. */
 export const maisonsVoisines = (scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>, b: Pick<Batiment, 'emprises'>): NonNullable<Pleins> =>
   [...emprisesDuBati(scene).values()].filter((e) => !b.emprises.includes(e.id)).map(({ anneau, h }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })) }));
+
+/** Les paires de maisons de `emprises` tracées à la même place, l'une au moins de `parmi`. */
+export function maisonsConfondues(emprises: readonly Emprise[], metresPerTile: number, parmi: ReadonlySet<Emprise> = new Set(emprises)): [Emprise, Emprise][] {
+  const maisons = emprises.filter((e) => e.batisseur?.type === 'maisonMarchande'), boites = new Map(maisons.map((e) => [e, boiteDe(e.contour)]));
+  return maisons.flatMap((a, i) => {
+    if (!parmi.has(a)) return [];
+    const A = boites.get(a)!, parts = convexesDe(a.contour);
+    return maisons.filter((b, j) => {
+      if (a === b || (j < i && parmi.has(b))) return false;
+      const B = boites.get(b)!;
+      return A.x0 < B.x1 && B.x0 < A.x1 && A.y0 < B.y1 && B.y0 < A.y1
+        && parts.reduce((s, part) => s + aireCommune(b.contour, part), 0) * metresPerTile ** 2 > MITOYENNETE_M2;
+    }).map((b): [Emprise, Emprise] => [a, b]);
+  });
+}
 
 /** Les signalements d'un bâtiment, en français, prêts pour l'Atelier ; sans pièce, son dedans n'est pas décrit. */
 export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins?: Pleins): string[] {

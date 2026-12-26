@@ -9,7 +9,7 @@ const catalogue = catalogueDuProcessus();
 const LARGEUR = 1000;
 
 /** L'Atelier sur une ville vide de 100 cases, 10 pixels par case ; ses gestes se donnent en cases. */
-function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol', secteurs: Etat['secteurs'] = []) {
+function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol' | 'murs', secteurs: Etat['secteurs'] = []) {
   document.body.innerHTML = '<main></main>';
   let vu = secteurs;
   monterAtelierEmprises(document.querySelector('main')!, {
@@ -84,6 +84,19 @@ describe('le terrain à l’Atelier des villes', () => {
     atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
     expect(atelier.message()).toBe('Deux courbes de niveau se croisent : colline-courbe-1 et colline-courbe-2.');
     expect(atelier.secteurs()).toBe(avant);
+  });
+
+  it('une maison tracée sur une autre se refuse, et rien ne change', () => {
+    const atelier = monte('murs');
+    atelier.tracer(...PIED);
+    const avant = atelier.secteurs(), [{ id }] = avant[0].emprises;
+    atelier.cliquer('outil="murs"');
+    atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
+    expect(atelier.message()).toMatch(new RegExp(`« .+ » et « ${id} » occupent la même place|« ${id} » et « .+ » occupent la même place`));
+    expect(atelier.secteurs()).toBe(avant);
+    atelier.cliquer('outil="murs"');
+    atelier.tracer([60, 10], [80, 10], [80, 20], [60, 20]);
+    expect(atelier.secteurs()[0].emprises).toHaveLength(2);
   });
 
   it('un sol se trace de son terrain et de son usure, se règle, puis se retire', () => {

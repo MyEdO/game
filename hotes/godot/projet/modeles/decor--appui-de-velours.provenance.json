@@ -1,0 +1,13 @@
+{
+  "model": "decor--appui-de-velours.glb",
+  "model_sha256": "52a14fc5db607fb9ae7a14b2c71a1205bea591498c241beac73268b1a401039d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

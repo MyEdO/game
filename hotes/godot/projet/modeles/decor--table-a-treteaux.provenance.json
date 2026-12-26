@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-a-treteaux.glb",
+  "model_sha256": "65875458afbcfa9432de433c5c1bdbea0631630959b4a316dbd9d94fce69a31e",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--modeles-d-ecriture.glb",
+  "model_sha256": "13077c628ff29dabf771091e2871a1386945fc606f5ed3b1afe459b3a35192e5",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

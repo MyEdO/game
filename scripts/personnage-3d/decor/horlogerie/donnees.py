@@ -15,6 +15,8 @@ sont une teinte du dessin, ne sont pas modelés.
 Matières : celles des recettes ; le corps du cadran prend `bronze-patine`, pour que ses rais et son filet de
 `laiton-dore` s'en détachent ; `cire` pour l'anneau des heures, `ombre` pour ses chiffres et la fente."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 COMMUNS = {"pierre": ("corps", "pierre-atre"), "bronze": ("metal2", "bronze-patine"), "fer": ("metal", "fer-noirci")}
 MATERIAUX = {

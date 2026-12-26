@@ -39,6 +39,8 @@ type SorteDeLigne = 'faitage' | 'aretier' | 'noue' | 'pliFaible';
 interface Morceau { a: PointDeBati; b: PointDeBati; i: number; j: number; paire: [number, number]; cote: [Plan, Plan] }
 
 export interface Comble {
+  /** Les versants, chacun son polygone et la hauteur de son plan. */
+  readonly pans: readonly Pick<Pan, 'sommets' | 'y'>[];
   /** Les morceaux des triangles `tris` (rangs de l'anneau), chacun dans un seul pan : sommets au repère local, UV. */
   versants(tris: readonly (readonly number[])[]): { pts: PointDeBati[]; uv: UvDeBati[] }[];
   /** La hauteur du toit au point (`u`, `v`). */
@@ -173,7 +175,7 @@ export function comble(ring: readonly Plan[], maison: MaisonMarchande, w: number
     });
   }
 
-  return { versants, hauteur, profil, lignes };
+  return { pans, versants, hauteur, profil, lignes };
 }
 
 /** Le carré de l'écart du point `p` au contour fermé `contour`. */

@@ -505,7 +505,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
       'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'roseau', 'soie', 'ecaille',
       'chapeau-rouge', 'drap-terne', 'peau-morte', 'corde', 'cuir-tanne',
       'laine', 'fourrure', 'acier-battu', 'argenterie', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
-      'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
+      'chitine', 'petale', 'petale-rouge', 'petale-jaune', 'petale-bleu', 'petale-violet', 'petale-rose', 'pigment-bleu', 'pigment-or', 'pigment-vert', 'pigment-gris', 'pigment-rouille', 'pigment-brun', 'cire-ambree', 'bois-grise', 'bois-blanchi', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
       'cuivre', 'bronze-antique', 'bronze-poli', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
       'malepierre',
