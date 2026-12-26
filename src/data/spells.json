@@ -72492,7 +72492,8 @@
                           "mutants"
                         ],
                         "ignoreTB": true,
-                        "ignoreAP": true
+                        "ignoreAP": true,
+                        "degats": true
                       }
                     ],
                     "barrier": {

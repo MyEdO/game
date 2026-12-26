@@ -6654,7 +6654,8 @@
             "op": "wounds",
             "amount": 2,
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -6813,7 +6814,8 @@
               "op": "wounds",
               "amount": 3,
               "ignoreTB": true,
-              "ignoreAP": true
+              "ignoreAP": true,
+              "degats": true
             }
           ]
         },
@@ -6829,7 +6831,8 @@
               "op": "wounds",
               "amount": 1,
               "ignoreTB": true,
-              "ignoreAP": true
+              "ignoreAP": true,
+              "degats": true
             },
             {
               "op": "beginPsych",
@@ -6886,7 +6889,8 @@
                 }
               },
               "ignoreTB": true,
-              "ignoreAP": true
+              "ignoreAP": true,
+              "degats": true
             }
           ]
         },
@@ -7003,7 +7007,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           },
           {
             "op": "condition",
@@ -7150,7 +7155,8 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "localisation": "tete"
+            "localisation": "tete",
+            "degats": true
           }
         ],
         "descRef": {
