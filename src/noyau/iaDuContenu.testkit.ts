@@ -13,7 +13,8 @@ import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout, sertLeMetier, unloadWeapon } from '../engine/items';
 import { OPTIONAL_RULES } from '../engine/policy';
 import type { Coeur } from '../engine/modeleDeProgression';
-import type { Condition } from '../engine/flowCore';
+import { runCombatFlow } from './combat/triggeredTest';
+import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -22,7 +23,7 @@ import type { ActionId } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
-import { poserLElan } from '../engine/elan';
+import { elanDe, poserLElan } from '../engine/elan';
 import { PSY } from '../engine/psych/registry';
 import { campOf } from '../engine/relations';
 import { spellIsOffensive } from '../engine/polariteDesOps';
@@ -36,6 +37,7 @@ import { aiTurnLog, applyCast, buildAiInput, clearAiTurnLog } from './combatFlow
 import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';
 import { inBattleId, tientLeTour } from './monde/combatants';
+import { placeCombatant } from './monde/spawn';
 import type { Scene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';
 import { casesDeLaZdE } from './monde/zones';
@@ -345,7 +347,10 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
   let porteur = PORTEUR;
   if (typeof ouverture === 'function') porteur = ouverture();
   else poser(banc, [...ouverture], PORTEUR);
-  if (scene) banc.setState((s) => ({ scene: { ...s.scene!, ...scene } }));
+  if (scene) {
+    banc.setState((s) => ({ scene: { ...s.scene!, ...scene } }));
+    for (const c of g().battle!.combatants) if (c.pos) placeCombatant(c, g().scene, c.pos, g().catalogue);
+  }
   preparer?.();
   const depuis = structuredClone(enJeu(banc, porteur));
   const { order, combatants } = garanti(g().battle, porteur, 'combat ouvert');
@@ -415,15 +420,21 @@ function chercher(id: string, cle: string, tours: readonly (() => TourReleve)[])
 /** Les manœuvres du catalogue que l'IA ne joue dans aucune situation, portées par le Trait qui les octroie. */
 function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue: (m: { id: string }) => boolean = () => true): NonServie[] {
   const cat = banc.getState().catalogue;
-  const { situations, competences } = situationsSous(cat);
+  const { situations, competences, porteur, allie, adversaire, blesse, auContact } = situationsSous(cat);
+  const FORT = { ...PROFIL, force: 80, 'capacite-de-combat': 70 };
+  /** Les adversaires qu'une manœuvre vise au défaut de leur cuirasse ou de leurs coups. */
+  const faceA: Record<string, Situation> = {
+    unBlinde: (e) => { const c = adversaire(1, 4, 5); c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return auContact(porteur(e), c, allie(1, 7)); },
+    unFort: (e) => auContact(blesse(porteur(e, { characteristics: { ...PROFIL, agilite: 90, 'capacite-de-combat': 40 } }), 10), adversaire(1, 4, 5, { characteristics: FORT, wounds: blessuresDeBase(40) }), allie(1, 7)),
+  };
   return collectionDuCatalogue('maneuvers', cat).filter(retenue).flatMap((m) => {
     const trait = collectionDuCatalogue('traits', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const symptome = collectionDuCatalogue('symptoms', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const armes = portesParLaCondition(m.ouverte, 'arme');
     const exigees = (valeursDuChamp(m.effects, 'skill') as { id: string; spec?: string }[]).filter((k) => !competences.some((c) => c.id === k.id));
-    const poses: Pick<Pose, 'nom' | 'situation'>[] = !trait && !symptome ? [] : (['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse'] as const).map((nom) => ({ nom, situation: situations[nom] }));
+    const poses: Pick<Pose, 'nom' | 'situation'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation }))];
     // L'élan plein, puis celui du seul prix.
-    const elans = [...new Set([5, Math.max(1, m.coutEnAvantage)])];
+    const elans = [...new Set([5, m.coutEnAvantage])];
     return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation }) => elans.map((elan) => () => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
@@ -440,6 +451,10 @@ function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue
     }))));
   });
 }
+
+const colonnes = <T,>(w: number, de: (x: number) => T): T[] => Array.from({ length: w * 12 }, (_, i) => de(i % w));
+/** Une plaine de `w` cases sur 12, au sol `sol` par colonne. */
+const plaine = (w: number, sol: (x: number) => Terrain = () => 'herbe') => ({ dimensions: { w, h: 12 }, layers: [{ z: 0, tiles: colonnes(w, sol) }] });
 
 /** Un combat que seul un scénario ouvre, donné par le banc qui l'emploie. */
 interface CombatDeScenario {
@@ -479,13 +494,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   const animal: SurchargeDeCombattant = { groups: ['animal'], traits: [{ id: 'bestial' }] };
   const NERVEUX = [{ id: 'nerveux' }];
   const monture = (traits: readonly { id: string }[] = [{ id: 'dresse-monture' }]) => pion('monture', 'ennemi', 3, 5, ['epee'], { traits: [{ id: 'taille', arg: 'grande' }, ...traits] });
-  const enSelle = (...etats: (typeof COND)[keyof typeof COND][]) => () => {
-    const [cavalier, cheval] = [ordinaire(), blesse(monture(), 14, ...etats)];
+  const enSelle = (traits?: readonly { id: string }[], ...etats: (typeof COND)[keyof typeof COND][]) => () => {
+    const [cavalier, cheval] = [ordinaire(), blesse(monture(traits), 14, ...etats)];
     mountUp(cavalier, cheval, [], cat);
     return [cavalier, cheval, adversaire(1, 9, 5)];
   };
   const enSelleAuContact = (cavalierDe: () => Combatant, traits?: readonly { id: string }[]) => () => {
-    const [cavalier, cheval, foe] = [cavalierDe(), monture(traits), adversaire(1, 5, 5)];
+    const [cavalier, cheval, foe] = [cavalierDe(), monture(traits), adversaire(1, 4, 5)];
     mountUp(cavalier, cheval, [], cat);
     engage(cavalier, foe);
     engage(cheval, foe);
@@ -502,6 +517,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     return c;
   };
   const EPEE_SEULE = ['epee'];
+  const FORT: SurchargeDeCombattant = { characteristics: { ...PROFIL, force: 80, endurance: 90, 'capacite-de-combat': 80 } };
   /** `c`, un héros que son joueur laisse à l'IA. */
   const enMain = (c: Combatant): Combatant => ({ ...c, kind: 'heros', aiControlled: true });
   const aDeuxPanoplies = (c: Combatant): Combatant => {
@@ -515,8 +531,6 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     return c;
   };
   const accelerateur = entreeDe('spells', 'distorsion-temporelle', cat);
-  const colonnes = <T,>(w: number, de: (x: number) => T): T[] => Array.from({ length: w * 12 }, (_, i) => de(i % w));
-  const plaine = (w: number, sol: (x: number) => Terrain = () => 'herbe') => ({ dimensions: { w, h: 12 }, layers: [{ z: 0, tiles: colonnes(w, sol) }] });
   const affut = (x: number, y: number, crewIds: string[] = []): Combatant => combattantDeTest({
     id: 'affut', label: 'affut', kind: 'ennemi', pos: { x, y }, weapons: [], inert: true, wounds: blessuresDeBase(0), postes: [hydratePoste({ engin: { id: 'baliste' }, crewIds }, 'baliste', cat)],
   });
@@ -550,6 +564,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     },
     auContact: { combattants: () => auContact(auBouclier(), adversaire(1, 4, 5), allie(3, 6)) },
     aMainsNues: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
+    aMainsNuesFaceAuFort: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, blesse(adversaire(1, 4, 5, FORT), 14)); } },
     encercle: { combattants: () => auContact(blesse(expert(), 3), adversaire(1, 4, 5), adversaire(2, 4, 4), adversaire(3, 4, 6)) },
     aDistance: { combattants: () => [expert(), allie(2, 7), adversaire(1, 9, 5)] },
     archer: { combattants: () => [expert({}, ['arc']), adversaire(1, 9, 5)] },
@@ -559,10 +574,17 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     blesse: { combattants: () => [blesse(expert(), 3, COND.hemorragique), adversaire(1, 9, 5)] },
     aTerre: { combattants: sous(COND.aTerre) }, empetre: { combattants: sous(COND.empetre) }, enFlammes: { combattants: sous(COND.enFlammes) },
     animal: { combattants: () => auContact(expert(), adversaire(1, 4, 5, animal)) },
-    enSelle: { combattants: enSelle() }, enSelleEffrayee: { combattants: enSelle(COND.brise) },
+    enSelle: { combattants: enSelle() }, enSelleEffrayee: { combattants: enSelle(undefined, COND.brise) }, enSelleAuBoyau: { combattants: () => enSelle()().map((c) => (c.id === PORTEUR ? { ...c, size: 'petite' as const } : c)), scene: { layers: plaine(12, (x) => (x === 4 || x === 5 ? 'boyau' : 'herbe')).layers } },
     // Un porteur que l'adversaire blesse : sans talent, sans Avantage.
     malArme: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
     faceAuFort: { combattants: () => auContact(ordinaire(), adversaire(1, 4, 5, { characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80 } })) },
+    auBordDeTomber: { combattants: () => auContact(blesse(ordinaire(), 4), adversaire(1, 4, 5, FORT), allie(3, 6)) },
+    faceAuCloue: {
+      combattants: () => {
+        const c = equiper(armer(expert(), perturbante), [bouclier], { main: perturbante, secondaire: bouclier });
+        return auContact(c, blesse(adversaire(1, 4, 5, FORT), 30, COND.empetre));
+      },
+    },
     faceALElan: {
       combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); },
       preparer: () => banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies: 5, adversaires: 0 } } })),
@@ -577,7 +599,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     cavalierDesarme: { combattants: enSelleAuContact(() => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return c; }, NERVEUX) },
     auLoin: { combattants: () => [ordinaire(), adversaire(1, 28, 5)], scene: plaine(30) },
     auBordDuGouffre: {
-      combattants: () => [ordinaire({ pos: { x: 3, y: 5, z: 1, h: 4 } }), adversaire(1, 10, 5, { pos: { x: 10, y: 5, z: 1, h: 4 } })],
+      combattants: () => [ordinaire({ pos: { x: 3, y: 5, z: 1 } }), adversaire(1, 10, 5, { pos: { x: 10, y: 5, z: 1 } })],
       scene: { layers: [...plaine(12).layers, { z: 1, tiles: colonnes(12, (x) => (x === 4 ? 'vide' : 'plancher')), height: colonnes(12, (x) => (x === 4 ? 0 : 4)) }], metresPerTile: 1 },
     },
     devantLePassage: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], scene: { layers: plaine(12, (x) => (x === 4 || x === 5 ? 'boyau' : 'herbe')).layers } },
@@ -588,6 +610,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     estropie: { combattants: () => auContact(ordinaire({ resolve: 2, criticalWounds: 1, traumas: avecSequelles(undefined, [traumaAuxDes('fracture-torse-majeure', { be: 3 }, 'corps', cat)]) }), adversaire(1, 4, 5)) },
     ivre: { combattants: () => auContact(ordinaire({ resolve: 2, activeEffects: [effetDIvresseDeTest(3)] }), adversaire(1, 4, 5)) },
     archerSansTrait: { combattants: () => [chasseur(), adversaire(1, 9, 5)] },
+    archerEnMain: { combattants: () => [enMain(chasseur()), pion('adversaire-1', 'ennemi', 9, 5, EPEE_SEULE)] },
     archerAuTas: { combattants: () => [enMain(chasseur()), ...[[8, 5], [8, 6], [9, 5], [9, 6], [8, 4], [9, 4]].map(([x, y], n) => pion(`adversaire-${n + 1}`, 'ennemi', x, y, EPEE_SEULE))] },
     dompteur: { combattants: () => auContact(ordinaire({ skills: [{ id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 50 }] }), adversaire(1, 4, 5, { ...animal, porteurDeFiche: { ref: 'chien' }, characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } })) },
     soigneurDeMarine: { combattants: () => [equiper(ordinaire(), ['outre-a-eau']), blesse(allie(3, 6, { traits: [{ id: 'creature-marine' }], offTerrain: true }), 1), adversaire(1, 10, 9)] },
@@ -625,10 +648,10 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       combattants: () => {
         const c = armer(ordinaire({ characteristics: { ...PROFIL, force: 10, 'capacite-de-combat': 80 } }), perturbante);
         poserLElan(c, 5);
-        return auContact(equiper(c, [bouclier], { main: perturbante, secondaire: bouclier }), adversaire(1, 4, 5, { characteristics: { ...PROFIL, force: 80, endurance: 90, 'capacite-de-combat': 80 } }));
+        return auContact(equiper(c, [bouclier], { main: perturbante, secondaire: bouclier }), adversaire(1, 4, 5, FORT));
       },
     },
-    gardeDesSiens: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5, { characteristics: { ...PROFIL, force: 80, endurance: 90, 'capacite-de-combat': 80 } }), allie(5, 5)); } },
+    gardeDesSiens: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5, FORT), allie(5, 5)); } },
     montureEnDeroute: {
       combattants: () => {
         const [cavalier, cheval] = [ordinaire(), monture()];
@@ -640,7 +663,11 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     lameContreLame: {
       combattants: () => {
         const gauche = { characteristics: { ...PROFIL, 'capacite-de-combat': 50, agilite: 10 } };
-        return auContact(ordinaire({ ...gauche, talents: [{ talentId: 'battement', times: 1 }, { talentId: 'desarmer', times: 1 }], skills: [] }), adversaire(1, 4, 5, gauche));
+        const moi = ordinaire({ ...gauche, talents: [{ talentId: 'battement', times: 1 }, { talentId: 'desarmer', times: 1 }], skills: [] });
+        const foe = adversaire(1, 4, 5, gauche);
+        const renforts = [[5, 5], [4, 4], [4, 6], [5, 4]].map(([x, y], n) => pion(`renfort-${n}`, 'ennemi', x, y, EPEE_SEULE));
+        for (const sien of renforts) engage(sien, foe);
+        return auContact(moi, foe, ...renforts);
       },
     },
     // Un combat que seul un scénario ouvre : deux navires, un bélier.
@@ -660,12 +687,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   };
 }
 
-/** La zone que pose autour de lui le lanceur d'un sort à Zone d'Effet (`lancer`). */
+/** La zone que pose à l'écart le lanceur d'un sort à Zone d'Effet (`lancer`). */
 const DISQUE = { kind: 'disque', rayon: 1 } as const;
 
 /** `caster` lance `sort` sur `cible`, réussi, ses fenêtres drainées. */
 function lancer(banc: Banc, sort: SpellData, caster: Combatant, cible: Combatant): void {
-  applyCast(banc.getState, banc.setState, caster, [cible], sort, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, sort.target?.kind === 'area' && caster.pos ? { pose: { centre: { ...caster.pos }, cases: casesDeLaZdE(DISQUE, caster.pos, caster.pos, caster.pos.z, banc.getState().scene), forme: DISQUE } } : {});
+  const centre = caster.pos && { ...caster.pos, y: caster.pos.y - 3 };
+  applyCast(banc.getState, banc.setState, caster, [cible], sort, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, sort.target?.kind === 'area' && centre && caster.pos ? { pose: { centre, cases: casesDeLaZdE(DISQUE, caster.pos, centre, centre.z, banc.getState().scene), forme: DISQUE } } : {});
   draineCascade(banc.getState);
   donnerUnTourNeuf(banc, PORTEUR);
 }
@@ -674,24 +702,41 @@ function lancer(banc: Banc, sort: SpellData, caster: Combatant, cible: Combatant
  *  ou son État déclencheur subi. */
 function gestesOffertsNonServis(banc: Banc, relever: typeof releverLeTour): NonServie[] {
   const cat = banc.getState().catalogue;
-  const situations = Object.values(situationsSous(cat).situations).slice(0, 8);
+  const { situations: toutes, porteur, adversaire, allie } = situationsSous(cat);
+  const cuirasse = (c: Combatant): Combatant => { c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return c; };
+  const situations: Situation[] = [...Object.values(toutes).slice(0, 8), toutes.petitNomme,
+    (e) => [porteur(e), adversaire(1, 9, 5, { characteristics: { ...PROFIL, endurance: 90, 'capacite-de-combat': 80, 'capacite-de-tir': 80 }, wounds: blessuresDeBase(40) }), allie(1, 7)]];
+  /** Rien d'autre à faire : l'adversaire au-delà du vide. */
+  const isole: Situation = (e) => { const c = cuirasse(porteur(e, { skills: [] })); poserLElan(c, 10); return [c, adversaire(1, 11, 5)]; };
+  const poses = [{ situation: isole, mise: { scene: { layers: plaine(12, (x) => (x > 3 && x < 11 ? 'vide' : 'herbe')).layers } } }, ...situations.map((situation) => ({ situation, mise: {} }))];
   const offre = (noeud: unknown) => valeursDuChamp(noeud, 'op').includes('gesteOffert');
-  const sorts = sortsDuCombat(cat).filter((s) => offre(s.effects)).flatMap((sort) => chercher(sort.id, `gestes/spells/${sort.id}`, situations.map((situation) => () =>
-    relever(banc, situation(SANS_EXIGENCE), { preparer: () => {
-      lancer(banc, sort, enJeu(banc, PORTEUR), spellIsOffensive(sort, cat) ? enJeu(banc, 'adversaire-1') : enJeu(banc, PORTEUR));
-      // L'adversaire remis des États du lancer, que le geste rejoue.
-      const adversaire = enJeu(banc, 'adversaire-1');
-      for (const { id } of [...adversaire.conditions]) retirerLEtat(adversaire, id, 'tous', cat);
-    } }))));
-  const objets = collectionDuCatalogue('trappings', cat).filter((o) => offre(o.effects) || offre(o.consumable)).flatMap((objet) => chercher(objet.id, `gestes/trappings/${objet.id}`, situations.map((situation) => () => {
+  const sorts = sortsDuCombat(cat).filter((s) => offre(s.effects)).flatMap((sort) => {
+    // Le geste que le sort offre à celui qu'il blesse se joue au tour de sa victime.
+    const aSaVictime = spellIsOffensive(sort, cat) && spellOps(sort.effects, 'target').some((op) => op.op === 'gesteOffert');
+    // Un tirage à une table se rejoue à sa plus haute face.
+    const des = valeursDuChamp(sort.effects, 'op').includes('rollTable') ? [undefined, 10] : [undefined];
+    return chercher(sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => () =>
+      relever(banc, situation(SANS_EXIGENCE), { ...mise, preparer: () => {
+        const { int } = battleRng();
+        if (de) deDeCombat(de);
+        const [moi, foe] = [enJeu(banc, PORTEUR), enJeu(banc, 'adversaire-1')];
+        lancer(banc, sort, aSaVictime ? foe : moi, spellIsOffensive(sort, cat) && !aSaVictime ? foe : moi);
+        battleRng().int = int;
+        // L'adversaire remis des États du lancer, que le geste rejoue.
+        for (const { id } of [...foe.conditions]) retirerLEtat(foe, id, 'tous', cat);
+      } }))));
+  });
+  const objets = collectionDuCatalogue('trappings', cat).filter((o) => offre(o.effects) || offre(o.consumable)).flatMap((objet) => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => () => {
     const [moi, ...autres] = situation(SANS_EXIGENCE);
-    moi.items = [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id }];
-    return relever(banc, [moi, ...autres], { preparer: () => {
+    moi.items = [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }];
+    return relever(banc, [moi, ...autres], { ...mise, preparer: () => {
       const { int } = battleRng();
+      const elan = elanDe(enJeu(banc, PORTEUR));
       deDeCombat(100);
       if (offre(objet.consumable)) banc.actions.utiliserLObjet(objet.id);
-      else for (const e of objet.effects ?? []) if (e.condition) poserLEtat(enJeu(banc, PORTEUR), e.condition, 1, cat, { auteur: null });
+      else for (const e of objet.effects ?? []) if (e.condition) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.condition } }] } });
       draineCascade(banc.getState);
+      poserLElan(enJeu(banc, PORTEUR), elan);
       donnerUnTourNeuf(banc, PORTEUR);
       battleRng().int = int;
     } });

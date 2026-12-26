@@ -7,6 +7,7 @@ import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testki
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   itemFromTrappingById,
+  loadWeapon,
   recomputeLoadout,
   unloadWeapon,
   unitesDuTrapping,
@@ -192,16 +193,22 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(stacks(vif('monture'), COND.brise, cat)).toBe(0);
   });
 
-  it.each([['un des siens combat, il se met sur la défensive', {}, true], ['seul, il n’y gagne qu’un sursis', undefined, false], ['le sien Inconscient, de même', { conditions: [{ id: COND.inconscient, value: 1 }] }, false]] as const)('au bâton face à l’épée, %s (LDB 13 l.118)', (_cas, sien, garde) => {
-    const heros = fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
-    bataille(soigneur({ skills: [] }), ...(sien ? [fiche('allie', 'ennemi', ICI.x + 2, sien as Partial<Combatant>)] : []), heros);
-    setEngaged(vif('soigneur'), vif('heros'));
+  it.each([
+    ['au bord de tomber, un des siens agit : il se défend', 1, 1, {}, true],
+    ['au bord de tomber, seul : il frappe', 1, 1, undefined, false],
+    ['au bord de tomber, le sien Inconscient : il frappe', 1, 1, { conditions: [{ id: COND.inconscient, value: 1 }] }, false],
+    ['loin de tomber, un des siens agit : il frappe', 1, 12, {}, false],
+    ['au bord de tomber mais loin de tout : il approche', 6, 1, {}, false],
+  ] as const)('au bâton face à l’épée, %s (LDB 13 l.118)', (_cas, ecart, blessures, sien, garde) => {
+    const heros = fiche('heros', 'heros', ICI.x + ecart, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
+    bataille(fiche('soigneur', 'ennemi', ICI.x, { weapons: [BATON], skills: [] }, blessures), ...(sien ? [fiche('allie', 'ennemi', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
+    if (ecart === 1) setEngaged(vif('soigneur'), vif('heros'));
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
   it('en selle, sa monture sans tour à elle n’est pas un des siens qui agit : aucune défensive (LDB 14 l.182)', () => {
     enSelle(0, 1);
-    Object.assign(vif('cavalier'), { weapons: [BATON] });
+    Object.assign(vif('cavalier'), { weapons: [BATON], wounds: { ...vif('cavalier').wounds, current: 1 } });
     Object.assign(vif('heros'), { psychState: [{ type: 'peur', sourceId: 'cavalier', indice: 1 }], ...IMPASSIBLE });
     setEngaged(vif('cavalier'), vif('heros'));
     expect(voulu('cavalier')).not.toBe('defensive');
@@ -439,6 +446,88 @@ describe('Les gestes de l’IA (#5042)', () => {
       return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.valeur;
     };
     expect(contre(60)).toBeLessThan(contre(0));
+  });
+
+  it('à valeur égale, le Rayon va à celui qu’il met à terre', () => {
+    bataille(fiche('basilic', 'ennemi', ICI.x, { traits: [{ id: RAYON }] as never, weapons: [] }), fiche('intact', 'heros', ICI.x + 3, IMPASSIBLE, 40), fiche('presque-tombe', 'heros', ICI.x - 3, { ...IMPASSIBLE, weapons: [BATON] }, 10));
+    const [intact, presque] = notes('basilic').filter(({ offre: o }) => o.args.attackId === RAYON);
+    expect(presque.valeur, 'prémisse : même valeur').toBe(intact.valeur);
+    deDeCombat(5);
+    jouer('basilic');
+    expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', RAYON, 'presque-tombe'])]);
+  });
+
+  it.each([['intact', undefined, true], ['sans incidence', 'sansIncidence', false]] as const)('l’essai de Dresser %s : la barre l’offre, l’IA le note, ou aucun des deux (LDB 09 l.204)', (_cas, essai, ouvert) => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    bataille(soigneur({ skills: [{ id: 'dressage', spec: 'chien', advances: 60 }] as never, ...(essai ? { influencesDeRencontre: { dresser: essai } } : {}) }),
+      fiche('chien', 'heros', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 70, 'force-mentale': 10 } }, undefined, 'chien'));
+    setEngaged(vif('soigneur'), vif('chien'));
+    expect(offre('soigneur', 'dresser')).toBe(ouvert);
+    expect(gestesNotes('soigneur').includes('dresser')).toBe(ouvert);
+  });
+
+  it('le Battement prend à la réserve du camp adverse, vide au combattant visé (LDB 10 l.103 ; LDB 14 l.215)', () => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
+    const battement = (allies: number): number | undefined => {
+      bataille(soigneur({ weapons: [EPEE], talents: [{ talentId: 'battement', times: 1 }] }), fiche('heros', 'heros', ICI.x + 1));
+      setEngaged(vif('soigneur'), vif('heros'));
+      banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies, adversaires: 0 } } }));
+      return notes('soigneur').find(({ offre: o }) => o.actionId === 'battement')?.valeur;
+    };
+    expect(battement(0)).toBeUndefined();
+    expect(battement(5)).toBeGreaterThan(0);
+  });
+
+  it('l’archer prend la meilleure flèche, et ne décharge pas l’arbalète prête (LDB 62 l.335)', () => {
+    const tireur = (arme: string, traits: readonly string[]): void => {
+      const c = fiche('tireur', 'heros', ICI.x, { aiControlled: true });
+      c.items = [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+      c.loadouts = [{ id: 'set', main: arme }];
+      c.activeLoadoutId = 'set';
+      recomputeLoadout(c, cat);
+      bataille(c, fiche('cible', 'ennemi', ICI.x + 6));
+    };
+    tireur('arc', ['fleche', 'fleche-elfique']);
+    expect(gestesNotes('tireur')).toContain('munition');
+    tireur('arbalete', ['carreau']);
+    vif('tireur').items!.push({ ...vif('tireur').items!.find((o) => o.uid === 'carreau')!, uid: 'carreau-lourd', damage: { plusBF: false, flat: 4 } });
+    expect(gestesNotes('tireur'), 'prémisse : vide, elle prend un meilleur carreau').toContain('munition');
+    loadWeapon((id) => entreeDe('trappings', id, cat), vif('tireur'), vif('tireur').weapons[0], undefined, cat);
+    expect(gestesNotes('tireur')).not.toContain('munition');
+  });
+
+  it.each([['Empêtré, il n’y revient pas', [{ id: COND.empetre, value: 1 }], true], ['libre, il y revient', [], false]] as const)('repousser le fort au contact : %s (LDB 62 l.272-274)', (_cas, conditions, repousse) => {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const perturbante = { ...EPEE, qualities: [{ id: 'perturbante' }] };
+    bataille(soigneur({ weapons: [perturbante] }), fiche('heros', 'heros', ICI.x + 1, { ...IMPASSIBLE, characteristics: { ...characteristics, force: 90, 'capacite-de-combat': 60 }, conditions: [...conditions] }, 40));
+    setEngaged(vif('soigneur'), vif('heros'));
+    expect(offre('soigneur', 'repousse'), 'prémisse : la barre l’offre').toBe(true);
+    expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
+  });
+
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.400)', () => {
+    bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
+    applyCast(banc.getState, banc.setState, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
+    draineCascade(banc.getState);
+    donnerUnTourNeuf(banc, 'soigneur');
+    const guide = (): number => {
+      setAiTrace(true);
+      try { decisionNotee(buildAiInput(vif('soigneur'), banc.getState)); return consumeAiRanking().filter((c) => c.kind === 'gesteOffert' && c.utility > 0).length; } finally { setAiTrace(false); }
+    };
+    expect(guide()).toBe(1);
+    for (const c of banc.getState().battle!.combatants) if (c.summon) c.dead = true;
+    expect(guide()).toBe(0);
+  });
+
+  it('devant le boyau où sa monture n’entre pas, il met pied à terre ; la voie libre, il reste en selle (LDB 14 l.175)', () => {
+    const aCheval = (boyau: boolean): string[] => {
+      bataille(fiche('cavalier', 'ennemi', ICI.x, { size: 'petite' }), fiche('monture', 'ennemi', ICI.x, { weapons: [], mountable: true, traits: [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }] as never }, undefined, 'destrier-cheval-de-guerre-lourd'), fiche('heros', 'heros', ICI.x + 7));
+      if (boyau) banc.setState((s) => ({ scene: { ...s.scene!, layers: [{ ...s.scene!.layers[0], tiles: s.scene!.layers[0].tiles.map((t, i) => (i % 24 === ICI.x + 2 ? 'boyau' : t)) }] } }));
+      mountUp(vif('cavalier'), vif('monture'), [], cat);
+      return gestesNotes('cavalier');
+    };
+    expect(aCheval(true)).toContain('pied-a-terre');
+    expect(aCheval(false)).not.toContain('pied-a-terre');
   });
 
   it('la décision ne change rien à l’état et ne tire aucun dé', () => {
