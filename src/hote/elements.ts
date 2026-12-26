@@ -627,11 +627,12 @@ function estPressee(a: ArgumentDuGeste, valeur: unknown): boolean {
 const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(valeur));
 
 /** Les valeurs de l'argument à choisir `a` du geste `g`, chacune un bouton qui joue le geste avec elle, refusée avec
- *  le geste ; son id, la clé du geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
+ *  le geste, le oui d'une bascule détaillé par la note de son réglage ; son id, la clé du
+ *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? null, touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */

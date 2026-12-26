@@ -1088,6 +1088,8 @@ export const fr = {
   'ecran.fiche.cape': 'Cape',
   'ecran.fiche.coucheVide': 'Localisation · couche {couche} vide',
   'ecran.fiche.peutPorter': 'Ce qu’elle peut porter',
+  'ecran.fiche.aventure': 'Jusqu’à la fin de l’aventure',
+  'ecran.fiche.contre': 'Contre',
   'ecran.fiche.culte': 'Culte',
   'ecran.fiche.pointsDePeche': 'Points de Péché',
   'ecran.fiche.penitenceDeLaSemaine': 'Pénitence de la semaine',
