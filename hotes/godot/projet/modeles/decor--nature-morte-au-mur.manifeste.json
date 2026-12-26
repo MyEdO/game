@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "nature-morte-au-mur"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "argent",
+      "palette": "metal",
+      "matiere": "prop--argenterie"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    }
+  ],
+  "glb": {
+    "sha256": "a8ab10df15330ca4c5bd3eddb02ed11d88e8fea03954f631b5c005a3ee017317",
+    "octets": 39488
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--coffre-de-planches.glb",
+  "model_sha256": "11a74337e00398ef30b9fe38d057ad1f0cb4e59a1973648b186d527f7f4df113",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

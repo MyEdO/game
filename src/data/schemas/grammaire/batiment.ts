@@ -28,7 +28,7 @@ const contourDuReleveSchema = z.array(pointDuReleveSchema).min(3).superRefine((c
   else if (Math.abs(aireOrientee(plan)) < 0.01) ctx.addIssue({ code: 'custom', message: 'Le contour ne délimite aucune surface.' });
 });
 
-const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', stone: 'Pierre', platre: 'Plâtre lisse', lambris: 'Plâtre lisse sur lambris de chêne' }), epaisseurM: z.number().min(0.06).max(1) };
+const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', planchesClaires: 'Planches claires', stone: 'Pierre', ashlar: 'Pierre de taille', platre: 'Plâtre lisse', lambris: 'Plâtre lisse sur lambris de chêne' }), epaisseurM: z.number().min(0.06).max(1) };
 const libellesDeCloison = { matiere: { label: 'matière' }, epaisseurM: { label: 'épaisseur en mètres', neuve: 0.14 } };
 
 const localSchema = nommerChamps(z.strictObject({
@@ -102,6 +102,7 @@ const formeDeBatiment = z.strictObject({
   chantier: z.literal(true).optional(),
   caveM: z.number().min(2).max(6).optional(),
   cloison: nommerChamps(z.strictObject(cloison), libellesDeCloison).optional(),
+  dallage: z.literal(true).optional(),
   locaux: listeCle(localSchema, 'id').optional(),
   pieces: listeCle(pieceSchema, 'id').optional(),
   limites: z.array(limiteSchema).optional(),
@@ -121,6 +122,7 @@ export const batimentSchema = nommerChamps(ouvrirPortees(formeDeBatiment.superRe
   chantier: { label: 'en chantier' },
   caveM: { label: 'profondeur de la cave en mètres', neuve: 2.4 },
   cloison: { label: 'cloisons par défaut' },
+  dallage: { label: 'rez-de-chaussée dallé de pierre' },
   locaux: { label: 'locaux' },
   pieces: { label: 'pièces' },
   limites: { label: 'limites entre pièces' },

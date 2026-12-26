@@ -33,6 +33,8 @@ tas. Le catalogue n'a pas d'or : les pièces, le tas et le calice du trésor son
 traverse ; le feuillet de la lettre s'arrête sous le bord de la lettre, que sa boîte traverse ; le panneton de la clé
 s'arrête avant le bout de la tige, que sa boîte dépasse."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}

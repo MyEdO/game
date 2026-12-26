@@ -1,0 +1,13 @@
+{
+  "model": "decor--guichet-du-theatre.glb",
+  "model_sha256": "f956f0bc19037975b2d61754241a7ebcf3cdff1add7a018490b4e353efd537b9",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

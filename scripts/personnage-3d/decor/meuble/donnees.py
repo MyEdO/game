@@ -74,6 +74,8 @@ l'étagère, dont la recette est toute de `bois-chene`, sont de `cuir-tanne` ; l
 plateau et la bague de son fût ; l'établi long aussi, pour les mêmes pièces de sa presse. Le catalogue n'a ni velours ni
 tissu d'ameublement : la garniture des sièges garde `toile-rouge`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 PAUVRE = {"jute": ("corps", "toile-de-jute"), "ecru": ("vet1", "toile-ecrue"), "drap": ("vet2", "drap-terne")}

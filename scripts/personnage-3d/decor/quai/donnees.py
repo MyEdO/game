@@ -19,6 +19,8 @@ la recette vers -y, z vers le haut) ; le sol de la recette est celui du quai, le
 
 Matières : celles des recettes. Aucun emplacement de palette ne nomme la corde : elle prend `accent`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 CORDE = {"corde": ("accent", "corde")}

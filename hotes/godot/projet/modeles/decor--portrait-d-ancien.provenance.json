@@ -1,0 +1,13 @@
+{
+  "model": "decor--portrait-d-ancien.glb",
+  "model_sha256": "9b2babdf4a596af3c47be62124a24f24bd0d795826afb7b08d1de8cade37b0b8",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

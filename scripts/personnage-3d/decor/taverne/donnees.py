@@ -3,6 +3,8 @@ la recette. Les pieds, le bahut à deux vantaux, les ferrures et les profils de 
 proportions d’atelier. L’acier battu rend l’étain mat des chopes, le chêne les bouchons de liège.
 Deux verres épais de bouteille distinguent les flacons de la vaisselle de grès et des pichets."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 MATERIAUX = {
     "etagere-de-taverne": {
         "bois": ("bois", "bois-chene"), "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"),

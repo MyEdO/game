@@ -5,6 +5,8 @@ d Ulric et de magnum ainsi que les autres statues sont de codex »)."""
 
 import math
 
+REFERENCES = ("Livre d’Ubersreik : l’Enclos", "modèle fait par Codex pour l’utilisateur (#7142)")
+
 MATERIAUX = {
     "table-ronde-2-bancs": {"bois": ("bois", "bois-chene")},
     "lampadaire-a-deux-lanternes": {"fer": ("metal", "fer-noirci"), "vitres": ("accent", "braises")},

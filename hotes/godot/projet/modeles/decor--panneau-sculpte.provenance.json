@@ -1,0 +1,13 @@
+{
+  "model": "decor--panneau-sculpte.glb",
+  "model_sha256": "7a45108d70a5295d5f8799f24d60620d140bbd969e5908a6b13966957235487d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

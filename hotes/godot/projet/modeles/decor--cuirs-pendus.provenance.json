@@ -1,0 +1,13 @@
+{
+  "model": "decor--cuirs-pendus.glb",
+  "model_sha256": "39059c21a6cb93b8225ed541540aa2880f156429d79802b96b337921351ddb51",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -12,7 +12,8 @@ L'id est `<categorie>--<valeur de la clé>` (`vehicule--caraque`, `amelioration-
 un dict : `glb` (nom de la scène), `cles` [(categorie, cle)], `materiaux` (table `{nom: (emplacement, matière)}`,
 `habillage.py`), `blasons` (matériaux qui reçoivent l'emblème, exportés avec leurs UV), `construire` (bâtit la scène vide,
 rend les champs du manifeste propres à l'élément : `postes`, `selon`, `ancrages`, `montage`, `clips` (`vehicule/clips.py`)
-d'un véhicule, `selon` d'un décor qui change selon la saison). Les familles et les catégories qu'elles publient : `CATEGORIES_DES_FAMILLES`
+d'un véhicule, `selon` d'un décor qui change selon la saison). Un décor déclare `REFERENCES` à `donnees.py` (images
+regardées, passages lus, ou l'absence d'illustration) : sans elles, il ne se construit pas. Les familles et les catégories qu'elles publient : `CATEGORIES_DES_FAMILLES`
 (`entrees.py`).
 
     node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/construire.py <famille>/<modele> --sortie <dossier neuf hors du dépôt>
@@ -77,6 +78,8 @@ def main():
     famille, nom = args.modele.split("/")
     sys.path.insert(0, str(ICI / famille))
     D = runpy.run_path(str(ICI / famille / nom / "donnees.py"))
+    if famille == "decor" and not D.get("REFERENCES"):
+        sys.exit(f"{args.modele} : `REFERENCES` manque à donnees.py (images regardées, passages lus) ; skill refaire-un-lieu")
     modele = importlib.import_module(f"{nom}.modele")
     sortie = dossier_de_sortie(args.sortie)
     for element in modele.elements(D):

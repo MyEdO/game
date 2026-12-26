@@ -7,6 +7,8 @@ l'est, le front de la recette vers -y, z vers le haut).
 - `pilier-de-nef` : un socle, une base, un noyau et ses colonnettes baguées, un chapiteau à crochets ;
 - `banc-d-eglise` : deux joues découpées, une assise, un dossier."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MARBRE = {"marbre": ("vet1", "albatre")}
 MATERIAUX = {

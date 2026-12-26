@@ -17,6 +17,8 @@ de la primitive de la recette que nomme le rang.
 Matières : celles des recettes. Aucun emplacement de palette ne nomme la pierre ni l'écaille : elles prennent `corps`, la
 rune et l'ombre `accent`, l'or `metal2`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {

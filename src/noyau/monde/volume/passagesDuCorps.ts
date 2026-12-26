@@ -77,14 +77,26 @@ const prismesParDecor = (scene: Scene, cat: Catalogue, retenu: (e: SceneEntity, 
 
 /** D'où (m) un décor pend au mur ou au plafond, compté du sol : au-dessus d'un plateau de table. */
 const ACCROCHE_M = 1;
-/** Ce que les décors du rez et des étages cachent derrière eux, en mètres du relevé : chaque primitive d'un meuble, l'enveloppe d'un
- *  décor accroché ; le verre à part. */
+/** Le jeu (m) sous lequel deux pièces d'un décor accroché se lisent d'un seul tenant. */
+const TENANT_M = 0.5;
+
+/** Les prismes d'un décor accroché, réunis par tenants : deux vantaux de part et d'autre d'une baie en font deux. */
+function tenants<P extends { contour: Point[] }>(prismes: readonly P[], jeu: number): P[][] {
+  return prismes.reduce<P[][]>((tas, p) => {
+    const b = boiteDe(p.contour, jeu);
+    const touche = (t: P[]) => t.some((q) => { const c = boiteDe(q.contour); return b.x0 < c.x1 && c.x0 < b.x1 && b.y0 < c.y1 && c.y0 < b.y1; });
+    return [...tas.filter((t) => !touche(t)), [p, ...tas.filter(touche).flat()]];
+  }, []);
+}
+
+/** Ce que les décors du rez et des étages cachent derrière eux, en mètres du relevé : chaque primitive d'un meuble, l'enveloppe de
+ *  chaque tenant d'un décor accroché ; le verre à part. */
 export function ecransDesDecors(scene: Scene, cat: Catalogue): { decor: string; bas: number; haut: number; contour: Point[] }[] {
   const { enReleve } = reperesDuReleve(scene);
   return prismesParDecor(scene, cat, () => true).flatMap(({ pose, prop, sol, prismes }) => {
     const pleins = prismes.filter((_, i) => propMaterial(prop.volume.primitives[i].material, cat).opacity === undefined);
-    const bas = Math.min(...pleins.map((p) => p.bas)), haut = Math.max(...pleins.map((p) => p.haut));
-    const ecrans = bas - sol < ACCROCHE_M || !pleins.length ? pleins : [{ bas, haut, contour: enveloppeConvexe(pleins.flatMap((p) => p.contour)) }];
+    const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))
+      .map((t) => ({ bas: Math.min(...t.map((p) => p.bas)), haut: Math.max(...t.map((p) => p.haut)), contour: enveloppeConvexe(t.flatMap((p) => p.contour)) }));
     return ecrans.map((e) => ({ decor: pose, bas: e.bas, haut: e.haut, contour: e.contour.map(enReleve) }));
   });
 }

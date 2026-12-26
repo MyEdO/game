@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-au-destrier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pgris",
+      "palette": "corps",
+      "matiere": "prop--pigment-gris"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "psuie",
+      "palette": "corps",
+      "matiere": "prop--pigment-suie"
+    },
+    {
+      "nom": "pbrun",
+      "palette": "cuir",
+      "matiere": "prop--pigment-brun"
+    }
+  ],
+  "glb": {
+    "sha256": "fb1a3df810ce2882db1718b083524268282793af42a3af40a2725be756af9c80",
+    "octets": 257572
+  }
+}

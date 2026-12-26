@@ -31,6 +31,8 @@ pupilles, le `sang-repandu` de ses pustules et de ses iris. Le catalogue n'a ni 
 palette ne nomme la pierre, la peau, l'os ni l'eau : ils prennent `corps` ; la malepierre, le sang et l'ombre,
 `accent`."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 MALEPIERRE = {"malepierre": ("accent", "malepierre")}
 NOIRE = {"pierre": ("corps", "pierre-chaos")}

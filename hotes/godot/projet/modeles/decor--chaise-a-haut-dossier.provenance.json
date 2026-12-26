@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaise-a-haut-dossier.glb",
+  "model_sha256": "6575574e90e86d415a1cff7249236be32aa541ac354c242fabd5c0dcfc7a2c1d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

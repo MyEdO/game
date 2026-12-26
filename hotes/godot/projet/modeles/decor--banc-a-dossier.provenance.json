@@ -1,0 +1,13 @@
+{
+  "model": "decor--banc-a-dossier.glb",
+  "model_sha256": "2ef2e7fee7109f266b9f606e50e7ebeb56e14e33d66c6f5c23a605faaee08171",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

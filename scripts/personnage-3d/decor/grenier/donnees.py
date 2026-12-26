@@ -10,6 +10,8 @@ Ce que le Livre d'Ubersreik (ch. 04 l.342-347) nomme ou suppose :
   `pateres-aux-blouses`, `restes-de-la-fete`."""
 from matieres import MATIERES, RONDS
 
+REFERENCES = ("Livre d’Ubersreik, ch. 04 l.342-347",)
+
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "bac-a-grain": ("bois ble fer clair ardoise drap", 3600),
