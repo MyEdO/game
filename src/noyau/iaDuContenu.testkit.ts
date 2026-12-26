@@ -6,7 +6,7 @@
 import { casterTalents, sortDeLEdition, talentOuvre, type CasterTalent } from '../engine/grimoire';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, tombeDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
-import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
+import { COND, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
@@ -24,6 +24,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
+import { ciblePsy } from '../engine/psych/ciblage';
 import { PSY } from '../engine/psych/registry';
 import { campOf } from '../engine/relations';
 import { spellIsOffensive } from '../engine/polariteDesOps';
@@ -197,6 +198,13 @@ function situationsSous(cat: Catalogue) {
     adversaireFrenetique: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'frenesie' }] }), allie(1, 7)),
     adversaireTombe: (e) => auContact(porteur(e), blesse(adversaire(1, 4, 5, { criticalWounds: 2 }), 0, COND.aTerre), allie(1, 7)),
     allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', location: 'jambeG', severity: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
+    allieEstropie: (e) => [porteur(e), allie(3, 6, { traumas: avecSequelles(undefined, [traumaAuxDes('fracture-torse-majeure', { be: 3 }, 'corps', cat)]) }), adversaire(1, 8, 5)],
+    alliePhobique: (e) => [porteur(e), ...auContact(allie(4, 5, { psychTraits: [{ type: PSY.phobie, indice: 2, cible: ciblePsy.individu('adversaire-1') }] }), adversaire(1, 5, 5))],
+    demonInvisible: (e) => auContact(porteur(e), adversaire(1, 4, 5, { ...cache('invisible'), groups: ['demon'], traits: [{ id: 'demoniaque', value: 8 }] }), adversaire(2, 9, 8), allie(1, 7)),
+    encercle: (e) => auContact(porteur(e), ...[[2, 4], [3, 4], [4, 4], [4, 5], [4, 6], [3, 6], [2, 6]].map(([x, y], n) => adversaire(n + 1, x, y)) as [Combatant, ...Combatant[]]),
+    sousLesTirs: (e) => [porteur(e), pion('adversaire-1', 'heros', 11, 5, ARC), pion('adversaire-2', 'heros', 11, 6, ARC)],
+    porteurArcher: (e) => [porteur(e, {}, ARC), adversaire(1, 8, 5), adversaire(2, 8, 6)],
+    adversaireEnchante: (e) => { const a = adversaire(1, 8, 5); a.items![0].qualities = [...a.items![0].qualities ?? [], { id: 'magique' }]; recomputeLoadout(a, cat); return [porteur(e), allie(2, 7), a]; },
     allieAgonisant: (e) => [porteur(e), blesse(allie(3, 6, { criticalWounds: 5 }), 0, COND.aTerre, COND.inconscient, COND.hemorragique), adversaire(1, 9, 5)],
   } satisfies Record<string, Situation>;
   /** Les autres Compétences, qu'aucune situation de sort ne donne au porteur. */
@@ -260,7 +268,7 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   const durable = sortDurable(cat);
   const poses: Pose[] = [
     ...Object.entries(situations).map(([nom, situation]) => ({ nom, situation })),
-    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre', 'allieLanceur', 'petitNomme', 'nommesDesDeuxCamps', 'seulContreTous', 'adversairePretre', 'allieMort', 'contact', 'lanceursAuContact', 'incantateursAuContact', 'adversaireTombe', 'beteADistance', 'allieMutile', 'allieAgonisant', 'porteurLanceur', 'porteurPretre', 'adversaireEthere'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
+    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre', 'allieLanceur', 'petitNomme', 'nommesDesDeuxCamps', 'seulContreTous', 'adversairePretre', 'allieMort', 'contact', 'lanceursAuContact', 'incantateursAuContact', 'adversaireTombe', 'beteADistance', 'allieMutile', 'allieAgonisant', 'porteurLanceur', 'porteurPretre', 'adversaireEthere', 'encercle', 'porteurArcher'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
     { nom: 'allieSousUnSort', situation: situations.groupeADistance, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'allieAuContactSousUnSort', situation: situations.allieEffraye, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'dansLeNoir', situation: situations.contact, scene: { ambientLight: 'tenebres' } },
@@ -477,13 +485,14 @@ function manoeuvresNonServies(banc: Banc, relever: typeof releverLeTour, retenue
     const symptome = collectionDuCatalogue('symptoms', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const armes = portesParLaCondition(m.ouverte, 'arme');
     const exigees = (valeursDuChamp(m.effects, 'skill') as { id: string; spec?: string }[]).filter((k) => !competences.some((c) => c.id === k.id));
-    const poses: Pick<Pose, 'nom' | 'situation'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation }))];
+    const poses: Pick<Pose, 'nom' | 'situation'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation }))];
     // L'élan plein, puis celui du seul prix.
     const elans = [...new Set([5, m.coutEnAvantage])];
     return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation }) => elans.map((elan) => () => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
       if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptomId === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
+      syncDerivedConditions(moi, cat);
       if (m.ecartDeTailleMin) moi.size = 'enorme';
       moi.fortune = 2;
       if (armes.length) {

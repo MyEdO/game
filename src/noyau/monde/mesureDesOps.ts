@@ -89,8 +89,8 @@ export interface Mesurage {
   montrePar: (op: Extract<GameOp, { op: 'percer' }>) => Combatant | undefined;
   /** La chance que `jeteur` réussisse le Test `test` contre l'auteur. */
   reussite: (test: FlowTest, jeteur: Combatant, difficulty: Difficulty) => number;
-  /** La Condition `si` tient-elle sur le sujet ? */
-  tient: (si: Extract<GameOp, { op: 'tantQue' }>['si']) => boolean;
+  /** La Condition `si` tient-elle sur `qui`, à défaut le sujet ? */
+  tient: (si: Extract<GameOp, { op: 'tantQue' }>['si'], qui?: Combatant) => boolean;
   /** Le sujet est-il dans le noir ? */
   dansLeNoir: () => boolean;
   /** Ce que vaut l'invocation que joue l'op, pour son auteur. */
@@ -231,6 +231,21 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
   return m.rounds * magie(m, m.sujet, part * (op.blocked || op.maxZeroDR ? -1 : (op.mod ?? 0) / 100));
 }
 
+/** L'abri que la zone donne au sujet qui s'y tient, ce qu'elle joue sur ceux qu'elle couvre se mesurant sur eux (`sortDansSaZone`) :
+ *  les assauts que retient sa barrière ou que ralentit son sol, les tirs et les Sorts qu'arrête sa vue bouchée, les siens en
+ *  moins. LDB 47 l.150-162 ; VDM 08 l.365-374 */
+function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
+  const { barriere, qui } = op;
+  const aDistance = (de: Combatant, sur: Combatant): number => Math.max(m.coup(de, sur, 'distance'), magie(m, de, 1));
+  const assaut = m.sujet.engagedWith?.includes(m.adverse.id) ? 0 : m.coup(m.adverse, m.sujet, 'melee');
+  const test = barriere?.test;
+  const retenu = barriere && !barriere.deuxSens && (!qui || m.tient(qui, m.adverse)) && (!barriere.si || m.tient(barriere.si, m.adverse))
+    ? assaut * (test ? 1 - m.reussite(test, m.adverse, test.difficulty ?? 'intermediaire') : 1) : 0;
+  const ralenti = entreeDe('terrains', op.sol?.terrain?.id, m.cat)?.difficulte ? assaut - m.coup(m.sujet, m.adverse, 'melee') : 0;
+  const masque = op.blocksLoS || op.vueMaxM !== undefined ? aDistance(m.adverse, m.sujet) - aDistance(m.sujet, m.adverse) : 0;
+  return PART_DUNE_GARDE * m.rounds * (retenu + Math.max(0, ralenti) + Math.max(0, masque));
+}
+
 /** La mesure de chaque op d'un combattant. */
 export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> } = {
   charMod: 'fiche', testMod: 'fiche', skillMod: 'fiche', skillDRBonus: 'fiche', charDRBonus: 'fiche', ap: 'fiche', indiceMod: 'fiche',
@@ -242,7 +257,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche',
   multiplieLesBlessures: 'fiche', sansDefense: 'fiche', esquiveInterdite: 'fiche', restriction: 'fiche', senseLoss: 'fiche',
   charDamage: 'fiche', copierCaracteristique: 'fiche', amputer: 'fiche', fall: 'fiche', contractDisease: 'fiche', grantSymptom: 'fiche',
-  etatTenace: 'fiche', condition: 'fiche', removeCondition: 'fiche', effetsDeclenches: 'fiche', peurInspiree: 'fiche',
+  etatTenace: 'fiche', suppressSymptom: 'fiche', condition: 'fiche', removeCondition: 'fiche', effetsDeclenches: 'fiche', peurInspiree: 'fiche',
   marcheSousEtat: 'fiche', mouvementOuAction: 'fiche', reussiteDOffice: 'fiche',
   teamCommander: 'fiche', endPsych: 'fiche', paliersDeCharge: 'fiche', penalitesDeStatutIgnorees: 'fiche',
   remiseEnPx: 'horsCombat', weatherWard: 'horsCombat', disponibiliteAuTroc: 'horsCombat', abregerLaFracture: 'horsCombat', cureDisease: 'horsCombat',
@@ -250,7 +265,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
   piecesMaintenues: 'horsCombat', suspendreLObjet: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
-  dissipationSansPortee: 'horsCombat', reduceDiseaseDays: 'horsCombat', suppressSymptom: 'horsCombat', remedeDeMaladie: 'horsCombat',
+  dissipationSansPortee: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
   plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
   statusMod: 'horsCombat', narrative: 'horsCombat', sinMod: 'horsCombat', visionLointaine: 'horsCombat',
@@ -341,7 +356,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   deuxJets: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_RELANCE),
   deityBan: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   sansVoix: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
-  sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : 0),
+  // Les ordres qu'il ne reçoit plus, ou ne donne plus.
+  sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
   ventsSurLesSorts: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_GARDE),
   imposeLeDe: (op, m) => PART_DUNE_GARDE * (op.test === 'tirCritique' ? POIDS_DUN_CRITIQUE : magie(m, m.adverse, 1)),
   // Tests et réserves.
@@ -400,8 +416,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,
   rollThreshold: (op, m) => op.thresholds.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),
-  // La zone se mesure sur qui elle couvre (`sortDansSaZone`).
-  zone: () => 0,
+  zone: abriDeLaZone,
   // L'objet que le Sort vise se mesure à ce qu'il donnait à qui le tient (`perteDeLObjetTenu`).
   objetPerdu: (op, m) => (op.tirage === 'vise' ? 0 : m.surLaFiche(op)),
 };

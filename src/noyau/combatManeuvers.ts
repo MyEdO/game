@@ -33,6 +33,7 @@ import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
   defenseValue,
+  esquiveSeule,
   defenseBaseValue,
   DEFENSE_LABEL,
   baseTestModLines,
@@ -56,11 +57,10 @@ import {
   stacks,
   COND,
   cannotDefend,
-  effetActif,
 } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
-import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
 import {
@@ -102,7 +102,6 @@ import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings'
 import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
-import { EFFET_BATTU } from '../engine/effetsActifs';
 import { suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
@@ -999,9 +998,6 @@ export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], at
   const competence = feinteOfferte(battle, attacker, defender, cat);
   return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
 }
-
-/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
-const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
  *  CRB 115 l.23 ; CRB 021 l.63 */

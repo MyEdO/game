@@ -1271,7 +1271,7 @@ export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: Tes
 }
 
 /** `withCastTestDRMods` pour tous les jets d'un même Test : ses lignes se lisent une fois, celles d'une réussite à la première. */
-function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
+export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
   const policy = getTestPolicy(cat);
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
   let surReussite: number | undefined;

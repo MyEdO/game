@@ -3,11 +3,14 @@
  * une décision ne refait pas une mesure, et n'en change aucune.
  */
 import { describe, expect, it } from 'vitest';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { syncDerivedConditions } from '../engine/conditions';
+import { contractDisease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
+import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import { sortDansSaZone } from '../engine/polariteDesOps';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -26,8 +29,8 @@ type Coeur = keyof typeof CATALOGUES;
 
 const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 } as const;
 
-/** Un auteur et son adversaire, chacun vêtu et armé d'`armes`, sur une scène de jour ou de nuit. */
-function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], nuit = false }: { over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; nuit?: boolean } = {}) {
+/** Un auteur et son adversaire, armés d'`auteurArme` et d'`armes`, sur une scène de jour ou de nuit. */
+function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false }: { over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
   const cat = CATALOGUES[coeur];
   const pion = (id: string, kind: 'heros' | 'ennemi', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
     const c = combattantDeTest({ id, label: id, kind, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
@@ -36,7 +39,7 @@ function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste
     recomputeLoadout(c, cat);
     return c;
   };
-  const auteur = pion('auteur', 'ennemi', 5, ['epee', 'veste-de-cuir'], auteurEst);
+  const auteur = pion('auteur', 'ennemi', 5, auteurArme, auteurEst);
   const adverse = pion('adverse', 'heros', 6, armes, over);
   const banc = ouvrirLeBanc({ catalogue: cat });
   const scene: Scene = { ...emptyScene('mesure', 12, 12), ...(nuit ? { ambientLight: 'tenebres' } : {}) } as Scene;
@@ -265,6 +268,9 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const tir = (c: Combatant) => expectedDamage(c, adverse, arc, { kind: 'distance' }, cat);
     const vise = { ...auteur, activeEffects: [{ label: 'visée', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr' }] }] } as unknown as Combatant;
     expect(tir(vise)).toBeGreaterThan(tir(auteur));
+    // Qui ne manque jamais ne gagne à ce DR que des Dégâts.
+    const infaillible = (c: Combatant): Combatant => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-tir': 400 } });
+    expect(tir(infaillible(vise))).toBeGreaterThan(tir(infaillible(auteur)));
   });
 
   it('les pions que compte le DR d’un échec se mesurent à cet échec', () => {
@@ -320,6 +326,108 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const haine: GameOp[] = [{ op: 'grantTrait', trait: { id: 'haine', arg: 'peau-verte' } }];
     expect(surSoi(haine, { over: { groups: ['peau-verte'] } })).toBeGreaterThan(0);
     expect(surSoi(haine)).toBeCloseTo(0);
+  });
+
+  it('un Trait psychologique vaut par la chance qu’il s’éveille face à qui l’éveille, et le lever vaut autant', () => {
+    const phobie: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'phobie' }, cible: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
+    const mortVivant = { over: { groups: ['mort-vivant'] } };
+    expect(surSoi(phobie, mortVivant)).toBeLessThan(0);
+    expect(surSoi(phobie)).toBeCloseTo(0);
+    const phobique = { ...mortVivant, auteurEst: { psychTraits: [{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }] } };
+    expect(surSoi([{ op: 'removePsychTrait', psychType: { id: 'phobie' } }] as GameOp[], phobique)).toBeCloseTo(-surSoi(phobie, mortVivant));
+    const animosite: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
+    const hostile = { ...mortVivant, auteurEst: { psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('mort-vivant') }] } };
+    // CRB 116 l.3-35
+    const auCoup = !!entreeDe('psychologies', 'animosite', CATALOGUES[coeur])?.attackDR;
+    expect(surSoi(animosite, mortVivant) > 0).toBe(auCoup);
+    expect(surSoi([{ op: 'removePsychTrait', psychType: { id: 'animosite' } }] as GameOp[], hostile)).toBeCloseTo(-surSoi(animosite, mortVivant));
+  });
+
+  it('un bonus au Test que sa Compétence, sa menace ou sa Psychologie nomme vaut là où ce Test se joue', () => {
+    const calme = (groupes: string[]): GameOp[] => [{ op: 'testMod', amount: 1, unite: 'dr', skills: [{ id: 'calme' }], contexte: 'psych', psych: ['peur', 'terreur'], groupes }] as GameOp[];
+    const mortVivant = { over: { groups: ['mort-vivant'] } };
+    expect(surSoi(calme(['mort-vivant']), mortVivant)).toBeGreaterThan(0);
+    expect(surSoi(calme(['mort-vivant']))).toBeCloseTo(0);
+    const de = (skill: string): GameOp[] => [{ op: 'testMod', amount: 10, skills: [{ id: skill }] }] as GameOp[];
+    expect(surSoi(de('commandement'))).toBeGreaterThan(0);
+    expect(surSoi(de('natation'))).toBeCloseTo(0);
+  });
+
+  it('une zone abrite qui s’y tient de l’assaut qu’elle retient ou ralentit, et des tirs qu’elle masque', () => {
+    const zone = (reste: object, situation: Parameters<typeof face>[1] = {}) => {
+      const { auteur, ctx } = face(coeur, situation);
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 2, ...reste }] } };
+      return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'self' }, ctx());
+    };
+    const contre = { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'mort-vivant' } }, barriere: {} };
+    const mortVivant = { groups: ['mort-vivant'] };
+    expect(zone(contre, { over: mortVivant })).toBeGreaterThan(0);
+    expect(zone(contre)).toBe(0);
+    expect(zone(contre, { over: mortVivant, auteurEst: { engagedWith: ['adverse'] } })).toBe(0);
+    expect(zone({ ...contre, barriere: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }, { over: mortVivant })).toBeLessThan(zone(contre, { over: mortVivant }));
+    const boue = { sol: { terrain: { id: 'boue' } } };
+    expect(zone(boue, { auteurArme: ['arc'] })).toBeGreaterThan(0);
+    expect(zone(boue)).toBeCloseTo(0);
+    expect(zone({ vueMaxM: 10 }, { armes: ['arc'] })).toBeGreaterThan(0);
+    expect(zone({ vueMaxM: 10 })).toBe(0);
+  });
+
+  it('étouffer les sons coûte à qui n’entend plus d’ordre, et davantage à qui incante', () => {
+    const silence = (sens: 'entree' | 'interieur'): GameOp[] => [{ op: 'sonEtouffe', sens }] as GameOp[];
+    expect(mal(coeur, silence('entree'))).toBeGreaterThan(0);
+    expect(mal(coeur, silence('interieur'), { over: LANCEUR })).toBeGreaterThan(mal(coeur, silence('entree'), { over: LANCEUR }));
+  });
+
+  it('une arme vaut contre qui ses qualités visent', () => {
+    const huile: GameOp[] = [{ op: 'augmentWeapon', addQualities: ['huile-contre-les-spectres'] }] as GameOp[];
+    const spectre = { over: { groups: ['morts-vivants-etheres'], traits: [{ id: 'ethere' }] } };
+    expect(surSoi(huile, spectre)).toBeGreaterThan(0);
+    expect(surSoi(huile)).toBeCloseTo(0);
+  });
+
+  it('perdre l’objet qu’on tient vaut le coup qu’il donnait', () => {
+    const perte: GameOp[] = [{ op: 'objetPerdu', tirage: 'plusPrecieux' }];
+    expect(mal(coeur, perte, { armes: ['epee'] })).toBeGreaterThan(0);
+    expect(mal(coeur, perte, NU)).toBeCloseTo(0);
+  });
+
+  it('la Frénésie coûte à qui incante, et sert moins qui tire que qui se bat au contact', () => {
+    const fureur: GameOp[] = [{ op: 'beginPsych', type: { id: 'frenesie' } }] as GameOp[];
+    expect(mal(coeur, fureur, { armes: ['arc'] })).toBeGreaterThan(mal(coeur, fureur, { armes: ['epee'] }));
+    expect(mal(coeur, fureur, { ...NU, over: LANCEUR })).toBeGreaterThan(0);
+    expect(mal(coeur, fureur)).toBeLessThan(0);
+  });
+
+  it('parer les tirs vaut contre un tireur, porté par l’arme comme par la fiche', () => {
+    const parade: GameOp[] = [ARME({ op: 'parerLesTirs' })];
+    expect(surSoi(parade, { armes: ['arc'] })).toBeGreaterThan(0);
+    expect(surSoi(parade)).toBeCloseTo(0);
+  });
+
+  it('qui ne peut qu’esquiver ne pare pas le coup attendu', () => {
+    const recu = (traits: { id: string }[]): number => {
+      const { auteur, adverse, cat } = face(coeur, { over: { characteristics: { ...PROFIL, 'capacite-de-combat': 80, agilite: 20 }, traits } });
+      return expectedDamage(auteur, adverse, garanti(auteur.weapons[0], 'epee', 'arme'), { kind: 'melee' }, cat);
+    };
+    expect(recu([{ id: 'bestial' }])).toBeGreaterThan(recu([]));
+  });
+
+  it('ce qu’une manœuvre joue sur chaque adversaire après son Test le frappe, lui', () => {
+    const { auteur, adverse, ctx } = face(coeur, { auteurEst: { engagedWith: ['adverse'] }, over: { engagedWith: ['auteur'] } });
+    const flow = { kind: 'pourChaque', qui: 'engages', faire: { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 10 }] } } } } as unknown as Flow;
+    expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeGreaterThan(0);
+    expect(adverse.wounds.current).toBe(9);
+  });
+
+  it('lever le Symptôme qui aveugle vaut', () => {
+    const maladie = garanti(collectionDuCatalogue('maladies', CATALOGUES[coeur]).find((m) => m.symptoms?.some((y) => y.symptomId === 'ecoulement-oculaire')), 'ecoulement-oculaire', 'maladie');
+    const malade = { auteurEst: { diseases: [{ ...garanti(contractDisease(maladie.id, undefined, CATALOGUES[coeur]), maladie.id, 'maladie'), phase: 'active' as const }] } };
+    const essuyer: GameOp[] = [{ op: 'suppressSymptom', symptom: { id: 'ecoulement-oculaire' }, durationRounds: 3 }] as GameOp[];
+    const atteint = face(coeur, malade);
+    syncDerivedConditions(atteint.auteur, atteint.cat);
+    expect(spellActionValue(atteint.auteur, sortDe(essuyer), { kind: 'self' }, atteint.ctx())).toBeGreaterThan(0);
+    expect(surSoi(essuyer)).toBeCloseTo(0);
   });
 
   it('l’immunité à des Dégâts, la sévérité d’une arme et une charge plus rude valent', () => {
