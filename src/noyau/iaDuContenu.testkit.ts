@@ -36,6 +36,7 @@ import { donnerUnTourNeuf, ouvrirLeCombat, poser } from './combatDeTest.testkit'
 import { aiTurnLog, applyCast, buildAiInput, clearAiTurnLog } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';
+import type { Jeu } from './etat';
 import { inBattleId, tientLeTour } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import type { Scene } from './monde/scene';
@@ -98,8 +99,10 @@ function situationsSous(cat: Catalogue) {
   const vents = collectionDuCatalogue('domains', cat).map((d) => ({ id: 'focalisation', spec: d.id, characteristic: 'force-mentale' as const, advances: 30 }));
   const competences = [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 30 }, { id: 'priere', characteristic: 'sociabilite' as const, advances: 30 },
-    { id: 'focalisation', characteristic: 'force-mentale' as const, advances: 30 }, ...vents,
+    { id: 'focalisation', characteristic: 'force-mentale' as const, advances: 30 }, { id: 'emprise-sur-les-animaux', characteristic: 'force-mentale' as const, advances: 30 }, ...vents,
   ];
+  /** Les mêmes Compétences, qu'un bonus sert encore. */
+  const aguerris = competences.map((x) => ({ ...x, advances: 15 }));
   const arsenal = collectionDuCatalogue('trappings', cat).filter((t) => t.categorie === 'melee' || t.categorie === 'distance');
   const armeDeForme = (formes: readonly string[]): string => garanti(arsenal.find((t) => t.shape && formes.includes(t.shape.id)), formes.join(), 'arme de cette forme').id;
   const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, formes: readonly string[], over: SurchargeDeCombattant = {}): Combatant => {
@@ -125,10 +128,10 @@ function situationsSous(cat: Catalogue) {
     return c;
   };
   /** `c` en lanceur vêtu de cuir, qui focalise un Sort de Nécromancie. */
-  const lanceur = (c: Combatant): Combatant => {
+  const lanceur = (c: Combatant, acquises = aguerris): Combatant => {
     const sort = garanti(sortsDuCombat(cat).find((s) => s.domainId?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
     c.items = [...c.items!, { ...garanti(itemFromTrappingById('veste-de-cuir', idsDeTest, undefined, undefined, cat), 'veste-de-cuir', 'armure'), equipped: true }];
-    c.skills = competences;
+    c.skills = acquises;
     c.spells = [sort.id];
     c.focus = { spell: sort.id, dr: 1 };
     recomputeLoadout(c, cat);
@@ -137,7 +140,7 @@ function situationsSous(cat: Catalogue) {
   /** `c` en prêtre vêtu de métal, qui connaît une Bénédiction. */
   const pretre = (c: Combatant): Combatant => {
     c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }];
-    c.skills = competences;
+    c.skills = aguerris;
     c.spells = ['benediction-de-bataille'];
     recomputeLoadout(c, cat);
     return c;
@@ -147,6 +150,8 @@ function situationsSous(cat: Catalogue) {
   const nomme = (e: Exigences, c: Combatant): Combatant => ({ ...c, groups: [...c.groups ?? [], ...e.groupes], traits: [...c.traits ?? [], ...e.traits.map((id) => ({ id }))] });
   const auContact = (a: Combatant, b: Combatant, ...reste: Combatant[]) => { engage(a, b); return [a, b, ...reste]; };
   const vise = (e: Exigences): SurchargeDeCombattant => ({ groups: [...new Set(['mort-vivant', 'demon', ...e.groupes])], traits: [{ id: 'mort-vivant' }, { id: 'demoniaque', value: 8 }, ...e.traits.map((id) => ({ id }))], corruption: 3 });
+  const BETE: SurchargeDeCombattant = { groups: ['bete'], characteristics: { ...PROFIL, intelligence: 10, 'force-mentale': 15 } };
+  const cache = (forme: 'invisible' | 'leurre'): SurchargeDeCombattant => ({ activeEffects: [{ label: forme, bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'inapercu', forme }] }] });
   const situations = {
     allieBlesse: (e) => [porteur(e), blesse(allie(3, 6), 2, COND.hemorragique, COND.empoisonne), adversaire(1, 10, 5)],
     groupeADistance: (e) => [porteur(e), allie(2, 7), adversaire(1, 9, 5), adversaire(2, 9, 6), adversaire(3, 10, 5)],
@@ -157,20 +162,40 @@ function situationsSous(cat: Catalogue) {
     porteurBlesse: (e) => [blesse(porteur(e), 4, COND.hemorragique, COND.empoisonne), allie(2, 7), adversaire(1, 8, 5)],
     vises: (e) => [porteur(e), allie(2, 7), adversaire(1, 9, 5, vise(e)), adversaire(2, 9, 6, vise(e)), adversaire(3, 10, 5, vise(e))],
     visesAuContact: (e) => auContact(porteur(e), adversaire(1, 4, 5, vise(e)), adversaire(2, 4, 4, vise(e))),
-    adversaireLanceur: (e) => [porteur(e), allie(2, 7), lanceur(adversaire(1, 8, 5))],
+    adversaireLanceur: (e) => [porteur(e), allie(2, 7), lanceur(adversaire(1, 8, 5), competences)],
     allieCritique: (e) => [porteur(e), blesse({ ...allie(3, 6), criticalWounds: 2 }, 0, COND.aTerre), adversaire(1, 10, 5)],
     adversairePresqueVaincu: (e) => [porteur(e), blesse(adversaire(1, 8, 5), 1, COND.aTerre)],
     tireurs: (e) => [porteur(e, {}, ARC), pion('allie', 'ennemi', 2, 7, ARC), pion('adversaire-1', 'heros', 9, 5, ARC)],
     allieLanceur: (e) => [porteur(e), lanceur(allie(3, 6)), adversaire(1, 8, 5)],
     porteurDesarme: (e) => auContact(desarme(porteur(e)), adversaire(1, 4, 5), allie(1, 7)),
-    adversaireEthere: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'ethere' }] }), allie(1, 7)),
+    adversaireEthere: (e) => auContact(porteur(e), adversaire(1, 4, 5, { groups: ['mort-vivant', 'morts-vivants-etheres'], traits: [{ id: 'ethere' }] }), allie(1, 7)),
     nommesDesDeuxCamps: (e) => auContact(nomme(e, porteur(e)), nomme(e, adversaire(1, 4, 5)), nomme(e, blesse(allie(3, 6), 4, COND.hemorragique))),
     petitNomme: (e) => [porteur(e), { ...nomme(e, adversaire(1, 5, 5)), size: 'petite' }],
     enFile: (e) => [porteur(e), adversaire(1, 6, 5), adversaire(2, 7, 5)],
     seulContreTous: (e) => [porteur(e), ...[[6, 4], [6, 5], [6, 6], [7, 4], [7, 5], [7, 6]].map(([x, y], n) => adversaire(n + 1, x, y))],
     adversairePretre: (e) => [porteur(e), allie(2, 7), pretre(adversaire(1, 5, 5))],
-    allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true }, adversaire(1, 10, 5)],
+    allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true, deces: {} } as Combatant, adversaire(1, 10, 5)],
     allieEffraye: (e) => { const a = allie(3, 6); a.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 1, active: true }, { type: PSY.animosite, active: true }]; return [porteur(e), a, adversaire(1, 10, 5)]; },
+    beteAuContact: (e) => auContact(porteur(e), { ...nomme(e, adversaire(1, 4, 5, BETE)), size: 'petite' }, allie(1, 7)),
+    corrompuAuContact: (e) => auContact(porteur(e), adversaire(1, 4, 5, { corruption: 4 }), allie(1, 7)),
+    lanceursAuContact: (e) => auContact(porteur(e), desarme(lanceur(adversaire(1, 4, 5), competences)), desarme(lanceur(allie(3, 6)))),
+    porteurLanceur: (e) => [desarme(lanceur(porteur(e))), adversaire(1, 8, 5)],
+    porteurPretre: (e) => [desarme(pretre(porteur(e))), adversaire(1, 8, 5)],
+    alliePretre: (e) => [porteur(e), desarme(pretre(allie(3, 6))), adversaire(1, 8, 5)],
+    allieAsphyxie: (e) => [porteur(e), allie(3, 6, { activeEffects: [{ label: 'fumée', bonus: 0, duration: { scale: 'rounds', left: 6 }, suffocates: true }] }), adversaire(1, 10, 5)],
+    allieExtenue: (e) => [porteur(e), blesse(allie(3, 6), 10, COND.extenue), adversaire(1, 8, 5)],
+    porteurExtenue: (e) => [blesse(porteur(e), 10, COND.extenue), adversaire(1, 8, 5)],
+    adversaireFortune: (e) => [porteur(e), allie(2, 7), adversaire(1, 6, 5, { fortune: 2, career: 'noble', careerLevel: 4 })],
+    adversaireInvisible: (e) => auContact(porteur(e), nomme(e, adversaire(1, 4, 5, cache('invisible'))), adversaire(2, 9, 8), allie(1, 7)),
+    adversaireLeurre: (e) => auContact(porteur(e), adversaire(1, 4, 5, cache('leurre')), adversaire(2, 9, 8), allie(1, 7)),
+    beteADistance: (e) => [porteur(e), allie(2, 7), { ...nomme(e, adversaire(1, 9, 5, BETE)), size: 'petite' }],
+    incantateursAuContact: (e) => auContact(porteur(e), pretre(adversaire(1, 4, 5)), lanceur(adversaire(2, 4, 4), competences), allie(1, 9)),
+    adversaireExpert: (e) => auContact(porteur(e), adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 70 } }), allie(1, 7)),
+    adversaireNocturne: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'vision-nocturne' }] }), allie(3, 6)),
+    adversaireFrenetique: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'frenesie' }] }), allie(1, 7)),
+    adversaireTombe: (e) => auContact(porteur(e), blesse(adversaire(1, 4, 5, { criticalWounds: 2 }), 0, COND.aTerre), allie(1, 7)),
+    allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', location: 'jambeG', severity: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
+    allieAgonisant: (e) => [porteur(e), blesse(allie(3, 6, { criticalWounds: 5 }), 0, COND.aTerre, COND.inconscient, COND.hemorragique), adversaire(1, 9, 5)],
   } satisfies Record<string, Situation>;
   /** Les autres Compétences, qu'aucune situation de sort ne donne au porteur. */
   const savoirs = collectionDuCatalogue('skills', cat).filter((k) => !competences.some((c) => c.id === k.id)).map((k) => ({ id: k.id, characteristic: k.characteristic, advances: 30 }));
@@ -185,31 +210,37 @@ function supportDeFrappe(sort: SpellData, cat: Catalogue) {
 /** Ce qu'exige `sort` : le premier Talent d'`ouvreurs` qui l'ouvre, ou de quoi le frapper sur son support, et ce que ses
  *  effets et sa cible nomment. */
 function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeLanceur>, cat: Catalogue): Exigences {
-  const ouvreur = ouvreurs.find(({ ouvre }) => ouvre.some((t) => talentOuvre(t, sort, cat)));
   const lecture = supportDeFrappe(sort, cat)?.lecture;
   const outillage = lecture?.outillage;
   const conditions = ['condition', 'qui', 'conditionDeLancement', 'affects'].flatMap((cle) => valeursDuChamp(sort, cle)) as Condition[];
+  const duChaos = conditions.flatMap((c) => (c.kind === 'casterChaosDomain' ? [c.is] : []))[0];
+  const ouvrent = ouvreurs.filter(({ ouvre }) => ouvre.some((t) => talentOuvre(t, sort, cat)));
+  const ouvreur = (duChaos ? ouvrent.find(({ talent }) => talent.spec === duChaos) : undefined) ?? ouvrent[0];
   const lus = (nature: 'group' | 'trait'): string[] => [...new Set(conditions.flatMap((c) => portesParLaCondition(c, nature)))];
   return {
     talents: [...(ouvreur ? [ouvreur.talent] : []), ...(lecture ? [{ talentId: lecture.talent.id, times: 1 }] : [])],
     skills: lecture ? [{ ...lecture.skill, characteristic: 'dexterite', advances: 40 }] : [],
     outils: (outillage?.metiers ?? []).map((spec) => garanti(collectionDuCatalogue('trappings', cat).find((o) => sertLeMetier({ id: o.id }, outillage!.role, { id: 'metier', spec }, cat)), spec, 'outils du métier').id),
     formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[],
-    groupes: [...valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[], ...lus('group')], traits: lus('trait'),
+    groupes: [...valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[], ...lus('group'),
+      ...valeursDuChamp(sort.effects, 'arg').filter((g) => collectionDuCatalogue('groups', cat).some(({ id }) => id === g)) as string[]], traits: [...lus('trait'), ...(sort.target?.kind === 'bete' ? sort.target.traits : [])],
     siens: [sort.target && 'affects' in sort.target ? sort.target.affects : undefined, ...valeursDuChamp(sort.effects, 'parmi') as Condition[]].flatMap((c) => portesParLaCondition(c, 'group')),
   };
 }
 
-/** Le site où `sort` se lance, sur la scène `scene` : le milieu qu'exige sa Condition de lancement, et son support posé à côté
- *  du porteur. */
-function siteDuSort(scene: Scene, sort: SpellData, cat: Catalogue): Scene {
-  const exiges = valeursDuChamp(sort.conditionDeLancement, 'est').flat();
+/** Le site où `sort` se lance, sur la scène `scene` : la région du milieu qu'exigent ses Conditions, où se tient la compagnie,
+ *  son support posé à côté du porteur, et l'allié, sa bête quand il en vise une. */
+function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, sort: SpellData, cat: Catalogue): Pick<Jeu, 'scene' | 'worldMap' | 'compagnies' | 'possessions'> {
+  const exiges = valeursDuChamp([sort.conditionDeLancement, sort.effects], 'est').flat();
   const milieu = collectionDuCatalogue('milieux', cat).find((m) => exiges.includes(m.id));
   const support = supportDeFrappe(sort, cat);
+  const region = { id: 'region', label: 'Région', ...(milieu ? { milieux: [milieu.id] } : {}) };
   return {
-    ...scene, ...(milieu ? { milieux: [milieu.id] } : {}),
-    ...(support ? { entities: [{ id: support.id, kind: 'prop', decor: { id: support.id }, pos: { x: 2, y: 5 } }] } : {}),
-  } as Scene;
+    scene: { ...scene, ...(support ? { entities: [{ id: support.id, kind: 'prop', decor: { id: support.id }, pos: { x: 2, y: 5 } }] } : {}) } as Scene,
+    worldMap: { id: 'carte', label: 'Carte', routes: [], regions: [region], places: [{ id: 'site', label: 'Site', scene: { id: scene.id }, region: { id: region.id } }] } as unknown as Jeu['worldMap'],
+    possessions: sort.target?.kind === 'bete' ? [{ uid: 'allie', ownerId: PORTEUR, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] as unknown as Jeu['possessions'] : [],
+    compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu: 'site' } as unknown as typeof c.position } : c)),
+  };
 }
 
 /** Le porteur `c`, sa réserve de Focalisation du Sort `sort` faite. */
@@ -218,7 +249,7 @@ const pret = (c: Combatant, sort: SpellData): Combatant => ({ ...c, focus: { spe
 /** Une entrée du catalogue que l'IA ne sert dans aucune situation ; `offerte` : elle lui était ouverte dans l'une. */
 export interface NonServie { id: string; offerte: boolean }
 
-/** Propose à l'IA chaque sort de `sorts`, seul connu du porteur, dans chaque situation jusqu'à la première où il pèse
+/** Propose à l'IA chaque sort de `sorts`, seul offert à sa décision, dans chaque situation jusqu'à la première où il pèse
  *  dans la décision (`consumeAiRanking`). Rend les sorts qui n'y pèsent jamais, ceux dont une décision a changé l'état du jeu (`ecarts`) et
  *  celles qui ont levé (`leves`). */
 export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonServis: NonServie[]; ecarts: string[]; leves: string[] } {
@@ -227,9 +258,13 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
   const durable = sortDurable(cat);
   const poses: Pose[] = [
     ...Object.entries(situations).map(([nom, situation]) => ({ nom, situation })),
-    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre', 'allieLanceur', 'petitNomme', 'nommesDesDeuxCamps', 'seulContreTous', 'adversairePretre', 'allieMort'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
+    ...(['adversairePresqueVaincu', 'visesAuContact', 'allieATerre', 'allieLanceur', 'petitNomme', 'nommesDesDeuxCamps', 'seulContreTous', 'adversairePretre', 'allieMort', 'contact', 'lanceursAuContact', 'incantateursAuContact', 'adversaireTombe', 'beteADistance', 'allieMutile', 'allieAgonisant', 'porteurLanceur', 'porteurPretre', 'adversaireEthere'] as const).map((nom) => ({ nom: `${nom}, réserve faite`, situation: situations[nom], reserve: true as const })),
     { nom: 'allieSousUnSort', situation: situations.groupeADistance, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
+    { nom: 'allieAuContactSousUnSort', situation: situations.allieEffraye, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'dansLeNoir', situation: situations.contact, scene: { ambientLight: 'tenebres' } },
+    { nom: 'nocturneDansLeNoir', situation: situations.adversaireNocturne, scene: { ambientLight: 'tenebres' } },
+    { nom: 'dansLaPenombre', situation: situations.contact, scene: { ambientLight: 'nuit' } },
+    { nom: 'dansLaPenombre, réserve faite', situation: situations.contact, scene: { ambientLight: 'nuit' }, reserve: true },
   ];
   const ouvreurs = talentsDeLanceur(cat);
   const nonServis: NonServie[] = [];
@@ -241,10 +276,10 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
     const sert = ({ nom, situation, reserve, preparer, scene }: Pose): boolean => {
       const [moi, ...autres] = situation(exigences);
       for (const c of [moi, ...autres]) if (c.kind === moi.kind) c.groups = [...c.groups ?? [], ...exigences.siens];
-      const connu = { ...moi, spells: [sort.id] };
+      const connu = { ...moi, spells: [...moi.spells ?? [], sort.id] };
       banc.actions.ensemencerLeTirage(GRAINES[0]);
       poser(banc, [reserve && sort.cn ? pret(connu, sort) : connu, ...autres], PORTEUR);
-      banc.setState((s) => ({ scene: siteDuSort({ ...s.scene!, ...scene }, sort, cat) }));
+      banc.setState((s) => siteDuSort(s, { ...s.scene!, ...scene }, sort, cat));
       preparer?.();
       const avant = etatVivant(banc);
       let pese = false;
@@ -274,9 +309,8 @@ interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Part
 
 const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 
-/** Un sort offensif à durée du catalogue, que subit un allié. */
-const sortDurable = (cat: Catalogue): SpellData => garanti(
-  sortsDuCombat(cat).find((x) => spellIsOffensive(x, cat) && x.target?.kind === 'count' && x.duration?.kind === 'rounds' && !x.missile), 'durable', 'sort offensif à durée');
+/** Le sort à durée qui détourne l'allié qui le subit. */
+const sortDurable = (cat: Catalogue): SpellData => garanti(sortsDuCombat(cat).find((x) => x.id === 'consentement'), 'consentement', 'sort offensif à durée');
 
 /** L'état du jeu en JSON, hors du catalogue de la partie. */
 function etatVivant(banc: Banc): string {

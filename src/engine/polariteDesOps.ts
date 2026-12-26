@@ -189,7 +189,7 @@ function effetParRelation(flow: SpellData['effects']): boolean {
   return couvertes.has('allie') && couvertes.has('adversaire');
 }
 
-/** Le sort tel que le vit qui se tient dans sa zone : ses passifs, ce qu'elle joue à sa traversée ou à chaque Round et l'arrêt d'une
+/** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée ou à chaque Round et l'arrêt d'une
  *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
   const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
@@ -202,8 +202,9 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
   const { si, test } = o.barriere ?? {};
   const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
+  const clarte: GameOp[] = typeof o.lumiere === 'object' ? [{ op: 'light', radiusM: o.lumiere.radiusMeters }] : [];
   const etapes: Flow[] = [
-    ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []),
+    ...surLui([...clarte, ...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []),
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];
   if (!etapes.length) return [];

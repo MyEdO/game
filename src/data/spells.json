@@ -6187,7 +6187,8 @@
       "span": "radius",
       "meters": {
         "bonusOf": "force-mentale"
-      }
+      },
+      "excludesCaster": true
     },
     "duration": {
       "kind": "instant"
@@ -43932,7 +43933,8 @@
                   "type": {
                     "id": "peur"
                   },
-                  "indice": 1
+                  "indice": 1,
+                  "source": "caster"
                 }
               ]
             }
