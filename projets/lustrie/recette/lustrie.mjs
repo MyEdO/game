@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { CAPTURES, choisirSurLaCarte, entrer, joueAuPilote, page, polices, recette } from './commun.mjs';
 
-/** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés en ouvre plus de cent. */
-const GESTES_AU_PLUS = 180;
+/** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés, où chaque dé se lance, en ouvre près de deux
+ *  cents. */
+const GESTES_AU_PLUS = 400;
 
 const graines = await joueAuPilote('graines');
 await recette('lustrie', async (navigateur) => {
