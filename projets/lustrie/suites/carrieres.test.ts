@@ -25,6 +25,7 @@ import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
+import { tableTotale } from '../../../src/lib/tableTotale';
 
 /** La graine de la partie, celle des brouillons de ses héros, et la première qu'essaie l'expédition (`lExpedition`). */
 const GRAINE = 5;
@@ -156,7 +157,7 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
  *  `etapes` : l'état à la fin de chaque Étape de l'employeur (`Partie.abonner`). */
 function suivreLExpedition(graine: number) {
   const x = ouvrir(graine);
-  const heros = Object.fromEntries(SUIVANTS.map((qui, rang) => [qui, leverLeHeros(x, EXPEDITION[qui].carriere, rang)])) as Record<Suivant, string>;
+  const heros = tableTotale(SUIVANTS, (qui, rang) => leverLeHeros(x, EXPEDITION[qui].carriere, rang));
   const ids = SUIVANTS.map((qui) => heros[qui]);
   const cies = SUIVANTS.map((qui) => {
     jouer(x, 'mettreEnReserve', heros[qui]);
