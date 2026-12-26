@@ -28,7 +28,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
-import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
@@ -201,14 +201,19 @@ const cleDuPlateau = (conteneur: HTMLElement): string => {
 };
 
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
- *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
-function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
+ *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`), dont l'écran peint lui-même
+ *  l'image s'il n'en veut pas le dessin (`dessine`). */
+function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined, dessine: boolean): SolDuCombat {
   avant?.demonter?.();
   if (terrain.libre) {
     if (!avant?.libre) conteneur.innerHTML = `${CALQUES_DU_SOL}<div class="pions"></div>`;
     return villeVueDeHaut(terrain);
   }
   const plateau = dessinerLePlateau(terrain);
+  if (!dessine) {
+    if (!avant || avant.libre) conteneur.innerHTML = '<div class="pions"></div>';
+    return plateau;
+  }
   const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
   const svg = auxIdsPropres(plateau.svg, cleDuPlateau(conteneur));
   if (sol) reposerLeSol(sol, svg);
@@ -240,11 +245,11 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
- *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas): SolDuCombat {
+ *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; rend le sol posé. */
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true } = {}): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
-    plateau = poserLeSol(conteneur, pas.terrain, plateau);
+    plateau = poserLeSol(conteneur, pas.terrain, plateau, dessine);
     dessines.set(conteneur, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
@@ -916,7 +921,8 @@ function viserLeSol(ev: MouseEvent | null) {
 const PRES_DU_POINT = 0.4;
 
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
- *  même point le joue. Sur un sol en cases, la case se dit au survol et le clic y marche ; le toucher, de même. */
+ *  même point le joue. Sur un sol en cases, la case se dit au survol, la zone en pose s'y montre
+ *  (`montrerLaZone`), et le clic la joue ; le toucher, de même. */
 function suivreLeCurseur(champ: HTMLElement) {
   let dernier: PointerEvent | null = null, touchee: Element | null = null;
   const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
@@ -929,6 +935,10 @@ function suivreLeCurseur(champ: HTMLElement) {
       if (ici && auSol()) viserLeSol(ici);
     });
     dernier = ev;
+  });
+  champ.addEventListener('mouseover', (ev) => {
+    const partie = enCours?.scene === scene && !plateau?.libre ? enCours.vivant?.partie : undefined;
+    if (partie) montrerLaZone($('.plateau'), partie.partie.etat(), (ev.target as Element).closest<HTMLElement | SVGElement>('.plateau [data-jeu]'));
   });
   champ.addEventListener('pointerleave', (ev) => {
     dernier = null;

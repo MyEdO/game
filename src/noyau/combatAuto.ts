@@ -71,9 +71,9 @@ type RangeeReactive = RangeeDeFenetre & { declared?: string };
  *  fermée), et le drive d'auto-cadence qui la résout (`stepWindowDrive` ; absent : l'étape garde le sien). */
 interface FenetreReactive { flux: FlowKey; rangees: (s: Jeu) => readonly RangeeReactive[] | undefined; drive?: readonly GesteDuJeu[] }
 
-/** Les verbes généraux qu'offre un jet où la Psychologie se joue, le Test de scène et la bande (LDB 17 l.59) : leurs
- *  valeurs se règlent à `fenetreDeDetermination`. */
-export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
+/** Les verbes généraux qu'offre un jet où la Détermination se dépense : le Test de scène et la bande où la Psychologie se joue
+ *  (LDB 17 l.59), le Test étendu (HEPG 45 l.73) ; leurs valeurs se règlent à `fenetreDeDetermination`. */
+export const VERBES_DE_LA_DETERMINATION = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
 
 /** Les verbes généraux qu'offre le Test de sortie d'un État : la Détermination du porteur et le soin d'un compagnon, leurs
  *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
@@ -97,8 +97,8 @@ export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: Flo
       { flux: 'opposition', rangees: (s) => s.pendingCastOpposition?.participants, drive: [{ verbe: 'jetLancer', flux: 'opposition' }, { verbe: 'jetValider', flux: 'opposition' }] },
     ],
   },
-  test: { flux: 'test', verbes: VERBES_DU_JET_PSY },
-  testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds },
+  test: { flux: 'test', verbes: VERBES_DE_LA_DETERMINATION },
+  testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds, verbes: VERBES_DE_LA_DETERMINATION },
   desengagement: {
     flux: 'desengagement',
     reactives: [{ flux: 'fuite', rangees: (s) => s.pendingDisengage?.fuir?.participants.map((p) => ({ id: p.id, interactive: p.interactive, result: p.kind === 'backstab' ? p.result : p.jet })), drive: [{ verbe: 'jetLancer', flux: 'fuite' }, { verbe: 'jetValider', flux: 'fuite' }] }],
@@ -217,7 +217,7 @@ const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteD
  *  jet qui la joue (`flux`). Record total : une interaction neuve nomme ses gestes. */
 export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { gestes: readonly GesteDuJeu[]; pid: (e: CascadeStep) => string | undefined; reglage?: (e: CascadeStep) => Reglage; flux?: FlowKey }> = {
   jet: joueePar('cascade', VERBES_DU_TEST_DE_SORTIE),
-  batch: joueePar('cascadeEnBande', VERBES_DU_JET_PSY),
+  batch: joueePar('cascadeEnBande', VERBES_DE_LA_DETERMINATION),
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   quantite: regleePar('quantite', reglageDeLaQuantite),

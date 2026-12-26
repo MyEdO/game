@@ -3,7 +3,7 @@
  * portée. DPG 28 l.19, l.23 ; DPG 29 l.21, l.52-58 ; #7421
  */
 import { sourceDeLaGraine } from './rollSeam';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
@@ -12,6 +12,7 @@ import { M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { battleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
@@ -148,6 +149,66 @@ describe('décoller et se poser', () => {
   });
 });
 
+describe('prendre et perdre de l’altitude (DPG 28 l.19 ; EER 014 l.45, l.109)', () => {
+  const GESTES = ['prendre-de-l-altitude', 'perdre-de-l-altitude'];
+  const M_EN_PIEDS = 18;
+  const aBord = (altitude: number, critiques = 0) => {
+    lancer({ side: 'allie', altitude });
+    lu(COQUE).critEntriesSuffered = Array.from({ length: critiques }, () => 'ballon-aerien');
+    aLui(PILOTE);
+  };
+  const apres = (altitude: number, geste: 'prendreDeLAltitude' | 'perdreDeLAltitude', critiques = 0) => {
+    aBord(altitude, critiques);
+    const des = vi.spyOn(battleRng(), 'int');
+    g()[geste]();
+    expect(des, 'aucun Test').not.toHaveBeenCalled();
+    des.mockRestore();
+    return lu(COQUE).altitude;
+  };
+
+  it('le pilote monte et descend de tout son Mouvement, sans Test, avec son équipage ; il garde son Action', () => {
+    aBord(100);
+    expect(offresDe(GESTES)).toEqual(GESTES);
+    expect(apres(100, 'perdreDeLAltitude')).toBe(100 - M_EN_PIEDS);
+    expect(apres(85, 'prendreDeLAltitude')).toBe(85 + M_EN_PIEDS);
+    expect(altitudes()).toEqual([103, 103, 103]);
+    expect(g().battle).toMatchObject({ acted: false });
+    expect(g().battle!.movementUsed).toBeGreaterThan(0);
+    expect(offresDe(GESTES), 'le Mouvement est pris').toEqual([]);
+    g().prendreDeLAltitude();
+    expect([g().refus?.raison, lu(COQUE).altitude]).toEqual([{ motif: 'movementStarted' }, 103]);
+  });
+
+  it('le plafond en vigueur borne la montée, l’altitude où l’on s’écrase borne la descente', () => {
+    expect(apres(1990, 'prendreDeLAltitude')).toBe(2000);
+    expect(apres(1490, 'prendreDeLAltitude', 1)).toBe(1500);
+    expect(apres(80, 'perdreDeLAltitude')).toBe(66);
+  });
+
+  it('au bout de sa course, le geste n’est pas offert, et son refus se dit', () => {
+    for (const [altitude, critiques, geste, offerts, motif] of [
+      [2000, 0, 'prendreDeLAltitude', ['perdre-de-l-altitude'], 'altitudeAuPlusHaut'],
+      [500, 3, 'prendreDeLAltitude', ['perdre-de-l-altitude'], 'altitudeAuPlusHaut'],
+      [66, 0, 'perdreDeLAltitude', ['prendre-de-l-altitude'], 'altitudeAuPlusBas'],
+    ] as const) {
+      aBord(altitude, critiques);
+      expect(offresDe(GESTES)).toEqual(offerts);
+      g()[geste]();
+      expect([g().refus?.raison, lu(COQUE).altitude, g().battle!.movementUsed]).toEqual([{ motif, qui: 'Appareil' }, altitude, 0]);
+      expect(humanizeRefus(g().refus!.raison, g().catalogue)).toMatch(/^Appareil ne peut pas (monter|descendre) plus (haut|bas)/);
+    }
+  });
+
+  it('ni au sol, ni à qui ne pilote pas', () => {
+    lancer({ side: 'allie' });
+    aLui(PILOTE);
+    expect(offresDe(GESTES)).toEqual([]);
+    lancer({ side: 'allie', altitude: 100 });
+    aLui(SERVANT);
+    expect(offresDe(GESTES)).toEqual([]);
+  });
+});
+
 /** Le chasseur du groupe, arc en main, sait piloter ; `vehicule` vide l'attend au sol à côté de lui. */
 function pilote(vehicule = 'gyrocoptere'): string {
   const chasseur = abattreLeDirigeable.construire(idsDeTest, catalogueDuBanc()).party[2];
@@ -216,12 +277,33 @@ describe('mener un appareil au combat', () => {
     expect(abscisse()).toBe(x);
   });
 
-  it('un Test raté rend moins que la distance choisie ; hors de ses bornes, elle ne se règle pas', () => {
+  /** Les jets que la fenêtre offre, et ce qu'elle dit de la manœuvre. */
+  const enFenetre = () => {
+    const zones = zonesDeLEcran(g(), projeter(g(), 0, 0, { autres: 9, offres: 9, cibles: 9, gestes: 9, entites: 9 }), fenetreADessiner(g()), null, null, []);
+    return [jetsEnVue(g()).flatMap((j) => j.lignes).length, Object.values(zones).flat().flatMap((e) => (e.type === 'ligne' && e.id.startsWith('manoeuvre/') ? [[e.id, e.texte]] : []))];
+  };
+  const testsDits = () => g().battle!.log.filter(({ entree }) => entree.sorte === 'testDEquipage').length;
+
+  it('jusqu’à son Mouvement, aucun jet et toute la distance ; au-delà, le Test de la pointe. DPG 28 l.19-21 ; DPG 21 l.31', () => {
     const id = enVol();
-    manoeuvrer(id, 20, 99);
-    expect(abscisse()).toBeGreaterThan(22);
-    expect(abscisse()).toBeLessThan(32);
+    g().manoeuvrerLeNavire(id);
+    expect(enFenetre()).toEqual([0, [['manoeuvre/sansTest', 'Sans Test : l’appareil vire et avance de 20 mètres.']]]);
+    const des = vi.spyOn(battleRng(), 'int');
+    g().jetValider('manoeuvreDuNavire');
+    expect(des).not.toHaveBeenCalled();
+    des.mockRestore();
+    expect([abscisse(), testsDits(), g().pendingShipManeuver]).toEqual([32, 0, null]);
     roundSuivant(id);
+    g().manoeuvrerLeNavire(id);
+    g().jetRegler('manoeuvreDuNavire', 'distance', 22);
+    expect(enFenetre()).toEqual([1, [['manoeuvre/pointe', expect.stringContaining('Pointe de vitesse')]]]);
+    lesDesA(1, 11, () => g().jetLancer('manoeuvreDuNavire', id));
+    g().jetValider('manoeuvreDuNavire');
+    expect([abscisse(), testsDits()]).toEqual([43, 1]);
+  });
+
+  it('hors de ses bornes, la distance ne se règle pas', () => {
+    const id = enVol();
     g().manoeuvrerLeNavire(id);
     for (const horsBornes of [-2, 102, 3.5]) g().jetRegler('manoeuvreDuNavire', 'distance', horsBornes);
     expect(g().pendingShipManeuver?.distance).toBe(20);
@@ -440,12 +522,37 @@ describe('le tour d’un appareil ennemi', () => {
   const etat = () => ({ x: lu(COQUE).pos!.x, altitude: lu(COQUE).altitude });
 
   it('le groupe à portée des arbalètes de son bord : il tient sa place, en vol, et l’arbalétrier tire', () => {
-    lancer({ altitude: 60, x: 24 });
+    lancer({ altitude: 100, x: 24 });
     tour();
-    expect(etat()).toEqual({ x: 24, altitude: 60 });
+    expect(etat()).toEqual({ x: 24, altitude: 100 });
     aLui(SERVANT);
     runEnemyAI(banc.getState, banc.setState, SERVANT);
     expect(g().battle!.tourEnCours?.suite?.geste, 'le tir déclaré').toMatchObject({ kind: 'frappe', cibleId: heros().id });
+  });
+
+  it('qu’une perte écraserait, il remonte de son Mouvement s’il n’a pas de manœuvre à faire, et son plafond le borne', () => {
+    const remonte = (altitude: number, critiques = 0) => {
+      lancer({ altitude, x: 24 });
+      lu(COQUE).critEntriesSuffered = Array.from({ length: critiques }, () => 'ballon-aerien');
+      tour();
+      expect(etat().x).toBe(24);
+      return etat().altitude;
+    };
+    expect([60, 85, 86].map((altitude) => remonte(altitude))).toEqual([78, 103, 86]);
+    expect(remonte(60, 4), 'aucun plafond').toBe(60);
+    lancer({ altitude: 60, x: 2 });
+    tour();
+    expect(etat().altitude, 'le Mouvement est pris par l’approche').toBe(60);
+  });
+
+  it('accolé à un appareil adverse, il garde son altitude', () => {
+    const bord = (altitude: number) => {
+      lancer({ altitude: 60, x: 24 });
+      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'autre', { x: 27, y: 8 }, sourceDeLaGraine), kind: 'heros', altitude });
+      tour();
+      return etat().altitude;
+    };
+    expect([bord(60), bord(90)]).toEqual([60, 78]);
   });
 
   it('il juge sa portée de bord à bord : à soixante mètres d’une grande coque, il tient sa place', () => {
@@ -569,16 +676,15 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
     expect(desDeux(jet, 70, ['moteur-aerien'])).toEqual({ joueur: { avance, altitude }, ennemi: { avance, altitude }, dit: [[dr, reussi]] });
   });
 
-  it('un pilote affecté à un autre rôle que la barre rate sa pointe', () => {
+  it('le pilote jette sa pointe, quel que soit le rôle qu’on lui a affecté', () => {
     const id = enPointe();
     lu(id).shipRole = 'mousse';
     expect(pousser(id, LONG, 11)).toEqual([]);
-    expect([abscisse(), lu(COQUE).altitude]).toEqual([15, 200]);
+    expect([abscisse(), lu(COQUE).altitude]).toEqual([55, 200]);
   });
 
-  it('une distance ordinaire ratée de quatre DR ne coûte aucune altitude', () => {
-    expect(pousser(enPointe(), 20, 81)).toEqual([]);
-    expect([abscisse(), lu(COQUE).altitude]).toEqual([14, 200]);
+  it('le groupe et l’ennemi font une distance ordinaire entière, sans jet, quel que soit le dé', () => {
+    expect(desDeux(100, 20)).toEqual({ joueur: { avance: 20, altitude: 200 }, ennemi: { avance: 20, altitude: 200 }, dit: [] });
   });
 
   it('elle s’arrête au bord de la carte', () => {
@@ -613,12 +719,13 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
       g().manoeuvrerLeNavire(id);
       g().jetRegler('manoeuvreDuNavire', 'distance', metres);
       lesDesA(1, 11, () => g().jetLancer('manoeuvreDuNavire', id));
-      const ligne = jetsEnVue(g())[0].lignes[0] as { jet: { dr: number }; modsDR?: { label: string; dr: number }[] };
+      const [ligne] = jetsEnVue(g()).flatMap((j) => j.lignes) as { jet: { dr: number }; modsDR?: { label: string; dr: number }[] }[];
+      if (!ligne) return null;
       return [ligne.jet.dr, ligne.modsDR?.map((m) => [m.label, m.dr])];
     };
     expect(jet(LONG, 0)).toEqual([5, undefined]);
     expect(jet(LONG, 2)).toEqual([7, [['Casse-cou', 2]]]);
-    expect(jet(20, 2)).toEqual([5, undefined]);
+    expect(jet(20, 2), 'aucun jet').toBeNull();
   });
 
   describe('l’IA', () => {

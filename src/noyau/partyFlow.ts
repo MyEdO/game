@@ -169,18 +169,17 @@ import {
 } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
-import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
 import {
-  auDomaineDuLancement,
-  eligibleTalent,
+  domaineDuLancement,
   domainesPratiques,
   corruptionDuSort,
   oublierLeSort,
   sortsDuTalent,
   vautUnePrise,
   ecrireLesGrimoires,
+  eligibleTalent,
 } from '../engine/grimoire';
 import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
@@ -191,7 +190,7 @@ import {
   displayLabelForSex,
   refLabel,
   sexeDuPorteur,
-  trappingRefLabel,
+  nomAuDeDeLaDotation,
 } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, niveauVise, niveauxDeCompetence, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -244,8 +243,9 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
-import type { TableStepDef } from './cascade';
+import { purposeDeLaCascadeEnCours, pushStep, type TableStepDef } from './cascade';
 import {
+  choiceStep,
   dieStep,
   idDansLaSequence,
   openSequence,
@@ -311,7 +311,9 @@ import {
   type PlaceDuHeros,
   herosPlaces,
   nommesPlaces,
+  alliesDuHeros,
 } from './compagnies';
+import { nommerALaFondation } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
@@ -1138,15 +1140,14 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
-/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
- *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`) ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ;
+/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`domaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
+ *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`), ou le NI en sous de cuivre (`composant.prixAuNi`). LDB 46 l.113 ; LDB 47 l.309 ;
  *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
-  const auDomaine = auDomaineDuLancement(hero, sp, cat);
-  const prix = entreeDe('domains', auDomaine.domainId?.id, cat)?.composant?.prix;
-  if (prix !== undefined) return toMoney({ brass: prix });
+  const composant = entreeDe('domains', domaineDuLancement(hero, sp, cat), cat)?.composant;
+  if (composant?.prix !== undefined) return toMoney({ brass: composant.prix });
   const ni = garanti(sp.cn, sp.id, 'NI du Sort à composant');
-  if (isSorceryDomain(auDomaine, cat)) return toMoney({ brass: ni });
+  if (composant?.prixAuNi) return toMoney({ brass: ni });
   const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
   if (!ni) return toMoney({ brass: prixSansNi });
   const pistoles = ni * partDuNi;
@@ -1764,6 +1765,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
       net: { ...s.net, ownership },
     });
   }
+  nommerALaFondation(get, set, recrute.id);
   poserLesBiensDuHeros(get, set, recrute);
   poserLesContactsDeDepart(get, set, recrute.id);
   poserLEntrepriseDeDepart(get, set, recrute);
@@ -1792,8 +1794,11 @@ function verserLaRichesse(get: Get, set: Set, heros: Combatant, montant: Money):
 /** Le genre du dé d'une dotation d'un héros engagé. LDB 05 l.574 ; EDOC 16 l.421 ; #7589 */
 const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 
+/** Le genre du choix de l'allié qui disparaît (`perdreUnAllie`). Lustria 83 l.116 */
+const ALLIE_PERDU = 'allieADesigner';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE] as const;
+export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU] as const;
 
 /** Les jets de la dotation `ref`, dans l'ordre où `resoudreLesDotations` les lit : une somme se jette dé par dé, comme la
  *  bourse de la création (`facesDeLaBourse`), un nombre d'objets d'un seul jet ; aucun d'une dotation fixe. LDB 05 l.574-580 */
@@ -1832,7 +1837,7 @@ function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: 
     const grappe = idDansLaSequence(get, `${DOTATION_DE_L_ENGAGE}-${heros.id}-${d + 1}`, 'test');
     return jets.flatMap((spec, i) => dieStep({
       id: `${grappe}-${i + 1}`, kind: DOTATION_DE_L_ENGAGE, actorId: heros.id, spec,
-      label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : trappingRefLabel(ref, cat),
+      label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : nomAuDeDeLaDotation(ref, cat),
       meta: { dotationDeLEngage: [structuredClone(ref)], opsDeGroupe: grappe, opsDeCle: String(i + 1) },
     }) ?? []);
   });
@@ -1858,6 +1863,7 @@ export const TABLES = {
       else retirerLesConsentements(get, set, hero.id);
       return { applique, dejaDites: true };
     },
+    [ALLIE_PERDU]: (get, set, step) => ({ applique: perdreUnAllie(get, set, garanti(step.actorId, step.id, 'héros qui perd un allié'), step.chosen) }),
     /** Le dernier dé d'une dotation tombé (`desDeLaGrappe`), elle se donne (`donnerLaDotation`). LDB 05 l.552, l.574 */
     [DOTATION_DE_L_ENGAGE]: (get, set, step, _heros, ctx) => {
       const heros = placeDuHeros(get(), garanti(step.actorId, step.id, 'porteur de la dotation'))?.heros;
@@ -2087,6 +2093,25 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
 }
 
+/** Un allié du héros `heroId` (`alliesDuHeros`) quitte la partie avec sa bourse et ses biens (`laisserPartirLeHeros`) : son seul, ou
+ *  celui que désigne `choisi` ; sinon le joueur le désigne. Rien sans allié. Lustria 83 l.116 ; MyEdO/game#7441 */
+export function perdreUnAllie(get: Get, set: Set, heroId: string, choisi?: string): EntreeDuJournal[] {
+  const allies = alliesDuHeros(get(), heroId);
+  const perdu = allies.length > 1 ? allies.find((h) => h.id === choisi) : allies[0];
+  if (perdu) {
+    const heros = garanti(placeDuHeros(get(), heroId), heroId, 'héros qui perd un allié').heros;
+    laisserPartirLeHeros(get, set, perdu.id);
+    return [{ sorte: 'alliePerdu', nom: nomDe(heros), allie: nomDe(perdu) }];
+  }
+  if (allies.length) {
+    pushStep(set, (i) => choiceStep({
+      id: `${ALLIE_PERDU}-${heroId}-${i}`, kind: ALLIE_PERDU, actorId: heroId, label: t('step.choisirUnAllie'),
+      options: allies.map((h) => ({ key: h.id, label: nomDe(h) })), defaultChoice: allies[0].id,
+    }), purposeDeLaCascadeEnCours);
+  }
+  return [];
+}
+
 /** Le membre à gages `h` quitte la partie pour `cause` (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit.
  *  LDB 75 l.5 ; AA 09 l.461, l.465 */
 export function laisserPartirLeSalarie(get: Get, set: Set, h: Combatant, cause: CauseDuDepart): EntreeDuJournal {
@@ -2270,6 +2295,7 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
   const membre = resterAuLieu ? { ...place.membre, heros } : { heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
+  nommerALaFondation(get, set, heroId);
   const griefs = faitsDesGriefs(s, get());
   if (griefs.length) get().ecrireAuJournal(griefs);
   if (avance) payerLAvanceDesGages(get, set, heros, avance);

@@ -55,8 +55,8 @@ const GESTE_ARME = '.main [data-zone="fenetre.gestes"] .plaque.armee[data-jeu], 
 const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
-/** Les gestes qui mènent une fenêtre du groupe hors combat. */
-const SUITE = [`${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
+/** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque. */
+const SUITE = [`${JOUEUR} .vue [data-jeu]:has-text("Attaquer"):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
@@ -187,12 +187,12 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   throw new Error('le tour ne se clôt pas')
 }
 
-/** Engage des recrues jusqu'à `n` membres : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+/** Engage des recrues jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
   const membres = page.locator(`${JOUEUR} .membre`)
-  while (await membres.count() < n) {
+  while (await membres.count() < n && await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).count() > 0) {
     const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled`).first().click()
+    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`).first().click()
     if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
@@ -208,6 +208,7 @@ async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await clic('[data-piece="entrees"] [data-id="jouer"]')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
+  await ecus.first().waitFor()
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
     await ecus.nth(i).click()
@@ -221,13 +222,14 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
-  await engagerJusqua(page, 4)
-  assert.equal(await page.locator(LANCER).isDisabled(), true, 'quatre membres ne partent pas')
+  await engagerJusqua(page, 2)
+  assert.equal(await page.locator(LANCER).isDisabled(), true, 'deux membres ne partent pas')
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
-  assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 4, 'la fondation reprise')
-  await engagerJusqua(page, 5)
-  await toutTient(page, 'la bande de cinq')
+  await page.locator(`${JOUEUR} .membre`).first().waitFor({ state: 'attached' })
+  assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 2, 'la fondation reprise')
+  await engagerJusqua(page, 3)
+  await toutTient(page, 'la bande de trois')
   await clic(`${LANCER}:enabled`)
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
@@ -257,10 +259,10 @@ async function frise(page, clic) {
   await clic(`${LANCER}:enabled`)
   await page.locator(ORDRES).waitFor()
   for (const n of [15, 20]) {
-    // Vingt membres coûtent plus que la bourse d'une fondation : les derniers portraits se répètent.
+    // Quinze membres coûtent plus que la bourse d'une fondation : les portraits se répètent.
     await page.evaluate((n) => {
       const frise = document.querySelector('.grande-scene:not([hidden]) .gs-equipe')
-      while (frise.children.length < n) frise.append(frise.children[frise.children.length - 15].cloneNode(true))
+      for (let i = 0; frise.children.length < n; i++) frise.append(frise.children[i].cloneNode(true))
     }, n)
     for (const [width, height] of [[1150, 960], [1280, 720], [1920, 1080]]) {
       await page.setViewportSize({ width, height })
@@ -470,7 +472,7 @@ async function enLigne() {
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(2).waitFor()
     await marc.ecran('table')
     await marc.presser('Fonder les bandes')
-    // Sous cinq vivants, une bande se défait (`malepierre-projet.json`) : les pertes de deux semaines en laissent assez.
+    // Sous trois vivants, une bande se défait (`malepierre-projet.json`) : les pertes de deux semaines en laissent assez.
     const [deMarc, dAnna, deCarl] = await Promise.all([marc, anna, carl].map((j) => j.fonder(8)))
     await anna.ecran('fondation')
     await marc.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)

@@ -18,6 +18,7 @@ import {
   type LigneDeSource,
   type ModificateursDuTest,
   montantDe,
+  effectRef,
 } from './types';
 import type { Status } from './money';
 import { parseRefKey, refKey } from './careerSlots';
@@ -134,14 +135,25 @@ function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: ReturnType<type
   return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, contexte, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
 
+/** Les remplacements de Compétence ouverts à `c` : ceux de ses passifs, et ceux que son Sort lui ouvre face à
+ *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 13 l.469-485 ; HEPG 37 l.101 */
+export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undefined, cat: Catalogue) {
+  const deLAdversaire = effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
+    .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
+  const retenus = (passifs: readonly PassiveMod[], contreLePorteur: boolean) => passifs.flatMap((passif) =>
+    (passif.op.op === 'competenceALaPlace' && !!passif.op.contreLePorteur === contreLePorteur ? [{ op: passif.op, passif }] : []));
+  return [...retenus(passiveMods(c, cat), false), ...retenus(deLAdversaire, true)];
+}
+
 /** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
  *  la meilleure des siennes, si elle vaut mieux ou si celle du Test lui manque, et le passif qui l'ouvre. Le Test garde
- *  les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 13 l.469-485 */
+ *  les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE.
+ *  VDM 13 l.469-485 */
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; passif: PassiveMod } | undefined {
-  const { skill, characteristic, psych } = sujet;
-  const offertes = passiveMods(c, cat).flatMap((passif) => (passif.op.op === 'competenceALaPlace' && hasSkillAdvance(c, passif.op.skill, cat)
-    && passif.op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
-    ? [{ skill: passif.op.skill, passif }] : []));
+  const { skill, characteristic, psych, adversaire } = sujet;
+  const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => (hasSkillAdvance(c, op.skill, cat)
+    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
+    ? [{ skill: op.skill, passif }] : []));
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
   const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
@@ -228,7 +240,8 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace'>;
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
+/** `adversaire` : la fiche face à qui le Test se joue. */
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'> & { adversaire?: Combatant };
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -328,10 +341,10 @@ export function actorHasSkill(c: Pick<Combatant, 'skills' | 'activeEffects'>, re
   return competencesTenues(c).some((s) => competenceCouverte(ref, s, cat));
 }
 
-/** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test : il la tient en propre (`tientEnPropre`), ou
+/** Le personnage peut-il user de la Compétence, au contexte `contexte` du Test, contre `adversaire` : il la tient en propre (`tientEnPropre`), ou
  *  en emploie une autre à sa place (`competenceEmployee`) ? */
-export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus(), contexte?: ContexteDeTest): boolean {
-  return tientEnPropre(c, ref, cat, contexte) || competenceEmployee(c, { skill: ref, contexte }, cat) !== undefined;
+export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus(), contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
+  return tientEnPropre(c, ref, cat, contexte) || competenceEmployee(c, { skill: ref, contexte, adversaire }, cat) !== undefined;
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?

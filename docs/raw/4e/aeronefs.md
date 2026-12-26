@@ -44,6 +44,9 @@
 EER imprime le dirigeable moyen au même profil, avec deux Mouvements, 2 ou 6 (EER 014 l.35). Le Mouvement se lit en
 yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
 
+**Lecture du jeu** (maison, révisable, #7421). En voyage, le Mouvement se lit en kilomètres par heure, comme pour tout véhicule
+(LDB 51 l.193).
+
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsprofils-des-aeronefs)
 
 ---
@@ -69,7 +72,8 @@ Le ballon de guerre se voit mal :
 > « painted in neutral colours that blend into the sky, imposing a –20 modifier on enemy Perception Tests to spot them » — DPG 29 l.66
 
 **Lecture du jeu** (maison, révisable, #7421). Un appareil porte ses pièces de série tant que sa scène ne lui en donne pas
-d'autres : le petit dirigeable, deux canons Briseurs à dix boulets ; le grand, un canon orgue par bord ; le dirigeable moyen et
+d'autres : le petit dirigeable, deux canons Briseurs à dix boulets ; le grand, un canon orgue par bord, dont les tubes tirent
+toujours en Salve (DPG 27 l.88) ; le dirigeable moyen et
 le ballon de guerre, rien. Seul à bord, le pilote en est le premier servant. Premier servant de plusieurs pièces, il passe de l'une
 à l'autre sans Action. L'équipe demandée est l'Indice d'Arme d'équipe de la pièce, un seul servant quand elle n'en a pas ; ce
 malus s'ajoute à ceux du Défaut, à terre comme à bord. Tout combattant en altitude tire « en vol », au −20 du Trait Vol
@@ -84,7 +88,7 @@ tir en vol retire 2 DR au Test d'équipage, chaque servant manquant 1 DR à sa p
 
 ## Piloter un aéronef
 
-**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 28 l.19 · DPG 29 l.21, l.52-58
+**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 28 l.19-21 · DPG 29 l.21, l.52-58
 
 La Compétence est **Voile (Aéronef)** (DPG 21 l.27-33) :
 
@@ -99,6 +103,10 @@ EER, qui ne connaît pas cette Spécialisation, laisse un marin piloter le ballo
 
 > « Si ce n'est pas le cas, tous les Tests de **Voile** effectués pour contrôler le dirigeable subissent une pénalité de –3 DR. » — EER 014 l.7
 
+Le Test ne vient que lorsqu'on pousse la machine :
+
+> « Tests of Sail (Skycraft) are only necessary when pushing a machine beyond its usual capabilities » — DPG 21 l.31
+
 Décoller et atterrir demandent toujours un Test **Accessible (+20)** ; raté, il retarde l'appareil ou l'abîme, sans chiffre
 imprimé :
 
@@ -107,7 +115,8 @@ imprimé :
 > « Gyrocopters cannot take-off and land in combat without expending a Move to do so » — DPG 29 l.58
 
 **Lecture du jeu** (maison, révisable, #7421). Tout aéronef suit la phrase du gyrocoptère : en combat, le pilote prend son
-Mouvement et fait le Test ; raté, l'appareil reste où il est. Au sol, il n'avance pas et ne manœuvre pas.
+Mouvement et fait le Test ; raté, l'appareil reste où il est. Au sol, il n'avance pas et ne manœuvre pas. En voyage, un raté
+n'atteint ni les occupants ni la zone d'atterrissage. Savoir mener un bateau ne suffit pas à piloter : DPG 21 l.33 l'emporte.
 
 En combat, le pilote mène aussi le canon à vapeur, et l'appareil tient l'air sur place :
 
@@ -119,8 +128,8 @@ En combat, le pilote mène aussi le canon à vapeur, et l'appareil tient l'air s
 
 **Lecture du jeu** (maison, révisable, #7421). Seul un pilote manœuvre un aéronef, de son Mouvement : son Action lui reste. Tant
 qu'il est apte et à bord, l'appareil n'a pas de tour à lui, sauf en mer, où l'équipage n'en a pas. Une seule manœuvre par appareil
-et par Round, d'un mètre par point de Mouvement : le pilote choisit d'avancer de 0 à tout le Mouvement, et le Test de Manœuvre
-borne ce qu'il en fait. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.434-435 vaut pour les bateaux).
+et par Round, d'un mètre par point de Mouvement : le pilote choisit d'avancer de 0 à tout le Mouvement, virage compris, et avance
+de cette distance sans aucun Test. Seule la pointe de vitesse en demande un. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.434-435 vaut pour les bateaux).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
 
@@ -149,6 +158,9 @@ Le vent se tire au début du voyage, force et direction, puis se revoit à l'aub
 
 Un vent Calme ne peut devenir que Léger, un vent Très fort que Fort. Un Test de **Perception Intermédiaire (+0)** remarque les
 signes d'un changement (EER 014 l.13).
+
+**Lecture du jeu** (maison, révisable, #7421). Le guet ne se fait que si une tempête est à un cran, seul cas où l'annonce change
+un choix.
 
 | Force (d10) | Vent arrière (1-3) | Vent latéral (4-7) | Vent de face (8-10) |
 |---|---|---|---|
@@ -195,7 +207,8 @@ Côté de côté, Arrière de l'arrière. Le Critique et le Test raté ne coûte
 
 **Source :** EER 014 l.11, l.41-43 · DPG 29 l.52, l.66
 
-- **Ailettes et ailerons** : M 2, même face au vent, sans charbon (EER 014 l.41).
+- **Ailettes et ailerons** : M 2, même face au vent, sans charbon (EER 014 l.41). Un vent de face plus faible que *Très fort* ne leur
+  retire rien ; un vent arrière ou de côté les aide comme les turbines.
 - **Turbines à vapeur** : M 6 (EER 014 l.43).
 
 > « L'aéronef contient 90 Enc de charbon quand les Personnages embarquent à bord. Le moteur à vapeur consomme 10 Enc de charbon par tranche de 6 heures d'utilisation. » — EER 014 l.43
@@ -213,7 +226,7 @@ Le gyrocoptère part avec huit heures de charbon ; le ballon de guerre, avec une
 **Lecture du jeu** (maison, révisable, #7421). En combat, un Round brûle 1 Enc au plus, que l'appareil esquive, tienne ce vent, ou
 les deux. L'esquive est la Voile que le pilote oppose à un coup de corps à corps (DPG 28 l.23) : elle brûle quand le coup
 s'applique, une relance n'ajoute rien. Sans esquive, le vent brûle en fin de Round, en vol. Seul le navire de campagne en voyage
-aérien suit son charbon, et seule une propulsion qui brûle une cargaison en perd. Cale vide, elle s'arrête, en combat comme en
+aérien suit son charbon, et seule une propulsion qui brûle une cargaison en perd ; l'altitude ne coûte rien en combat. Cale vide, elle s'arrête, en combat comme en
 voyage : il reste les ailettes. L'usage répété du canon à vapeur commence à son deuxième tir depuis le décollage ; ce qui reste
 des huit heures est alors réduit de moitié, une seule fois par vol. Le gyrocoptère de bât armé suit la même règle ; les autres
 pièces, dont le canon à soufre, ne prennent rien à la réserve.
@@ -224,13 +237,22 @@ pièces, dont le canon à soufre, ne prennent rien à la réserve.
 
 ## Altitude
 
-**Source :** EER 014 l.11, l.45 · DPG 29 l.27 · LDB 85 l.437
+**Source :** EER 014 l.11, l.45 · DPG 28 l.19 · DPG 29 l.27, l.66 · LDB 85 l.437
 
 > « Sauf s'il est décidé de voler plus haut, partez du principe que le ballon vole à 30 mètres d'altitude. » — EER 014 l.11
 
 Le *Loup du Ciel* monte jusqu'à 600 mètres :
 
 > « Pour chaque heure passée au-dessus de 150 mètres, le moteur consomme 2 Enc de charbon par tranche de 150 mètres supplémentaire. » — EER 014 l.45
+
+**Lecture du jeu** (maison, révisable, #7421). En voyage, le groupe choisit son altitude avec sa propulsion, à la première étape du
+jour et quand le vent change : la croisière, 100 pieds, ou un palier de 500 pieds, jusqu'à l'altitude maximum du moment. Au-dessus
+de 500 pieds, chaque tranche de 500 pieds, même entamée, brûle 2 Enc de charbon par heure, aux ailettes aussi. Seul paie l'appareil
+dont le moteur brûle une cargaison. Un palier que la soute ne tient pas n'est pas offert ; quand elle n'y suffit plus en route,
+l'appareil redescend à 500 pieds. En combat, le pilote monte ou descend de tout son Mouvement, trois pieds par mètre, sans Test,
+jusqu'à l'altitude maximum du moment, et jamais jusqu'aux 65 pieds où l'on s'écrase. L'adversaire remonte quand une perte de
+20 pieds l'écraserait, s'il n'a pas de manœuvre à faire et n'est accolé à personne. Le ballon de guerre peut s'amarrer en l'air
+(DPG 29 l.66) : le livre n'en imprime aucun effet, le jeu n'en donne aucun.
 
 **Lecture du jeu** (maison, révisable, #7421). La règle de la cible en vol du Trait Vol (LDB 85 l.437) vaut pour tout appareil
 en vol et son équipage : du sol, la Portée monte d'une catégorie, Extrême est hors de portée, comme toute cible en vol d'une arme
@@ -298,7 +320,8 @@ DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altit
 baissée par un Critique du ballon ramène aussitôt l'appareil qui la dépasse ; le quatrième le pose, sans autre perte. Hors
 bataille, une brèche coûte dix Rounds de fuite, 10 Enc par Critique, une seule fois : l'équipage déplace la charge.
 L'*Explosion* ne prend que le Pont : qui tient cette station Teste l'Esquive ou subit la touche ; un coup porté ailleurs ne prend
-personne dans son souffle (EER 014 l.85), là où la règle générale prend tous ceux du rayon (LDB 62 l.254).
+personne dans son souffle (EER 014 l.85), là où la règle générale prend tous ceux du rayon (LDB 62 l.254). En voyage
+comme en bataille, qui n'a pas pris d'autre station se tient au Pont.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefscritiques-d-un-dirigeable)
 
@@ -329,9 +352,10 @@ finie, le feu se joue encore au même rythme tant qu'un membre du groupe est deb
 l'appareil ; puis il est éteint. Un feu né d'un Critique du voyage se joue de même, avant que le trajet reprenne.
 
 Un coup qui pose *En flammes* sur l'appareil allume un foyer à l'emplacement touché, d'autant d'États que de Blessures infligées : à la
-coque s'il y a du charbon en cale (supposé chez l'ennemi), au ballon s'il a déjà un Critique, au pont toujours, au moteur jamais.
+coque si un lot de la cale ne résiste pas au feu (supposé chez l'ennemi), au ballon s'il a déjà un Critique, au pont toujours, au moteur jamais.
 Éteindre coûte une Action, l'ascension du ballon comprise ; un échec n'use ni bidon ni bâche ; le matériel suit l'appareil et se
-remplace là où l'on commerce. Hors du Round de bataille, chaque héros à bord a ce geste avant que la coque brûle.
+remplace là où l'on commerce. Le feu ronge toute marchandise qui ne résiste pas au feu, et ôte des Blessures à l'appareil :
+l'Endurance a déjà réduit le coup qui l'allume (EER 014 l.49, l.68, l.77). Hors du Round de bataille, chaque héros à bord a ce geste avant que la coque brûle.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsincendie-a-bord-d-un-dirigeable)
 

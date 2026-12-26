@@ -1,0 +1,69 @@
+/**
+ * UN SORT DE FIXTURE INCANTÉ EN COMBAT : le lanceur, sa cible, et l'incantation jouée par ses gestes jusqu'au bout de sa cascade.
+ */
+import type { SpellData } from '../data';
+import type { EntreeVivante } from '../data/schemas/datasets';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import type { Combatant } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { castCommitZone } from './combatFlow';
+import { cliquerSurLeCombattant } from './combatOrParty';
+import type { BattleState } from './etat';
+import type { CascadeStep } from './pendings';
+import { emptyScene } from './monde/scene';
+import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
+import { sortDeTest } from './sortDeTest.testkit';
+
+export const feuilleDOps = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
+export const enSequence = (...etapes: object[]) => ({ kind: 'sequence', etapes });
+/** Un Sort de NI 2, à une cible, de 3 Rounds. */
+export const sortEnCombat = (nom: string, effects: object, champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
+  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects, ...champs,
+} as Partial<SpellData>);
+
+/** Un lanceur de `sorts` (Langue 85, Bonus de Force Mentale 4) et une cible à 6 m, en combat. */
+export function ouvrirLeCombatDeSorts(
+  sorts: readonly EntreeVivante<SpellData>[], cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], { lanceur: surcharge = {}, catalogue }: { lanceur?: SurchargeDeCombattant; catalogue?: Catalogue } = {},
+) {
+  const lanceur = combattantDeTest({
+    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
+    talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }], spells: sorts.map((s) => s.id), ...surcharge,
+  });
+  const visee = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 9, y: 6 }, wounds: blessuresDeBase(60), ...cible });
+  const combatants = [lanceur, visee, ...autres];
+  const order = combatants.map((c) => c.id);
+  const battle: BattleState = {
+    combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  };
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, ...(catalogue ? { catalogue } : {}) });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('haute-magie'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  return { banc, acteur: (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)! };
+}
+
+/** Incante `s` sur `vise` au dé `de` (13 sous 85 : 7 DR), une Action rendue, avec `options` et `paliers` DR à l'échelle, et joue les étapes qui suivent. */
+export function incanterEnCombat(
+  banc: Banc, s: EntreeVivante<SpellData>,
+  { vise = 'cible', de = 13, options = [], paliers, poser, choisir }: { vise?: string; de?: number; options?: string[]; paliers?: number; poser?: PoseDe; choisir?: Parameters<typeof draineEtapes>[3] } = {},
+) {
+  const jeu = banc.getState;
+  banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
+  jeu().incanterLeSort('lanceur', s.id);
+  if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, vise, { confirm: true });
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', de);
+  if (options.length) jeu().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`));
+  if (paliers) jeu().jetRegler('incantation', REGLAGE_DE_L_AXE.option, paliers);
+  const pose = jeu().battle!.combatants.find((c) => c.id === vise)!.pos!;
+  const vues: CascadeStep[] = [];
+  for (let i = 0; i < 4 && jeu().pendingCast; i++) {
+    if (s.target?.kind === 'area') castCommitZone(jeu, banc.setState, pose);
+    if (jeu().pendingCast && !jeu().pendingCast!.zone?.placing) jeu().jetValider('incantation');
+    const enCours = () => { const p = jeu().pendingCascade; return p?.participants[p.cursor]?.kind; };
+    for (let n = 0; n < 40 && enCours() !== undefined && !(enCours() === 'incantation' && jeu().pendingCast); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
+  }
+  return [...vues, ...draineEtapes(jeu, 40, poser, choisir)];
+}

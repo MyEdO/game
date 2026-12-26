@@ -44,12 +44,6 @@
     "ticket": "#884"
   },
   {
-    "id": "4e/magie#magie-noire-dhar",
-    "type": "raw.manifest",
-    "label": "Magie Noire (Dhar)",
-    "ticket": "#7702"
-  },
-  {
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
@@ -196,13 +190,6 @@
     "bloque": "Jouée : EDOC 09 l.21. Non jouées : EDOC 09 l.19, l.23."
   },
   {
-    "id": "4e/equipement#chambre-commune-voleurs",
-    "type": "raw.manifest",
-    "label": "Chambre commune — voleurs",
-    "ticket": "#7698",
-    "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
-  },
-  {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
     "label": "Cités-temples : butin et conséquences",
@@ -269,13 +256,6 @@
     "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
     "ticket": "#6516",
     "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#7441",
-    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
@@ -364,13 +344,6 @@
     "label": "Runes nommées par les livres VF",
     "ticket": "#6255",
     "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.349, ACE 08 l.30)."
-  },
-  {
-    "id": "4e/elfes#sanctuaires-et-pretres-elfes",
-    "type": "raw.manifest",
-    "label": "Sanctuaires et prêtres elfes",
-    "ticket": "#7492",
-    "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
   },
   {
     "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",

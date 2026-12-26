@@ -7,7 +7,16 @@
  */
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
-import type { CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
+import type {
+  CharKey,
+  Combatant,
+  ContexteDeTest,
+  Difficulty,
+  ItemInstance,
+  SkillInstance,
+  Availability,
+  OuvrageEnCours,
+} from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
@@ -971,12 +980,14 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
   return { prises };
 }
 
-/** Les crans dont la pièce de créature `it` allège le Savoir (Magie) d'une séance, selon sa rareté de récolte ;
- *  `undefined` : elle n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 */
+/** Les crans dont l'objet `it` allège le Savoir (Magie) d'une séance : ceux de sa fiche, ou ceux de la rareté de récolte
+ *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 ; HEPG 45 l.169 */
 export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | undefined {
   const { crans, parSeance } = creationDArtefact(cat).ingredient;
+  if (it.destroyed || unitesDeLObjet(it) < parSeance) return undefined;
   const rarete = rareteDeLaPiece(it, cat);
-  return rarete && !it.destroyed && unitesDeLObjet(it) >= parSeance ? crans[rarete] : undefined;
+  const fiche: Pick<TrappingData, 'ingredientDArtefact'> | undefined = entreeDe('trappings', it.trappingId, cat);
+  return fiche?.ingredientDArtefact ?? (rarete && crans[rarete]);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -1018,6 +1029,41 @@ export interface OuvrageVise { atouts: readonly string[]; defauts: readonly stri
  *  ADE II 04 l.25-36, l.92-94 */
 export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
   !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
+
+type OpDeLOuvrage = Extract<GameOp, { op: 'ouvrageEnCours' }>;
+type CauseDuRefus = 'aucun' | 'dejaAmeliore' | 'horsDeSaCible';
+
+/** Pourquoi l'op `o` ne change rien à l'objet `objet` d'un ouvrage ; `null` : elle joue. HEPG 45 l.87, l.99, l.123, l.195 */
+function refusDeLObjet(objet: NonNullable<OuvrageEnCours['objet']>, o: OpDeLOuvrage, cat: Catalogue): CauseDuRefus | null {
+  if (o.rouvre) return objet.sort === 'pris' ? null : 'horsDeSaCible';
+  if (objet.sort === 'pris') return 'dejaAmeliore';
+  const t = entreeDe('trappings', objet.id, cat);
+  if (o.categories && !(t && o.categories.some((c) => c === t.categorie))) return 'horsDeSaCible';
+  return objet.sort === 'rouvert' || estUnArtefact(t, objet.atouts, cat) === (o.sur === 'magique') ? null : 'horsDeSaCible';
+}
+
+/** Le premier engagé des ouvrages de `h` que change l'op `o`, ou la cause qu'elle n'en change aucun. PUR. HEPG 45 l.87-215 */
+export function ouvrageAAmeliorer(h: Pick<Combatant, 'ouvrages'>, o: OpDeLOuvrage, cat: Catalogue): { uid: string } | { cause: CauseDuRefus } {
+  const juges = (h.ouvrages ?? []).flatMap(({ uid, objet }) => (objet ? [{ uid, cause: refusDeLObjet(objet, o, cat) }] : []));
+  const admis = juges.find((j) => !j.cause);
+  return admis ? { uid: admis.uid } : { cause: juges[0]?.cause ?? 'aucun' };
+}
+
+/** L'ouvrage `ouvrage` sous l'op `o`, que `ouvrageAAmeliorer` a choisi. PUR. HEPG 45 l.87-215 */
+export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): OuvrageEnCours {
+  const { objet } = ouvrage;
+  if (!objet) return ouvrage;
+  if (o.rouvre) return { ...ouvrage, objet: { ...objet, sort: 'rouvert' } };
+  return {
+    ...ouvrage, ...(o.drDivise ? { cible: Math.ceil(ouvrage.cible / o.drDivise) } : {}),
+    objet: {
+      ...objet, sort: 'pris',
+      atouts: [...new Set([...objet.atouts, ...(o.qualites ?? [])])],
+      ...(o.enc ? { enc: (objet.enc ?? 0) + o.enc } : {}),
+      ...(o.sansAleas ? { sansAleas: true } : {}),
+    },
+  };
+}
 
 /** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';

@@ -55,6 +55,7 @@ import {
   versLaPersonne,
   type Catalogue,
   type Combatant,
+  type CompagnieDuPlan,
   type ConversationEnVue,
   type FouilleEnVue,
   type GesteDuService,
@@ -63,6 +64,7 @@ import {
   type MarcheurEnVue,
   type Pt,
   type TestAnnonce,
+  rangsDeLaBande,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
@@ -131,8 +133,14 @@ export interface OffreDuLieu { id: string; nom: string; refus: string | null; je
 /** Une sortie de la scène : sa case, le nom du lieu qu'elle gagne et le départ vers lui. */
 export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: string; depart: DepartEnScene }
 
-/** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`null` : nul n'y a faim, ou nul repas du chemin ne se prend sur les sacs), si tout le chemin tient dans la ville (`surLeChamp`), et si le groupe en a déjà reçu l'ordre (`donne`), que son `jeu` retire. */
+/** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`vivresDuGroupe` ; `null` aussi quand nul repas du chemin ne se prend sur les sacs), si tout le chemin tient dans la ville (`surLeChamp`), et si le groupe en a déjà reçu l'ordre (`donne`), que son `jeu` retire. */
 export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; donne: boolean; refus: string | null; jeu: JeuDeLHote }
+
+/** Les jours que les vivres des membres `membres` les tiennent ; `null` : nul n'y a faim, ou le tour paie leurs repas (`repasPayes`). */
+function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null {
+  const jours = repasPayes(s) ? Infinity : joursALaTable(membres, catalogueDu(s));
+  return Number.isFinite(jours) ? jours : null;
+}
 
 /** Les vivres du groupe, en jours. */
 export const joursDeVivres = (jours: number): string => (jours > 1 ? t('ecran.enScene.vivres', { jours }) : t(jours === 1 ? 'ecran.enScene.vivresPourUn' : 'ecran.enScene.sansVivres'));
@@ -318,9 +326,8 @@ export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   const lieu = s.worldMap?.places.find((p) => p.id === cible);
   const depart = lieu && departVers({ ...s, catalogue: catalogueDu(s) }, lieu.id);
   if (!lieu || !depart) return null;
-  const vivres = joursALaTable(effectifDeLaCompagnie(s, s.compagnieDuGroupe), catalogueDu(s));
   return {
-    lieu: lieu.id, par: depart.par, geste: t(depart.donne ? 'ecran.enScene.rester' : depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs && Number.isFinite(vivres) ? vivres : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0, donne: depart.donne,
+    lieu: lieu.id, par: depart.par, geste: t(depart.donne ? 'ecran.enScene.rester' : depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs ? vivresDuGroupe(s, effectifDeLaCompagnie(s, s.compagnieDuGroupe)) : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0, donne: depart.donne,
     refus: humanizeRefus(depart.refus, catalogueDu(s)), jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
   };
 }
@@ -375,6 +382,12 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
   ];
 }
 
+/** Le geste qui met la bande du groupe sur la piste d'une compagnie de la carte, ou l'en retire une fois l'ordre donné ; `null` pour celle qui
+ *  ne se suit pas. MyEdO/game#7875 */
+export function pisteEnScene(s: Partie, { piste }: Pick<CompagnieDuPlan, 'piste'>): { texte: string; refus: string | null; jeu: JeuDeLHote } | null {
+  return piste ? { texte: t(piste.donne ? 'ecran.carte.nePlusPister' : 'ecran.carte.pister'), refus: humanizeRefus(piste.refus, catalogueDu(s)), jeu: { type: piste.geste.verbe, args: piste.geste.args } } : null;
+}
+
 /** Le site où le groupe est entré, ou ses poursuivants où qu'il soit, dans l'allure d'une conversation sans visage ; `null`
  *  sans l'un ni l'autre. Lustria 84 l.44-51, 85 l.27-51 */
 function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
@@ -406,19 +419,20 @@ function bourseEnScene(s: Partie): string {
   return [argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), ...(semaine ? [t('ecran.enScene.parSemaine', { prix: argentEnMots(semaine) })] : [])].join(' · ');
 }
 
-/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse (`bourseEnScene`), les jours que tiennent ses vivres (`null` : nul n'y a faim, ou le tour paie ses repas), et la place qu'il lui reste. */
+/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse (`bourseEnScene`), les jours que tiennent ses vivres (`vivresDuGroupe`), et la place qu'il lui reste. */
 export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null; places: string } {
   const cat = catalogueDu(s);
   const membres = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
-  const vivres = joursALaTable(membres, cat), libres = Math.max(0, s.tailleDuGroupe - s.party.length);
+  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
+  const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
   return {
     membres: membres.map((h) => ({
-      ...membreEnScene(h), qui: careerLabelFor(h) || null,
+      ...membreEnScene(h), qui: [careerLabelFor(h), rangs(h.id) && t(`ecran.bande.${rangs(h.id)!}`)].filter(Boolean).join(' · ') || null,
       porte: (h.items ?? []).filter((x) => x.equipped).map((x) => itemLabel(x, cat)), sac: (h.items ?? []).filter((x) => !x.equipped).map((x) => itemLabel(x, cat)),
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: bourseEnScene(s), vivres: !repasPayes(s) && Number.isFinite(vivres) ? vivres : null,
+    bourse: bourseEnScene(s), vivres: vivresDuGroupe(s, membres),
     places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }

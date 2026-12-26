@@ -185,7 +185,7 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
   racine.before(page);
   let refermee = 0;
   retour.onclick = () => { refermee += 1; };
-  const presser = (key: string) => dedans.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const presser = (key: string) => dedans.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   presser('n');
   expect(refermee).toBe(0);
   presser('Escape');

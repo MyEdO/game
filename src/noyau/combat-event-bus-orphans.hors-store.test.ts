@@ -60,6 +60,9 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     ['onAttackResolved', 'synth-onattackresolved'],
     ['onCastResolved', 'synth-oncastresolved'],
     ['onMiscast', 'synth-onmiscast'],
+    ['onSortDissipe', 'synth-onsortdissipe'],
+    ['onSonSortDissipe', 'synth-onsonsortdissipe'],
+    ['onRituelRompu', 'synth-onrituelrompu'],
   ])('un effet de donnée sur %s SE DÉCLENCHE via emitCombatEvent', (trigger, id) => {
     const c = withSyntheticTrait(id, [{ ...SELF_EMPETRE, trigger }]);
     emitCombatEvent(trigger, { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: {} });

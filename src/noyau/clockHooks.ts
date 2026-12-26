@@ -12,6 +12,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
+import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { EXPOSURE_LADDER } from '../engine/corruption';
@@ -69,16 +70,32 @@ export function releverLesCadences(get: Get): void {
   }
 }
 
+/** L'effet `e` d'un objet expose-t-il son porteur à une Influence corruptrice, à une période en minutes ? Il en rend les minutes. PUR. */
+const minutesDExposition = ({ trigger, tousLes, source, flow }: TriggeredEffect): number | undefined =>
+  (trigger === 'onHorloge' && source?.kind === 'objet' && estPeriodeDHorloge(tousLes) && 'minutes' in tousLes && flowPorteUneOp(flow, (o) => o.op === 'corruptionExposure') ? tousLes.minutes : undefined);
+
+/** D'où se compte l'effet `e` de la source `cle` de `h`, parmi ses sources `sources` : son repère (`releverLesCadences`) ; les objets qui
+ *  l'exposent à une même période se comptent ensemble, depuis celui qu'il garde depuis le plus longtemps. LDB 19 l.61 ; CRB 043 l.43 */
+function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSource>, cle: string, e: TriggeredEffect): number | undefined {
+  const { actif } = sources.get(cle)!;
+  if (actif) return actif.cadenceDepuis;
+  const minutes = minutesDExposition(e);
+  if (minutes === undefined) return h.cadences?.[cle];
+  return Math.min(...[...sources].flatMap(([x, { effects }]) => (effects.some((y) => minutesDExposition(y) === minutes) ? h.cadences?.[x] ?? [] : [])));
+}
+
 /** Les échéances que franchit un pas de `minutes` depuis l'heure courante, par date, puis dans l'ordre des porteurs et de
  *  leurs sources. Se lit avant que l'horloge avance. */
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
-  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) =>
-    [...sourcesACadence(get, h)].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
-      (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
-        ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
-        : [])))).sort((a, b) => a.minute - b.minute);
+  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) => {
+    const sources = sourcesACadence(get, h);
+    return [...sources].flatMap(([cle, { effects }]) => effects.flatMap((e, rang) =>
+      (e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes)
+        ? echeancesFranchies(gameTime, gameTime + minutes, e.tousLes, repereDeLaSource(h, sources, cle, e), catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
+        : [])));
+  }).sort((a, b) => a.minute - b.minute);
 }
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Ses Influences
@@ -109,15 +126,15 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
- * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
+ * Un Test ouvre sa fenêtre (`resolveFlowTest`). Renvoie les lignes produites, que l'appelant range dans le bilan du jour. TOS 28 l.125
  */
-export function fireWakeTriggers(get: Get, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', {}).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', { set }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

@@ -21,7 +21,7 @@ import {
   dessinerLesCompagnies, ecuDuPlan,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
-import { contracter } from '../../src/i18n';
+import { contracter, t } from '../../src/i18n';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../kit/ecran';
 import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, nomDeLaFiche, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
@@ -76,6 +76,8 @@ export interface EcranDeLaCarte {
   avertissement: string | null;
   /** Le geste du groupe vers le lieu montré, en tête de son panneau ; absent : aucun. MyEdO/game#7827 */
   partir?: (lieu: string) => string;
+  /** Le geste (HTML) qui met la compagnie du joueur sur la piste de la compagnie choisie, en tête de son panneau, vide pour celle qui ne se suit pas. MyEdO/game#7875 */
+  pister?: (compagnie: CompagnieAMontrer) => string;
   socle?: string[];
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }
@@ -176,10 +178,10 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
     : ligne({ libelle: c.vueLe === undefined ? 'Se tient à' : 'Vue la dernière fois à', valeur: esc(nomDuLieu(monde, (c.ou as { lieu: string }).lieu)) })
       + (c.vueLe === undefined ? '' : ligne({ libelle: 'Le', valeur: esc(quandDuMonde(c.vueLe)) }));
   const liste = c.membres.length
-    ? c.membres.map((x) => ligneDeListe({ marque: puce(), nom: esc(x.nom), precision: esc(x.carriere ?? '') })).join('')
+    ? c.membres.map((x) => ligneDeListe({ marque: puce(), nom: esc(x.nom), precision: esc([x.carriere, x.rang && t(`ecran.bande.${x.rang}`)].filter(Boolean).join(' · ')) })).join('')
     : `<p class="aucun">${glose({ texte: 'Aucun membre.' })}</p>`;
   return `<div class="fiche-de-la-carte"><div class="tete">${ecuDuPlan(c, teinte, 48, m.motifs.emblemes)}<div><div class="nom-propre moyen gothique">${esc(c.nom)}</div><div class="sous-titre">${esc(c.faction?.nom ?? 'Sans faction')}</div></div></div>`
-    + `${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.effectif) })}${ou}${c.membres.length || !c.effectif ? `${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div>` : ''}</div>`;
+    + `${m.pister?.(c) ?? ''}${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.effectif) })}${ou}${c.membres.length || !c.effectif ? `${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div>` : ''}</div>`;
 }
 
 /** Le panneau du lieu `id` : sa Taille, son tenant, ses établissements, les compagnies qui s'y tiennent et celles qui y marchent

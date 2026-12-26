@@ -45,7 +45,7 @@ import type {
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { appareilAuxCommandes } from './airVoyageFlow';
-import { appareilAManoeuvre } from './shipManeuver';
+import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
@@ -191,6 +191,16 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
 
 /** Le voile du lieu (`voileDuLieu`) où `ctx` se juge. */
 const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu'), ctx.active);
+
+/** Le Mouvement de l'aéronef que mène l'actif change-t-il son altitude dans ce `sens` (`altitudeDuMouvement`) ? */
+function gateDAltitude(ctx: ActionCtx, sens: 'haut' | 'bas'): ActionGate {
+  const cat = catalogueDu(ctx);
+  const vol = appareilAuxCommandes(ctx.battle, ctx.active, cat);
+  if (!vol) return no({ motif: 'notAtHelm' });
+  const etat = garanti(ctx.state, vol.coque.id, 'état de la partie');
+  return altitudeDuMouvement(() => ({ ...etat, catalogue: cat }), vol.coque, sens) === vol.coque.altitude
+    ? no({ motif: sens === 'haut' ? 'altitudeAuPlusHaut' : 'altitudeAuPlusBas', qui: nomDe(vol.coque) }) : ok;
+}
 
 /** Le gate qui désigne une entrée comme REMÈDE de l'État qu'elle déclare : deux lecteurs le nomment,
  *  la donnée (`actions.json`) et `remedesPertinents`. */
@@ -580,6 +590,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
     return !vol ? no({ motif: 'notAtHelm' }) : appareilAManoeuvre(ctx.battle, vol.coque) ? no({ motif: 'appareilDejaManoeuvre', qui: nomDe(vol.coque) }) : ok;
   },
+  /** Son Mouvement l'élève (`altitudeDuMouvement`). DPG 28 l.19 ; EER 014 l.103 */
+  'altitude-a-prendre': (ctx) => gateDAltitude(ctx, 'haut'),
+  /** Son Mouvement l'abaisse sans le mettre en danger. DPG 28 l.19 ; EER 014 l.109 */
+  'altitude-a-perdre': (ctx) => gateDAltitude(ctx, 'bas'),
   /** La coque qui porte l'actif brûle, et il a de quoi l'éteindre (`gestesDExtinction`). EER 014 l.79, l.105 */
   'bord-en-flammes': (ctx) => {
     const coque = shipOfCrew(ctx.battle.combatants, ctx.active.id);
@@ -610,7 +624,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -1091,6 +1105,8 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   mettrePiedATerre: {},
   decoller: {},
   sePoser: {},
+  prendreDeLAltitude: {},
+  perdreDeLAltitude: {},
   eteindreLaCoque: {},
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },

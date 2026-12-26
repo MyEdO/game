@@ -414,6 +414,10 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
 export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
   collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.statut && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
+/** Le héros `h` a-t-il ses Revenus à l'interlude, que la composition du jeu peut fermer. PUR. LDB 21 l.108-110 ; CRB 048 l.19 */
+export const revenusOuverts = (h: Pick<Combatant, 'progression'>, cat: Catalogue): boolean =>
+  activiteDuVerbe(h, 'income', cat)?.contexts.includes('interlude') === true;
+
 /** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.139-151, l.178-184,
  *  l.187 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
 export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, resolver: 'commande' | 'rachatDeFaveur' | 'income' | 'entrainement', cat: Catalogue = catalogueDuProcessus()): ActivityDef =>
@@ -1350,7 +1354,7 @@ const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly 
     : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
-/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
+/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
   (h.items ?? []).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
 
@@ -1525,7 +1529,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
  *  cuivre) ; `depose` : ce que la banque reçoit. */
 export interface DevisDeDepot { refus: RaisonDuRefus | null; debite: number; depose: number }
 
-/** Devis d'un dépôt de `montantBrass` : le refus (Activité, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
+/** Devis d'un dépôt de `montantBrass` : le refus (Activité, règle `operations-bancaires` éteinte, genre fermé à sa Classe, Statut Bronze pour investir, sauf sous
  *  une identité d'emprunt dont la Classe et le Statut l'admettent, `identitesDuTalent`, lieu et mise
  *  minimale du Mécénat, bourse), la somme débitée, et celle RÉELLEMENT déposée après les modificateurs
  *  de la période (`depotsDeLaPeriode`). Devis UNIQUE de `bankDeposit` et du volet. LDB 23 l.164-170, LDB 22 l.40, ACE 12 l.49 ;
@@ -1542,6 +1546,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
+  if (!regleActive('operations-bancaires', cat)) return { motif: 'regleEteinte', regle: { id: 'operations-bancaires' } };
   const admises = [{ carriere: h.career, statut: actorStatus(h, cat) }, ...identitesDuTalent(h, cat, true).map((n) => ({ carriere: n.career.id, statut: n.status }))]
     .filter(({ carriere }) => depotPermis(s, dansLaCarriere(h, carriere), kind));
   if (!admises.length) return { motif: 'depotRestreint', qui: nomDe(h) };
@@ -3087,7 +3092,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   // LSS 50 l.29
   const dispense = (h: Combatant) => { const r = entreeDe('careers', h.career, cat)?.sansDevoirsDuPouvoir; return !!r && regleActive(r.id, cat) === true; };
   // Lustria 86 l.100
-  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && revenusOuverts(h, cat) && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.level));
   const interets = interetsDeCloture(s);

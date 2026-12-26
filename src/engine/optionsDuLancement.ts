@@ -7,6 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
 import { evalCondition } from './flowCore';
+import { sortInfligeDesDegats } from './magic';
 import { opsDeFormeDuSort } from './formesAuChoix';
 import { valeurSansTirage } from './formule';
 import { domaineDuLancement } from './grimoire';
@@ -43,10 +44,14 @@ const traitsEnOptions = (lanceur: Combatant, sort: Pick<SpellData, 'effects'>, f
   return options.length ? [{ options }] : [];
 };
 
+/** Les effets d'attribut d'une option, tamponnés de leur porteur, sous les Blessures infligées quand son groupe les exige. TOS 28 l.5 */
+const attributDeLOption = (attribut: NonNullable<OptionDuLancement['attribut']>, source: EffectSource, siDegats: true | undefined): OptionDuLancement['attribut'] =>
+  attribut.map((e) => ({ ...e, source, ...(siDegats ? { flow: { kind: 'si' as const, condition: { kind: 'woundsDealt' as const, op: '>' as const, value: 0 }, alors: e.flow } } : {}) }));
+
 /** Les groupes d'options offerts à `lanceur` pour `sort` sous la forme `forme` (`formesAuChoix`), ceux du Sort d'abord, puis par Talent ; aucun quand sa famille ne se
  *  surincante pas (`magieMineureSimple`, CRB 071 l.63). */
 export function optionsDuLancement(
-  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'family' | 'domainId' | 'surincantation' | 'effects'>, cat: Catalogue = catalogueDuProcessus(), forme?: string,
+  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'domainId' | 'surincantation'> & Parameters<typeof sortInfligeDesDegats>[0] & Pick<SpellData, 'family' | 'effects'>, cat: Catalogue = catalogueDuProcessus(), forme?: string,
 ): GroupeDuLancement[] {
   if (sort.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   const domaine = domaineDuLancement(lanceur, sort, cat);
@@ -59,11 +64,12 @@ export function optionsDuLancement(
     }),
   ];
   const caster = porteurs.some((p) => p.groupes.length) ? buildActorView(lanceur, cat) : undefined;
-  return porteurs.flatMap(({ porteur, source, groupes }) => groupes.map(({ options = [], ...groupe }) => ({
+  const inflige = sortInfligeDesDegats(sort);
+  return porteurs.flatMap(({ porteur, source, groupes }) => groupes.filter((g) => inflige || !g.siDegats).map(({ options = [], ...groupe }) => ({
     ...groupe,
     source,
     ouvert: !groupe.condition || evalCondition(groupe.condition, { flags: {}, gameTime: 0, caster }, cat),
-    options: options.map((option) => ({ ...option, cle: `${porteur}:${option.id}` as const })),
+    options: options.map((option) => ({ ...option, ...(option.attribut ? { attribut: attributDeLOption(option.attribut, source, groupe.siDegats) } : {}), cle: `${porteur}:${option.id}` as const })),
   })));
 }
 

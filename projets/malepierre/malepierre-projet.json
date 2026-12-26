@@ -341,7 +341,7 @@
        "kind": "not",
        "of": {
         "kind": "membresVivants",
-        "min": 5
+        "min": 3
        }
       }
      ]

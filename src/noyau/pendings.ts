@@ -13,6 +13,7 @@ import type {
   Weapon,
   FireArc,
   Combatant,
+  EchecDuTestDAgir,
   EffectSource,
   ContexteDEquipage,
   ContexteDeTest,
@@ -692,6 +693,8 @@ export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBa
   surEchec?: number;
   /** La mutation qu'impose l'échec du Test de seuil (op `corruptionExposure.mutation`). SYL 35 l.97 */
   mutation?: Id<'mutation'>;
+  /** Le Domaine du Sort dont le lancer expose (`JetDeTest.domaine`). HEPG 40 */
+  domaine?: string;
   roll?: number;
   sl?: DR;
   success?: Verdict;
@@ -901,9 +904,13 @@ export interface RebondDeChaine {
   res: CastResult & Partial<MissileResult>;
 }
 
+/** Les dés d'un Sort tombés une fois pour toutes ses cibles, par clé : `duree`, puis `cleDeDe` d'une valeur liée de ses effets.
+ *  VDM 05 l.302 ; HEPG 42 l.163 */
+type DesDuSort = Readonly<Record<string, number>>;
+
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
- *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et le dé tombé de sa durée. LDB 47 l.17 ; VDM 12 l.79 */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; deDeDuree?: number };
+ *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et ses dés tombés. LDB 47 l.17 ; VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; desDuSort?: DesDuSort };
 
 /** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
  *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
@@ -924,6 +931,8 @@ export interface ToucheDeProjectile {
   targetId: string;
   spell: SortJoue;
   mres: CastResult & Partial<MissileResult>;
+  /** Les DR du Test au-delà du NI. TOS 28 l.5 ; CCF 14 l.29 */
+  margeSurLeNi: number;
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
   zoneTalentMod: number;
@@ -1112,6 +1121,8 @@ export interface SortSurLaCible {
   roll: number;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
   sl: number;
+  /** Les DR du Test au-delà du NI. TOS 28 l.5 ; CCF 14 l.29 */
+  margeSurLeNi: number;
   /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
   marge?: number;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
@@ -1121,6 +1132,8 @@ export interface SortSurLaCible {
   chosenTableRolls?: number;
   formeChoisie?: string;
   sourceSpell?: OpsCtx['sourceSpell'];
+  /** L'aire du Sort (`aireDuSort`). HEPG 46 l.243 */
+  aire?: OpsCtx['aire'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
   /** Le dé qui fait échouer le Sort sur la cible, déjà tombé, jumeau d'`AttackResult.sauvegarde`. ADE II 04 l.479 */
@@ -1133,7 +1146,7 @@ export interface SortSurLaCible {
 
 /** UN LANCER DE SORT ABOUTI, en DONNÉE : ce qu'il fixe pour chaque cible qu'il touche, Projectile (`ToucheDeProjectile`) ou non
  *  (`SortSurLaCible`), au lancement et à chaque déplacement du vortex qu'il pose. LDB 47 l.28 ; VDM 02 l.79-82 */
-export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'formeChoisie' | 'sourceSpell' | 'critWound' | 'coeur'>,
+export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'margeSurLeNi' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'formeChoisie' | 'sourceSpell' | 'critWound' | 'coeur' | 'aire'>,
   Pick<ToucheDeProjectile, 'overcastDamageSteps'> {
   res: CastResult & Partial<MissileResult>;
 }
@@ -1254,11 +1267,20 @@ export interface PendingMiscastStep {
   /** Le Sort incanté ou focalisé : son Domaine résout les rangées à `domainTable`, ses ops le nomment
    *  (`OpsCtx.sortDuContrecoup`). VDM 02 l.238 ; CRB 070 l.193, l.208 */
   sort?: string;
+  /** Le Sort que le lanceur subit au lieu de tirer sur la table (`SpellData.imparfaite`). TOS 28 l.33 */
+  sortSubi?: { id: string };
   /** Modificateur du jet, sauf des relances. CRB 070 l.63, l.184 */
   mod?: number;
   /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
   jetImpose?: number;
-  sorceryCorruption?: boolean;
+  /** Le lanceur garde ce tirage, qu'une relance gratuite lui offrait de refaire (`imparfaiteARelancer`). HEPG 40 l.11 */
+  tirageGarde?: true;
+  /** Points de Corruption que chaque jet coûte au lanceur (`contrecoup.corruptionParTirage`). LDB 49 l.5 */
+  corruptionParTirage?: number;
+  /** Points de Corruption que le jet n'inflige pas au lanceur, sur ceux du jet d'abord, puis sur ceux de la rangée (`epargne`). TOS 27 l.33 */
+  epargneDeCorruption?: number;
+  /** Ceux qui subissent le tirage, le même pour tous ; absent : le lanceur seul. EDOC 13 l.232 */
+  sujets?: string[];
   suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
   relancerDes?: number;
@@ -1531,6 +1553,9 @@ export interface PendingCast {
   vents?: WindsRoll;
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
+  /** L'issue du Test qu'exige chaque occupant de la zone avant un acte hostile contre lui, par occupant : manqué, il n'est pas visé.
+   *  TOS 28 l.13, l.190 */
+  gardes?: Readonly<Record<string, boolean>>;
   /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
   contacts?: Readonly<Record<string, ContactDuSort>>;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
@@ -1547,8 +1572,9 @@ export interface PendingCast {
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
-  /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
-  deDeDuree?: number;
+  /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
+  epreuvesDesOptions?: Record<string, boolean>;
+  desDuSort?: DesDuSort;
 }
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
@@ -1737,6 +1763,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps.
    *  ADE3 24 l.17 */
   minutesParRound?: number;
+  /** Le meneur y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
+  critiquesIgnorees?: true;
 }
 
 /** Jet ATTAQUANT FIGÉ d'une étape `testDeclenche` OPPOSÉE (Assommante : Force du porteur vs Résistance
@@ -1834,12 +1862,12 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
- *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le sort jeté
+ *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
  *  (`pendingCast`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
-  | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
+  | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
-  | { mode: 'tirRapide'; cibleId: string; faits: string[] }
+  | { mode: 'tirRapide'; cibleId: string; faits: string[]; franchis: ('protection' | 'main')[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup }
   | { mode: 'volee'; cibleId: string; queue: QueueDuCoup }
   | { mode: 'gratuite'; op: Extract<GameOp, { op: 'grantFreeAttack' }>; fa: FreeAttackFreeze; source?: EffectSource; jetDeLAuteur?: OpsCtx['jetDeLAuteur'] }
@@ -1848,6 +1876,7 @@ export type CoupRetenu =
   | { mode: 'saisie'; porteurId: string; arme: Weapon }
   | { mode: 'impact'; zoneId: string; point: Pt }
   | { mode: 'vortex'; zoneId: string; cap: Dir8 }
+  | { mode: 'vortexDirige'; zoneId: string; choix: string }
   | { mode: 'incantation'; pose?: Pt }
   | { mode: 'renversement'; charge: ChargeDeChoc };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
@@ -1978,9 +2007,9 @@ export type Cloture =
   | { verbe: 'accueillirEnScene' }
   /** Le combat demandé pendant les naissances de la scène (`confierAuxNaissances`). #7589 */
   | { verbe: 'lancerLeCombat'; rencontre: string; onVictory?: Flow; opts?: Parameters<import('./machinerieDuNoyau').MachinerieDuNoyau['lancerLeCombat']>[2] }
-  /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA.
-   *  #7589 */
-  | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('./monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true }
+  /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA ;
+   *  `pxSeuls` : sans acheter ses objets. #7589 ; MyEdO/game#7875 */
+  | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('./monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true; pxSeuls?: true | undefined }
   /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combatFlow.ts`).
    *  MDG 15 l.161-164, l.176-178 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
@@ -2109,7 +2138,9 @@ export type Cloture =
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
   /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.159 */
-  | { verbe: 'compterLUsure'; avant: number };
+  | { verbe: 'compterLUsure'; avant: number }
+  /** Les Traits et les Talents que la frappe nue de `frappeurs` faisait taire jouent à nouveau (`combatFlow.taireLesDons`). TOS 28 l.73 */
+  | { verbe: 'rendreLesDons'; frappeurs: string[] };
 
 /** Les `nombre` Particularités qu'une étude ratée fait soupçonner à tort à l'objet `objet`, dont `soupcons` déjà désignées.
  *  ADE II 04 l.51-52 */
@@ -2218,14 +2249,15 @@ export type SujetDeNaissance = { sceneId: string; entite: string } | { bete: str
 /** Un dé de la naissance d'un sujet, et la face `graine` de sa graine. #7589 */
 export type DeDeNaissance = SujetDeNaissance & { graine: number };
 
-/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise. HEPG 30 ;
+/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise ;
+ *  `facultatif` : il peut n'en désigner aucun autre. HEPG 30 ; TOS 28 l.180 ;
  *  TOS 29 */
-type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
+type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number; facultatif?: true };
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 type OptionAuJet = { id: string; rangee?: string };
-/** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
-export type SortGaranti = { casterId: string; targetId: string; spellId: string };
+/** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris. */
+export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort };
 
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
@@ -2235,6 +2267,8 @@ export type SortGaranti = { casterId: string; targetId: string; spellId: string 
 export interface CascadeStepMeta {
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
+    | { spellId: string; supportUid?: string }
+    | EchecDuTestDAgir
     | import('./embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('./chasse').ActeDeTraque
@@ -2252,6 +2286,7 @@ export interface CascadeStepMeta {
     | ColonnesDeMutation
     | CoupALocaliser
     | CoupRetenu
+    | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
@@ -2322,6 +2357,10 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
+  /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
+  sansAction?: true;
+  /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
+  cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 14 l.143 ; SWC 03 l.418 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
@@ -2407,6 +2446,13 @@ export interface CascadeStepMeta {
   /** Le coup que l'étape retient, et la main gatée qu'elle teste : ce qui suit le coup attend son issue, comme sous
    *  `differeLaSuite`. LDB 41 l.76, l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
+  /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
+   *  l'issue y compte ou non (`PendingCast.gardes`). TOS 28 l.13, l.190 */
+  sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
+  /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
+  echec?: EchecDuTestDAgir;
+  /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
+  optionDuSort?: string;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */
   lancerRetenu?: LancerRetenu;
   cibleDuSort?: string;
@@ -2511,6 +2557,8 @@ export interface CascadeStepMeta {
   doit?: boolean;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
+  /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
+  pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
   /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
   transmetteur?: import('../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
@@ -2667,6 +2715,8 @@ export interface CascadeStepMeta {
   /** Le Domaine et le risque, en %, du dé de `surmenage` (`risquerLeSurmenage`). HEPG 39 l.13 */
   domaineDuSurmenage?: string;
   chanceDeSurmenage?: number;
+  /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
+  jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
   intimidation?: import('./combatManeuvers').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +

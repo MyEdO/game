@@ -11,6 +11,8 @@
   [data-theme-du-kit="malepierre"] .en-scene { --auvent: var(--gs-veine); }
   [data-theme-du-kit] .en-scene :is(.ecran-plein, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) { background: none; }
   [data-theme-du-kit] .en-scene .decor-d-ecran { display: none; }
+  /* les options couvrent le lieu et ce qu'il offre */
+  [data-theme-du-kit] .en-scene .ecran-plein:has(.preferences) { background: rgb(var(--gs-fond)); }
   /* l'écran qui a sa surface la rend au lieu */
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert { z-index: 20; background: none; }
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert > .surface-de-l-ecran { display: none; }
@@ -34,7 +36,9 @@
   [data-theme-du-kit] .en-scene :is(.nom-propre:not(.grand)) { font: 500 20px/24px "Grenze Gotisch", serif; }
   [data-theme-du-kit] .en-scene :is(.prose, .prose *, .lu p, .bloc.recit p) { font-family: Alegreya, serif !important; font-size: 17px !important; line-height: 24px !important; color: var(--encre-vive); }
   [data-theme-du-kit] .en-scene :is(.rub, .sous-titre, .rubrique) { font: 700 13px/17px var(--police-unie) !important; letter-spacing: normal !important; text-transform: none !important; color: var(--accent-ecrit) !important; }
+  [data-theme-du-kit] .en-scene .signet.ouvert .rubrique { color: inherit !important; }
   [data-theme-du-kit] .en-scene .glose { font-size: 14px; line-height: 19px; }
+  [data-theme-du-kit] .en-scene .registre-des-regles .feuille.g .tete .sous-titre { margin-top: 6px; }
   [data-theme-du-kit] .en-scene .filet { display: none; }
   /* ce qui se presse : une ligne qui s'allume, rouge pleine quand elle est choisie ou que tout y mène */
   [data-theme-du-kit] .en-scene .plaque { border-radius: 0; background: #ffffff0d; box-shadow: none; }
@@ -97,13 +101,16 @@
     [data-theme-du-kit] .en-scene #affaire .bloc > .rub { justify-content: flex-start; gap: 12px; }
     [data-theme-du-kit] .en-scene #affaire .bloc.recit p { font-size: 20px !important; line-height: 28px !important; }
     /* la fiche : le héros en pied devant le lieu, ce qu'il est sous lui, ses pages à droite sous leurs onglets peints */
-    [data-theme-du-kit] .en-scene .place-cadre:has(> #identite) { left: 30px !important; top: 374px !important; width: 300px !important; height: 336px !important; }
+    [data-theme-du-kit] .en-scene .place-cadre:has(> #identite) { left: 30px !important; top: 360px !important; width: 300px !important; height: 336px !important; }
     [data-theme-du-kit] .en-scene #identite { background: none; box-shadow: none; }
     [data-theme-du-kit] .en-scene #identite::before { display: none; }
     [data-theme-du-kit] .en-scene #identite > .fond { overflow: visible; }
     [data-theme-du-kit] .en-scene #identite [data-place$="/portrait"] { display: none; }
-    [data-theme-du-kit] .en-scene #identite .place { margin-top: -189px; }
-    [data-theme-du-kit] .en-scene #identite [data-place$="/nom"] { text-align: center; }
+    [data-theme-du-kit] .en-scene #identite > .fond { display: flex; flex-direction: column; gap: 5px; padding: 0 19px; }
+    [data-theme-du-kit] .en-scene #identite .place { position: static !important; flex: none; width: auto !important; height: auto !important; }
+    [data-theme-du-kit] .en-scene #identite .avoirs { flex-wrap: wrap; }
+    [data-theme-du-kit] .en-scene #identite .place:empty { display: none; }
+    [data-theme-du-kit] .en-scene #identite [data-place$="/nom"] { order: -1; text-align: center; }
     [data-theme-du-kit] .en-scene #identite .l { font: 400 14px/18px var(--police-unie); letter-spacing: normal; text-align: center; color: var(--encre-pale); }
     [data-theme-du-kit] .en-scene .place-cadre:has(> #sections) { left: 372px !important; top: 92px !important; width: 860px !important; height: 536px !important; }
     [data-theme-du-kit] .en-scene .ecran-plein:not(:has(#bandeau .place + .place)) .place-cadre:has(> #sections) { height: 596px !important; }
@@ -115,8 +122,10 @@
     [data-theme-du-kit] .en-scene #sections > .onglets .plaque:hover > div { color: var(--encre-vive); }
     [data-theme-du-kit] .en-scene #sections > .onglets .ruban { color: var(--encre-vive); border-bottom: 4px solid var(--accent); }
     [data-theme-du-kit] .en-scene .arme .vignette { background: none; }
-    [data-theme-du-kit] .en-scene #bandeau { left: 372px !important; top: 640px !important; height: 70px !important; background: none; box-shadow: none; }
+    [data-theme-du-kit] .en-scene #bandeau { left: 372px !important; top: 640px !important; width: 860px !important; height: 70px !important; background: none; box-shadow: none; }
     [data-theme-du-kit] .en-scene #bandeau::before { display: none; }
+    [data-theme-du-kit] .en-scene #bandeau > .fond { padding: 0; }
+    [data-theme-du-kit] .en-scene #bandeau .cases-du-bandeau { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 25%; grid-auto-rows: 100%; overflow-x: auto; }
     /* la carte : le plan seul, son titre peint, ses gestes ; le reste se demande */
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, rgba(var(--gs-fond), .902), rgba(var(--gs-fond), .6275) 55%, transparent); pointer-events: none; }
   }

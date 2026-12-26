@@ -84,7 +84,7 @@ export function prendreFeu(get: Get, coque: Combatant, n: number, ctx: Pick<OpsC
 function peutPrendre(get: Get, coque: Combatant, table: string, lieu: string): boolean {
   const { vessel, catalogue } = get();
   const foyer = foyerDe(get, coque, lieu);
-  if (foyer?.prendSi === 'cargaison') return !estLeNavireDeCampagne(coque, vessel) || !!vessel?.cargo?.some((l) => lotQuiBrule(l, foyer.gate?.bien?.id, catalogue));
+  if (foyer?.prendSi === 'cargaison') return !estLeNavireDeCampagne(coque, vessel) || !!vessel?.cargo?.some((l) => lotQuiBrule(l, catalogue));
   if (foyer?.prendSi === 'critique') return !!critiquesDeLaTable(table, lieu, catalogue)?.document.entries.some((r) => coque.critEntriesSuffered?.includes(r.id));
   return true;
 }
@@ -230,9 +230,9 @@ function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
   if (!coque) return [];
   const gate = foyerDe(get, coque, lieu)?.gate;
   const n = intensiteDuFoyer(coque, lieu);
-  if (!gate || !estLeNavireDeCampagne(coque, vessel) || !vessel?.cargo?.some((l) => lotQuiBrule(l, gate.bien?.id, catalogue))) return eprouver(get, set, i, coque);
+  if (!gate || !estLeNavireDeCampagne(coque, vessel) || !vessel?.cargo?.some((l) => lotQuiBrule(l, catalogue))) return eprouver(get, set, i, coque);
   const { parPion } = gate;
-  if (typeof parPion === 'number') return [...gaterLaCale(get, set, coque, lieu, n * parPion), ...eprouver(get, set, i, coque)];
+  if (typeof parPion === 'number') return [...gaterLaCale(get, set, coque, n * parPion), ...eprouver(get, set, i, coque)];
   pousserPourLaCoque(get, set, i.coqueId, { incendie: i }, (commun, index) => dieStep({
     ...commun, id: `cargaison-du-feu-${index}`, kind: 'cargaisonDuFeu', icon: 'navigation/des',
     label: stepPrecision(t('step.feuABord'), nomDuLieu(get, lieu)), spec: { ...parPion.dice, n: parPion.dice.n * n }, unite: 'Enc',
@@ -241,10 +241,8 @@ function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
   return [];
 }
 
-function gaterLaCale(get: Get, set: Set, coque: Combatant, lieu: string, perdueEnc: number): Applique {
-  const bien = foyerDe(get, coque, lieu)?.gate?.bien;
-  return appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: bien ? { bien } : {} }, contexte(get), undefined);
-}
+const gaterLaCale = (get: Get, set: Set, coque: Combatant, perdueEnc: number): Applique =>
+  appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined);
 
 /** Le dé d'intensité du foyer en tête. MDG 13 l.594-601 ; EER 014 l.70-77, l.95, l.105 */
 function eprouver(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {
@@ -333,7 +331,7 @@ const rangeeTiree = (step: CascadeStep): string => garanti(step.table?.result?.i
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    cargaisonDuFeu: (get, set, step) => poursuivre(get, set, step, (i, coque) => [...gaterLaCale(get, set, coque, i.foyers[0], tombe(step)), ...eprouver(get, set, i, coque)]),
+    cargaisonDuFeu: (get, set, step) => poursuivre(get, set, step, (i, coque) => [...gaterLaCale(get, set, coque, tombe(step)), ...eprouver(get, set, i, coque)]),
     evolutionDuFeu: (get, set, step) => poursuivre(get, set, step, (i, coque) => evoluer(get, set, i, coque, rangeeTiree(step))),
     localisationDuFeu: (get, set, step) => poursuivre(get, set, step, (i, coque) => prendre(get, set, i, coque, rangeeTiree(step))),
     deDuFeu: (get, set, step) => poursuivre(get, set, step, (i, coque) => {

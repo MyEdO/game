@@ -72,17 +72,17 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
 
   it('deux fondations en parallèle : Anna recharge au milieu de la sienne, puis la retouche ; la cité s’ouvre quand toutes sont prêtes, et aucun ne lit la bande de l’autre', async () => {
     const { relais, marc, anna } = await auxFondations();
-    const cinq = await anna.fonder();
+    const fondee = await anna.fonder();
     relais.couper(1);
     await livrer();
     const membresDeMarc = await marc.fonder();
-    expect([cinq.length, membresDeMarc.length]).toEqual([5, 5]);
+    expect([fondee.length, membresDeMarc.length]).toEqual([3, 3]);
     await marc.clic('[data-geste="commencer"]:enabled');
     expect(marc.sieges()[1][2]).toBe(t('ecran.table.absent'));
     anna.ouvrir();
     expect([anna.champ('rejoindre/code').value, anna.champ('rejoindre/nom').value]).toEqual(['ABC234', 'Anna']);
     await anna.rejoindre('resume');
-    expect(anna.membres(), 'sa bande comme elle l’a laissée').toEqual(cinq);
+    expect(anna.membres(), 'sa bande comme elle l’a laissée').toEqual(fondee);
     expect(marc.sieges()).toEqual([['Marc', nomDe(MORDHEIM), t('ecran.table.prete')], ['Anna', nomDe(SIGMAR), t('ecran.table.fonde')]]);
     expect(marc.geste(t('ecran.fondation.entrer'))!.disabled, 'Anna fonde encore').toBe(true);
     await anna.clic('[data-geste="titre"]');
@@ -91,14 +91,14 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect([marc.sieges(), anna.sieges()].map((s) => s.map((x) => x[2]))).toEqual([[t('ecran.table.prete'), t('ecran.table.prete')], [t('ecran.table.prete'), t('ecran.table.prete')]]);
     await anna.presser(t('ecran.table.retoucher'));
     expect(marc.geste(t('ecran.fondation.entrer'))!.disabled, 'Anna retouche').toBe(true);
-    expect(anna.membres()).toEqual(cinq);
+    expect(anna.membres()).toEqual(fondee);
     await anna.clic('[data-id^="engager/"]:enabled');
     const membresDAnna = anna.membres();
     await anna.clic('[data-geste="commencer"]:enabled');
     await marc.presser(t('ecran.table.retoucher'));
     await marc.clic('[data-geste="commencer"]:enabled');
     await marc.presser(t('ecran.fondation.entrer'));
-    expect([membresDAnna.length, anna.$(AUX_ORDRES) !== null]).toEqual([6, true]);
+    expect([membresDAnna.length, anna.$(AUX_ORDRES) !== null]).toEqual([4, true]);
     for (const nom of membresDAnna) expect(marc.dit(), `Marc lit ${nom}`).not.toContain(nom);
     for (const nom of membresDeMarc) expect([anna.dit().includes(nom), recusAJouer(relais, 1).some((texte) => texte.includes(nom))], `Anna lit ${nom}`).toEqual([false, false]);
     await anna.clic('[data-observer]:enabled');
@@ -149,7 +149,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await lui.choisir(MORDHEIM);
     await lui.mener();
     expect(lui.$(AUX_ORDRES), 'Marc retrouve sa bande').not.toBeNull();
-    expect(membresDeMarc.some((nom) => lui.dit().includes(nom))).toBe(true);
+    expect(membresDeMarc.some((nom) => lui.dit().includes(nom.split(' ')[0]!)), 'ses portraits').toBe(true);
     await elle.ordonner();
     expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 3 }));
     await lui.ordonner();
