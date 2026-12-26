@@ -129,6 +129,7 @@ import {
   otherEnd,
   placeById,
   regionDe,
+  routesCliquables,
   routesConnues,
   villeDuLieu,
   profilDeVoyageDeLaRoute,
@@ -181,7 +182,7 @@ import {
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../engine/money';
 import { catalogEntryOf } from '../engine/articles';
-import { walkFlow } from '../engine/flowCore';
+import { refusDAcces, walkFlow } from '../engine/flowCore';
 import { gabaritDObjet, trappingDuCatalogue, unitesDuTrapping } from '../engine/items';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
@@ -817,8 +818,8 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  (`OCCUPER_LE_TOUR`), en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'un lieu habité
  *  (`estHabite`, Lustria 83 l.100, valeur maison MyEdO/game#6083) ou d'une compagnie qui assiège son lieu (`Compagnie.assiege`), tout autre ordre que travailler tant
  *  qu'elle est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), approche déjà
- *  tentée ou sans éclaireur (`refusDApprocher`), allure refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesConnues`, `refusDeLaMarche`,
- *  passage compris), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
+ *  tentée ou sans éclaireur (`refusDApprocher`), allure refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesCliquables`, son accès réservé d'abord, puis
+ *  `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
 export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -843,7 +844,10 @@ export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie:
     return { motif: 'allureRefusee', heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) };
   }
   const lieu = c.position.lieu;
-  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
+  const ctx = conditionCtxDe(s, compagnie);
+  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesCliquables(s.worldMap, lieu, ctx).find((r) => r.route.id === ordre.route)?.route : undefined;
+  const ferme = route && refusDAcces(route, ctx);
+  if (ferme) return ferme;
   const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour) : null;
   if (refus) return refus;
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : { motif: 'ordreNonOffert' };
@@ -1228,12 +1232,20 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
   routesDepuis(s, id, depuis, heuresParJour).cheminVers(cible);
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
- *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout le chemin ; `null` sans chemin, hors de tout lieu ou au lieu
- *  même. PUR. MyEdO/game#7827 */
+ *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout
+ *  le chemin ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
 export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number }) | null {
   const ici = lieuDuGroupe(s)?.id;
-  const chemin = ici === undefined || ici === cible ? [] : cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
-  if (ici === undefined || !chemin.length) return null;
+  if (ici === undefined || ici === cible) return null;
+  const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
+  if (!chemin.length) {
+    const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
+    if (!fermee) return null;
+    const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
+    const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
+    return { geste, refus, par: cible, surLeChamp, donne: false, jours: surLeChamp ? 0 : plan?.days ?? 0, prix: passage?.cost ? toBrass(passage.cost) : 0 };
+  }
   const [{ route, mode, vers }] = chemin;
   const { geste: marcher, refus, surLeChamp, donne } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;

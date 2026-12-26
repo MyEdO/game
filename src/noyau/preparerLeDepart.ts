@@ -208,7 +208,7 @@ export interface DepartEnVue {
   argent: { bourse: Money; passages: Money; peages: Money; auberges: Money; epargne: Money };
   /** Garder moins, ou plus, au cas où ; `null` : à sa borne. */
   epargner: { moins: GesteDuNoyau | null; plus: GesteDuNoyau | null };
-  /** Tout ce qui manque et s'achète ici ; `null` : rien. */
+  /** Tout ce qui manque et s'achète ici, d'un coup ; `null` : un achat au plus. */
   tout: { prix: Money; geste: GesteDuNoyau } | null;
   refus: RaisonDuRefus | null;
 }
@@ -352,7 +352,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.aNourrir } : null,
     argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), peages: fromBrass(previsions.peages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne) },
     epargner: { moins: epargne > min ? choix('epargne', Math.max(min, epargne - pas)) : null, plus: epargne < max ? choix('epargne', Math.min(max, epargne + pas)) : null },
-    tout: emplettes.length ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
+    tout: emplettes.length > 1 ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
     refus: refusDePartir(s),
   };
 }

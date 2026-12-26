@@ -997,15 +997,16 @@ function autreBoutConnu(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx | undef
 }
 
 /** Routes que l'acteur du contexte `ctx` emprunte depuis `lieu` (`routesFrom`) et qu'il connaît (`autreBoutConnu`).
- *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), le refus
- *  d'ordonner (`tourDeCampagne.ts`) et le départ du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
+ *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), et le départ
+ *  du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
 export function routesConnues(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx): MapRoute[] {
   return routesFrom(map, lieu, ctx).filter(autreBoutConnu(map, lieu, ctx));
 }
 
 /** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` : offertes par
  *  `routesEtat` (ouvertes ou fermées-consultables) et connues (`autreBoutConnu`), la règle de `routesConnues`.
- *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`). */
+ *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`) et par le refus d'ordonner une marche
+ *  (`refusDOrdonner`, `tourDeCampagne.ts`). */
 export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
   const connue = autreBoutConnu(map, placeId, ctx);
   return routesEtat(map, placeId, ctx).filter((e) => connue(e.route));

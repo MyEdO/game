@@ -241,9 +241,9 @@ export const avisDeLaScene = (texte: string): string => {
   return `<div class="avis-de-la-scene" role="alert" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
 };
 
-/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */
-export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
-  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
+/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`), inerte à celles de `inertes`. */
+export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0], inertes: readonly string[] = []): string =>
+  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}${inertes.includes(nom) ? ' inert' : ''}>${html}</div>`] : [])).join('');
 
 /** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
  *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre

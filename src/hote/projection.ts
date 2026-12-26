@@ -28,6 +28,7 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  candidatsDuDepart,
   campaignStart,
   ECU,
   CLIC_DU_CHAMP,
@@ -731,11 +732,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
- *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
+ *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+    ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 

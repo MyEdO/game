@@ -4,11 +4,12 @@
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
-import { debut } from './debutDeSkeggi';
+import { prets } from './herosPrets';
 import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
+import { TEXTES_COURTS } from './textes';
 
-/** Le paquet : la Playa, le Stockade, la tour d'Eriksson, le Cast Away et Pahuax, leurs compagnies de départ, la scène de
+/** Le paquet : la Playa, la Palissade, la tour d'Eriksson, le Naufragé et Pahuax, leurs compagnies de départ, la scène de
  *  rencontre de chaque lieu et les plateaux de ses routes. MyEdO/game#7011 */
 const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.json');
 
@@ -78,7 +79,7 @@ const PROFILS_DES_LEZARDS: Profils = {
  *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant et le sterk
  *  tiennent leur place, ceux qui la gardent étant du lieu (`MapPlace.effectif`), les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
- *  un déserteur, un jakker sorti des rangs, se terre au Cast Away (Lustria 22 l.17). La garnison prend un soldat qui s'y
+ *  un déserteur, un jakker sorti des rangs, se terre au Naufragé (Lustria 22 l.17). La garnison prend un soldat qui s'y
  *  présente, les Défricheurs un garde, un éclaireur, un pilleur de tombes et un médecin (MyEdO/game#7781).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
  *  MyEdO/game#7460, MyEdO/game#7467, MyEdO/game#7827 */
@@ -97,9 +98,9 @@ const PROFILS: Profils = {
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
  *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
  *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
- *  au Cast Away, les autres à la Playa) ; le négociant de la Playa relevé à son lieu, au plafond d'une compagnie, la
+ *  au Naufragé, les autres à la Playa) ; le négociant de la Playa relevé à son lieu, au plafond d'une compagnie, la
  *  bande du sterk au plafond de deux, la bande
- *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, sorti des rangs du sterk, que la bande
+ *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Naufragé, au plafond d'un, sorti des rangs du sterk, que la bande
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
  *  Lustria 65 l.19).
@@ -142,7 +143,7 @@ const RACHAT = 10 * PA_PER_CO;
 
 /** La justice de Skeggi, qui n'a ni loi ni procès (Lustria 18 l.5) : un délit Mineur vaut la correction ; un délit Odieux,
  *  ou la récidive, tout ce qu'il porte et l'esclavage, sept jours enchaîné au Keðja Nes (Lustria 21 l.69-71), puis chez le
- *  sterk qui l'achète (Lustria 18 l.21) ; tout autre, la confiscation et les chaînes de Chain Rock, un jour pour qui s'y
+ *  sterk qui l'achète (Lustria 18 l.21) ; tout autre, la confiscation et les chaînes de la Pierre aux Chaînes, un jour pour qui s'y
  *  bat bien, sept pour les autres (Lustria 21 l.91-93). Valeurs d'adaptation MyEdO/game#7651, MyEdO/game#7658 */
 const JUSTICE_DE_SKEGGI = {
   'presence-du-guet': { label: 'La présence des Gardes' },
@@ -151,7 +152,7 @@ const JUSTICE_DE_SKEGGI = {
   'justice-du-lieu': {
     label: 'La justice de Skeggi',
     source: { book: 'lustria', page: 50 },
-    maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Un délit Odieux, ou un délit Modéré ou pire d’un héros déjà condamné, lui coûte tout ce qu’il porte et la liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or ou son évasion. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de Chain Rock : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
+    maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Un délit Odieux, ou un délit Modéré ou pire d’un héros déjà condamné, lui coûte tout ce qu’il porte et la liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or ou son évasion. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de la Pierre aux Chaînes : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
     entries: [{
       id: 'devant-les-gardes', min: 1, max: null, label: 'Devant les Gardes', ops: [],
       consequence: {
@@ -183,7 +184,7 @@ const JUSTICE_DE_SKEGGI = {
 
 /** Un groupe de quatre, le héros du joueur et ceux qui s'engagent auprès de lui en route, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
- *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), avec le voyage par
+ *  d'or par compagnie que mène le jeu (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), ses textes courts (`TEXTES_COURTS`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
  *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`,
  *  NADJ 16 l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
@@ -195,7 +196,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
+  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],
@@ -203,4 +204,4 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
 };
 
 /** La partie de Skeggi et Pahuax. */
-export const partie = partieDeCampagne(paquet, contenu, { debut });
+export const partie = partieDeCampagne(paquet, contenu, { prets });

@@ -107,7 +107,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
   it('une partie misée gagnée au départage : le jalon de clôture le dit, puis le gain tombe à la bourse ; la salle en fait son bilan', () => {
     const a = heros();
     const enJeu = partie('units-lowest', a.id);
-    banc.setState({ party: [a], tavernGames: null, sequence: { ...enJeu, chargeUtile: { ...enJeu.chargeUtile, stakeBrass: 10 } } });
+    banc.setState({ party: [a], tavernGames: { result: null, npcId: 'joueuse' }, sequence: { ...enJeu, chargeUtile: { ...enJeu.chargeUtile, stakeBrass: 10 } } });
     creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 100 });
     const avant = toBrass(bourseOf(get().party[0]));
     const n = get().journal.length;
@@ -122,6 +122,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
     const dite = get().journal.slice(n).filter((e) => e.sorte === 'jalon' || e.sorte === 'fait');
     expect(dite).toEqual([cloture, entreeDeFait(get().party[0], faitDArgent(get().party[0], gain), { libelle: dataLabel(findTavernGameById('dominos')!.label) })]);
     expect(taverneEnVue(get())?.bilan, 'le bilan de la salle est l’entrée de clôture').toEqual(cloture);
+    expect(get().tavernGames!.npcId, 'la table reste à qui l’a ouverte').toBe('joueuse');
   });
 
   it('le départage se DIT : le résultat et le journal nomment le dé d’unités de chacun', () => {

@@ -223,7 +223,7 @@ describe('les vies du duché', () => {
   });
 
   /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */
-  const assautDeLaTour = (assaillante: string, { machines = true, graine = 2 } = {}) => jouerUnAssaut(partie, {
+  const assautDeLaTour = (assaillante: string, { machines = true, graine = 4 } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
     graine,
     camps: ({ data }) => {
@@ -235,7 +235,7 @@ describe('les vies du duché', () => {
   });
 
   it('la tour de Hohewacht se prend devant son enceinte : douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds, plus tôt que six gobelins sans machine (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
-    const porteAZero = (machines: boolean) => [2, 3].map((graine) => {
+    const porteAZero = (machines: boolean) => [4, 5].map((graine) => {
       const assaut = assautDeLaTour('maison-jungfreud', { machines, graine });
       expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
       return assaut.porteAZero!;

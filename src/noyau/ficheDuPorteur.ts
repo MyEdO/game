@@ -16,13 +16,14 @@ import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
-import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
-import { destineeDe } from '../engine/acquisitionTalents';
+import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
+import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../engine/ops';
@@ -165,6 +166,8 @@ export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup
 export interface MentionsDeLaFiche { nature: NatureDeMention; titre: string; mentions: { libelle: string; nombre: number }[] }
 
 interface DestineeDeLaFiche extends GestesDeLaDestinee {
+  /** Ce que sa mort laisse au personnage suivant quand elle vient comme prédit ; `null` sans son Talent. */
+  succession: NonNullable<EntreeDuDataset<'talents'>['destinee']>['succession'] | null;
   prediction: { nature: Destinee['nature']; texte: string | null; ligne: Renvoyable | null } | null;
 }
 
@@ -288,13 +291,13 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
-function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
+function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
   const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;
   return {
     nature,
-    texte: rangee?.desc ?? null,
+    texte: recitDeLaRangee(s, destinee.rangee) ?? rangee?.desc ?? null,
     ligne: rangee ? renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat) : null,
   };
 }
@@ -325,7 +328,8 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
     ...(rangees.length || tirages.length ? { caractere: { rangees, tirages } } : {}),
     ...(prediction || gestes ? {
       destinee: {
-        prediction: prediction ? predictionDeLaFiche(prediction, cat) : null,
+        succession: talentDeDestinee(c, cat)?.succession ?? null,
+        prediction: prediction ? predictionDeLaFiche(s, prediction, cat) : null,
         proposer: gestes?.proposer ?? null,
         tirer: gestes?.tirer ?? null,
         decision: gestes?.decision ?? null,

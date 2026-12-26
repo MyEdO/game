@@ -93,6 +93,24 @@ describe('les gestes du pointeur du kit (#6549)', () => {
     expect(releve.zoomer).toEqual([[1, { x: 40, y: 50 }], [-1, { x: 40, y: 50 }]]);
   });
 
+  it('deux doigts qui s’écartent rapprochent autour de leur milieu, qui se resserrent éloignent, sans glisser ; le doigt qui reste reprend le glisser (MyEdO/game#7898)', () => {
+    const { el, releve } = surface();
+    const doigt = (type: string, pointerId: number, x: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId, pointerType: 'touch', clientX: x, clientY: 50 }));
+    doigt('pointerdown', 1, 100);
+    doigt('pointerdown', 2, 200);
+    doigt('pointermove', 2, 210);
+    expect(releve.zoomer).toEqual([]);
+    doigt('pointermove', 2, 220);
+    expect(releve.zoomer).toEqual([[1, { x: 160, y: 50 }]]);
+    doigt('pointermove', 2, 200);
+    expect(releve.zoomer[1]).toEqual([-1, { x: 150, y: 50 }]);
+    expect(releve.glisser).toEqual([]);
+    doigt('pointerup', 2, 200);
+    doigt('pointermove', 1, 110);
+    expect([releve.glisser, releve.zoomer.length]).toEqual([[[10, 0]], 2]);
+    doigt('pointerup', 1, 110);
+  });
+
   it('seul un appui d’un bouton qui glisse glisse : l’appui d’un autre ne glisse pas, ne tient pas le pointeur, et son clic passe (#6789)', () => {
     vi.useFakeTimers();
     const { el, releve, pointeur, cliquer } = surface([1]);

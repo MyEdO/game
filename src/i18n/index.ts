@@ -72,12 +72,14 @@ const CONTRACTEES: Record<Preposition, Record<'Le' | 'Les', string>> = {
   pour: { Le: 'pour le', Les: 'pour les' }, vers: { Le: 'vers le', Les: 'vers les' },
 };
 const VOYELLE_EN_TETE = /^(?!onze)[aeiouyàâäéèêëîïôöûùüœæ]/i;
+/** L'article en tête d'un nom commun (« La tour d’Eriksson »), ou élidé (« L’Escarpe ») ; « La Playa » garde le sien. */
+const ARTICLE_COMMUN = /^(?:La (?=\p{Ll})|L’)/u;
 /** `preposition` devant le nom `nom`, contractée avec l'article « Le » ou « Les » en tête de `nom` (« au Stockade »,
  *  « du Cast Away »), élidée devant une voyelle (« d’Altdorf »), son article en minuscule après « pour » et « vers » ; « à La Playa » garde les siens. MyEdO/game#7525 */
 export function contracter(preposition: Preposition, nom: string): string {
   const article = /^(Les?) /.exec(nom)?.[1] as 'Le' | 'Les' | undefined;
   if ((preposition === 'de' || preposition === 'De') && VOYELLE_EN_TETE.test(nom)) return `${preposition[0]}’${nom}`;
-  return article ? `${CONTRACTEES[preposition][article]} ${nom.slice(article.length + 1)}` : `${preposition} ${nom}`;
+  return article ? `${CONTRACTEES[preposition][article]} ${nom.slice(article.length + 1)}` : `${preposition} ${nom.replace(ARTICLE_COMMUN, (lu) => lu.toLowerCase())}`;
 }
 
 /**

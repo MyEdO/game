@@ -137,9 +137,11 @@ import {
 } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { banqueDeNoms } from '../../engine/names';
+import { talentDeDestinee } from '../../engine/acquisitionTalents';
 import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { resoudreLesDotations } from '../../engine/items';
@@ -171,6 +173,9 @@ export interface CreatorDraft
   procedure: CleDeProgression;
   /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
   pnj?: { important?: true };
+  /** Les Espèces et les Carrières qu'admet l'origine choisie avant le personnage (`admisParLOrigine`), par id ; une liste
+   *  absente les admet toutes. MyEdO/game#7883 */
+  admis?: { especes?: string[]; carrieres?: string[] };
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
   speciesId: string;
@@ -258,6 +263,8 @@ export interface CreatorDraft
    *  ADE II 03 l.492-514 */
   ascendant?: string;
   dwellings?: { house: string; sign: string }[];
+  /** Le jet tombé de la prédiction de sa mort, à la table de son Talent (`destineeDuBrouillon`). LDB 10 l.315 ; CRB 021 l.203 */
+  jetDeLaDestinee?: number;
   /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
   apparence: Omit<Appearance, 'species'>;
   /** La variante d'espèce : absente tant qu'elle n'est pas tranchée, `null` pour aucune, sinon sa référence
@@ -338,9 +345,14 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
-/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`) et de la création
- *  (`horsDeLaCreation`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
-export function especesOffertes(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), de la création
+ *  (`horsDeLaCreation`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
+export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+  const { especes } = d.admis ?? {};
+  const offertes = especesDeLaProcedure(d, cat);
+  return especes ? offertes.filter((e) => especes.includes(e.id)) : offertes;
+}
+function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): SpeciesData[] {
   switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
     case 'ldb': return collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
     case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
@@ -520,12 +532,20 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
   return col !== undefined && portionDeLaColonne(col, cat) !== undefined;
 };
 
-/** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
-export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
+/** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. */
+export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
   return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
+}
+
+/** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie
+ *  (`admis`). Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
+export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
+  const { carrieres } = d.admis ?? {};
+  const siennes = carrieresDeLEspece(d, cat);
+  return carrieres ? siennes.filter((c) => carrieres.includes(c.id)) : siennes;
 }
 
 /** Bascule Riverains ↔ Côtiers (MDG 09 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un
@@ -896,6 +916,16 @@ export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, ca
 
 /** L'ascendant et les demeures célestes de `d` sont tirés. ADE II 03 l.496, l.514 */
 export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
+
+/** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
+ *  Talent, ou quand le sien nomme déjà sa prédiction. LDB 10 l.315 ; CRB 021 l.203 */
+export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
+  const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
+  if (!talent || talent.spec) return undefined;
+  const { id } = talent.table;
+  const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
+  return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
+}
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 3 l.36) ; changer de signe efface les spécialisations de l'ancien
  *  (famille `signe` de `specChoices`). */
@@ -1626,6 +1656,7 @@ export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | n
     && (!banque || d.jetsDuNom!.rangs.every((rang, i) => tombe(rang, { n: 1, sides: banque.reservoirs[i]?.length ?? 0 })))
     && Object.values(d.options ?? {}).every(({ jet, vecues }) => (jet === undefined || tombe(jet, D_100))
       && (!sp || Object.values(vecues ?? {}).every((v) => !v.jet || tombe(v.jet.roll, tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die))))
+    && (d.jetDeLaDestinee === undefined || tombe(d.jetDeLaDestinee, D_100))
     && (!physique.length || Object.entries(d.jetsDuPhysique ?? {}).every(([trait, jets]) => {
       const des = physique.filter((x) => x.trait === trait);
       if (!des.length) return true;
@@ -1701,6 +1732,8 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   if (faction) hero.faction = faction.id;
   if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
   ecrireLesGrimoires(hero, cat);
+  const destinee = destineeDuBrouillon(d, cat)?.rangee;
+  if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };
   return hero;
 }
 
@@ -1827,7 +1860,7 @@ export function withCompteur(d: CreatorDraft, c: Compteur, v: number, cat: Catal
 function refusDesCarrieresVecues(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const { pas } = procedureDe(d).competencesDeCarriere;
   const vecues = rangeesVecuesDuBrouillon(d, cat);
-  const offertes = new Set<string>(vecues.length ? carrieresOffertes(d, cat).map((c) => c.id) : []);
+  const offertes = new Set<string>(vecues.length ? carrieresDeLEspece(d, cat).map((c) => c.id) : []);
   for (const v of vecues) {
     if (!v.carriere.careerId) return { motif: 'optionAChoisir', option: dataLabel(v.rangee.label) };
     if (!offertes.has(v.carriere.careerId)) return { motif: 'carriereHorsEspece' };

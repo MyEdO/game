@@ -452,11 +452,11 @@ export const jetDuSoin = (p: PendingHeal): IssueDuDe & CibleMesuree => jetDeSoin
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
 
 /** Le seuil que le soin déclaré `p` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que son dé les
- *  rend (`jetDuSoin`, `chancesDuJet`), la levée de ses malus comprise (`leveeEnAttente`). CRB 024 l.50-54 ; CRB 021 l.652 */
+ *  rend (`jetDuSoin`, `chancesDuJet`), ses prises comprises (`prisesEnAttente`). CRB 024 l.50-54 ; CRB 021 l.652 */
 export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; chances: number } {
   const jet = { porteur: p.healerId, teste: testeDuSoin(p.test) };
-  const levee = FLOWS.soins.leveeEnAttente(() => ({ ...s, pendingHeal: p }))?.source;
-  const cible = levee ? avecSource(cibleDuSoin(p), levee) : cibleDuSoin(p);
+  const prises = FLOWS.soins.prisesEnAttente(() => ({ ...s, pendingHeal: p }));
+  const cible = [prises?.levee, prises?.avantage].reduce<Cible>((c, source) => (source ? avecSource(c, source) : c), cibleDuSoin(p));
   return { seuil: seuilDuJet(s, jet, cible), chances: chancesDuJet(s, jet, cible) };
 }
 

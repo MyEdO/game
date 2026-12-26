@@ -77,11 +77,30 @@ export function installerLesMenus(): void {
   }, true);
 }
 
+/** Le nom du bouton `cible` : ce qu'il dit, sinon ce qu'il montre. */
+const nomDuBouton = (cible: Element): string => {
+  const bouton = cible.closest('button');
+  return bouton ? bouton.getAttribute('aria-label') ?? bouton.textContent : '';
+};
+
+/** Le second clic d'un double-clic ne presse pas un bouton que le premier vient d'amener sous le pointeur. MyEdO/game#7898 */
+function retenirLeDoubleClic(): void {
+  let presse = '';
+  document.addEventListener('click', (ev) => {
+    const nom = nomDuBouton(ev.target as Element);
+    if (ev.detail > 1 && nom && nom !== presse) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    } else presse = nom;
+  }, true);
+}
+
 let installee = false;
 function installer(): void {
   installerLesMenus();
   if (installee) return;
   installee = true;
+  retenirLeDoubleClic();
   // Au doigt, le clic vient après `pointerup` avec ses propres `mousedown` et `mouseup`.
   for (const debut of ['pointerdown', 'mousedown'] as const) document.addEventListener(debut, (ev) => { if (ev.button === 0) appui = ev.target as Node; }, true);
   for (const fin of ['pointerup', 'pointercancel', 'mouseup']) document.addEventListener(fin, () => { appui = undefined; setTimeout(relacher); }, true);

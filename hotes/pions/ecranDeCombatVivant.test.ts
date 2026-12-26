@@ -11,6 +11,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
+import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import {
   ouvrirLesOptions,
@@ -67,6 +68,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   poserLEcranDeJsdom();
   let audio: ReturnType<typeof audioEnregistre>;
   beforeEach(() => {
+    installerLesListesAChoisir();
     vi.useFakeTimers();
     reglerUnePreference(null, 'son-coupe', false);
     audio = audioEnregistre();

@@ -35,6 +35,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { EtatDialogue } from './pendings';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
 import { refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
+import { engagementDuPersonnage, gagesDeLEngagement } from './creation/engagement';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { ownsGroupDecision } from './netOwnership';
@@ -122,6 +123,8 @@ export interface ReponseDeDialogue {
   test?: TestAnnonce;
   /** Elle ouvre un combat sur-le-champ. */
   combat?: true;
+  /** Les gages d'une semaine de qui elle engage. */
+  gages?: Money;
   /** Ce que le personnage sait d'avance de la réponse (`DialogueChoice.note`). */
   note?: string;
   /** Ce qu'un héros du groupe est, sait ou porte, et qui lui vaut la réponse (`titreDeLaCondition`). MyEdO/game#7827 */
@@ -152,6 +155,16 @@ function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
   if (flow.kind === 'sequence') return flow.etapes.some((e) => ouvreUnCombat(e, ctx, cat));
   const branche = flow.kind === 'si' ? (evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon) : undefined;
   return !!branche && ouvreUnCombat(branche, ctx, cat);
+}
+
+/** Les gages d'une semaine du personnage de la scène que le Flow `flow` engage (`engagerAGages`) ; `undefined` sans lui. PUR. */
+function gagesDeQuiEstEngage(s: Jeu, flow: Flow, cat: Catalogue): Money | undefined {
+  if (flow.kind === 'sequence') return flow.etapes.reduce<Money | undefined>((gages, etape) => gages ?? gagesDeQuiEstEngage(s, etape, cat), undefined);
+  if (flow.kind !== 'effet' || flow.effet.type !== 'engagerAGages' || flow.effet.personne === 'expert' || !('entite' in flow.effet.personne)) return undefined;
+  const { id } = flow.effet.personne.entite;
+  const personne = s.scene?.entities.find((x) => x.id === id);
+  const engagement = personne && engagementDuPersonnage(personne, cat);
+  return engagement ? gagesDeLEngagement(engagement, cat) : undefined;
 }
 
 /** L'offre d'établissement que la réponse `choix` prend (`DialogueChoice.offre`) ; `undefined` sans elle, ou hors de son lieu. */
@@ -197,6 +210,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);
     const flow = c.flow ?? offreDeLaReponse(s, c)?.flow;
     const test = testAnnonce(flow, { cc, groupe: s.party, catalogue: cat });
+    const gages = c.flow && gagesDeQuiEstEngage(s, c.flow, cat);
     const refus = devis.refus ?? (c.flow ? refusDOuvrirLeFlow(s, c.flow) : null) ?? test?.refus ?? null;
     out.push({
       id: c.id,
@@ -207,6 +221,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
       ...(refus ? { refus } : {}),
       ...(test ? { test } : {}),
       ...(flow && ouvreUnCombat(flow, cc, cat) ? { combat: true } : {}),
+      ...(gages ? { gages } : {}),
       ...(c.note === undefined ? {} : { note: c.note }),
       ...(titre ? { titre } : {}),
     });

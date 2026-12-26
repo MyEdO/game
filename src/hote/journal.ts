@@ -12,6 +12,7 @@ import {
   findFallTable,
   SECOND_FAIL,
   libelleDeDifficulte,
+  argentEnMots,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -1518,7 +1519,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         ? t('op.corruptionRetiree', { name, delta: f.valeur, s: pluriel(f.valeur), total: f.total })
         : t('op.corruptionAjoutee', { name, amount: f.valeur, s: pluriel(f.valeur), total: f.total });
     case 'argent': {
-      const montant = formatMoney(fromBrass(Math.abs(f.valeur)));
+      const montant = argentEnMots(fromBrass(Math.abs(f.valeur)));
       // LDB 22 l.36
       if (f.pct !== undefined) return t('if.purseLoss', { name, pct: f.pct, money: montant });
       return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant, src: nomDeSource({ label: source }) });

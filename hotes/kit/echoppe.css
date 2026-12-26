@@ -5,6 +5,8 @@
 .echoppe .ligne-de-liste { height:auto; min-height:28px; padding-block:2px; }
 .echoppe .ligne-de-liste.a-precision { min-height:44px; }
 .echoppe .ligne-de-liste > .n, .echoppe .ligne-de-liste > .n > .precision { white-space:normal; text-wrap:pretty; }
+.echoppe .negociants .ligne-de-liste:has(button) { min-height:46px; }
+.echoppe .negociants .ligne-de-liste:has(button) > .n > .precision { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .echoppe .services .plaque { width:100%; }
 .echoppe .services [aria-pressed=true] { color:var(--trait-encre); }
 .echoppe .plaque { height:auto; max-width:100%; }
