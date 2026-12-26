@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv, faitsAuJet } from './combatFlow';
+import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv, engagesDuTirDansLaMelee, faitsAuJet } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
@@ -192,18 +192,18 @@ describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', 
     return { shooter, targetEnemy, allyHero };
   }
 
-  it('défaut (true) : la cible Engagée avec un allié → l’allié dans inMelee + ligne −20', () => {
+  it('défaut (true) : la cible Engagée avec un allié → l’allié parmi les engagés + ligne −20', () => {
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee.map((c) => c.id)).toEqual(['h2']);
+    expect(engagesDuTirDansLaMelee(banc.getState().battle!, shooter, targetEnemy).map((c) => c.id)).toEqual(['h2']);
     expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toMatchObject({ value: -20 });
   });
 
-  it('désactivée : pas de −20 NI tir dévié (inMelee vide)', () => {
+  it('désactivée : pas de −20 NI tir dévié (aucun engagé)', () => {
     reglerLaPartie('combat-tir-dans-la-melee', false);
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee).toEqual([]);
+    expect(engagesDuTirDansLaMelee(banc.getState().battle!, shooter, targetEnemy)).toEqual([]);
     expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toBeUndefined(); // pas de malus
   });
 });

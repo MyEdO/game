@@ -183,8 +183,8 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
 type Adresses = typeof adresses;
-/** Les adresses du nord au sud, en huit visites : chacune ne bâtit que les abords des siennes. */
-const VISITES = 8;
+/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
+const VISITES = 4;
 const PAR_VISITE = Math.ceil(adresses.length / VISITES);
 const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
 const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));

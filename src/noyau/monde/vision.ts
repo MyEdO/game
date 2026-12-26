@@ -12,7 +12,7 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, tileAt } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, layerTiles, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
@@ -467,6 +467,7 @@ export function computeVisible(
   const cotes = new Map(viewers.map((v) => [v, footprintN(v.pos, cat)]));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
+  const couches = Array.from({ length: Math.max(maxZ, ...viewers.map((v) => v.z ?? 0)) + 1 }, (_, zr) => ({ sols: layerTiles(scene, zr), vues: new Uint8Array(w * h) }));
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
@@ -483,12 +484,13 @@ export function computeVisible(
         const d = footprintChebyshev(v.pos, cotes.get(v)!, { x, y }, 1);
         if (d > R) continue;
         for (let zr = Math.max(z, maxZ); zr >= 0; zr--) {
-          const k = `${x},${y},${zr}`;
-          if (vis.has(k) || estAbsent(tileAt(scene, x, y, zr, cat), cat)) continue;
+          const { sols, vues } = couches[zr];
+          if (vues[y * w + x] || estAbsent(sols[y * w + x], cat)) continue;
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= seuilDeVue;
           if (d > 0 && !lit && eclairageDeLaCase({ x, y, z: zr }, light, v, cat) !== 'plein') continue;
           if ((d > 0 || zr !== z) && cachees[rang]({ x, y, z: zr })) continue;
-          vis.add(k);
+          vues[y * w + x] = 1;
+          vis.add(`${x},${y},${zr}`);
           const pied = piedDeMasse(scene, opacite, x, y, zr);
           if (pied) pieds.push({ ...pied, rang });
         }

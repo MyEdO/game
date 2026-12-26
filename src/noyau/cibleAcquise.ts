@@ -30,7 +30,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceOf, type MonoSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceDuChoix, type MonoSpec } from './rollSeam';
 import { revealPurpose } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { nomDIndividu } from './monde/sceneNpc';
@@ -52,11 +52,11 @@ export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cib
 }
 
 /** Le Trait `type` que `c` acquiert : à choisir à une étape `cibleAcquise`, ajoutée à la séquence d'accueil,
- *  quand plusieurs Cibles s'offrent à un porteur surfacé (`surfaceOf`), ou sans Cible par défaut — rend `null`,
+ *  quand plusieurs Cibles s'offrent à un porteur surfacé (`surfaceDuChoix`), ou sans Cible par défaut — rend `null`,
  *  l'étape posera le Trait —, sinon posé d'office envers la Cible par défaut — rend son entrée de journal. */
 export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcquis, cibles: CiblesAcquises): EntreeDuJournal | null {
   const { parDefaut } = cibles;
-  if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceOf(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
+  if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceDuChoix(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
   const jeu = get();
   const nom = nomDIndividu(jeu);
   pushStep(set, (i) => choiceStep({

@@ -1593,6 +1593,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
       'src/noyau/combatFlow.ts guiderLImpact',
       'src/noyau/combatFlow.ts jouerLApresCoup',
+      'src/noyau/combatFlow.ts jouerLaDefenseVisee',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
       'src/noyau/combatFlow.ts jouerLaVolee',

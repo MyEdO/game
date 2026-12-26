@@ -107,6 +107,7 @@ import { checkPartyWiped } from './partyWipe';
 import { parReprise } from './reprises';
 import {
   bandesDesJoueurs,
+  drapeauxDeLaBande,
   estTenueParUnSiege,
   joueursDeLaRencontre,
   nomDuSiege,
@@ -3446,7 +3447,8 @@ function rendreLaBandeDeLAffaire(s: Jeu, avant: Jeu, rendus: Pick<Jeu, 'party' |
   const patch: PatchDeFlux = bande
     ? avecLaBande(s, rendus, { ...bande, ...journalDe(bande.compagnieDuGroupe, bande.personnesVues) }, (id) => id === bande.compagnieDuGroupe, joue) : rendus;
   const autres = bandes.filter((b) => b.compagnie !== bande?.compagnieDuGroupe);
-  const poses = Object.fromEntries(Object.entries(drapeaux).filter(([flag, valeur]) => valeur !== s.flags[flag]));
+  const avaient = drapeauxDeLaBande(s, bande?.compagnieDuGroupe ?? s.compagnieDuGroupe);
+  const poses = Object.fromEntries(Object.entries(drapeaux).filter(([flag, valeur]) => valeur !== avaient[flag]));
   return {
     ...patch,
     flags: { ...(patch.flags ?? s.flags), ...marquesDuMonde(poses) },

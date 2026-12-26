@@ -5,6 +5,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -147,6 +149,18 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     deDeCombat(30);
     banc.getState().tenterDeDistraire('e');
     expect(etape('distraire')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startDistraire` (`noyau/combatManeuvers.ts`) — rouge. */
+  it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
+    duel(ennemi('e1', 3), ennemi('e2', 1));
+    try {
+      setCadence('rapide');
+      banc.getState().tenterDeDistraire();
+      banc.reprendreLesEnAttente();
+      const choix = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'adversaireADistraire');
+      expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['adversaireADistraire', undefined, false]);
+    } finally { resetCadence(); }
   });
 
   it('plusieurs adversaires sans argument : l’étape de choix, le premier par défaut ; le Test se construit contre l’élu', () => {

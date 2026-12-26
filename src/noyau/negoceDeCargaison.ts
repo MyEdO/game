@@ -19,15 +19,18 @@ import { sommeDesModificateursDR, type Combatant, type ModificateursDuTest } fro
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { compteurDeSequence, oppositionDeLEtape } from './cascade';
+import { compteurDeSequence, idDeLEtapeEnValidation, oppositionDeLEtape } from './cascade';
+import { programmer } from './plateforme';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { TirerAuLot } from './etalLotFlow';
 import type { CascadeStep, CascadeStepMeta, OpposantDeMarchandage, OpposedFreeze } from './pendings';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
-import { choiceStep, composeRollLabel, monoStep, testeurDOffice } from './rollSeam';
+import { choiceStep, composeRollLabel, monoStep, openSequence, testeurDOffice } from './rollSeam';
+import { tenuParUnHumain } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
+import type { Get, Set } from './flowTypes';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
@@ -236,6 +239,16 @@ export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: n
     defaultChoice: 'moitie',
     meta: { lotId, sellEnc: enc },
   }), kind, 'choix de la moitié du lot');
+}
+
+/** Ouvre seule, sous le titre `titre`, l'étape de choix de négoce `etape` (`etapeDAchat`, `etapeDeConclusion`,
+ *  `etapeDeLaMoitie`) : sa fenêtre ne dépend pas de la cadence (`openSequence`), et suit l'étape en cours de validation
+ *  (`idDeLEtapeEnValidation`) au lieu d'entrer dans sa séquence, quand un siège tient son porteur (`tenuParUnHumain`).
+ *  MyEdO/game#7103 */
+export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeStep, titre: string): void {
+  const ouvrir = () => { openSequence(get, set, { title: titre, purpose: 'test', steps: [etape] }); };
+  if (idDeLEtapeEnValidation() === null || !tenuParUnHumain(get(), etape.actorId)) ouvrir();
+  else programmer(ouvrir, 0);
 }
 
 /** L'issue figée sur l'étape de conclusion `step` par `etapeDeConclusion`. */
