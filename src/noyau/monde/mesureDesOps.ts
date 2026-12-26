@@ -171,8 +171,8 @@ const soin = (rendues: number, manque: number, m: Mesurage): number =>
 /** Ce que fait éprouver la Psychologie que pose l'op : sa fiche, l'État de son Test raté, et celle qu'elle devient.
  *  LDB 21 l.54-56 */
 function psychologiePosee(op: OpDe<'beginPsych'>, m: Mesurage): number | GameOp {
-  const { failCondition, becomes } = psychResolution(op.type.id, m.cat);
-  if (!failCondition) return op;
+  const { failCondition, becomes, mode } = psychResolution(op.type.id, m.cat);
+  if (!failCondition) return mode === 'etendu' ? { ...op, sourceId: op.sourceId ?? m.auteur.id } : op;
   const test = testDePsy(op.type.id, false, m.adverse, m.cat);
   return (1 - m.reussite(test, m.sujet, test.difficulty)) * m.desOps([{ op: 'condition', id: { id: failCondition }, value: op.indice ?? 1 }])
     + (becomes ? psychologie(becomes, m) : 0);

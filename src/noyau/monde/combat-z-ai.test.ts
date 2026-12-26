@@ -23,7 +23,7 @@ const C = (kind: 'heros' | 'ennemi', id: string, pos: { x: number; y: number; z?
     id, name: id, kind, pos, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
-    conditions: [], skills: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
+    conditions: [], skills: [], talents: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
   })) as unknown as Combatant;
 
 function actionFor(heroH?: number) {

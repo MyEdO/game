@@ -12,7 +12,7 @@ import { sortDansSaZone, spellAffinity, spellIsOffensive } from '../../engine/po
 import { emptyScene } from './scene';
 import { doctrines } from '../../data';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, MAINS_NUES_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../../engine/psychologieDeTest.testkit';
@@ -25,6 +25,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
   'doctrines.json': doctrines,
+  'trappings.json': [...LIVRE_D_AMBIANCE['trappings.json'], MAINS_NUES_DE_TEST],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',
@@ -32,7 +33,8 @@ const CAT = catalogueDeTest({
   }],
   'etats.json': [...ETATS_DU_COMBAT, ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json']],
   'traits.json': LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
-  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) => (p.id === 'frenesie' ? { ...p, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] } : p)),
+  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) => (p.id === 'frenesie' ? { ...p, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] }
+    : p.id === 'peur' ? { ...p, attackDR: { amount: -1, vs: 'source' } } : p)),
 });
 let avant: Catalogue | null = null;
 beforeEach(() => { avant = catalogueBranche(); brancherLeCatalogue(() => CAT); });

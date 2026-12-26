@@ -17625,29 +17625,35 @@ export function tirerLaBordeeDeLIA(get: Get, set: SetFn, ship: Combatant, meneur
   return true;
 }
 
+/** Ce qui arrête la conduite d'une coque : sa bordée est partie, ou la fenêtre d'un chef de pièce, dont la clôture reprend
+ *  le tour. */
+type ArretDeLaCoque = 'bordee' | 'fenetre';
+
 /** Le tour d'une coque que mène l'IA (`menerLaCoque`). */
 function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
-  endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
+  const arret = menerLaCoque(get, set, ship, ship);
+  if (arret !== 'fenetre') endShipTurn(get, set, ship, arret === 'bordee' ? TEMPO.aimTelegraph : undefined);
 }
 
 /** L'IA mène la coque `ship` au tour de `meneur` (`manoeuvrerLaCoque`), puis reprend de l'altitude d'un Mouvement encore entier
- *  quand une perte l'écraserait (`perteSansDanger`), sauf accolé à un adversaire. Rend `true` quand la bordée est partie. DPG 28 l.19 ; EER 014 l.109 */
-function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
-  if (manoeuvrerLaCoque(get, set, ship, meneur)) return true;
+ *  quand une perte l'écraserait (`perteSansDanger`), sauf accolé à un adversaire. DPG 28 l.19 ; EER 014 l.109 */
+function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): ArretDeLaCoque | null {
+  const arret = manoeuvrerLaCoque(get, set, ship, meneur);
+  if (arret) return arret;
   const { battle, scene, catalogue: cat } = get();
   const coque = inBattleId(battle, ship.id);
-  if (!coque?.altitude || battle!.movementUsed || combatAdvanceBlocked(get()) || perteSansDanger(get, coque)) return false;
+  if (!coque?.altitude || battle!.movementUsed || combatAdvanceBlocked(get()) || perteSansDanger(get, coque)) return null;
   const accole = battle!.combatants.some((c) => campOf(c) !== campOf(coque) && !isOutOfAction(c, cat) && !!c.pos && auContact(scene, coque, c, cat));
   if (!accole) jouerSousLePiloteIA(get, meneur, (a) => a.prendreDeLAltitude());
-  return false;
+  return null;
 }
 
 /** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
  *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), à défaut met sa cible
  *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
  *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Sa cible est de celles que le dieu
- *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
-function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
+ *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
+function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): ArretDeLaCoque | null {
   const battle = get().battle!;
   const scene = get().scene!;
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
@@ -17655,17 +17661,17 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const appareil = estUnAeronef(ship.creatureId, cat);
   if (appareil && !ship.altitude) {
     if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, meneur, (a) => a.decoller());
-    return false;
+    return null;
   }
   const surTerre = appareil && !isMerScene(scene);
   const targets = battle.combatants.filter((c) => campOf(c) === campAdverse && (surTerre || isVehicle(c)) && !isOutOfAction(c, cat) && c.pos);
-  if (!ship.pos || !targets.length) return false;
+  if (!ship.pos || !targets.length) return null;
   const aBord = battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat));
   const equipage = surTerre ? aBord : [];
   const auSol = targets.filter((c) => !c.altitude);
   const [largueur] = auSol.length ? equipage.flatMap((c) => bombesALarguer(get, c).map((arme) => ({ c, arme }))) : [];
   const passage = largueur && passageAuDessus(get, ship, largueur.c, largueur.arme);
-  if (passage?.cases === 0) return false;
+  if (passage?.cases === 0) return null;
   const visees = largueur ? auSol : targets;
   const interdites = (largueur ? [largueur.c] : aBord).map((c) => ciblesInterdites(get, c));
   const retenus = ({ id }: Combatant): number => interdites.filter((ids) => ids.has(id)).length;
@@ -17684,33 +17690,33 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
     const { arme, porteur } = recharge;
     chef = porteur.id;
     jouerSousLePiloteIA(get, ship, (a) => a.rechargerLArme(arme.uid));
-    if (combatAdvanceBlocked(get())) return true;
+    if (combatAdvanceBlocked(get())) return 'fenetre';
   }
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
   const side = targetArc(heading, vers);
   const bearingRange = Math.max(0, ...piecesQuiTirent(get, ship, side).map(posteRangeM));
-  if (!largueur && bearingRange > 0 && distMetres <= bearingRange && tirerLaBordeeDeLIA(get, set, ship, meneur, target.id)) return true;
-  if (estAmarree(battle, ship.id)) return false; // MSRC 14 l.161
+  if (!largueur && bearingRange > 0 && distMetres <= bearingRange && tirerLaBordeeDeLIA(get, set, ship, meneur, target.id)) return 'bordee';
+  if (estAmarree(battle, ship.id)) return null; // MSRC 14 l.161
   const porteeDeLEquipage = Math.max(equipage.length ? mpt : 0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(piecesQuiTirent(get, ship));
   const portee = shipMaxPosteRange(get, ship);
-  if (surTerre && !largueur && !primary && distMetres <= Math.max(portee, porteeDeLEquipage)) return false;
+  if (surTerre && !largueur && !primary && distMetres <= Math.max(portee, porteeDeLEquipage)) return null;
   const inRange = !largueur && portee > 0 && distMetres <= portee && !castTargetSightBlocked(get, ship, target);
   const desired = inRange && primary ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
   const virage = passage?.virage ?? shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);
   if (!appareil) {
     manoeuvrerParLeBarreur(get, set, ship.id, virage);
-    return false;
+    return null;
   }
   const { net, gameTime } = get();
-  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
+  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return null;
   const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(portee, porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
-  if (!virage && !voulue) return false;
+  if (!virage && !voulue) return null;
   set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   manoeuvrerParLeBarreur(get, set, ship.id, virage, Math.min(voulue, perteSansDanger(get, ship) ? distanceMaximaleEnVol(get, ship) : mouvementEnVol(get, ship)));
-  return false;
+  return null;
 }
 
 /** Le tour d'un véhicule : celui de la coque (`runShipAI`), rien pour un autre. */

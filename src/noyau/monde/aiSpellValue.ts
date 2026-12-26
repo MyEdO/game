@@ -1391,8 +1391,19 @@ export function meilleureOption<O>(caster: Combatant, options: readonly O[], flo
   return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
 }
 
-/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises, ou à celle que prend la cible qui le tranche. */
+const porteUnChoix = (flow: FlowDeSort): boolean => !walkFlow(flow, (n) => (n.kind === 'choix' ? 'stop' : undefined));
+
+/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises, ou à celle que prend la cible qui le
+ *  tranche ; chacun jugé sur les `sujets` tels que les choix précédents d'une même séquence les laissent. */
 function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): F | undefined {
+  if (flow?.kind === 'sequence') {
+    let courants = sujets;
+    return { ...flow, etapes: flow.etapes.map((etape, i) => {
+      const decidee = effetsDecides(caster, etape, courants, ctx) ?? EMPTY_FLOW;
+      if (porteUnChoix(etape) && flow.etapes.slice(i + 1).some(porteUnChoix)) courants = courants.map((s) => cloneSousLesOps(s, spellOps(decidee, 'target'), undefined, catalogueDu(ctx), drsAttendus(ctx)));
+      return decidee;
+    }) } as F;
+  }
   return flow && reecrireFlow(flow as FlowDeSort, (n) => {
     if (n.kind !== 'choix') return n;
     const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx), ctx.lieu);

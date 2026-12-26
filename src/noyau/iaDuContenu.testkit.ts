@@ -238,6 +238,12 @@ function supportDeFrappe(sort: SpellData, cat: Catalogue) {
   return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.family ? [{ id, lecture }] : []))[0];
 }
 
+/** Le Groupe que porte un membre du Groupe `id`, le premier qu'inclut un Groupe composite (`GroupData.inclut`). */
+function groupePorte(id: string, cat: Catalogue): string {
+  const inclus = entreeDe('groups', id, cat)?.inclut?.[0];
+  return inclus ? groupePorte(inclus, cat) : id;
+}
+
 /** Ce qu'exige `sort` : le premier Talent d'`ouvreurs` qui l'ouvre, ou de quoi le frapper sur son support, et ce que ses
  *  effets et sa cible nomment. */
 function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeLanceur>, cat: Catalogue): Exigences {
@@ -254,8 +260,8 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
     outils: (outillage?.metiers ?? []).map((spec) => garanti(collectionDuCatalogue('trappings', cat).find((o) => sertLeMetier({ id: o.id }, outillage!.role, { id: 'metier', spec }, cat)), spec, 'outils du métier').id),
     formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[],
     groupes: [...valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[], ...lus('group'),
-      ...valeursDuChamp(sort.effects, 'arg').filter((g) => collectionDuCatalogue('groups', cat).some(({ id }) => id === g)) as string[]], traits: [...lus('trait'), ...(sort.target?.kind === 'bete' ? sort.target.traits : [])],
-    siens: [sort.target && 'affects' in sort.target ? sort.target.affects : undefined, ...valeursDuChamp(sort.effects, 'parmi') as Condition[]].flatMap((c) => portesParLaCondition(c, 'group')),
+      ...valeursDuChamp(sort.effects, 'arg').filter((g) => collectionDuCatalogue('groups', cat).some(({ id }) => id === g)) as string[]].map((g) => groupePorte(g, cat)), traits: [...lus('trait'), ...(sort.target?.kind === 'bete' ? sort.target.traits : [])],
+    siens: [sort.target && 'affects' in sort.target ? sort.target.affects : undefined, ...valeursDuChamp(sort.effects, 'parmi') as Condition[]].flatMap((c) => portesParLaCondition(c, 'group')).map((g) => groupePorte(g, cat)),
   };
 }
 
@@ -342,7 +348,8 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
     };
     // Servie ou non, une zone se décide aussi là où elle couvre un des siens.
     const dansLaZone = sort.target?.kind === 'area' && sert(allieDansLaZone);
-    if (!dansLaZone && !poses.some(sert)) nonServis.push({ id: sort.id, offerte });
+    // Sans NI, une réserve de Focalisation ne change rien à la pose.
+    if (!dansLaZone && !poses.some((pose) => (sort.cn || !pose.reserve) && sert(pose))) nonServis.push({ id: sort.id, offerte });
   }
   return { nonServis, ecarts, leves };
 }
@@ -905,3 +912,6 @@ const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean =>
 
 /** Celles des `entrees` de la `famille` que le stock du `coeur` ne porte pas : l'IA les sert. */
 export const servies = <E extends { id: string }>(entrees: readonly E[], coeur: Coeur, famille: Famille): E[] => entrees.filter(({ id }) => horsDuStock(coeur)(famille, id));
+
+/** Le stock du `coeur` dit-il l'entrée `id` de la `famille` sans effet en combat, comme celui de la 4e, où elle se juge pour les deux ? */
+export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => coeur === '5e' && STOCK['5e'][famille][id] === 'horsCombat' && STOCK['4e'][famille][id] === 'horsCombat';

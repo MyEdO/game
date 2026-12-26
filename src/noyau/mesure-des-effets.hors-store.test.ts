@@ -17,6 +17,7 @@ import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import { opIsDamage, sortDansSaZone, spellAffinity } from '../engine/polariteDesOps';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
@@ -34,8 +35,8 @@ type Coeur = keyof typeof CATALOGUES;
 const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 } as const;
 
 /** Un auteur et son adversaire, armés d'`auteurArme` et d'`armes`, sur une scène de jour ou de nuit. */
-function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false }: { over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
-  const cat = CATALOGUES[coeur];
+function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false, sorts = [] }: { sorts?: SpellData[];  over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
+  const cat = sorts.length ? catalogueAvec({ 'spells.json': sorts }, CATALOGUES[coeur].composition) : CATALOGUES[coeur];
   const pion = (id: string, kind: 'heros' | 'ennemi', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
     const c = combattantDeTest({ id, label: id, kind, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
     c.items = porte.map((a) => ({ ...garanti(itemFromTrappingById(a, idsDeTest, undefined, undefined, cat), a, 'objet'), uid: `${a}-${id}`, equipped: true }));
@@ -504,7 +505,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const { auteur, adverse, cat, ctx, lieu } = face(coeur);
     const allie: Combatant = { ...structuredClone(auteur), id: 'allie', pos: { x: 6, y: 6 } };
     const repartis = collectionDuCatalogue('spells', cat).filter((s) => JSON.stringify(s.effects)?.includes('"repartition"'));
-    expect(repartis.map((s) => s.id).sort()).toEqual(['cognez-les-les-gars', 'destin-de-bjuna', 'geyser', 'mork-sauve-nous', 'que-soufflent-les-quatre-vents', 'tempete-de-shemtek']);
+    expect(repartis.map((s) => s.id).sort()).toEqual(['cognez-les-les-gars', 'destin-de-bjuna', 'embrasement', 'geyser', 'main-de-gork', 'mork-sauve-nous', 'que-soufflent-les-quatre-vents', 'tempete-de-shemtek']);
     for (const s of repartis) {
       for (const sur of [allie, adverse]) expect(spellTargetHarm(auteur, sur, s, cat, undefined, lieu()), `${s.id} sur ${sur.id}`).toBeGreaterThanOrEqual(0);
       expect(valeurNetteDeZone(auteur, s, [adverse], [auteur, allie], ctx()), s.id).toEqual(expect.any(Number));
@@ -584,9 +585,10 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   /** Ce que vaut pour l'auteur de dissiper par `sort` les `ops` que l'adversaire lui a lancées. */
   const dissiper = (sort: string, ops: GameOp[], situation: Parameters<typeof face>[1] = {}): number => {
-    const { banc, auteur, adverse, cat, ctx } = face(coeur, situation);
+    const subi = { ...sortDe(ops), duration: { kind: 'rounds', value: 6 } } as SpellData;
+    const { banc, auteur, adverse, cat, ctx } = face(coeur, { ...situation, sorts: [subi] });
     const enJeu = (id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
-    if (ops.length) applyCast(banc.getState, banc.setState, PASSE, enJeu(adverse.id), [enJeu(auteur.id)], { ...sortDe(ops), duration: { kind: 'rounds', value: 6 } } as SpellData, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
+    if (ops.length) applyCast(banc.getState, banc.setState, PASSE, enJeu(adverse.id), [enJeu(auteur.id)], subi, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
     const sujet = enJeu(auteur.id);
     return spellActionValue(sujet, garanti(entreeDe('spells', sort, cat), sort, 'sort'), { kind: 'unit', subject: sujet }, ctx());
   };
@@ -594,14 +596,15 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   const GENE: GameOp = { op: 'skillMod', skill: { id: 'calme' }, mod: -20 };
   const envers = (id: 'haine' | 'phobie'): GameOp => ({ op: 'grantPsychTrait', psychType: { id }, envers: 'porteur', durationHours: 1 });
 
-  it.each(['table-rase', 'drain-de-magie'])('dissiper le Sort d’autrui par %s vaut tout ce qu’il ôte à qui le subit, rien à qui n’en subit pas', (sort) => {
+  // Table rase ne dissipe que les Maléfices. RM 48 l.49-51
+  it.each([['table-rase', ['ses Tests']], ['drain-de-magie', ['son Tour à chaque Round', 'ses Tests', 'la Peur']]] as const)('dissiper le Sort d’autrui par %s vaut tout ce qu’il ôte à qui le subit, rien à qui n’en subit pas', (sort, dissipes) => {
     expect(dissiper(sort, [])).toBe(0);
-    const maux: Record<string, GameOp> = {
+    const maux = {
       'son Tour à chaque Round': PERTE,
       'ses Tests': GENE,
       'la Peur': envers('phobie'),
-    };
-    for (const [quoi, op] of Object.entries(maux)) expect(dissiper(sort, [op]), quoi).toBeGreaterThan(0);
+    } satisfies Record<string, GameOp>;
+    for (const quoi of dissipes) expect(dissiper(sort, [maux[quoi]]), quoi).toBeGreaterThan(0);
     const autrePerte = { auteurEst: { activeEffects: [{ label: 'Torpeur', bonus: 0, duration: { scale: 'rounds' as const, left: 6 }, effects: PERTE.effects }] } };
     expect(dissiper(sort, [PERTE], autrePerte), 'un Tour qu’un autre effet prend encore').toBeCloseTo(0);
     // La Haine qu'il éveille affermit ses coups.

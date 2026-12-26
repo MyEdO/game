@@ -521,11 +521,11 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
     expect([vise(), vif().pos, vif().sinPoints ?? 0, vif('nain').wounds.current]).toEqual([undefined, expect.not.objectContaining({ x: 2, y: 2 }), 0, 30]);
   });
 
-  it('l’Esquive fermée, il se met sur la défensive', () => {
+  it('l’Esquive fermée, son Avantage au plafond et ses adversaires, en Frénésie, sourds à son Charme, il se met sur la défensive', () => {
     banc = ouvrirLeBanc({ catalogue: CAT });
-    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0 });
-    const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'] } as never);
-    bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 } }));
+    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0, advantage: 4 });
+    const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'], psychState: [{ type: 'frenesie' }] } as never);
+    bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 }, psychState: [{ type: 'frenesie' }] } as never));
     glacis();
     engage(h, n);
     runEnemyAI(banc.getState, banc.setState, 'h');

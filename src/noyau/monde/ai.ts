@@ -768,9 +768,9 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
 export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisionNotee(input).action;
 
 /** Ce qui impose sa décision à l'IA : l'État qui fait fuir l'acteur ou son repli ; celui de la monture qui partage son tour
- *  (`doitFuir`) ; la Frénésie ; l'attaque qu'un effet impose (`cibleImposee`) ; la prise qui le tient.
- *  LDB 16 l.52 ; AA 09 l.63 ; LDB 21 l.33 ; LDB 14 l.161 */
-export type CauseDeLaDecision = 'fuite' | 'montureEmportee' | 'frenesie' | 'cibleImposee' | 'empoignade';
+ *  (`doitFuir`) ; la Frénésie ; l'attaque qu'un effet impose (`cibleImposee`) ; la prise qui le tient ; le feu qui emporte la
+ *  coque qui le porte (`coqueQuiSePerd`). LDB 16 l.52 ; AA 09 l.63 ; LDB 21 l.33 ; LDB 14 l.161 ; EER 014 l.79, l.105 */
+export type CauseDeLaDecision = 'fuite' | 'montureEmportee' | 'frenesie' | 'cibleImposee' | 'empoignade' | 'incendie';
 
 /** Une décision de l'IA : l'action, et sa note, l'utilité de l'argmax, 0 pour une action forcée ou faute de candidat. */
 export interface DecisionDeLIA {
@@ -878,7 +878,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const priereImposee = prayerForActionBy(enemy) !== null;
   // L'attaque imposée, par la Frénésie ou par un effet, ferme ce que la barre du joueur ferme (`action-libre-hors-frenesie`).
   const frenzied = isFrenzied(enemy) || !!input.cibleImposee;
-  if (!isFrenzied(enemy) && !priereImposee && canTakeAction(enemy, cat) && coqueQuiSePerd([...combattants], enemy, cat)) return forced({ kind: 'eteindreLaCoque' });
+  if (!isFrenzied(enemy) && !priereImposee && canTakeAction(enemy, cat) && coqueQuiSePerd([...combattants], enemy, cat)) return imposer('incendie', { kind: 'eteindreLaCoque' });
   const pos = enemy.pos!;
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12

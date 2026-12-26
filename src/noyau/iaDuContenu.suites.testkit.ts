@@ -12,7 +12,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import type { Famille } from './iaDuContenu.stock.testkit';
 import {
-  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, manoeuvresNonServies, servies, sortsDuCombat, sortsNonServis,
+  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, jugeeEn4e, manoeuvresNonServies, servies, sortsDuCombat, sortsNonServis,
   sourcesDeGeste, type CombatsDeScenario, type NonServie,
 } from './iaDuContenu.testkit';
 
@@ -29,12 +29,12 @@ function trancheDe(url: string): { rang: number; tient: (i: number) => boolean }
 const REGLES = (toutes: boolean): string => (toutes ? 'toutes les règles optionnelles actives' : 'règles par défaut');
 
 /** La tranche (`trancheDe`) des entrées de la `famille` au `coeur` : celles que la passe relève, et le verdict de ce que l'IA n'en
- *  sert pas. Règles par défaut, l'accord au stock ; `toutes` actives, celles qu'il ne porte pas restent servies. */
+ *  sert pas. Règles par défaut, l'accord au stock, ce qu'il dit sans effet en combat jugé en 4e pour les deux cœurs (`jugeeEn4e`) ; `toutes` actives, celles qu'il ne porte pas restent servies. */
 function partDeLaFamille<E extends { id: string }>(url: string, coeur: Coeur, toutes: boolean, famille: Famille, entreesDe: (cat: Catalogue) => readonly E[]) {
   const { rang, tient } = trancheDe(url);
   const cat = catalogueDeLaPasse(coeur, toutes);
   const entrees = entreesDe(cat);
-  const siennes = (id: string): boolean => tient(entrees.findIndex((x) => x.id === id));
+  const siennes = (id: string): boolean => !jugeeEn4e(coeur, famille, id) && tient(entrees.findIndex((x) => x.id === id));
   return {
     cat, nom: `du cœur ${coeur}, ${REGLES(toutes)}, tranche ${rang + 1}`,
     entrees: (toutes ? servies(entrees, coeur, famille) : entrees).filter((x) => siennes(x.id)),

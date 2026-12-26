@@ -17,7 +17,9 @@ import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retir
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
-import { spellIsOffensive } from './polariteDesOps';
+import { spellEffectOps, spellOpsVisees } from './flowCore';
+import { opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from './polariteDesOps';
+import type { SpellData } from '../data/schemas/types-derives';
 import { garanti } from '../lib/garanti';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
@@ -139,10 +141,17 @@ export function dissipateSpell(combatants: Combatant[], spellId: string, casterI
 export const dissiperLesPrieres = (porteur: Combatant, recueil: Applique, cat: Catalogue): EffetsRetires[] =>
   retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.family), recueil, cat);
 
+/** Le Sort `sort`, lancé sur autrui sans rien lui donner, lui nuit-il plus tard (`effetsDeclenches`) ? RM 48 l.49-51 */
+function nuitApresCoup(sort: SpellData, cat: Catalogue): boolean {
+  const subies = spellOpsVisees(sort.effects, 'target');
+  return sort.target?.kind !== 'self' && !subies.some((op) => opIsBeneficial(op, cat)) && subies.some((op) =>
+    op.op === 'effetsDeclenches' && op.effects.some((e) => e.on === 'soi' && spellEffectOps(e.flow).some((x) => opIsDamage(x) || opIsHostileControl(x, cat))));
+}
+
 /** Le Sort `spellId` nuit-il à qui le subit, sur sa personne et non sur un objet ? RM 48 l.49-51 */
 export function estUnMalefice(spellId: string, cat: Catalogue): boolean {
   const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort subi');
-  return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat);
+  return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && (spellIsOffensive(sort, cat) || nuitApresCoup(sort, cat));
 }
 
 /** Les Sorts de `cible` que vise l'op `dissiper`. RM 48 l.49-51 ; HEPG 42 l.93, l.151 ; VDM 02 l.196 */

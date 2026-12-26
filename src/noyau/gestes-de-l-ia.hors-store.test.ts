@@ -216,6 +216,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(decisionNotee(buildAiInput(vif('cavalier'), banc.getState)).imposee, 'prémisse : la cause').toBe(cause);
     deDeCombat(50);
     jouer('cavalier');
+    draineCascade(banc.getState);
     expect([vif('cavalier').mountId, aJoue('attaque', 'cavalier')]).toEqual(['monture', true]);
   });
 
@@ -223,6 +224,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     enSelle(0, 2, FRENETIQUE);
     deDeCombat(50);
     jouer('cavalier');
+    draineCascade(banc.getState);
     expect([vif('cavalier').mountId, aJoue('attaque', 'cavalier')]).toEqual(['monture', true]);
   });
 
