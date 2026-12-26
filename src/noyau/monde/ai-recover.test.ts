@@ -22,13 +22,6 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 }
 
 describe('IA — auto-récupération d’État (LDB 16 l.66/l.84)', () => {
-  it('En flammes : un ennemi non frénétique se roule au sol (priorité survie)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }] });
-    const h = mk('h', 'heros', { x: 5, y: 6 }); // pourtant adjacent → attaquable
-    const action = chooseEnemyAction(input(e, [h]));
-    expect(action).toEqual({ kind: 'liberation', state: 'en-flammes' });
-  });
-
   it('En flammes + frénétique : ignore le feu et attaque (Frénésie)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'en-flammes', value: 1 }], psychState: [{ type: 'frenesie' }] });
     const h = mk('h', 'heros', { x: 5, y: 6 });
@@ -41,13 +34,6 @@ describe('IA — auto-récupération d’État (LDB 16 l.66/l.84)', () => {
     const h = mk('h', 'heros', { x: 5, y: 6 });
     const action = chooseEnemyAction(input(e, [h]));
     expect(action.kind).toBe('melee');
-  });
-
-  it('Empêtré (Mouvement nul) sans cible au contact : se libère plutôt que perdre son tour', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
-    const h = mk('h', 'heros', { x: 9, y: 9 }); // loin
-    const action = chooseEnemyAction(input(e, [h], { movement: 0 })); // Empêtré → Mouvement 0
-    expect(action).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
   const acide = { label: 'Acide', bonus: 0, duration: { scale: 'rounds', left: 9 }, source: { kind: 'sort', id: 'inscription' }, gesteOffert: { flow: EMPTY_FLOW } } as never;

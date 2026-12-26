@@ -15335,7 +15335,6 @@ function describeAiAction(a: EnemyAction): string {
     case 'saut': return `saut→${a.thenTargetId}@${a.arrivee.x},${a.arrivee.y}`;
     case 'ouvrirLaPorte': return `ouvrirLaPorte ${a.porte}→${a.thenTargetId}`;
     case 'rechargement': return 'rechargement';
-    case 'liberation': return `liberation ${a.state}`;
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
@@ -15812,17 +15811,6 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     case 'melee': {
       const cible = targetOf(action.targetId);
       attackThenAdvance(cible, action.weaponUid, action.deuxArmes);
-      return;
-    }
-    case 'liberation': {
-      // Se remettre de l'État (LDB 16 l.66, l.84), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
-      // reprend le tour à sa clôture.
-      if (!canAct) return advanceTurn(get, set);
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(enemy.id, action.state));
-      if (combatAdvanceBlocked(get())) return;
-      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
-      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
     case 'empoignade': {

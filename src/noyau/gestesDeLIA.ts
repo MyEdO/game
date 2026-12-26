@@ -9,7 +9,7 @@ import { spellEffectOps } from '../engine/flowCore';
 import { bonusDe } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
-import { COND, hasCondition, poseDeterminationCanceller, retirerLEtat, retirerLesPions, stacks } from '../engine/conditions';
+import { COND, hasCondition, pionsQuiBlessent, poseDeterminationCanceller, recoveredStacks, retirerLEtat, retirerLesPions, stacks } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { attaqueDeCle, selfManeuversOf } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
@@ -26,20 +26,23 @@ import { paDuBouclier } from '../engine/armourBypass';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
+import { getTestPolicy } from '../engine/testPolicy';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue, type TestDesigne } from '../engine/skills';
+import { suffocationTick } from '../engine/suffocation';
 import { effetsAgissants, suspendSource } from '../engine/suspension';
 import { traitsPortes } from '../engine/talentsPossedes';
-import { cibleDe, probabiliteDeReussite } from '../engine/tests';
+import { cibleDe, cibleDuTest, probabiliteDeReussite } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif, actionGate, type Offre } from './actionRegistry';
 import type { ActionsDuNoyau, GesteDuNoyau } from './actionsDuNoyau';
 import { jetDeLEtape } from './cascade';
+import { resolveRecoverTest } from './combat/recover';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
@@ -78,6 +81,8 @@ import { ciblesDeLaVisee } from './visee';
 
 type Etat = ReturnType<Get>;
 
+const CALME: TestDesigne = { skill: { id: 'calme' } };
+
 /** Le moment du tour de l'IA qu'une note regarde : l'acteur, l'entrée de sa décision, et cette décision. */
 export interface MomentDeLIA { get: Get; moi: Combatant; input: EnemyTurnInput; decision: DecisionDeLIA }
 
@@ -108,6 +113,8 @@ interface Evaluation {
   leve?: true;
   /** Le geste marche, puis prend l'Action. */
   marche?: true;
+  /** Chaque Round sans lui coûte des Blessures : il passe avant toute décision qui n'est pas imposée. */
+  urgent?: true;
 }
 
 type ValeurDuGeste = (x: Plateau, offre: Offre) => readonly Evaluation[];
@@ -297,8 +304,42 @@ const utiliserLObjet: ValeurDuGeste = (x, { args: { itemUid, usage } }) => {
   return [{ valeur: direct + decisionNotee(buildAiInput(cloneSousLesOps(moi, muettes, sourceDeLUsage(item, usage, cat), cat), get)).utilite - x.decision.utilite }];
 };
 
-/** Un décompte de suffocation épargné. MDG 12 */
-const asperger: ValeurDuGeste = (x, { args }) => [{ valeur: 1, cible: inBattleId(x.battle, args.targetId) }];
+/** Ce que perd `c` à devenir `apres` : ses Blessures, et sa force d'attaque s'il en tombe. */
+const pertesDe = (x: Plateau, c: Combatant, apres: Combatant): number =>
+  c.wounds.current - apres.wounds.current + (apres.wounds.current > 0 ? 0 : HORIZON_DE_BENEFICE * bestAttackEV(c, x.foe, x.cat));
+
+/** Ce que coûtent à `c`, sur l'horizon, les Rounds d'un État de `pions` pions (`pertesDe`). LDB 16 l.84 ; LDB 85 l.174 */
+function coutDeLEtat(x: Plateau, c: Combatant, etat: string, pions: number): number {
+  const ops = (entreeDe('etats', etat, x.cat)?.effects ?? []).filter((e) => e.trigger === 'onRoundEnd').flatMap((e) => spellEffectOps(e.flow)).filter(opIsDamage);
+  const blessent = Math.min(pions, pionsQuiBlessent(c, etat, x.cat));
+  if (!ops.length || blessent <= 0) return 0;
+  let clone = c;
+  for (let round = 0; round < HORIZON_DE_BENEFICE && clone.wounds.current > 0; round++) clone = cloneSousLesOps(clone, ops, { kind: 'etat', id: etat }, x.cat, { stacks: blessent });
+  return pertesDe(x, c, clone);
+}
+
+/** L'État que l'Action retire par son Test : ce que ses pions retirés ne coûtent plus (`coutDeLEtat`), et ce que la décision y
+ *  gagne. LDB 16 l.66, l.84 ; ZI 02 l.176 */
+const seRemettre: ValeurDuGeste = (x, { def: { rule } }) => {
+  const { moi, battle, cat } = x;
+  const etat = garanti(rule?.id, 'seRemettre', 'État de l’action');
+  const rt = garanti(resolveRecoverTest(moi, etat, battle, cat), etat, 'Test de récupération offert');
+  const entrave = rt.opposition && (rt.opposition.value ?? testValue(garanti(inBattleId(battle, rt.opposition.jet.porteur), etat, 'source de l’entrave'), rt.opposition.jet.teste, undefined, cat));
+  const chance = entrave === undefined ? chanceDuTest({ ...rt.teste, requireSL: rt.requireSL }, moi, moi, rt.difficulty, cat) : chanceDeLOppose(testValue(moi, rt.teste, undefined, cat), entrave);
+  const pions = stacks(moi, etat, cat);
+  const retires = recoveredStacks(drsMedians(cat).drDOption, pions, true, entreeDe('etats', etat, cat)?.recover?.perSL);
+  const libre = noteApres(x, (_, clone) => { retirerLEtat(clone, etat, retires, cat); }) - noteDe(x.decision, moi, x.foe, cat);
+  const epargne = coutDeLEtat(x, moi, etat, pions) - coutDeLEtat(x, moi, etat, pions - retires);
+  return [{ valeur: chance * (epargne + libre), ...(epargne > 0 ? { urgent: true } : {}) }];
+};
+
+/** Ce que coûterait à la cible son Round de suffocation (`pertesDe`). MDG 16 l.19 ; LDB 18 l.346 */
+const asperger: ValeurDuGeste = (x, { args: { targetId } }) => {
+  const cible = garanti(inBattleId(x.battle, targetId), 'aspersion', 'cible offerte');
+  const etouffe = structuredClone(cible);
+  suffocationTick(etouffe, x.cat);
+  return [{ cible, valeur: pertesDe(x, cible, etouffe) }];
+};
 
 // ── Les gestes de l'élan et du commandement ───────────────────────────────────────────────────────────────────
 
@@ -332,6 +373,15 @@ const dirigerLEquipe: ValeurDuGeste = (x) => {
   return [{ valeur: chanceDuSien(x, { skill: { id: 'commandement' } }) * gain }];
 };
 
+/** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
+const BONUS_DE_LENCOURAGEMENT = 10;
+/** La chance de plus qu'il donne à `c` au Test de Calme. */
+function gainAuCalme(c: Combatant, cat: Catalogue): number {
+  const policy = getTestPolicy(cat);
+  const chance = (malus: number): number => probabiliteDeReussite(cibleDuTest(testValue(c, CALME, undefined, cat), DIFFICULTE_PAR_DEFAUT, malus, policy), policy, cat);
+  return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
+}
+
 /** L'allié que sa Peur tient, ou que son État brise, rendu au combat. LDB 09 l.124-126 ; CRB 037 l.27 */
 const encourager: ValeurDuGeste = (x, { args, geste }) => {
   const allie = inBattleId(x.battle, args.targetId);
@@ -344,7 +394,7 @@ const encourager: ValeurDuGeste = (x, { args, geste }) => {
     return [{ cible: allie, valeur: chance * rendu * HORIZON_DE_BENEFICE / Math.max(1, stacks(allie, etat, x.cat)) }];
   }
   const craint = (allie.psychState ?? []).some(sousPeur) && !effetsAgissants(allie).some((e) => e.testModContexte === 'psych');
-  return craint ? [{ cible: allie, valeur: chance * rendu * HORIZON_DE_BENEFICE / 10 }] : [];
+  return craint ? [{ cible: allie, valeur: chance * rendu * HORIZON_DE_BENEFICE * gainAuCalme(allie, x.cat) }] : [];
 };
 
 // ── Les gestes contre un adversaire ───────────────────────────────────────────────────────────────────────────
@@ -358,8 +408,6 @@ const battre: ValeurDuGeste = (x) => {
     valeur: hitProbability(x.moi, c, arme, { kind: 'melee' }, x.cat) * -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansElan(retire)),
   }));
 };
-
-const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
 const distraire: ValeurDuGeste = (x) => {
@@ -477,7 +525,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   battement: (x, c) => (bestDefenseMode(c, x.cat) === 'parade' ? -gainDuClone(x, c, 1, (clone) => cloneSousLesOps(clone, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat)) : 0),
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
-  repousse: () => 0,
+  repousse: (x, c) => opValue({ op: 'push', meters: drsMedians(x.cat).drDOption }, x.moi, c, x.ops),
 };
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
@@ -633,8 +681,8 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   avantage: gagnerLAvantage,
   relevement: { decision: 'prendreSaPosture' },
   'mise-a-terre': { decision: 'prendreSaPosture' },
-  roulade: LECTURE,
-  liberation: LECTURE,
+  roulade: seRemettre,
+  liberation: seRemettre,
   'geste-offert': LECTURE,
   'geste-offert-de-mouvement': LECTURE,
   'geste-offert-gratuit': LECTURE,
@@ -721,7 +769,7 @@ function retenir(x: Plateau, offre: Offre, e: Evaluation): GesteRetenu | null {
 
 /** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
  *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
- *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose. #5042 */
+ *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose ; l'`urgent` passe avant tous. #5042 */
 export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   const { get, moi, input, decision } = moment;
   const s = get();
@@ -751,6 +799,8 @@ export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   const pris = priseDeLaDecision(x);
   const leve = maxBy(notes.filter(({ e }) => e.leve && decision.imposee), ({ e }) => e.valeur);
   if (leve) return leve.item.geste;
+  const urgent = maxBy(notes.filter(({ e }) => e.urgent && !decision.imposee), ({ e }) => e.valeur);
+  if (urgent) return urgent.item.geste;
   type Note = (typeof notes)[number];
   const remplace = ({ geste, e }: Note): boolean => (geste.economie === 'action'
     ? pris.action || (!!e.marche && pris.mouvement) || (decision.imposee && action.kind === 'deplacement')

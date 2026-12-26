@@ -18,6 +18,7 @@ import { collectionDuCatalogue, composer, regleOffertePour, type Catalogue, type
 import type { ActionId } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { poserLElan } from '../engine/elan';
+import { PSY } from '../engine/psych/registry';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif, type Offre } from './actionRegistry';
@@ -240,7 +241,7 @@ function etatVivant(banc: Banc): string {
 const GESTE_DE_LA_DECISION: Record<EnemyAction['kind'], ActionId | null> = {
   incantation: 'incantation', incantationDeZone: 'incantation', focalisation: 'focalisation', tir: 'attaque', melee: 'attaque', deplacement: 'mouvement',
   rechargement: 'rechargement', saut: 'saut', depenseDeRessource: 'determination-etat', servirLePoste: 'service-poste', poussee: 'poussee', sortieDuCombat: 'sortie-du-combat',
-  franchir: null, ouvrirLaPorte: null, liberation: null, empoignade: null, manoeuvreSurSoi: null, gesteOffert: null, attaqueDeZone: null, survol: null, fin: null,
+  franchir: null, ouvrirLaPorte: null, empoignade: null, manoeuvreSurSoi: null, gesteOffert: null, attaqueDeZone: null, survol: null, fin: null,
 };
 
 /** Les verbes que déclare la barre (`ActionDef.run`). */
@@ -357,6 +358,8 @@ function situationsDesGestes(banc: Banc): Record<string, { combattants: () => Co
     poserLElan(c, 5);
     return c;
   };
+  const ordinaire = (over: SurchargeDeCombattant = {}, formes: readonly string[] = ['epee']): Combatant =>
+    pion(PORTEUR, 'ennemi', 3, 5, formes, { skills: [...competences, ...savoirs] as Combatant['skills'], ...over });
   const auBouclier = (over?: SurchargeDeCombattant) => { const c = expert(over); return equiper(c, [bouclier], { main: c.items![0].uid, secondaire: bouclier }); };
   const sous = (...etats: (typeof COND)[keyof typeof COND][]) => () => [blesse(expert(), 10, ...etats), adversaire(1, 8, 5)];
   const animal: SurchargeDeCombattant = { groups: ['animal'], traits: [{ id: 'bestial' }] };
@@ -392,6 +395,13 @@ function situationsDesGestes(banc: Banc): Record<string, { combattants: () => Co
     brise: { combattants: sous(COND.brise) }, sonne: { combattants: sous(COND.sonne) }, aveugle: { combattants: sous(COND.aveugle) },
     animal: { combattants: () => auContact(expert(), adversaire(1, 4, 5, animal)) },
     enSelle: { combattants: enSelle() }, enSelleEffrayee: { combattants: enSelle(COND.brise) },
+    // Un porteur que l'adversaire blesse : sans talent, sans Avantage.
+    malArme: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
+    faceAuFort: { combattants: () => auContact(ordinaire(), adversaire(1, 4, 5, { characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80 } })) },
+    faceALElan: { combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); } },
+    faceAuFauve: { combattants: () => auContact(ordinaire(), adversaire(1, 4, 5, { ...animal, characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } })) },
+    tirDeFortune: { combattants: () => [ordinaire({ characteristics: { ...PROFIL, 'capacite-de-tir': 8 } }, ['arc']), adversaire(1, 11, 9)] },
+    allieApeure: { combattants: () => { const a = allie(3, 6); a.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 1 }]; return [ordinaire(), a, adversaire(1, 11, 9)]; } },
     monture: { combattants: () => [expert(), { ...monture(), pos: { x: 3, y: 6 } }, adversaire(1, 10, 5)] },
   };
 }
