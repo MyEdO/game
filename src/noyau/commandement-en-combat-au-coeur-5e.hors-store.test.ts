@@ -266,8 +266,10 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     });
 
     it('l’ennemi dont l’Intimidation passe sa frappe intimide sa cible', () => {
-      const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
+      // Le héros au Calme fragile, un autre ennemi pour profiter de sa Peur.
+      const { H: [H], E: [C] } = combat([herosDeLElan()], 2);
       Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 5 });
+      vif(H).characteristics['force-mentale'] = 5;
       vif(C).skills = [{ id: 'intimidation', advances: 30 }] as never;
       tourDeLIA(C, 1);
       const [defense] = banc.getState().pendingCascade!.participants;

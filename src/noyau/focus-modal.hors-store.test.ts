@@ -128,6 +128,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
     E.characteristics['force-mentale'] = 40;
     E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    E.influencesDeRencontre = { charmer: 'sansIncidence' };
     E.castPenalties = [{ label: 'Contrecoup de la fixture', skill: 'focalisation', blocked: true }];
     expect(buildAiInput(E, banc.getState).spells.find((s) => s.id === SORT_DE_VOIE)?.focusState, 'l’offre de l’IA ne propose pas la Focalisation').toBe('none');
     imposerLesD100(23);

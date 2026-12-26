@@ -280,3 +280,16 @@ describe('prise en charge d’un Sort', () => {
     expect(spellSupportOf(donnee({ ...nu, surincantation: [{ options: [option('a')] }] }))).toBe('partiel');
   });
 });
+
+describe('la Cible imprimée se vise : son genre et son nombre (LDB 41 l.11 ; LDB 47 l.28)', () => {
+  const lanceur = combattantDeTest({ characteristics: { intelligence: 43, sociabilite: 52 } });
+  it.each<[string, string, number]>([
+    ['la-lance-d-ambre', 'count', 1], ['arme-enchantee', 'count', 1], ['caresse-de-laniph', 'count', 1],
+    ['appel-a-la-fureur', 'count', 4], ['bouclier-de-myrmidia', 'count', 4], ['inspirant', 'count', 4], ['vaincre-les-impies', 'count', 5],
+    ['n-ecoutez-point-la-sorciere', 'self', 1],
+  ])('%s', (id, genre, nombre) => {
+    const cat = catalogueDuProcessus();
+    const sort = entreeDe('spells', id, cat)!;
+    expect([sort.target?.kind, spellTargetCount(sort, lanceur, cat)]).toEqual([genre, nombre]);
+  });
+});

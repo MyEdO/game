@@ -108,13 +108,17 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
 const objetDe = (E: Combatant, uid: string) => reluDans(g, E).items?.find((i) => i.uid === uid);
 
 describe('le consommable qui sert', () => {
-  const buveur = (id: string, manque: number) => duel((e) => { e.items = [porter(id)]; e.wounds.current = e.wounds.max - manque; }, { cases: 1 });
-  /** Le héros que ni l'Intimidation ni le Charme n'atteignent plus : la frappe est le meilleur emploi de l'Action. */
-  const dejaCraintif = ({ H, E }: ReturnType<typeof duel>) => { H.psychState = [{ type: 'peur', sourceId: E.id, indice: 1 }] as never; E.influencesDeRencontre = { charmer: 'sansIncidence' }; };
+  /** Le buveur, l'épée en main : son paquetage relu après la gorgée la lui garde. */
+  const buveur = (id: string, manque: number) => duel((e) => {
+    e.items = [porter(id), porter('epee')];
+    e.loadouts = [{ id: 'main', main: 'epee' }];
+    e.activeLoadoutId = 'main';
+    recomputeLoadout(e, CAT);
+    e.wounds.current = e.wounds.max - manque;
+  }, { cases: 1 });
 
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
     const d = buveur(POTION, 5);
-    dejaCraintif(d);
     const avant = d.E.wounds.current;
     expect(tour(d).usages).toEqual([POTION]);
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);

@@ -654,7 +654,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it.each<[string, string[], Prep | undefined, string[]]>([
       ['le Désarmement contre un héros armé', [DESARMER], undefined, ['desarmement']],
       ['rien contre un héros désarmé', [DESARMER], (H) => { H.weapons = []; }, []],
-      ['le Battement contre un héros qui pare', [BATTEMENT], (H) => { expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H pare').toBe('parade'); }, ['battement']],
+      ['rien au Battement en duel, même contre un héros qui pare : la Blessure vaut mieux', [BATTEMENT], (H) => { expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H pare').toBe('parade'); }, []],
       ['rien au Battement contre un héros qui ne pare pas', [BATTEMENT], (H) => { H.skills = [...H.skills.filter((sk) => sk.id !== 'esquive'), { id: 'esquive', advances: 60, characteristic: 'agilite' }]; expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H esquive').toBe('esquive'); }, []],
       ['jamais la Repousse', [SHIELDSMAN_FX], (_H, E) => { E.weapons = [MELEE, BOUCLIER]; poserLElan(E, 1); expect(modesOfferts(E), 'prémisse : offerte').toEqual(['repousse']); }, []],
       ['le Désarmement avant le Battement quand les deux s’offrent', [DESARMER, BATTEMENT], (_H, E) => { expect(modesOfferts(E), 'prémisse : les deux offerts').toEqual(['battement', 'desarmement']); }, ['desarmement']],
@@ -662,11 +662,28 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(armesDeLIA(talents, prep)).toEqual([armes, armes[0] ?? null]);
     });
 
+    it('le Battement contre un héros qui pare, quand les coups d’un des siens en profitent', () => {
+      const prep: Prep = (H, E, [A]) => {
+        A.kind = 'ennemi';
+        A.pos = { x: H.pos!.x, y: H.pos!.y + 1 };
+        A.weapons = [{ ...MELEE, damage: { plusBF: true, flat: 9 } }];
+        E.weapons = [{ ...MELEE, damage: { plusBF: false, flat: 1 } }];
+        setEngaged(A, H);
+        expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H pare').toBe('parade');
+      };
+      expect(armesDeLIA([BATTEMENT], prep, [herosDeLElan(), allieAdjacent()])).toEqual([['battement'], 'battement']);
+    });
+
+    it('rien contre un héros que la frappe achève', () => {
+      expect(armesDeLIA([DESARMER, BATTEMENT], (H) => loseWounds(H, H.wounds.current - 1, null, [], null, DUEL_5E))).toEqual([[], null]);
+    });
+
     it('rien contre le héros plus grand qu’elle frappe, même quand un autre héros Engagé ouvre les modes', () => {
       const prep: Prep = (H, E, [A]) => {
         H.size = 'grande';
         reconcilierLesBlessures(H, [], DUEL_5E);
-        loseWounds(H, H.wounds.current - 1, null, [], null, DUEL_5E);
+        H.weapons = H.weapons.map((w) => ({ ...w, damage: { plusBF: true, flat: 9 } }));
+        E.weapons = [{ ...MELEE, damage: { plusBF: false, flat: 0 } }];
         A.pos = { x: E.pos!.x, y: E.pos!.y + 1 };
         A.weapons = [{ ...MELEE, damage: { plusBF: true, flat: 0 } }];
         setEngaged(A, E);
