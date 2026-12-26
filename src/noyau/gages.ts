@@ -1,6 +1,6 @@
 /**
  * LES GAGES (MyEdO/game#5222) : la semaine d'un membre engagé à gages (`Combatant.gages`), que sa compagnie lui paie
- * sans qu'il cotise (`payerUnHerosDeLaCompagnie`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeSalarie`) ou,
+ * sans qu'il cotise (`payerLesGagesDuHeros`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeSalarie`) ou,
  * détaché, son retour à sa compagnie (`transfererLeReserviste`), et le Test de Commandement du meneur à l'ouverture d'une
  * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et la Conscience
  * professionnelle de tout employé, à gages ou d'une compagnie de l'IA : le sédentaire qui ne voyage pas, le travail bâclé
@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDesGagesPayes, payerUnHerosDeLaCompagnie } from './bourseFlow';
+import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
 import {
   compagnieDeLaPlace,
   herosPlaces,
@@ -99,7 +99,7 @@ export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDu
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
- *  qui le paie (`payerUnHerosDeLaCompagnie`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
+ *  qui le paie (`payerLesGagesDuHeros`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
  *  impayé, sans succession, comme le franc-tireur au terme de son service (`auTermeDeSonService`). Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
  *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal, chacun de la compagnie qui paie,
@@ -118,7 +118,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
-    const debits = auTermeDeSonService(get(), place.heros) ? null : payerUnHerosDeLaCompagnie(get, set, compagnie, id, montant, 'gages');
+    const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
     if (!debits) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));

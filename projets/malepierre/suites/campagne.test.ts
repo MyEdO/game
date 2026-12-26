@@ -21,8 +21,10 @@ import { jeuBranche } from '../../../src/noyau/branchement';
 import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
 import { garanti } from '../../../src/lib/garanti';
 import { ordresDuSiege, refusDOrdonner } from '../../../src/noyau/tourDeCampagne';
+import { withBourseMoney } from '../../../src/engine/bourse';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -226,9 +228,21 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
   }, 120_000);
 
+  it('les membres à gages d’une bande achètent de leur solde ce qui manque à leur plan, un fait du tour les groupe (MyEdO/game#7875)', () => {
+    const save = structuredClone(base);
+    const d = save.data as { compagnies: Donnees['compagnies'] };
+    d.compagnies = d.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m, i) => (i === 0 ? m
+      : { ...m, heros: { ...withBourseMoney(m.heros, { gold: 10, silver: 0, brass: 0 }, idsDeTest), gages: { payeeJusqua: save.data.gameTime } } })) }));
+    const o = rouvrir(save);
+    jouer(o);
+    const equipes = faits(o, 'hommes-equipes');
+    expect(equipes.length).toBeGreaterThan(0);
+    expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
+  }, 120_000);
+
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 14 });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 3 });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);

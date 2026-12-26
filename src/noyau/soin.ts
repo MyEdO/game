@@ -61,7 +61,7 @@ import {
 import { auChevetDe, estUnRemede, porteursDuSoin, refusDAdministrer, remedeDe, remedesPour, type Remede } from './remede';
 import { porteurDeLObjet } from './monde/carrier';
 import { conditionsTenues } from './soldeDuJet';
-import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import { bourseDeLaCotisation } from './bourseFlow';
 import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import { type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -289,6 +289,6 @@ export function infirmerieEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): {
     plaies: [...surgeryTraumas(patient).map((plaie) => ({ plaie, acte: 'chirurgie' as const })), ...recoverableTraumas(patient).map((plaie) => ({ plaie, acte: 'reeducation' as const }))],
     praticien: m.npc ? { nom: m.npc.label, test: libelleDuSoin(test, cat), valeur: (test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal) ?? null } : null,
     actes: new Map(actesDeSoinOfferts(cat).map((acte) => [acte, { exige: acte === 'remede' ? null : exigeUnChirurgien(acte) ? t('medic.chirurgie') : libelleDuSoin(test, cat), prix: m.npc?.acts.find((a) => a.act === acte)?.montant ?? null }])),
-    bourse: totalDesBourses(porteursDeLaCotisation(s, m.npc?.portee)),
+    bourse: bourseDeLaCotisation(s, m.npc?.portee),
   };
 }

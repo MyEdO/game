@@ -440,6 +440,9 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'piste'; compagnie: Designe; suivie: Designe; issue: 'suivie' | 'perdue' }
   /** `hommes` membres de la compagnie `compagnie` ont progressé d'office cette semaine (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
   | { genre: 'plans-suivis'; compagnie: Designe; hommes: number }
+  /** `hommes` hommes de main de la compagnie `compagnie` ont acheté et fait réparer de leur bourse, pour `depense` sous de cuivre
+   *  (`sEquiper`, `noyau/tourDeCampagne.ts`). MyEdO/game#7875 */
+  | { genre: 'hommes-equipes'; compagnie: Designe; hommes: number; depense: number }
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
   | { genre: 'bande-partie'; compagnie: Designe }
@@ -658,7 +661,8 @@ export type RaisonDuRefus =
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'rienAForcer' | 'dejaForcee' | 'pasForcee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
-  | { motif: 'armureNeVaPas' | 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'hommeDeMainSEquipe' | 'acheteDeSaSolde'; qui: NomDeDonnee }
+  | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }

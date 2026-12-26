@@ -232,9 +232,9 @@ import {
   faitsDuMouvement,
   payFromGroup,
   mouvementDeLaBourseDuGroupe,
-  totalDesBourses,
   refusDesPorteurs,
   porteursDeLaCotisation,
+  bourseDeLaCotisation,
 } from './bourseFlow';
 import {
   drDuCritiqueAuTestDEquipage,
@@ -3042,7 +3042,7 @@ export interface DevisDeChantier {
 }
 
 export function devisDeChantier(
-  vessel: CampaignVessel, refusDuQuai: RaisonDuRefus | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
+  vessel: CampaignVessel, refusDuQuai: RaisonDuRefus | null, party: readonly Combatant[], porteurs: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): DevisDeChantier {
   const v = entreeDe('vehicles', vessel.vehicleId, cat);
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
@@ -3054,14 +3054,14 @@ export function devisDeChantier(
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !vessel.reparationTemporaire ? { motif: 'hullIntact' }
-      : refusDesPorteurs(party, toMoney({ gold: reparationGold }))),
+      : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
     // MDG 13 l.641 ; MDG 15 l.306
     refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? { motif: 'aucuneBlessureARestaurer' }
       : !reparateurDuGroupe(party, cat) ? { motif: 'sansReparateurEnMer' }
       : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) }
       : null),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? { motif: 'hullClean' }
-      : refusDesPorteurs(party, toMoney({ gold: carenageGold }))),
+      : refusDesPorteurs(porteurs, toMoney({ gold: carenageGold }))),
   };
 }
 
@@ -3085,7 +3085,7 @@ export function reparerAuPort(get: Get, set: Set): void {
     refuserGeste(get, set, { motif: 'reparationEnCours' });
     return;
   }
-  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, cat);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, porteursDeLaCotisation(get()), cat);
   if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return; }
   if (devis.missing <= 0) {
     const { applique, payee } = conclureLaReparationAuPort(get, set);
@@ -3141,7 +3141,7 @@ function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly Cascad
 function conclureLaReparationAuPort(get: Get, set: Set): { applique: Applique; payee: boolean } {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
   const source = { libelle: REPARATIONS_AU_PORT() };
-  const { missing, reparationGold } = devisDeChantier(vessel, null, get().party, get().catalogue);
+  const { missing, reparationGold } = devisDeChantier(vessel, null, get().party, porteursDeLaCotisation(get()), get().catalogue);
   const prix = toMoney({ gold: reparationGold });
   const debits = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
   if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false };
@@ -3206,11 +3206,11 @@ function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTest[] {
 }
 
 /** Le groupe qui répare par l'un des Tests `voies` ; `null` : personne ne peut le tenter. */
-const reparateurParmi = (party: Combatant[], voies: VoieDuTest[], cat: Catalogue): ReparationDuGroupe | null =>
+const reparateurParmi = (party: readonly Combatant[], voies: VoieDuTest[], cat: Catalogue): ReparationDuGroupe | null =>
   (party.some((h) => voies.some((v) => peutTenter(h, { ...v.test, contexte: 'reparation' }, cat))) ? { groupe: { membres: party }, test: voies } : null);
 
 /** Le groupe qui répare un navire de mer. MDG 13 l.641 */
-const reparateurDuGroupe = (party: Combatant[], cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null =>
+const reparateurDuGroupe = (party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null =>
   reparateurParmi(party, voiesDuConstructeur(false, cat), cat);
 
 /** La réparation par le groupe : ses membres, et les Tests de Métier au choix. */
@@ -3251,7 +3251,7 @@ export function reparerParLeGroupe(get: Get, set: Set): void {
   if (!garanti(entreeDe('vehicles', vessel.vehicleId, get().catalogue), vessel.vehicleId, 'navire à réparer').hull) { refuserGeste(get, set, { motif: 'navireSansCoque' }); return; }
   if (accosteEnToutLieu(vessel, get().catalogue)) return reparerPourDeBon(get, set, 'groupe');
   const party = get().party;
-  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, porteursDeLaCotisation(get()), get().catalogue);
   if (devis.refusReparationParLeGroupe) { refuserGeste(get, set, devis.refusReparationParLeGroupe); return; }
   const reparateur = garanti(reparateurDuGroupe(party, get().catalogue), 'groupe', 'réparateur du navire');
   const plafond = plafondDeLaReparationDuGroupe(vessel, party, get().catalogue);
@@ -3365,7 +3365,7 @@ function devisDeReparationPermanente(
   const tarif = accord?.tarif ?? (voie === 'constructeur' ? bareme.tarif : 0);
   const limite = Math.max(0, Math.min(missing, accord?.plafond ?? missing));
   const plafond = tarif > 0 && limite > 0
-    ? Math.min(limite, Math.floor(toBrass(totalDesBourses(porteursDeLaCotisation(s))) / toBrass(toMoney({ gold: tarif }))))
+    ? Math.min(limite, Math.floor(toBrass(bourseDeLaCotisation(s)) / toBrass(toMoney({ gold: tarif }))))
     : limite;
   const { constructeur: valeur, materiauxPourLeGroupe } = bareme.installations;
   const porteur: PorteurDeReparation | null = voie === 'constructeur'
@@ -3486,7 +3486,7 @@ const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _hero, { 
 export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return []; }
-  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, porteursDeLaCotisation(get()), get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
   const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
@@ -3543,7 +3543,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const ici = lieuDuGroupe(s);
   const port = ici && portDuLieu(ici, conditionCtxDe(s));
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
-  const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
+  const devis = devisDAmelioration(vessel, traitId, units, porteursDeLaCotisation(s), refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;

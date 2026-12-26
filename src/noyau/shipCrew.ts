@@ -44,7 +44,7 @@ import {
   type UndercrewPenalty,
 } from '../engine/crewMorale';
 import { fromBrass } from '../engine/money';
-import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import { payerLesGages, porteursDeLaCotisation, refusDesPorteurs, refusDuMontant } from './bourseFlow';
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAutoCombat } from '../engine/cadence';
@@ -947,7 +947,7 @@ export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): strin
   if (!p || p.phase !== 'choix' || !s.vessel) return [];
   const semaines = semainesDuConseil(s);
   const cat = catalogueDu(s);
-  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || bourseCouvre(s.party, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
+  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || !refusDuMontant(s, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
 }
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie

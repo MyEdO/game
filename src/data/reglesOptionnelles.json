@@ -1383,6 +1383,17 @@
     "hint": "Part de la valeur de son équipement qu’un membre engagé à gages demande en prime, une seule fois, à son engagement. Par défaut : 0 %."
   },
   {
+    "id": "solde-des-hommes-de-main",
+    "type": "reglesOptionnelles",
+    "label": "Solde et butin des hommes de main",
+    "ref": "CRB 101 l.17, l.22",
+    "maison": "Arbitrage utilisateur du 26 décembre 2026 (#7875) : « Ils devraient surtout suivre leur plan, et acheter leur équipement avec leur part du butin et leur solde ? » Le livre donne à un homme de main la moitié de l’Expérience ; sa part d’un gain suit la même moitié, valeur maison révisable.",
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un homme de main garde sa bourse : sa solde et sa demi-part de chaque gain. Il ne paie aucune dépense commune, répare et achète lui-même son équipement, et ne reçoit pas celui que la bande gagne. Désactivé, sa bourse sert à tous."
+  },
+  {
     "id": "cout-de-la-guerre",
     "type": "reglesOptionnelles",
     "label": "Le coût de la guerre",

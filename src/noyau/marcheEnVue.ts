@@ -32,7 +32,7 @@ import {
   type FormuleDeMarche,
   type VariationDeLAchat,
 } from './cargaison';
-import { debitsDesPorteurs, porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import { debitsDesPorteurs, porteursDeLaCotisation, bourseDeLaCotisation } from './bourseFlow';
 import { refusDeChercherLaContrebande, refusDEvaluerLeVin } from './landMarketFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -194,7 +194,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,
     milieu: 'market' in local ? { geste: { verbe: 'chercherLaContrebande', args: [] }, refus: refusDeChercherLaContrebande(s, cat) } : null,
     porteurs: formule.porteurs(s, cat).map(enVue),
-    bourse: totalDesBourses(porteursDeLaCotisation(s)),
+    bourse: bourseDeLaCotisation(s),
     offres: formule.offres(s).map((o): OffreEnVue => ({
       id: o.id, nom: o.label, nature: nature(o.nature), ...iconeDe(o.cargoId), dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,

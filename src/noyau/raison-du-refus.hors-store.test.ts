@@ -81,6 +81,9 @@ describe('le moteur rend la raison, la table la rédige', () => {
     expect([
       humanizeRefus({ motif: 'poserConjure', objet }),
       humanizeRefus({ motif: 'stowTooBig', qui, objet }),
+      humanizeRefus({ motif: 'hommeDeMainSEquipe', qui }),
+      humanizeRefus({ motif: 'acheteDeSaSolde', qui }),
+      humanizeRefus({ motif: 'bienDeLHomme', qui, objet }),
       humanizeRefus({ motif: 'giveSelf', porteur, objet }),
       humanizeRefus({ motif: 'poserHorsDuGroupe', porteur, objet }),
       humanizeRefus({ motif: 'giveNotColocated', porteur, destinataire, objet }),
@@ -92,6 +95,9 @@ describe('le moteur rend la raison, la table la rédige', () => {
     ]).toEqual([
       t('refus.poserConjure', { objet: objet }),
       t('refus.stowTooBig', { qui: qui, objet: objet }),
+      t('refus.hommeDeMainSEquipe', { qui: qui }),
+      t('refus.acheteDeSaSolde', { qui: qui }),
+      t('refus.bienDeLHomme', { qui: qui, objet: objet }),
       t('refus.giveSelf', { porteur: porteur, objet: objet }),
       t('refus.poserHorsDuGroupe', { porteur: porteur, objet: objet }),
       t('refus.giveNotColocated', { porteur: porteur, destinataire: destinataire, objet: objet }),

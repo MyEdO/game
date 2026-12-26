@@ -1,6 +1,5 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
-import { francTireur } from '../engine/gages';
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
@@ -48,10 +47,7 @@ import {
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { lieutenantsDe } from './lieutenants';
-import { groupesDe, groupMatch } from '../engine/groups';
-import { estUnAnimal } from '../engine/healing';
-import { isMindless, isStupid } from '../engine/traits/dispatch';
+import { lieutenantsDe, sansCommandement } from './lieutenants';
 import { maxBy } from '../engine/pick';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
@@ -375,11 +371,6 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   const memes = s.party === prev.party && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe;
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
-
-/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
-const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
 
 /** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), comme la place
  *  d'Ambition qu'il a reçue (`Jeu.placesDAmbition`), par la même observation que `meneurParti` : renvoyé, remplacé, à la

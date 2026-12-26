@@ -1570,7 +1570,10 @@
     "label": "Ramasser",
     "icon": "action/ramasser",
     "surface": "pastille-entite",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "ramassable-par-l-actif"
+    ],
     "run": "ramasserLObjet",
     "candidates": "objets-au-sol",
     "coutAction": "action",

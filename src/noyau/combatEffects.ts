@@ -210,6 +210,7 @@ import {
   unitesDeLObjet,
   type TrappingResolver,
   itemLabel,
+  kindOf,
 } from '../engine/items';
 import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
@@ -332,6 +333,7 @@ import {
   type Besoin,
 } from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
+import { bourseOf } from '../engine/bourse';
 import { toBrass, fromBrass } from '../engine/money';
 import {
   payerLePrix,
@@ -346,7 +348,9 @@ import {
   cotisationDeLaCompagnie,
   cotisationQuiPaieLeHeros,
   creditBourse,
+  partagerLeGain,
   payerUnHerosDeLaCompagnie,
+  bourseDeLaCotisation,
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
@@ -531,6 +535,7 @@ import {
   detentionDe,
   alliesDuHeros,
 } from './compagnies';
+import { estHommeDeMain, sEquipeSeul, type LotAPrendre } from './lieutenants';
 import { avecLaMinuterie, bandeDeLaMinuterie, donnerAuxAutresBandes, porteurDeLaBande } from './bandesDeJoueurs';
 import {
   entreeDeConsequencePerdue,
@@ -645,17 +650,17 @@ const estFeuilleDArgent = (e: Effect): boolean =>
 /** Items ramassables d'un décor : l'objet posé au sol qu'il montre (`objetDuSol`, clé = son uid), puis un par feuille
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
  *  `<actionId>:eff:<index dans flowEffects(action.flow)>` — elle porte l'action, parce que le ramassage épuise UNE
- *  action, pas un décor. Effets non-objet & branches (test) ignorés. */
+ *  action, pas un décor. `lot` : ce qu'on y prend (`refusDEquiperLHomme`). Effets non-objet & branches (test) ignorés. */
 export function entityPickables(
   ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol'],
   cat: Catalogue = catalogueDuProcessus(),
-): { key: string; label: string }[] {
-  const out: { key: string; label: string }[] = objetDuSol(ent, objetsAuSol, cat);
+): { key: string; label: string; lot: LotAPrendre }[] {
+  const out: ReturnType<typeof entityPickables> = objetDuSol(ent, objetsAuSol, cat).map((o) => ({ ...o, lot: objetsAuSol[ent.id] }));
   for (const a of actionsAuthorees(ent, flags))
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
-      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
-      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent') });
+      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat), lot: [e.objet && objetDe(e.objet.id)].flatMap((fiche) => (fiche ? [{ kind: kindOf(fiche.categorie) }] : [])) });
+      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent'), lot: [] });
     });
   return out;
 }
@@ -775,15 +780,25 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
   });
 }
 
-/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
- *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
+/** Qui reçoit une ligne de butin destinée à `destinataire`, à défaut au premier du groupe (`choisirHeros`) : lui, ou, pour qui
+ *  s'équipe seul (`sEquipeSeul`) et pour un homme de main (`estHommeDeMain`) que personne n'a désigné, le premier porteur de sa compagnie.
+ *  MyEdO/game#7875 */
+function receveurDuButin(s: Jeu & CatalogueDeLaPartie, destinataire: string | undefined): Combatant | null {
+  const voulu = choisirHeros(s, undefined, destinataire);
+  const place = voulu && (destinataire === undefined ? estHommeDeMain : sEquipeSeul)(s, voulu) ? placeDuHeros(s, voulu.id) : undefined;
+  const [porteur] = place ? porteursDeLaCotisation(s, { compagnie: compagnieDeLaPlace(s, place) }).filter((h) => !h.dead) : [];
+  return porteur ?? voulu;
+}
+
+/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe ;
+ *  `receveurDuButin`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
  *  ligne `effect` donne son objet (`remettreLeDon`) ; le journal les dit de `titre`. Dépouiller un mort est une profanation
  *  (`chatierLeProfanateur`). */
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}, titre: string = t('fenetre.butin')): void {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
-    const receveur = g.transfert ? choisirHeros(get(), undefined, destinataires[g.uid]) : null;
+    const receveur = g.transfert ? receveurDuButin(get(), destinataires[g.uid]) : null;
     if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
   }
   for (const { receveur, transferts } of parReceveur.values()) {
@@ -795,7 +810,7 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     const chatiment = profanateur ? chatierLeProfanateur(profanateur, get().catalogue) : [];
     if (chatiment.length) get().ecrireAuJournal(chatiment);
   }
-  for (const g of lignes) if (g.effect) remettreLeDon(get, set, g.effect, destinataires[g.uid], titre);
+  for (const g of lignes) if (g.effect) remettreLeDon(get, set, g.effect, receveurDuButin(get(), destinataires[g.uid])?.id, titre);
 }
 
 /** Donne à `destinataire`, à défaut au premier du groupe, l'objet de la feuille `don` que le groupe a trouvé : une armure
@@ -4661,7 +4676,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
  *  `poseur` qui le paie (`cotisationQuiPaieLeHeros`) à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
- *  premier membre vivant de la compagnie porteuse ; sans
+ *  premier membre vivant de la compagnie porteuse, qui le partage (`partagerLeGain`) ; sans
  *  poseur, crédité sans débit. Consigne chaque étape d'Ambition atteinte (`franchirLesEtapes`), et l'Ambition que son porteur vivant perd (`consignerLeSolde`). Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
@@ -4675,13 +4690,15 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
   }));
   for (const o of soldes) {
     const s = get();
+    const porteuse = o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe;
     const beneficiaire = echoue ? undefined : o.porteur && 'heros' in o.porteur ? herosVivantDuPorteur(s, o)
-      : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
+      : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, porteuse)).find((h) => !h.dead);
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
-    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id)))));
+    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(bourseDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id))));
     if (beneficiaire && paye > 0) {
       if (o.poseur !== undefined) payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages');
       else creditBourse(get, set, beneficiaire.id, fromBrass(paye));
+      if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.titre ?? o.text };

@@ -205,12 +205,15 @@ describe('la semaine des accords', () => {
     })));
   });
 
-  it('une faction s’acquitte toujours, et la compagnie qui la protège touche son tribut', () => {
-    const o = face({}, (avant, s) => lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } }));
+  it('une faction s’acquitte toujours, et la compagnie qui la protège touche son tribut, entier au premier debout', () => {
+    const o = face({}, (avant, s) => ({
+      ...lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } }),
+      party: [...s.party, ...['second', 'dernier'].map((id) => withBourseMoney(heros(id, 40, []), fromBrass(0), idsDeTest))],
+    }));
     fermer(o, () => {
       const avant = bourse(o);
       tour(o, groupeDe(o));
-      expect([bourse(o) - avant >= 240]).toEqual([true]);
+      expect([bourse(o) - avant >= 240, ...etat(o).party.slice(1).map((h) => toBrass(bourseOf(h)))]).toEqual([true, 0, 0]);
     });
   });
 
