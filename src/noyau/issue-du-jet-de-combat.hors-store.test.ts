@@ -161,7 +161,7 @@ describe.each([['4e', catalogueDuBanc, 3], ['5e', catalogueDuJeu5e, 0]] as [stri
   });
 });
 
-const SORT = 'parole-de-tzeentch';
+const SORT = 'chair-de-pierre';
 /** Le Sort de `e` réussi à 3 DR, `h` devant encore y opposer son Intelligence de 40. */
 function oppose(cat: Catalogue): { banc: Banc; valider: () => IssueDeTest } {
   const banc = ouvrirLeBanc({ catalogue: cat });

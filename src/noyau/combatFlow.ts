@@ -5615,12 +5615,12 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
   const touche = coup.mode === 'melee'
     ? { hit: coup.res.hit, roll: coup.res.attackerRoll, arme: coup.weapon as Weapon | undefined, libelle: coup.weapon.label }
     : { hit: !!coup.touche.mres.hit, roll: coup.touche.mres.roll ?? 0, arme: undefined, libelle: coup.touche.spell.label };
-  if (!touche.hit) return lignes;
   if (!coup.critiqueSansTouche) {
-    const ne = coup.mode === 'melee' ? coup.res : coupDuProjectile(coup.touche, garanti(coup.touche.mres.issue, cible.id, 'issue du Projectile magique'));
-    const juge = jugerLaLocalisation(ne, auteur ?? cible, cible, cat);
-    if (rateSurLocalisationAbsente(juge)) return [...lignes, coupApplique(juge)]; // EERC 030 l.39
+    const ne = coup.mode === 'melee' ? coup.res : coup.touche.mres.issue && coupDuProjectile(coup.touche, coup.touche.mres.issue);
+    const juge = ne && jugerLaLocalisation(ne, auteur ?? cible, cible, cat);
+    if (juge && rateSurLocalisationAbsente(juge)) return [coupApplique(juge)]; // EERC 030 l.39
   }
+  if (!touche.hit) return lignes;
   const frappeur = decides || coup.attackerId === null ? undefined : porteurParId(get(), coup.attackerId);
   if (frappeur) {
     const { spell, mres } = coup.touche ?? {};

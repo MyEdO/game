@@ -8222,7 +8222,11 @@
       "note": "MDG 16 l.113"
     },
     "capabilities": {
-      "castingChar": "force"
+      "castingChar": "force",
+      "castingSkill": {
+        "id": "langue",
+        "spec": "magick"
+      }
     }
   },
   {
@@ -8249,7 +8253,11 @@
       "note": "VDM 13 l.36"
     },
     "capabilities": {
-      "castingChar": "force"
+      "castingChar": "force",
+      "castingSkill": {
+        "id": "langue",
+        "spec": "magick"
+      }
     }
   },
   {

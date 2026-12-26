@@ -39,10 +39,10 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
     for (const id of ['a', 'b', 'c']) expect(fixees(naitre('orc', extras, id)), id).toEqual(NULLES);
   });
 
-  it('le Trait facultatif Élite ne relève pas la valeur fixée (LDB 76 l.45)', () => {
+  it('le Trait facultatif Élite ne relève pas la valeur fixée (LDB 76 l.45 ; CRB 116 l.11)', () => {
     const c = naitre('orc', { gabarits: [STATUE], optionals: [{ id: 'elite' }, { id: 'intelligent' }] });
     expect(fixees(c)).toEqual(NULLES);
-    expect(caracDeProfil(c, 'capacite-de-combat', cat)).toBe(entreeDe('creatures', 'orc', cat)!.char['capacite-de-combat']! + 20);
+    expect(caracDeProfil(c, 'capacite-de-combat', cat)).toBe(entreeDe('creatures', 'orc', cat)!.char['capacite-de-combat']! + (coeur === '4e' ? 20 : 0));
   });
 
   it('un statbloc qui imprime Élite : Int, FM et Soc 0', () => {

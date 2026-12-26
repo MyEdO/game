@@ -101,7 +101,7 @@ const CLES: Record<string, string> = {
   "effectTableRows": '99f620f2cb3e0a5a',
   "effectTables": 'eb342bc76187eff2',
   "maneuvers": '5837eb6693a3d9e3',
-  "psychologie": 'bbc92b778bdff0c9',
+  "psychologie": '5dfb90ebe01e267e',
   "domains": 'c49614e773f75bc9',
   "spells": '5837eb6693a3d9e3',
   "gods": '3cfcbcc97343fd44',

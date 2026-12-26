@@ -22,6 +22,7 @@ import type { BatchParticipant, CascadeStep } from '../../src/noyau/pendings';
 import { chargerSurLeBanc, sauverLeBanc } from '../../src/noyau/persistance/save.testkit';
 import { entreeDOppositionFigee } from '../../src/noyau/rollSeam';
 import { tablesDuJeu } from '../../src/noyau/tablesDuJeu';
+import { fermeturesDuFlux } from '../../src/noyau/verbesOuverts';
 import { testScene } from '../../src/scenes/test-fixture';
 import { jeterLAttaque } from '../../src/engine/combat';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
@@ -159,19 +160,16 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     expect([choisir((jeu) => jeu.jetForcerLaReussite('corruption')), choisir((jeu) => jeu.jetDeciderLIssue('corruption', 'reussite'))]).toEqual([true, false]);
   });
 
-  it('une exposition à la Corruption le dit, puis s’en tait une fois son dé rejeté par un Sombre Pacte (LDB 19 l.17)', () => {
+  it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
     banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(lus(banc).fenetre).toEqual([D_OFFICE]);
+    const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'corruption');
+    expect([ajouterUnDR, pactiser]).toEqual(['jetImpose', 'jetImpose']);
     banc.getState().jetAjouterUnDR('corruption');
-    expect([banc.getState().party[0].fortune, lus(banc).fenetre], 'un DR de Chance ajouté garde la mention').toEqual([0, [D_OFFICE]]);
-    imposerLesD100(2);
-    banc.getState().jetPactiser('corruption');
-    expect(banc.getState().pendingCorruption!.roll).toBe(2);
-    expect(lus(banc).fenetre).not.toContain(D_OFFICE);
-    expect(compte(lus(banc).texte)).toBe(0);
+    expect([banc.getState().party[0].fortune, lus(banc).fenetre]).toEqual([1, [D_OFFICE]]);
   });
 });
 

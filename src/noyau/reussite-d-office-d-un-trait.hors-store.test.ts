@@ -198,7 +198,7 @@ it('4e : une incantation figée à DR +3 l’emporte de 2 sur un Fabriqué, qui 
   H.pos = { x: 10, y: 10 };
   banc.setState({
     battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? zombie : c.kind === 'ennemi' ? { ...c, dead: true } : c)) },
-    pendingCast: { casterId: H.id, targetId: E.id, spellId: 'parole-de-tzeentch', missile: false,
+    pendingCast: { casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
       result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never,
   });
   imposerLesD100(99);
