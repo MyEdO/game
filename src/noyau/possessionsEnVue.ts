@@ -1,12 +1,16 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
+import { contenanceDuNavire } from '../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
-import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { itemLabel } from '../engine/items';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
+import { resolveQualities } from '../engine/qualities/dispatch';
+import { degatsSubis } from '../engine/repair';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -46,14 +50,14 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
       charge: possessionLoadEnc(p, s.possessions, cat), capacite: possessionCapacity(p, cat),
       lieu: location.kind === 'au-lieu' ? nomDuLieu(s.worldMap, location.ref.lieu) : undefined,
       aBord: hote ? possessionLabel(hote, cat) : undefined,
-      blessures: p.nature === 'bete' ? porteurParId(s, p.uid)?.wounds : 'wounds' in p ? p.wounds : undefined,
+      blessures: estVivante(p) ? porteurParId(s, p.uid)?.wounds : 'wounds' in p ? p.wounds : undefined,
       ...(p.nature === 'navire' ? { moral: scoreDuMoral(p.jauges, cat) } : {}),
     };
   });
   const v = s.vessel;
   if (v) biens.push({
     uid: v.uid, nature: 'campagne', nom: nomDuNavire(v, cat),
-    charge: chargeDuNavireDeCampagne(s, cat), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
+    charge: chargeDuNavireDeCampagne(s, cat), capacite: contenanceDuNavire(v.vehicleId, v.upgrades, cat),
     lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
   });
   return biens;
@@ -70,10 +74,11 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const modele = p && 'vehicleId' in p ? p.vehicleId : v?.vehicleId;
   const vehicule = modele ? entreeDe('vehicles', modele, cat) : undefined;
   const creature = p?.nature === 'bete' && 'id' in p.ref ? entreeDe('creatures', p.ref.id, cat) : undefined;
+  const piece = p?.nature === 'engin' ? p.exemplaire : undefined;
   const coque = vehicule?.hull?.char;
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
-  const bete = p?.nature === 'bete' ? ficheDuPorteur(s, uid) : null;
+  const bete = p && estVivante(p) ? ficheDuPorteur(s, uid) : null;
   const traitsNavals = (refs: readonly { id: string }[]) => refs.flatMap(({ id }) => {
     const trait = entreeDe('navalTraits', id, cat);
     return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
@@ -115,7 +120,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     vehicule, bete, coque, navire, greement: navire && vehicule ? rigDuNavire(vehicule, cat) : null, prix: vehicule?.purchase?.price ?? creature?.purchase?.price,
     blessures: bien.blessures ?? (coque && { current: coque.B, max: coque.B }),
     traits: bete?.traits.map((x) => ({ ...x, icone: x.renvoi ? entreeDe('traits', x.renvoi.id, cat)?.icon : undefined }))
-      ?? traitsNavals(navire?.traits ?? []),
+      ?? (piece ? resolveQualities(piece, cat).map(({ id, instance, data }) => ({ libelle: qualityRefLabel(instance, cat), desc: data?.desc, icone: entreeDe('qualities', id, cat)?.icon })) : traitsNavals(navire?.traits ?? [])),
+    degatsSubis: piece && degatsSubis(piece),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),

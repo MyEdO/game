@@ -27,9 +27,9 @@ export const ENJAMBEE_M = 0.45;
 const PAS_M = 0.1;
 /** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */
 export const PIED_A_PLAT_M = 0.05;
-/** Le côté (m) d'une cellule où se rangent les bâtiments et leurs pleins. */
+/** Le côté (m) d'une cellule où se rangent les bâtiments. */
 const CELLULE_M = 16;
-/** Le côté (m) d'une maille où se rangent les parois, les planchers et les montées d'un bâtiment. */
+/** Le côté (m) d'une maille où se rangent les pleins, et les parois, les planchers et les montées d'un bâtiment. */
 const MAILLE_M = 1;
 
 export interface MilieuDesBatiments {
@@ -45,6 +45,8 @@ export interface MilieuDesBatiments {
   tablier?: (p: Point, y: number) => number | undefined;
   /** Ce qui, hors des plans, laisse passer un corps au rez : la rue, ses décors, ses maisons sans plan. */
   passeAuRez?: (de: Point, vers: Point, y: number) => boolean;
+  /** Le corps passe-t-il au travers de tout plein ? Son sol seul l'arrête. DPG 34 l.255 */
+  traversant?: boolean;
   /** Le rayon (m) du corps. */
   rayonM?: number;
 }
@@ -75,43 +77,48 @@ export function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouver
   return pleins;
 }
 
-export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, tablier, passeAuRez, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
+export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, tablier, passeAuRez, traversant, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
   const lieux = plans.map((plan) => {
     const troncons = plan.volees.flatMap((v) => v.troncons), contourDe = (c: PlancherDuPlan) => [c.contour, ...(c.tourelles ?? [])].flat();
     const indexer = () => ({
       unPlancher: indexDeBoites(plan.planchers.map((c) => [boiteDe(contourDe(c)), c] as const), MAILLE_M),
-      uneParoi: indexDeBoites(plan.planchers.flatMap((c) => c.parois.map((p) => [boiteDe([p.a, p.b], rayonM + p.epaisseur / 2), p] as const)), MAILLE_M),
+      etages: plan.planchers.filter((c) => c.parois.length).map(({ parois }) => ({
+        bas: Math.min(...parois.map((p) => p.bas)), haut: Math.max(...parois.map((p) => p.haut)),
+        uneParoi: indexDeBoites(parois.map((p) => [boiteDe([p.a, p.b], rayonM + p.epaisseur / 2), p] as const), MAILLE_M),
+      })),
       unTroncon: indexDeBoites(troncons.map((t) => [boiteDe(t.contour, rayonM), t] as const), MAILLE_M),
     });
     let index: ReturnType<typeof indexer> | undefined;
     return [boiteDe([...plan.planchers.flatMap(contourDe), ...troncons.flatMap((t) => t.contour)], 2 * rayonM), { ...plan, troncons, pres: () => index ??= indexer() }] as const;
   });
   const unLieu = indexDeBoites(lieux, CELLULE_M);
-  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), CELLULE_M);
+  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), MAILLE_M);
   const autour = (de: Point, vers = de) => {
     const pres: typeof lieux[number][1][] = [];
     unLieu(de, vers, (l) => { pres.push(l); return false; });
     return pres;
   };
 
+  const auRezDUnPlan = (p: Point) => autour(p).some((lieu) => lieu.pres().unPlancher(p, p, (c) => c.niveau === 0 && surLePlancher(p, c)));
+
   /** Le sol où un pied quitté à la cote `y` se pose en `p` ; `null` s'il n'y tient pas debout. */
   function sol(p: Point, y: number): number | null {
-    let ici: number | null = null, dedans = false;
+    let ici: number | null = null;
     const surfaces: number[] = [];
+    const comptePour = (h: number) => h >= y - ENJAMBEE_M && h < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M;
     for (const lieu of autour(p)) {
       const { unPlancher, unTroncon } = lieu.pres();
       unPlancher(p, p, (c) => {
-        if (!surLePlancher(p, c)) return false;
-        if (c.niveau === 0) dedans = true;
-        if (dansUn(p, c.trous)) return false;
+        if (!comptePour(c.sol) || !surLePlancher(p, c) || dansUn(p, c.trous)) return false;
         const toit = c.comble && Math.abs(c.sol - y) <= ENJAMBEE_M && comble?.(c);
         if (!toit || toit.hauteurLibre(p.x, p.y) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
         return false;
       });
-      unTroncon(p, p, (t) => { if (dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
+      unTroncon(p, p, (t) => { if (t.haut >= y - ENJAMBEE_M && t.bas < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M && dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
     }
-    const h = dedans ? tablier?.(p, y) : dehors?.(p, y);
-    if (h != null) surfaces.push(h);
+    const [auDessus, enPlein] = [tablier?.(p, y) ?? null, dehors?.(p, y) ?? null];
+    const h = auDessus !== enPlein && auRezDUnPlan(p) ? auDessus : enPlein;
+    if (h !== null) surfaces.push(h);
     for (const h of surfaces) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
     if (ici === null) return null;
     const pied = ici;
@@ -120,15 +127,16 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
 
   /** Le corps au pied `y` va-t-il de `de` à `vers` sans toucher un mur, un garde-corps ni une volée ? */
   function passe(de: Point, vers: Point, y: number): boolean {
+    if (traversant) return true;
     const tete = y + EYE_H, r2 = rayonM ** 2;
     if (unPlein(de, vers, (o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
     if (passeAuRez && (Math.abs(y) < ENJAMBEE_M || !touche(de, vers)) && !passeAuRez(de, vers, y)) return false;
-    return !autour(de, vers).map((l) => l.pres()).some(({ unPlancher, uneParoi, unTroncon }) =>
+    return !autour(de, vers).map((l) => l.pres()).some(({ unPlancher, etages, unTroncon }) =>
       unPlancher(vers, vers, (c) => !!c.tourelles && Math.abs(c.sol - y) <= PIED_A_PLAT_M && surLePlancher(vers, c)
         && !(comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
-      || uneParoi(de, vers, (paroi) => paroi.bas < tete && paroi.haut > y + ENJAMBEE_M
+      || etages.some((etage) => etage.bas < tete && etage.haut > y + ENJAMBEE_M && etage.uneParoi(de, vers, (paroi) => paroi.bas < tete && paroi.haut > y + ENJAMBEE_M
         && !(paroi.nature === 'gardeCorps' && paroi.bas > y + ENJAMBEE_M)
-        && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, r2, de, vers)))
+        && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, r2, de, vers))))
       || unTroncon(de, vers, (t) => {
         const basse = y + ENJAMBEE_M;
         if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
@@ -139,16 +147,24 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
       }));
   }
 
+  /** Le rez, les combles et les abords d'une volée se jugent pas à pas ; entre des murs seuls, un trajet de plain-pied se juge d'un bloc. */
+  const parPas = (de: Point, vers: Point) => !!passeAuRez || !!comble || autour(de, vers).some((l) => l.pres().unTroncon(de, vers, () => true));
+
   /** La cote du pied au bout du trajet de `de`, quitté à la cote `y`, à `vers` ; `null` si quelque chose l'arrête. */
   function aller(de: Point, vers: Point, y: number): number | null {
     const n = Math.max(1, Math.ceil(Math.hypot(vers.x - de.x, vers.y - de.y) / PAS_M));
-    let ici = de, cote = y;
+    const pasAPas = n > 1 && parPas(de, vers);
+    let depart = de, ici = de, cote = y;
     for (let i = 1; i <= n; i++) {
       const suivant = entrePoints(de, vers, i / n), h = sol(suivant, cote);
-      if (h === null || !passe(ici, suivant, h)) return null;
+      if (h === null) return null;
+      if (ici !== depart && (pasAPas || h !== cote)) {
+        if (!passe(depart, ici, cote)) return null;
+        depart = ici;
+      }
       [ici, cote] = [suivant, h];
     }
-    return cote;
+    return passe(depart, ici, cote) ? cote : null;
   }
 
   /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête ; contre

@@ -1,7 +1,6 @@
 /**
  * #337 — filage FINAL de la Magie des mers (MDG 02 l.178-186) : le moteur pur (`resolveCasting`,
- * `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`, 12 tests verts) ;
- * ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
+ * `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`) ; ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
  * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
  * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
  */
@@ -17,6 +16,8 @@ import { draineEtLit } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
+import { entreeDeRefus } from '../engine/journal';
+import { applyCounterspellOutcome } from './combatFlow';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -118,6 +119,50 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
+  describe('Cieux (Azyr, MDG 02 l.184) — le jet re-dérivé garde le vent', () => {
+    const spellId = 'arc-de-t-essla';
+    const vent = (v: string) => ({ mode: 'mer', sea: { weather: { vent: v } } });
+
+    it('un raté changé en réussite par la Résilience gagne le DR du vent de Violente tempête (LDB 17 l.68)', () => {
+      const force = (travelPlan: unknown) => {
+        const w = wizard('cieux');
+        freshCastState(w, travelPlan);
+        banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
+        imposerLesD100(98);
+        banc.getState().jetLancer('incantation');
+        vi.restoreAllMocks();
+        const rate = banc.getState().pendingCast!.result!;
+        expect(rate.cast).toBe(false);
+        banc.getState().jetForcerLaReussite('incantation');
+        const { cast, sl, roll } = banc.getState().pendingCast!.result!;
+        return { cast, sl, roll };
+      };
+      const [calme, tempete] = [force(null), force(vent('violente-tempete'))];
+      expect([calme.cast, tempete.cast, tempete.roll]).toEqual([true, true, calme.roll]);
+      expect(tempete.sl).toBe(calme.sl + 1);
+    });
+
+    it('un Contre-sort raté laisse au Sort le DR net du lanceur, le vent compté une fois (LDB 46 l.183)', () => {
+      const apres = (travelPlan: unknown) => {
+        const w = { ...wizard('cieux'), pos: { x: 1, y: 1 } };
+        const contre = combattantDeTest({ id: 'contre', label: 'Contre', kind: 'ennemi', pos: { x: 3, y: 1 } });
+        freshCastState(w, travelPlan);
+        banc.setState({
+          battle: { combatants: [w, contre], order: [w.id, contre.id], turn: 0, round: 1, acted: false, log: [] } as never,
+          pendingCast: { casterId: w.id, targetId: contre.id, spellId, missile: false, result: null },
+        });
+        imposerLesD100(21);
+        banc.getState().jetLancer('incantation');
+        vi.restoreAllMocks();
+        const avant = banc.getState().pendingCast!.result!;
+        applyCounterspellOutcome(banc.getState, banc.setState, contre, { dispelled: false, drDuSort: avant.sl - 2, counter: {} as never, log: entreeDeRefus({ motif: 'horsDesPlaces' }) });
+        return [avant.sl, banc.getState().pendingCast!.result!.sl];
+      };
+      const [[a, b], [c, d]] = [apres(null), apres(vent('violente-tempete'))];
+      expect([b, c, d]).toEqual([a - 2, a + 1, a - 1]);
+    });
+  });
+
   describe('Vie (Ghyran, MDG 02 l.186) — l’étape de Focalisation en mer', () => {
     /** Sort d'Arcane de Vie de la fixture, à NI 7. */
     const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
@@ -167,7 +212,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
 
     it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.186 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
-      const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', niPerGram: 30 }] as never;
+      const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', qualities: [], niPerGram: 30 }] as never;
       for (const de of [1, 10, 20]) {
         const naturel = roundAuDe(de, 'naturel', { mode: 'mer' }, pierre, CAT_VDM);
         expect(naturel.reserve, `dé ${de} : la malepierre est entamée`).toBeLessThan(30);

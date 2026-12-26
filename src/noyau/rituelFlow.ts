@@ -198,7 +198,7 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
 
 /** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-533, l.777 */
 const niDesChoix = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number =>
-  niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel));
+  garanti(niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
 
 /** Pose le prochain choix du Rituel `rituel` : la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
  *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
@@ -320,7 +320,7 @@ function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, 
   const focaliser = refusDeFocalisation(lanceur, lu, cat);
   const incanter: RaisonDuRefus | null = rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)
     ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : refusDuLancer(get(), lanceur, cible, sort);
-  const [ni, dr] = [niSansFocalisation(lu, lanceur, env, cat, rituel.niMods), lanceur.focus?.dr ?? 0];
+  const [ni, dr] = [garanti(niSansFocalisation(lu, lanceur, env, cat, rituel.niMods), sort.id, 'NI du Rituel'), lanceur.focus?.dr ?? 0];
   const avance = !focaliser && dr < ni && roundsDeFocalisationAttendus(lanceur, lu, { env, niMods: rituel.niMods }, cat) !== null;
   ouvrirLeChoix(get, set, rituel, {
     kind: 'tourDuRituel',
@@ -349,7 +349,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
     return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.echec, [], cible);
   }
-  const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
+  const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
   const step = etapeDeFocalisation(get, lanceur, lu, { rituel });
   if (step) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
@@ -394,7 +394,7 @@ export const TABLES = {
       const reprendre = (etape: 'tour' | 'echec') => poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel, etape });
       if (step.chosen === 'renoncer' || !cible) reprendre('echec');
       else if (isOutOfAction(lanceur, cat) || (step.chosen === 'incanter' ? (rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)) || refusDuLancer(get(), lanceur, cible, sort) : refusDeFocalisation(lanceur, sort, cat))) reprendre('tour');
-      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, undefined, rituel);
+      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, null, undefined, rituel);
       else jouerPuis(get, set, lanceur, sort, sort.ritual?.chaqueRound, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'focalisation' }]);
       return {};
     },

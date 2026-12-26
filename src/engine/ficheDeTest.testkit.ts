@@ -34,11 +34,17 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
   'cout-de-la-guerre': { retenir: ['charme', 'difficile'] },
-  'peser-sur-un-conseil': { charme: ['commandement', 'difficile'], intimidation: ['ragot', 'complexe'] },
+  'affamer-une-place': { retenir: ['charme', 'complexe'], sommer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
+  'peser-sur-un-conseil': { charme: ['commandement', 'difficile'], intimidation: ['ragot', 'complexe'], subornation: ['charme', 'difficile'], mensonge: ['ragot', 'difficile'] },
+  'parler-en-public': { conseil: ['commandement', 'complexe'] },
   'chasse-a-l-homme': {
     sommer: ['charme', 'difficile'], 'sommer-sous-termes-favorables': ['commandement', 'complexe'], 'refuser-de-se-rendre': ['resistance', 'complexe'],
     poursuivre: ['escalade', 'complexe'], fuir: ['esquive', 'difficile'],
   },
+  'prisonniers-de-guerre': { enroler: ['charme', 'complexe'], refuser: ['resistance', 'difficile'] },
+  diplomatie: { negocier: ['ragot', 'difficile'] },
+  'loyaute-des-chefs': { suivre: ['charme', 'complexe'], parler: ['ragot', 'difficile'] },
+  'compagnies-franches': { commander: ['charme', 'complexe'], defier: ['esquive', 'complexe'] },
   'embuscade-de-hors-la-loi': {
     reperer: ['intuition', 'complexe'], guetter: ['esquive', 'complexe'], barrer: ['crochetage', 'complexe'],
     'eviter-en-selle': ['athletisme', 'complexe'], 'eviter-en-voiture': ['escalade', 'complexe'],

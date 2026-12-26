@@ -42,6 +42,8 @@ import { echoppesDInterlude } from './interludeFlow';
 import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { refusDuRepos } from './restFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
@@ -151,12 +153,12 @@ const fret = (enc: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 
 const ABATTAGE: Flow = {
   kind: 'sequence', etapes: [
     fret(10),
-    { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
+    { kind: 'choix', invite: 'Double quart', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] } },
       { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: true }] },
         alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
-    ] } } },
-    { kind: 'choix', invite: 'Équipe', oui: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } },
+    ] } } }, { id: 'non', label: 'Non' }] },
+    { kind: 'choix', invite: 'Équipe', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } }, { id: 'non', label: 'Non' }] },
   ],
 };
 
@@ -621,6 +623,26 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const vente = ouvrir(colonie(), 'exporter-du-bois', 100);
     expect([achat.kind, achat.defaultChoice, !!achat.meta?.opposed, achat.options?.map((o) => o.key)]).toEqual(['offre-achat-choix', 'marchander', true, ['marchander', 'acheter']]);
     expect([vente.kind, vente.defaultChoice, !!vente.meta?.opposed, vente.options?.map((o) => o.key)]).toEqual(['offre-vente-choix', 'marchander', true, ['conclure', 'marchander', 'renoncer']]);
+  });
+
+  /** MUTATION : `ouvrirLEtape` au lieu d'`openSequence` dans `ouvrirLeChoixDeNegoce` (`noyau/negoceDeCargaison.ts`) — rouge. */
+  it('en cadence Rapide, le choix de l’import comme de l’export garde sa fenêtre au joueur, et rien ne bouge avant lui (#7103)', () => {
+    try {
+      const enRapide = (['importer-du-bois', 'exporter-du-bois'] as const).map((offreId) => {
+        const banc = colonie();
+        setCadence('rapide');
+        const avant = bourseDuColon(banc);
+        const choix = ouvrir(banc, offreId, 100);
+        banc.reprendreLesEnAttente();
+        const attente = [choix.kind, etapeCourante(banc.getState).chosen, willAutoResolve(banc.getState()), bourseDuColon(banc) - avant, boisIci(banc)];
+        trancher(banc.getState, offreId === 'importer-du-bois' ? 'acheter' : 'conclure');
+        return [attente, bourseDuColon(banc) - avant, boisIci(banc)];
+      });
+      expect(enRapide).toEqual([
+        [['offre-achat-choix', undefined, false, 0, 30], -2400, 40],
+        [['offre-vente-choix', undefined, false, 0, 30], 120, 20],
+      ]);
+    } finally { resetCadence(); }
   });
 
   it('au prix écrit, l’import se paie 10 CO et l’export rapporte 10 s, sans Marchandage', () => {

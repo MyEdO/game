@@ -6,9 +6,9 @@ type Point = { x: number; y: number };
 /** Un morceau dessiné, caché tant qu'on ne le montre pas. */
 export interface Dessin { montrer(oui: boolean): void; oublier(): void }
 
-/** Les distances (m) de l'œil à la boîte d'un morceau : sous `detail`, son détail se calcule, qui se garde jusqu'à `oubli` ; la
+/** Les distances (m) de l'œil à la boîte d'un morceau : sous `detail`, son détail se lit, qui se garde jusqu'à `oubli` ; la
  *  ville s'ouvre au détail de `rue` et à l'ébauche d'`horizon`. */
-export const ABORDS_M = { rue: 45, detail: 110, oubli: 170, horizon: 400 };
+export const ABORDS_M = { rue: 45, detail: 75, oubli: 110, horizon: 400 };
 /** Ce que l'ébauche d'un morceau passe devant le détail d'un autre : elle coûte peu et bouche un vide. */
 const HATE_DE_L_EBAUCHE = 8;
 

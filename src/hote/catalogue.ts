@@ -7,7 +7,14 @@
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { coeurDeLaComposition, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
-import { composerLaComposition, texteDuRefus, type CompositionAJuger, type Livre, type Modifications } from '../data/schemas/catalogue/composition';
+import {
+  composerLaComposition,
+  composerSansJuger,
+  texteDuRefus,
+  type CompositionAJuger,
+  type Livre,
+  type Modifications,
+} from '../data/schemas/catalogue/composition';
 import { memoByDeps } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
@@ -30,15 +37,20 @@ const empreinte = (regles: Composition['regles']): string => JSON.stringify(Obje
 const AUCUNE_MODIFICATION: Modifications = Object.freeze({});
 const AUCUN_LIVRE: Livre = Object.freeze({});
 
+/** La composition d'un jeu se juge en développement et en test. Une construction, dont la composition et la bibliothèque sont
+ *  celles que les suites ont jugées, ne la juge que sur une bibliothèque éditée. #7810 */
+const aJuger = (): boolean => import.meta.env?.DEV !== false || bibliotheque !== BIBLIOTHEQUE || versionDeLaBibliotheque() > 0;
+
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
  *  l'empreinte de ses règles, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
- *  catalogue). Une composition refusée LÈVE en nommant ses refus. */
+ *  catalogue). Une composition jugée (`aJuger`) et refusée LÈVE en nommant ses refus. */
 export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const coeur = coeurDeLaComposition(composition);
   let retenu = retenus.get(coeur);
   if (!retenu) retenus.set(coeur, (retenu = memoByDeps<Catalogue>()));
   return retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles)], () => {
+    if (!aJuger()) return composerSansJuger(bibliotheque, composition);
     const composee = composerLaComposition(bibliotheque, composition);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     return composee.catalogue;

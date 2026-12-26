@@ -1,7 +1,7 @@
 // Les constructions web du kit commun (`hotes/kit`), par vite, sur les options de `options-de-vite.mjs`.
 // `construireUnePage` construit la page web d'un projet pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
-// `./noyau.js`, la page `index.html` en document complet (`enveloppe`), sa feuille `pions.css` (les feuilles du thème
+// `./noyau.js`, les longs textes et les dessins de la donnée sous `complements/` (`complements.mjs`), la page `index.html` en document complet (`enveloppe`), sa feuille `pions.css` (les feuilles du thème
 // recollées dans l'ordre de la cascade) et le kit commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa
 // tête `jetons.css`, et ses polices, sous `polices/`). Lu par l'exception `outillage` de la ligne de `COUCHES` du
 // projet. #5582, MyEdO/game#5742
@@ -9,11 +9,14 @@
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 // `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du projet Godot ; `deposerLesTextures`,
 // les textures et leur `provenance.json`.
+import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
+import { complements } from './complements.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from '../../hotes/godot/listage.mjs';
@@ -25,19 +28,23 @@ const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
 /** La sortie d'une page : un paquet minifié pour le navigateur. */
 const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 
+/** Ce que pèse au plus, sous gzip, le code que l'entrée d'une page attend pour démarrer. #7810 */
+const POIDS_DU_DEMARRAGE = 4_500_000;
+
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
-const cadres = [page, 'ecran.css', pions, 'tour.css'];
+const menuDeLaPartie = ['ouverture.css', 'options.css'];
+const cadres = [page, 'ecran.css', 'signalement.css', pions, 'tour.css', ...menuDeLaPartie];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
-  campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
+  campagne: [...gestion, 'grandeScene.css', 'fenetresDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
-  'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
-  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+  'atelier-de-ville': [page, 'ecran.css', 'signalement.css', '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
+  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'signalement.css', ...menuDeLaPartie, 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
 
@@ -57,7 +64,7 @@ export function construireUnePage({ racine, sortie, facade, entree, titre, theme
     : `<main id="${id}" data-theme="${theme}"><p>${chargement}</p></main>`;
   const html = `<title>${titre.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>
 ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}<link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="pions.css">
+<link rel="stylesheet" href="pions.css">${facade ? '\n<link rel="modulepreload" href="noyau.js">' : ''}
 ${corps}
 <template id="echec-du-demarrage">
   <main class="echec-du-demarrage" role="alert">
@@ -296,24 +303,39 @@ const habillageDuKit = {
 async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles, greffons = []) {
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
-  await build({
+  const [{ output }] = await build({
     ...optionsDeVite(racine),
     base: './',
-    plugins: [proseSource(), pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
     // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
     worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
-      rolldownOptions: { preserveEntrySignatures: 'allow-extension' },
+      rolldownOptions: { preserveEntrySignatures: 'allow-extension', output: { minify: true, assetFileNames: 'complements/[name]-[hash][extname]' } },
       outDir: sortie,
       ...SORTIE,
     },
   });
+  peserLeDemarrage(output, sortie);
   writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
   writeFileSync(join(sortie, 'index.html'), enveloppe(html));
   const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
   for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });
+}
+
+/** Refuse un paquet dont l'entrée attend, avec tout ce qu'elle importe d'emblée, plus de `POIDS_DU_DEMARRAGE`. #7810
+ * @param {import('vite').Rolldown.RolldownOutput['output']} output
+ * @param {string} sortie */
+function peserLeDemarrage(output, sortie) {
+  const morceaux = new Map(output.filter((o) => o.type === 'chunk').map((o) => [o.fileName, o]));
+  const attendus = new Set(['jeu.js']);
+  for (const nom of attendus) for (const importe of morceaux.get(nom).imports) if (morceaux.has(importe)) attendus.add(importe);
+  const poids = [...attendus].map((nom) => [nom, gzipSync(morceaux.get(nom).code).length]);
+  const total = poids.reduce((somme, [, n]) => somme + n, 0);
+  if (total <= POIDS_DU_DEMARRAGE) return;
+  throw new Error(`${sortie} : ${total} octets sous gzip à télécharger avant le premier écran, ${POIDS_DU_DEMARRAGE} au plus (${poids.map(([nom, n]) => `${nom} ${n}`).join(', ')}). `
+    + 'Un dessin ou un texte se range dans une liste de `src/data`, que `complements.mjs` sort du paquet ; un module qu’un seul écran emploie se charge par `import()`.');
 }
 
 /**
@@ -328,12 +350,16 @@ const pointDEntree = (entree) => ({
 });
 
 /**
- * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil.
+ * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil, sa version
+ * (`versionDuDepot`) à sa tête.
  * MyEdO/game#5742
  * @param {string} html
  */
 const enveloppe = (html) =>
-  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`;
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="version" content="${versionDuDepot()}"></head><body>${html}</body></html>`;
+
+/** La version que porte une page construite : le commit du dépôt, qu'un signalement nomme. MyEdO/game#7765 */
+const versionDuDepot = () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: KIT, encoding: 'utf8' }).trim();
 
 /**
  * Le paquet du module `entree` en `fichier` (chemins absolus), un script qui publie ses exports sous `globalThis.Kit`.

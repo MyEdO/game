@@ -11,10 +11,9 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Un objet de campagne : une entrée du catalogue des possessions à profil fixe, sans ses variantes réservées au
- *  catalogue global, sa prose écrite en `desc` et sans l'adresse du catalogue, sous son id de campagne, entrée par le
- *  parse de son schéma sous le catalogue `cat` (#4171) ; une entrée refusée lève. */
+ *  catalogue global ni sa prose, sous son id de campagne, entrée par le parse de son schéma sous le catalogue `cat` (#4171) ; une entrée refusée lève. */
 export function objetDeCampagne(proprietes: Partial<TrappingData>, cat: Catalogue) {
-  const { variants: _variants, descRef: _adresse, ...profilFixe }: Partial<TrappingData> & { type?: string; descRef?: DescRef } = { ...entreeDe('trappings', 'arme-simple', cat)!, type: 'trappings', id: 'arme-de-campagne', label: 'Arme de campagne', shape: { id: 'epee' }, formChoices: ['epee', 'hache'], ...proprietes };
+  const { variants: _variants, desc: _prose, descRef: _adresse, ...profilFixe }: Partial<TrappingData> & { type?: string; descRef?: DescRef } = { ...entreeDe('trappings', 'arme-simple', cat)!, type: 'trappings', id: 'arme-de-campagne', label: 'Arme de campagne', shape: { id: 'epee' }, formChoices: ['epee', 'hache'], ...proprietes };
   const lu = parserSousCatalogue(trappingEntree, profilFixe, cat);
   if (!lu.success) throw lu.error;
   return lu.data;

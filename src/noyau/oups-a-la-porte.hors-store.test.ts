@@ -57,6 +57,7 @@ import { faitsDe } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { jeterLeD100 } from './battleRng.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -129,7 +130,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
     critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
   return hero;
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
@@ -259,7 +260,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
       defenderDetail: { roll: jet, success: false, sl: -3, mode },
       ...(mode === 'parade' ? { parryWeapon: arme } : {}),
     } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
     return hero;
   }
 
@@ -545,7 +546,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
         critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
-      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     };
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
@@ -691,14 +692,14 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   };
 
   it('témoin SANS Solide et cas AVEC Solide : la Maladresse du héros défenseur s’ouvre dans les DEUX', () => {
-    monteDefense(bacle(false), { enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(false), { passe: PASSE, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     const temoin = etapes();
     expect(temoin.some((s) => s.startsWith('jetDeMaladresse:') && s.includes('heros')),
       `témoin : ${temoin.join(' | ')}`).toBe(true);
 
-    monteDefense(bacle(true), { enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { passe: PASSE, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     expect(etapeCourante()!.kind, 'le dé de casse part à la porte AVANT la Maladresse du héros').toBe('casseDArme');
@@ -710,7 +711,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   });
 
   it('la SUITE portée par la fenêtre (Action gratuite) est rendue par la reprise, une seule fois', () => {
-    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite n’a PAS joué').toBe(true);
@@ -727,7 +728,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   it('SANS siège MJ (partie solo) : la Maladresse et le dé de casse de la brute partent d’office, puis la Maladresse du héros, puis la suite, une fois', () => {
     banc.setState({ net });
     expect(banc.getState().net.gmSeat, 'aucun siège MJ ne tient la brute').toBeUndefined();
-    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     expect(etapeCourante(), 'les dés de la brute sont tirés d’office : le curseur est au héros').toMatchObject({ kind: 'jetDeMaladresse', actorId: 'heros' });
     expect(etapes().filter((s) => s.startsWith('casseDArme:')), 'le dé de casse est né à la porte, une fois').toHaveLength(1);
@@ -740,7 +741,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
 
   it('le maillon de BALAYAGE porté par la fenêtre (#1858 `ChaineDeBalayage`) voyage jusqu’à la reprise', () => {
     const chaine = { mode: 'chaine' as const, hitIds: ['heros'], n: 1, bcc: 2, fm: true };
-    monteDefense(bacle(true), { enchainement: chaine });
+    monteDefense(bacle(true), { passe: PASSE, enchainement: chaine });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     const casse = etapeCourante()!;
@@ -762,7 +763,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' } } });
     expect(suspendu, 'le site rend « suspendu » parce que la Maladresse est partie à la porte').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     expect(etapeCourante()!.kind).toBe('casseDArme');
@@ -790,7 +791,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const sauvegardes = (label: string): number =>
       (banc.getState().battle?.log ?? []).filter((l) => l.entree.sorte === 'de' && l.entree.nom === label && !!l.entree.libelle?.startsWith('Sauvegarde Solide')).length;
 
-    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     expect(suspendu, 'la Maladresse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     // Ce que la suspension a figé : rien de la queue n'a joué devant le dé.
@@ -856,7 +857,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
     // Un porteur qui tient son arme par un ItemInstance : `recomputeLoadout` RECONSTRUIT `weapons`
     // après la casse, et le `Weapon` capturé avant devient une lecture périmée.
-    const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
+    const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', qualities: [], weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
     const defenseur = mk('heros', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
     applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } }, STUPEFIANT);

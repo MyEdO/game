@@ -213,7 +213,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
 
 
 /** Le jeu de deux héros sous lequel s'ouvre un scénario du catalogue commun. */
-const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+const JEU_A_DEUX: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie de « La salle et le réduit » à la `graine`, en `cadence`, telle que la tient un hôte sans stockage. */
@@ -393,7 +393,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 describe('bilanDesCombats', () => {
   it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
-      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
+      ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
     const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
     const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
     const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });

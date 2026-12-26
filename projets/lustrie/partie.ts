@@ -15,7 +15,7 @@ import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
  *  (`interlude-avancement-par-endeavour`, CRB 048 l.45, l.72) ; les libellés d'espèce (MyEdO/game#5232) et le livre de
  *  la colonie (`LIVRE_DE_LUSTRIE`). */
 export const JEU = {
-  id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
+  id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
     coeur: '5e',
     regles: {
@@ -70,7 +70,7 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
         vehicleId: 'cogue',
         wounds: { current: 50, max: 50 }, waterLitres: 2900,
         // Valeur d'adaptation (#2853) : le minimum des voiles de la cogue moins les quatre colons, un inscrit aux rôles essentiels
-        // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 12 l.94 ; MDG 14 l.293-302
+        // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 12 l.96 ; MDG 14 l.293-302
         crew: [{ roleId: 'timonier', count: 1 }, { roleId: 'vigie', count: 1 }, { roleId: 'mousse', count: 2 }],
         provisions: [{ vivre: 'ration-biscuits-de-mer', entre: 0, rations: 735 }],
       },

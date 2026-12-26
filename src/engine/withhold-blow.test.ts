@@ -182,8 +182,8 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
   const bowCrit = { ...bow, damage: { plusBF: false, flat: 4 } };
 
   it('tir non défendu (`resolveRanged`) : Coup Critique ignoré, Blessures inchangées, comme en mêlée', () => {
-    const normal = resolveRanged(findTrappingById, att(), mk(), bowCrit, desDe(rngOf(33)), 10, undefined, [], undefined, 2, false, undefined, false);
-    const withheld = resolveRanged(findTrappingById, att(), mk(), bowCrit, desDe(rngOf(33)), 10, undefined, [], undefined, 2, true, undefined, false);
+    const normal = resolveRanged(findTrappingById, att(), mk(), bowCrit, desDe(rngOf(33)), 10, undefined, [], undefined, 2, false, undefined, { deFace: false });
+    const withheld = resolveRanged(findTrappingById, att(), mk(), bowCrit, desDe(rngOf(33)), 10, undefined, [], undefined, 2, true, undefined, { deFace: false });
     const melee = resolveMeleePassive(att(), mk(), plainSword, dbl, {}, undefined, [], undefined, true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(melee.critical);

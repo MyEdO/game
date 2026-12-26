@@ -4,10 +4,11 @@
  * refus, la sortie du site, le site gardé pendant le jet d'une fouille, et le site rendu par la sauvegarde.
  * Lustria 84 l.9-51 ; Lustria 85 l.27 ; #5274.
  */
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -17,8 +18,8 @@ import { avecLaPosition } from './compagnies';
 import { refusDeDepart } from './travelFlow';
 import type { CascadeRoll } from './pendings';
 import { cibleDe, evaluateTest } from '../engine/tests';
-import { siteDuLieuEnVue, siteEnVue } from './sites';
-import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
+import { refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
+import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, TABLE_DES_RUINES, poserLaTableDesSites } from './sites.testkit';
 
 poserLaTableDesSites();
 
@@ -40,21 +41,23 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.ensevelie);
     expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [] });
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.ensevelie}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.ensevelie}`]);
     expect(siteEnVue(b.getState())?.regles).toEqual([REGLE_DU_SITE]);
   });
 
   it('par le dé du site, plus son modificateur : la rangée ouverte prend le dé qui dépasse 100', () => {
     const b = banc();
-    b.actions.entrerAuSite(undefined, 30, true);
+    b.actions.entrerAuSite(undefined, 30, true, TABLE_DES_RUINES);
     expect(draineCascade(b.getState, 5, poseSurDeNonTombe(80))).toEqual(['entreeAuSite']);
     expect(b.getState().site).toEqual({ rangee: RANGEES.vivante, surPiste: true, closes: [] });
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.vivante}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.vivante}`]);
   });
 
-  it.each<[[string?, number?], RaisonDuRefus]>([
+  it.each<[[string?, number?, boolean?, string?], RaisonDuRefus]>([
     [['inconnue'], { motif: 'rangeeInconnue', id: 'inconnue' }],
-    [[undefined, -5], { motif: 'modificateurDuSite' }],
+    [[undefined, -5, false, TABLE_DES_RUINES], { motif: 'modificateurDuSite' }],
+    [[], { motif: 'tableDeSitesInconnue' }],
+    [[undefined, 0, false, 'inconnue'], { motif: 'tableDeSitesInconnue' }],
   ])('refus %j', (args, refus) => {
     const b = banc();
     b.actions.entrerAuSite(...args);
@@ -100,7 +103,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele, OBJETS.plaque]);
     expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
     expect(b.getState().gameTime).toBe(avant);
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
     expect(dernierRefus(b)).toEqual({ motif: 'fouilleClose' });
   });
@@ -147,6 +150,29 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(2);
   });
 
+  it('la défense manquée coûte sa journée, sans libérer la voie', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.vivante);
+    const debut = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
+    poser(b, 99);
+    expect(b.getState().gameTime - debut).toBe(MINUTES_PER_DAY);
+    expect(b.getState().site?.voieLibre).toBeUndefined();
+  });
+
+  it('la visite du tour dure une semaine : passée, le site ne se fouille plus ; hors du tour, il reste ouvert', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.vivante);
+    const s = b.getState();
+    const semaine = joursParSemaine(s.catalogue) * MINUTES_PER_DAY;
+    const refus = (tourDeCampagne: unknown) => refusDeFouillerLeSite({ ...s, tourDeCampagne: tourDeCampagne as never }, HEROS, FOUILLES.defense);
+    const visite = (ecoulees: number) => refus({ debut: s.gameTime - 2 * semaine, rencontres: [{ visite: s.compagnieDuGroupe, lieu: { lieu: 'ruines' }, minute: s.gameTime - ecoulees, fait: 0 }] });
+    expect([visite(semaine - 1), visite(semaine)], 'depuis le début de la visite').toEqual([null, { motif: 'semaineDeVisitePassee' }]);
+    const deSonChef = (ecoulees: number) => refus({ debut: s.gameTime - ecoulees, rencontres: [] });
+    expect([deSonChef(semaine - 1), deSonChef(semaine)], 'le groupe venu de lui-même, depuis le début du tour').toEqual([null, { motif: 'semaineDeVisitePassee' }]);
+    expect(refus(null), 'hors du tour').toBeNull();
+  });
+
   it('de piste : refusée hors piste, offerte au groupe entré sur la piste, sa trouvaille d’argent la close', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.piste);
@@ -157,6 +183,17 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     poser(b, 2);
     expect(journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.valeur > 0)).toBe(true);
     expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
+  });
+
+  it('à Test sans jour, non répétable : l’échec la close, sans trouvaille ni jour (MyEdO/game#5274)', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.piste, 0, true);
+    const avant = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    poser(b, 99);
+    expect([journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), b.getState().gameTime, b.getState().site?.closes]).toEqual([false, avant, [FOUILLES.dePiste]]);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    expect(dernierRefus(b)).toEqual({ motif: 'fouilleClose' });
   });
 
   it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort ou Inconscient', () => {
@@ -177,6 +214,16 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([{ motif: 'horsDEtat', qui: 'A' }, null]);
   });
 
+  it('un compagnon que l’IA tient ne reçoit pas de fouille : son geste dit la raison du refus que rendrait le verbe (MyEdO/game#7781)', () => {
+    const b = banc();
+    b.setState((s) => ({
+      party: s.party.map((h) => (h.id === HEROS ? h : { ...h, gages: { laiton: 0, detacheDe: 'pilotee' } })),
+      compagnies: [...s.compagnies, { ...s.compagnies[0], id: 'pilotee', label: 'Pilotée', reserve: [], pilotage: { profil: 'pillards' } }],
+    }) as never);
+    b.actions.entrerAuSite(RANGEES.vivante);
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([null, { motif: 'tenueParLIA', compagnie: 'Pilotée' }]);
+  });
+
   it('la sauvegarde rend le site et ses fouilles closes', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.profanee);
@@ -193,7 +240,7 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     b.setState((s) => ({
       worldMap: {
         id: 'm', label: 'Carte', routes: [],
-        places: [ici, ailleurs].map((id) => ({ id, label: id, scene: { id }, pos: { x: 1, y: 1 }, site: { rangee } })),
+        places: [ici, ailleurs].map((id) => ({ id, label: id, scene: { id }, pos: { x: 1, y: 1 }, site: rangee === undefined ? { table: { id: TABLE_DES_RUINES } } : { rangee } })),
       },
       ...avecLaPosition(s, { lieu: ici }),
     }));
@@ -231,7 +278,9 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     b.setState(chargerLaSave(relue, cat).etat);
     b.actions.entrerAuSite(RANGEES.vivante);
     expect(dernierRefus(b)).toEqual({ motif: 'autreRangee' });
-    b.actions.entrerAuSite();
+    b.actions.entrerAuSite(undefined, 0, false, idDeFixture('tableDeSites', 'table-d-un-autre-site'));
+    expect([dernierRefus(b), b.getState().site], 'une autre table que celle du lieu').toEqual([{ motif: 'autreRangee' }, null]);
+    b.actions.entrerAuSite(undefined, 0, false, TABLE_DES_RUINES);
     expect(b.getState().site).toEqual({ lieu: ici, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
     expect(b.getState().pendingCascade).toBeNull();
     sauvegarde.data.sitesVisites[ici].closes = [FOUILLES.dePiste];

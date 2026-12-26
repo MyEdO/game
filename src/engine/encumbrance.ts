@@ -1,9 +1,9 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
-import { Combatant } from './types';
-import { maxEncumbrance, totalEncumbrance } from './items';
+import type { Combatant, ItemInstance } from './types';
+import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
-import { traumaMovementHalved, passiveMoveMod, prosthesisMoveRestore } from './trauma';
+import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
@@ -20,11 +20,23 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers. LDB 61 l.35-40 ;
- *  CRB 085 l.38-43 */
+/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers, et ce que ses effets y changent
+ *  (`paliersDeCharge`). LDB 61 l.35-40 ; CRB 085 l.38-43 ; LDB 48 */
 export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties['tier'] {
+  const paliers = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'paliersDeCharge' ? [op] : []));
+  if (paliers.some((o) => o.aucun)) return 0;
+  const propre = palierDeLaCharge(c, cat);
+  return PALIERS[Math.min(PALIERS.length - 1, paliers.reduce<number>((n, o) => n + (o.mod ?? 0), propre))];
+}
+
+const PALIERS = [0, 1, 2, 3] as const satisfies readonly EncumbrancePenalties['tier'][];
+
+/** Le palier que donne la seule charge de `c` ; une Possession de départ (`possessionDeDepart`) qui l'immobiliserait à elle
+ *  seule est à sa mesure et n'y compte pas. LDB 61 l.35-40 ; CRB 085 l.38-43 ; MyEdO/game#7836 */
+function palierDeLaCharge(c: Combatant, cat: Catalogue): EncumbrancePenalties['tier'] {
   const cap = maxEncumbrance(c, cat);
-  const enc = totalEncumbrance(c, cat);
+  const aSaMesure = (i: ItemInstance): boolean => i.possessionDeDepart === c.id && encombrementPorte(i, c, cat) > cap * 3;
+  const enc = itemsEncumbrance((c.items ?? []).filter((i) => !aSaMesure(i)), cat, c);
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
   // « immobile », ce que donneraient les comparaisons `enc <= NaN` toutes fausses).
   if (!Number.isFinite(cap) || enc <= cap) return 0;
@@ -55,7 +67,7 @@ function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue
 export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
   const metres = flyMeters(c.traits, cat);
   const part = partSousLesEtats(c, 'vol', cat);
-  if (metres == null || part === 0 || encumbrancePenalties(c, cat).immobile) return null;
+  if (metres == null || part === 0 || echelleDeMouvement(c, cat).reduit === 0 || encumbrancePenalties(c, cat).immobile) return null;
   return metres * part;
 }
 
@@ -63,7 +75,7 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
  *  `moveMod` ADDITIF du collecteur passif unifié : mutation PERMANENTE (Pattes d'animaux +1 / Corpulent /
  *  Court sur pattes −1, kind `intrinseque`) + sort actif (kind `magique`) — sommés avant tout demi-Mouvement.
  *  HORS de son terrain (op `offTerrainMod`, gaté par `c.offTerrain`) : le M est REMPLACÉ (Créature marine
- *  « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.139) — les gates/demi-Mouvement s'appliquent dessus. */
+ *  « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.150) — les gates/demi-Mouvement s'appliquent dessus. */
 export const mouvementSansCharge = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
 
@@ -77,15 +89,16 @@ export function chargeSurLeMouvement(c: Combatant, cat: Catalogue = catalogueDuP
 export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const p = encumbrancePenalties(c, cat);
   const part = partSousLesEtats(c, 'marche', cat);
-  if (p.immobile || part === 0) return 0;
-  const base = mouvementSansCharge(c, cat) + chargeSurLeMouvement(c, cat);
-  // Demi-Mouvement : part des États (`partSousLesEtats`) OU traumatisme de jambe/torse (LDB 18 :
-  // Déchirure/Fracture). Un seul halving (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
+  const { reduit, augmente } = echelleDeMouvement(c, cat);
+  if (p.immobile || part === 0 || reduit === 0) return 0;
+  const base = (mouvementSansCharge(c, cat) + chargeSurLeMouvement(c, cat)) * augmente;
+  // Mouvement réduit : la pire de la part des États (`partSousLesEtats`) et de la fraction écrite (`echelleDeMouvement`), une
+  // seule fois (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
   // entraînée au Mouvement (100 PX, LDB 73 l.23) : +1 PM ignoré POST-halving (`prosthesisMoveRestore`) —
   // 0 hors ce cas précis (pas de trauma de jambe concerné, ou ÷2 déjà levé par l'entraînement).
   const pieds = piedsIndisponibles(c, 'movement');
   const mouvement = pieds ? (pieds >= 2 ? Math.min(base, 1) : Math.ceil(base / 2))
-    : (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
+    : Math.min(part, reduit) < 1 ? Math.floor(base * Math.min(part, reduit)) + prosthesisMoveRestore(c) : base;
   // CRB 037 l.65 : boire lève le plafond, une immobilisation prime toujours.
   return c.thirst?.joursAvantMort != null ? Math.min(mouvement, 1) : mouvement;
 }

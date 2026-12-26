@@ -18,6 +18,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -42,7 +43,7 @@ const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
  *  `combatSlice` spawne au démarrage (`ficheDEntite`). */
 function spawnRoster(): Combatant[] {
   const ids = [COGUE, BARGE, ...EQUIPAGE];
-  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById));
+  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById, sourceDeLaGraine));
 }
 
 /** La Scène compilée par `buildScene(MapSpec)` : la mer, les deux navires posés par leurs ponts, l'équipage sur le pont
@@ -106,7 +107,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
     expect(ship.crewIds).toEqual(EQUIPAGE);
   });
 
-  it('l’Amélioration d’instance « Blindage (fer) » donne 2 PA de coque au spawn (MDG 12 l.236)', () => {
+  it('l’Amélioration d’instance « Blindage (fer) » donne 2 PA de coque au spawn (MDG 12 l.238)', () => {
     const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.upgrades).toEqual([{ id: 'blindage-fer' }]); // authoré sur l'instance de la scène (réf par id)
     expect(ship.armour.corps).toBe(2); // mitige les Dégâts navals (applyOps op wounds)

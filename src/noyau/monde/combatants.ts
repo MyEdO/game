@@ -10,20 +10,20 @@
  * consomme ce module, jamais l'inverse.
  */
 import { catalogueDu } from '../../engine/catalogueDu';
-import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
-import type { Possession } from '../../engine/possession';
+import type { Possession, PossessionVivante } from '../../engine/possession';
 import type { BattleState, EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { herosPlaces } from '../compagnies';
-import { ecrireLeCorpsDeLaBete, estNeeEnPersonnage, partageLaCorruption } from '../../engine/possession';
+import { ecrireLeCorpsDeLaBete, estNeeEnPersonnage, estVivante, partageLaCorruption } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import {
   compagnieDeLaPlace,
   effectifDeLaCompagnie,
@@ -31,7 +31,9 @@ import {
   membreSoumisALEntretien,
   placeDuHeros,
   possessionLaOuEstLeGroupe,
+  possessionQuiPorte,
   type VoyageursDuTrajet,
+  placeDuPorteur,
 } from '../compagnies';
 import type { IdDeCompagnie } from '../designations';
 
@@ -42,7 +44,7 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat et les fiches d'une course (`fichesDeLaCourse`) ; après le report
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
- *  file hors d'eux (par id), une bête possédée par sa projection (`acteurApresLeReport`, #7465) ; hors combat, le groupe,
+ *  file hors d'eux (par id), une bête ou un serviteur possédé par sa projection (`acteurApresLeReport`, #7465 ; #6536) ; hors combat, le groupe,
  *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
  *  hébergés (`pnjsHeberges`) et les bêtes qui y agissent (`betesActrices`). Le groupe seul se lit par `groupeEnJeu` ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
@@ -59,27 +61,33 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   return [...places, ...battle.combatants.filter((c) => !ids.has(c.id)).map((c) => acteurApresLeReport({ battle, possessions, catalogue }, c))];
 }
 
-/** Ce que devient le combattant `c` de la file après le report : une bête possédée se lit par sa projection
+/** Ce que devient le combattant `c` de la file après le report : une bête ou un serviteur possédé se lit par sa projection
  *  (`laBeteEnJeu`), hors du jeu si sa possession est détruite depuis ; tout autre, une bête morte au combat comprise, reste
  *  `c`. #4860 #7465 */
 function acteurApresLeReport(s: Pick<Jeu, 'battle' | 'possessions'> & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant {
   const p = possessionEnJeu(s, c.id);
-  return p?.nature !== 'bete' || c.dead ? c : laBeteEnJeu(s, p);
+  return !p || !estVivante(p) || c.dead ? c : laBeteEnJeu(s, p);
 }
 
-/** La bête `p` : sa copie de la file jusqu'au report (`apresLeReport`), sa projection sinon. #4860 #7465 */
-export function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, p: Possession & { nature: 'bete' }): Combatant {
+/** La bête ou le serviteur `p` : sa copie de la file jusqu'au report (`apresLeReport`), sa projection sinon. #4860 #7465 */
+export function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, p: PossessionVivante): Combatant {
   return (apresLeReport(s) ? undefined : inBattleId(s.battle, p.uid)) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue);
 }
 
-/** Hors combat, les bêtes possédées parmi les acteurs, chacune par sa projection : celles nées en Personnage qui
- *  accompagnent le groupe (`betesHorsRencontre`), et celle que vise l'Incantation en cours. ADE3 70 l.11-17 ; VDM 02 l.509 */
+/** Les bêtes et les serviteurs des `possessions`, et l'uid des bêtes nées en Personnage (`estNeeEnPersonnage`). MyEdO/game#5982 */
+const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
+  const betes = possessions.filter(estVivante);
+  return { betes, nees: new Set(betes.filter(estNeeEnPersonnage).map((p) => p.uid)) };
+});
+
+/** Hors combat, les bêtes et serviteurs possédés parmi les acteurs, chacun par sa projection : les bêtes nées en Personnage
+ *  qui accompagnent le groupe (`betesHorsRencontre`), et la bête ou le serviteur que vise l'Incantation en cours. ADE3 70 l.11-17 ; VDM 02 l.509 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
   const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], pendingCast, catalogue } = s;
-  const betes = (possessions ?? []).filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete');
-  const nees = new Set(betes.filter(estNeeEnPersonnage).map((p) => p.uid));
+  if (!possessions?.length) return [];
+  const { betes, nees } = betesPossedees(possessions);
   const visee = betes.find((p) => p.uid === pendingCast?.targetId);
-  const suivent = nees.size && party && possessions && compagnies && compagnieDuGroupe !== undefined
+  const suivent = nees.size && party && compagnies && compagnieDuGroupe !== undefined
     ? betesHorsRencontre({ battle: null, party, possessions, compagnies, compagnieDuGroupe, detenus, catalogue }).filter((c) => nees.has(c.id)) : [];
   return visee && !suivent.some((c) => c.id === visee.uid) ? [...suivent, tablesPosees().projeterLaBeteHorsRencontre(visee, catalogue)] : suivent;
 }
@@ -137,7 +145,7 @@ export function ecrireActeur(
   };
 }
 
-/** Le patch d'état où chaque porteur `qui` est réécrit par `transformer` : un héros par `ecrireActeur`, une bête possédée
+/** Le patch d'état où chaque porteur `qui` est réécrit par `transformer` : un héros par `ecrireActeur`, une bête ou un serviteur possédé
  *  dans sa possession, depuis sa projection (`laBeteEnJeu`, `ecrireLeCorpsDeLaBete`), que `transformer` ne mute pas, et,
  *  jusqu'au report (`apresLeReport`), dans sa copie de la file. #6145 ; #7465 */
 export function ecrireLePorteur(
@@ -146,11 +154,11 @@ export function ecrireLePorteur(
   transformer: (c: Combatant) => Combatant,
 ): Partial<Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'battle' | 'possessions'>> {
   const ids = typeof qui === 'string' ? [qui] : qui;
-  const betes = new Set(s.possessions.flatMap((p) => (p.nature === 'bete' && ids.includes(p.uid) ? [p.uid] : [])));
+  const betes = new Set(s.possessions.flatMap((p) => (estVivante(p) && ids.includes(p.uid) ? [p.uid] : [])));
   const acteurs = ids.filter((id) => !betes.has(id) || (!apresLeReport(s) && inBattleId(s.battle, id)));
   return {
     ...(acteurs.length ? ecrireActeur(s, acteurs, transformer) : {}),
-    ...(betes.size ? { possessions: s.possessions.map((p) => (p.nature === 'bete' && betes.has(p.uid) ? ecrireLeCorpsDeLaBete(p, transformer(laBeteEnJeu(s, p)), catalogueDu(s)) : p)) } : {}),
+    ...(betes.size ? { possessions: s.possessions.map((p) => (estVivante(p) && betes.has(p.uid) ? ecrireLeCorpsDeLaBete(p, transformer(laBeteEnJeu(s, p)), catalogueDu(s)) : p)) } : {}),
   };
 }
 
@@ -184,6 +192,17 @@ export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c:
   return partenaire ? [c, partenaire] : [c];
 }
 
+/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 04 l.316 */
+export const estSuspendu = (c: Combatant, parId?: string): boolean =>
+  !!c.activeEffects?.some(({ suspendu }) => suspendu?.attire && (parId === undefined || suspendu.parId === parId));
+
+/** Les corps que `c` emmène où il va, `c` en tête : son couple (`corpsDuCouple`) et ceux que l'un d'eux tient au-dessus de lui
+ *  (`estSuspendu`). LDB 14 l.179 ; VDM 04 l.316 */
+export function corpsEntraines(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
+  const couple = corpsDuCouple(battle, c);
+  return [...couple, ...(battle?.combatants ?? []).filter((x) => !couple.includes(x) && couple.some((k) => estSuspendu(x, k.id)))];
+}
+
 /** Chaque combattant une fois par id : ceux de la bataille d'abord, tels qu'`acteursEnJeu` les rend, puis les porteurs de
  *  `hors` hors de la bataille. */
 export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: readonly Combatant[]): Combatant[] {
@@ -192,9 +211,10 @@ export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: read
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe,
- * les réservistes suivis (`membreSoumisALEntretien`, MyEdO/game#5302), les PNJ de scène hébergés et, en combat comme
- * hors combat, les bêtes suivies (`betesSuivies`), une bête liée comprise où qu'elle soit.
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), les héros placés
+ * (`placeDuHeros` : groupe, réserve de toute compagnie, geôle), les réservistes suivis d'abord par leur index
+ * (`membreSoumisALEntretien`, MyEdO/game#5302), les PNJ de scène hébergés et, en combat comme hors combat, les bêtes et serviteurs
+ * suivis (`betesSuivies`), une bête liée comprise où qu'elle soit.
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
  * introuvable, et un porteur introuvable ne se surface pas — son dé se résoudrait d'office alors
@@ -206,15 +226,10 @@ export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: read
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? membreSoumisALEntretien(s, id)?.heros
-    ?? s.detenus.find((d) => d.heros.id === id)?.heros ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
+  return actorIn(s, id) ?? membreSoumisALEntretien(s, id)?.heros ?? placeDuHeros(s, id)?.heros
+    ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
     ?? betesSuivies(s).find((c) => c.id === id);
 }
-
-/** Le porteur `id` où qu'il soit : `porteurParId`, sinon le héros placé dans la réserve d'une autre compagnie
- *  (`placeDuHeros`). */
-export const porteurOuQuIlSoit = (s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined =>
-  porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
 
 /** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière et les sorts que sa bête
  *  tient de lui (`skillSlots`, `verdictApprentissage`) ; sans Compétence ni sort s'il n'a plus de place, `undefined` pour un
@@ -224,33 +239,38 @@ export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' 
   return possession && (placeDuHeros(s, possession.ownerId)?.heros ?? { skills: [] });
 }
 
-/** Le héros `id`, qui n'est pas en scène, est-il d'une autre compagnie que celle du groupe, en réserve ou détenu ?
- *  MyEdO/game#5251 ; MyEdO/game#7420 */
+/** Le héros `id`, qui n'est pas en scène, ou le propriétaire de la bête `id` (`placeDuPorteur`), est-il d'une autre
+ *  compagnie que celle du groupe, en réserve ou détenu ? MyEdO/game#5251 ; MyEdO/game#7420 ; #7726 */
 export function estMembreHorsGroupe(s: Jeu, id: string): boolean {
-  const place = actorIn(s, id) ? undefined : placeDuHeros(s, id);
+  const place = actorIn(s, id) ? undefined : placeDuPorteur(s, id);
   return !!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe;
+}
+
+/** La minute jusqu'où le héros ou la bête `id` a vécu chez son joueur (`Compagnie.vecu`). MyEdO/game#5325 */
+export function minuteVecue(s: Jeu, id: string): number | undefined {
+  const place = placeDuPorteur(s, id);
+  return place && s.compagnies.find((c) => c.id === compagnieDeLaPlace(s, place))?.vecu?.minute;
 }
 
 /** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */
 export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
   faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
-/** Hors combat, les bêtes possédées des `voyageurs` (`betesALEntretien`) : le repos les compte avec les héros. LDB 18 l.296 ;
+/** Hors combat, les bêtes et serviteurs possédés des `voyageurs` (`betesALEntretien`) : le repos les compte avec les héros. LDB 18 l.296 ;
  *  #4804 ; #6144 */
 export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
   return s.battle ? [] : betesALEntretien(s, voyageurs);
 }
 
-/** CRB 038 l.13+27. Les bêtes qui accompagnent les `voyageurs`, chacune par `laBeteEnJeu` : celles d'un propriétaire
+/** CRB 038 l.13+27. Les bêtes et serviteurs qui accompagnent les `voyageurs`, chacun par `laBeteEnJeu` : ceux d'un propriétaire
  *  engagé au groupe, là où est le groupe (`possessionLaOuEstLeGroupe` : avec lui, au lieu où il se tient, ou à bord d'un
- *  hôte qui l'est), ou celles d'un propriétaire de l'effectif d'une compagnie (`effectifDesVoyageurs`), là où est cette
- *  compagnie. Sans récupération en fin de jour, elles se reposent hors rencontre ou après son report (`apresLeReport`).
- *  MyEdO/game#7127 ; #7465 */
+ *  hôte qui l'est), ou ceux d'un propriétaire de l'effectif d'une compagnie (`effectifDesVoyageurs`), là où est cette
+ *  compagnie. En rencontre comme hors d'elle.
+ *  MyEdO/game#7127 ; #6536 ; #7465 */
 export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
   const proprietaires = new Set(effectifDesVoyageurs(s, voyageurs).map((h) => h.id));
   const compagnie = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
-  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && proprietaires.has(p.ownerId) && possessionLaOuEstLeGroupe(s, p, compagnie));
-  if (!betes.length || (s.battle && !apresLeReport(s) && momentDeLaRecuperation(catalogueDu(s)) !== 'finDuJour')) return [];
+  const betes = s.possessions.filter((p): p is PossessionVivante => estVivante(p) && proprietaires.has(p.ownerId) && possessionLaOuEstLeGroupe(s, p, compagnie));
   return betes.map((p) => laBeteEnJeu(s, p));
 }
 
@@ -262,49 +282,67 @@ export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Comb
   const ids = s.possessions.flatMap((p) =>
     (p.nature === 'bete' && (possession ? p === possession : p.ownerId === c.id && !p.destroyed) && lie(p) ? [possession ? p.ownerId : p.uid] : []));
   return ids.flatMap((id) => {
-    const autre = porteurOuQuIlSoit(s, id);
+    const autre = porteurParId(s, id);
     return autre && !autre.dead ? [autre] : [];
   });
 }
 
-/** Les bêtes à l'entretien du groupe (`betesALEntretien`), celles des voyageurs de chaque trajet du tour de campagne
- *  (`TourDeCampagne.trajets`), puis, où qu'elles soient, celles qu'un lien expose avec leur propriétaire
- *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), les mortes que le balayage doit constater
- *  (`constaterLesMisesHorsDeCombat`) et, après le report, celles de la file : les bêtes qu'un porteur résout (`porteurParId`) et dont
- *  `touchActors` écrit le corps. MyEdO/game#7127 */
-export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
-  const compagnies = Object.keys(s.tourDeCampagne?.trajets ?? {});
-  const reportee = (p: Possession) => apresLeReport(s) && !p.destroyed && !!inBattleId(s.battle, p.uid);
-  const morteAConstater = (p: Possession & { nature: 'bete' }) => !!p.corps?.dead && !p.corps.mortNotifiee;
-  const autres = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && (partageLaCorruption(p, catalogueDu(s)) || morteAConstater(p) || reportee(p)));
-  return [
-    ...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie })),
-    ...autres.map((p) => laBeteEnJeu(s, p)),
-  ];
+/** Une bête ou un serviteur que l'entretien suit : son corps en jeu (`laBeteEnJeu`), et la possession qui dit où elle est
+ *  (`possessionQuiPorte`), elle-même ou l'hôte qui la porte. */
+export interface BeteEntretenue { heros: Combatant; possession: PossessionVivante; porteuse: Possession }
+
+/** Les bêtes et serviteurs que l'entretien suit, chacun une fois, en rencontre comme hors d'elle, leur propriétaire placé
+ *  (`placeDuHeros`) : déposés à un lieu, ou avec un maître qu'il suit lui-même, engagé au groupe, en réserve (`membreSoumisALEntretien`) ou détenu. AA 09 l.15 ; LDB 20 l.12-13 ;
+ *  #7726 ; #6307 */
+export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): BeteEntretenue[] {
+  return s.possessions.flatMap((possession) => {
+    const porteuse = estVivante(possession) ? possessionQuiPorte(s, possession) : undefined;
+    if (!estVivante(possession) || !porteuse || !placeDuHeros(s, possession.ownerId)) return [];
+    const place = placeDuHeros(s, porteuse.ownerId);
+    const suivie = porteuse.location.kind === 'au-lieu' || (!!place && (place.ou !== 'reserve' || !!membreSoumisALEntretien(s, porteuse.ownerId)));
+    return suivie ? [{ heros: laBeteEnJeu(s, possession), possession, porteuse }] : [];
+  });
 }
 
-/** Les porteurs de la compagnie `compagnie` : hors rencontre, ses membres (`effectifDeLaCompagnie`), puis les bêtes qui la
- *  suivent (`betesHorsRencontre`), celles du groupe pour la compagnie du groupe ; en rencontre, les héros du groupe et
- *  leurs bêtes en jeu. Ceux qu'expose une feuille `porteurs` portée par un de ses membres. Lustria 87 l.51 ;
+/** Les bêtes et serviteurs que l'entretien suit (`betesEntretenues`), puis, où qu'ils soient, les bêtes qu'un lien expose avec leur propriétaire
+ *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), les morts que le balayage doit constater
+ *  (`constaterLesMisesHorsDeCombat`) et, après le report, ceux de la file : ceux qu'un porteur résout (`porteurParId`) et dont
+ *  `touchActors` écrit le corps. MyEdO/game#7127 */
+export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): Combatant[] {
+  const entretenues = betesEntretenues(s);
+  const ids = new Set(entretenues.map(({ possession }) => possession.uid));
+  const reportee = (p: Possession) => apresLeReport(s) && !p.destroyed && !!inBattleId(s.battle, p.uid);
+  const morteAConstater = (p: PossessionVivante) => !!p.corps?.dead && !p.corps.mortNotifiee;
+  const autres = s.possessions.filter((p): p is PossessionVivante => estVivante(p) && !ids.has(p.uid) && ((p.nature === 'bete' && partageLaCorruption(p, catalogueDu(s))) || morteAConstater(p) || reportee(p)));
+  return [...entretenues.map(({ heros }) => heros), ...autres.map((p) => laBeteEnJeu(s, p))];
+}
+
+/** Les porteurs de la compagnie `compagnie` : hors rencontre, ses membres (`effectifDeLaCompagnie`), puis les bêtes et serviteurs qui la
+ *  suivent (`betesHorsRencontre`), ceux du groupe pour la compagnie du groupe ; en rencontre, les héros du groupe et
+ *  leurs bêtes et serviteurs en jeu. Ceux qu'expose une feuille `porteurs` portée par un de ses membres. Lustria 87 l.51 ;
  *  MyEdO/game#7127 */
 export function porteursDeLaCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie): Combatant[] {
   if (!s.battle) return [...effectifDeLaCompagnie(s, compagnie), ...betesHorsRencontre(s, compagnie === s.compagnieDuGroupe ? 'groupe' : { compagnie })];
   const duGroupe = (id: string) => s.party.some((h) => h.id === id);
-  return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && p.nature === 'bete' && duGroupe(p.ownerId)));
+  return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && estVivante(p) && duGroupe(p.ownerId)));
 }
 
 /** Les porteurs du groupe (`porteursDeLaCompagnie` de la compagnie du groupe) : les patients de l'infirmerie. LDB 09 l.521 ;
  *  MyEdO/game#5251 ; #6145 */
 export const porteursDuGroupe = (s: Parameters<typeof porteursDeLaCompagnie>[0]): Combatant[] => porteursDeLaCompagnie(s, s.compagnieDuGroupe);
 
-/** Le registre des possessions où chaque bête suivie (`betesSuivies`) hors de la file, ou reportée d'elle, a repris
- *  l'état de corps de sa projection (`ecrireLeCorpsDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 #6143 */
-export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>): Possession[] {
+/** Le registre des possessions où chaque bête ou serviteur suivi (`betesSuivies`) hors de la file, ou reportée d'elle, a repris
+ *  l'état de corps de sa projection (`ecrireLeCorpsDeLaBete`), et garde cette projection (`laBeteHorsRencontre`) ; le même tableau si aucune n'a bougé. Écrit par
+ *  `touchActors`. #4804 #6143 #7726 */
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'> & Partial<CatalogueDeLaPartie>): Possession[] {
   const projections = new Map(betesSuivies(s).filter((c) => apresLeReport(s) || !inBattleId(s.battle, c.id)).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {
-    const c = p.nature === 'bete' ? projections.get(p.uid) : undefined;
-    return c && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, c, catalogueDu(s)) : p;
+    const c = projections.get(p.uid);
+    if (!c || !estVivante(p)) return p;
+    const suivante = ecrireLeCorpsDeLaBete(p, c, catalogueDu(s));
+    if (suivante !== p) tablesPosees().projeterLaBeteHorsRencontre(suivante, catalogueDu(s), c);
+    return suivante;
   });
   return suivantes.some((p, i) => p !== s.possessions[i]) ? suivantes : s.possessions;
 }

@@ -46,6 +46,7 @@ import { dimensionsDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuBanc();
 const pontsDeCaraque = pontsDuNavire('caraque', [], CAT);
@@ -109,7 +110,7 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
 
   it('ses ponts se centrent sur son empreinte de combattant, au plus près d’une demi-case en travers', () => {
     // empreinte 4 × 4 depuis (10, 2) : centre (11.5, 3.5) ; ponts 18 × 5 au cap O : coin (3, 2), centre (11.5, 4)
-    expect(footprintN(ficheDEntite(authored('O').entities[0], () => undefined))).toBe(4);
+    expect(footprintN(ficheDEntite(authored('O').entities[0], () => undefined, sourceDeLaGraine))).toBe(4);
     const { cases } = provenanceDesNavires(poserLesNavires(authored('O')));
     const xs = [...cases.keys()].map((k) => Number(k.split(',')[0]));
     const ys = [...cases.keys()].map((k) => Number(k.split(',')[1]));
@@ -414,7 +415,7 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
   /** La caraque `c1` de `scene` en combattant, placée à sa case. */
   const combattant = (scene: Scene) => {
     const ent = garanti(scene.entities.find((e) => e.id === 'c1'), 'c1', 'caraque');
-    const c = ficheDEntite(ent, () => undefined);
+    const c = ficheDEntite(ent, () => undefined, sourceDeLaGraine);
     placeCombatant(c, scene, ent.pos);
     return c;
   };
@@ -422,14 +423,14 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
   it('sur ses ponts, son empreinte ne tient aucune case et aucune n’est sous lui : on y marche', () => {
     const c = combattant(bassinDeLaCaraque('O'));
     expect(c.surSesPonts).toBe(true);
-    expect(casesTenues([c], () => true).size).toBe(0);
+    expect(casesTenues([c], undefined, () => true).size).toBe(0);
     expect(combatantAtTile(null, [c], 11, 3, 0)).toBeUndefined();
   });
 
   it('en mer, il tient les 4 × 4 cases de son empreinte', () => {
     const c = combattant(authored('O', 10));
     expect(c.surSesPonts).toBeUndefined();
-    expect(casesTenues([c], () => true).size).toBe(16);
+    expect(casesTenues([c], undefined, () => true).size).toBe(16);
     expect(combatantAtTile(null, [c], 11, 3, 0)?.id).toBe('c1');
   });
 });

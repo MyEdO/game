@@ -14,6 +14,8 @@ import type { Weapon } from '../engine/types';
 import { FLOWS } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
+import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -43,7 +45,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
   let far = 0;
   for (const c of b.combatants) if (c !== tireur && c !== autre) { c.pos = { x: 12 + (far % 12), y: 2 * Math.floor(far / 12) }; far++; }
   tireur.pos = { x: 3, y: 8 }; autre.pos = { x: 3, y: 10 };
-  const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 });
+  const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 }, sourceDeLaGraine);
   if (destabilisante) {
     const destab = parseQualityInstance('Déstabilisante');
     if (!destab) throw new Error('qualité Déstabilisante introuvable');
@@ -59,7 +61,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
  *  avant eux (#4011). Rend `false` pour une graine qui ne produit pas cette situation. */
 function jusquAuxTestsDeLaDestabilisante(seed: number): boolean {
   const { tireur, ours } = setup(seed);
-  if (!ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], undefined, ours.chargedThisTurn)) return false;
+  if (!ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], { passe: PASSE }, ours.chargedThisTurn)) return false;
   g().jetLancer('defense');
   if (!g().pendingDefense?.result?.hit) return false;
   g().jetValider('defense');
@@ -138,7 +140,7 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
     // Graine 2, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
     // suivant est posée quand le curseur est sur l'étape `critique`.
     const { tireur, ours } = setup(2, { destabilisante: false });
-    expect(ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], undefined, ours.chargedThisTurn)).toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], { passe: PASSE }, ours.chargedThisTurn)).toBe(true);
     g().jetLancer('defense');
     expect(g().pendingDefense?.result?.hit).toBe(true);
     g().jetValider('defense');

@@ -24,18 +24,16 @@ import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
-const INVERSIBLE = 'qualite-critique-inversible-de-fixture';
+const INVERSIBLE = 'de-blessure-grave';
 const livre = {
   'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
   'qualities.json': [{
     id: AU_PLUS_BAS, type: 'qualities', label: AU_PLUS_BAS, polarite: 'defaut', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { critiqueAuPlusBas: true } }],
-  }, {
-    id: INVERSIBLE, type: 'qualities', label: INVERSIBLE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: { book: 'archives-de-l-empire-2', page: 1 },
-    capabilities: { critiqueInversible: true },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT_5E = catalogueAvec(livre, { regles: SANS_DEROUTE, coeur: '5e' });
@@ -66,7 +64,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
-  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) });
+  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) }, { suite: { passe: PASSE } });
   return banc;
 }
 

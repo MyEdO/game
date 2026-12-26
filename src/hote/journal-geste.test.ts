@@ -33,6 +33,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
   ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
+  { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] },
   { verbe: 'prendreLeNavire', navire: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },
@@ -41,6 +42,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'demanderLaPause', levee: true }, { verbe: 'demanderLaPause', levee: false },
   { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'peril-de-la-fixture-6998' } },
   { verbe: 'reparerLeCritique', critique: fixtureText('Critique'), pieces: 8, bois: 17 },
+  { verbe: 'remettreEnEtat', critique: fixtureText('Critique') }, { verbe: 'remettreEnEtat', critique: fixtureText('Critique'), materiel: { objet: { id: 'corde' }, restants: 2 } },
   ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
     (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
   { verbe: 'gener', cible: F, dr: -1 }, { verbe: 'laisserLesSiens' }, { verbe: 'continuerSansLesSiens' },

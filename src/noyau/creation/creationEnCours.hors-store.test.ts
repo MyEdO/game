@@ -46,6 +46,7 @@ import {
   draftWealth,
   especesOffertes,
   ilManqueUnDe,
+  refusDesJets,
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
   withCareer,
@@ -369,10 +370,11 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     banc.setState({ creation: { ...creation, brouillon: structuredClone(pret) } });
     const brouillon = () => banc.getState().creation!.brouillon;
     const offerts = (nom: GesteDuBrouillon['geste']) => gestesOfferts(brouillon(), cat).filter((x) => x.refus === null && x.geste.geste === nom);
-    const tirer = (offert: { cle: string }, genre: string, poses: readonly (readonly [de: string, jet: number])[]) => {
+    const tirer = (offert: { cle: string }, genre: string, poses: readonly (readonly [de: string, jet: number])[], entreLesDes: (banc: Banc, rang: number) => void = () => undefined) => {
       const labels: (string | undefined)[] = [];
       expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', offert.cle])).toBe('appliquee');
-      for (const [de, jet] of poses) {
+      for (const [rang, [de, jet]] of poses.entries()) {
+        entreLesDes(banc, rang);
         const cascade = banc.getState().pendingCascade!;
         const etape = cascade.participants[cascade.cursor];
         expect([etape.kind, etape.actorId, `${etape.de!.spec.n}d${etape.de!.spec.sides}`]).toEqual([genre, creation.porteur, de]);
@@ -388,23 +390,23 @@ describe('la création en cours, slot de la partie (#6048)', () => {
 
   for (const [espece, race, sexe, cas] of [
     ['humains-reiklander', 'humain', 'F', 'prénom et nom'],
-    ['nains', 'nain', 'F', 'prénom, parent et suffixe'],
+    ['nains', 'nain', 'F', 'prénom, parent, suffixe et nom de clan'],
     ['hauts-elfes', 'haut-elfe', 'M', 'prénom et épithète'],
     ['gnomes', 'gnome', 'M', 'prénom et clan'],
     ['ogres', 'ogre', 'F', 'racine et terminaison'],
   ] as const) {
-    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-645 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
       setDesFixes(true);
       try {
         const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
-        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes } = entreeDe('races', race, cat)!;
+        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
         const prenoms = sexe === 'F' ? f : m;
         const parents = [...m, ...f].filter((p) => !p.includes(' '));
         const suffixes = lastNameSuffixes?.[sexe];
-        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes] : [prenoms, lastNames];
+        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
         const nomDe = (rangs: readonly number[]) => {
-          const [a, b, c = ''] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
-          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}`;
+          const [a, b, c = '', clan] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
+          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
         };
         for (const rangs of [reservoirs.map(({ length }) => length), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
           const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));
@@ -466,6 +468,60 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
+  describe('le dé en plus de la taille des humains (LDB 05 l.724)', () => {
+    const REGLE = 'creation-taille-au-de-en-plus';
+    const sous = (regles: Record<string, boolean>, coeur?: '5e') => catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles, ...(coeur && { coeur }) });
+    const allume = sous({ [REGLE]: true });
+    const autour = (taille: readonly (readonly [string, number])[], espece: string) => [[espece === 'gors' ? '2d10' : '1d10', 9], ...taille, ['2d10', 20], ['2d10', 2]] as const;
+    const faces = (l: readonly number[]) => l.map((f) => ['1d10', f] as const);
+    /** Le physique tiré de l'espèce `espece` sous `cat`, sa taille aux dés posés `taille`. */
+    const physique = (cat: typeof allume, taille: readonly (readonly [string, number])[], espece = 'humains-reiklander', entre?: (banc: Banc, rang: number) => void) => {
+      const c = aLIdentite(espece, 'M', cat);
+      setDesFixes(true);
+      try {
+        c.tirer(c.offerts('tirerLePhysique')[0]!, 'jetDuPhysique', autour(taille, espece), entre);
+      } finally {
+        resetDesFixes();
+      }
+      return c.brouillon();
+    };
+
+    it.each([
+      ['aucun 10 : cinq dés', [1, 2, 3, 4, 5], 160],
+      ['un 10 : un dé de plus, après le cinquième', [1, 10, 3, 4, 5, 7], 175],
+      ['deux 10 : un seul dé de plus, que son 10 ne relance pas', [10, 2, 3, 4, 10, 10], 184],
+    ] as const)('active, chaque dé se pose, %s ; le brouillon garde chaque face et reste lisible, règle éteinte ensuite', (_cas, tombes, cm) => {
+      const d = physique(allume, faces(tombes));
+      expect([d.height, d.jetsDuPhysique]).toEqual([cm, { age: 9, height: tombes, eyes: [20], hair: 2 }]);
+      expect([refusDesJets(d, allume), refusDesJets(d, catalogueDuBanc())]).toEqual([null, null]);
+      expect(buildHero(d, idsDeTest, 'h', allume).details?.height).toBe(cm);
+      expect(rubriquesDeLaPage(d, 'details', undefined, allume)).toContainEqual(expect.objectContaining({ id: 'taille', donnee: { genre: 'taille', cm, jet: { de: { n: 5, sides: 10, plus: 145 }, n: tombes } } }));
+    });
+
+    it('éteinte, un seul jet, que la règle allumée ensuite laisse lisible', () => {
+      const d = physique(catalogueDuBanc(), [['5d10', 30]]);
+      expect([d.height, d.jetsDuPhysique!.height, refusDesJets(d, allume)]).toEqual([175, 30, null]);
+    });
+
+    it('un changement de règle entre deux dés ne change pas les dés du geste commencé', () => {
+      const vers = (catalogue: typeof allume) => (banc: Banc, rang: number) => { if (rang === 1) banc.setState({ catalogue }); };
+      expect(physique(allume, faces([1, 10, 3, 4, 5, 7]), undefined, vers(catalogueDuBanc())).height).toBe(175);
+      expect(physique(catalogueDuBanc(), [['5d10', 30]], undefined, vers(allume)).height).toBe(175);
+    });
+
+    it('l’homme-bête, aux mêmes dés, ne la porte pas ; la création du livre de base 5e non plus', () => {
+      expect(physique(sous({ [REGLE]: true, 'creation-peuples-du-bestiaire': true }), [['5d10', 30]], 'gors').height).toBe(175);
+      const cinquieme = physique(sous({ [REGLE]: true, 'creation-5e': true }), [['5d10', 30]]);
+      expect([cinquieme.procedure, cinquieme.height]).toEqual(['5e', 175]);
+    });
+
+    it('un jet de trop, ou un dé en plus qu’aucun 10 n’appelle, se refuse', () => {
+      const d = physique(allume, faces([1, 10, 3, 4, 5, 7]));
+      const avec = (height: number[]) => refusDesJets({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, height } }, allume);
+      expect([avec([1, 10, 3, 4, 5, 7, 2]), avec([1, 2, 3, 4, 5, 7]), avec([1, 11, 3, 4, 5])]).toEqual(Array.from({ length: 3 }, () => ({ motif: 'personnageIllisible' })));
+    });
+  });
+
   for (const [cas, regles, carriere, geste] of [
     ['choisit une branche à dés', {}, CARRIERE_FIXTURE, 'dotation'],
     ['retient une dotation à dés du niveau suivant', { 'creation-5e': true, 'carrieres-crb': true }, 'colporteur-5e', 'dotationDuNiveauSuivant'],
@@ -510,7 +566,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     banc.setState({ tailleDuGroupe: banc.getState().party.length });
     const suite = banc.getState().suiteDesBrouillons;
     const journal = capterLeJournal(banc);
-    banc.getState().ouvrirLaCreation({ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe });
+    banc.getState().ouvrirLaCreation({ idDeLEntree: rosterDeTest('session')(GENRE_DU_HEROS) });
     expect([journal, banc.getState().refus?.raison, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[], { motif: 'partyFull', max: 0 }, null, suite]);
   });
 

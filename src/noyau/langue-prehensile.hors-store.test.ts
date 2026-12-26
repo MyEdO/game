@@ -23,6 +23,8 @@ import { refusDAttaque } from './targetingModes';
 import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
+import { PASSE } from './laissezPasser.testkit';
+import { voileDuLieu } from './meteoDuLieu';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const LANGUE: ManeuverDef = {
@@ -68,7 +70,7 @@ function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: M
 
 /** Ce qui écarte `cible` de la Langue `def` de `porteur`. */
 const refus = (porteur: string, cible: string, def: ManeuverDef) =>
-  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, vif(porteur), def, vif(cible), banc.getState().catalogue);
+  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), vif(porteur)), vif(porteur), def, vif(cible), banc.getState().catalogue);
 
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const empetre = (id: string) => vif(id).conditions.find((c) => c.id === 'empetre')?.value ?? 0;
@@ -102,6 +104,14 @@ describe('Langue préhensile : la suite que la créature choisit après la touch
   it('l’IA sans Trait Arme garde la cible', () => {
     toucher(combattant('e', 'ennemi', 4), combattant('h', 'heros', 5), false);
     expect([etape(), empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual([undefined, 1, true]);
+  });
+
+  it.each([[['nain'], [30, 1, true]], [['humain'], [expect.any(Number), 0, false]]])('l’IA prêtre de Sigmar, devant %j : elle garde la cible que son dieu protège, sans la frapper (LDB 40 l.25-31)', (groups, attendu) => {
+    const cible = combattant('h', 'heros', 5, { groups } as never);
+    projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
+    toucher(combattant('e', 'ennemi', 4, { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
+    draineCascade(banc.getState);
+    expect([vif('h').wounds.current, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual(attendu);
   });
 
   it('l’IA au contact frappe de son Arme la cible encore Empêtrée, puis la langue la relâche', () => {
@@ -171,7 +181,7 @@ describe('Cibles d’une manœuvre : vivantes seulement, rayon mesuré sur une c
       mode: 'battle', party: [dedans, dehors, mort], scene: emptyScene('hurlement', 20, 10), pendingCascade: null,
       battle: { combatants: [porteur, dedans, dehors, mort], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
     });
-    resolveManeuver(banc.getState, banc.setState, vif('e'), HURLEMENT, 0, null, 0);
+    resolveManeuver(banc.getState, banc.setState, PASSE, vif('e'), HURLEMENT, 0, null, 0);
     expect([assourdi('h'), assourdi('l'), assourdi('m')]).toEqual([true, false, false]);
   });
 });

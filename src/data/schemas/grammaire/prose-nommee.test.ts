@@ -5,7 +5,17 @@ import { PROSES_NOMMEES } from './champs-prose-de-scene';
 import { declarationProseNommee, proseNommee, sourceHeritee } from './prose';
 import { projetSchema } from '../defs-scenes/projet';
 import { indiceStadeSchema, documentNarratifSchema } from '../defs-scenes/narratif';
-import { ambitionSchema, designerHerosSchema, etapeDAmbitionSchema, ouvertureSchema, sousTitreOuvertureSchema, sousTitreClotureSchema } from './campagne';
+import {
+  ambitionSchema,
+  designerHerosSchema,
+  etapeDAmbitionSchema,
+  ouvertureSchema,
+  recitDeRangeeSchema,
+  sousTitreOuvertureSchema,
+  sousTitreClotureSchema,
+} from './campagne';
+import { origineSchema } from '../defs-scenes/origine';
+import { sousTitreDOrigineSchema, varianteDOrigineSchema } from './origine';
 import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
@@ -29,6 +39,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.ouverture.pitch': { schema: ouvertureSchema, nu: { titre: 'Titre', pitch: 'Texte.' } },
   'narratif.indices[].stades[].prose': { schema: indiceStadeSchema, nu: { id: 'stade', prose: 'Texte.' } },
   'narratif.documents[].prose': { schema: documentNarratifSchema, nu: { id: 'document', titre: 'Titre', prose: 'Texte.' } },
+  'narratif.recits[].prose': { schema: recitDeRangeeSchema, nu: { rangee: 'rangee', prose: 'Texte.' } },
   'massBattle.terrain': { schema: massBattleSpecSchema, nu: { puissanceAlliee: 50, puissanceEnnemie: 50, terrain: 'Texte.' } },
   'scenes[].startMessage.texte': { schema: messageIntroductionSchema, nu: { texte: 'Texte.' } },
   'acces.refus.texte': { schema: refusDAccesSchema, nu: { texte: 'Texte.' } },
@@ -37,6 +48,9 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.clotures[].sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
   'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', titre: 'Titre.', sorte: { id: 'ambition-longue' }, etapes: [], desc: 'Texte.' } },
   'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
+  'narratif.origines[].desc': { schema: origineSchema, nu: { id: 'origine', titre: 'Titre.', desc: 'Texte.' } },
+  'narratif.origines[].sousTitre.texte': { schema: sousTitreDOrigineSchema, nu: { texte: 'Texte.' } },
+  'narratif.origines[].selonLePersonnage[].desc': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, desc: 'Texte.' } },
   'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
   'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },
@@ -44,7 +58,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'dialogues[].nodes[].desc': { schema: dialogueNodeSchema, nu: { id: 'n', choices: [], desc: 'Texte.' } },
   'stake.authored': { schema: authoredStakeSchema, nu: { authored: 'Texte.' } },
   'narrative.text': { schema: OP_DEFS.narrative, nu: { op: 'narrative', text: 'Texte.' } },
-  'flow.choice.invite': { schema: (() => { let choix: z.ZodType | undefined; descendre([sceneFlowSchema], ({ noeud }) => { if (declarationProseNommee(noeud) === PROSES_NOMMEES['flow.choice.invite']) choix = noeud as z.ZodType; }); return choix!; })(), nu: { kind: 'choix', invite: 'Texte.', oui: { kind: 'sequence', etapes: [] } } },
+  'flow.choice.invite': { schema: (() => { let choix: z.ZodType | undefined; descendre([sceneFlowSchema], ({ noeud }) => { if (declarationProseNommee(noeud) === PROSES_NOMMEES['flow.choice.invite']) choix = noeud as z.ZodType; }); return choix!; })(), nu: { kind: 'choix', invite: 'Texte.', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } },
 };
 
 describe('prose nommée — déclaration et provenance locales', () => {
@@ -138,10 +152,10 @@ describe('prose nommée — déclaration et provenance locales', () => {
     expect(trouves).toBe(1);
   });
   it('un choix sourcé ne source ni le journal ni la narration maison de ses branches', () => {
-    const flow = { kind: 'choix', invite: 'Entrer ?', source: SOURCE,
-      oui: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } },
-      non: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } },
-    };
+    const flow = { kind: 'choix', invite: 'Entrer ?', source: SOURCE, options: [
+      { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } } },
+      { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } } },
+    ] };
     expect(parserSousCatalogue(sceneFlowSchema, flow, catalogueDuProcessus()).error?.issues).toBeUndefined();
     const trouves: string[] = [];
     coDescendre(sceneFlowSchema, flow, p => {
@@ -151,7 +165,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
     });
     expect(trouves).toEqual(['Journal maison.', 'Narration maison.']);
   });
-  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.clotures[].sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
+  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.clotures[].sousTitre.texte', 'narratif.origines[].sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
     expect(SITES[chemin].schema.safeParse('Texte.').success).toBe(false);
     expect(SITES[chemin].schema.safeParse({ texte: '   ' }).success).toBe(false);
   });

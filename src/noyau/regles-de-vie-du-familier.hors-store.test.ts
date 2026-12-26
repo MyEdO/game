@@ -6,10 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
+import { effectiveMovement } from '../engine/encumbrance';
 import { pionsQuiBlessent, retirerLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, totalEncumbrance } from '../engine/items';
+import { itemFromTrappingById, itemsEncumbrance, totalEncumbrance } from '../engine/items';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { castBlockedBy } from '../engine/magic';
@@ -24,13 +25,14 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
-import { projeterLaBete } from './monde/spawn';
+import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gesteDIncantation } from './combatSlice';
 import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';
 import { purgeAdventureEffects } from './upkeep';
+import { naitreDOffice } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -45,7 +47,7 @@ const beteDe = (id: string, plus: Partial<Bete> = {}): Bete =>
   ({ uid: 'pos-7', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus }) as Bete;
 const nee = (id: string, plus: Partial<Bete> = {}, armes?: string[], ne: { domaine: string } = FEU): Bete => {
   const p = beteDe(id, plus);
-  return naitreEnPersonnage(p, { ...choixProposes(p, cat, ne), ...(armes ? { armes } : {}) }, desDuTest, cat, ne);
+  return naitreEnPersonnage(p, { ...choixProposes(p, cat, ne), ...(armes ? { armes } : {}) }, sourceDeLaGraine, cat, ne);
 };
 const projete = (p: Bete) => projeterLaBete(p, undefined, cat);
 /** Le groupe : un maître et ses bêtes. */
@@ -53,6 +55,7 @@ function ouvrir(...betes: Bete[]): { banc: Banc; maitre: string } {
   const maitre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Mage', seed: 1 }), items: [] as ItemInstance[], loadouts: [] };
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [maitre] } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState({ possessions: betes.map((p) => ({ ...p, ownerId: maitre.id })) });
   return { banc, maitre: maitre.id };
 }
@@ -71,11 +74,17 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
     expect([charge(), charge(objet('zweihander')), charge(objet('broyeur-d-os'))]).toEqual([10, 16, 13]);
   });
 
+  it('né de sa fiche du Bestiaire, sans maître : 10 au départ, au Mouvement 3 ; ce que l’auteur lui ajoute pèse double', () => {
+    const [seul, charge] = [{}, { 'grande-hache': { nombre: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
+    expect([totalEncumbrance(seul, cat), effectiveMovement(seul, cat)]).toEqual([10, 3]);
+    expect(totalEncumbrance(charge, cat) - totalEncumbrance(seul, cat)).toBe(2 * itemsEncumbrance([objet('grande-hache')], cat));
+  });
+
   it('le départ d’un autre familier pèse double chez lui, simple chez une bête ordinaire', () => {
     const arme = jenken.items.find((i) => i.trappingId === 'zweihander')!;
     const autre = { ...nee(COMBAT, { uid: 'pos-8' }, []) };
     expect(possessionLoadEnc({ ...autre, items: [...autre.items, arme] }, [], cat) - possessionLoadEnc(autre, [], cat)).toBe(6);
-    expect(possessionLoadEnc(beteDe('cheval-de-monte', { items: [arme] }), [], cat)).toBe(3);
+    expect(possessionLoadEnc(beteDe('cheval-de-monte', { uid: 'pos-9', items: [arme] }), [], cat)).toBe(3);
   });
 
   it('il échange sa zweihänder contre une magique par les gestes d’équipement, et la tient', () => {
@@ -217,13 +226,14 @@ describe('un familier devant un Rituel de familier (VDM 02 l.511-513)', () => {
   });
 
   it('en rencontre, il paie de son sac ; la dotation d’une bête qui ne tient pas le sien ne paie rien', () => {
-    const nue = beteDe(COMBAT, { uid: 'pos-9' });
-    const { banc } = ouvrir(nee(COMBAT, {}, ['dague']), nue);
+    const { banc, maitre } = ouvrir(nee(COMBAT, {}, ['dague']));
+    const nue = banc.getState().ajouterLaPossession({ nature: 'bete', ownerId: maitre, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: COMBAT } });
+    naitreDOffice(banc.getState);
     banc.setState((s) => ({ battle: { combatants: [...s.party, ...s.possessions.map((p) => projete(p as Bete))], order: [], turn: 0, log: [] } as unknown as typeof s.battle }));
     const s = banc.getState();
-    expect(['pos-7', 'pos-9'].map((id) => s.battle!.combatants.find((c) => c.id === id)!.items!.some((i) => i.trappingId === 'dague'))).toEqual([true, true]);
+    expect(['pos-7', nue].map((id) => s.battle!.combatants.find((c) => c.id === id)!.items!.some((i) => i.trappingId === 'dague'))).toEqual([true, true]);
     const prix = (payeur: string) => refusDuPrix(s, resoudreLePrix(s, { montant: { brass: 0 }, objets: [{ objet: { id: 'dague' }, count: 1 }], payeur: 'heros' }, payeur));
-    expect([prix('pos-7'), prix('pos-9')]).toEqual([null, expect.objectContaining({ motif: 'paiementEnObjetsRefuse', stock: 0 })]);
+    expect([prix('pos-7'), prix(nue)]).toEqual([null, expect.objectContaining({ motif: 'paiementEnObjetsRefuse', stock: 0 })]);
   });
 
   it('un prix de deux objets se partage entre son sac et son maître ; l’argent reste à la bourse du maître', () => {

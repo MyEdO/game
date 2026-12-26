@@ -49,12 +49,12 @@ export type IdDuJeu<T extends TypeEntite, L extends Livre> = Id<T> | IdDuLivre<L
 
 declare const JUGEES: unique symbol;
 
-/** Des modifications jugées par `composerLaComposition`, le seul module qui les marque (`jugee`) : `composer` n'en
- *  applique pas d'autres. */
+/** Des modifications jugées par `composerLaComposition`, ou tenues pour jugées par `composerSansJuger`, le seul module qui
+ *  les marque (`jugee`) : `composer` n'en applique pas d'autres. */
 export type ModificationsJugees = Modifications & { readonly [JUGEES]: true };
 
-/** Un livre jugé par `composerLaComposition`, le seul module qui le marque (`jugee`) : `composer` n'en ajoute pas
- *  d'autre. */
+/** Un livre jugé par `composerLaComposition`, ou tenu pour jugé par `composerSansJuger`, le seul module qui le marque
+ *  (`jugee`) : `composer` n'en ajoute pas d'autre. */
 export type LivreJuge = Livre & { readonly [JUGEES]: true };
 
 /** La composition qu'un jeu déclare : ses règles, fermées au registre des règles optionnelles, ses modifications,
@@ -119,8 +119,16 @@ export function refusDuDocumentEtDeSesLecteurs(
 function jugee(valeur: Modifications): ModificationsJugees;
 function jugee(valeur: Livre): LivreJuge;
 function jugee(valeur: Modifications | Livre): ModificationsJugees | LivreJuge {
-  // eslint-disable-next-line murs/marques -- #5232 : l'unique cast de la marque — la marquer après jugement EST le corps de métier de `composerLaComposition` (cf. JSDoc).
+  // eslint-disable-next-line murs/marques -- #5232 : l'unique cast de la marque, que posent `composerLaComposition` après jugement et `composerSansJuger` (cf. JSDoc).
   return valeur as ModificationsJugees | LivreJuge;
+}
+
+/**
+ * Le catalogue de `composition` sur `bibliotheque`, sans la juger : celle qu'un projet déclare sur la bibliothèque commitée,
+ * que ses suites jugent (`composerLaComposition`), et qu'une page construite n'a pas à rejuger. #7810
+ */
+export function composerSansJuger(bibliotheque: Readonly<Record<string, unknown>>, { livre, modifications, ...fondement }: CompositionAJuger): Catalogue {
+  return composer(bibliotheque, { ...fondement, ...(livre ? { livre: jugee(livre) } : {}), ...(modifications ? { modifications: jugee(modifications) } : {}) });
 }
 
 type Entree = Readonly<Record<string, unknown>> & { readonly id: string };

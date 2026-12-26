@@ -17,7 +17,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * RECHARGE D'UNE PIÈCE DE NAVIRE — le Test étendu de Projectiles du chef de pièce (LDB 62 l.335), Soutien d'un servant
- * (MDG 12 l.462). Il coûte l'Action du chef comme la recharge d'une arme portée (LDB 13 l.106, arbitrage #3595 du
+ * (MDG 12 l.464). Il coûte l'Action du chef comme la recharge d'une arme portée (LDB 13 l.106, arbitrage #3595 du
  * 2026-11-07) : sans Tour propre, son engagement du Round (`crewActed`, MDG 14 l.37), pas l'Action du navire. Le
  * registre de charge est la pièce qu'il sert (`mannedPoste`).
  */
@@ -48,7 +48,7 @@ const pieceDe = () => banc.getState().battle!.combatants.find((c) => c.id === 's
 /** L'étape de la recharge ouverte, `undefined` sans elle. */
 const recharge = () => etapeDuGenre(banc.getState, 'recharge');
 
-describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (LDB 62 l.335 ; MDG 12 l.462)', () => {
+describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (LDB 62 l.335 ; MDG 12 l.464)', () => {
   it('ouvre l’étape de recharge sur le CHEF de pièce, cible = Recharge N', () => {
     setup();
     banc.getState().rechargerLArme('canon');
@@ -58,7 +58,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(e.extendedDrTarget).toBe(6);
   });
 
-  it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 12 l.448-460)', () => {
+  it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 12 l.450-462)', () => {
     const equipe = (servants: string[]) => {
       banc = ouvrirLeBanc();
       setup(firedPoste({ crewIds: servants, item: { ...firedPoste().item, qualities: [{ id: 'recharge', value: 6 }, { id: 'arme-d-equipe', value: 3 }] } }), servants.map((id) => marin(id)));
@@ -117,7 +117,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(recharge()).toBeUndefined();
   });
 
-  it('un servant adjacent qualifié, retenu, SOUTIENT le Test de recharge (+10) (MDG 12 l.462 ; LDB 12 l.187-196)', () => {
+  it('un servant adjacent qualifié, retenu, SOUTIENT le Test de recharge (+10) (MDG 12 l.464 ; LDB 12 l.187-196)', () => {
     seedBattleRng(1);
     setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
     banc.getState().rechargerLArme('canon');
@@ -128,7 +128,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(e.support?.bonus).toBe(10);
   });
 
-  it('toute l’équipe qui sert la pièce est engagée ce Round, qu’elle aide au Test ou non (MDG 12 l.442-458 ; MDG 14 l.53)', () => {
+  it('toute l’équipe qui sert la pièce est engagée ce Round, qu’elle aide au Test ou non (MDG 12 l.444-460 ; MDG 14 l.53)', () => {
     seedBattleRng(1);
     setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
     banc.getState().rechargerLArme('canon');

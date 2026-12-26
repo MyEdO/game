@@ -9,6 +9,8 @@ try {
     const dossier = new URL(`../../dist/${projet}/`, import.meta.url)
     const page = await navigateur.newPage({ viewport: { width: 1280, height: 720 } })
     page.setDefaultTimeout(60000)
+    // Chaque partie neuve à la graine 1 (`graineDEntropie`, `src/hote/entropie.ts`).
+    await page.addInitScript(() => { Math.random = () => 1.5 / 0x10000 })
     const erreurs = []
     page.on('pageerror', (e) => erreurs.push(e.message))
     page.on('requestfailed', (r) => erreurs.push(r.url()))
@@ -26,10 +28,10 @@ try {
       const rond = page.locator(`[data-panneau="${nom}"][aria-pressed]`)
       if (await rond.getAttribute('aria-pressed') === 'true') await rond.click()
     }
-    /** Les ronds `selecteur` tiennent le coin haut-droit de l'écran, sans défiler (MyEdO/game#7160). */
+    /** Les ronds `selecteur` qui se montrent tiennent le coin haut-droit de l'écran, sans défiler (MyEdO/game#7160). */
     const auCoin = async (selecteur) => {
       const { width } = page.viewportSize()
-      const cadres = await page.locator(selecteur).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))
+      const cadres = await page.locator(selecteur).filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))
       assert.ok(cadres.length && cadres.every((c) => c.top >= 0 && c.bottom <= 120 && c.left >= width / 2 && c.right <= width), `${projet} — ${selecteur} hors du coin droit : ${JSON.stringify(cadres)}`)
     }
     const jouer = async (tour) => {
@@ -61,6 +63,9 @@ try {
         await page.locator('[data-jouer-ici]').click()
         assert.ok(await page.locator('.monde').isHidden())
         await clic('[data-jeu*="recruterLeHeros"]:enabled')
+        // Les dés de l'équipement d'un engagé tiennent la main avant le départ (#7589).
+        await clic(`[data-jeu*='"jetLancer","args":["cascade"]']:enabled`)
+        await clic(`[data-jeu*='"fenetreFermer","args":["cascade"]']:enabled`)
         await capturer('groupe')
         await clic('[data-geste=commencer]:enabled')
         await joueur.locator('.lieu-ouvert').waitFor()

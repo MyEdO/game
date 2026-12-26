@@ -8,8 +8,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLElan } from '../engine/elan';
 import { engage } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
+import { en, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
 import { ouvrirLeBanc } from './banc.testkit';
 import { deAuDR } from './cascade.testkit';
@@ -22,7 +25,7 @@ import { formationDeCombat, moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, memeNiveau } from './monde/espaceDeLaScene';
 import { cheminsDuGroupe, exploreMovePlan } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
-import { estUnEspaceClos, porteeFiltree, pullToward, pushAway, reachable, sensDepuis, tileKey, type Pt } from './monde/path';
+import { enCourant, estUnEspaceClos, marcheLibre, porteeFiltree, pullToward, pushAway, reachable, sensDepuis, tileKey, type Pt } from './monde/path';
 import { basculerLaPorteBatie, type Scene } from './monde/scene';
 import { positionPosee } from './monde/spawn';
 import { dismount } from './mount';
@@ -104,6 +107,36 @@ describe('la marche et la Course', () => {
     expect(pos.z).toBeGreaterThanOrEqual(1);
     expect(pos.z).toBeLessThan(2);
     expect(HOMME.cheminsDepuis(RUE).cout(pos)! / M).toBeCloseTo(11, 2);
+  });
+});
+
+describe('ce que traverse la marche d’un corps', () => {
+  /** Les unités de `de` à `vers` à la Marche et à une allure plus vive, `null` hors d'atteinte. */
+  const allures = (scene: Scene, c: Combatant, de: Pt, vers: Pt) => {
+    const env = moveEnv(scene, { combatants: [c], zones: [] } as unknown as BattleState, c, cat);
+    return [env, enCourant(env)].map((e) => { const cout = reachable(scene, de, 8, e, cat).get(tileKey(vers.x, vers.y, vers.z ?? 0)); return cout === undefined ? null : +cout.toFixed(3); });
+  };
+
+  it('la rune de Passage mène droit au travers du mur et de la porte close, à la Marche seule, sans s’y arrêter ; elle ne franchit pas l’air (DPG 34 l.255)', () => {
+    const relique = { ...itemFromTrappingById('relique', idsDeTest)!, equipped: true, qualities: [{ id: 'rune-maitresse-de-passage' }] };
+    const nain = corps('nain', RUE, { items: [relique] }), homme = corps('homme', RUE);
+    const dedans = auMur(1.6, -0.7), dansLeMur = auMur(1.6, 0.1);
+    recomputeLoadout(nain, cat);
+    expect([homme, nain].map((c) => allures(fermee, c, RUE, dedans))).toEqual([[null, null], [+ecart(RUE, dedans).toFixed(3), null]]);
+    expect(allures(fermee, nain, RUE, dansLeMur)).toEqual([null, null]);
+    const marche = marcheLibre(fermee, moveEnv(fermee, bataille(nain), nain, cat), cat);
+    expect([dedans, dansLeMur].map((p) => marche.trajet(RUE, p) !== null)).toEqual([true, false]);
+    expect(allures(fermee, nain, RUE, CHAMBRE)[0] ?? Infinity).toBeGreaterThan(ecart(RUE, CHAMBRE) + 1);
+  });
+
+  it('Grimpant passe le mur d’une terrasse à sa pleine vitesse, à toute allure, sans s’y tenir ni y être poussé (LDB 85 l.160-162)', () => {
+    const terrasse: Scene = { ...villeDe([]), deplacement: 'libre', terrasses: [{ id: 't', altitudeM: 3, contour: [en(20, 10), en(40, 10), en(40, 30), en(20, 30)].map(({ x, y }) => ({ x, y })) }] };
+    const de = en(16, 12), vers = en(24, 12), pose = (traits: Combatant['traits']) => combattantDeTest({ id: 'g', traits, pos: positionPosee(terrasse, de, cat) } as Partial<Combatant>);
+    const grimpant = pose([{ id: 'grimpant' }]);
+    expect([pose([]), grimpant].map((c) => allures(terrasse, c, de, vers))).toEqual([[null, null], [4, 4]]);
+    expect(allures(terrasse, grimpant, de, en(20, 12))).toEqual([null, null]);
+    const env = moveEnv(terrasse, { combatants: [grimpant], zones: [] } as unknown as BattleState, grimpant, cat);
+    expect(pushAway(terrasse, { gx: 1, gy: 0 }, de, 4, env, cat).dest.x).toBeLessThan(en(20, 12).x);
   });
 });
 
@@ -245,7 +278,7 @@ describe('les places autour d’un point', () => {
     const { banc, g } = duel(LOIN, { x: 47, y: 42 }), grand = corps('grand', RUE, { size: 'grande' });
     const [petit, voisin] = [corps('petit', { x: RUE.x - 0.3, y: RUE.y }, { size: 'petite' }), corps('voisin', { x: RUE.x + 0.7, y: RUE.y }, { size: 'petite' })];
     banc.setState({ battle: { ...g().battle!, combatants: [grand, petit, voisin] } });
-    displaceSmaller(g, grand);
+    displaceSmaller(g, banc.setState, grand);
     expect(ecart(petit.pos!, RUE) * M).toBeGreaterThanOrEqual(0.8 + 0.3);
     expect(voisin.pos).toMatchObject({ x: RUE.x + 0.7, y: RUE.y });
   });
@@ -261,7 +294,7 @@ describe('l’espace clos et la marche du groupe', () => {
   it('le groupe marche d’un clic de la rue à la chambre, porte ouverte, et s’arrête porte close', () => {
     const banc = ouvrirLeBanc({ catalogue: cat }), g = banc.getState, H = heroDuDuel();
     banc.setState({ scene: rue, mode: 'exploration', party: [H], partyPos: RUE, battle: null });
-    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), cat)!.path;
+    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), () => true, cat)!.path;
     expect(chemin.length).toBeGreaterThan(4);
     marcherLeChemin(g, chemin);
     expect(g().partyPos).toMatchObject(CHAMBRE);

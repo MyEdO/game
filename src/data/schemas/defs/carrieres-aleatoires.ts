@@ -34,7 +34,7 @@ const LIBELLES_DE_KIND = { colonne: 'Colonne', portion: 'Portion', variante: 'Va
 
 /** Un document du tableau tel que le lit l'affinage du fichier : sa charge, bornée par sa sorte
  *  (`espace.chargeParDiscriminant`), y est encore celle de la donnée, que `refusDeCharge` nomme. */
-type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: string; carriere?: string; entries: z.output<typeof rangee>[]; variants?: { entries?: z.output<typeof rangee>[] }[] };
+type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: string; carriere?: string; entries: z.output<typeof rangee>[]; variants?: { when: { coeur?: string }; entries?: z.output<typeof rangee>[] }[] };
 /** Un document qui porte le dé de son tirage : une colonne, une variante (`chargeParDiscriminant`). */
 type DocumentADe = Document & { die: DiceSpec };
 
@@ -66,7 +66,7 @@ const doc = document(
     rangee,
     deDeTirage: true,
     espace: { discriminant: 'kind', chargeParDiscriminant: { colonne: ['die', 'tableauDuLdb'], portion: ['colonne'], variante: ['carriere', 'die'] }, requisesParDiscriminant: { colonne: ['die'], portion: ['colonne'], variante: ['carriere', 'die'] } },
-    variantes: ['source', 'entries'],
+    variantes: ['source', 'maison', 'entries'],
     affinerEntree: couvertureDeclareeDuDe<DocumentADe>(file, () => 'fermee'),
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
@@ -82,16 +82,21 @@ const doc = document(
             continue;
           }
           vues.set(p.colonne, p.id);
-          const { min, max } = etendue(p.entries);
-          const trous = ecartsDeCouverture(p.entries, min, max, nomDeRangee);
-          if (trous.length) refus(i, 'entries', `les rangées de la portion ne couvrent pas ${min}-${max} d'un seul tenant — ${trous.join(' ; ')}`);
           const base = colonneDeBase(p.colonne);
-          if (!base) continue;
-          for (const entries of [base.entries, ...(base.variants ?? []).flatMap((forme) => (forme.entries ? [forme.entries] : []))]) {
+          const coeurs = new Set([p, base].flatMap((d) => (d?.variants ?? []).flatMap((v) => v.when.coeur ?? [])));
+          for (const coeur of [undefined, ...coeurs]) {
+            const sousLeCoeur = coeur === undefined ? '' : ` — sous le cœur ${coeur}`;
+            const formeDe = (d: Document) => (coeur !== undefined && d.variants?.find((v) => v.when.coeur === coeur)?.entries) || d.entries;
+            const portion = formeDe(p);
+            const { min, max } = etendue(portion);
+            const trous = ecartsDeCouverture(portion, min, max, nomDeRangee);
+            if (trous.length) refus(i, 'entries', `les rangées de la portion ne couvrent pas ${min}-${max} d'un seul tenant — ${trous.join(' ; ')}${sousLeCoeur}`);
+            if (!base) continue;
+            const entries = formeDe(base);
             const chevauchantes = entries.filter((r) => (r.min < min && r.max >= min) || (r.min <= max && r.max > max));
-            for (const r of chevauchantes) refus(i, 'entries', `${nomDeRangee(r)} de la colonne « ${base.id} » chevauche une borne de l'étendue ${min}-${max} de la portion`);
-            const effective = ecartsDuDeDeLaTable(base, tableDeCarrieres(entries, p.entries), nomDeRangee);
-            if (effective.length) refus(i, 'entries', `la table de « ${base.id} » avec la portion ne couvre pas le ${formatDice(base.die)} d'un seul tenant — ${effective.join(' ; ')}`);
+            for (const r of chevauchantes) refus(i, 'entries', `${nomDeRangee(r)} de la colonne « ${base.id} » chevauche une borne de l'étendue ${min}-${max} de la portion${sousLeCoeur}`);
+            const effective = ecartsDuDeDeLaTable(base, tableDeCarrieres(entries, portion), nomDeRangee);
+            if (effective.length) refus(i, 'entries', `la table de « ${base.id} » avec la portion ne couvre pas le ${formatDice(base.die)} d'un seul tenant — ${effective.join(' ; ')}${sousLeCoeur}`);
           }
         }
         /** AA 02 l.115-128 */

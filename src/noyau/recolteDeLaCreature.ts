@@ -8,11 +8,12 @@ import { findTierEntry } from '../engine/tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { valeurDuCombattant } from './valeurDuCombattant';
 
 /** La dangerosité de la créature `id` par la valeur de son profil. */
 function dangerositeParLaValeur(id: string, cat: Catalogue): Dangerosite {
-  const valeur = garanti(valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, undefined, cat), cat), id, 'valeur de la créature');
+  const valeur = garanti(valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat), cat), id, 'valeur de la créature');
   const { seuilParDangerosite } = cat['recolte.json'];
   const paliers = harvestDangerSchema.options.map((danger) => ({ danger, seuil: seuilParDangerosite[danger] }));
   return garanti(findTierEntry(paliers, Math.max(0, valeur)), valeur, 'seuil de dangerosité').danger;

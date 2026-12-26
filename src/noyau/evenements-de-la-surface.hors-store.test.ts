@@ -21,6 +21,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { poserLElan } from '../engine/elan';
 import { aiCreatureFreeAttacks } from './combatFlow';
+import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -34,6 +35,7 @@ const testsJetes = (r: ResultatDeLAppel): TestJete[] =>
 function duel(entrees: EntreesDeLaPartie) {
   const ouverture = creerPartie(etatInitialDuJeu(), entrees);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  naitreDOffice(() => ouverture.etat());
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
@@ -102,12 +104,16 @@ describe('événements du noyau — lus par la seule surface', () => {
       const impose = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 96] }));
       expect(impose, 'le dé imposé est un jet neuf, non relancé').toMatchObject([{ porteur: H.id, issue: { roll: 96, reussi: false } }]);
       expect(impose[0].relance).toBeUndefined();
+      const defense = partie.etat().pendingAttack!.result!.defenderDetail;
+      expect(defense, 'prémisse : l’ennemi a opposé sa défense').toBeDefined();
       const relance = testsJetes(partie.envoyer({ type: 'jetRelancer', args: ['attaque'] }));
-      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'l’attaque relancée, puis la défense de l’ennemi re-résolue').toEqual([
+      expect(relance.map(({ issue: _issue, ...jet }) => jet), 'le seul jet de l’attaquant').toEqual([
         { porteur: H.id, reference: impose[0].reference, relance: true },
-        { porteur: E.id, reference: { genre: 'competence', id: 'corps-a-corps' }, relance: true },
       ]);
-      expect(relance[0].issue.roll).toBe(partie.etat().pendingAttack!.result!.attackerRoll);
+      const { attackerRoll, attackerDetail, defenderDetail } = partie.etat().pendingAttack!.result!;
+      expect(relance[0].issue.roll).toBe(attackerRoll);
+      expect(attackerDetail!.target, 'la cible du jet posé').toBe(impose[0].issue.cible);
+      expect(defenderDetail, 'la défense posée').toEqual(defense);
     } finally {
       partie.fermer();
     }
@@ -192,6 +198,7 @@ describe('événements du noyau — lus par la seule surface', () => {
   it('une attaque sur une cible inconsciente : le jet de l’attaquant sort une fois, en réussite forcée', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();
@@ -361,6 +368,7 @@ describe('événements du noyau — lus par la seule surface', () => {
       const heros = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
       banc.setState({ party: heros });
       banc.getState().lancerLaScene(testScene());
+      naitreDOffice(banc.getState);
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');
       const b = banc.getState().battle!;
@@ -391,6 +399,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), spells: ['flechette'] };
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [sorcier], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();

@@ -124,7 +124,8 @@ export const COUCHES = Object.freeze({
   hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   immersion: {
-    dossier: 'hotes/immersion', importe: ['noyau', 'kit', ...FEUILLES], portes: { noyau: ['src/noyau/index.ts'] },
+    dossier: 'hotes/immersion', importe: ['noyau', 'kit', ...FEUILLES],
+    portes: { noyau: ['src/noyau/index.ts', 'src/noyau/monde/bati/atelierDuMonde.ts', 'src/noyau/monde/bati/dessinsServis.ts'] },
     survit: true, paquets: ['three'],
   },
   pions: {
@@ -144,7 +145,7 @@ export const COUCHES = Object.freeze({
     ...DROITS_DES_HOTES,
     importe: [...DROITS_DES_HOTES.importe, 'kit'],
     outillage: {
-      'hotes/godot/construire.mjs': ['scripts/entree-d-hote.mjs', 'scripts/web/options-de-vite.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/fileBornee.mjs', 'scripts/guards/lib/lister.mjs', 'scripts/guards/lib/pid.mjs', 'scripts/test/verrou.mjs'],
+      'hotes/godot/construire.mjs': ['scripts/entree-d-hote.mjs', 'scripts/web/options-de-vite.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/fileBornee.mjs', 'scripts/guards/lib/lister.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/test/verrou.mjs'],
       'hotes/godot/avis.mjs': ['scripts/guards/lib/lister.mjs'],
       'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],

@@ -25,14 +25,13 @@ import {
   tiragesSansUtilisation,
   specialisationsLibres,
   utilisationsOctroyees,
-  pettySpellQuota,
+  withSortsParDefaut,
   speciesSkillRefs,
   speciesSkillPick,
   withSpeciesSkillSpec,
   withCareerSkillSpec,
   speciesTalentChoiceEntries,
   attendSaSpec,
-  probeHero,
   repartition,
   dotationsDuBrouillon,
   draftPorteur,
@@ -47,7 +46,6 @@ import { gesteDeSpecialisation, rubriquesDeLaPage, tirerLaBourse, type GesteDuBr
 import type { RaisonDuRefus } from '../../engine/journal';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { designer, libreDEspece } from '../../engine/character';
@@ -141,7 +139,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
     const retenue = speciesSkillPick(cur, ref, cat);
     if (retenue && attendSaSpec(retenue, cat)) {
       const autres = [...cur.speciesPlus5, ...cur.speciesPlus3].filter((r) => r !== retenue);
-      const libre = libreDEspece(sp, ref, autres);
+      const libre = libreDEspece(sp, ref, autres, cat);
       cur = withSpeciesSkillSpec(cur, ref, designer('skill', ref, undefined, libre, undefined, cat).spec ?? '', cat);
     }
   }
@@ -169,14 +167,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   cur = withDefaultCareerTalent(cur, cat);
   if (specialisationsLibres(cur, 'talentDeCarriere', cat).length) return aSpecialiser(cur, 'talentDeCarriere');
 
-  // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.714
-  const quota = pettySpellQuota(cur, cat);
-  if (quota && cur.pettySpells.length !== quota) {
-    const minors = magieMineureOuverte(probeHero(cur, true, false, cat), cat);
-    const retenus = cur.pettySpells.filter((id) => minors.includes(id));
-    cur = { ...cur, pettySpells: [...retenus, ...minors.filter((id) => !retenus.includes(id))].slice(0, quota) };
-  }
-  return cur;
+  return withSortsParDefaut(cur, cat);
 }
 
 /** Le premier emplacement de dotation sans valeur du brouillon `d` : une racine non tranchée (`emplacementTranche`),

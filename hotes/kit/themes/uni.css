@@ -1,5 +1,5 @@
 /* La matière unie du kit (MyEdO/game#7507, établie de la v1, 7ce0a72a6) : des feuilles sans bois ni parchemin, au filet fin.
-   Deux palettes l'habillent, `clair` et `sombre` (`hotes/kit/themes.ts`), posées à la racine du document ; elle ne place
+   Trois palettes l'habillent, `clair`, `sombre` et `nuit` (`hotes/kit/themes.ts`), posées à la racine du document ; elle ne place
    rien. Les jetons du kit changent dans chaque matière, jamais à la racine : ce qui s'écrit sur la scène garde ses teintes. */
 @media screen {
   [data-theme-du-kit="clair"] {
@@ -9,6 +9,11 @@
   [data-theme-du-kit="sombre"] {
     --page-unie: #151413; --papier: #1f1d1b; --feuille: #2a2724; --accent: #8a3022; --accent-ecrit: #e39a7f; --sur-accent: #fdeee4;
     --encre-vive: #e6dfd3; --encre-pale: #a79e90; --ligne: #3b3733; --ligne-vive: #5d564e; --foyer: #e0a15a; --bonne: #a9c886; --mauvaise: #f0907a; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
+    color-scheme: dark;
+  }
+  [data-theme-du-kit="nuit"] {
+    --page-unie: #0c1a1e; --papier: #11262c; --feuille: #1a343b; --accent: #c23b2a; --accent-ecrit: #e9b757; --sur-accent: #fff4e6;
+    --encre-vive: #f1e9d8; --encre-pale: #b9bfb4; --ligne: #24424a; --ligne-vive: #3f636c; --foyer: #e9b757; --bonne: #9fd08a; --mauvaise: #ff9d86; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
   }
   [data-theme-du-kit] {
@@ -46,6 +51,7 @@
   [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran)) { background: var(--page-unie); }
   [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran)) .ombre { text-shadow: none; }
   [data-theme-du-kit] div#mur { display: none; }
+  [data-theme-du-kit] .ecran-a-surface { background: var(--page-unie); }
   /* les écritures */
   [data-theme-du-kit] :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n) { color: var(--accent-ecrit); text-shadow: none; }
   [data-theme-du-kit] .titre.ecran { font: 30px/40px "Fell SC", Georgia, serif; letter-spacing: normal; }
@@ -218,4 +224,6 @@
   [data-theme-du-kit] .apercu .paliers-apercu :is(.ici, .prochain) > * { background: var(--feuille); }
   /* la ligne écrite se cerne elle-même (`pieces.css`) : son champ ne double pas le cerne */
   [data-theme-du-kit] .ligne-ecrite .champ > input:focus-visible { outline: none; }
+  /* la nuit : les titres à la plume de la grande scène */
+  [data-theme-du-kit="nuit"] :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n), [data-theme-du-kit="nuit"] .titre.ecran { font-family: "Grenze Gotisch", serif; font-weight: 500; color: var(--encre-vive); }
 }

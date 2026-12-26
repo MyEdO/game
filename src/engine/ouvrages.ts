@@ -1,16 +1,19 @@
 /**
  * Les OUVRAGES qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`, `activities.json › ouvrage`) : leur
- * cote, leurs options et leur nom. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73
+ * cote, leurs options, les runes qui se gravent et leur nom. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { libelleDeSpecSource } from '../data/schemas/catalogue/libelles';
-import type { BaremeDArtisanat, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { libelleDeSpecSource, qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
+import type { BaremeDArtisanat, OuvrageDeRune, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import type { ActivityDef } from './activities';
-import type { OuvrageEnCours } from './types';
+import { formatMoney, toBrass, toMoney } from './money';
+import { libelleDeDifficulte, type Combatant, type Difficulty, type ObjetOuvre, type OuvrageEnCours } from './types';
 
 /** Le barème d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanat = (cat: Catalogue = catalogueDuProcessus()): BaremeDArtisanat =>
@@ -31,6 +34,25 @@ export const fabriqueDuCatalogue = (def: Pick<ActivityDef, 'ouvrage'>): boolean 
 /** Le travail à DR fixe que mène `def`, `undefined` d'une autre Activité. */
 export const ouvrageFixeDe = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): OuvrageFixe | undefined => (ouvrage?.cote === 'fixe' ? ouvrage : undefined);
 
+/** La gravure que mène `def`, `undefined` d'une autre Activité. DPG 33 l.7 */
+export const ouvrageDeRuneDe = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): OuvrageDeRune | undefined => (ouvrage?.cote === 'rune' ? ouvrage : undefined);
+
+/** Les sources des Talents qui enseignent une rune. DPG 21 l.147, l.163 */
+const SOURCES_DE_RUNES = ['runes', 'runesMajeures'] as const;
+
+/** Les runes qu'un Talent enseigne. DPG 21 l.147, l.163 */
+export const runesGravables = (cat: Catalogue): string[] => SOURCES_DE_RUNES.flatMap((specsSource) => poolDeSpecs({ specsSource }, cat));
+
+/** Les runes que `artisan` a apprises et qui se gravent. DPG 33 l.7 */
+export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ talentId, spec }) =>
+  (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) && entreeDe('qualities', spec, cat)?.rune?.dr !== undefined ? [spec] : [])))];
+
+/** Les DR à réunir pour graver la rune `id` par `o`, et la Difficulté de ses Tests. DPG 33 l.7-13 */
+export function coteDeLaRune(o: OuvrageDeRune, id: string, cat: Catalogue): { dr: number; difficulty: Difficulty } {
+  const rune = garanti(entreeDe('qualities', id, cat)?.rune, id, 'rune à graver');
+  return { dr: coteDeLOuvrage(garanti(rune.dr, id, 'DR de la rune'), []), difficulty: o.difficultes[rune.majeure ? 'majeure' : 'ordinaire'] };
+}
+
 /** Les ouvrages de `h` que `def` poursuit : ceux qu'elle a engagés ; de l'Artisanat, tout objet du catalogue dont le Plan
  *  n'est plus en cours. LDB 23 l.102 ; CRB 048 l.169 */
 export const ouvragesPoursuivis = (h: { ouvrages?: readonly OuvrageEnCours[] }, def: Pick<ActivityDef, 'id' | 'ouvrage'>): OuvrageEnCours[] =>
@@ -45,10 +67,35 @@ export function optionsPrises(o: OuvrageFixe, choix: Readonly<Record<string, rea
   });
 }
 
-/** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité ou de la spécialisation qu'elle donne. */
+/** Les options que retient l'ouvrage en cours `ouvrage` de travail `o`. */
+export const optionsRetenues = (o: OuvrageFixe, { options }: Pick<OuvrageEnCours, 'options'>): ValeurDOption[] =>
+  (o.options ?? []).flatMap((g) => g.valeurs.filter((v) => options?.[g.id]?.includes(v.id)));
+
+/** L'ouvrage se joue-t-il d'un seul Test, à réussir, plutôt qu'en DR à réunir ? VDM 03 l.665-681, l.736 */
+export const seJoueDUnTest = ({ cible, aPreparer }: Pick<OuvrageEnCours, 'cible' | 'aPreparer'>): boolean => aPreparer !== undefined || cible === 0;
+
+/** Les matériaux du travail `o` aux options `valeurs`, en sous. LSS 42 l.50 ; VDM 03 l.685-707 */
+export const materiauxDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[]): number =>
+  [o, ...valeurs].reduce((n, { materiaux }) => n + (materiaux ? toBrass(toMoney(materiaux)) : 0), 0);
+
+/** Les Activités que prend le premier Test d'un travail aux options `valeurs`. VDM 03 l.685-707 */
+export const activitesDeLOuvrage = (valeurs: readonly ValeurDOption[]): number => Math.max(1, ...valeurs.map((v) => v.activites ?? 1));
+
+/** La Difficulté que le travail `o` aux options `valeurs` impose à son Test, `aPreparer` compris ; `undefined`, celle de
+ *  l'Activité. VDM 03 l.665-681, l.736-789 */
+export const difficulteDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[], aPreparer: boolean): Difficulty | undefined =>
+  (aPreparer ? o.prealable : valeurs.find((v) => v.difficulty)?.difficulty);
+
+/** Les unités que donne un travail qui en rend `unites`, achevé d'un Test à `sl` DR : son `rendement`, arrondi au
+ *  défaut. VDM 03 l.665, l.671 */
+export const unitesRendues = (unites: number, rendement: OuvrageFixe['rendement'], sl: number): number =>
+  (rendement ? Math.floor(unites * (100 + Math.min(rendement.max, Math.max(0, sl) * rendement.parDR)) / 100) : unites);
+
+/** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité, de l'objet ou de la spécialisation qu'elle donne. */
 export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): string {
   if (v.label !== undefined) return v.label;
   if (v.qualite) return garanti(entreeDe('qualities', v.qualite.id, cat), v.id, 'Qualité de l’option').label;
+  if (v.donne) return garanti(entreeDe('trappings', v.donne.objet.id, cat), v.id, 'objet de l’option').label;
   const source = entreeDe('trappings', o.donne?.objet.id, cat)?.specsSource;
   return source && v.specialisation !== undefined ? libelleDeSpecSource(source, v.specialisation, cat) : v.id;
 }
@@ -57,6 +104,30 @@ export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): 
 export const texteDesDR = ({ dr, moitie }: Pick<ValeurDOption, 'dr' | 'moitie'>): string =>
   (moitie ? t('ouvrage.dr.moitie') : dr ? t('ouvrage.dr.ecart', { dr: avecSigne(dr) }) : '');
 
-/** Le nom de l'ouvrage `o` : l'objet qu'il fabrique, sinon l'Activité qui le mène. */
-export const nomDeLOuvrage = (o: Pick<OuvrageEnCours, 'activite' | 'objet'>, cat: Catalogue): string =>
-  (o.objet ? garanti(entreeDe('trappings', o.objet.id, cat), o.objet.id, 'objet de l’ouvrage') : garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage')).label;
+/** Ce que l'option `v` demande : ses DR, sa Difficulté, ses matériaux et ses Activités ; vide, rien de plus. */
+export const texteDeLOption = (v: ValeurDOption, cat: Catalogue): string => [
+  texteDesDR(v),
+  v.difficulty ? libelleDeDifficulte(v.difficulty, coeurDeLaPartie(cat)) : '',
+  v.materiaux ? t('ouvrage.option.materiaux', { prix: formatMoney(toMoney(v.materiaux)) }) : '',
+  v.activites ? t('ouvrage.option.activites', { n: v.activites }) : '',
+].filter(Boolean).join(', ');
+
+/** L'objet que fait l'ouvrage `o`, du catalogue ou de l'option qu'il retient ; `undefined` d'un autre travail. */
+export function objetDeLOuvrageEnCours(o: Pick<OuvrageEnCours, 'activite' | 'objet' | 'options'>, cat: Catalogue): string | undefined {
+  if (o.objet) return o.objet.id;
+  const fixe = ouvrageFixeDe(garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage'));
+  return fixe && optionsRetenues(fixe, o).find((v) => v.donne)?.donne?.objet.id;
+}
+
+/** Le nom de l'objet d'un ouvrage, un Équipement ou un engin de siège, et de la `rune` qu'on y grave. DPG 33 l.7, l.29 */
+export function nomDeLObjetOuvre({ type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, cat: Catalogue = catalogueDuProcessus()): string {
+  const objet = refLabel(type === 'engin' ? 'siegeEngines' : 'trappings', { id }, undefined, cat);
+  return rune ? t('ouvrage.gravure', { objet, rune: qualityRefLabel({ id: rune.id, arg: rune.spec }, cat) }) : objet;
+}
+
+/** Le nom de l'ouvrage `o` : la rune qu'il grave et son objet, l'objet qu'il fait, sinon l'Activité qui le mène. */
+export function nomDeLOuvrage(o: Pick<OuvrageEnCours, 'activite' | 'objet' | 'rune' | 'options'>, cat: Catalogue): string {
+  if (o.rune) return nomDeLObjetOuvre({ ...o.rune.objet, rune: o.rune }, cat);
+  const objet = objetDeLOuvrageEnCours(o, cat);
+  return (objet === undefined ? garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage') : garanti(entreeDe('trappings', objet, cat), objet, 'objet de l’ouvrage')).label;
+}

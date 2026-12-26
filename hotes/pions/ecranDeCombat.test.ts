@@ -6,7 +6,7 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, reglerLaReglette } from './ecranDeCombat.testkit';
+import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
   combatOuvert,
@@ -32,6 +32,7 @@ import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMai
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import type { Son } from '../kit/sons';
+import { VIE_DE_LA_PAGE } from './page';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -74,7 +75,11 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     const temoin = document.createElement('div');
     poserLePas(temoin, { ...pas, terrain: neuf });
     expect(racine.querySelector('svg.plateau-sol'), 'le même sol').toBe(sol);
-    expect(sol.outerHTML, 'le dessin du terrain neuf').toBe(temoin.querySelector('svg.plateau-sol')!.outerHTML);
+    const solTemoin = temoin.querySelector('svg.plateau-sol')!;
+    const sansCle = (svg: Element) => svg.outerHTML.replace(/plateau-p\d+-/g, '');
+    expect(sansCle(sol), 'le dessin du terrain neuf').toBe(sansCle(solTemoin));
+    const ids = (svg: Element) => [...svg.querySelectorAll('[id]')].map((e) => e.id);
+    expect(ids(sol).filter((id) => ids(solTemoin).includes(id)), 'deux plateaux de la page ne se prêtent ni motif ni filtre').toEqual([]);
     const apres = [...sol.querySelectorAll('*')];
     expect(apres.filter((e) => !avant.has(e)).length, 'quelques nœuds neufs').toBeGreaterThan(0);
     expect(apres.filter((e) => avant.has(e)).length / apres.length, 'presque tous gardés').toBeGreaterThan(0.9);
@@ -212,7 +217,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   const ouvrir = (effets: Effet[]) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
   const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
@@ -284,7 +289,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-6549' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
     vi.advanceTimersByTime(400);
     const { cadrage } = poserLePas(document.createElement('div'), base);
     const k = () => Number(ecran.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
@@ -315,7 +320,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
     const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
     expect(noms(b.id)).toEqual([[texteDeLaMarque(marque), 'rgb(18, 52, 86)']]);
     expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
@@ -328,7 +333,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, gloser: () => {} });
     const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
     const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
     expect(pose()).toEqual([true, false]);
@@ -343,7 +348,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, gloser: () => {} });
     const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant')];
     expect([pose(b), pose(a)]).toEqual([[true, true], [true, false]]);
   });
@@ -355,7 +360,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, gloser: () => {} });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, gloser: () => {} });
     const pile = (id: string) => {
       const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
       return [parseFloat(el.style.left), parseFloat(el.style.top)];
@@ -387,7 +392,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const ouvrirLaFile = () => {
       ecran = document.createElement('section');
       document.body.append(ecran);
-      ouvrirLeCombat(ecran, { issue, suite: '', fin: () => {}, gloser: () => {} });
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue, suite: '', fin: () => {}, gloser: () => {} });
     };
     ouvrirLaFile();
     vi.runAllTimers();
@@ -450,6 +455,24 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(textes(pion(b.id))).toEqual(['-4']);
     expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
   });
+
+  it('un coup porté hors du champ y amène sa cible avant d’arriver, et l’y garde tant que ses effets jouent (MyEdO/game#7797)', () => {
+    const CHAMP = 300;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    const auChamp = (id: string) => piedAuChamp(ecran, id).every((v) => v >= 0 && v <= CHAMP);
+    const tir = coup({ trajet: { projectile: 'fleche', dureeS: 0.5, hauteurM: 0 } });
+    const loin = (p: Pas): Pas => ({ ...p, actif: a.id, plateau: p.plateau.map((c) => (c.id === b.id ? { ...c, pos: [a.pos![0] + 12, a.pos![1], a.pos![2]] } : c)) });
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), pasAvec([tir]), pasAvec([])].map(loin) }, suite: '', fin: () => {}, gloser: () => {} });
+    expect([auChamp(a.id), auChamp(b.id)], 'à l’ouverture').toEqual([true, false]);
+    while (!textes(pion(b.id)).length) vi.advanceTimersToNextTimer();
+    expect(auChamp(b.id), 'à l’impact').toBe(true);
+    while (textes(pion(b.id)).length) {
+      expect(auChamp(b.id), 'tant que le flottant monte').toBe(true);
+      vi.advanceTimersToNextTimer();
+    }
+  });
 });
 
 describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (MyEdO/game#5850)', () => {
@@ -457,7 +480,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const fin = vi.fn();
-  const projet: CombatDuProjet = { issue, suite: '', fin };
+  const projet: CombatDuProjet = { vie: VIE_DE_LA_PAGE, issue, suite: '', fin };
   /** Ouvre l'écran de combat et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
    *  celui du pas suivant. */
   const ouvrirEnPleineAnimation = (ecran: HTMLElement) => {
@@ -486,7 +509,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     vi.useFakeTimers();
     const ecran = document.body.appendChild(document.createElement('div'));
     const rendue = vi.fn();
-    ouvrirLeCombat(ecran, { issue: { ...issue, issue: genre }, suite, fin: rendue });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, issue: genre }, suite, fin: rendue });
     fermerLeCombat();
     const recit = ecran.querySelector<HTMLElement>('.ecran-plein')!;
     expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
@@ -539,7 +562,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   const ouvrir = (pas: Pas[], stockage: CombatDuProjet['stockage'] = null) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {}, stockage });
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {}, stockage });
   };
   /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
   const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);

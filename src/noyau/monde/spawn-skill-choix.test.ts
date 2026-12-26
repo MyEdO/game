@@ -18,18 +18,19 @@ import { traitCapability } from '../../engine/traits/dispatch';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 const spawn = (creatureId: string, uid = `${creatureId}-1`) => {
   const c = entreeDe('creatures', creatureId, cat);
   expect(c, `créature « ${creatureId} » absente de creatures.json`).toBeTruthy();
-  return creatureToCombatant(c!, uid, { x: 0, y: 0 }, undefined, cat);
+  return creatureToCombatant(c!, uid, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
 };
 const poolDe = (skillId: string) => poolDeSpecs(entreeDe('skills', skillId, cat)!, cat);
 
 describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', () => {
-  it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.395)', () => {
+  it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.396)', () => {
     const c = spawn('heomreth-hibou-geant');
     const savoir = c.skills.filter((s) => s.id === 'savoir');
     expect(savoir).toHaveLength(1);
@@ -45,12 +46,12 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
     const borne = ['armurier', 'forgeron'];
     const fiche = { ...entreeDe('creatures', 'humain', cat)!, skills: [{ id: 'metier', choix: borne, value: 50 }] };
     for (const uid of ['b-1', 'b-2', 'b-3', 'b-4', 'b-5']) {
-      const metier = creatureToCombatant(fiche, uid, { x: 0, y: 0 }, undefined, cat).skills.filter((s) => s.id === 'metier');
+      const metier = creatureToCombatant(fiche, uid, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).skills.filter((s) => s.id === 'metier');
       expect(metier).toHaveLength(1);
       expect(borne).toContain(metier[0].spec);
     }
     const vus = new Set(Array.from({ length: 40 }, (_, i) =>
-      creatureToCombatant(fiche, `b-${i}`, { x: 0, y: 0 }, undefined, cat).skills.find((s) => s.id === 'metier')!.spec));
+      creatureToCombatant(fiche, `b-${i}`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).skills.find((s) => s.id === 'metier')!.spec));
     expect([...vus].sort()).toEqual(borne);
   });
 
@@ -61,7 +62,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
     expect(vus.size, `40 uids → ${[...vus].join(', ')}`).toBeGreaterThan(1);
   });
 
-  it('Langue à choix : `magick` n’est VRAI que si magick a été RÉELLEMENT désigné (ZI 05 l.373)', () => {
+  it('Langue à choix : `magick` n’est VRAI que si magick a été RÉELLEMENT désigné (ZI 05 l.374)', () => {
     // L'emplacement ne « répond » plus : `actorHasSkill` suit la spec désignée, jamais le choix ouvert.
     for (const uid of ['m-1', 'm-2', 'm-3', 'm-4', 'm-5', 'm-60']) { // m-60 désigne magick
       const c = spawn('grand-aigle', uid);
@@ -77,7 +78,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
   it('CONCORDANCE `actorHasSkill` ⇄ `knowsCastingSkill` sur tout le bestiaire', () => {
     const ecarts: string[] = [];
     for (const cr of collectionDuCatalogue('creatures', cat)) {
-      const c = creatureToCombatant(cr, `${cr.id}-cc`, { x: 0, y: 0 }, undefined, cat);
+      const c = creatureToCombatant(cr, `${cr.id}-cc`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
       const inst = c.skills.find((s) => s.id === 'langue' && s.spec === 'magick');
       if (actorHasSkill(c, { id: 'langue', spec: 'magick' }) !== (inst != null)) ecarts.push(`${cr.id} : actorHasSkill fantôme`);
       const attendu = traitCapability(c.traits, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
@@ -89,7 +90,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
   it('AUCUNE instance de spawn ne porte un emplacement non désigné (tout le bestiaire)', () => {
     const restes: string[] = [];
     for (const cr of collectionDuCatalogue('creatures', cat)) {
-      for (const s of creatureToCombatant(cr, `${cr.id}-nd`, { x: 0, y: 0 }, undefined, cat).skills) {
+      for (const s of creatureToCombatant(cr, `${cr.id}-nd`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).skills) {
         if (s.spec != null && /au choix/i.test(s.spec)) restes.push(`${cr.id} : ${s.id}/${s.spec}`);
       }
     }
@@ -109,7 +110,7 @@ it('désigne une spécialisation et ses avances dans le catalogue de l’apparit
     skills: [{ id: 'savoir', choix: true as const, value: 60 }],
   } };
 
-  expect([a, b, a].map((sous) => spawnEnemy(porteur, 'meme-id', undefined, undefined, sous).skills[0])).toEqual([
+  expect([a, b, a].map((sous) => spawnEnemy(porteur, 'meme-id', undefined, sourceDeLaGraine, undefined, sous).skills[0])).toEqual([
     { id: 'savoir', spec: 'anatomie', characteristic: 'intelligence', advances: 20 },
     { id: 'savoir', spec: 'animaux', characteristic: 'force', advances: 35 },
     { id: 'savoir', spec: 'anatomie', characteristic: 'intelligence', advances: 20 },

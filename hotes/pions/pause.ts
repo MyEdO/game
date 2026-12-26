@@ -13,10 +13,11 @@ import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
+import { entreeDuSignalement, SIGNALER } from './signalement';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
-/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
- *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
+/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), la sauvegarde que dit la pause lue à son ouverture, les gestes de la page qu'il offre après
+ *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`), composées à leur ouverture. */
 export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
 
 /** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
@@ -25,18 +26,22 @@ export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; racco
 export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesReglages>[2]>) | null, sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
   const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
   return {
-    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
-    reglages: { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() },
+    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), get 'partie.pause'() { return zonesDeLaPause(stockage, jeu)['partie.pause']; } }, raccourcis,
+    get reglages() { return { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() }; },
   };
 }
 
 /** Le geste local qui referme le menu de la partie, que la page écoute. */
 export const REPRENDRE = 'reprendre';
 
+/** Un geste local du menu qui le referme : il reprend, ou ouvre le signalement sur la page. */
+export const refermeLeMenu = (geste: string | undefined): boolean => geste === REPRENDRE || geste === SIGNALER;
+
 /** Pose dans `place` le menu de la partie `menu`, son geste qui reprend (`REPRENDRE`) en focus. */
 export function poserLeMenu(place: HTMLElement, menu: Menu, dessins: DessinsDeLHote): void {
   place.innerHTML = monterLeGabarit('menu', menu.zones, dessins, {
     geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
+    aide: entreeDuSignalement(),
   });
 }
 

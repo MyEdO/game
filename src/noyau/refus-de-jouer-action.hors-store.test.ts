@@ -211,6 +211,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['fall', { type: 'fall', target: 'groupe', metres: 3, to: { x: 40, y: 40 } }, () => ({}), { motif: 'atterrissageImpossible' }],
     ['setObjective', { type: 'setObjective', id: 'contrat', titre: 'Contrat', desc: 'Livrer', poseur: { faction: { id: GUILDE } } }, () => ({ worldMap: null }), { motif: 'poseurAbsent', faction: { id: GUILDE } }],
     ['ouvrirLEtablissement', { type: 'ouvrirLEtablissement', ecran: 'repos' }, () => ({}), { motif: 'etablissementNonDesigne' }],
+    ['offrirDesRecrues', { type: 'offrirDesRecrues', profil: 'recrues', label: 'Candidats' }, () => ({ worldMap: null }), { motif: 'horsDesLieux' }],
     ['developper', { type: 'developper', cible: { lieu: { id: lieuDeTest('altdorf') } } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
     ['batir', { type: 'batir', sortes: [SANS_NIVEAU], sorte: { id: SANS_NIVEAU } }, () => ({}), { motif: 'sansNiveau', sorte: { id: SANS_NIVEAU } }],
     ['medicalAid', { type: 'medicalAid', entityId: { id: 'absent' }, acts: [{ act: 'blessures' }] }, () => ({}), { motif: 'medecinAbsent', id: 'absent' }],
@@ -261,6 +262,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['inflictNightmares', { type: 'inflictNightmares', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveTrapping', { type: 'giveTrapping', custom: 'Fiole', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['poserAmbition', { type: 'poserAmbition', ambitionId: 'inconnue', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['ops (péril du bateau hors descente)', { type: 'ops', on: 'groupe', ops: [{ op: 'perilDuBateau', peril: { id: 'encrassement' } }] }, () => ({}), null, { motif: 'horsDeLaDescente' }],
     ['ops (activité hors Étape)', { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] }, () => ({}), null, { motif: 'horsDEtape' }],
     ['ops (bête perdue sans fuite)', { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] }, () => ({}), null, { motif: 'sansBeteEnFuite' }],
   ];

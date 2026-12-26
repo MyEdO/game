@@ -11,11 +11,12 @@ import {
   evalCondition,
   flowFromEffects,
 } from '../engine/flowCore';
+import { ouiOuNon } from './noeudDeChoix';
 import { estOpDePx } from '../engine/faitsDOp';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { pxDuBareme } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { estPersonnageJoueur } from '../engine/relations';
@@ -43,7 +44,7 @@ import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
 import type { CascadeStep } from './pendings';
 import { choiceStep } from './rollSeam';
-import { joueurDe, ouvrirLeDroit } from './succession';
+import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Un gain d'Ambition : des PX, ou des Points de Destin. */
@@ -79,8 +80,7 @@ function proposerLesOptions(get: Get, set: Set, heroId: string): void {
   const offres = optionsContreUnDestin(hero, catalogueDu(get())).reduceRight<Flow>((sinon, { rangee }) => ({
     kind: 'choix',
     invite: t('eff.garderLeDestin', { option: dataLabel(rangee.label) }),
-    oui: sinon,
-    non: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, ...(rangee.ops ?? [])] } },
+    options: ouiOuNon(sinon, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, ...(rangee.ops ?? [])] } }),
   }), EMPTY_FLOW);
   jouerFlowEntier(runFlow(get, set, offres, t('eff.recompenseDeDestin'), { heroId }));
 }
@@ -115,9 +115,6 @@ function recompenserLeHeros(get: Get, set: Set, ambition: Ambition, h: Combatant
 /** `h` a-t-il un joueur, qui recevra à son prochain héros ce que `h` lui laisse. */
 const peutTransmettre = (s: Jeu, h: Combatant): boolean => estPersonnageJoueur(h) && joueurDe(s.succession, h.id) !== undefined;
 
-/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 05 l.800, l.842 ; DPG 22 l.73 */
-const partDuSuccesseur = (h: Combatant): number => Math.floor((h.xpGagnes ?? 0) / 2);
-
 export const GENRES_D_ETAPE = ['choixDeRetraite'] as const;
 
 /** Ouvre au joueur de `h` le choix que valent les Ambitions `ambitions` accomplies ensemble : ce qu'elles rapportent, ou la
@@ -148,17 +145,11 @@ function trancherLaRetraite(get: Get, set: Set, step: CascadeStep): void {
   if (!h || h.dead || h.retraite) return;
   if (step.chosen === 'retraite') {
     set((etat) => ecrireActeur(etat, h.id, (x) => ({ ...x, retraite: true as const })));
-    transmettre(get, set, h, 'retraite', partDuSuccesseur(h));
+    transmettre(get, set, { id: h.id, nom: nomDe(h) }, 'retraite', partDuSuccesseur(h));
     return;
   }
   for (const id of garanti(step.meta?.ambitionIds, step.id, 'Ambitions du choix de retraite'))
     recompenserLeHeros(get, set, garanti(ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).get(id), id, 'Ambition de la partie'), h, 'auSolde');
-}
-
-/** Ouvre au joueur de `h`, sorti par `sortie`, son droit à `px` PX pour son prochain héros, et le dit au journal. */
-function transmettre(get: Get, set: Set, h: Combatant, sortie: 'retraite' | 'mort', px: number): void {
-  set((s) => ({ succession: ouvrirLeDroit(s.succession, h.id, { don: 'px', px }) }));
-  get().ecrireAuJournal(entreeDePiste({ genre: 'succession', sortie, heros: { id: h.id, nom: nomDe(h) }, px }));
 }
 
 /** Les achats du Talent `id` par `h`, un par spécialisation. */
@@ -181,7 +172,7 @@ export function transmettreDesDefunts(get: Get, set: Set): void {
     const enCours = [{ heros: h.id }, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).filter(({ enPile }) => enPile.length > 0);
     const desTalents = siennes.flatMap(({ coeurs }) => (coeurs[coeur]?.talents ?? []).map(({ talent }) => (coeurs[coeur]?.retenueAuDeces ?? 0) * achatsDuTalent(h, talent.id).reduce((n, x) => n + x.times, 0)));
     const retenu = [...enCours.map(({ sorte }) => sorte.coeurs[coeur]?.retenueAuDeces ?? 0), ...desTalents].reduce((n, x) => n + x, 0);
-    transmettre(get, set, h, 'mort', Math.max(0, partDuSuccesseur(h) - retenu));
+    transmettre(get, set, { id: h.id, nom: nomDe(h) }, 'mort', Math.max(0, partDuSuccesseur(h) - retenu));
     const reprises = ambitionsDuPorteur(s, { heros: h.id }).filter(({ sorte, enPile }) => enPile.length > 0 && sorte.coeurs[coeur]?.repriseParUnParent).map(({ ambition }) => ambition.id);
     if (reprises.length) set((etat) => ({ succession: ouvrirLeDroit(etat.succession, h.id, { don: 'ambitions', nom: nomDe(h), ambitions: reprises }) }));
   }
@@ -203,7 +194,7 @@ export function proposerLesReprises(get: Get, set: Set): void {
     if (!ambitions.length) continue;
     const heritage = flowFromEffects(ambitions.map((a) => ({ type: 'poserAmbition' as const, ambitionId: a.id })));
     jouerFlowEntier(runFlow(get, set, {
-      kind: 'choix', oui: heritage,
+      kind: 'choix', options: ouiOuNon(heritage),
       invite: dataLabel(t('reprise.invite', { nom: nomDe(heros), sortant: droit.nom, titres: ambitions.map((a) => t('retraite.accomplie', { titre: a.titre })).join(', ') })),
     }, t('reprise.titre'), { heroId: heros.id }));
   }

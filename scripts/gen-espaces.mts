@@ -92,7 +92,7 @@ function clesDe(c: CollectionDeFichier): string[] {
     for (const [el, cle] of elementsCles(c)) {
       const vaut = valeurDuDiscriminant(el, champ);
       if (vaut === undefined) continue;
-      if (HORS_DE_LA_GRAPHIE.test(vaut)) throw new Error(`gen-espaces: ${c.cle} « ${cle} » : la valeur de discriminant « ${vaut} » porte ?, =, # ou !.`);
+      if (HORS_DE_LA_GRAPHIE.test(vaut)) throw new Error(`gen-espaces: ${c.cle} « ${cle} » : la valeur de discriminant « ${vaut} » porte ?, =, #, ! ou &.`);
       valeurs.add(vaut);
     }
     if (!valeurs.size) throw new Error(`gen-espaces: ${c.cle} : discriminant « ${champ} » qu'aucun élément ne porte.`);
@@ -189,7 +189,7 @@ const HORS_DE_LA_PORTE: Readonly<Record<string, string>> = {
   reactionAuStatut: 'rangées sans `label` : leur `issue` (`issueDeReactionSchema`) porte le libellé (LDB 08 l.43-45)',
   shipConstructionTraits: 'entrées sans `label`',
   shipHullSizes: 'entrées sans `label`',
-  tableauCapricieux: 'rangées sans `label` : une fourchette du dé, que son modificateur de DR désigne (MSRC 15 l.153-159)',
+  tableauCapricieux: 'rangées sans `label` : une fourchette du dé, que son modificateur de DR désigne (MSRC 15 l.164-170)',
 };
 
 /** `suite` résolue contre `schema` en pas lisibles sans lui (`suivreLeChemin`) : un pas `[clé]` y porte
@@ -248,7 +248,8 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
   for (const [nom, source] of sources) {
     for (const cle of [source.univers, source.pool ?? source.univers]) {
       if (table.has(cle)) continue;
-      if (!lireCleDEspace(cle).filtre?.horsMarqueurs) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
+      const filtre = lireCleDEspace(cle).filtre;
+      if (!filtre?.horsMarqueurs && !filtre?.unDesMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
       poser(cle);
     }
     if (!idsDeLEspace(cleDesLibellesDeLaSource(source), lire)?.length) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : son libellé ne se lit sur aucun élément de son univers.`);
@@ -380,7 +381,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     banniere +
     `/** Union LITTÉRALE des ids de chaque espace : un id absent de la donnée ne compile pas. */\n` +
     `export type IdsParEspace = {\n` +
-    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join(' | ') : 'never'};\n`).join('') +
+    [...table].map(([cle, ids]) => `  readonly ${litteralJs(cle)}: ${ids.length ? ids.map(litteralJs).join('|') : 'never'};\n`).join('') +
     `};\n\n` +
     `/** TYPE DE VALEUR de chaque règle optionnelle (\`${FICHIER_DES_REGLES}\`), que rend \`rule(id)\` (\`engine/policy.ts\`) :\n` +
     ` *  \`boolean\` (flag), \`number\` (param), l'union littérale de ses \`options\` (mode). */\n` +

@@ -10,6 +10,16 @@ La menace banale, bien qu'effrayante, des naufrageurs et des pirates est plus qu
 
 Les amibes sont des créatures simples et unicellulaires qui ressemblent à une substance gluante ou à de la gelée informe. Elles rampent lentement ou, pour se déplacer plus rapidement, déploient des pseudopodes qui peuvent atteindre la moitié de leur longueur. Elles se nourrissent de matières organiques, laissant de côté les métaux et les minéraux. Elles sont inexorables, dépourvues d'esprit et existent simplement pour se déplacer et absorber de la nourriture, qu'il s'agisse de feuilles, d'animaux morts, de champignons ou d'aventuriers endormis. Les amibes sont attirées par la chaleur, qu'elles associent à la nourriture, mais fuient les températures extrêmes qui peuvent endommager leur membrane cellulaire. Elles sont par ailleurs dépourvues de sens.
 
+#### AMIBES DU REIK
+
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 30 | –  | 30 | 50 | 30 | 10 | –   | –   | –  | –   | 13 |
+
+**Traits :** Affamé, Amphibie, Arme (Pseudopode) +6, Bestial, Engloutir (voir ci-dessous), Décérébré, Immunité Psychologique, Increvable, Infravision (Détection des mouvement et de la chaleur corporelle), Insensible à la douleur, Limicole, Rampant (voir ci-dessous)
+
+**Facultatif :** Grimpant, Régénération, Sang corrosif, Taille (Petit – Énorme)
+
 <span id="page-85-0" data-folio="86"></span>
 ### **ANGUILLES DU REIK**
 
@@ -117,7 +127,9 @@ basse.
 
 Les Trolls sont décrits de manière générale à la page 324 du livre de règles de **WFJDR**. La description et les règles suivantes peuvent être utilisées pour les trolls des rivières.
 
-Les trolls des rivières sont rares dans l'Empire, mais pas inconnus. On les trouve le plus souvent dans les sources reculées des grandes rivières de l'Empire, et quelques-uns sont connus pour habiter les lacs des montagnes. De temps en temps, un troll des rivières apparaît inopinément dans une zone plus peuplée, attendant les passants sous un pont ou dans une grotte en bord de rivière. Un Troll des rivières ressemble un peu au fond d'une rivière, surtout si ce lit est particulièrement recouvert de sédiments, de vase, de végétation en décomposition, de carcasses de poissons et d'autres détritus. TROLLS DES RIVIÈRES
+Les trolls des rivières sont rares dans l'Empire, mais pas inconnus. On les trouve le plus souvent dans les sources reculées des grandes rivières de l'Empire, et quelques-uns sont connus pour habiter les lacs des montagnes. De temps en temps, un troll des rivières apparaît inopinément dans une zone plus peuplée, attendant les passants sous un pont ou dans une grotte en bord de rivière. Un Troll des rivières ressemble un peu au fond d'une rivière, surtout si ce lit est particulièrement recouvert de sédiments, de vase, de végétation en décomposition, de carcasses de poissons et d'autres détritus. Son odeur a été comparée (assez défavorablement) à celle d'une vasière couverte de détritus à marée basse.
+
+#### TROLLS DES RIVIÈRES
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -128,7 +140,6 @@ Les trolls des rivières sont rares dans l'Empire, mais pas inconnus. On les tro
 **Facultatif :** Affamé, Belliqueux, Bestial, Brutal, Discrétion, Dur à Cuire, Frénésie, Grand, Insensible à la douleur, Mutation, Parasité, Résistance à la Magie, Taille (Énorme), Territorial
 
 <span id="page-89-0" data-folio="90"></span>
-
 
 ### **NOUVEAUX TRAITS**
 

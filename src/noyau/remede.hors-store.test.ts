@@ -22,6 +22,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyAttackResult } from './combatFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
+import { PASSE } from './laissezPasser.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -42,7 +43,7 @@ const OBJETS = [
 ];
 const avecLesObjets = (coeur: '4e' | '5e') => {
   const livre = livreDe(coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc());
-  return catalogueDeTest({ ...livre, coeur, 'trappings.json': [...(livre['trappings.json'] ?? []), ...OBJETS] });
+  return catalogueDeTest({ ...livre, 'trappings.json': [...(livre['trappings.json'] ?? []), ...OBJETS] });
 };
 
 describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur) => {
@@ -116,7 +117,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
       combat(medecin(porte(TROUSSE, 'k')), empoisonne());
       ouvrir(); g().jetValider('soins');
       const coup: AttackResult = { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
-      applyAttackResult(g, banc.setState, de('gob'), de('doc'), unarmedWeapon(), coup);
+      applyAttackResult(g, banc.setState, de('gob'), de('doc'), unarmedWeapon(), coup, { suite: { passe: PASSE } });
       expect(de('doc').traitement?.faits).toBe(faits);
     });
 

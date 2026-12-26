@@ -5,19 +5,22 @@ import { cadre, plaque, poserLesTextures } from '../../../hotes/kit/kit.ts';
 import { glose } from '../../../hotes/kit/textes.ts';
 
 /** Une page du site : son dossier, sous lequel elle se publie, le script qui la construit sous `dist/<dossier>/` (chemin
- *  relatif au dépôt), son titre et sa ligne d'accueil. */
-export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly glose: string }
+ *  relatif au dépôt ; absent : le script de la page dont le dossier contient le sien), son titre et sa ligne d'accueil. */
+export interface PageDuSite { readonly dossier: string; readonly construire?: string; readonly titre: string; readonly glose: string }
 
-/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit, la galerie
- *  des pions et les plateaux de combat des projets. */
+/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis le guide des règles, la planche
+ *  du kit, la galerie des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
-  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
-  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
+  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
+  { dossier: 'lustrie/skeggi', titre: 'Lustrie', glose: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle jusqu’à Pahuax.' },
+  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie, la colonie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
   { dossier: 'ubersreik', construire: 'projets/ubersreik/construire.mjs', titre: 'Ubersreik', glose: 'La ville d’Ubersreik, ses quartiers et ses puissances : le Guet, les gangs et les cultes s’y disputent la rue.' },
   { dossier: 'atelier-pnj', construire: 'projets/atelier-pnj/construire.mjs', titre: 'Atelier des PNJ', glose: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },
   { dossier: 'atelier-des-villes', construire: 'projets/atelier-des-villes/construire.mjs', titre: 'Atelier des villes', glose: 'Tracez le bâti d’une ville, maison par maison, puis voyez-le en 3D.' },
+  { dossier: 'guide-des-regles', construire: 'scripts/docs/guide/construire.mjs', titre: 'Guide des règles', glose: 'Les règles de Warhammer à la table, en 4e ou en 5e : choisissez vos livres, lisez le système complet qu’ils donnent.' },
+  { dossier: 'manuel-de-lustrie', construire: 'scripts/docs/manuel/construire.mjs', titre: 'Manuel de Lustrie', glose: 'Le livret du joueur, et la solution complète à la fin.' },
   { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
   { dossier: 'pions', construire: 'hotes/pions/galerie/construire.mjs', titre: 'Galerie des pions', glose: 'Chaque race, carrière et espèce du bestiaire en pion, à sa taille en jeu et au triple.' },
   { dossier: 'decors', construire: 'hotes/pions/decors/construire.mjs', titre: 'Galerie des décors', glose: 'Chaque décor, mur, porte et terrain du plateau, dessiné comme en jeu, et ce qui attend encore son dessin.' },

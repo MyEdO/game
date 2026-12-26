@@ -9,7 +9,8 @@ import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { ConstatDuLieu } from '../data/schemas/grammaire/jauge';
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { ConstatDeJauge, ConstatDuLieu } from '../data/schemas/grammaire/jauge';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, PA_PER_SC, type Money } from '../engine/money';
@@ -33,6 +34,7 @@ import { compagnieParId } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { commandeLeLieu, hommesDuLieuEntier, postesRefuses, rappelerLesEquipes } from './garde';
 import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
+import { jaugesDuLieu } from './paysDuLieu';
 import { WORLD_STEP_OWNER } from './pendings';
 import { refuserGeste } from './refusVisible';
 import { openSequence, stepPrecision } from './rollSeam';
@@ -57,7 +59,7 @@ export function noterAuLieu(get: Get, set: Set, lieu: IdDeLieu, jauge: Jauge, fa
 
 /** Note au lieu `lieu` le constat `fait`, sur chaque jauge de lieu qu'il déplace. */
 export function constaterAuLieu(get: Get, set: Set, lieu: IdDeLieu, fait: ConstatDuLieu): void {
-  for (const jauge of jaugesDuPorteur('lieu', catalogueDu(get()))) {
+  for (const jauge of jaugesDuLieu(catalogueDu(get()))) {
     for (const c of jauge.circonstances ?? []) if (c.fait === fait) noterAuLieu(get, set, lieu, jauge, c.facteur.id);
   }
 }
@@ -72,11 +74,22 @@ function guetAuComplet(s: Jeu, lieu: IdDeLieu): boolean | undefined {
   return guet && nombreDHommes(effectif, 'guet') >= guet.complet;
 }
 
+/** Aucun malheur de la guerre n'est-il noté sur `etat`. PUR. */
+const estEnPaix = (jauge: Jauge, etat: EtatDeJauge): boolean => !(['pille', 'bataille', 'assiege', 'detrousse'] as const).some((fait) => estNote(jauge, etat, fait));
+
+/** Le lieu `lieu` compte-t-il des soldats ou des hommes du Guet, dont nul ne manque. PUR. */
+function gardeAuComplet(s: Jeu, lieu: IdDeLieu): boolean {
+  const deGarde = (e: EffectifDuLieu | undefined) => nombreDHommes(e, 'garnison') + nombreDHommes(e, 'guet');
+  return deGarde(hommesDuLieuEntier(s, lieu)) > 0 && deGarde(s.postesDesLieux[lieu]?.manquants) === 0;
+}
+
 /** Les constats qui se lisent au lieu à l'échéance d'une jauge ; les autres se notent quand ils ont lieu (`constaterAuLieu`). EERC 108 l.17 */
-const LUS_A_L_ECHEANCE: Partial<Record<ConstatDuLieu, (s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge) => boolean>> = {
+const LUS_A_L_ECHEANCE: Partial<Record<ConstatDeJauge, (s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge) => boolean>> = {
   sansCorvee: (_s, _lieu, jauge, etat) => !estNote(jauge, etat, 'corvee'),
   guetAuComplet: (s, lieu) => guetAuComplet(s, lieu) === true,
   guetDegarni: (s, lieu) => guetAuComplet(s, lieu) === false,
+  enPaix: (_s, _lieu, jauge, etat) => estEnPaix(jauge, etat),
+  garde: (s, lieu, jauge, etat) => estEnPaix(jauge, etat) && gardeAuComplet(s, lieu),
 };
 
 /** Les facteurs (ids) que l'échéance en cours de la jauge `jauge` du lieu `lieu` compte : ceux des constats qui s'y lisent, puis ceux qui sont
@@ -87,11 +100,11 @@ export function facteursAttendus(s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat = s.
   return [...new Set([...lus, ...etat.notes ?? []])];
 }
 
-/** Le fait `humeur-du-lieu` au journal du tour quand la jauge `jauge` du lieu `lieu` passe de `avant` à `apres` et atteint un palier. */
+/** Le fait `humeur-du-lieu`, ou `pays-du-lieu` d'une jauge de pays, au journal du tour quand la jauge `jauge` du lieu `lieu` passe de `avant` à `apres` et atteint un palier. */
 export function direLHumeur(get: Get, lieu: IdDeLieu, jauge: Jauge, avant: number, apres: number): void {
   const s = get();
   const palier = palierAtteint(jauge, avant, apres);
-  if (palier) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'humeur-du-lieu', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), palier: { id: palier.id, nom: palier.label } } });
+  if (palier) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: jauge.porteur === 'pays' ? 'pays-du-lieu' : 'humeur-du-lieu', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), palier: { id: palier.id, nom: palier.label } } });
 }
 
 /** Ouvre à la clôture d'un tour le recalcul des jauges des lieux dont les habitants sont mécontents (`recalculer`), à chaque échéance
@@ -102,7 +115,7 @@ export function compterLHumeur(get: Get, set: Set): void {
   const steps: BuiltCascadeStep[] = [];
   for (const { id: lieu, label } of get().worldMap?.places ?? []) {
     const commandant = get().compagnies.find((c) => commandeLeLieu(get(), lieu, c));
-    for (const jauge of jaugesDuPorteur('lieu', cat)) {
+    for (const jauge of jaugesDuLieu(cat)) {
       const s = get();
       const porte = s.postesDesLieux[lieu]?.jauges?.[jauge.id];
       let etat = porte;
@@ -128,7 +141,7 @@ export function compterLHumeur(get: Get, set: Set): void {
 export function suivreLHumeur(get: Get, set: Set): void {
   const cat = catalogueDu(get());
   for (const { id: lieu } of get().worldMap?.places ?? []) {
-    for (const jauge of jaugesDuPorteur('lieu', cat)) {
+    for (const jauge of jaugesDuLieu(cat)) {
       const etat = get().postesDesLieux[lieu]?.jauges?.[jauge.id];
       if (etat && etat.score >= jauge.base && !etat.notes?.length) ecrireLaJauge(get, set, lieu, jauge, undefined);
     }

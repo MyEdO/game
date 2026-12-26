@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireTriggers, jouerLIssueDuTest,
 } from './triggeredEffects';
-import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, MAINS_NUES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { runPureFlowLines } from './combat/flowEval';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
@@ -121,6 +121,7 @@ const cat = catalogueDeTest({
     ],
   }],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'trappings.json': [MAINS_NUES_DE_TEST],
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
 });
@@ -275,16 +276,12 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('CHOICE sans routeur : un `test` ENFOUI sous le choix LÈVE (jamais une branche de jet muette)', () => {
     const porteur = mk({ id: 'po' });
     const victime = mk({ id: 'vi' });
-    const flow: Flow = {
-      kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
-      oui: {
+    const flow: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: {
         kind: 'test',
         test: { characteristic: 'force', skill: { id: 'athletisme' } },
         reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } },
-      },
-      non: { kind: 'sequence', etapes: [] },
-    } as Flow;
+      } }, { id: 'non', label: 'Non' }] } as Flow;
     expect(
       () => applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime }),
       'un Test enfoui sous un `choice` a été traversé en SILENCE — aucune branche jouée, aucune levée.',
@@ -299,10 +296,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       kind: 'sequence',
       etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
-        {
-          kind: 'choix', invite: 'Ouvrir la plaie', cout: { en: 'avantage', points: 1 },
-          oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
-        },
+        { kind: 'choix', invite: 'Ouvrir la plaie', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } } }, { id: 'non', label: 'Non' }] },
       ],
     } as Flow;
     poserLElan(porteur, 5);
@@ -553,7 +547,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 
 /** L'issue d'un Test de Résistance raté de `c`. */
 const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'set'>) =>
-  jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+  jouerLIssueDuTest(get, c, { reussi: false, de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
@@ -674,6 +668,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
@@ -685,7 +680,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H);
     const res: AttackResult = { hit: false, attackerRoll: 98, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: MANQUE_DE_TEST };
-    applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
+    applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 
@@ -694,7 +689,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H); // H se défend
     const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
-    applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res);
+    applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
 });

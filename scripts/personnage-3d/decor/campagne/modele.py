@@ -1,8 +1,8 @@
 """La campagne (#6477) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`, `geometrie.bouts`) et où `Gabarit.rentrer`
 ramène le sommet qui en sortirait. Chaque pièce est une coque close : une motte bosselée, ses anneaux ovales en dôme
-(`motte`) ; une grume, son écorce bosselée et la coupe du bois à chaque bout (`grume`) ; une pièce fuselée, ses
-sections ovales le long d'un fil (`fuselee`) ; une étoffe froncée, une étoffe qui ondule, une pièce tournée, une pièce
+(`motte`) ; une grume, son écorce bosselée et la coupe du bois à chaque bout (`grume`) ; une pièce fuselée, une
+bête, une étoffe froncée, une étoffe qui ondule, une pièce tournée, une pièce
 profilée, un fil, une tête de clou, ceux de `geometrie` ; un tube de `maille`. Chaque matériau du décor est un nœud à
 son nom. L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
@@ -10,12 +10,12 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bosselee, bossue, bouts, cadre, cap,
-                       clou, coque, fil, froncee, onde, pave, profile, rond, tourne, tournee)
+from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bete, bosselee, bossue, bouts, cadre,
+                       cap, clou, coque, fil, froncee, fuselee, onde, pave, profile, rond, tourne, tournee)
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
-          "tas-de-fumier", "linge-tendu", "filet", "tas-de-charbon", "gibier-pendu", "affut-de-chasse")
+          "tas-de-fumier", "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse")
 
 
 def motte(m, a, pied, demi, F, mat):
@@ -45,20 +45,6 @@ def couchee(primitive):
     debut, fin, u, w, rayon = bouts(primitive)
     pose = HAUT * (apotheme(primitive) - rayon)
     return debut + pose, fin + pose, u, w, apotheme(primitive)
-
-
-def fuselee(m, points, rayons, cotes, mat, pointe=None):
-    """Une pièce fuselée le long de `points`, ses sections ovales de `rayons` [(en travers, sur l'horizontale normale
-    au fil ; dans le plan vertical du fil)], fermée à plat, ou en cône vers `pointe`."""
-    dernier = len(points) - 1
-    anneaux = []
-    for i, (p, (ru, rv)) in enumerate(zip(points, rayons)):
-        t = (points[min(i + 1, dernier)] - points[max(i - 1, 0)] if dernier else pointe - p).normalized()
-        u = (Y - t * Y.dot(t)).normalized()
-        v = u.cross(t)
-        anneaux.append([p + u * (ru * math.cos(2 * math.pi * j / cotes)) + v * (rv * math.sin(2 * math.pi * j / cotes))
-                        for j in range(cotes)])
-    coque(m, anneaux, mat, pointe)
 
 
 def epouvantail(D, G, pieces, a):
@@ -162,12 +148,22 @@ def bruyere(D, G, pieces, a):
             a.uniform(*E["grosseur"]), portee)
 
 
-def oiseau(D, G, pieces, a):
-    """Un oiseau immobile d'après `OISEAUX` : corps, cou, tête et ailes de plume, bec et pattes de corne."""
-    O, plume, corne = D["OISEAUX"][G.id], pieces["plume"], pieces["corne"]
-    corps = G.primitives[O["corps"]]
-    c, _, long = rond(corps)
-    rayon = apotheme(corps)
+def oiseaux(D, G, pieces, a):
+    """Les oiseaux immobiles du décor (`oiseau`), chacun d'après sa table de `OISEAUX`."""
+    for O in D["OISEAUX"][G.id]:
+        oiseau(G.primitives[O["corps"]], pieces, O)
+
+
+def oiseau(corps, pieces, O):
+    """Un oiseau immobile sur le cylindre ou la boîte `corps` de la recette, d'après `O` : corps, cou, tête et ailes de
+    plume, bec et pattes de corne, yeux d'os."""
+    plume, corne = pieces["plume"], pieces["corne"]
+    if corps["kind"] == "cylinder":
+        c, _, long = rond(corps)
+        rayon = apotheme(corps)
+    else:
+        c, (long, _, haut) = pave(corps)
+        rayon = haut / 2
 
     def lieu(p):
         return c + X * (p[0] * long / 2) + Y * (p[1] * rayon) + HAUT * (p[2] * rayon)
@@ -180,16 +176,21 @@ def oiseau(D, G, pieces, a):
 
     for nom in ("tronc", "cou", "tete"):
         piece(plume, O[nom], "plume")
-    piece(corne, O["bec"], "corne")
+    for nom in ("bec", "bec_du_bas"):
+        if nom in O:
+            piece(corne, O[nom], "corne")
     hanche, r_patte, long_pied, large_pied, cou_de_pied = O["pattes"]
     for cote in COTES:
         piece(plume, O["aile"], "plume", cote)
         haut = lieu((hanche[0], cote * hanche[1], hanche[2]))
-        sol = Vector((haut.x, haut.y, c.z - rayon))
+        sol = Vector((haut.x, haut.y, c.z + rayon * O["sol"]))
         fil(corne, sol, haut, rayon * r_patte, 5, "corne")
-        coque(corne, [[sol - X * (rayon * long_pied) + Y * (rayon * large_pied),
-                       sol - X * (rayon * long_pied) - Y * (rayon * large_pied), sol + X * (rayon * long_pied / 3)]],
+        coque(corne, [[sol + X * (rayon * long_pied) + Y * (rayon * large_pied),
+                       sol + X * (rayon * long_pied) - Y * (rayon * large_pied), sol - X * (rayon * long_pied / 3)]],
               "corne", sol + HAUT * (rayon * cou_de_pied))
+        if "oeil" in O:
+            (x, y, z), r_oeil = O["oeil"]
+            clou(pieces["os"], lieu((x, cote * y, z)), Y * cote, (1.0, 1.0), rayon * r_oeil, "os")
 
 
 def meule(D, G, pieces, a):
@@ -314,19 +315,6 @@ def charbon(D, G, pieces, a):
                  rayon * a.uniform(*B["grosseur"]) / B["reduit"] ** rang, "charbon")
 
 
-def bete(m, boite, B, mat):
-    """Une bête pendue dans la `boite` de la recette d'après `B` : ses pièces fuselées (`fuselee`), leurs positions en
-    demi-côtés de la boîte (`geometrie.cadre`), leurs rayons en demi-largeurs d'elle, les pièces `paires` de chaque
-    côté."""
-    _, (large, _, _) = pave(boite)
-    lieu = cadre(boite, 1)
-    for nom, (stations, pointe) in B["pieces"].items():
-        for cote in COTES if nom in B["paires"] else (1,):
-            fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
-                    [(ru * large / 2, rv * large / 2) for _, ru, rv in stations], B["cotes"], mat,
-                    pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
-
-
 def gibier(D, G, pieces, a):
     """Du gibier pendu d'après `GIBIER` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan, la tête en
     bas, chacun à sa corde."""
@@ -337,7 +325,8 @@ def gibier(D, G, pieces, a):
     t, (lx, _, lz) = pave(G.primitives[B["traverse"]])
     fil(bois, t - X * (lx / 2), t + X * (lx / 2), lz / 2, cotes)
     for rang, mat, forme in B["betes"]:
-        bete(pieces[mat], G.primitives[rang], D[forme], mat)
+        boite = G.primitives[rang]
+        bete(pieces[mat], cadre(boite, 1), pave(boite)[1][0] / 2, D[forme], mat)
     for rang in B["cordes"]:
         tourne(pieces["corde"], G.primitives[rang], CYLINDRE, B["cotes_corde"], "corde", ancrage)
 
@@ -384,7 +373,7 @@ def affut(D, G, pieces, a):
 
 
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
-         "bruyere": bruyere, "oie": oiseau, "poule": oiseau, "meule-de-foin": meule, "tas-de-fumier": fumier,
+         "bruyere": bruyere, "oie": oiseaux, "poule": oiseaux, "corbeaux": oiseaux, "meule-de-foin": meule, "tas-de-fumier": fumier,
          "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
          "affut-de-chasse": affut}
 

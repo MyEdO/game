@@ -32,6 +32,8 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
+import type { Weather } from '../engine/travelStages';
+import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -51,7 +53,7 @@ import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
-import type { ModLine } from '../engine/combat';
+import type { IssueDuGroupe, ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
@@ -101,11 +103,12 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
-import { cadenceAuto } from '../engine/cadence';
+import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -128,7 +131,16 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { DiceSpec } from '../engine/dice';
-import { rollDice } from '../engine/dice';
+import {
+  hashSeed,
+  makeRNG,
+  plageNaturelle,
+  roll,
+  type FluxDeDes,
+  type SourceDeDes,
+  rollDice,
+} from '../engine/dice';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
@@ -155,7 +167,7 @@ export interface RollRequest {
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
    *  un call-site n'injecte aucun texte en position de compétence. */
-  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId };
+  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest };
   difficulty: Difficulty;
   /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 14). */
   aggregate?: RollAggregate;
@@ -379,16 +391,25 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * ELLE EST KEYÉE PAR LE PORTEUR (#1426), jamais par son TYPE — un héros (en combat comme hors
  * combat), un ennemi, le MONDE passent par le MÊME appel, et la RÉSOLUTION du porteur comme celle du
  * siège qui le tient appartiennent au module de tenue (`sieges.tenuParUnHumain`, qui y
- * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence : la fenêtre s'ouvre si
- * un siège humain tient le porteur et que la cadence n'est pas déférée à un automate. L'option de
+ * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence et le pilote : la fenêtre s'ouvre si
+ * un siège humain tient le porteur, que la cadence n'est pas déférée à un automate, et que le PILOTE IA ne joue pas
+ * le geste du monde pour lui (`piloteTientLeMonde`, MyEdO/game#7625). L'option de
  * confort « Dés fixés » n'entre PAS dans la surface : elle ne gate que la POSE du dé
  * (`netOwnership.canFixDie`), jamais le fait de VOIR le jet.
  *
  * `isOutOfAction` n'entre PAS ici : « le sujet peut-il encore jouer » est un critère MÉTIER, tranché
  * au site ; les sites divergent (#1265).
+ *
+ * Elle vaut pour un JET ; un CHOIX lit `surfaceDuChoix`.
  */
 export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean {
-  if (cadenceAuto()) return false;
+  return !cadenceAuto() && surfaceDuChoix(get, porteurId);
+}
+
+/** Le choix offert à `porteurId` attend-il son joueur : la tenue et le pilote du monde de `surfaceOf`, sous la seule cadence
+ *  Auto (`cadenceAutoCombat`). MyEdO/game#7854 */
+export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): boolean {
+  if (cadenceAutoCombat() || piloteTientLeMonde(porteurId)) return false;
   return tenuParUnHumain(get(), porteurId);
 }
 
@@ -652,7 +673,7 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
+ *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage, le pont et le temps (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
@@ -663,9 +684,11 @@ export interface LigneDuGroupe {
   menace?: MenaceId;
   monde?: SujetContextualise['monde'];
   vsGroups?: SujetContextualise['vsGroups'];
+  vsCulte?: SujetContextualise['vsCulte'];
   vsStatus?: SujetContextualise['vsStatus'];
   surLaCible?: ModLine[];
   pont?: string;
+  temps?: (actor: Combatant) => Weather | undefined;
   whenHolds?: RollLineSpec['whenHolds'];
   /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
   combat?: Extract<RollLineCombat, { kind: 'test' }>;
@@ -685,7 +708,7 @@ export function candidatsDuTest(
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: CascadeStep['voies'] } | null {
   if (Array.isArray(voies) && voies.length > 1) {
     const { impose } = groupe;
-    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, v.test, cat)) : voies;
+    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, { ...v.test, contexte: ligne.contexte }, cat)) : voies;
     const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
     // LDB 12 l.195
     for (const v of tentables.length ? tentables : voies) {
@@ -716,13 +739,14 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
-    const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
+    // LDB 40 l.86, l.88
+    const difficulty = difficulteEnversLesFideles(actor, ligne, cat)?.difficulty ?? (typeof declaree === 'function' ? declaree(actor) : declaree);
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -742,6 +766,7 @@ export function candidatsDuTest(
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
+        temps: ligne.temps?.(actor),
         whenHolds: ligne.whenHolds,
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
@@ -749,7 +774,7 @@ export function candidatsDuTest(
     // LDB 12 l.189
     const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
     const crans: LigneDuCran[] = [];
-    // MDG 12 l.462
+    // MDG 12 l.464
     for (let k = 0; k <= Math.min(retenables.length, options.aidantsMax ?? Infinity); k++) {
       const s = support && soutienDe(actor, test, retenables.slice(0, k), cat);
       // LDB 12 l.198
@@ -799,7 +824,7 @@ export function composerLeJet(
   if (plusFort) return { refus: { motif: 'aidantPlusFort', qui: nom(plusFort.id), jeteur: nom(jeteur.id) } };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
-  // MDG 12 l.462
+  // MDG 12 l.464
   if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: aidantsMax } };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
@@ -911,6 +936,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
     ...cibleMesuree(line),
     result: null,
     menace: req.test.menace,
+    ...(req.test.contexte ? { contexte: req.test.contexte } : {}),
     ...(req.stake ? { stake: req.stake } : {}),
     meta,
   };
@@ -961,28 +987,32 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
  *  (`porteursDeLEtape`) — I : pilote immédiat, dont le retour est rendu tel quel (contrat de
- *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Cette surface porte la cadence ; celle d'un choix
- *  (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
+ *  `runCascadeImmediate`), arrêté au vrai choix qu'un applier offre à un siège (`cascade.attendUnVraiChoix`), sauf de
+ *  l'étape tenue que les ordres d'une traversée commandent ; M/V : la fenêtre, `undefined`. Cette surface porte
+ *  la cadence ; celle d'un choix (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
-  if (surfaceDeLEtape(get, step) === 'I') return runCascadeImmediate(get, set, [step]);
+  if (surfaceDeLEtape(get, step) === 'I') {
+    const commandee = porteursDeLEtape(step).some((id) => surfaceOf(get, id));
+    return runCascadeImmediate(get, set, [step], commandee ? undefined : { title, purpose: 'test', arret: 'vraisChoix' });
+  }
   startCascade(get, set, { title, purpose: 'test', steps: [step] });
   return undefined;
 }
 
 /** Le Test du GROUPE (#6561) : le proposé de `candidatsDuTest` jette, les joueurs retiennent d'autres participants
- *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. */
+ *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
-  const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
+  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
-    ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
+    ...(menace ? { menace } : {}), ...(contexte ? { contexte } : {}), ...(meta ? { meta } : {}),
+    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }
@@ -1230,13 +1260,6 @@ export interface ChoiceSpec {
   survitAuCombat?: true;
 }
 
-/** Les réponses « Oui » et « Non » d'une étape de choix dont le libellé porte la question : le « Oui » dit ses `couts`. */
-export function ouiOuNon(...couts: (string | undefined)[]): [{ key: 'oui'; label: PlayerText }, { key: 'non'; label: PlayerText }] {
-  const cout = couts.filter(Boolean).join(t('opt.auCout.separateur'));
-  const oui = t('valeur.oui');
-  return [{ key: 'oui', label: cout ? t('opt.auCout', { reponse: oui, cout }) : oui }, { key: 'non', label: t('valeur.non') }];
-}
-
 /**
  * CONSTRUCTEUR d'étape de CHOIX (#1262) — pose la possession du PORTEUR, et rien d'autre : pas de
  * `groupOwner`, pas de `test: {}` de convenance (un choix ne lance aucun dé).
@@ -1460,7 +1483,7 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
 
 /**
  * CONSTRUCTEUR d'étape MONO (#1262) — un porteur, un jet, UNE fenêtre : la possession est posée ICI
- * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 12 l.58),
+ * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 12 l.60),
  * la ligne par le monteur canonique (`rollStep`).
  *
  * La CIBLE est le garde-fou : une étape sans `target` est classée `'affichage'` par `stepInteraction`
@@ -1658,10 +1681,14 @@ export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0
 export type GardeImposee = (get: Get, etape: unknown, jets: readonly [{ roll: number }, { roll: number }]) => 0 | 1;
 
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
-export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
+export function plusHaut(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 {
+  return b.roll > a.roll ? 1 : 0;
+}
 
 /** Le dé naturel le plus bas, le premier à égalité. CRB 086 l.304 */
-export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll < a.roll ? 1 : 0);
+export function plusBas(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 {
+  return b.roll < a.roll ? 1 : 0;
+}
 
 /**
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
@@ -1895,7 +1922,7 @@ export interface DieStepSpec {
   seuil?: SeuilDeSauvegarde;
   /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
   chacunSous?: number;
-  /** Tirage que seul le siège MJ lit (`CascadeDeDecl.auMJ`). MyEdO/game#7472 */
+  /** Tirage que seul le siège MJ lit (`CascadeDeTirage.auMJ`). MyEdO/game#7472 */
   auMJ?: true;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
@@ -2073,7 +2100,7 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
+  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssueDuGroupe }
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   repriseDuRound?: never;
   ouvertureDuCombat?: never;
@@ -2149,3 +2176,58 @@ export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
 export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
   pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
 }
+
+/** Un jet demandé à une source de dés : sa clé (`cleDeDe`, son rang dans son flux et le flux), son flux, son dé entier, ce
+ *  qu'il décide, et la face naturelle que la graine lui donne. #7589 */
+export interface JetDeSource extends Pick<DemandeDe, 'cle' | 'spec' | 'libelle'> {
+  flux: string;
+  graine: number;
+}
+
+/** Une source de dés demandée sans dé (`sourceSansDe`). */
+export class DeSansPorte extends Error {
+  constructor(readonly flux: string, readonly quoi: string) {
+    super(`[seam] dé demandé sans porte : ${quoi} (flux « ${flux} ») (#7589)`);
+    this.name = 'DeSansPorte';
+  }
+}
+
+/** Frappe la source dont `jeter` rend la face de chaque jet. Le flux d'une clé se sème sur elle (`hashSeed`), et chaque jet
+ *  l'avance, sa face posée ou non ; un dé d'un seul résultat ne se demande pas. */
+function frapperUneSource(jeter: (jet: JetDeSource) => number): SourceDeDes {
+  const source = (cleDuFlux: string): FluxDeDes => {
+    const rng = makeRNG(hashSeed(cleDuFlux));
+    let rang = 0;
+    const flux = (spec: DiceSpec, libelle: PlayerText): number => {
+      const jet: JetDeSource = { cle: cleDeDe(rang++, cleDuFlux), flux: cleDuFlux, spec, libelle, graine: roll(spec.n, spec.sides, rng) };
+      const { min, max } = plageNaturelle(spec);
+      return min === max ? min : jeter(jet);
+    };
+    const parmi = <T>(liste: readonly T[], libelle: PlayerText): T | undefined => (liste.length ? liste[flux({ n: 1, sides: liste.length }, libelle) - 1] : undefined);
+    return Object.assign(flux, { parmi });
+  };
+  // eslint-disable-next-line murs/marques -- #7589 : l'unique cast de la marque, frapper une source de dés EST le corps de métier de la porte (cf. JSDoc de `SourceDeDes`).
+  return source as SourceDeDes;
+}
+
+/** La source aux faces de la graine, les mêmes à chaque lecture : la fiche d'une entité de scène, la face d'avance d'un dé
+ *  de naissance, l'aperçu d'un plan ou d'un brouillon avant ses dés. */
+export const sourceDeLaGraine: SourceDeDes = frapperUneSource((jet) => jet.graine);
+
+/** La source aux faces tombées `faces`, le total naturel de chaque jet par sa clé, la graine pour les autres et pour une
+ *  face que son dé ne rend pas ; `jets` : les jets qu'elle a demandés, chacun une fois, à son dernier dé, dans l'ordre ;
+ *  `tombe` : sa face est de `faces`. */
+export function sourceAuxFaces(faces: ReadonlyMap<string, number>): { des: SourceDeDes; jets: () => (JetDeSource & { tombe: boolean })[] } {
+  const demandes = new Map<string, JetDeSource & { tombe: boolean }>();
+  const des = frapperUneSource((jet) => {
+    const face = faces.get(jet.cle);
+    const { min, max } = plageNaturelle(jet.spec);
+    const tombe = face !== undefined && Number.isInteger(face) && face >= min && face <= max;
+    demandes.set(jet.cle, { ...jet, tombe });
+    return tombe ? face : jet.graine;
+  });
+  return { des, jets: () => [...demandes.values()] };
+}
+
+/** La source sans dé : lève `DeSansPorte` au premier dé demandé. */
+export const sourceSansDe: SourceDeDes = frapperUneSource((jet) => { throw new DeSansPorte(jet.flux, jet.libelle); });

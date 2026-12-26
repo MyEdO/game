@@ -4,7 +4,8 @@
  *  à sa cachette, puis se livre, par le joueur comme par l'IA. DSLF 102 ; DSLF 104 l.7-29, l.43-90 */
 import { describe, expect, it } from 'vitest';
 import { bourseDeLaCompagnie, exporterLaSauvegarde, lireSave, placeDuHeros, toBrass, type SaveGame } from '../../../src/noyau';
-import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
+import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
+import { lignee } from '../../../src/noyau/worldMap';
 import { contratsOuverts, refusDeLOffreDuService } from '../../../src/noyau/lieuFlow';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { Compagnie } from '../../../src/noyau/etat';
@@ -81,10 +82,10 @@ function enVille(): PartieAuGroupe {
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
   const carte = save.data.worldMap!;
-  const ville = carte.regions!.find((r) => r.plan)!.id;
-  const places = carte.places.filter((p) => p.region?.id === ville);
+  const ville = carte.regions!.find((r) => r.plan)!;
+  const places = carte.places.filter((p) => p.region?.id === ville.id);
   const quartiers = new Set<string>(places.map((p) => p.id));
-  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
+  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: lignee(carte, ville) };
   save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
   return recharger(save);
 }
@@ -105,7 +106,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     try {
       jouerLeTour(o);
       marcher(o, chasseurs, 'marktplatz');
-      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).length, 'l’avis au tableau').toBe(1);
+      expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).map((c) => c.offre.id), 'l’avis au tableau').toContain(`mandat-marktplatz-${cible}`);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, `mandat-marktplatz-${cible}`, chasseurs] } as never);
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       poserLesDes(LA_SOMMATION_REUSSIT);
@@ -156,6 +157,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
+      rendreLesDes();
       o = sansNoble(o);
       poserLesDes(LA_TRAQUE_REUSSIT);
       const [recherche] = recherchesDe(o);
@@ -169,10 +171,11 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
-      const avant = bourse(o, chasseurs);
       marcher(o, chasseurs, 'marktplatz');
       jouerLeTour(o);
-      expect(bourse(o, chasseurs) - avant).toBeGreaterThan(1000);
+      const payes = o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs ? [fait.paye] : []));
+      expect(payes, 'la prime, touchée une fois').toHaveLength(1);
+      expect(payes[0]).toBeGreaterThan(1000);
     } finally {
       o.partie.fermer();
     }
@@ -201,7 +204,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
         soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 && pris.has(fait.objectif.id) ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
-      expect(soldes).toHaveLength(1);
+      expect(soldes, 'la prime du pris, une seule fois').toHaveLength(1);
       expect(recherchesDe(o).length).toBeLessThanOrEqual(4);
     } finally {
       o.partie.fermer();

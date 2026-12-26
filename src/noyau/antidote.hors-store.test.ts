@@ -2,7 +2,7 @@
  * L'ANTIDOTE D'UN POISON : une dose versée dans un solvant en fait l'antidote de ce poison (`verserLaDose`), que l'acte de
  * soin `remede` administre : il lève tout effet que ce poison a posé, différé compris, sur la voie retenue de son Test, en
  * combat comme hors combat.
- * Poisons et solvant de fixture. ZI 13 l.519, l.548-550 ; CRB 040 l.5
+ * Poisons et solvant de fixture. ZI 13 l.520, l.549-551 ; CRB 040 l.5
  */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -47,7 +47,7 @@ const POISONNEUR = { id: 'metier', spec: 'empoisonneur' } as const;
 const CAT: Catalogue = (() => {
   const livre = livreDe(catalogueDuJeu5e());
   return catalogueDeTest({
-    ...livre, coeur: '5e',
+    ...livre,
     'trappings.json': [...(livre['trappings.json'] ?? []),
       objet(POISON, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
       objet(AUTRE, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
@@ -114,7 +114,7 @@ describe('estUnPoison : un Test à menace de poison, au boire, sur la lame ou di
   });
 });
 
-describe('verserLaDose (ZI 13 l.548)', () => {
+describe('verserLaDose (ZI 13 l.549)', () => {
   it('offre chaque dose portée ; la dose et le solvant partent, l’antidote de ce poison naît', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's'), porte(POISON, 'p'), porte(EAU, 'e'), porte(ENDUIT, 'l')));
     const verser = gestesDeLObjet(banc.getState(), 'h', 's')!.verser!;

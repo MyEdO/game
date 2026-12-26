@@ -21,6 +21,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
@@ -184,51 +185,53 @@ export function journalRelu(o: PartieDeLHote): Ligne[] {
   return lignesSuivantes(o, journal.map((entree, i) => ({ de: 'journal', entree, heure: reperesDuJournal[i].heure })));
 }
 
-/** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
- *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
- *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de
- *  l'horloge comprises. `ecouter` reçoit chaque résultat dès qu'il tombe, la partie dans l'état qu'il laisse, comme
- *  l'`ecouter` de `jouerLaRencontre` (`EcouteDeLaRencontre`, `src/hote/rencontre.ts`). */
-function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue {
+/** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) recueille des appels joués
+ *  sur `o` : `vider` reçoit un résultat puis ses reprises de l'horloge, et cède après chacune ; `clore` en rend le coup :
+ *  le panneau `panneau`, rouvert sur la création quand un événement la demande (`panneauDesEvenements`), les lignes du
+ *  journal de chaque résultat et ces résultats. `ecouter` reçoit chaque résultat dès qu'il tombe, la partie dans l'état
+ *  qu'il laisse, comme l'`ecouter` de `jouerLaRencontre` (`EcouteDeLaRencontre`, `src/hote/rencontre.ts`). */
+function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
   const resultats: ResultatDeLAppel[] = [];
-  const recevoir = (r: ResultatDeLAppel): void => {
+  const recevoir = (r: ResultatDeLAppel): ReturnType<PartieDeLHote['jetons']['programmes']> => {
     resultats.push(r);
     ecouter?.(r);
+    return o.jetons.programmes(r);
   };
-  const apresLAppel = (r: ResultatDeLAppel): void => {
-    recevoir(r);
-    horlogeVirtuelle((id) => {
-      const repris = o.jetons.reprendre(id);
-      recevoir(repris);
-      return o.jetons.programmes(repris);
-    }, o.jetons.programmes(r)).vider();
+  function* vider(r: ResultatDeLAppel): Generator<void, void> {
+    yield* horlogeVirtuelle((id) => recevoir(o.jetons.reprendre(id)), recevoir(r)).viderParReprise();
+  }
+  const hote: HoteDuPanneau = { apresLAppel: (r) => jusquAuBout(vider(r)), roster: null };
+  const clore = (panneau: PanneauDeLHote): CoupJoue => {
+    const suivant = panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements), hote);
+    return { panneau: suivant, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
   };
-  const hote = { apresLAppel, roster: null };
-  const panneau = panneauDesEvenements(o, jouer(hote), resultats.flatMap((r) => r.evenements), hote);
-  return {
-    panneau,
-    journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)),
-    resultats,
-  };
+  return { hote, vider, clore };
 }
 
 /** Le premier refus de `resultats`, rédigé sous le catalogue de la partie de `o` ; `null` sans refus. #6853 */
-export const refusDesResultats = (o: PartieDeLHote, resultats: readonly ResultatDeLAppel[]): string | null =>
+export const refusDesResultats = (o: Pick<PartieDeLHote, 'partie'>, resultats: readonly ResultatDeLAppel[]): string | null =>
   humanizeRefus(resultats.find((r) => r.refus)?.refus ?? null, o.partie.etat().catalogue);
 
-/** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`sousLHorloge`) : rend le
+/** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`recueil`) : rend le
  *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat
  *  dès qu'il tombe. */
-export const jouerLeJeu = (o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue =>
-  sousLHorloge(o, (hote) => panneauApres(o, jeu, panneau, hote), ecouter);
+export function jouerLeJeu(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue {
+  const { hote, clore } = recueil(o, ecouter);
+  return clore(panneauApres(o, jeu, panneau, hote));
+}
 
-/** Remet à l'hôte sans stockage (`sousLHorloge`) le résultat `r` d'un appel que l'hôte a joué sur `o` hors d'un élément,
+/** Remet à l'hôte sans stockage (`recueil`) le résultat `r` d'un appel que l'hôte a joué sur `o` hors d'un élément,
  *  sous le panneau `panneau` : rend le panneau suivant et les lignes du journal que `r` et ses reprises écrivent ;
  *  `ecouter` reçoit chacun dès qu'il tombe. */
-export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue => sousLHorloge(o, (hote) => {
-  hote.apresLAppel(r);
-  return panneau;
-}, ecouter);
+export const jouerLeResultat = (...args: Parameters<typeof resultatParReprise>): CoupJoue => jusquAuBout(resultatParReprise(...args));
+
+/** `jouerLeResultat`, qui cède après chaque reprise de l'horloge : la page d'un hôte reste vivante pendant un tour du
+ *  monde. MyEdO/game#5982 */
+export function* resultatParReprise(o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): Generator<void, CoupJoue> {
+  const { vider, clore } = recueil(o, ecouter);
+  yield* vider(r);
+  return clore(panneau);
+}
 
 /** Joue sur la partie `o` le réglage `reglage` pressé aux options, persisté à `stockage` (`jouerUnReglage`), et la reprise
  *  de sa cadence quand il la change : un jeton qu'elle programme et que nul ne reprend tient l'automate arrêté

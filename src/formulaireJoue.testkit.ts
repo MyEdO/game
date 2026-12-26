@@ -22,7 +22,7 @@ import {
   varianteCourante,
   videDuNoeud,
 } from './noyau/codex/editFields';
-import { defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
+import { defDe, noeudsAuChemin, ouverts, pasDeDonnee } from './data/schemas/grammaire/descente';
 import { estFeuilleDId } from './data/schemas/grammaire/ref';
 import { CH, LIVRE, SECTION_REPETEE } from './data/schemas/source/corpusForge.testkit';
 import type { EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -35,12 +35,19 @@ import type { EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.m
  *  lecture se mémoïse par nœud (`parNoeud`). */
 export const litteralFige = parNoeud((noeud: unknown): boolean => videDuNoeud(noeud) !== undefined && (estFeuilleDId(noeud) || ouverts([noeud]).filter((n) => !estTransparent(n)).every((n) => ['literal', 'enum'].includes(defDe(n)?.type ?? ''))) && choixDuNoeud(noeud)?.length === 1);
 
-/** Les clés que fige un littéral dans la variante `valeur` au point de schéma `noeuds` : son choix les écrit. */
-function clesFigees(noeuds: readonly unknown[], valeur: unknown): string[] {
+/** Les clés que fige un littéral dans la variante `valeur` au point de schéma `noeuds` : son choix les écrit. Retenues
+ *  par nœuds et par valeur : le schéma ne change pas pendant le banc. */
+function clesFigees(noeuds: readonly unknown[], valeur: unknown): readonly string[] {
   if (!estObjet(valeur)) return [];
+  const cle = JSON.stringify([noeuds.map((n) => rangDu(n as object)), Object.keys(valeur), valeur]);
+  const lues = CLES_FIGEES.get(cle);
+  if (lues) return lues;
   const variantes = ouverts(noeuds, valeur);
-  return Object.keys(valeur).filter((cle) => variantes.some((n) => noeudsAuChemin(n, valeur, [cle]).some(litteralFige)));
+  const figees = Object.keys(valeur).filter((c) => ouverts(pasDeDonnee(variantes, c), valeur[c]).some(litteralFige));
+  CLES_FIGEES.set(cle, figees);
+  return figees;
 }
+const CLES_FIGEES = new Map<string, readonly string[]>();
 
 /** Le pas abstrait de la variante `cle` d'une union au discriminant `discriminant`. */
 export const pasDeVariante = (discriminant: string, cle: string): string => `<${discriminant}=${cle}>`;
@@ -144,8 +151,10 @@ export const champDuChemin = (noeud: unknown, donnee: unknown, chemin: readonly 
 
 /** Le champ qu'écrit une écriture au chemin `chemin` de la donnée `donnee` de nœud `noeud` : le dernier que désigne un
  *  de ses pas (`pasDuChemin`), suivi d'un `#` par rang et par clé de record ouverte qui le suivent ; `undefined` sans lui. */
-export function champEcrit(noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined {
-  const pas = pasDuChemin(noeud, donnee, chemin);
+export const champEcrit = (noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined => champDesPas(pasDuChemin(noeud, donnee, chemin), chemin);
+
+/** Le champ qu'écrit une écriture au chemin `chemin`, dont `pas` sont les pas (`champEcrit`). */
+function champDesPas(pas: readonly { champ?: string }[], chemin: readonly Segment[]): string | undefined {
   let fin = chemin.length;
   while (fin > 0 && (typeof chemin[fin - 1] === 'number' || (fin <= pas.length && pas[fin - 1].champ === undefined))) fin--;
   const champ = pas[fin - 1]?.champ;
@@ -426,9 +435,10 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   const champDe = (s: S, jeu: Jeu, chemin: readonly Segment[]): string | undefined => {
     const ancre = banc.schema(s, jeu);
     if (!ancre) return undefined;
-    const champ = champEcrit(ancre.noeud, ancre.donnee, chemin);
+    const pas = pasDuChemin(ancre.noeud, ancre.donnee, chemin);
+    const champ = champDesPas(pas, chemin);
     if (champ === undefined || banc.explorerLesUnions === undefined) return champ;
-    const parent = champEcrit(ancre.noeud, ancre.donnee, chemin.slice(0, -1));
+    const parent = champDesPas(pas.slice(0, chemin.length - 1), chemin.slice(0, -1));
     return JSON.stringify([parent, champ]);
   };
 
@@ -673,7 +683,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       if (charge !== undefined && !chargesEnCours.has(charge)) chargesLocales.add(charge);
     }
     const noeudsAuChoix = ancre ? noeudsAuChemin(ancre.noeud, ancre.donnee, chemin) : [];
-    const figeesDe = (v: unknown): string[] => {
+    const figeesDe = (v: unknown): readonly string[] => {
       const charge = chargeDe(v);
       return clesFigees(charge ? [charge] : noeudsAuChoix, v);
     };

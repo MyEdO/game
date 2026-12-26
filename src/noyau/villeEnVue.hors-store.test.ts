@@ -1,8 +1,11 @@
 /**
  * LA VILLE À GOUVERNER, EN VUE (MyEdO/game#7769) : ce que le groupe lit au conseil est ce que ses gestes jouent, refus compris ; hors d'une
- * ville gouvernée, rien. EERC 100 l.63 ; MSR 04 l.303
+ * ville gouvernée, rien. EERC 100 l.63 ; MSR 04 l.327
  */
 import { describe, expect, it } from 'vitest';
+import { withBourseMoney } from '../engine/bourse';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { Combatant } from '../engine/types';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import type { EtatDeVille } from './etat';
@@ -21,14 +24,14 @@ const CONSEIL: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [
 const SEMAINE = deJours(8);
 const AFFAIRES = { 'regler-le-guet': { echeance: 1e9 } };
 
-/** Ce que le groupe voit d'une ville à l'état `ville`, sous le gouvernement `g`, son Guet à `hommes` hommes, ses deux héros marchands en `ou`, le second au siège 1. */
-function vue(ville: EtatDeVille, compose: CompositionAuConseil = {}, { ou = A, g = CONSEIL, mySeat = 0, hommes = 10 }: { ou?: typeof A; g?: Gouvernement; mySeat?: number; hommes?: number } = {}) {
-  const party = ['mira', 'bjorn'].map((id) => ({ ...heros(id, 40, []), career: 'marchand', careerLevel: 2 }) as never);
+/** Ce que le groupe voit d'une ville à l'état `ville`, sous le gouvernement `g`, son Guet à `hommes` hommes, ses deux héros marchands en `ou`, tels que `plus` les change, le second au siège 1, sauf `seuls`. */
+function vue(ville: EtatDeVille, compose: CompositionAuConseil = {}, { ou = A, g = CONSEIL, mySeat = 0, hommes = 10, seuls = false, plus = (h) => h }: { ou?: typeof A; g?: Gouvernement; mySeat?: number; hommes?: number; seuls?: boolean; plus?: (h: Combatant) => Combatant } = {}) {
+  const party = ['mira', 'bjorn'].map((id) => plus({ ...heros(id, 40, []), career: 'marchand', careerLevel: 2 } as never) as never);
   const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(10) }, gouvernements: { [A]: g }, party }), 'ete', SEMAINE);
   return fermer(o, () => {
     jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: ou } } } as never);
     const s = o.partie.etat();
-    return villeEnVue({ ...s, villes: { [A]: ville }, net: { ...s.net, mySeat, ownership: { bjorn: 1 } } }, compose);
+    return villeEnVue({ ...s, villes: { [A]: ville }, net: { ...s.net, mySeat, ownership: { bjorn: Number(!seuls) } } }, compose);
   });
 }
 
@@ -58,7 +61,16 @@ describe('villeEnVue', () => {
     expect(dite.assis).toEqual([{ id: 'mira', nom: expect.any(String), siege: 'Les marchands' }]);
     expect(dite.vue!.choisie.voter.refus).toEqual({ motif: 'voixAcquise' });
     expect(dite.voix!.tous.map((x) => x.id)).toEqual(['heraut', 'marchands', 'mira', 'temple']);
-    expect(dite.voix!.peser.map((p) => [p.facon, p.refus])).toEqual([['charme', null], ['intimidation', null]]);
+    expect(dite.voix!.peser.map((p) => [p.facon, p.refus])).toEqual([['charme', null], ['intimidation', null], ['subornation', null], ['mensonge', null]]);
+    expect(dite.voix!.parler).toMatchObject({ facon: 'discours', contre: null, refus: { motif: 'salleAcquise' } });
+    expect(vue({ caisse: 1e6, affaires: AFFAIRES }, { issue: 'plus-d-hommes', deliberation: 'regler-le-guet' })!.voix!.parler).toMatchObject({ contre: { valeur: 35 }, refus: null });
+  });
+
+  it('à prix dit, le Suborneur qui peut payer passe devant une bourse plus grosse (LDB 11 l.63)', () => {
+    const [soudoyer] = vue({ caisse: 1e6, affaires: AFFAIRES, percees: { temple: { integrite: 'pliable', revenu: 180 } } }, { voix: 'temple', issue: 'plus-d-hommes', deliberation: 'regler-le-guet' }, {
+      seuls: true, plus: (h) => ({ ...withBourseMoney(h, { gold: h.id === 'mira' ? 11 : 10, silver: 0, brass: 0 }, idsDeTest), talents: h.id === 'mira' ? [] : [{ talentId: 'suborneur', times: 3 }] }),
+    })!.voix!.peser.filter((p) => p.facon === 'subornation');
+    expect(soudoyer).toMatchObject({ prix: 180 * 3 * 0.7, sansTest: true, refus: null, geste: { args: expect.arrayContaining(['bjorn']) } });
   });
 
   it('un siège en élection se lit avec ses voix pour et contre, avant ceux à prendre et ceux qui ne se briguent pas', () => {

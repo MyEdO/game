@@ -12,6 +12,7 @@ import {
   difficultySchema,
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
+import { surLAttaqueSchema } from '../grammaire/manoeuvreDuCoup';
 import { document } from '../grammaire/document';
 import {
   conditionSurLaVue,
@@ -39,11 +40,11 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'mouvement', 'delaiHeures'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'magic', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'mouvement', 'delaiHeures'] as const;
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
-const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
+const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour', 'surLeTrajet'];
 
 /** Les sujets que `ouverte` lit en plus de la vue de l'acteur : son Engagement, du moment ou du début de son Tour
  *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
@@ -66,7 +67,7 @@ const doc = document(
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
-    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
+    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', surLeTrajet: 'Tout le monde sous son Mouvement du tour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
     blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
@@ -86,6 +87,8 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
+    /** AA 12 l.7-30 */
+    surLAttaque: surLAttaqueSchema.optional(),
     effects: z.array(effetDeclencheDeManoeuvreSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
      *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
@@ -117,6 +120,7 @@ const doc = document(
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
     subType: { label: 'Groupe d’armes', hint: 'Spécialisation de Corps à corps du jet d’attaque' },
     damage: { label: 'Dégâts', hint: 'Dégâts de l’attaque, à défaut l’Indice du trait qui l’octroie' },
+    surLAttaque: { label: 'Sur l’attaque', hint: 'Manœuvre déclarée avant le jet d’une attaque d’arme, à la portée de son ciblage ; elle use l’effet qui l’accorde' },
     effects: { label: 'Effets déclenchés' },
     stake: { label: 'Enjeu', hint: 'Ce que la manœuvre met en jeu, collé à ses effets déclenchés' },
     rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore d’une manœuvre de zone et impact sous la vignette de son geste (`rendus.json`) ; celui d’un Souffle est celui de son Type ; vide : la vignette seule' },

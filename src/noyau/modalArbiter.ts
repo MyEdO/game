@@ -22,6 +22,7 @@ import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
+import { refusDuLieuOccupe } from './compagnies';
 import { porteurParId } from './monde/combatants';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
@@ -209,12 +210,12 @@ export const MODAL_DEFS = [
     'pendingCascade',
     // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
     ...PORTEURS_D_ETAPE,
-    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par CastModal) :
+    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par la fenêtre d'incantation) :
     'pendingCastOpposition',
   ] },
   // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`CastModal` bespoke) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
+  //  par `cascade` ci-dessus (`fenetreDIncantation`) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
   //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
   //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
   //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
@@ -264,17 +265,6 @@ export function modalHolds(s: ArbiterState): boolean {
 }
 
 /**
- * L'écran-hub de VOYAGE (`VoyageScreen`, #333) est-il la surface active ? Un voyage EN COURS (non
- * interrompu, hors recap d'arrivée), en exploration, carte fermée, hors combat → le hub plein-champ
- * HÉBERGE la cascade du jour (rendue EN SON CENTRE, `CascadeBody embedded`) au lieu d'une modale
- * flottante (le geste anti-tunnel). `ActiveModal` supprime alors la cascade flottante ; la porte de
- * consultation (Dossier navire, fiches) reste ouvrable par-dessus (règle GÉNÉRALE, pas par-écran). */
-export function voyageHubActive(s: ArbiterState): boolean {
-  return !!s.travelPlan && !s.travelPlan.interrupted && !s.travelRecap
-    && s.mode === 'exploration' && !s.worldMapOpen && !s.battle;
-}
-
-/**
  * Registre des pendings HORS-modale (#284) : pas d'entrée `MODAL_DEFS`, rendus par un ÉCRAN dédié
  * (`ScreenShell`/panneau de jeu) plutôt qu'une modale de combat — marché/butin/victoire/campagne/
  * ciblage carte… Chaque entrée déclare son OWNER coop, MÊME VOCABULAIRE que `ModalDef.owner`
@@ -304,7 +294,7 @@ export interface HorsModalDef<K extends string = string> {
 export type IssueDeFenetre = 'validation' | 'sortie';
 
 export const HORS_MODAL = [
-  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
+  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde', drive: 'sortie' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
   { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
@@ -362,6 +352,11 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
 /** Un combat fini en `issue` tient l'écran. */
 const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
 
+/** Qui ferme l'écran d'une issue sans victoire : son joueur dans une bataille entre joueurs (`BattleState.sortie`), sinon le siège
+ *  du monde. MyEdO/game#6358 */
+const porteurDeLaSortie = (s: ArbiterState): string => s.battle?.sortie?.porteur ?? WORLD_STEP_OWNER;
+const sortieFaite = (s: ArbiterState): FermetureDuJet | null => (s.battle?.sortie?.faite ? 'quorumAttendu' : null);
+
 export const SURFACES_HORS_PENDING = [
   // L'anéantissement du groupe hors combat (`partyWiped`) passe devant toute autre : rien d'autre ne se joue plus. MyEdO/game#7404
   { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
@@ -369,6 +364,8 @@ export const SURFACES_HORS_PENDING = [
   { key: 'marchand', tientLaMain: (s) => !!s.merchant, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' },
   { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'monde' },
   { key: 'document', tientLaMain: (s) => !!s.document, sortie: 'monde' },
+  // Le départ en préparation se valide en partant. MyEdO/game#5602
+  { key: 'preparatifs', tientLaMain: (s) => !!s.preparation && s.mode === 'exploration', validation: 'monde', sortie: 'monde' },
   // Montées en EXPLORATION seulement (`ui/CampaignView`) : hors de ce mode, le slot n'a pas d'écran.
   { key: 'carteDuMonde', tientLaMain: (s) => !!s.worldMapOpen && s.mode === 'exploration', sortie: 'monde' },
   { key: 'port', tientLaMain: (s) => !!s.port && s.mode === 'exploration', sortie: 'monde' },
@@ -377,14 +374,17 @@ export const SURFACES_HORS_PENDING = [
   { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'monde' },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
-  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && s.screen !== 'massBattle' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },
+  {
+    key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && s.screen !== 'massBattle' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde',
+    sortieFermee: ({ compagnies, compagnieDuGroupe }) => (compagnies && compagnieDuGroupe !== undefined && refusDuLieuOccupe({ compagnies }, compagnieDuGroupe) ? 'lieuOccupe' : null),
+  },
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
   // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08).
   { key: 'repli', tientLaMain: (s) => combatFini(s, 'defaite', 'fuite') && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
+  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
   // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {

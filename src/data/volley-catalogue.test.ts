@@ -49,7 +49,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
     expect(r[0].ammo?.label).toBe('Boulet');
   });
 
-  it('Perforante de la munition perce le Blindage de la Coque (MDG 12 l.232)', () => {
+  it('Perforante de la munition perce le Blindage de la Coque (MDG 12 l.234)', () => {
     const armored = () => navire(90, 4);
     const plain = volee([poste(['g1'], 14, [], 'baliste')], armored(), 3, true, [gunner('g1')], 34);
     const perf = gunner('g1', { items: [{ uid: 'p', trappingId: 'carreau-de-baliste', label: 'Carreau', kind: 'ammo', subType: 'munition-de-siege', damage: { flat: 0, plusBF: false }, qualities: [{ id: 'perforante' }], qty: 5 } as never] });

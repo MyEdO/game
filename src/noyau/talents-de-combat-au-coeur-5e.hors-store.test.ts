@@ -34,6 +34,7 @@ import { vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { desDe } from '../engine/dice.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const CRB = { book: 'core-rulebook-5e', page: 1 };
 const talent = (id: string, combat: object, test: object | null = null) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: CRB, max: 1, test, combat });
@@ -81,7 +82,7 @@ const coup = (touche: boolean, over: Partial<AttackResult> = {}): AttackResult =
   damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
   issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21), ...over,
 });
-const frapper = (a: Combatant, d: Combatant, res: AttackResult, arme: Weapon = vif(a).weapons[0]): void => { applyAttackResult(banc.getState, banc.setState, vif(a), vif(d), arme, res); };
+const frapper = (a: Combatant, d: Combatant, res: AttackResult, arme: Weapon = vif(a).weapons[0]): void => { applyAttackResult(banc.getState, banc.setState, vif(a), vif(d), arme, res, { suite: { passe: PASSE } }); };
 
 describe('Dirty Fighting : le coup bas (CRB 021 l.191)', () => {
   const offre = (c: Combatant) => {

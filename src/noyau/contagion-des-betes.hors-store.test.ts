@@ -12,6 +12,7 @@ import { sleepParty } from './restFlow';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import { contractDisease, type Disease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { campaignStart } from '../engine/clock';
 import type { Possession } from '../engine/possession';
@@ -108,10 +109,10 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
   it('exposée par l’op `exposeDisease` contre un adversaire corrompu : contraction du héros et de la bête, Corruption du héros seul ; l’échec reste au corps de la bête', () => {
     const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
     const { b } = enRencontre(adverse, (c) => applyOps(c, [{ op: 'exposeDisease', disease: { id: MALADIE } }], ops));
-    openCombatEndCascade(b.getState, b.setState);
+    openCombatEndCascade(b.getState, b.setState, 'victoire');
     expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'corruptionDeFinDeCombat:h1']);
     resoudre(b, ECHEC);
-    finishCombatEnd(b.getState, b.setState);
+    finishCombatEnd(b.getState, b.setState, 'victoire');
     expect(maladies(b, 'chien')).toEqual([MALADIE]);
   });
 
@@ -125,16 +126,16 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
       c.tookCriticalThisFight = true;
       if (panser) applyOps(c, [{ op: 'preventInfection' }], ops);
     });
-    openCombatEndCascade(b.getState, b.setState);
+    openCombatEndCascade(b.getState, b.setState, 'victoire');
     expect(etapesDeFin(b)).toEqual(attendu);
   });
 });
 
 describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () => {
   it('guérie d’une maladie à immunité par l’entretien quotidien, sa projection n’en doit plus la contraction', () => {
-    const active = contractDisease(IMMUNISANTE, { incubation: 0, duration: 1 }, CATALOGUE)!;
+    const active = contractDisease(IMMUNISANTE, { incubation: 'instant', duration: enJours(1) }, CATALOGUE)!;
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1')], possessions: [bete('chien', 'h1', [active])] } });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 2, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
     expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, CATALOGUE)).toEqual({ tests: [], aTirer: [] });
@@ -180,7 +181,7 @@ describe('la bête en voyage terrestre avec un porteur contagieux (LDB 20 l.206 
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { gameTime: campaignStart(CATALOGUE) } });
     const get = b.getState;
     const porteur = heros('h1');
-    porteur.diseases = [contractDisease(CONTAGIEUSE, { incubation: 0, duration: 10 }, CATALOGUE)!];
+    porteur.diseases = [contractDisease(CONTAGIEUSE, { incubation: 'instant', duration: enJours(10) }, CATALOGUE)!];
     get().fixerLeGroupe([porteur]);
     const identite = { type: 'projet', id: 'route-de-la-contagion', label: 'Route de la contagion', versionContenu: 1, maison: 'Banc de voyage.' } as const;
     const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));

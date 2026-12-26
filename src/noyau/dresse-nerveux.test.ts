@@ -8,6 +8,7 @@ import { creatureToCombatant } from './monde/spawn';
 import { findCreatureById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * Dressé × Nerveux (LDB 85) — Phase 2 du chantier « Dressé en traits de 1re classe ». Le Trait Nerveux
@@ -101,10 +102,10 @@ describe('Bestiaire — une monture Dressé (Guerre) réelle est exemptée des b
     const traitIds = (def.traits ?? []).map((t) => (typeof t === 'string' ? t : t.id));
     // Ne tester que si le profil porte bien Nerveux + Dressé (Guerre).
     if (!traitIds.includes('nerveux') || !traitIds.includes('dresse-guerre')) return;
-    const noise = creatureToCombatant(def, 'm1', { x: 0, y: 0 });
+    const noise = creatureToCombatant(def, 'm1', sourceDeLaGraine, { x: 0, y: 0 });
     startle(noise, 'noise');
     expect(hasCondition(noise, COND.brise)).toBe(false);
-    const magic = creatureToCombatant(def, 'm2', { x: 0, y: 0 });
+    const magic = creatureToCombatant(def, 'm2', sourceDeLaGraine, { x: 0, y: 0 });
     startle(magic, 'magic');
     expect(stacks(magic, COND.brise)).toBe(3);
   });

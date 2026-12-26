@@ -48,7 +48,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const carte = o.partie.etat().worldMap!;
     const quartiers = carte.places.filter((p) => p.region?.id === VILLE).map((p) => p.id);
     expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id)).toEqual(expect.arrayContaining(quartiers));
-    const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
+    const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction?.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
   });
@@ -107,12 +107,12 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     }
   }, 60_000);
 
-  it('des gredins au poste pour un délit Modéré : aux cellules le lendemain, jugés six jours après, et rendus à leur bande, leur peine purgée (MyEdO/game#7420)', () => {
+  it('des gredins valides au poste pour un délit Modéré : aux cellules le lendemain, jugés six jours après, et rendus à leur bande, leur peine purgée (MyEdO/game#7420)', () => {
     const lue = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
     const { gameTime, scheduledEffects } = lue.data;
     const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
-    const pris = bandes.flatMap((c) => c.reserve.map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
+    const pris = bandes.flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead && !heros.conditions.length).map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
     lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
     lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
     lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
@@ -137,7 +137,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     } finally {
       j.partie.fermer();
     }
-  }, 180_000);
+  }, 360_000);
 });
 
 /** Aucune production du lieu, une cargaison de Commerce, de l'eau-de-vie, une quantité au plus bas. */

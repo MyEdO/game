@@ -7,8 +7,8 @@ import { ligneDeListe, puce } from './listes';
 
 /** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` (communs ou par clé) et sa clé
  *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de 46. */
-export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
-  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
+export const segments = (options: (readonly [string, string, (string | null)?, string?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
+  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus, detail]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ' disabled' : ''}${refus || detail ? ` data-bulle="${esc([detail, refus].filter(Boolean).join('\n'))}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
  *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */
@@ -60,8 +60,15 @@ export interface Entree { cle: string; nom: string; precision?: string; attrs?: 
  *  entrées. Une liste plate est une branche d'un seul niveau. MyEdO/game#5814 */
 export interface Branche { groupes?: Groupe[]; entrees?: Entree[] }
 export interface Groupe extends Branche { nom: string }
-/** Le texte qu'un filtre compare : en minuscules, sans accents. */
-export const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** Le texte qu'un filtre compare : en minuscules, sans accents ni ligatures. */
+export const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const MOTS_DE_LIAISON: ReadonlySet<string> = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'un', 'une']);
+/** Les mots que cherche la saisie `s`, comme `pourLeFiltre` les lit : ses mots de liaison ne comptent que seuls. */
+export function motsDuFiltre(s: string): string[] {
+  const mots = pourLeFiltre(s).split(/[\s'’]+/).filter(Boolean);
+  const pleins = mots.filter((m) => !MOTS_DE_LIAISON.has(m));
+  return pleins.length ? pleins : mots;
+}
 /** L'entrée de clé `cle` dans `b`, et le chemin de ses groupes, rang par rang. */
 function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Entree; chemin: number[] } | undefined {
   const entree = b.entrees?.find((e) => e.cle === cle);
@@ -129,7 +136,7 @@ function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Ent
 }
 /** Les lignes de la colonne `col` : les groupes puis les entrées de sa branche, ou les résultats du filtre. */
 function lignes(d: Deroulee, col: number): LigneDeLaListe[] {
-  if (d.filtre) return aPlat(d.arbre, pourLeFiltre(d.filtre).split(/\s+/).filter(Boolean)).slice(0, RESULTATS);
+  if (d.filtre) return aPlat(d.arbre, motsDuFiltre(d.filtre)).slice(0, RESULTATS);
   const b = branches(d)[col];
   return [...(b.groupes ?? []).map((groupe) => ({ groupe })), ...(b.entrees ?? []).map((entree) => ({ entree, chemin: '' }))];
 }
@@ -304,7 +311,7 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
  *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Sous 700 px,
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Le doigt ne survole rien. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
  *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
@@ -340,7 +347,10 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
     const bouton = cible.closest<HTMLElement>('.deroulant button[data-k]');
     if (bouton) choisirLe(liste, bouton);
   }, true);
+  let auDoigt = false;
+  document.addEventListener('pointerover', (ev) => { auDoigt = ev.pointerType === 'touch'; }, true);
   document.addEventListener('mouseover', (ev) => {
+    if (auDoigt) return;
     const l = (ev.target as Element).closest?.<HTMLElement>('.deroulant [data-ligne]');
     if (!deroulee || !l || listeDe(l) !== deroulee.liste) return;
     const col = Number(l.dataset.col);

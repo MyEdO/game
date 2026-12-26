@@ -30,6 +30,7 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
@@ -107,6 +108,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
   type DonPrive = Extract<GameOp, { op: 'giveTrapping' }>;
   const { a, b, attendu, objet, variante, racine, racineEtrangere, refus } =
     cataloguesDApparenceDObjetDeTest((apparences, trappings) => catalogueDeTest({
+      'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
       'apparences.json': apparences,
       'trappings.json': trappings,
       'reglesOptionnelles.json': catalogueDuBanc()['reglesOptionnelles.json'],
@@ -276,7 +278,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const objetsDeZone = () => porteur.items?.filter((it) => it.trappingId === LAME_CAMPAGNE);
     expect(porteur.pos).toBeDefined();
 
-    applyZoneCrossings(banc.getState, banc.setState, porteur, [porteur.pos!]);
+    applyZoneCrossings(banc.getState, banc.setState, porteur, porteur.pos!, [porteur.pos!]);
     expect(objetsDeZone()).toHaveLength(1);
     emitCombatEvent('onRoundEnd', {
       get: banc.getState, set: banc.setState, battle, sink: () => undefined,

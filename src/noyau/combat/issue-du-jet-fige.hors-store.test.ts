@@ -15,6 +15,7 @@ import { draineEtapes } from '../cascade.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { startGrapple } from '../combatFlow';
 import { emptyScene } from '../monde/scene';
+import { PASSE } from '../laissezPasser.testkit';
 
 const ELAN = 'elan-de-fixture';
 const CAT = catalogueAvec({
@@ -49,7 +50,7 @@ const OPPOSITIONS: [string, (adverse: number) => Combatant][] = [
   ['Au contact', (adverse) => { const { h, e } = duel(); h.weapons = [{ ...MELEE, reach: 'Longue' }]; lesDesA(5, adverse, () => g().ouvrirLAuContact('e')); return e; }],
   ['Empoignade', (adverse) => {
     const { h, e } = duel({ conditions: [{ id: 'empetre', value: 1 }] });
-    lesDesA(5, adverse, () => startGrapple(g, banc.setState, h, e));
+    lesDesA(5, adverse, () => startGrapple(g, banc.setState, PASSE, h, e));
     return e;
   }],
 ];

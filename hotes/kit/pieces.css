@@ -19,7 +19,10 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .panneau-de-pieces .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
 .panneau-de-pieces .trois.auto{grid-template-columns:repeat(3,auto)}
-.panneau-de-pieces [data-place="choix/rangee-2"]:has(.trois.auto>:nth-child(4))~[data-place="choix/rangee-3"]{margin-top:28px}
+.panneau-de-pieces :is(.trois,.deux)>.ligne-ecrite{min-width:0;margin-top:0}
+.panneau-de-pieces .trois.auto:has(>.ligne-ecrite){display:flex}
+.panneau-de-pieces .trois.auto>.ligne-ecrite{flex:1}
+.panneau-de-pieces :is(.trois,.deux)>.ligne-ecrite>.liste-a-choisir>.tete{height:26px;margin-top:0;align-items:center;padding-block:0}
 .panneau-de-pieces :is(.rub+.lignes,.rub+.deux,.rub+.trois){margin-top:3px}
 .panneau-de-pieces :is(.lignes+.rub,.deux+.rub,.trois+.rub,.tire+.rub){margin-top:10px}
 .panneau-de-pieces .tete-l>.plaque{flex:none}
@@ -91,7 +94,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
    dit tant que rien n'est choisi ; le filigrane à son pied */
 .page-c{display:flex;flex-direction:column;align-items:center;height:100%}
 .page-c>*{flex:none}
-.page-c>.titre{text-align:center;max-width:100%;overflow:hidden}
+.page-c>.titre{text-align:center;max-width:100%;line-height:32px;margin:-3px 0 -1px;white-space:normal;text-wrap:balance}
 .page-c>.sous-titre{white-space:nowrap}
 .page-c>:is(.pills,.tete-l,.lignes){align-self:stretch}
 .page-c>.glose{margin:6px 0 0;align-self:stretch;text-align:center}
@@ -154,7 +157,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .physique .mesure{display:flex;align-items:center;gap:11px}
 .physique .mesure>.libelle-valeur{flex:1;min-width:0}
 .ligne-ecrite{align-self:stretch;margin-top:9px}
-.ligne-ecrite>[data-saisie="saisieTexte"],.ligne-ecrite>.liste-a-choisir>.tete{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:var(--encre-9);white-space:nowrap;overflow:hidden}
+.ligne-ecrite>[data-saisie="saisieTexte"],.ligne-ecrite>.liste-a-choisir>.tete{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:var(--encre-9);white-space:nowrap;overflow:clip}
 .ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"],.ligne-ecrite:focus-within>.liste-a-choisir>.tete{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
 .ligne-ecrite svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
 .ligne-ecrite .champ{flex:1;min-width:0;font:inherit}
@@ -214,7 +217,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
   .ligne-de-liste:has(>.pas.clous)>.n{flex:1 1 calc(100% - 48px)}
   .ligne-de-liste:has(>.champ)>.n{flex:1 1 calc(100% - 60px);max-width:100%}
   .ligne-de-liste:has(>:is(.pas.clous,.champ))>.n:first-child{flex-basis:100%}
-  .ligne-de-liste:has(>:is(.pas.clous,.champ))>:is(.n+:not(.pas:empty),.n+.pas:empty+*,.liste-a-choisir+.champ){margin-left:auto}
+  .ligne-de-liste:has(>:is(.n,.liste-a-choisir)):has(>:is(.pas.clous,.champ)){justify-content:flex-end}
   .ligne-de-liste.ligne-de-liste:has(>.champ)>.liste-a-choisir{flex:1 1 calc(100% - 160px)}
   .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
   .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child)>.n{flex:1 0 auto;max-width:100%}

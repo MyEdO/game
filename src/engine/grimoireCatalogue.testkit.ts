@@ -23,17 +23,14 @@ const sort = (id: string, family: Sort['family'], ecole: string, subType: string
   cn: family === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
 });
 
-/** Le prix des Sorts des Talents de Magie mineure et des Arcanes. LDB 10 l.680-686, l.714 */
-const PRIX: Partial<Record<CastingKind, NonNullable<Talent['combat']>['prixDesSorts']>> = {
-  mineure: { base: 50, bandeDe: 'force-mentale', premiereBandeIncluse: true }, arcane: { base: 100, bandeDe: 'intelligence' },
-};
+type Bareme = NonNullable<NonNullable<Talent['combat']>['apprentissage']>;
 
-const talent = (id: string, label: string, castingKind: CastingKind, specsSource?: Talent['specsSource']): Talent => ({
-  id, type: 'talents', label, source: SOURCE, max: null, test: null, combat: { castingKind, ...(PRIX[castingKind] ? { prixDesSorts: PRIX[castingKind] } : {}) }, specsSource,
+const talent = (id: string, label: string, castingKind: CastingKind, specsSource?: Talent['specsSource'], apprentissage?: Bareme): Talent => ({
+  id, type: 'talents', label, source: SOURCE, max: null, test: null, combat: { castingKind, ...(apprentissage ? { apprentissage } : {}) }, specsSource,
 });
 
 const culte = (id: string, label: string, { blessings = [], miracles = [], chaosSpells }: Partial<Dieu>): Dieu =>
-  ({ id, type: 'gods', label, blessings, miracles, chaosSpells });
+  ({ id, type: 'gods', label, blessings, miracles, chaosSpells, associatedSkills: ['priere'] });
 
 const SHALLYA = culte('shallya', 'Shallya de test', {
   blessings: [
@@ -55,11 +52,11 @@ const SLAANESH = culte('slaanesh', 'Slaanesh de test', { chaosSpells: ['consente
 
 const LIVRE: LivreDeTest = {
   'talents.json': [
-    talent(TALENT_MINEUR, 'Magie mineure', 'mineure'),
-    talent('magie-des-arcanes', 'Arcane de test', 'arcane', 'arcaneDomains'),
-    talent('invocation', 'Invocation de test', 'invocation', 'cultMiracles'),
+    talent(TALENT_MINEUR, 'Magie mineure', 'mineure', undefined, { offerts: { bonusOf: 'force-mentale' }, cout: 50, pas: 50, tranche: { bonusOf: 'force-mentale' } }),
+    talent('magie-des-arcanes', 'Arcane de test', 'arcane', 'arcaneDomains', { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } }),
+    talent('invocation', 'Invocation de test', 'invocation', 'cultMiracles', { offerts: 1, cout: 100, pas: 100, tranche: 1 }),
     talent('beni', 'Béni de test', 'beni', 'cultBlessings'),
-    talent('magie-du-chaos', 'Magie du Chaos de test', 'chaos', 'cultChaos'),
+    talent('magie-du-chaos', 'Magie du Chaos de test', 'chaos', 'cultChaos', { offerts: 1, cout: 100, pas: 0, tranche: 1, unePrise: true, corruption: 1 }),
   ],
   'gods.json': [SHALLYA, SIGMAR, ULRIC, TAAL, TZEENTCH, NURGLE, SLAANESH],
   'groups.json': [{ id: 'skaven', type: 'groups', label: 'Skaven de test', race: true, pettySpells: [idDeFixture('spell', SORT_MINEUR_PROPRE)] }],

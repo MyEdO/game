@@ -1,8 +1,9 @@
 import { nommerChamps } from '../grammaire/meta';
-/** CRB 115 l.206-226 ; LDB 85 l.358-362 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 */
+/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 12 l.27-35 ; LDB 15 l.12 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';
+import { blessuresDeTailleSchema } from '../grammaire/blessuresDeTaille';
 import { degatsDeTailleSchema } from '../grammaire/degatsDeTaille';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { marquerCollection, marqueDeRecord } from '../grammaire/collection-cle';
@@ -31,7 +32,7 @@ const sizeTable = nommerChamps(z.strictObject({
 });
 
 /** Les champs qu'une variante de cœur republie. MyEdO/game#6741 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'degatsDeTaille'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'blessures', 'degatsDeTaille'] as const;
 
 const doc = document(
   'sizes',
@@ -42,6 +43,8 @@ const doc = document(
     compteAuSurnombre: z.record(sizeCategorySchema, z.number().int().min(1)),
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
+    /** LDB 85 l.391-401 ; CRB 115 l.262-272 */
+    blessures: blessuresDeTailleSchema,
     /** Absent : la Taille n'ajoute aucun Dégât. LDB 85 l.358-362 ; CRB 115 l.218-226 */
     degatsDeTaille: degatsDeTailleSchema.optional(),
     /** Absent : aucune Taille n'a de corps sur une scène au déplacement libre. LDB 15 l.12 */
@@ -62,6 +65,7 @@ const doc = document(
       label: "Côté d'empreinte",
       hint: 'Côté par défaut de l’empreinte de grille de cette Taille (barre chiffrée maison : le LDB ne donne que « 2, 4 ou même plus »)',
     },
+    blessures: { label: 'Blessures de Taille', hint: 'Les Blessures de base d’un être de cette Taille' },
     degatsDeTaille: { label: 'Dégâts de Taille', hint: 'Ce que la Taille du frappeur ajoute à ses Dégâts de mêlée' },
     rayonM: { label: 'Rayon du corps', hint: 'En mètres, sur une scène au déplacement libre (barre chiffrée maison)' },
     valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },

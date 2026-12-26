@@ -31,6 +31,48 @@
 
 ## Tests d'équipage : mécanisme général
 
+### Règle
+
+#### Tests d'équipage › Faire un Test d'équipage
+
+**Sur un grand navire.** À la place d'un Test seul, chacun fait le Test de son rôle, et on additionne les DR. (MDG 14 l.9, MDG 14 l.13)
+
+**Réussi** si le total fait 1 DR ou plus. À 0, le MJ choisit. (MDG 14 l.13)
+
+**Rôle essentiel.** Le MJ peut en désigner un : ses DR comptent double, en bien comme en mal. (MDG 14 l.19)
+
+| Rôle | Compétence |
+|---|---|
+| Capitaine | Commandement |
+| Timonier | Voile |
+| Vigie | Perception |
+| Mousse | = |
+| Navigateur | Orientation |
+| Artilleur | Projectiles (Poudre noire) |
+| Cuisinier | Métier (Cuisinier) |
+| Chirurgien | = |
+| Chansonnier | Divertissement (Chant) |
+
+(MDG 14 l.21-32)
+
+**Un rôle qui ne sert pas au Test.** Tu peux aider comme Mousse. (MDG 14 l.15)
+
+#### Tests d'équipage › Qui lance les dés
+
+**Le joueur** lance pour tous ceux qui tiennent son rôle. À plusieurs personnages dans un même rôle, chacun lance. (MDG 14 l.37)
+
+**Un PNJ** lance seulement si personne d'autre ne tient le rôle, s'il compte dans l'histoire, s'il est meilleur que vous, ou si vous lui laissez la place. (MDG 14 l.39, MDG 14 l.41-43)
+
+**Un saboteur** ne lance pas. Le MJ retire 1 à 5 DR au Test selon ce qu'il fait. (MDG 14 l.45, MDG 14 l.47)
+
+#### Tests d'équipage › Il manque du monde
+
+**Deux rôles pour une personne.** Elle fait les deux jets, avec 2 crans de Difficulté en plus. (MDG 14 l.53)
+
+**Moins que l'équipage minimum.** −2 DR au Test d'équipage, et jamais mieux qu'un Succès Minime. Sur un grand navire, −2 DR par tranche de 10 % qui manque. (MDG 14 l.55)
+
+### Preuves
+
 **Synthèse.** Pour un grand vaisseau, au lieu de Tests individuels, on fait des **Tests d'équipage** : plusieurs
 Personnages tenant des **rôles** contribuent, **chacun fait SON Test, tous les DR sont additionnés**. **Total ≥ 1
 DR = succès** (le MJ peut accepter 0). Le MJ peut donner des bonus/pénalités en masse. Un rôle peut être déclaré
@@ -63,8 +105,8 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 
 **État du code.** ✅ somme des DR, essentiel ×2, Moral, « un jet par poste » (PJ + 1 marin représentant).
 ✅ **Manque de bras** : cumul 2 rôles = +2 crans (`crewActed` + `easeDifficulty(-2)`) ET sous-effectif d'équipage
-sous le (É) de la propulsion du jour (`MDG 12 l.41`), −2 DR et plafond Succès Minime, une fois pour un petit
-équipage (Taille Petite à Moyenne, `MDG 12 l.303`), par tranche de 10 % manquante pour un grand navire ; le navire de
+sous le (É) de la propulsion du jour (`MDG 12 l.43`), −2 DR et plafond Succès Minime, une fois pour un petit
+équipage (Taille Petite à Moyenne, `MDG 12 l.305`), par tranche de 10 % manquante pour un grand navire ; le navire de
 campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
 d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests de manœuvre/batterie via `maneuverCrewTotal` et aux Tests d'équipage de VOYAGE via la cascade).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle
@@ -74,6 +116,33 @@ optionnelle (`equipage-zero-dr-succes`). ✅ saboteur −1 à −5 DR (`shipSabo
 ---
 
 ## Tests d'équipage : les types et leur rôle essentiel
+
+### Règle
+
+#### Tests d'équipage › Quel Test, avec quels rôles
+
+| Le Test | Rôle essentiel | Aussi |
+|---|---|---|
+| Avancer | Capitaine | Chansonnier, Mousse, Navigateur, Timonier |
+| Poursuivre ou fuir | Mousse | Capitaine, Chansonnier, Navigateur, Timonier |
+| Manœuvrer | Timonier | Capitaine, Chansonnier, Mousse, Navigateur |
+| Voir un danger, une terre, un phare | Vigie | Chansonnier, Mousse, Navigateur, Timonier |
+| Garder le cap | Navigateur | Capitaine, Mousse, Timonier, Vigie |
+| Affaler les voiles | = | Capitaine, Chansonnier, Timonier, Vigie |
+| Chasser les rats | Mousse | Capitaine, Chansonnier, Timonier, Vigie |
+| Rude épreuve | = | Chansonnier, Chirurgien, Mousse, Navigateur |
+| Réparer | Mousse | Capitaine, Chansonnier, Navigateur, Timonier |
+| Tirer une bordée | Artilleur | Capitaine, Chansonnier, Mousse, Timonier |
+
+(MDG 14 l.65, MDG 14 l.71, MDG 14 l.78, MDG 14 l.84, MDG 14 l.90, MDG 14 l.96, MDG 14 l.104, MDG 14 l.114, MDG 14 l.124, MDG 14 l.130)
+
+**Chasser les rats.** Test étendu, 1d10 heures par Test. Un nid demande 10 DR à (+0). Un chat ou un petit chien féroce donne +1 DR. Un Ratier prend le rôle essentiel, avec Projectiles (Fronde). (MDG 14 l.100, MDG 14 l.102)
+
+**Rude épreuve.** Quand la terre est loin depuis trop longtemps, ou que la faim, la maladie ou la peur gagnent. Chaque DR négatif au total retire 1 au Moral. (MDG 14 l.108, MDG 14 l.110)
+
+**Réparer.** Remplace n'importe quel Test de réparation, avec −2 DR si personne n'a le Métier voulu. (MDG 14 l.120, MDG 14 l.122)
+
+### Preuves
 
 **Synthèse.** Chaque situation a son type, qui définit les rôles pertinents (italique RAW = **essentiel**). Tous
 partagent le pool **Capitaine / Chansonnier / Mousse / Navigateur / Timonier / Vigie / Artilleur**.
@@ -145,7 +214,7 @@ M ≤ 3 subit des pénalités de Poursuite (M3 = −1 DR, M2 = −2, M1 = −3, 
 
 **Sources RAW.** `MDG 13 l.119` (Test de Manœuvre = Navigation + Man) · `LDB 12 l.11` (Test individuel : le d100
 décide) · `MDG 14 l.13`, `l.76` (Test d'équipage : total ≥ 1 DR, Man compris) · `MDG 13 l.376` (Test de Navigation pour le Mouvement) ·
-`MDG 13 l.378-399` (Progression) · `MDG 12 l.92/94` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
+`MDG 13 l.378-399` (Progression) · `MDG 12 l.94/96` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalman-uvre-navigation-du-navire)
 
@@ -156,7 +225,7 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 
 ## Stats de coque (E, B, Contenance, Man)
 
-**Synthèse.** Profil de navire (`MDG 12 l.85`) : **Voiles M(É)**, **Avirons M(É)**, **Man**, **Taille**, **E**,
+**Synthèse.** Profil de navire (`MDG 12 l.87`) : **Voiles M(É)**, **Avirons M(É)**, **Man**, **Taille**, **E**,
 **B**, **Contenance**, Traits/Améliorations.
 - **Endurance (E)** : le **premier chiffre = BE**, **déduit de TOUS les Dégâts** avant de les appliquer aux Blessures.
 - **Blessures (B)** : combien de Dégâts la coque encaisse. Le **chiffre des dizaines des Blessures COURANTES = BB**
@@ -176,7 +245,7 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Code** : `le-carroburg` (`src/data/vehicles.json`). Son profil maritime, que le livre n'imprime pas, est une valeur maison
   écrite à l'entrée.
 
-**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
+**Sources RAW.** `MDG 12 l.56-79` · `l.87` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
 `src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire).
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
@@ -187,7 +256,7 @@ tableau Taille-vs-corps-à-corps (`MDG 13 l.616-637`).
 
 ## Artillerie : pièces et munitions
 
-**Synthèse.** Pièces d'artillerie (`MDG 12 l.401-407`). Le `+N` des Dégâts = **N + SL** (notation des armes à
+**Synthèse.** Pièces d'artillerie (`MDG 12 l.403-409`). Le `+N` des Dégâts = **N + SL** (notation des armes à
 distance ; le SL/DR du jet de touche s'ajoute).
 
 | Pièce | Portée | Dégâts | Atouts / Défauts |
@@ -199,7 +268,7 @@ distance ; le SL/DR du jet de touche s'ajoute).
 | Mortier | 100 | – | Arme d'équipe 3, **Recharge 4** |
 | **Pierrier** | 30 | **+14** | Dangereuse, **Recharge 4** (— **pas Arme d'équipe : solo**) |
 
-**Munitions** (`MDG 12 l.410-424`) — façonnent Dégâts + Atouts : Canon **boulet** (Explosion 2, Percutante),
+**Munitions** (`MDG 12 l.412-426`) — façonnent Dégâts + Atouts : Canon **boulet** (Explosion 2, Percutante),
 **mitraille** (−5 Dégâts, Tir de zone 5) ; Pierrier **balles** (+1, Empaleuse, Perforante, Tir de zone 3). **Tir
 de zone (Indice)** (`l.466-472`) : Bout portant → +Indice aux Dégâts ; Courte-Longue → touche +Indice cibles
 proches ; Extrême → −Indice Dégâts.
@@ -217,7 +286,7 @@ proches ; Extrême → −Indice Dégâts.
 - **Code** : `canon-petit-eer` et `pierrier-eer` (`src/data/siege-engines.json`). Prix, Disponibilité et munitions, que le livre
   n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 10 l.189`, `l.193`), valeur maison. L'armement de bord se pose en scène.
 
-**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone) · `EER 066 l.91-100`
+**Sources RAW.** `MDG 12 l.403-409` (pièces) · `l.412-426` (munitions) · `l.468-474` (Tir de zone) · `EER 066 l.91-100`
 (pièces du *Carroburg*).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalartillerie-pieces-et-munitions)
@@ -234,7 +303,7 @@ picker de munition par poste + approvisionnement des navires.
 
 **Synthèse.** Une **Arme d'équipe (N)** ne fonctionne qu'avec **N servants** (tous doivent avoir **Projectiles**
 adapté) ; ils en **nomment un** pour faire le jet. Des servants en plus n'aident pas au tir (mais déplacent/
-compensent les pertes). **Sous-effectif** (`MDG 12 l.448-458`), pénalités **cumulatives** :
+compensent les pertes). **Sous-effectif** (`MDG 12 l.450-460`), pénalités **cumulatives** :
 
 | Servants présents | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |
 |---|---|---|---|
@@ -246,7 +315,7 @@ Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Proje
 une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`l.462`). **Incident** sur une
 Arme d'équipe → **tous les servants** sont touchés (`l.464`).
 
-**Sources RAW.** `MDG 12 l.440-464`. **Citation** `l.458` : « les pénalités… sont **cumulatives**… Arme d'équipe
+**Sources RAW.** `MDG 12 l.442-466`. **Citation** `l.460` : « les pénalités… sont **cumulatives**… Arme d'équipe
 4 maniée par une seule personne voit son temps de recharge doublé et reçoit *Imprécise* et *Dangereuse*. »
 
 **Voir aussi.** [Tir de batterie](#tir-de-batterie-la-bordée) · [`combat.md`](combat.md) (Imprécise = −1 DR ;
@@ -257,13 +326,23 @@ Dangereuse = Incident).
 **État du code.** ✅ (R1) `resolveVolley` dérive l'arme effective de chaque pièce via `crewedFireWeapon(item,
 servantsPrésents)` (exposés non-incapacités) AVANT le calcul de Dégâts → un Canon moyen (Arme d'équipe 3) à 1 servant
 tire en Recharge ×2 + Imprécise (−1 DR via `attackDRAdjust`). ✅ **Recharge = Test étendu de Projectiles + Soutien**
-(LDB 62 l.333 / MDG 12 l.462) : `progresDeRecharge` (cumul de DR vers la Recharge N bakée au pending, ×2 en sous-effectif) + `soutienDetail` GÉNÉRIQUE (un servant
+(LDB 62 l.333 / MDG 12 l.464) : `progresDeRecharge` (cumul de DR vers la Recharge N bakée au pending, ×2 en sous-effectif) + `soutienDetail` GÉNÉRIQUE (un servant
 prête +10) → action « Recharger la pièce » du navire (`rechargerLArme`, le verbe de l'arme portée), état `loaded`/`reloadProgress` sur le POSTE, reset
 si interrompu. ⬜ Incident de tir (Dangereuse) noté hors périmètre.
 
 ---
 
 ## Tir de batterie (la bordée)
+
+### Règle
+
+#### Tirer › Lâcher une bordée
+
+**Un seul Test d'équipage de Tir de batterie.** Son total de DR vaut pour toutes les pièces tournées vers l'ennemi, bon ou mauvais. (MDG 14 l.128)
+
+**Les rôles.** Artilleur, qui compte double, et Capitaine, Chansonnier, Mousse, Timonier. (MDG 14 l.19, MDG 14 l.130)
+
+### Preuves
 
 **Synthèse.** **Procédure complète.** **(1) Prérequis** : un ennemi à portée, dans un **arc** où le navire a des
 pièces tournées vers lui ; chaque pièce est **servie** (Arme d'équipe N) et **chargée** (pas en cours de Recharge).
@@ -310,12 +389,12 @@ individuel ET la bordée :
 - **Explosion (Indice)** (`LDB 62 p.298`) : « **Tous les Personnages situés à *Indice* mètres du point cible frappé
   subissent DR + Dégâts d'arme et gagnent tous les États infligés par l'arme.** » → DR+Dégâts (déjà calculés) +
   propagation des États par le chemin GÉNÉRIQUE `onHit` (`fireTriggers`).
-- **Tir de zone (Indice)** (`MDG 12 l.466-472`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
+- **Tir de zone (Indice)** (`MDG 12 l.468-474`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
   Longue** → la cible + les **Indice cibles visibles les plus proches** ; **Extrême** → idem mais **−Indice aux
   Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `echelleDe`.
   « Visibles » = Ligne de Vue dégagée depuis le TIREUR (`cibleDegagee`, fumée comprise). Le rayon se mesure depuis
   la cible : la définition d'AA (`AA 08 l.93` : « si elles ne se trouvent pas à plus de (Indice) mètres de
-  distance ») prime sur la reprise de MDG (`MDG 12 l.471` : « Deux cibles ne peuvent pas se trouver à plus de
+  distance ») prime sur la reprise de MDG (`MDG 12 l.473` : « Deux cibles ne peuvent pas se trouver à plus de
   (Indice) mètres de distance l'une de l'autre »).
 
 **Cibles secondaires EN MER — composition LITTÉRALE de deux règles RAW (INTERPRÉTATION, choix conservateur).** À
@@ -324,7 +403,7 @@ n'attraperait personne (dégénéré). On compose donc, sans inventer de règle 
 
 - `MDG 13` (Dégâts aux navires) : un coup à la Localisation « **Équipage** » touche un **marin EXPOSÉ** « comme un
   combat normal » (précédent des **Éclats** : Indice marins encaissent un coup, `exposedCrew`) ;
-- `MDG 12 l.466-472` / `LDB 62 p.298` : Tir de zone ajoute les *Indice* plus proches ; Explosion touche tous dans le rayon.
+- `MDG 12 l.468-474` / `LDB 62 p.298` : Tir de zone ajoute les *Indice* plus proches ; Explosion touche tous dans le rayon.
 
 → Quand la cible primaire d'une munition à aire est un **NAVIRE** (`bodyShape:'vehicule'`), les cibles secondaires
 sont l'**ÉQUIPAGE EXPOSÉ de ce navire** (`exposedCrew(crewIds)`) — **jusqu'à Indice** marins pour Tir de zone, **tous**
@@ -345,6 +424,63 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 ---
 
 ## Infliger des Dégâts aux navires
+
+### Règle
+
+#### Toucher un navire › Où le coup porte
+
+**Inverse le jet d'attaque, ou lance 1d100.** Le Bonus d'Endurance du navire réduit les Dégâts. (MDG 13 l.569, MDG 13 l.571)
+
+| 1d100 | À avirons | À voile | Les deux |
+|---|---|---|---|
+| 01–09 | Équipage | Équipage | Équipage |
+| 10–20 | Avirons | Gréement | Gréement |
+| 21–40 | Coque | Coque | Avirons |
+| 41–65 | Coque | Coque | Coque |
+| 66–84 | Équipements | Équipements | Équipements |
+| 85–00 | Cargaison | Cargaison | Cargaison |
+
+(MDG 13 l.573-582)
+
+**Équipage.** Un marin exposé est touché, comme dans un combat normal. S'il n'y en a pas, c'est la coque. Sur un bateau sans pont, ce peut être la cargaison. (MDG 13 l.584)
+
+#### Toucher un navire › Arcs, fusils et épées
+
+**Un tir d'arme légère** ne fait rien au navire. Il peut toucher un marin exposé. (MDG 13 l.605)
+
+**Au corps à corps.** Tu touches toujours, à l'endroit de ton choix si tu peux l'atteindre. Le Bonus d'Endurance du navire se multiplie selon les Tailles, celle de l'attaquant en haut, et remplace les autres effets de Taille : (MDG 13 l.612, MDG 13 l.614, MDG 13 l.616)
+
+| Navire | Petit | Moyen | Grand | Énorme | Mons. |
+|---|---|---|---|---|---|
+| Minuscule | ×3 | ×2 | ×1 | −1 | −2 |
+| Très Petit | ×4 | ×3 | ×2 | ×1 | −1 |
+| Petit | – | ×4 | ×3 | ×2 | ×1 |
+| Moyen | – | – | ×4 | ×3 | ×2 |
+| Grand | – | – | – | ×4 | ×3 |
+| Énorme | – | – | – | – | ×4 |
+
+(MDG 13 l.620-637)
+
+**Un tiret** : aucun Dégât. Un attaquant Très Petit a × 4 contre un navire Minuscule, et rien contre les autres. (MDG 13 l.614, MDG 13 l.623-629)
+
+#### Toucher un navire › Navire en feu
+
+**Chaque État En flammes** coûte 1 Blessure par Tour au navire. Il brûle une seule localisation. (MDG 13 l.588)
+
+**À la fin de chaque Tour**, lance 1d10 : (MDG 13 l.590)
+
+| 1d10 | Le feu |
+|---|---|
+| 1 | retire 1d10 États En flammes |
+| 2–4 | ne change pas |
+| 5–8 | ajoute 1d10 États En flammes |
+| 9–10 | gagne une autre localisation, avec 1d10 États. Si elle brûle déjà, ou si c'est l'équipage, ajoute 1d10 États ici. |
+
+(MDG 13 l.594-601)
+
+**Dans la cale.** Chaque État gâte 1d10 Enc de cargaison par Tour. (MDG 13 l.592)
+
+### Preuves
 
 **Synthèse.** Un navire a **E** (modère les Dégâts via BE) et **B** (encaisse). **Localisation** : **inversez le
 jet d'attaque OU lancez 1d100**, puis table par **gréement** (avirons / voile / mixte). Un coup à l'**Équipage**
@@ -375,6 +511,58 @@ exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choi
 ---
 
 ## Critiques de navire (Éclats, Voie d'eau, En flammes)
+
+### Règle
+
+#### Blessures Critiques › Quand
+
+**Un double sur une attaque réussie**, ou n'importe quel coup quand le navire est à 0 Blessure. Lance 1d10 sur la table de l'endroit touché. (MDG 13 l.656, MDG 13 l.664)
+
+**L'équipage** suit les règles des personnages. (MDG 13 l.660)
+
+**Éclats.** Autant de marins que l'Indice subissent 9 Dégâts. (MDG 13 l.668)
+
+**Un effet qui ne va pas à ce navire.** Prends le plus proche en gravité. (MDG 13 l.656)
+
+#### Blessures Critiques › Voie d'eau
+
+1. **À chaque Round**, ajoute l'Indice à un total. (MDG 13 l.672)
+2. **À la moitié de l'Endurance du navire** : −1 de Mouvement et −1 DR en Navigation. La cargaison perd 1d10 % de sa valeur par Tour, et chaque sabord ouvert compte : ferme-les, ou l'Indice monte de 1. (MDG 13 l.672)
+3. **À toute son Endurance** : il coule. (MDG 13 l.674)
+
+**Écoper.** Tous les dix Rounds, Test de Force (+0) par marin : chaque DR retire 1 au total. (MDG 13 l.676)
+
+#### Blessures Critiques › Tomber du gréement
+
+| Navire | Du gréement | Du nid-de-pie |
+|---|---|---|
+| Minuscule à Petit | 1d10 m | 12 m |
+| Moyen à Grand | 2d10 m | 25 m |
+| Énorme à Monstrueux | 3d10 m | 40 m |
+
+(MDG 13 l.680, MDG 13 l.682-688)
+
+#### Blessures Critiques › À la coque
+
+Table : critiquesDeCoque/navire-coque
+
+#### Blessures Critiques › Au gréement
+
+Table : critiquesDeCoque/navire-greement
+
+#### Blessures Critiques › Aux avirons
+
+Table : critiquesDeCoque/navire-avirons
+
+#### Blessures Critiques › Aux équipements
+
+Table : critiquesDeCoque/navire-equipements
+
+#### Blessures Critiques › À la cargaison
+
+Table : critiquesDeCoque/navire-cargaison
+
+### Preuves
 
 **Synthèse.** **Un jet d'attaque réussi contre un navire qui donne un DOUBLE → Critique** ; de plus **tout coup
 quand B est tombé à 0 = Critique**. On détermine la Localisation, on tire sur la table de Critiques de cette
@@ -416,6 +604,10 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 **État du code.** `applyHullCritical` résout la localisation en combat. En voyage, `applyVesselCritical`
 reçoit celle de l’événement. Les deux appellent la résolution de rangée qui pose les États de coque,
 les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
+et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
+Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
+son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et un de plus par DR (`LDB 16 l.84`) (maison, #7421).
 ✅ (R1) **« tout coup à B=0 = Critique »**. `resolveVolley` critique sur `wounds.current ≤ 0`.
 ✅ bordée : Critique (double 1d100 OU B=0) **gaté par le succès** du Test d'équipage (`crewTestSuccess`).
 

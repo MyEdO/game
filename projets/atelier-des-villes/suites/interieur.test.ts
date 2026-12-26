@@ -3,9 +3,10 @@
  *  aux coordonnées du plan, écrits au relevé, et ce que le plan en dit. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { monterLInterieur, VOLET_DE_L_INTERIEUR } from '../../../hotes/pions/atelierInterieur';
-import type { Batiment, Emprise } from '../../../hotes/pions/documentEmprises';
+import type { Batiment, Decor, Emprise } from '../../../hotes/pions/documentEmprises';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { RETOUR_DE_POSE_M } from '../../../src/data/schemas/piecesDArete';
 import { formulaire, trace } from '../atelier';
 
 const catalogue = catalogueDuProcessus();
@@ -18,25 +19,26 @@ const maison = {
   ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur: 1, hauteur: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
-function monte() {
+function monte(bati = maison) {
   document.body.innerHTML = `<div id="cadre">${VOLET_DE_L_INTERIEUR((id, texte) => `<button data-outil="${id}">${texte}</button>`)}</div>`;
   const cadre = document.querySelector<HTMLElement>('#cadre')!;
-  let batiments: Batiment[] = [];
+  let batiments: Batiment[] = [], decors: readonly Decor[] = [];
   const interieur = monterLInterieur({
     cadre, repere, catalogue, trace, formulaire,
     dessins: dessinsDeLaPage(() => { throw new Error('aucun combattant'); }),
-    emprises: () => [maison], batiments: () => batiments,
+    emprises: () => [bati], batiments: () => batiments,
     ecrire: (b, suite) => {
-      const refus = suite && interieur.refus(suite, [maison]);
+      const refus = suite && interieur.refus(suite, [bati]);
       if (refus) throw new Error(refus);
       batiments = [...batiments.filter((x) => x !== b), ...(suite ? [suite] : [])];
     },
-    rafraichir: () => interieur.montrer(maison, false), tenter: (action) => action(),
+    decors: () => decors, ecrireLesDecors: (_b, suite) => { decors = suite; interieur.montrer(bati, false); }, estUnDecor: (id) => decors.some((d) => d.id === id),
+    rafraichir: () => interieur.montrer(bati, false), tenter: (action) => action(),
   });
   cadre.querySelector<HTMLDetailsElement>('[data-interieur]')!.open = true;
-  interieur.montrer(maison, false);
+  interieur.montrer(bati, false);
   const textes = (selecteur: string) => [...cadre.querySelectorAll(selecteur)].map((li) => li.textContent);
-  return { cadre, interieur, batiments: () => batiments, revoir: () => interieur.montrer(maison, false), signalements: () => textes('[data-signalements] li'), dedans: () => textes('[data-dedans] li') };
+  return { cadre, interieur, batiments: () => batiments, decors: () => decors, revoir: () => interieur.montrer(bati, false), signalements: () => textes('[data-signalements] li'), dedans: () => textes('[data-dedans] li') };
 }
 
 describe('volet « Intérieur » de l’Atelier des villes', () => {
@@ -81,6 +83,80 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
       m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
     }
     expect(m.batiments()).toEqual([]);
+  });
+
+  /** Pose le meuble `prop` d'un clic en (x, y), en cases du plan. */
+  const poser = (prop: string, x: number, y: number) => {
+    m.cadre.querySelector<HTMLSelectElement>('[data-meuble-a-poser]')!.value = prop;
+    m.interieur.cliquer('meuble', { x, y });
+  };
+  const pose = (rang = 0) => trace.poseDuMeuble(m.decors()[rang], repere, catalogue);
+
+  it('un meuble posé près d’un mur s’y adosse, et se place où l’on clique loin des murs', () => {
+    poser('lit', 0.6, 1.5);
+    expect(pose().lacet, 'dos au mur de gauche, il regarde l’est').toBe(90);
+    const dos = Math.min(...trace.contourDuMeuble(m.decors()[0], repere, catalogue).map((p) => p.x)), parement = 100 + RETOUR_DE_POSE_M;
+    expect(dos - parement).toBeGreaterThan(0);
+    expect(dos - parement).toBeLessThan(0.05);
+    poser('table', 2, 1.4);
+    expect(pose(1)).toMatchObject({ x: 104, z: 202.8, lacet: 180, niveau: 0 });
+    expect(m.decors().map((d) => d.id)).toEqual(['maison-lit-1', 'maison-table-1']);
+  });
+
+  it('un meuble se déplace et se tourne par ses deux poignées, par son cap et par quart de tour, puis se retire', () => {
+    poser('table', 2, 1.4);
+    m.interieur.tirer(0, { x: 2.5, y: 1.2 });
+    expect(pose()).toMatchObject({ x: 105, z: 202.4, lacet: 180 });
+    m.interieur.tirer(1, { x: 3.5, y: 1.2 });
+    expect(pose()).toMatchObject({ x: 105, z: 202.4, lacet: 90 });
+    m.cadre.querySelector<HTMLButtonElement>('[data-quart-de-tour]')!.click();
+    expect(pose().lacet).toBe(180);
+    const cap = m.cadre.querySelector<HTMLInputElement>('[data-lacet]')!;
+    cap.value = '217.5';
+    cap.dispatchEvent(new Event('change'));
+    expect(pose()).toMatchObject({ x: 105, z: 202.4, lacet: 217.5 });
+    m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
+    expect(m.decors()).toEqual([]);
+  });
+
+  it('un meuble ne se pose ni ne se tire hors des murs', () => {
+    expect(() => poser('table', 5, 1.4)).toThrow('Restez entre les murs');
+    poser('table', 2, 1.4);
+    expect(() => m.interieur.tirer(0, { x: 2, y: 4 })).toThrow('Restez entre les murs');
+    expect(pose()).toMatchObject({ x: 104, z: 202.8 });
+  });
+
+  it('un tonneau posé sur un autre le suit, et retombe quand on le retire', () => {
+    poser('tonneau', 2, 1.4);
+    poser('tonneau', 2, 1.4);
+    expect(m.decors()[1].sur).toBe('maison-tonneau-1');
+    m.revoir();
+    m.cadre.querySelector<HTMLButtonElement>('[data-dedans-id="maison-tonneau-1"]')!.click();
+    m.interieur.tirer(0, { x: 2.5, y: 1.2 });
+    expect([pose(0), pose(1)]).toMatchObject([{ x: 105, z: 202.4 }, { x: 105, z: 202.4 }]);
+    m.cadre.querySelector<HTMLButtonElement>('[data-retirer-du-dedans]')!.click();
+    expect(m.decors()).toMatchObject([{ id: 'maison-tonneau-2' }]);
+    expect(m.decors()[0]).not.toHaveProperty('sur');
+  });
+
+  it('un meuble devant la porte de la rue se signale tant qu’il la gêne', () => {
+    poser('table', 2, 2.6);
+    expect(m.signalements().filter((s) => s?.includes('gêne une porte'))).toHaveLength(1);
+    expect(m.dedans()[m.dedans().length - 1]).toContain('mal placé');
+    m.interieur.tirer(0, { x: 2, y: 1 });
+    expect(m.signalements().filter((s) => s?.includes('gêne une porte'))).toEqual([]);
+  });
+
+  it('le foyer d’une maison sans cheminée se signale, et plus une fois la cheminée rendue ; devant une fenêtre, il se signale encore', () => {
+    const dePans = { ...maison.batisseur!, genre: 'marchand' };
+    m = monte({ ...maison, batisseur: { ...dePans, cheminee: false } } as Emprise);
+    poser('cheminee-interieure', 0.4, 2.3);
+    expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toHaveLength(1);
+    m = monte({ ...maison, batisseur: { ...dePans, cheminee: true } } as Emprise);
+    poser('cheminee-interieure', 0.4, 2.3);
+    expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toEqual([]);
+    m.interieur.tirer(0, { x: 0.4, y: 1.5 });
+    expect(m.signalements().filter((s) => s?.includes('n’a aucun conduit'))).toHaveLength(1);
   });
 
   it('un contour qui se croise se refuse, et rien ne s’écrit', () => {

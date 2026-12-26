@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { hydratePoste } from '../../engine/items';
+import type { AuthoredShipPoste } from '../../engine/types';
 import { buildScene } from '../mapSpec';
 import { footprintTiles } from './footprint';
 import { forceLEnceinte, machinesDe, mettreEnBatterie, type MachineDeSiege } from './machinesDeSiege';
@@ -9,8 +11,8 @@ import { tileKey } from './path';
 const CAT = catalogueDuProcessus();
 const SCENE = buildScene({ id: 'glacis', label: 'Glacis', size: [20, 20], terrain: 'herbe', heroStart: [10, 10], ambientLight: 'jour' });
 const DEPART = { x: 10, y: 10 };
-const machine = (uid: string, trappingId: MachineDeSiege['trappingId'], ownerId = 'h1'): MachineDeSiege =>
-  ({ uid, nature: 'engin', trappingId, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] });
+const machine = (uid: string, trappingId: AuthoredShipPoste['engin']['id'], ownerId = 'h1'): MachineDeSiege =>
+  ({ uid, nature: 'engin', exemplaire: hydratePoste({ engin: { id: trappingId } }, `${uid}-piece`).item, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] });
 const BELIER = machine('pos-1', 'belier-ade2');
 const hommes = (n: number) => Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i + 1}` }));
 
@@ -42,6 +44,11 @@ describe('les machines de siège d’un camp (MyEdO/game#7632)', () => {
     const deux = [BELIER, machine('pos-2', 'belier-ade2')];
     const servants = (n: number) => mettreEnBatterie(SCENE, DEPART, hommes(n), deux, 'N', new Set(), CAT).mises.map((m) => m.servants.length);
     expect([servants(2), servants(8), servants(9), servants(12)]).toEqual([[], [6], [6, 3], [6, 6]]);
+  });
+
+  it('le prêtre dont le dieu réprouve la machine n’en est pas ; LDB 31 l.39', () => {
+    const camp = hommes(7).map((h, i) => (i === 0 ? { ...h, talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] } : h));
+    expect(mettreEnBatterie(SCENE, DEPART, camp, [BELIER], 'N', new Set(), CAT).mises[0].servants).toEqual(['h2', 'h3', 'h4', 'h5', 'h6', 'h7']);
   });
 
   it('sans machine, le camp se forme au départ', () => {

@@ -156,7 +156,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
  * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (attaque, défense, Test de scène) se tire et
- * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
+ * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`), sauf le Désengagement, dont la phase nomme le flux. `auDeTombe` lit la fenêtre entre les dés et
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
@@ -175,7 +175,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
   if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
   const cur = enCours();
-  if (cur?.jet) {
+  if (cur?.jet && cur.jet !== 'desengagement') {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
     return cur.kind;
@@ -206,6 +206,11 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   if (cur) get().jetValider('cascade');
   else get().fenetreFermer('cascade');
   return cur?.kind;
+}
+
+/** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
+export function naitreDOffice(get: () => Jeu): void {
+  while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
 }
 
 /** Applique `step` puis, dans l'ordre, chaque étape de MONDE que ses appliers insèrent, ses dés lus sur `rng` (derrière
@@ -387,15 +392,4 @@ export function spyApplier<T>(
 export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
-}
-
-/** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée, chaque dé de table
- *  d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
-export function drainerCeQuiArrete(get: Get, jouer: () => void): void {
-  try {
-    jouer();
-  } catch (erreur) {
-    if (!get().pendingCascade) throw erreur;
-    draineCascade(get, 200, poseSansEffet);
-  }
 }

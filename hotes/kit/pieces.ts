@@ -85,10 +85,11 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
-/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`). */
-const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote) =>
+/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`) ;
+ *  `attente` : ce qu'elle dit tant qu'aucune ne l'est. */
+const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote, attente?: string) =>
   `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${listeAChoisir(
-    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, attrs: gesteDuBouton(v) })) }, c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait') },
+    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, attrs: gesteDuBouton(v) })) }, c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait'), ...(attente && { attente }) },
   )}</div>`;
 /** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
  *  jusqu'à deux dés. */
@@ -188,15 +189,34 @@ const listeDesCompetences = (ligne: typeof ligneDuPalier) => (els: readonly Elem
 /** La page de l'élément pressé parmi `els`, le premier sinon. */
 const pageDuPresse = (els: readonly Element[], pressee: string | undefined) => pageDe(els.find((e) => e.id === pressee) ?? els[0]);
 
+/** Chaque option des choix `els` en ligne, sous la rubrique, la note de la page du premier et celle de la place ; `ouverte` :
+ *  ce qui prend la case de la choisie. */
+const optionsEnLigne = (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote, ouverte = '') => {
+  const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
+  const options = els.flatMap((e) => valeursDe(e).map((b) => (b.presse && ouverte ? ouverte : optionDe(b, d, { ouvre: p.ouvre ? e.id : '' }))));
+  return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.join('')}</div>`;
+};
+
+/** Les cases d'une rangée d'options (`trois`). */
+const CASES = 3;
+
 /** Les pièces d'une place, chacune sur les éléments `els` que la place prend, les mots `p` de la place, l'id de
  *  l'élément pressé et le porteur de l'écran. */
 export const PIECES = {
   /** Chaque option de ses choix en ligne, sous la rubrique de la place et la note de la page du premier (son niveau), la
    *  note de la place, dans sa liste (`classe`). */
-  options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
-    const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
-    const options = els.flatMap((e) => valeursDe(e).map((b) => optionDe(b, d, { ouvre: p.ouvre ? e.id : '' })));
-    return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.join('')}</div>`;
+  options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => optionsEnLigne(els, p, d),
+  /** Les emplacements d'une dotation : le premier en options (`options`) quand la rangée les tient, la choisie devenue la
+   *  liste à choisir de ce qu'elle ouvre (un choix dont l'id prolonge le sien) ; sinon chacun sa liste à choisir, qui dit ce
+   *  qu'elle attend. */
+  emplacements: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
+    const [premier, ...suite] = els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
+    if (!premier) return '';
+    const liste = (c: Choix) => ligneAChoisir(c, '', d, c.valeurs.length > CASES ? c.libelle : c.valeurs.map((v) => v.libelle).join(' ou '));
+    if (premier.valeurs.length + Math.max(0, suite.length - 1) > CASES || suite.some((c) => !c.id.startsWith(`${premier.id}.`))) {
+      return `<div class="deux">${[premier, ...suite].map(liste).join('')}</div>`;
+    }
+    return optionsEnLigne([premier], p, d, suite.map(liste).join(''));
   },
   /** Le tirage : le dé d'avant le jet, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
    *  éléments qui se règlent et leurs bornes. */
@@ -369,7 +389,7 @@ const proseDeLaPage = (textes: readonly Ligne[], cle: string, d: DessinsDeLHote,
 const profilEnCases = (cases: string) => `<div class="profil-en-cases">${cases}</div>`;
 
 /** Les pièces du détail, chacune sur les éléments `els` qu'il ouvre, le pressé, le titre que la place nomme, le porteur
- *  de l'écran et l'élément ouvert avec le pressé (`avec`). */
+ *  de l'écran et les éléments ouverts avec le pressé (`avec`). */
 export const DETAILS = {
   /** Les paliers de l'espèce : le titre de la page et chaque quota ; sous chaque palier, chaque Compétence prise en ligne
    *  (sa Caractéristique, son nom, ce qui fait son Test, son Test), chaque place encore libre ; le filigrane. */
@@ -389,11 +409,11 @@ export const DETAILS = {
   /** Une Compétence : son nom, sa spécialisation et sa Caractéristique ; son Test et ce qui le fait ; la spécialisation
    *  à trancher ouverte avec elle (`avec`), chaque valeur en pastille qui se joue, sinon ses spécialisations, la retenue
    *  au laiton ; sa description, un paragraphe par ligne. */
-  competence: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
+  competence: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec: readonly Element[] = []) => {
     const page = pageDe(pressee);
     const [carac, precision, test] = ['carac', 'specialisation', 'test'].map((id) => parId(page?.elements, 'puce', id));
     const specialisations = page?.elements.find((e): e is Choix => e.type === 'choix' && e.id === 'specialisations');
-    const aTrancher = avec?.type === 'choix' || avec?.type === 'liste' ? avec : undefined;
+    const aTrancher = avec.find((e): e is Choix => e.type === 'choix' || e.type === 'liste');
     const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: `${precision ? `${esc(precision.libelle)}${separateur()}` : ''}${esc(carac?.detail ?? '')}` })}${filet({ fondu: true, losange: true })}
         <div class="test">${disque(Number(test?.valeur), { taille: 'grand' })}<div>${rubrique({ texte: esc(test?.libelle ?? '') })}<b>${esc(parId(page?.elements, 'ligne', 'sous')?.texte ?? '')}</b></div></div>
@@ -402,20 +422,23 @@ export const DETAILS = {
         ${proseDeLaPage(textes, 'texte de la compétence', d)}`;
   },
   /** Un Talent, l'option choisie du pressé ou le pressé lui-même : son pictogramme au médaillon, son nom, la note de sa
-   *  page ; ses faits (Maxi, tenu sur sa ligne, et Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
-   *  utilisation), ce qu'il en reste et chaque valeur en pastille, qui se joue ; sa description, au pied après ce choix,
-   *  le filigrane sans lui ; sans page, ce que le joueur choisira (`SANS_DETAIL`), comme l'entité. */
-  talent: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
+   *  page ; ses faits (Maxi, tenu sur sa ligne, et Tests) sous le filet ; chaque choix ouvert avec lui, l'un sous l'autre (`avec` : les sorts
+   *  qu'il inclut, son utilisation, son échange), ce qu'il en reste et chaque valeur en pastille, qui se joue ; sa description,
+   *  au pied après eux, le filigrane sans eux ; sans page, ce que le joueur choisira (`SANS_DETAIL`), comme l'entité. */
+  talent: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec: readonly Element[] = []) => {
     const talent = valeursDe(pressee).find((b) => b.presse);
     const page = talent?.page ?? (pressee?.type === 'puce' ? pressee.page : undefined);
     if (!page) return SANS_DETAIL();
     const faits = ['maxi', 'tests'].flatMap((id) => parId(page.elements, 'puce', id) ?? []);
-    const reparti = parId(pageDe(avec)?.elements, 'jauge', 'reste');
+    const ouvertAvec = (e: Element) => {
+      const reparti = parId(pageDe(e)?.elements, 'jauge', 'reste');
+      return 'libelle' in e ? `${teteDeListe(rubrique({ texte: esc(e.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(e).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : '';
+    };
     const textes = page.elements.filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${talent?.icone ? medaillon(d.icone(talent.icone), { taille: 'grand' }) : ''}${titre({ texte: esc(page.nom), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page.elements, 'ligne', 'note')?.texte ?? '') })}
         ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits${faits[0].id === 'maxi' ? ' tenu' : ''}">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-        ${avec && 'libelle' in avec ? `${teteDeListe(rubrique({ texte: esc(avec.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(avec).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : ''}
-        ${proseDeLaPage(textes, 'texte du talent', d, avec ? 'pied' : '')}${avec ? '' : FILIGRANE}`;
+        ${avec.map(ouvertAvec).join('')}
+        ${proseDeLaPage(textes, 'texte du talent', d, avec.length ? 'pied' : '')}${avec.length ? '' : FILIGRANE}`;
   },
   /** Le bagage : son nom, ce qu'il compte et la bourse tombée ; chaque objet à sa vignette (le fond de sa page, sinon son icône), son nom,
    *  sa note, son aperçu, l'objet montré cerné ; chacun se presse (`dansLesPages`) ; l'objet montré, le pressé (un objet

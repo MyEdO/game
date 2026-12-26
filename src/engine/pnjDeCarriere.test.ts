@@ -19,7 +19,7 @@ import { actorStatus } from './social';
 import { adresseDeCreation } from './adresseDeCreation';
 import { fabricationAtouts, groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -33,6 +33,7 @@ import type { Combatant } from './types';
 import { bourseOf, bourseInstanceOf, setBourseBrass } from './bourse';
 import { toBrass } from './money';
 import { itemFromTrappingById, unitesDeLObjet, wornArmourPoints } from './items';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
@@ -42,7 +43,7 @@ const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
 
 const porte = (p: ParcoursDeCarriere, id = 'pnj', sous = cat): Combatant => {
   const c = combattantDeTest({ id });
-  porterAuParcours(c, p, sous);
+  porterAuParcours(c, p, sourceDeLaGraine, sous);
   return c;
 };
 const avances = (c: Combatant, id: string, spec?: string) => c.skills.find((s) => s.id === id && s.spec === spec)?.advances;
@@ -104,7 +105,7 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
   it('un Talent tenu avant le parcours ajoute dès le Niveau 1 ; une Compétence « au choix » ajoutée reçoit une spécialisation', () => {
     const tenu = (talentId: string) => {
       const c = combattantDeTest({ id: 'pnj', talents: [{ talentId, times: 1 }] });
-      porterAuParcours(c, { carrieres: { medecin: 2 } }, cat);
+      porterAuParcours(c, { carrieres: { medecin: 2 } }, sourceDeLaGraine, cat);
       return c;
     };
     expect(avances(tenu('voyageur-aguerri'), 'savoir', 'region')).toBe(10);
@@ -132,6 +133,28 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
     expect(avances(c, 'savoir', 'histoire')).toBe(5);
     const autre = porte({ carrieres: { erudit: 1 } });
     expect(autre.skills.filter((s) => s.id === 'savoir').map((s) => s.spec)).toEqual([expect.any(String)]);
+  });
+});
+
+describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.523)', () => {
+  const dons = (c: Combatant) => [avances(c, 'psychometrie'), avances(c, 'augure')];
+  it('la première carrière du parcours garde la sienne', () => {
+    expect(dons(porte({ carrieres: { devin: 1, astromancien: 1 } }))).toEqual([5, undefined]);
+    expect(dons(porte({ carrieres: { astromancien: 1, devin: 1 } }))).toEqual([undefined, 5]);
+  });
+  it('le dé d’un emplacement à choix ne la tire pas : l’autre branche tombe', () => {
+    const livre = livreDe(cat);
+    const sous = catalogueDeTest({
+      ...livre,
+      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.career?.id === 'astromancien' && l.level === 1
+        ? { ...l, skills: l.skills.map((s) => ('id' in s && s.id === 'augure' ? { pick: 1, of: [s, { id: 'natation' }] } : s)) } : l)),
+    });
+    const tirages = (carrieres: ParcoursDeCarriere['carrieres']) => new Set(Array.from({ length: 20 }, (_, i) => {
+      const c = porte({ carrieres }, `pnj-${i}`, sous);
+      return `${avances(c, 'augure') ?? 0}/${avances(c, 'natation') ?? 0}`;
+    }));
+    expect([...tirages({ astromancien: 1 })].sort()).toEqual(['0/5', '5/0']);
+    expect([...tirages({ devin: 1, astromancien: 1 })]).toEqual(['0/5']);
   });
 });
 
@@ -241,7 +264,7 @@ describe('refusDuParcours et parcoursRetouche', () => {
 describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 11 l.42-46)', () => {
   const tire = (id: string) => {
     const c = porte({ carrieres: { medecin: 3 } }, id);
-    argentDuPnj(c, cat);
+    argentDuPnj(c, sourceDeLaGraine, cat);
     return bourseInstanceOf(c);
   };
   it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 11 l.46), à la graine de son id', () => {
@@ -252,7 +275,7 @@ describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse
   it('le PNJ qui porte déjà de l’argent ne tire rien', () => {
     const c = porte({ carrieres: { medecin: 3 } }, 'langstrasse');
     setBourseBrass(c, 7, () => 'langstrasse-bourse', cat);
-    argentDuPnj(c, cat);
+    argentDuPnj(c, sourceDeLaGraine, cat);
     expect([toBrass(bourseOf(c)), c.items!.filter((i) => i.trappingId === 'bourse').length]).toEqual([7, 1]);
   });
 });
@@ -262,7 +285,7 @@ describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux 
     for (const id of ['a', 'b', 'c']) {
       const c = porte({ carrieres: { marchand: 2 } }, id);
       const avant = toBrass(bourseOf(c));
-      argentDuPnj(c, cat);
+      argentDuPnj(c, sourceDeLaGraine, cat);
       const pistoles = (avant - 20 * 240) / 12;
       expect([Number.isInteger(pistoles) && pistoles >= 3 && pistoles <= 30, toBrass(bourseOf(c))], String(pistoles)).toEqual([true, avant]);
     }
@@ -278,7 +301,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
     const dague = itemFromTrappingById('dague', idsDeTest, undefined, undefined, cat)!;
     c.items = [dague];
     c.loadouts = [{ id: 'lo-0', main: dague.uid }];
-    porterAuParcours(c, { carrieres: { repurgateur: 2 } }, cat);
+    porterAuParcours(c, { carrieres: { repurgateur: 2 } }, sourceDeLaGraine, cat);
     const uids = new Set(c.items!.map((i) => i.uid));
     expect(uids.has(dague.uid)).toBe(true);
     expect(c.items!.length).toBeGreaterThan(1);

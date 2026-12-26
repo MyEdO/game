@@ -5,6 +5,7 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
+  USAGE_D_UNE_QUALITE,
   cleDeDose,
   doseDejaPrise,
   seDepece,
@@ -13,6 +14,7 @@ import {
   refusDUsage,
   preparationVisee,
   usageBrutDe,
+  dosesRestantes,
   usageDeLObjet,
   type UsageVise,
 } from '../engine/consumables';
@@ -46,7 +48,7 @@ export function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx 
 }
 
 /** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
- *  (`joue`) sauté et chaque `choix` par ses deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
+ *  (`joue`) sauté et chaque `choix` par toutes ses options : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
  *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
 function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
   const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
@@ -58,7 +60,8 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'sequence': return de(f.etapes);
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
-    case 'choix': return de([f.oui, f.non]);
+    case 'choix': return de(f.options.map((o) => o.flow));
+    case 'repartition': return de([f.effets]);
     case 'pourChaque': return null;
   }
 }
@@ -74,7 +77,7 @@ export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flo
 export type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
 
 /** L'objet et la préparation dont `item` donne l'usage `vise` : les siens, ou ceux qu'une pièce récoltée donne telle quelle
- *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+ *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 04 l.77-93 ; ZI 13 l.460-463 */
 function objetDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Catalogue): { trappingId: string; spec?: string; preparation?: PreparationId } | undefined {
   const brut = usageBrutDe(item, cat, vise);
   if (brut) return { trappingId: brut.produit, preparation: brut.preparation };
@@ -123,6 +126,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   if (dose && doseDejaPrise(patient, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(patient), objet: dataLabel(item.label), periode: dose.periode };
   const competence = competenceManquante(flow, drinkerCtx(s, patient));
   if (competence) return { motif: 'preparationSansCompetence', objet: dataLabel(item.label), competence: { id: competence.id, ...(competence.spec ? { spec: competence.spec } : {}) } };
+  if (flow === USAGE_D_UNE_QUALITE) return s.battle ? null : { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   if (opsDeLUsage(s, patient, flow, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   const ops = opsDeLUsage(s, patient, flow, 'reussite');
   const source = sourceDeLUsage(item, vise, catalogueDu(s));
@@ -132,11 +136,12 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
 
 /** Refus de prendre `item` dans son usage `vise`, sinon la première forme de sa fiche : une forme que l'état de son
  *  composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle qu'aucun Métier
- *  ne prépare. ZI 13 l.447-466 */
+ *  ne prépare. ZI 13 l.448-467 */
 function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));
-  const forme = preparationVisee(vise) ?? fiche?.preparation;
+  const visee = preparationVisee(vise);
+  const forme = visee && formeDePreparation(visee, cat) ? visee : fiche?.preparation;
   const regle = forme && fiche?.fabrication?.composant ? formeDePreparation(forme, cat) : undefined;
   if (!forme || !regle) return null;
   const garde = item.preparee ? (regle.jours[item.preparee.etat] ?? 0) * MINUTES_PER_DAY > s.gameTime - item.preparee.le : regle.voies !== undefined;
@@ -163,5 +168,8 @@ export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, her
     const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
     if (refus) return refus;
   }
+  const demande = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage ?? 1;
+  const restent = dosesRestantes(item, resoudre);
+  if (restent < demande) return { motif: 'dosesInsuffisantes', objet: dataLabel(item.label), restent, demande };
   return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDeLaForme(s, item, vise) ?? refusDUsageSur(s, hero, item, flow, vise);
 }

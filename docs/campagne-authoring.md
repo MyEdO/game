@@ -102,10 +102,23 @@ persistance — chaque combat spawn une coque fraîche.
   toujours visible ; faux = le lieu n'entre NI dans le rendu, NI dans le cadrage de la carte, NI dans le
   balayage du rivage d'un naufrage. Les deux axes sont INDÉPENDANTS : un tronçon se ferme sans effacer
   le lieu, un lieu se cache sans fermer les routes de ses voisins.
+  Un lieu à `site` que son `when` cache s'apprend aussi par une rumeur (`src/noyau/rumeurs.ts`), pour la seule compagnie
+  qui la tient : `when` toujours faux en fait un site que seules les rumeurs révèlent.
 - `rapporte` d'un LIEU — un Flow de scène, sans référence locale d'une scène : ce que le lieu rapporte à la bande qui le
   tient, joué une fois à chaque clôture du tour de campagne (`rapporterLeLieu`, `src/noyau/tourDeCampagne.ts`), présente
   ou non, sous son membre debout de moindre Corruption (`on: 'heros'`), les Expositions qu'il doit encore comptées. L'op
   `giveTrapping` sous `on: 'heros'` donne l'objet à ce porteur ; l'Effet `giveTrapping` en fait, au groupe, du butin à répartir.
+- SORTIES d'une scène (`sortiesDeLaScene`, `src/noyau/sortiesDeLaScene.ts`) — aucune ne s'écrit : la scène d'un lieu en a une
+  par voisin qu'une route connue du groupe relie, à la case atteinte à pied la plus avancée vers la position du voisin sur la carte
+  (nord vers `y` 0, ouest vers `x` 0). Une scène sans `zoneJouable` n'en a pas. Qui arrive d'un voisin entre du côté de sa
+  sortie ; l'`entry` du lieu (`MapPlace.entry`) l'emporte.
+- INTÉRIEUR d'un établissement (`PlaceService.scene`) — une scène sans `zoneJouable`, qui porte ses gens, son mobilier et son
+  `heroStart`, d'où l'on ressort dans la rue. On y entre par l'entité de la scène du lieu qui porte son `etablissement: { id }`
+  (enseigne, porte, étal), et l'on ressort devant elle. Sans intérieur, la même entité ouvre ce que l'établissement propose ;
+  portée par une personne, c'est elle qui le dit.
+- OFFRE dite dans une conversation (`DialogueChoice.offre: { etablissement: { id }, offre }`) — la réplique prend l'offre
+  de l'établissement (`offres[].id`, ou `entrer`, `dormir`, `informations` de sa sorte) : prix, refus et Flow s'y lisent, donc ne
+  s'écrivent pas au choix. `validateScene` refuse une sorte qui vend dans un lieu sans `taille` ni `port`.
 - Les deux `when` s'écrivent dans l'algèbre `Condition` (§ 9 : `setFlag` pose le drapeau, `evalCondition`
   — `src/engine/flowCore.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring
@@ -125,6 +138,12 @@ persistance — chaque combat spawn une coque fraîche.
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
   la scène d'entrée n'est la scène d'aucun lieu ; les compagnies de départ s'y posent une fois (`poserLeDepart`).
+- La faction d'une compagnie de départ (`places[].compagnies`) dit qui elle engage : `especes`, ses races, et `effectifMax`,
+  ses vivants au plus (`refusDeLaBande`, `src/engine/factions.ts`), jugés à toute porte d'entrée et à l'ouverture ; `sexe`, celui
+  de ses recrues (`withFaction`), et `tenues`, leur tenue par carrière (`porteeDuCombattant`), qu'une recrue de son profil
+  remplace par son `apparence` (`RecrueDeCarriere`). Un joueur
+  qui prend cette faction y remplace l'IA (`humaines`, `ouvrirAuGroupe`), et le groupe part de ce lieu. La Condition
+  `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
 - `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
@@ -154,7 +173,7 @@ persistance — chaque combat spawn une coque fraîche.
   améliorations d'INSTANCE (ex. `proue-idole-de-stromfels`). `upgrades: NavalTraitRef[]` sur l'entité-coque
   accepte l'id de l'un OU l'autre kind : `findNavalTrait()`/`navalPassiveOps()` sont KIND-AGNOSTIQUES (ils
   résolvent tout id du catalogue et lisent son `passive` — un Trait intrinsèque posé en amélioration
-  d'instance est licite, ex. `renforce` — MDG 12 l.177 — sur la coque pirate de la Barge du Sel).
+  d'instance est licite, ex. `renforce` — MDG 12 l.179 — sur la coque pirate de la Barge du Sel).
 - `src/data/naval-ports.json` — Index des ports (Taille/Richesse/Production/Surplus/Demande RAW).
 - `src/data/crew-roles.json` — rôles d'équipage salarié (`wage` hebdomadaire) ; `src/data/crew-test-types.json`
   — types de Tests d'équipage (`progression`, `manoeuvre`, `perception`, `orientation`…).
@@ -213,8 +232,12 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 ## 8. Objectifs de victoire (`EncounterDef.victoryCondition`)
 
-Six formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
-`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (rect) · `woundsThreshold`
+Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
+`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
+`nombre` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
+du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
+`effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
+égalité) · `woundsThreshold`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
@@ -319,10 +342,11 @@ chaîne de nom dupliquée dans la donnée.
   conversation (ex. une tablée à plusieurs PNJ). Un nœud sans `speakerId` retombe sur la session.
 - Le nom affiché = le `label` de l'entité résolue — jamais un
   champ `speaker` de texte (supprimé, #669).
-- **Patron de reprise** — pas de mécanisme dédié : les `DialogueChoice.when` (algèbre `Condition`) gatent
-  les choix d'un même nœud d'accueil sur un flag posé au premier passage (« premier contact » vs
-  « on se reconnaît »). Voir `src/scenes/test-scenarios/dialogue-multi.ts` (patron complet, alternance +
-  reprise).
+- **Reprise** — `Dialogue.reprises` (`{ when, noeud }`, dans l'ordre) dit où la conversation s'ouvre : au nœud de la
+  première reprise vraie, sinon à `start` (MyEdO/game#7827). À l'intérieur d'un nœud, `DialogueChoice.when` garde ou
+  retire une réponse (`src/scenes/test-scenarios/dialogue-multi.ts`).
+- **Réponse qui coûte** — `DialogueChoice.prix` (`{ montant, payeur }`) et `note`, ce qu'on y risque ou y gagne, écrit
+  sous la réponse.
 - **Coop** — un dialogue est une décision de GROUPE (jeton d'exploration unique) : le choix `dialogue.reponse` et
   `cliquerLaCase` sont réservés au siège hôte/MJ (`netOwnership.intentAllowedFor`), les
   autres sièges LISENT. Un Test social DÉCLENCHÉ depuis un choix reste arbitré normalement par le
@@ -428,10 +452,11 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, titre, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+- `setObjective { id, titre, desc, vers?, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
   à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `titre` = nom court de l’affaire, que
   le rail du carnet affiche (`Objective.titre`) ; `desc` = consigne joueur verbatim, son récit (`Prose`-safe : pas d'id de
-  code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
+  code ni de réf RAW brute). `vers` : le lieu et la personne (`{ lieu, qui? }`) où il mène, que l'écran propose de rejoindre
+  puis d'aborder. `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
   `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
@@ -481,6 +506,11 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
+
+Un `delayedEffect` programmé avant que d'autres joueurs tiennent une bande est à toutes les bandes ; programmé ensuite, il
+n'est qu'à la bande qui l'a posé, et joue pour elle à son heure (`avecLaMinuterie`, `src/noyau/bandesDeJoueurs.ts`).
+Une op `delayed` vise son héros et joue à son heure (`scheduleDelayedOps`,
+`src/noyau/combatEffects.ts`).
 
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
@@ -554,7 +584,7 @@ projet — jamais per-scène), typé `NarratifBlock` (`src/data/schemas/defs-sce
 ```
 narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; objets: z.output<typeof trappings.entreeEmbarquee>[];
             etats: EtatNarratif[]; ambitions: Ambition[]; clotures: ClotureBlock[]; documents: DocumentNarratif[];
-            ouverture?: OuvertureBlock; ecartes?: EcartDeFiche[] }
+            origines: Origine[]; ouverture?: OuvertureBlock; ecartes?: EcartDeFiche[] }
 ```
 
 - **`affaires`** (`Affaire`) — fils d'enquête ; **`indices`** (`Indice`, `kind: 'indice' | 'rumeur'`)
@@ -576,6 +606,20 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
   hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
   `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
+  Une Ambition à long terme commence vague et se précise : l'Effet `poserAmbition` la pose, et `ambitionQuittee` nomme
+  celle qu'elle remplace, une envie devenue projet (MyEdO/game#7827).
+- **Origines** (`Origine`) — comment commence la partie d'un personnage (MyEdO/game#7827, fiche
+  `user-doctrine-origines-et-ambitions`) : son récit, le lieu où elle
+  commence, l'accès qui la réserve à une race, une Carrière ou un Statut (`when` et la raison du `refus`), ce qu'elle dit
+  de plus à tel personnage (`selonLePersonnage`), et le premier objectif qu'elle pose (`flow`). Le joueur la choisit après
+  son personnage, parmi celles qui lui sont ouvertes. L'Ambition à long terme ne s'y pose pas : elle se dit en jeu.
+- **Manuel** (`scripts/docs/manuel/`, `npm run manuel:construire`) — le livret du joueur et la solution complète, tirés du
+  paquet : lieux, gens, origines, affaires, et chaque conversation réponse par réponse. Une marque attendue que rien ne pose
+  arrête la construction en se nommant.
+- **Le métier reconnu** — sous la règle `avancement-reconnu-en-jeu`, un niveau de Carrière ne se prend qu'une fois ouvert
+  par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
+  Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher
+  restent dus. Chaque Classe de héros jouable trouve quelqu'un qui la reconnaît (MyEdO/game#7827).
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la
@@ -674,7 +718,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   partagé par plusieurs PNJ = UN preset ; un statbloc complet porte `optionals: []` ; sa prose est une
   ADRESSE (`profil.descRef`, dérivée par `judge`, `scripts/source/derive-decoupes.mjs`) dans le livre de
   `source`, jamais le texte recopié.
-- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.108, #3710).** Dans l'inspecteur
+- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur
   Godot, ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
   écrit `combat.randomChars` sur la pose, qu'elle porte une carrière, un préréglage ou un statbloc.
   Pour convertir les réglages de pose d'un ancien export avant de le réimporter, joue
@@ -690,7 +734,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   et ce que l'auteur fait porter ôte la dotation qui chevauche. Ce que l'auteur laisse libre est tiré de la graine,
   l'id de l'entité. Ces champs s'éditent dans la section « Carrières » de l'inspecteur Godot (`src/hote/editeur.ts`).
   Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 11 l.42-46`) : les dés du
-  tableau de `LDB 08 l.114-118` à son Statut (`statusIncome`), sans Test, à la graine de son id.
+  tableau de `LDB 08 l.114-118` à son Statut (`richesseAuxFaces`), sans Test, à la graine de son id.
 - **PNJ anonyme (#3712).** Un personnage sans `label`, sans `presetId` ni `statblock`, d'une fiche du bestiaire qui n'est
   pas un individu nommé (`named`) et dont l'espèce (`appearance.species`, sinon celle de la fiche) est d'une race jouable,
   porte un nom tiré de sa race et de son sexe (`appearance.sex`, sinon celui de la fiche, sinon masculin), et son âge, sa
@@ -711,14 +755,16 @@ Deux clés du bloc narratif encadrent un chapitre. Sans `ouverture`, la campagne
 sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 
 - **`ouverture`** (`OuvertureBlock`, `src/data/schemas/defs-scenes/narratif.ts`) : `surtitre?`, `titre`,
-  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`, `ambiance?` (`veillee` | `parchemin`,
-  défaut `veillee`). `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
+  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`. `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
   l'état à l'init), que tient la fenêtre `ouverture` (`src/noyau/modalArbiter.ts`). Le `pitch`
   est verbatim quand `source` est posé (règle stricte 5) ; sans `source`, texte maison (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`) ;
   affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
 - **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
-  `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`clotureDue`). À `pendantJours`, le `when`
+  `perdue?`, `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`termeDUneBande`).
+  À plusieurs joueurs, chaque fin se juge pour chaque bande : une fin `perdue` fait quitter la partie à la sienne,
+  toute autre la ferme à tous, chaque bande gagnante ayant lu son récap. Elle se dit au point de vue de la bande par `lieuxTenus` et `membresVivants` sans
+  `faction`, `membresVivants` à `rivales` (sans les compagnies qui gardent leur lieu, au profil sans `ordres`), et le tenant `factionDuGroupe`. À `pendantJours`, le `when`
   reste vrai à chaque relecture tout ce temps, sinon sa tenue repart de zéro (`relireLaTenue`, la règle des objectifs).
   Une fin due ou consommée arrête la partie : résoudre un tour de campagne se refuse. Le `when` est ÉVALUÉ
   au contexte HORS COMBAT (`condCtx`, `src/noyau/bourseFlow.ts`) — même sous-ensemble borné qu'un
@@ -732,6 +778,9 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
   lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
   sans fenêtre. Aucun journal parallèle n'est écrit.
+- **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
+  `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
+  restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.
 - **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 

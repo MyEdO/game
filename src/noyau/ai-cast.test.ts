@@ -13,6 +13,7 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * IA — ÉVALUATEUR DE SORT op-driven (remplace `aiBestMissile`/`aiFocusPlan`/`aiAreaSpell`, supprimés).
@@ -42,7 +43,7 @@ type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -121,6 +122,24 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     }
   });
 
+  describe('la cible interdite (`cibleInterdite`, LDB 40 l.25-31)', () => {
+    const e = () => mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+    const cibleInterdite = (id: string) => id === 'nain';
+
+    it('la zone ne s’ancre pas où elle couvrirait un interdit, même au meilleur net', () => {
+      const zone = castable({ id: 'zone', shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, data: spellData({ id: idDeFixture('spell', 'zone'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
+      const groupes = [mk('nain', 'heros', { x: 5, y: 9 }), mk('h2', 'heros', { x: 6, y: 9 }), mk('h3', 'heros', { x: 11, y: 5 })];
+      expect(chooseEnemyAction(input(e(), groupes, { spells: [zone], cibleInterdite }))).toMatchObject({ kind: 'incantationDeZone', center: { x: 11, y: 5 } });
+      expect(chooseEnemyAction(input(e(), groupes.slice(0, 2), { spells: [zone], cibleInterdite })).kind).not.toBe('incantationDeZone');
+    });
+
+    it('la Focalisation ne se prépare pas contre un interdit', () => {
+      const lent = castable({ id: 'lent', range: 20, landProb: () => 0, focusState: { rounds: 1, landProbNI0: () => 1 } as never });
+      const kind = (interdit: boolean) => chooseEnemyAction(input(e(), [mk('nain', 'heros', { x: 5, y: 9 })], { spells: [lent], ...(interdit ? { cibleInterdite } : {}) })).kind;
+      expect([kind(false), kind(true)]).toEqual(['focalisation', expect.not.stringMatching('focalisation')]);
+    });
+  });
+
   // LRCC 23 l.191, l.381 : la ligne part du lanceur, la visée en donne la direction.
   describe('ZdE en ligne : la visée garde la direction qui couvre le plus', () => {
     const ligne = castable({ id: 'ligne', shape: { area: { kind: 'ligne', largeur: 1, longueur: 4 } }, range: 4, data: spellData({ id: idDeFixture('spell', 'ligne'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
@@ -130,6 +149,12 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
       const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 7 }), mk('h2', 'heros', { x: 5, y: 8 }), mk('h3', 'heros', { x: 8, y: 5 })], { spells: [ligne] }));
       expect(a).toMatchObject({ kind: 'incantationDeZone', spell: 'ligne' });
       if (a.kind === 'incantationDeZone') expect([a.center.x, Math.sign(a.center.y - 5)]).toEqual([5, 1]);
+    });
+
+    it('un lanceur Grand presque mort ne se croit pas sur sa propre ligne (LDB 47 l.28)', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], size: 'grande', wounds: { ...blessuresDeBase(60), current: 1 } });
+      const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 7 }), mk('h2', 'heros', { x: 5, y: 8 })], { spells: [ligne] }));
+      expect(a).toMatchObject({ kind: 'incantationDeZone', spell: 'ligne' });
     });
 
     it('héros hors de la longueur : aucune visée candidate', () => {
@@ -249,7 +274,7 @@ const jetDuCarreau = (cast: boolean, sl: number): CastResult =>
   ({ cast, sl: drFixe(sl), niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
 
 describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-31)', () => {
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Portée (Force Mentale) mètres → FM 53 → 26 cases
 
   it('surplus de 4 DR au-dessus du NI → 2 cibles supplémentaires, les plus proches À PORTÉE', () => {
@@ -267,6 +292,15 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
     expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
   });
 
+  it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
+    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const c = eusapia();
+    const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', sort: zone(8) }] }] } as never as SpellData;
+    const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined,
+      (_sort, t) => interdits.includes(t.id)).optionsDeSurincantation?.length ?? 0;
+    expect([plan([]), plan(['h2'])]).toEqual([1, 0]);
+  });
+
   it('budget plafonné par les adversaires disponibles', () => {
     const c = eusapia();
     const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 12), [foeAt('h1', 1, 0), foeAt('h2', 2, 0)]);
@@ -279,7 +313,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incantation`)', () => {
   afterEach(() => retablirLaPartie('magie-vdm-incantation'));
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique
 
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {
@@ -344,10 +378,10 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
   });
 
   it('Miracle de Contact : aucun pas Portée, les alliés hors contact ne sont pas retenus (LDB 42 l.9)', () => {
-    const caresse = findSpellById('caresse-de-rhya')!; // Contact, Cible 1
-    const plan = planDe(caresse, 4, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 3)]);
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 1, damage: 0, option: 0 });
-    expect(plan.extraTargetIds).toEqual(['a2']);
+    const grace = findSpellById('grace-de-ranald')!; // Contact, Cible 1, Rounds
+    const plan = planDe(grace, 6, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 3)]);
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 2, damage: 0, option: 0 });
+    expect(plan.extraTargetIds).toEqual(['p', 'a2']);
   });
 
   it('Bénédiction en Rounds sans cible en plus → le reliquat va à la Durée (LDB 41 l.25)', () => {

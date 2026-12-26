@@ -17,13 +17,14 @@ import type { Combatant, ShipPoste, Weapon, ArmourPoints } from '../engine/types
 import type { AttackResult } from '../engine/combat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 07 l.25, MDG 13 l.656,
- * MDG 12 l.232, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
+ * MDG 12 l.234, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
  * `applyCriticalToTarget`.
  */
 
@@ -48,7 +49,7 @@ function bordeeSur(cible: Combatant, graine: number) {
   banc.setState({ battle: { combatants: [ship, gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
     party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
   const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()]);
-  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: DE_DE_PIECE })) });
+  jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: DE_DE_PIECE })) });
   jouerLaFile(banc.getState);
   return { apres: banc.getState().battle!.combatants.find((c) => c.id === 'target')! };
 }
@@ -61,7 +62,7 @@ describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
     expect(apres.criticalWounds).toBe(1);
   });
 
-  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 12 l.232)', () => {
+  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 12 l.234)', () => {
     for (let graine = 1; graine <= 12; graine++) {
       const { apres } = bordeeSur(coque(40, 2), graine);
       expect(apres.armour?.corps, `graine ${graine} : Blindage sacrifié`).toBe(2);
@@ -99,7 +100,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     E.important = true; // LDB 18 l.44 : hors Mort subite
     const res = doubleAbsorbe(H, E);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
-    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res);
+    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.criticalWounds).toBe(1);
   });
@@ -108,7 +109,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     const { H, E } = combat();
     const res = doubleAbsorbe(E, H);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
-    expect(applyAttackResult(banc.getState, banc.setState, E, H, gourdin, res)).toBe(MAIN_RENDUE);
+    expect(applyAttackResult(banc.getState, banc.setState, E, H, gourdin, res, { suite: { passe: PASSE } })).toBe(MAIN_RENDUE);
     tirerLesLocalisations(banc.getState);
     const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!;
     expect(etape.table).toBeDefined();
@@ -122,7 +123,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     E.traits = [{ id: 'demoniaque', value: 9 }] as never;
     const res = doubleAbsorbe(H, E);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
-    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res);
+    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res, { suite: { passe: PASSE } });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'sauvegarde')).toBe(true);
   });
 });
@@ -150,7 +151,7 @@ describe('Critique d’une Structure (AA 10 l.114)', () => {
     const woundsLost = woundsFromHit(fleche, S, 'corps', 30, 0, 1, undefined);
     expect(woundsLost).toBe(0);
     const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage: 30, woundsLost, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
-    expect(() => applyAttackResult(banc.getState, banc.setState, H, S, fleche, res)).not.toThrow();
+    expect(() => applyAttackResult(banc.getState, banc.setState, H, S, fleche, res, { suite: { passe: PASSE } })).not.toThrow();
     const apres = banc.getState().battle!.combatants.find((c) => c.id === S.id)!;
     expect(apres.wounds.current).toBe(40);
   });
@@ -160,7 +161,7 @@ describe('Critique d’une Structure (AA 10 l.114)', () => {
       const { S, H } = mur('mur-en-pierres-seches', 2);
       const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H) === blessures)!;
       const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage, woundsLost: blessures, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
-      applyAttackResult(banc.getState, banc.setState, H, S, fleche, res);
+      applyAttackResult(banc.getState, banc.setState, H, S, fleche, res, { suite: { passe: PASSE } });
       draineCascade(banc.getState);
       return banc.getState().battle!.combatants.find((c) => c.id === S.id)!;
     };

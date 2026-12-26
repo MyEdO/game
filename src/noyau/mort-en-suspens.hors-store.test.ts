@@ -52,7 +52,7 @@ const CAUSES: { nom: string; genre: string; fiche: Partial<Combatant>; coeur5e?:
     } },
   { nom: 'froid', genre: 'effet', coeur5e: true, fiche: { conditions: [{ id: 'inconscient', value: 1 }] },
     mourir: (banc, h) => {
-      h.activeEffects = [{ perilDExposition: true, label: 'Péril', bonus: 0, source: { kind: 'regle', id: 'exposition' }, duration: { scale: 'clock', until: banc.getState().gameTime + 1 } }];
+      h.activeEffects = [{ perilDExposition: 'froid', label: 'Péril', bonus: 0, source: { kind: 'regle', id: 'exposition' }, duration: { scale: 'clock', until: banc.getState().gameTime + 1 } }];
       passer(banc, 3);
     } },
   { nom: 'maladie', genre: 'maladie', fiche: {},

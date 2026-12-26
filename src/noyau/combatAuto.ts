@@ -26,7 +26,6 @@ import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
-  voyageHubActive,
   autoPolicyOf,
   modaleActive,
   pendingOuvert,
@@ -49,13 +48,14 @@ import {
 } from './modalArbiter';
 import { fermetureHoteDeToutResoudre, stepInteraction, stepReady } from './cascade';
 import type { HostJet } from './slotsDeJet';
-import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
-import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
-import { siegeDe, tenuParUnHumain } from './sieges';
+import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
+import { aiDriven, decidingSeat, detientLAutoriteDuJeu, seatInfluences, withActingSeat } from './netOwnership';
+import { enAttenteDUnRetour, sansSonJoueur, siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
+import { travailEnCours } from './reprises';
 import { fateSaveOptions } from '../engine/fortune';
 import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -78,6 +78,10 @@ export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies 
 /** Les verbes généraux qu'offre le Test de sortie d'un État : la Détermination du porteur et le soin d'un compagnon, leurs
  *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
 export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
+
+/** Le verbe général qu'offre l'étape de choix `soinDuRound`, sa valeur à `fenetreDesSoinsDuRound` ; fermé hors d'elle
+ *  (`FERMETURES_DES_VERBES`). MyEdO/game#7854 */
+const VERBES_DE_L_OFFRE_DE_SOIN = ['ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
 
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
@@ -202,10 +206,10 @@ const joueePar = (cle: 'cascade' | 'cascadeEnBande', verbes: VerbesDeFenetre = A
 });
 
 /** L'interaction d'étape que règle le seul réglage `reglage` du flux `cascade`, sur l'étape (`pid`), d'après la lecture
- *  `lecture` ; lue à l'usage, comme `joueePar`. */
-const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
+ *  `lecture`, puis les verbes généraux qu'elle offre (`verbes`) ; lue à l'usage, comme `joueePar`. */
+const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage, verbes: VerbesDeFenetre = AUCUN_VERBE_DE_JOUEUR) => {
   const geste = (): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage });
-  return { get gestes() { return [geste()]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
+  return { get gestes() { return [geste(), ...nommes(verbes)]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
 };
 
 /** Les gestes d'une étape de cascade sans jet de COMBAT, par son interaction (`stepInteraction`), l'id qu'ils désignent
@@ -217,7 +221,7 @@ export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { 
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   quantite: regleePar('quantite', reglageDeLaQuantite),
-  choix: regleePar('choix', reglageDuChoix),
+  choix: regleePar('choix', reglageDuChoix, VERBES_DE_L_OFFRE_DE_SOIN),
   affichage: { gestes: AUCUN_VERBE_DE_JOUEUR, pid: () => undefined },
 };
 
@@ -328,7 +332,7 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = parInteraction?.flux;
     const drive = flux ? [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]]
-      : etape && stepInteraction(etape) === 'affichage' && stepReady(etape, s) ? [NAVIGATION_DE_CASCADE[0]] : undefined;
+      : etape && (etape.de || etape.table || stepInteraction(etape) === 'affichage') && stepReady(etape, s) ? [NAVIGATION_DE_CASCADE[0]] : undefined;
     // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
     // est la validation de l'étape.
     const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
@@ -396,19 +400,48 @@ function destinDeLIA(s: Jeu): boolean {
   return !!porteur && aiDriven(s, porteur);
 }
 
-/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant que l'IA conduit. */
-const destinTranche = (s: Jeu): boolean => cadenceAutoCombat() || destinDeLIA(s);
+/** Le combattant `id` était-il d'un joueur parti (`sansSonJoueur`), que l'IA conduit maintenant (`aiDriven`) ? */
+function reprisParLIA(s: Jeu, id: string | undefined): boolean {
+  const c = id ? porteurParId(s, id) : undefined;
+  return !!c && sansSonJoueur(s, c) && aiDriven(s, c);
+}
 
-/** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, et le Destin d'un
- *  combattant que l'IA conduit (`destinDeLIA`), en toute cadence. */
+/** Le porteur de ce qui tient la main : le propriétaire de la fenêtre, celui de l'étape au curseur pour la cascade ou pour
+ *  l'incantation qui la rend à la carte. */
+const porteurDeLaMain = (s: Jeu): string | undefined => {
+  const f = fenetreDuJeu(s);
+  return f && f.cle !== 'cascade' ? f.proprietaire : s.pendingCascade?.participants[s.pendingCascade.cursor]?.actorId;
+};
+
+/** La première rangée due de l'étape au curseur dont l'IA a repris le porteur (`reprisParLIA`), et le flux qui la joue. */
+function rangeeReprise(s: Jeu): { flux: FlowKey; pid: string } | undefined {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  if (!etape) return undefined;
+  const { flux, rangees, reactives = [] } = etape.jet ? FENETRE_DU_JET[etape.jet] : { flux: 'cascadeEnBande' as const, rangees: () => etape.participants };
+  const fenetres: readonly { flux: FlowKey; rangees: readonly RangeeReactive[] | undefined }[] = [...reactives.map((w) => ({ flux: w.flux, rangees: w.rangees(s) })), { flux, rangees: rangees?.(s) }];
+  return fenetres.flatMap((f) => (f.rangees ?? []).filter((r) => r.interactive !== false && !r.result && r.declared !== 'passer' && reprisParLIA(s, r.id)).map((r) => ({ flux: f.flux, pid: r.id })))[0];
+}
+
+/** L'IA tient-elle la main d'un joueur parti en pleine bataille : son étape, sa fenêtre, une rangée d'une bande ? */
+const mainReprise = (s: Jeu): boolean => !!s.battle && !!s.tourDeCampagne && (reprisParLIA(s, porteurDeLaMain(s)) || rangeeReprise(s) !== undefined);
+
+/** Les choix se tranchent-ils seuls : en Auto-combat, ou pour un joueur parti (`mainReprise`). */
+const choixTranches = (s: Jeu): boolean => cadenceAutoCombat() || mainReprise(s);
+
+/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant que l'IA conduit. */
+const destinTranche = (s: Jeu): boolean => choixTranches(s) || destinDeLIA(s);
+
+/** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, le Destin d'un
+ *  combattant que l'IA conduit (`destinDeLIA`) et la main d'un joueur parti (`mainReprise`), en toute cadence ; aucun
+ *  quand la bataille attend le retour d'un joueur (`enAttenteDUnRetour`). */
 function siegeDeLaCadence(s: Jeu): number | null {
-  const ia = destinDeLIA(s);
-  if (!detientLAutoriteDuJeu(s) || !(cadenceAuto() || ia)) return null;
-  const owner = modalOwnerOf(s);
+  const ia = destinDeLIA(s) || mainReprise(s);
+  if (!detientLAutoriteDuJeu(s) || !(cadenceAuto() || ia) || enAttenteDUnRetour(s)) return null;
+  const owner = mainReprise(s) ? porteurDeLaMain(s) ?? rangeeReprise(s)?.pid : modalOwnerOf(s);
   if (owner == null || owner === '*') return s.net.mySeat;
   const siege = siegeDe(s, owner);
-  if (siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
-  return null;
+  const porteur = porteurParId(s, owner);
+  return siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteur && aiDriven(s, porteur)) ? siege : null;
 }
 
 /** Le contexte du siège ne couvre que le geste synchrone. */
@@ -457,7 +490,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     // on LAISSE la modale au joueur (surincantation = vrai choix). Une fenêtre RÉACTIVE ouverte dans
     // l'étape prend la main sur son drive, et `ATTENDRE` = fenêtre d'un AUTRE siège : on ne touche à
     // RIEN et on ne planifie aucun beat (`STEP_WINDOW_AUTO`/`stepWindowDrive` ci-dessus).
-    if (pol.mode === 'choice' && cadenceAutoCombat()) {
+    if (pol.mode === 'choice' && choixTranches(get())) {
       const w = stepWindowDrive(get(), siege);
       if (w === ATTENDRE) return;
       const drive = w ?? pol.autoDrive;
@@ -465,14 +498,16 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     }
     return;
   }
-  // Étape GÉNÉRIQUE non-jet. Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
+  // Étape GÉNÉRIQUE non-jet. Une QUANTITÉ : laissée au joueur en Rapide, prise à son nombre d'ouverture en Auto.
+  if (stepInteraction(cur) === 'quantite' && !choixTranches(get())) return;
+  // Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
   // authoré (`defaultChoice`, ex. déviation Critique → 'devier') ; SANS défaut authoré → laissé au joueur
   // (jamais de hang : `stepAutoResolved` ne masque pas une telle modale).
   if (stepInteraction(cur) === 'choix') {
-    if (!cadenceAutoCombat()) return;
+    if (!choixTranches(get())) return;
     if (cur.chosen == null) {
-      if (cur.defaultChoice == null) return; // pas de défaut → décision au joueur (la modale reste visible)
-      const choix = cur.defaultChoice;
+      const choix = cur.defaultChoice ?? (mainReprise(get()) ? cur.options?.find((o) => !o.refus)?.key : undefined);
+      if (choix == null) return; // pas de défaut → décision au joueur (la modale reste visible)
       jouerPourLeSiege(get(), siege, () => get().jetRegler('cascade', 'choix', choix, cur.id));
     }
     // Combat : avancer d'UNE étape (comme le joueur) → les étapes-jet en aval (Maladresse…) gardent leur
@@ -492,18 +527,18 @@ function stepAutoResolved(s: Jeu, step: CascadeStep, siege: number): boolean {
   if (step.jet) {
     const pol = JET_AUTO[step.jet];
     if (pol.mode === 'self') return true;
-    if (pol.mode !== 'choice' || !cadenceAutoCombat()) return false;
+    if (pol.mode !== 'choice' || !choixTranches(s)) return false;
     const w = stepWindowDrive(s, siege);
     if (w === ATTENDRE) return false; // fenêtre d'un AUTRE siège : elle RESTE visible (elle n'est pas résolue ici)
     return !!(w ?? pol.autoDrive); // incantation en Auto
   }
-  if (stepInteraction(step) === 'choix') return cadenceAutoCombat() && step.defaultChoice != null; // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
+  if (stepInteraction(step) === 'choix') return choixTranches(s) && (step.defaultChoice != null || mainReprise(s)); // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
+  if (stepInteraction(step) === 'quantite') return choixTranches(s);
   return true; // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
 }
 
 /**
- * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet) — lue par `ActiveModal`
- * pour NE PAS la rendre du tout (fini le flash de quelques ms en Rapide/Auto). On NE masque PAS : le BILAN
+ * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet). Ne s'y résout PAS : le BILAN
  * d'une cascade voyage/nuit (le joueur veut voir le résumé), ni un vrai choix laissé au joueur (surincantation
  * ou Destin en Rapide), ni les fenêtres que l'autorité laisse au joueur.
  */
@@ -515,7 +550,7 @@ export function willAutoResolve(s: Jeu): boolean {
   switch (pol.mode) {
     case 'never': return false;
     case 'self': return true;
-    case 'choice': return pickActiveModalKey(s) === 'destin' ? destinTranche(s) : cadenceAutoCombat() && !!pol.autoDrive;
+    case 'choice': return pickActiveModalKey(s) === 'destin' ? destinTranche(s) : mainReprise(s) || (cadenceAutoCombat() && !!pol.autoDrive);
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
@@ -532,32 +567,57 @@ export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
   return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
 }
 
-/**
- * SIÈGE ATTENDU sur la modale prioritaire, vu de ce siège — `null` : aucun (solo, aucune modale, modale du
- * hub de voyage, modale que le pilote d'auto-cadence résout seul, modale à tous `'*'`, ou modale de ce
- * siège). Décision UNIQUE que lisent la puce de spectateur de la modale et la bande d'attente de la console.
- * Vit ici, avec `willAutoResolve` qu'elle compose : `netOwnership` est importé par ce module.
- */
-export function spectatorSeatOfModal(s: Jeu): number | null {
-  if (s.net.mode === 'local') return null;
-  const key = pickActiveModalKey(s);
-  if (!key) return null;
-  if ((key === 'cascade' || key === 'repos') && voyageHubActive(s)) return null;
-  if (willAutoResolve(s)) return null;
-  const ownerId = modalOwnerOf(s);
-  if (ownerId === '*' || ownerId === null || ownsLocal(s, ownerId)) return null;
-  return siegeDe(s, ownerId);
+/** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :
+ *  la rangée due, le ciblage rendu à sa fenêtre, « Je te renie ! » refusé, l'enchaînement sur la première cible qu'il
+ *  admet, à défaut la sortie de la fenêtre ; `null` : la politique de la fenêtre le joue. LDB 14 l.9 ; LDB 10 l.767-773 ; LDB 17 l.67 */
+function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
+  if (!mainReprise(s)) return null;
+  const rangee = rangeeReprise(s);
+  if (rangee) return (get) => get().jetLancer(rangee.flux as FluxDuVerbe<'lancer'>, rangee.pid);
+  if (s.pendingCast?.pickingTargets || s.pendingCast?.zone?.placing) return (get) => get().jetRegler('incantation', 'carte', null);
+  const enchainer = (frapper: (id: string) => void, get: Get, fenetre: FenetreQuiSeFerme) => {
+    const avant = [get().pendingAttack, get().pendingCascade];
+    for (const c of s.battle!.combatants) {
+      frapper(c.id);
+      if (get().pendingAttack !== avant[0] || get().pendingCascade !== avant[1]) return;
+    }
+    get().fenetreFermer(fenetre);
+  };
+  const f = fenetreDuJeu(s);
+  const { etape } = f ?? {};
+  // L'étape seule : « Tout résoudre » jouerait aussi celles des autres sièges.
+  if (etape && !etape.jet && stepInteraction(etape) !== 'choix') return (get) => {
+    const [lancer] = f!.drive ?? [];
+    if (lancer) get().jetLancer(lancer.flux as FluxDuVerbe<'lancer'>, f!.pid);
+    get().jetValider('cascade');
+  };
+  switch (f?.cle) {
+    case 'renier': return (get) => get().fenetreChoisir('renier', 'renier', false);
+    case 'frappeMortelle': return (get) => enchainer(get().frapperEnBalayage, get, 'frappeMortelle');
+    case 'secondeFrappe': return (get) => enchainer(get().frapperDeLaSecondeArme, get, 'secondeFrappe');
+    case 'cibleDeMonture': return (get) => get().fenetreFermer('cibleDeMonture');
+    case 'viseeDeSiege': return (get) => get().fenetreFermer('viseeDeSiege');
+    default: return null;
+  }
 }
 
 /**
  * TICK du pilote d'auto-cadence. L'autorité joue en Rapide ou en Auto les fenêtres que
  * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto, et celui d'un
- * combattant que l'IA conduit en toute cadence (`destinDeLIA`).
+ * combattant que l'IA conduit en toute cadence (`destinDeLIA`). Rien pendant un travail cédé (`travailEnCours`), dont la
+ * suite écrit, donc replanifie. MyEdO/game#5982
  */
 export function tickCombatAuto(get: Get, set: Set): void {
+  if (travailEnCours(get)) return;
   const s = get();
   const siege = siegeDeLaCadence(s);
   if (siege === null) return;
+  const reprise = gesteDeReprise(s);
+  if (reprise) {
+    withActingSeat(siege, () => reprise(get), { get, refuser: () => {}, pilote: 'ia' });
+    if (get() !== s) programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
+    return;
+  }
   const pol = autoPolicyOf(s);
   if (!pol) return;
   switch (pol.mode) {
@@ -599,11 +659,11 @@ const tickPlanifie = new WeakMap<Get, Jeton>();
 
 /**
  * Planifie un tick d'auto-cadence après une écriture de l'autorité en Rapide ou Auto, ou quand le Destin d'un combattant
- * que l'IA conduit tient la main (`destinDeLIA`). Le jeton
+ * que l'IA conduit (`destinDeLIA`) ou un joueur parti (`mainReprise`) tient la main. Le jeton
  * coalesce les réveils hors du cycle de `set` tant que la plateforme le garde en attente.
  */
 export function planifierLeTickAuto(get: Get, set: Set): void {
   const planifie = tickPlanifie.get(get);
-  if (!detientLAutoriteDuJeu(get()) || !(cadenceAuto() || destinDeLIA(get())) || (planifie !== undefined && enAttente(planifie))) return;
+  if (!detientLAutoriteDuJeu(get()) || !(cadenceAuto() || destinDeLIA(get()) || mainReprise(get())) || (planifie !== undefined && enAttente(planifie))) return;
   tickPlanifie.set(get, programmer(() => tickCombatAuto(get, set), 0));
 }

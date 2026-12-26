@@ -18,6 +18,8 @@ import type { CascadeStep } from './pendings';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { deuxCompagnies } from './compagnies.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
@@ -89,6 +91,21 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     jouer(banc, 15);
     expect(stacks(porteur(banc, c), 'empoisonne')).toBe(0);
     expect(stacks(porteur(banc, c), 'extenue')).toBe(1);
+  });
+
+  it('un membre d’une compagnie que personne ne mène : les dés de la Blessure critique que son poison lui vaut tombent d’office, et le temps va à son terme (CRB 037 l.45 ; MyEdO/game#6612)', () => {
+    const blesses = Array.from({ length: 12 }, (_, graine) => {
+      const membre = mk({ id: 'membre', current: 1, endurance: 20, conditions: [{ id: 'empoisonne', value: 3 }] });
+      const banc = ouvrirLeBanc({ graine: graine + 1, catalogue: catalogueDuJeu5e() });
+      banc.setState({ party: [mk({ id: 'meneur' })] });
+      const { candidats } = deuxCompagnies(banc.getState);
+      banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === candidats ? { ...c, position: { lieu: lieuDeTest('ici') }, reserve: [{ heros: membre, lieu: null }] } : c)) }));
+      const debut = banc.getState().gameTime;
+      avancer(banc, 30);
+      expect([banc.getState().pendingCascade, banc.getState().gameTime - debut], `graine ${graine + 1}`).toEqual([null, 30 * TIME_COST.combatRound]);
+      return banc.getState().compagnies.find((c) => c.id === candidats)!.reserve[0].heros;
+    });
+    expect(blesses.some((h) => h.traumas?.some((sequelle) => sequelle.recoveryDays)), 'prémisse : une séquelle à échéance tirée').toBe(true);
   });
 
   it('Inconscient et Empoisonné : le Test de récupération est porté par le héros (LDB 16 l.76)', () => {
@@ -454,12 +471,11 @@ describe.each([
 });
 
 describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au cœur %s (LDB 40 l.59, l.72 ; CRB 065 l.46, l.56)', (coeur) => {
-  /** Un prêtre de `peche` Points de Péché sous la rangée de Colère atteinte au dé naturel `de`, ses ops posées comme au tirage. */
+  /** Un prêtre sous la rangée de Colère atteinte au dé naturel `de` et à `peche` Points de Péché, ses ops posées comme au tirage. */
   function frappe(de: number, peche = 0) {
     const c = mk();
     c.skills = [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never;
     c.characteristics.sociabilite = 30;
-    c.sinPoints = peche;
     const banc = decor([c], coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
     const { catalogue, forgerUnId, gameTime } = banc.getState();
     const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });

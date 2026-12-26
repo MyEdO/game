@@ -36,6 +36,8 @@ const doc = document(
     merchantArchetype: ref('merchant').optional(),
     /** Service d'HÉBERGEMENT : son offre de couchage est celle du lieu, sinon celle de la scène liée (`placeServices`). */
     hebergement: z.literal(true).optional(),
+    /** Un établissement de cette sorte loge et nourrit sans note les compagnies de qui le tient (`logementDuLieu`). MyEdO/game#7616 */
+    nourritLesSiens: z.literal(true).optional(),
     /** Les couchages d'auberge par défaut d'un établissement de ce type d'hébergement, qui ne déclare pas les siens
      *  (`placeServices`). LDB 66 l.12-16, l.28 */
     couchages: couchagesDAubergeSchema.optional(),
@@ -79,6 +81,9 @@ const doc = document(
     /** Un établissement de cette sorte affiche les primes des mandats de son lieu (`offresDesMandats`, `noyau/mandats.ts`).
      *  DSLF 102 l.9 */
     affiche: z.literal(true).optional(),
+    /** Un établissement de cette sorte peut dire le dieu auquel il est consacré (`PlaceService.dieu`), que lit la Condition
+     *  `etablissements` (`deSonDieu`). LDB 40 l.50 */
+    consacre: z.literal(true).optional(),
     /** L'accès réservé des avis placardés (`Mandat.placarde`) de la ville où un établissement de cette sorte est bâti
      *  (`offresDesMandats`). DSLF 104 l.39 */
     avisSous: conditionCondCtxSchema.optional(),
@@ -101,8 +106,10 @@ const doc = document(
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    nourritLesSiens: { label: 'Nourrit les siens', hint: 'Les compagnies de qui le tient y ont le gîte et le couvert sans payer' },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
+    consacre: { label: 'Consacré', hint: 'Un établissement de cette sorte peut dire le dieu auquel il est consacré' },
     avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
     refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },

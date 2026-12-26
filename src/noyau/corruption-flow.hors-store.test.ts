@@ -67,6 +67,17 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     expect(faitsDe(banc.getState().journal)).toContainEqual(expect.objectContaining({ genre: 'corruption', cible: a.id, valeur: 1, total: 1 }));
   });
 
+  it('les Points que la source ajoute à l’échec voyagent jusqu’au gain (Salzenmund 24 l.28)', () => {
+    const { a, party } = party2();
+    banc.setState({ party });
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', surEchec: 1 }], on: 'heros', heroId: a.id } as never]);
+    expect(banc.getState().pendingCorruption).toMatchObject({ level: 'moderee', surEchec: 1 });
+    banc.getState().jetLancer('corruption');
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
+    banc.getState().jetValider('corruption');
+    expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(3);
+  });
+
   it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
     const { a, party } = party2();
     banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION }) });
@@ -282,8 +293,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.corruption = 4; // seuil = BFM(3) + BE(1) = 4 → dépassé au prochain gain
     a.resilience = 0; // sans Résilience, pas de « Je te renie ! » (LDB 17 l.67) → mutation directe
     banc.setState({ party });
-    // L'Endurance abaissée déplace le maximum des Blessures : l'écriture a copié le héros, il se relit par son id.
-    gainCorruption(banc.getState, banc.setState, banc.getState().party.find((h) => h.id === a.id)!, 1);
+    gainCorruption(banc.getState, banc.setState, a, 1);
     // « Un jet = une modale » : le Test du seuil est DIFFÉRÉ — visible, avec Chance/Pacte.
     const pc = banc.getState().pendingCorruption;
     expect(pc).toBeTruthy();
@@ -306,6 +316,29 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(after.corruption).toBe(Math.max(0, 5 - 3)); // −BFM après mutation
     expect(reveal).toBeTruthy();
     expect(reveal!.subjectId).toBe(a.id);
+  });
+
+  it('une exposition à mutation imposée : le seuil manqué donne cette mutation, sans dé (SYL 35 l.97)', () => {
+    const { a, party } = party2();
+    a.characteristics.endurance = 10;
+    a.characteristics['force-mentale'] = 30;
+    a.corruption = 4;
+    a.resilience = 0;
+    banc.setState({ party });
+    const echouer = () => {
+      banc.getState().jetLancer('corruption');
+      banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
+      banc.getState().jetValider('corruption');
+    };
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruptionExposure', level: 'moderee', mutation: { id: 'visions-torturees' } }] } as never]);
+    echouer();
+    expect(banc.getState().pendingCorruption).toMatchObject({ kind: 'seuil', mutation: 'visions-torturees' });
+    echouer();
+    expect(banc.getState().pendingCascade?.participants.some((s) => s.table) ?? false).toBe(false);
+    draineCascade(banc.getState);
+    const apres = banc.getState().party.find((h) => h.id === a.id)!;
+    expect(apres.mutations?.map((m) => m.id)).toEqual(['visions-torturees']);
+    expect(apres.corruption).toBe(4 + 2 - 3);
   });
 
   it('la mutation subie débite la Corruption de son BFM : un fait au journal, avant la mutation ; BFM 0, aucun fait (LDB 19 l.76)', () => {
@@ -334,7 +367,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.corruption = 4; // seuil dépassé au prochain gain
     a.resilience = 0; // mutation directe
     banc.setState({ party });
-    gainCorruption(banc.getState, banc.setState, a, 1, 'nurgle'); // source alignée Nurgle
+    gainCorruption(banc.getState, banc.setState, a, 1, { align: 'nurgle' }); // source alignée Nurgle
     const pc = banc.getState().pendingCorruption!;
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l'alignement voyage source → modale
@@ -391,7 +424,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
   it('PNJ (pas de modale) : seuil auto-résolu — la mutation tombe sans pendingCorruption', () => {
     const { a, party } = party2();
     const npc = { ...a, id: 'npc-1', kind: 'ennemi', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
-    banc.setState({ party, battle: { combatants: [npc], log: [] } as never });
+    banc.setState({ party, battle: { combatants: [npc], order: [], log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(banc.getState().pendingCorruption).toBeNull();
     draineCascade(banc.getState);

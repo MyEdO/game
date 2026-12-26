@@ -5,17 +5,16 @@
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
+import { libelleOuAbsence, refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
 import type { NomDeDonnee } from '../../i18n/playerText';
-import { estIdDEtiquetteDObjet, idDEtiquetteDObjet } from '../../lib/entityId';
+import { estIdDEtiquetteDObjet, idDEtiquetteDObjet, sortDeLEtiquette } from '../../lib/entityId';
 import { ficheDObjetPorte, isWearable, itemLabel, type TrappingResolver } from '../../engine/items';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
-import { cibleDegagee, makeLosMemo } from './lineOfSight';
-import { smokeOf } from './combatGeometry';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
 /** Les combattants en Ligne de Vue de `porteur` (lui exclu) que `retenu` garde, jugé AVANT la Ligne de Vue :
@@ -23,22 +22,22 @@ import { inBattleId } from './combatants';
  *  l'Inconscient). Paresseux : un lecteur qui cherche le premier s'arrête au premier. Sans position, rien n'est
  *  en vue. */
 export function* sourcesEnVue(
-  battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
+  battle: BattleState, scene: Scene, voile: VoileDeVue, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
   cat: Catalogue = catalogueDuProcessus(),
 ): Generator<Combatant, void, undefined> {
-  const depuis = porteur.pos;
-  if (!depuis) return;
-  const voit = makeLosMemo(scene, smokeOf(battle), cat).clear;
+  if (!porteur.pos) return;
+  const depuis = pointDeVueDe(porteur, porteur.pos);
+  const voit = makeLosMemo(scene, voile, cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis
  *  l'étiquette de la scène et celles des objets qu'ils portent. #3045 */
 export function sourcesPsyEnVue(
-  battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
+  battle: BattleState, scene: Scene, voile: VoileDeVue, porteur: Combatant, retenu: (s: Combatant) => boolean, resolveTrapping: TrappingResolver,
   cat: Catalogue = catalogueDuProcessus(),
 ): SourceEnVue[] {
-  const combattants = [...sourcesEnVue(battle, scene, porteur, retenu, cat)];
+  const combattants = [...sourcesEnVue(battle, scene, voile, porteur, retenu, cat)];
   return [
     ...combattants.map(sourceCombattant),
     ...etiquetteDeScene(scene),
@@ -60,12 +59,12 @@ export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: T
 
 interface SourcePsyAuCombat {
   id: string;
-  genre: 'combattant' | 'objet';
+  genre: 'combattant' | 'objet' | 'sort';
   nom: NomDeDonnee;
   ancre?: Combatant;
 }
 
-/** #3045 Q4 ; LDB 21 l.27 */
+/** #3045 Q4 ; LDB 21 l.27 ; VDM 08 l.374 */
 export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogue = catalogueDuProcessus()): SourcePsyAuCombat {
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {
@@ -74,6 +73,8 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
     }
     return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id) };
   }
+  const sort = sortDeLEtiquette(id);
+  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat) };
   const ancre = inBattleId(battle, id);
   return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre };
 }

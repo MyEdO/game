@@ -465,54 +465,59 @@
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "fiche-du-heros-fiche-armure-piece": {
-    "date": "2026-12-18",
-    "empreinte": "6f2f6b930e2fa0419d71813bb3fef6d543dcb449cf00c8d7552263d3ae90ab58",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "d1bb7d81e08fbb0597eaa3a0eb520e586ab107c496be22fb0c78a40b2c13181a",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-armure": {
-    "date": "2026-12-18",
-    "empreinte": "1a042d72747e64a80a48fffc5bd698b38cb484b0c104c5f41431e65376edd586",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "d5655d156872400e4908f427f1708291a34ac9e869db2ef1eaf5c3d8a27f4d0b",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-attaques": {
-    "date": "2026-12-18",
-    "empreinte": "86219233f74ec3062bc5ff1f38be83c7e4bb410d0e544b4f1540e32ed096fbe0",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "0c4bbf1fcc9816c2b2e2357334abb7f79232171952f01a375050e2108b76c225",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-competences": {
-    "date": "2026-12-18",
-    "empreinte": "05d2abfcff502eb9ecf7e714419b0f70addd5f3fdb426d37247f1ec2a06d7df3",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "cdc56bb9fe58c4346830c2d120289dc32343d2145b9b0aa1f8de4756f2442898",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-longue-liste": {
-    "date": "2026-12-18",
-    "empreinte": "5a3498c6b9d616bf14f08ef6d1d8f076bc51095a14e01eb0b2dcbd2626f8900e",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "4044e88da4643fa306d18a6bc4713cfd6ad8aa42cbd5c40866bac664d5dafe07",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-possessions-composant": {
-    "date": "2026-12-18",
-    "empreinte": "b721242639332ece3d16fc490745d747d2eed6f8fbfd2f075865b60583d94ce3",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "723b7838285bd6ae1d6b65c4a06af73098c10c9f59affa6c21609f73eaee7690",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-possessions-faveur": {
-    "date": "2026-12-18",
-    "empreinte": "fdfe5b4bcd87a10f851456f53cb543f365b88302fa6c33780a04755a7ded6cf2",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "e5a2e5247f2515401b03a9c88db5fc40fa8cffcf65e883c9d984abcee70e81b8",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-possessions-prothese": {
-    "date": "2026-12-18",
-    "empreinte": "bf7da5d3179f5a9c5aeec79482487691b912c897182a679dde965713d05c5fde",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "ac2712afede39c29ee4798480b93a39aabf44e1971a75367a026e95da0e59f47",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-possessions": {
-    "date": "2026-12-18",
-    "empreinte": "13dc47ec744041dd34f2dba100450b267fc3dbbc0552f13f384074825557d604",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "8c6acfdda54ad26099428168442f8e481db5aaaff73e3afe18f4cc78ba9b91d3",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
+  },
+  "fiche-du-heros-fiche-raccourci-ouvert": {
+    "date": "2026-12-25",
+    "empreinte": "1ad47533758f548b70d976f3bd9b9d2ceb8832dbab8142821a4685daf7581054",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fiche-du-heros-fiche-sept-onglets": {
-    "date": "2026-12-18",
-    "empreinte": "e97c19d09eb9e8a8bf6babd844c060666d91fa542734de2898f5c18d56839dd7",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
+    "date": "2026-12-25",
+    "empreinte": "9cae7ea6c71fb190667fb3d9254e07026079f7f299c0ec248a449e5ae87c274e",
+    "accord": "https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288"
   },
   "fin-du-combat-fin-aneantissement": {
     "date": "2026-12-03",
@@ -875,44 +880,44 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "tour-de-combat-cible-survolee": {
-    "date": "2026-12-17",
-    "empreinte": "702b1bab58a17b64f5f6a678a39583a0d2e9d02971155b17c0f3e273cdf7f28f",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7810364711"
+    "date": "2026-12-24",
+    "empreinte": "d05e61b8b61a2cf7cdeee39dc113e0f541239b2c0f25bcc8b44ca9d17817a33a",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-combat-liste": {
-    "date": "2026-12-22",
-    "empreinte": "fb430fcd0fc53c7beb33b756156e3028c341739ff65bbdc4e771d396b89b2246",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
+    "date": "2026-12-24",
+    "empreinte": "d1a5995b5f93f5a25966823454fac51b15602e91fd251627631c4e8bfe9fa2f4",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-combat-rapides": {
-    "date": "2026-12-17",
-    "empreinte": "f6f2aca14475f7dfeee6def48e7a844f6cf3db64ad42884144301c83bb50ca65",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7810364711"
+    "date": "2026-12-24",
+    "empreinte": "cd159fe5d2d69d9b91959f95bf61d63b78d08b07c2ba7df2a92875b64462fc45",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-fiche-au-clic": {
-    "date": "2026-12-18",
-    "empreinte": "73f46152891bbea733f6d070abd1959ab11ea6eca2adf53468a59ff5844501f2",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7832905283"
+    "date": "2026-12-24",
+    "empreinte": "7eb949e08e847c75f1e4a22b8e580e5580865a9d4c742847e542243a22bbdd38",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-journal-ouvert": {
-    "date": "2026-12-22",
-    "empreinte": "4caae697fe139f41fdf2aeb01ee6803a9a2381578ccee3776676eca1a092dc6b",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
+    "date": "2026-12-24",
+    "empreinte": "c85fef7f24832d5ee75df735483449275b9b4832e02fce7dceaa1520d5f1265a",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-meuble-chef-de-piece": {
-    "date": "2026-12-06",
-    "empreinte": "f8b3cf88259757a60ba3eb3c0face7ff51365596803def9513efca99d5c573d7",
-    "accord": "https://github.com/MyEdO/game/issues/6296#issuecomment-7465279251"
+    "date": "2026-12-24",
+    "empreinte": "42e4f441b646b25387bafc39eb40e701c6ff401216be837af09edcb8dae6e58d",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-meuble-engage-a-terre": {
-    "date": "2026-12-16",
-    "empreinte": "ae70bdaef15108f7601a132f688bb2499b40567be180566bf845e05aeeeaecd5",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7777572113"
+    "date": "2026-12-24",
+    "empreinte": "10d0f64145b939c7476282733deb6b32845f698c3fbf67fb65a798bfe7403ab5",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-meuble-tireur": {
-    "date": "2026-12-06",
-    "empreinte": "b4dc2ddaaedfea4129b6cfbfceeea6ac3172eb573b59c6765dd4389cb9a09f00",
-    "accord": "https://github.com/MyEdO/game/issues/6296#issuecomment-7465279251"
+    "date": "2026-12-24",
+    "empreinte": "361ce07551eab606804c3b55f6443628e1c42b0856c93028c76832face46c416",
+    "accord": "https://github.com/MyEdO/game/issues/7796#issuecomment-8065406303"
   },
   "tour-de-combat-tour-adverse": {
     "date": "2026-12-18",
@@ -1011,12 +1016,42 @@
   },
   "gouverner-une-ville-seigneur-sous-influence": {
     "date": "2026-12-24",
-    "empreinte": "65765fe3a7103dba72270597516232ebaa531187995d055d1ab11b3632e622a2",
-    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+    "empreinte": "b26ad4b2b9dfb6c0127ca0b6de05fc362af336353c5ad1ea7416a7c0d7ef2c39",
+    "accord": "https://github.com/MyEdO/game/issues/7791#issuecomment-8037282267"
   },
   "gouverner-une-ville-ville-que-l-on-gouverne": {
     "date": "2026-12-24",
     "empreinte": "7999842ca2110fffd4e1d3e5cfeb690108e7ea3891b3d6e9bba57b4477267fe7",
     "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "prisonniers-un-chef-captif": {
+    "date": "2026-12-24",
+    "empreinte": "6ceb3b4e89bd603881b1834ef780ee2d8322dcedeb38102523344ec265c5f49c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-une-troupe-rendue": {
+    "date": "2026-12-24",
+    "empreinte": "ca64ea87291e96daa714bc8de0d92c1bbf3608e8a2351c64fdef0d399b9fd637",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-un-des-votres-pris": {
+    "date": "2026-12-24",
+    "empreinte": "fea896720cba298d1b5af3f358a1a0e68da1203f05f9c168ee6be6ad7a32ab6c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "tenir-un-lieu-chef-mecontent": {
+    "date": "2026-12-25",
+    "empreinte": "2e56d9be561f400e90bca9acdf7e49a395cb162bd5fdc160afb7953d08e44c2f",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-ami": {
+    "date": "2026-12-25",
+    "empreinte": "be698ef041cd57fd7514ecdc579fc3f2c0ffb13af653f3d39c3af7bbb0f410a6",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-a-debaucher": {
+    "date": "2026-12-25",
+    "empreinte": "766d4a0335b9410d33436ca2d6ecbf3b5f685b0bed86c2487142997f5bddb45d",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
   }
 }

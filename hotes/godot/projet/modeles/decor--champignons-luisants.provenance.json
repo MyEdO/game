@@ -1,0 +1,13 @@
+{
+  "model": "decor--champignons-luisants.glb",
+  "model_sha256": "ff7cb86564e07e33b7b823622bc6e70c5a4417a6039e4a9f11bcc2e03f2f7fec",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

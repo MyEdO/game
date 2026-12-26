@@ -1,7 +1,7 @@
 /**
  * LE GOUVERNEMENT D'UN LIEU (MyEdO/game#7769) : qui y siège, ce que pèse chaque voix, vers quoi elle penche, et comment une
  * délibération s'y tranche (`trancher`, `engine/gouvernement.ts`). Aucun régime nommé : le seigneur seul, le seigneur sous
- * influence et le conseil qui vote se lisent des mêmes champs. EERC 100 l.63 ; PDT 05 l.122-134 ; EDO 10 l.27-34 ; MSR 04 l.303
+ * influence et le conseil qui vote se lisent des mêmes champs. EERC 100 l.63 ; PDT 05 l.125-137 ; EDO 10 l.27-34 ; MSR 04 l.327
  */
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
@@ -31,7 +31,7 @@ export const themesPesesSchema = z.partialRecord(themeDeVilleSchema, poidsDuThem
 export const SIEGES_DU_GOUVERNEMENT = { collection: 'sieges', catalogue: 'sièges du gouvernement' } as const satisfies PorteeLocale;
 
 /** Comment un siège se pourvoit : élu ou choisi par un corps, attaché à une fonction, ou tenu à tour de rôle.
- *  MSR 04 l.303 ; EDO 10 l.28-31 ; EERC 100 */
+ *  MSR 04 l.327 ; EDO 10 l.28-31 ; EERC 100 */
 export const pourvoiDuSiegeSchema = nommerNoeud(enumNomme({
   election: 'élu',
   nomination: 'nommé',
@@ -42,7 +42,7 @@ export const pourvoiDuSiegeSchema = nommerNoeud(enumNomme({
 /** La voix du seigneur d'un lieu, qu'aucun siège ne porte. EERC 100 l.63 */
 export const SEIGNEUR = 'seigneur';
 
-/** Un siège : qui le tient, au nom de quoi, ce que pèse sa voix. EDO 10 l.27-34 ; PDT 05 l.122-134 */
+/** Un siège : qui le tient, au nom de quoi, ce que pèse sa voix. EDO 10 l.27-34 ; PDT 05 l.125-137 */
 export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1).regex(new RegExp(`^(?!${SEIGNEUR}$)`), { error: '« seigneur » désigne la voix du seigneur du lieu.' }),
   label: z.string().min(1),
@@ -66,7 +66,7 @@ export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), DU_GOUVERNEMENT);
 
 /** Le seigneur du lieu : il décide quand il est là ; sous un `seuil`, il suit les voix qui l'atteignent.
- *  EERC 100 l.63 ; PDT 05 l.122, l.140 */
+ *  EERC 100 l.63 ; PDT 05 l.125, l.143 */
 export const seigneurDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string().min(1),
   penchants: themesPesesSchema.optional(),

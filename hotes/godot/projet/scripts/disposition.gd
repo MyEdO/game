@@ -1,9 +1,10 @@
 ## La disposition de la fenêtre (#3328) : la scène d'éditeur, sans script, qui range les zones de la fenêtre qui tient
 ## la main. Celle que la vue nomme (`vue.disposition`, `res://ecrans/<disposition>.tscn`) quand elle existe, sinon la
 ## générique (`GENERIQUE`) ; elle s'instancie juste après ce nœud, au-dessus du round, de l'ordre (`Hud`), du meuble de
-## l'actif (`Actif`) et de la fin du tour (`Tour`), sous le dialogue et le groupe, et remplace la précédente ; un bandeau
-## de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du meuble. En combat, la
-## générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa place sinon.
+## l'actif (`Actif`), de la fin du tour (`Tour`) et du groupe à composer (`Groupe`), sous le dialogue, et remplace la
+## précédente ; un bandeau de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du
+## meuble. En combat, la générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa
+## place sinon.
 class_name Disposition
 extends Node
 
@@ -22,18 +23,20 @@ extends Node
 ## Action en sceau de cire (`sceau`) et son Avantage en chiffre dans son cadre (`compte`), son Mouvement en chiffres
 ## suivis de ses losanges, un par case (`jetons`), et ses États ; au centre son portrait et son nom ; à droite ses
 ## offres, `combat.offres` : l'Action
-## sous son ruban, à cheval sur le bord du chêne, en plaques larges à pictogramme et à nom (`plaques`) ; dessous,
+## sous son ruban, à cheval sur le bord du chêne, en plaques larges à pictogramme et à nom (`plaques`), qui défilent dans
+## leur rangée quand elle ne les tient pas toutes ; dessous, dans une rangée qui défile de même,
 ## chaque autre choix en pastille ronde à pictogramme, en colonnes, son nom entier sous elle, qui ouvre au-dessus du
 ## meuble sa liste titrée en colonne, pressée tant qu'elle est ouverte (`PastilleDeChoix`)), et, au pied de sa partie
 ## gauche, la rangée des six emplacements rapides (`Actif/Poste/Meuble/Garni/Rapides`, `combat.rapides` : une case
 ## pleine en `case`, voilée tant qu'elle est refusée, la fiche de son sort au-dessus du chêne alignée sur elle, une
-## case libre en `caseLibre`, chacune la touche de son rang dans un médaillon à son coin haut gauche, `touche.gd`, son
-## nom dessous), vide hors de la barre ouverte,
+## case libre en `caseLibre`, sans mot à l'écran (`accessibility_name`), chacune la touche de son rang dans un médaillon à son coin haut gauche, `touche.gd`, la
+## pleine son nom dessous), vide hors de la barre ouverte,
 ## la fin du tour en bas à droite (`Tour`, la part du tour de
 ## `combat.offres`, `economie/aucun`, en `finDuTour` :
 ## « Fin du tour » en gros bouton rond de laiton au sablier, son nom dessous, les autres en pastilles rondes empilées à sa gauche), les avis
 ## du combat en ligne au-dessus du meuble (`Actif/Avis`) et le dialogue, et où se cadre le monde (`Monde.cadre`) ;
-## rien ne recouvre le groupe ni le journal. En combat, la
+## rien ne recouvre le groupe ni le journal. Le meuble garde sa place et sa taille quels que soient l'actif et ses
+## offres, fiche ouverte comprise : la fiche et l'ordre du tour s'arrêtent alors au-dessus de son chêne. En combat, la
 ## fenêtre générique se pose en bas au centre, au-dessus du meuble de l'actif. Le coin bas-droit
 ## de la fenêtre est réservé à la pastille du menu de la partie (`partie.menu`, `projet/scenes/MenuDeLaPartie.tscn`), qui
 ## ouvre au-dessus d'elle les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : le journal s'arrête
@@ -138,9 +141,15 @@ const CHRONIQUE_OUVERTE := preload("res://art/statbloc.tres")
 @export var coin_du_pied: Control
 ## Le poste de l'actif, au-dessus duquel la générique se pose en combat, et où se pose un bandeau de jet.
 @export var actif: Control
-## L'ordre du tour, en colonne au bord gauche, à droite duquel se cale le poste de l'actif.
+## Le chêne du meuble de l'actif, au-dessus duquel s'arrêtent la fiche ouverte et l'ordre du tour.
+@export var chene: Control
+## La fiche ouverte, à gauche de la scène.
+@export var fiche: Control
+## Le round et l'ordre du tour, à gauche de la scène.
+@export var hud: Control
+## L'ordre du tour, en colonne au bord gauche, à droite duquel se cale un bandeau de jet.
 @export var ordre: Control
-## La fin du tour, en bas à droite, à gauche de laquelle se cale le poste de l'actif.
+## La fin du tour, en bas à droite, à gauche de laquelle se cale un bandeau de jet.
 @export var tour: Control
 ## La chronique posée sur la scène en combat, à la place du panneau du journal.
 @export var chronique: Control
@@ -166,7 +175,7 @@ var _fermee := false
 
 func _ready() -> void:
 	_pile_du_journal = lignes.get_parent()
-	for signal_ in [actif.resized, actif.visibility_changed, ordre.resized, tour.resized, tour.visibility_changed, (chronique.get_parent() as Control).resized]:
+	for signal_ in [actif.resized, actif.visibility_changed, chene.resized, chene.visibility_changed, ordre.resized, tour.resized, tour.visibility_changed, (chronique.get_parent() as Control).resized]:
 		signal_.connect(_caler)
 	lignes.get_node("Lignes").child_entered_tree.connect(_aligner)
 
@@ -230,7 +239,8 @@ func _aligner(ligne: Node) -> void:
 		(ligne as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _fermee else HORIZONTAL_ALIGNMENT_LEFT
 
 
-## Le poste de l'actif calé entre l'ordre du tour et la fin du tour (`MiseEnPage.decalage_du_poste`), un bandeau de jet
+## Le meuble de l'actif centré sur la fenêtre (`MiseEnPage.decalage_du_meuble`), la fiche ouverte et l'ordre du tour qu'elle
+## pousse arrêtés au-dessus de son chêne (`MiseEnPage.hauteur_au_dessus_du_meuble`, `au_dessus_du_meuble`) ; un bandeau de jet
 ## centré sur la scène (`MiseEnPage.largeur_du_bandeau`) ; la chronique
 ## dans la place libre à sa droite, au-dessus de la fin du tour, ou au-dessus du poste quand cette place est trop étroite
 ## (`MiseEnPage.gauche_de_la_chronique`, `bas_de_la_chronique`) ; en combat, la générique posée en bas au centre, à sa
@@ -241,12 +251,16 @@ func _caler() -> void:
 	if _posee != null and _posee.is_in_group(BANDEAU):
 		(_posee as Control).custom_minimum_size.x = MiseEnPage.largeur_du_bandeau(cadre_de_scene.position.x, cadre_de_scene.size.x, ordre.get_global_rect().end.x, droite)
 	var largeur := actif.size.x if actif.visible else 0.0
-	var decalage := MiseEnPage.decalage_du_poste(cadre_de_scene.position.x, cadre_de_scene.size.x, largeur, ordre.get_global_rect().end.x, droite)
+	var meuble := chene.is_visible_in_tree()
+	var decalage := MiseEnPage.decalage_du_meuble(cadre_de_scene.position.x, cadre_de_scene.size.x, actif.get_viewport_rect().size.x) if meuble else 0.0
 	actif.offset_left = decalage
 	actif.offset_right = decalage
+	fiche.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if meuble else Control.SIZE_FILL
+	fiche.custom_minimum_size.y = MiseEnPage.hauteur_au_dessus_du_meuble(cadre_de_scene.size.y, chene.size.y) if meuble else 0.0
+	hud.offset_bottom = MiseEnPage.au_dessus_du_meuble(chene.size.y if meuble and fiche.visible else 0.0)
 	var libre := MiseEnPage.libre_a_droite_du_poste(cadre_de_scene.size.x, largeur, decalage)
 	chronique.offset_left = MiseEnPage.gauche_de_la_chronique(libre)
-	var bas := MiseEnPage.bas_de_la_chronique(libre, actif.size.y if actif.visible else 0.0, tour.size.y if tour.visible else 0.0)
+	var bas := MiseEnPage.bas_de_la_chronique(libre, actif.size.y if actif.visible else 0.0, tour.size.y if tour.visible else 0.0, tour.offset_bottom if tour.visible else 0.0)
 	chronique.offset_top = bas
 	chronique.offset_bottom = bas
 	if not _en_combat or scene != GENERIQUE:

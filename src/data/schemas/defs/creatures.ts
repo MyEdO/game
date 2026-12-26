@@ -9,8 +9,6 @@ import { document, exigerLesProvenances } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
-  baremeDEmbaucheSchema,
-  pitanceDeBeteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
@@ -18,8 +16,10 @@ import {
   moneySchema,
   venteDeJeuneSchema,
   profilChiffreSchema,
+  pitanceDeBeteSchema,
 } from '../grammaire/valeurs';
 import {
+  embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
   possessionDeCreatureSchema,
@@ -33,8 +33,9 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../engine/statEntry';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { rareteDeLaCreature } from '../catalogue/porteurs';
-import { bibliothequeDe, coeurDeLEntree, type EntreeDuDataset } from '../catalogue/catalogue';
-import { entreeEffective } from '../../../engine/variantes';
+import { bibliothequeDe, coeurDeLEntree, regleActive, type EntreeDuDataset } from '../catalogue/catalogue';
+import type { Coeur } from '../../../engine/modeleDeProgression';
+import { entreeEffective, sousLaVariante, type VarianteReglee } from '../../../engine/variantes';
 
 export const file = 'creatures.json';
 export const famille = 'entite';
@@ -42,7 +43,7 @@ export const famille = 'entite';
 /** Un élément d'`optionals` (LDB 76, `OptionalEntry` en dérive, `src/engine/statEntry.ts`) : soit un
  *  `TraitPose` ordinaire, soit une NOTE composée irréductible à un trait (discriminée par `note`) :
  *  joker « tous les traits » (Mutant, LDB 83 l.91) ou variante « remplacer des Traits par un bonus »
- *  (Grand Loup ZI 1 l.229, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
+ *  (Grand Loup ZI 1 l.251, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
 const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
   note: z.literal('all-traits'),
   label: z.string(),
@@ -52,15 +53,25 @@ const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
  *  `combat.optionals`). */
 export const optionalEntrySchema = z.union([traitInstanceSchema, optionalWildcardSchema, optionalSwapSchema]);
 
+/** Une forme jouée du profil : celle de base, ou celle que republie une variante (`sousLaVariante`). `chemin` est son lieu
+ *  dans l'entrée, `coeur` celui de sa garde. */
+type FormeDuProfil = { readonly profil: Record<string, unknown>; readonly chemin: readonly PropertyKey[]; readonly coeur?: Coeur };
+
+/** Les formes jouées de l'entrée `e`, la base d'abord. */
+const formesDuProfil = (e: Record<string, unknown>): FormeDuProfil[] => [
+  { profil: e, chemin: [] },
+  ...((e.variants ?? []) as readonly VarianteReglee[]).map((v, i): FormeDuProfil => ({ profil: sousLaVariante(e, v), chemin: ['variants', i], coeur: v.when.coeur })),
+];
+
 /** Refuse un Trait (`cleDuTrait`) rangé à la fois dans `traits` et `optionals`. LDB 76 l.44-45 ; #5962 */
-const sansTraitAussiFacultatif = (e: Record<string, unknown>, ctx: z.RefinementCtx): void => {
+const sansTraitAussiFacultatif = ({ profil: e, chemin }: FormeDuProfil, ctx: z.RefinementCtx): void => {
   if (!Array.isArray(e.traits) || !Array.isArray(e.optionals)) return;
   const auProfil = new Set(e.traits.map(cleDuTrait));
   e.optionals.forEach((o, rang) => {
     const cle = cleDuTrait(o);
     if (cle !== undefined && auProfil.has(cle)) ctx.addIssue({
       code: 'custom',
-      path: ['optionals', rang],
+      path: [...chemin, 'optionals', rang],
       message: `${String(e.id)} : le Trait ${cle} est rangé à la fois dans \`traits\` et dans \`optionals\` (LDB 76 l.44-45).`,
     });
   });
@@ -69,16 +80,17 @@ const sansTraitAussiFacultatif = (e: Record<string, unknown>, ctx: z.RefinementC
 type ProfilJuge = { readonly id: string; readonly source: { readonly book: string } } & Readonly<Record<'traits' | 'talents' | 'skills', readonly { readonly id: string }[]>>;
 
 /** Refuse une créature qui porte un Talent ou une Compétence qu'un de ses Traits ou de ses Talents exclut (`incompatible`) au
- *  cœur de son livre. CRB 115 l.174 ; CRB 021 l.394 */
+ *  cœur de sa forme, à défaut celui de son livre, sous les règles de la partie. CRB 115 l.174 ; CRB 021 l.394 */
 const raffineLesIncompatibilites = (lire: LecturesDuRaffinement) => {
-  const cat = lire.catalogueLu('trait', 'talent', 'book');
-  return (e: ProfilJuge, ctx: z.RefinementCtx): void => {
-    const coeur = coeurDeLEntree(e, cat());
+  const cat = lire.catalogueLu('trait', 'talent', 'book', 'regleOptionnelle');
+  return ({ profil, chemin, coeur: coeurDeLaForme }: FormeDuProfil, ctx: z.RefinementCtx): void => {
+    const e = profil as unknown as ProfilJuge;
+    const coeur = coeurDeLaForme ?? coeurDeLEntree(e, cat());
     if (!coeur) return;
     for (const cle of ['traits', 'talents'] as const) for (const { id } of e[cle]) {
       const fiche = (bibliothequeDe(cat())[`${cle}.json`] as readonly EntreeDuDataset<typeof cle>[]).find((x) => x.id === id);
-      const exclu = entreeEffective(fiche, () => undefined, coeur)?.incompatible?.find((x) => e[x.type === 'skill' ? 'skills' : 'talents'].some((r) => r.id === x.id));
-      if (exclu) ctx.addIssue({ code: 'custom', path: [cle], message: `${e.id} : « ${id} » exclut « ${exclu.id} », que la créature porte.` });
+      const exclu = entreeEffective(fiche, (regle) => regleActive(regle, cat()), coeur)?.incompatible?.find((x) => e[x.type === 'skill' ? 'skills' : 'talents'].some((r) => r.id === x.id));
+      if (exclu) ctx.addIssue({ code: 'custom', path: [...chemin, cle], message: `${e.id} : « ${id} » exclut « ${exclu.id} », que la créature porte.` });
     }
   };
 };
@@ -119,7 +131,7 @@ const champs = {
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
-     *  marais : LDB 79 l.14, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
+     *  marais : LDB 79 l.21, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
     /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.319-385 ; MyEdO/game#738 */
@@ -153,8 +165,8 @@ const champs = {
       jeune: venteDeJeuneSchema.optional(),
       dresse: refs('trait').optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
-    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
-    embauche: baremeDEmbaucheSchema.optional(),
+    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
+    embauche: embaucheSchema.optional(),
     /** AA 09 l.167 */
     pitance: pitanceDeBeteSchema.optional(),
     /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */
@@ -193,8 +205,25 @@ const raffineLaRecolte = (lire: LecturesDuRaffinement) => {
   };
 };
 
-/** Les champs qu'une variante de cœur republie : le prix d'achat d'une monture au CRB 094. #6981 */
-export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn'] as const;
+/** Refuse une pièce « décrite par le Trait Armure » sur une forme qui ne porte pas d'armure. LDB 85 l.39 */
+const raffineLArmureDecrite = (lire: LecturesDuRaffinement) => {
+  const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
+  return ({ profil: e, chemin }: FormeDuProfil, ctx: z.RefinementCtx): void => {
+    const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);
+    if (!decritArmure) return;
+    const porteUneArmure = Array.isArray(e.traits) && e.traits.some((t: unknown) =>
+      estObjet(t) && typeof t.id === 'string' && admetLaMatiere(t.id) && t.matiere !== 'peau');
+    if (!porteUneArmure) ctx.addIssue({
+      code: 'custom',
+      path: [...chemin, 'trappings'],
+      message: 'Une pièce décrite par le Trait Armure exige un Trait Armure porté sur la fiche.',
+    });
+  };
+};
+
+/** Les champs qu'une variante republie : le profil imprimé du CRB 104 à 112, le prix d'achat d'une monture au
+ *  CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 ; #7378 */
+export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn', 'char', 'traits', 'optionals', 'skills', 'talents', 'source', 'descRef'] as const;
 
 const doc = document(
   'creatures',
@@ -264,22 +293,12 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine(sansTraitAussiFacultatif).superRefine(provenancesExigees), (lire) => {
-        const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
+      }).superRefine((e, ctx) => formesDuProfil(e).forEach((forme) => sansTraitAussiFacultatif(forme, ctx))).superRefine(provenancesExigees), (lire) => {
         const jugeLaRecolte = raffineLaRecolte(lire);
-        const jugeLesIncompatibilites = raffineLesIncompatibilites(lire);
+        const jugesDuProfil = [raffineLesIncompatibilites(lire), raffineLArmureDecrite(lire)];
         return (e, ctx) => {
           jugeLaRecolte(e as Parameters<typeof jugeLaRecolte>[0], ctx);
-          jugeLesIncompatibilites(e as unknown as ProfilJuge, ctx);
-          const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);
-          if (!decritArmure) return;
-          const porteUneArmure = Array.isArray(e.traits) && e.traits.some((t: unknown) =>
-            estObjet(t) && typeof t.id === 'string' && admetLaMatiere(t.id) && t.matiere !== 'peau');
-          if (!porteUneArmure) ctx.addIssue({
-            code: 'custom',
-            path: ['trappings'],
-            message: 'Une pièce décrite par le Trait Armure exige un Trait Armure porté sur la fiche.',
-          });
+          for (const forme of formesDuProfil(e)) for (const juge of jugesDuProfil) juge(forme, ctx);
         };
       }),
   },

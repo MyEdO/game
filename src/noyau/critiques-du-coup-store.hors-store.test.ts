@@ -4,7 +4,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack, tirAuHasard } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
-import { avanceEtapeCascade, draineCascade, type ChoisitCle, draineEtapes } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  naitreDOffice,
+  type ChoisitCle,
+  draineEtapes,
+} from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, localisationRelanceeDe, type AttackResult } from '../engine/combat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -29,6 +35,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -50,6 +58,7 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: tenu ? 'hote' : 'local', mySeat: 0, gmSeat: tenu ? 1 : undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(banc.getState);
   banc.getState().ensemencerLeTirage(seed);
@@ -59,7 +68,7 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
   const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
-  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!);
+  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) cible.wounds = { ...cible.wounds, current: coque };
   pretre.items = (pretre.items ?? []).filter((i) => i.kind !== 'armor');
@@ -80,7 +89,7 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   const auJet = { critical: res.critical, woundsLost: res.woundsLost ?? 0, cause: causeDuCoupCritique(res), critLocation: res.critLocation, ligne: texteRedige(coupAuJet(cible, coupAApplique(res, grapple, cible), arme, H).entree) };
   let appliquee = res;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if ((p.kind === 'melee' || p.kind === 'distance') && p.from === H.id && p.to === cible.id) appliquee = p.result; });
-  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, grapple ? { suite: { grapple: true } } : {});
+  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, { suite: { passe: PASSE, ...(grapple ? { grapple } : {}) } });
   const kinds: string[] = [];
   const origines: (string | undefined)[] = [];
   const offres = new Map<string, boolean>();
@@ -427,7 +436,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });
     try {
-      applyCast(banc.getState, banc.setState, mage, [cible], sort, evaluateMissile(mage, cible, sort, { ...incantationCritique, roll }), true, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort, evaluateMissile(mage, cible, sort, { ...incantationCritique, roll }), true, 'critique');
       draineCascade(banc.getState, 200, () => 1, () => 'subir');
       return { touche: touche.location!, finale: finales[0], apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
     } finally { lache(); }
@@ -536,6 +545,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   w.spells = ['carreau'];
   banc.setState({ party: [w], battle: null, pendingCast: null, pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
@@ -560,7 +570,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
     cible.wounds = blessuresDeBase(20, 1, cible);
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     expect(res.woundsLost ?? 0, 'le Projectile dépasse la Blessure restante').toBeGreaterThan(1);
-    applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
     const kinds = draineCascade(banc.getState, 200, () => 1);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
     expect(apres.criticalWounds ?? 0).toBe(0);
@@ -577,7 +587,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
     const lieux: (string | undefined)[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile) lieux.push(p.result.location); });
     banc.getState().ensemencerLeTirage(1);
-    applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
     draineCascade(banc.getState, 200, () => 1);
     lache();
     expect(lieux, 'la graine 1 relancerait la Localisation au Corps').toEqual([res.location]);
@@ -597,7 +607,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     banc.getState().ensemencerLeTirage(2);
-    applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, choix);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, choix);
     draineCascade(banc.getState, 200, () => 50);
     return { apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)!, mage, res };
   }
@@ -676,7 +686,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     const res = evaluateMissile(mage, cible, sort, incantationCritique);
     const { phase, emis, lache } = ecoute();
     try {
-      applyCast(banc.getState, banc.setState, mage, opts.surincante ? [cible, autre] : [cible], sort, res, true, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, mage, opts.surincante ? [cible, autre] : [cible], sort, res, true, 'critique');
       phase.v = 'drain';
       draineCascade(banc.getState, 200, () => 50);
     } finally { lache(); }
@@ -730,7 +740,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     });
     try {
       const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
-      applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
       draineCascade(banc.getState, 200, () => 1);
     } finally {
       lache();
@@ -788,7 +798,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     let kinds: string[];
     try {
       const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
-      applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
       kinds = draineCascade(banc.getState, 200, () => 50, () => 'devier');
     } finally { lache(); }
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
@@ -872,7 +882,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });
     try {
-      applyCast(banc.getState, banc.setState, mage, [cible], sort, evaluateMissile(mage, cible, sort, incantationCritique), true, effet);
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort, evaluateMissile(mage, cible, sort, incantationCritique), true, effet);
       const auLancement = touches();
       draineCascade(banc.getState, 200, () => 50, o.choix ? () => o.choix! : undefined);
       return { auLancement, lignes: touches(), finale: finales[0], apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
@@ -919,6 +929,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
@@ -933,10 +944,10 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     let hasard: ReturnType<typeof tirAuHasard> = null;
     for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
-      hasard = tirAuHasard(banc.getState, H, cible, arc, resolveAttack(banc.getState, H, cible, arc, jeterLeD100, undefined, false, true, false)!.res, { dansLeTas: true });
+      hasard = tirAuHasard(banc.getState(), H, cible, arc, resolveAttack(banc.getState, H, cible, arc, jeterLeD100, undefined, false, true, false)!.res, { dansLeTas: true });
     }
     const victim = hasard!.eligibles[0];
-    applyAttackResult(banc.getState, banc.setState, H, victim, arc, hasard!.touche(victim));
+    applyAttackResult(banc.getState, banc.setState, H, victim, arc, hasard!.touche(victim), { suite: { passe: PASSE } });
     draineCascade(banc.getState, 200, () => 50);
     const texte = journal().join('\n');
     expect(texte.split('Tir dans le tas').length - 1).toBe(1);
@@ -948,6 +959,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
@@ -964,11 +976,11 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     let hasard: ReturnType<typeof tirAuHasard> = null;
     for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
-      hasard = tirAuHasard(banc.getState, tireur, H, arc, resolveAttack(banc.getState, tireur, H, arc, jeterLeD100, undefined, false, false, false)!.res, {});
+      hasard = tirAuHasard(banc.getState(), tireur, H, arc, resolveAttack(banc.getState, tireur, H, arc, jeterLeD100, undefined, false, false, false)!.res, {});
     }
     const victim = hasard!.eligibles[0];
     expect(victim.id, 'une graine dévie sur l’allié').toBe(voisin.id);
-    applyAttackResult(banc.getState, banc.setState, tireur, victim, arc, hasard!.touche(victim));
+    applyAttackResult(banc.getState, banc.setState, tireur, victim, arc, hasard!.touche(victim), { suite: { passe: PASSE } });
     draineCascade(banc.getState, 200, () => 50);
     const texte = journal().join('\n');
     expect(texte.split(tr('cf.touchePerdueEnMelee', { name: nomDe(voisin) })).length - 1).toBe(1);
@@ -1005,7 +1017,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });
     try {
-      applyCast(banc.getState, banc.setState, mage, [cible], sort, evaluateMissile(mage, cible, sort, incantationCritique), true, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort, evaluateMissile(mage, cible, sort, incantationCritique), true, 'critique');
       draineCascade(banc.getState, 200, () => 50);
     } finally { lache(); }
     const ligne = journal().find((l) => l.startsWith(`${mage.label} lance ${sort.label} sur ${cible.label}`)) ?? '';

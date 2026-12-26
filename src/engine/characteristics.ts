@@ -1,14 +1,14 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
+import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
-import { BLESSURES_PAR_TAILLE, SizeCategory, woundsForSize, tailleCourante } from './size';
+import { blessuresDeTaille, SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
@@ -17,7 +17,8 @@ import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, parLancement } from './suspension';
+import { tableTotale } from '../lib/tableTotale';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -57,7 +58,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
-interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string }
+interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
@@ -78,7 +79,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
-    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
+    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
@@ -100,8 +101,8 @@ export function malusDAgiliteDEncombrement(c: Combatant, cat: Catalogue = catalo
 }
 
 /** Contributions RETENUES d'une liste à pools de non-cumul : chaque pool garde son meilleur bonus et sa
- *  pire pénalité (`poolDeNonCumul`) ; hors pool, tout est retenu (LDB 14 l.95). Les nulles tombent. */
-export function retenirParPool<T extends { value: number; pool?: string }>(entries: readonly T[]): T[] {
+ *  pire pénalité (`poolDeNonCumul`), sommés sur leur lancer (`parLancement`) ; hors pool, tout est retenu (LDB 14 l.95). Les nulles tombent. */
+export function retenirParPool<T extends { value: number; pool?: string; lancement?: string }>(entries: readonly T[]): T[] {
   const retained: T[] = [];
   const pools = new Map<string, T[]>();
   for (const e of entries) {
@@ -110,10 +111,10 @@ export function retenirParPool<T extends { value: number; pool?: string }>(entri
     else pools.set(e.pool, [...(pools.get(e.pool) ?? []), e]);
   }
   for (const members of pools.values()) {
-    const bonuses = members.filter((e) => e.value > 0);
-    const penalties = members.filter((e) => e.value < 0);
-    if (bonuses.length) retained.push(bonuses.reduce((a, b) => (b.value > a.value ? b : a)));
-    if (penalties.length) retained.push(penalties.reduce((a, b) => (b.value < a.value ? b : a)));
+    for (const signe of [1, -1]) {
+      const total = (lancer: readonly T[]): number => lancer.reduce((s, e) => s + e.value * signe, 0);
+      retained.push(...parLancement(members.filter((e) => e.value * signe > 0)).reduce((a, b) => (total(b) > total(a) ? b : a), []));
+    }
   }
   return retained;
 }
@@ -130,6 +131,12 @@ function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => bo
 /** Valeur effective d'une Caractéristique : tous les effets actifs (`charRetenue`). */
 export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
   return charRetenue(c, key, () => true, cat, passiveMods(c, cat));
+}
+
+/** La valeur effective de chaque Caractéristique de `c` (`effectiveChar`). */
+export function caracteristiquesEffectives(c: Combatant, cat: Catalogue): Record<CharKey, number> {
+  const mods = passiveMods(c, cat);
+  return tableTotale(CHAR_KEYS, (k) => charRetenue(c, k, () => true, cat, mods));
 }
 
 /** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
@@ -202,7 +209,7 @@ export function effectiveArmourAt(
   return Math.max(0, ap);
 }
 
-/** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.393-401 ; `traits` : LDB 85 l.142
+/** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.391-401, CRB 115 l.262-272 ; `traits` : LDB 85 l.142
  *  (Fabriqué), LDB 85 l.130 (Endurant), ADE3 68 l.9, l.35, l.37 (`bonusWoundsBFM`). */
 export function maxWounds(
   chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -212,12 +219,12 @@ export function maxWounds(
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
-  const be = b('endurance');
-  const bfm = traitCapability(traits, 'woundsUseForce', cat) ? b('force') : b('force-mentale');
-  const { termes } = BLESSURES_PAR_TAILLE[size];
+  const parLaForce = traitCapability(traits, 'woundsUseForce', cat);
+  const bonusDe = (k: CharKey): number => b(parLaForce && k === 'force-mentale' ? 'force' : k);
+  const { termes } = blessuresDeTaille(size, cat);
   const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
-  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bfm : 0);
-  return woundsForSize(b('force'), be, bfm, size, avantTaille);
+  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
+  return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
@@ -238,10 +245,11 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
 export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
 
-/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`). */
+/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
+ *  Nuée est une fraction de son facteur. */
 export function effectiveMaxWounds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { derive, facteur, plats } = partsDesBlessures(c, cat);
-  return (derive + c.wounds.ecart) * facteur + plats;
+  return Math.round((derive + c.wounds.ecart) * facteur) + plats;
 }
 
 /** Blessures d'une créature type de la Nuée `c` : son maximum hors du facteur de Nuée (`partsDesBlessures`). LDB 85 l.253 */
@@ -256,7 +264,8 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.
  * En jeu, la seule porte est `reconcilierLesBlessures` (`engine/conditions.ts`), qui dit la baisse du courant ;
- * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`)
+ * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`),
+ * la fiche qui se dérive avec ses mutations et ses effets (`rapprocherDesMutations`, `reposerLesEffetsActifs`)
  * et toute écriture de l'état (`noyau/transitionDuJeu.ts`).
  */
 export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant['wounds'] {
@@ -265,7 +274,20 @@ export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDu
   const sousZero = w.current > 0 ? 0 : w.perduesSousZero ?? 0;
   if (Object.is(max, w.max) && sousZero === (w.perduesSousZero ?? 0)) return w;
   const perdues = w.max - w.current + sousZero;
-  return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max));
+  return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max), w.deFeu);
+}
+
+/** Les Blessures perdues de `c` que le feu lui a prises (`Combatant.wounds.deFeu`), bornées à celles qui lui manquent.
+ *  LDB 85 l.298 ; CRB 115 l.202 */
+export const blessuresDeFeu = (c: Pick<Combatant, 'wounds'>): number => Math.min(c.wounds.deFeu ?? 0, Math.max(0, c.wounds.max - c.wounds.current));
+
+/** Rabat le relevé des Blessures de feu de `c` sur celles qui lui manquent encore : un soin ordinaire rend d'abord les
+ *  autres (valeur maison). */
+export function bornerLesBlessuresDeFeu(c: Combatant): void {
+  if (c.wounds.deFeu === undefined) return;
+  const { deFeu: _, ...reste } = c.wounds;
+  const n = blessuresDeFeu(c);
+  c.wounds = n ? { ...reste, deFeu: n } : reste;
 }
 
 /** Blessures d'un porteur NÉ, son profil en main : au maximum dérivé (`ecart` 0), ou à `maximum` imprimé
@@ -281,8 +303,8 @@ export function blessuresPosees(
   return pose(max, restantes ?? max, (max - plats) / facteur - derive, 0);
 }
 
-const pose = (max: number, current: number, ecart: number, perduesSousZero: number): Combatant['wounds'] =>
-  ({ current, max: maximumDe(max), ecart, ...(perduesSousZero ? { perduesSousZero } : {}) });
+const pose = (max: number, current: number, ecart: number, perduesSousZero: number, deFeu = 0): Combatant['wounds'] =>
+  ({ current, max: maximumDe(max), ecart, ...(perduesSousZero ? { perduesSousZero } : {}), ...(deFeu ? { deFeu } : {}) });
 
 const maximumDe = (n: number): MaximumDesBlessures =>
   // eslint-disable-next-line murs/marques -- #1463 : l'unique cast de ce module — forger la marque EST le corps de métier de `blessuresPosees` et `blessuresReconciliees`.

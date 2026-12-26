@@ -12,6 +12,7 @@ import type { PorteurDeFiche } from '../../engine/statblock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
 import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const ESPECE_JOUABLE = 'combattant-espece-jouable';
 const ESPECE_ANIMALE = 'combattant-espece-animale';
@@ -133,7 +134,7 @@ const cat = catalogueDeTest({
     { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
   ],
   'gods.json': [
-    { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], source: SOURCE },
+    { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], associatedSkills: ['priere'], source: SOURCE },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [
@@ -449,7 +450,7 @@ describe('porteeDuCombattant', () => {
   });
 
   describe('les créatures du Bestiaire cuirassées par leur Trait Armure (#6487)', () => {
-    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }))!.portees.filter((p) => p.cle.champ === 'piece');
+    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }, sourceDeLaGraine))!.portees.filter((p) => p.cle.champ === 'piece');
 
     it('le chef de guerre du Chaos porte les pièces de chacun des trappings que décrit son Trait, au Groupe de chacun', () => {
       const decrits = entreeDe('creatures', 'guerrier-du-chaos-chef-de-guerre', catalogueDuProcessus())!.trappings.flatMap((r) => ('decritLeTraitArmure' in r ? [r.id] : []));

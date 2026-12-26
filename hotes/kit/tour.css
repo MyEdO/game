@@ -4,7 +4,7 @@
 
 /* la géométrie de bureau des pièces du tour, sans le poids d'un id : sous 900 px, la règle des scènes fixes du kit
    (`ecran.css`) les remet dans le flux de leur scène */
-:where(#ordre,#journal){position:absolute}
+:where(#objectif,#ordre,#journal){position:absolute}
 :where(#actif-portrait){position:absolute;left:calc(50% - 480px + 343px);bottom:82px;width:96px;height:118px}
 :where(#actif-nom){position:absolute;left:calc(50% - 480px + 311px);bottom:34px;width:160px}
 :where(#liste){left:calc(50% - 480px + 460px);bottom:160px;width:300px}
@@ -13,6 +13,9 @@
 /* le round */
 #round .fond{display:flex;align-items:center;gap:12px;padding:0 14px}
 #round .titre{min-width:96px;white-space:nowrap}
+
+/* l'objectif de la bataille, à droite du round */
+#objectif{display:flex;align-items:center;margin:0;font-size:16px;line-height:1.25;color:var(--creme);-webkit-text-stroke:4px var(--noir);paint-order:stroke}
 
 /* l'ordre du tour : colonne du bord gauche, l'actif en bas ; ses rangs (`.rangs`), de la largeur de la colonne, défilent
    au-dessus de lui dans leur place, le dernier au pied, son ombre portée sur les 16 px sous eux, la barre du défilé dans
@@ -172,6 +175,8 @@
   .scene-fixe:has(> #barre) > #fin > .rubrique { padding: 2px 8px; border-radius: 3px; background: var(--ombre-forte); }
   /* le journal entier prend la place du round et de l'ordre */
   .scene-fixe:has(> #journal-entier) > :is(#round, #ordre) { display: none; }
+  /* le journal entier tient dans ce que le chrome du combat montre, sous le rond qui le referme */
+  #journal-entier .defile { max-height: max(76px, calc(48dvh - 230px)); }
   #ordre [data-place], #barre :is(#etat, #gestes, #rapides, #tour-outils, .place), :is(#apercu-sort, #apercu-cible) .apercu {
     position: static !important; width: auto !important; height: auto !important;
   }
@@ -180,9 +185,10 @@
   #barre:has(> .onglets) > .fond { padding-top: 42px; }
   #barre #rapides { margin-top: 10px; gap: 12px 0; justify-content: space-between; }
   #barre #rapides .case-r { width: 49px; }
+  #rapides .case-r > .rubrique { max-width: 49px; white-space: normal; hyphens: auto; text-align: center; line-height: 12px; letter-spacing: 0; }
   #barre #gestes > .defile { display: contents; }
-  .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
-  .scene-fixe:has(> #barre) > * { grid-column: 1 / -1; }
+  .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; --rang: 1 / -1; }
+  .scene-fixe > * { grid-column: var(--rang, auto); }
   .scene-fixe > #actif-portrait { grid-area: 1 / 1; margin: 0 0 10px 16px; }
   .scene-fixe > #actif-nom { grid-area: 1 / 2; margin: 0 0 10px; text-align: left; }
   #actif-nom :is(.a, .nom-propre) { white-space: normal; }

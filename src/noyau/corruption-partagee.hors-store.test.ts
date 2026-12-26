@@ -10,6 +10,7 @@ import { mutationById, mutationTableRows, natureDeMutationDe } from '../data/sch
 import { createHero } from '../engine/character';
 import { corruptionThreshold, recoitLaCorruption, tablesDeCiblesDe } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { attacherLaMutation } from '../engine/items';
@@ -17,7 +18,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { SourceDExposition } from '../engine/ops';
-import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -53,9 +54,9 @@ const fiche = () => collectionDuCatalogue('creatures', cat()).find((c) => c.espe
 const familier = (uid: string, ownerId: string, plus: Partial<Bete> = {}): Bete => {
   const f = fiche();
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
-  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
+  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
-const poser = (...possessions: Bete[]) => banc.setState({ party: [maitre, heros('Autre', 2)], possessions });
+const poser = (...possessions: PossessionVivante[]) => banc.setState({ party: [maitre, heros('Autre', 2)], possessions });
 const porteur = (id: string) => porteurParId(g(), id)!;
 const corps = (uid: string) => (g().possessions.find((p) => p.uid === uid) as Bete).corps!;
 
@@ -242,7 +243,7 @@ describe('la fin de rencontre partage l’Exposition (LDB 19 l.27 ; ADE3 70 l.47
     banc.abandonner();
     const ennemis = g().battle!.combatants.filter((c) => c.kind === 'ennemi');
     ennemis[0].traits = [{ id: 'corruption', arg: 'mineure' }];
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     return (g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'corruptionDeFinDeCombat')
       .flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]).sort();
   };

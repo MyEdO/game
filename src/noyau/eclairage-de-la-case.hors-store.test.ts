@@ -22,6 +22,8 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { talentMaxById } from '../engine/acquisitionTalents';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -42,7 +44,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
   /** L'éclairage de la case à `cases` cases à l'est pour `porteur`, posé en `ICI`, sous la lumière de production de la scène. */
   const eclairage = (s: Scene, porteur: Combatant, cases: number, gameTime = MIDI) => {
     const regard = spectateurDe(s, gameTime, [porteur], ICI, CAT);
-    const vision: VisionInput = { catalogue: CAT, scene: s, battle: { combatants: [porteur] }, party: [], meneurChoisi: null, partyPos: ICI, gameTime, lightLevel: null };
+    const vision: VisionInput = { catalogue: CAT, scene: s, battle: { combatants: [porteur] }, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: ICI, gameTime, lightLevel: null };
     return eclairageDeLaCase({ x: cases, y: 1 }, sceneLightField(vision, CAT, regard.extensionTiles).light, regard, CAT);
   };
   const nu = combattantDeTest({ id: 'nu', pos: ICI });
@@ -259,7 +261,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     const noir = (d: RollBreakdown | undefined) => [...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value);
@@ -276,7 +278,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE);
+    ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE });
     banc.getState().jetRegler('defense', 'reaction', 'parade');
     const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);

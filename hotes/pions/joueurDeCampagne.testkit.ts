@@ -1,10 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
+import { quitterLAccueil } from './accueil.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
+
+/** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
+ *  composer. #7589 */
+export function recruterUnPretire(page: HTMLElement): void {
+  const presser = (sel: string) => page.querySelector<HTMLElement>(sel)?.click();
+  presser('[data-jeu*="recruterLeHeros"]:enabled');
+  expect(page.querySelector('[data-geste=commencer]'), 'la fenêtre des dés, devant le groupe à composer').toBeNull();
+  for (let i = 0; i < 80 && !page.querySelector('[data-geste=commencer]'); i++) {
+    presser(['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`).find((sel) => page.querySelector(sel)) ?? 'rien');
+  }
+  expect(page.querySelector('[data-geste=commencer]'), 'les dés tombés, le groupe à composer').not.toBeNull();
+}
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
@@ -18,7 +34,7 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
     $(sel)!.click();
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage);
+  demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
@@ -32,7 +48,7 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
     poserLEcranDeJsdom();
     it('« Tour suivant » montre la carte du tour et son appel fermé avant de calculer, aucun geste ne part avant l’image, puis le tour se joue une fois jusqu’au lieu voisin (MyEdO/game#7392)', async () => {
       const { page, $, clic } = partieJoueurA(demarrer, lieu);
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       const images: FrameRequestCallback[] = [];
       let aCoups = 0;
@@ -91,7 +107,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect($('.monde')?.hidden).toBe(true);
       expect($('.joueur-de-campagne')?.textContent).toContain('partie distincte');
       expect($('[data-geste=commencer]:disabled')).toBeTruthy();
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       expect(stockage.getItem(cle)).toBeTruthy();
       clic('[data-interlude]');
@@ -116,7 +132,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-a="fermer-panneau"]');
       expect($('.salle-des-recrues'), 'un groupe entamé : quitter attend une réponse').toBeNull();
       clic('[data-geste=continuer]');
@@ -137,11 +153,11 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      demarrer(page, stockageEnMemoire());
+      demarrer(page, stockageEnMemoire(), () => 1);
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('.affiche-de-campagne .titre')?.textContent).toBe(depart);
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       const auLieu = () => $('.joueur-de-campagne .lieu-ouvert .de-titre')?.textContent ?? '';
       expect(auLieu(), 'au lieu de départ').toContain(depart);
@@ -171,11 +187,64 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       clic('[data-a="fermer-panneau"]');
       clic('[data-jouer-ici]');
       expect(tenues(), 'une partie joueur neuve, sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
-      clic('.joueur-de-campagne [data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       const raison = t('ecran.groupe.coeur.refus.groupe');
       expect(regles().map((b) => [b.disabled, b.dataset.bulle, b.dataset.jeu]), 'un membre recruté, chaque valeur fermée sans geste, la raison dite')
         .toEqual([[true, raison, undefined], [true, raison, undefined]]);
       page.remove();
     }, 120000);
   });
+}
+
+/** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
+ *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  MyEdO/game#5215 */
+export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+  const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
+  const racine = document.createElement('main');
+  racine.dataset.theme = 'campagne';
+  document.body.replaceChildren(racine);
+  demarrer(racine, stockage, graine);
+  quitterLAccueil(racine);
+  const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
+  const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(sel)];
+  /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
+  const cliquer = (cible: HTMLElement | null) => {
+    expect(cible, 'élément rendu').toBeTruthy();
+    cible!.click();
+    expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
+  };
+  /** Regarde la faction par son écu. */
+  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .rang-des-ecus [data-id="faction/${faction}"]:enabled`));
+  return {
+    racine, stockage, $, tous, cliquer, regarder,
+    clic: (sel: string) => cliquer($(sel)),
+    /** L'emplacement où la page garde la partie du groupe. */
+    cle: cleDEmplacement(duGroupe, AUTO_SLOT),
+    /** La partie du groupe telle que la page la garde, `null` sans sauvegarde. */
+    gardee() {
+      const save = lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT);
+      if (!save) return null;
+      const o = partie.recharger(save);
+      const etat = o.partie.etat();
+      o.partie.fermer();
+      return etat;
+    },
+    /** Regarde la faction, puis fonde sa bande. */
+    choisir(faction: string) {
+      regarder(faction);
+      cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+    },
+    /** Engage le premier chef prêt de la faction choisie. */
+    prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
+    /** Engage des recrues jusqu'à `n` membres de plus, celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
+    engager(n: number) {
+      const membres = () => tous('.joueur-de-campagne .membre').length;
+      for (const but = membres() + n; membres() < but;) {
+        const avant = membres();
+        $('.joueur-de-campagne [data-id^="engager/"]:enabled')!.click();
+        expect($('.joueur-de-campagne .refus')?.textContent ?? null).toEqual(membres() === avant ? expect.stringMatching(/ a disparu avec l’argent reçu\.$/) : null);
+      }
+    },
+  };
 }

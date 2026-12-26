@@ -3,7 +3,16 @@
  */
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
-import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
+import {
+  estLigneDeDR,
+  CHAR_LABELS,
+  type ActiveEffect,
+  type LigneDeDR,
+  type Combatant,
+  type CharKey,
+  type ContexteDeTest,
+  type ItemInstance,
+} from './types';
 import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
@@ -26,7 +35,8 @@ import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
+import { passiveMods } from './trauma';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -58,13 +68,16 @@ function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
 export type ExposureKind = 'froid' | 'chaleur';
 
+/** Le volet d'Exposition que nomme le contexte d'un Test, s'il en nomme un. LDB 18 l.326-334 */
+export const voletDuContexte = (contexte: ContexteDeTest | undefined): ExposureKind | undefined =>
+  (contexte === 'froid' || contexte === 'chaleur' ? contexte : undefined);
 export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],
 };
 
 /** CRB 037 l.57-59 */
-export const perilDExposition = (e: ActiveEffect): boolean => e.perilDExposition === true;
+export const perilDExposition = (e: ActiveEffect): boolean => !!e.perilDExposition;
 
 /** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
 export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
@@ -99,6 +112,22 @@ export function exposureFailureRank(c: Combatant, kind: ExposureKind): number {
   return posed >= first ? 2 : 1;
 }
 
+/** Les effets du dernier Test d'Exposition de volet `kind` que `c` a raté, vides sans échec. CRB 037 l.57-59 ; LDB 18 l.330, l.334 */
+export function echecsDExpositionPoses(c: Combatant, kind: ExposureKind): ActiveEffect[] {
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]);
+  if (effets.length && !effets[0].characteristic) return effets.slice(-1);
+  const premier = PREMIER_ECHEC[kind].length;
+  return effets.length > premier ? effets.slice(premier) : effets;
+}
+
+/** Retranche à `c` son dernier Test d'Exposition de volet `kind` raté ; les Blessures perdues le restent. TOS 21 l.7 */
+export function retirerUnEchecDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue): Applique {
+  const portes: Applique = [];
+  const poses = echecsDExpositionPoses(c, kind);
+  const leves = removeActiveEffects(c, (e) => poses.includes(e), portes, cat);
+  return [...leves.slice(0, 1).map((e) => finDEffet(c, e)), ...portes];
+}
+
 /** Nombre de Tests d'une nuit dehors selon sévérité et abri : règles maison `exposition-tests-nuit-difficile` et
  *  `exposition-tests-nuit-extreme`. LDB 18 l.328 */
 export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean, cat: Catalogue = catalogueDuProcessus()): number {
@@ -109,9 +138,10 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
   return sheltered ? 0 : difficile;
 }
 
-/** Protection magique contre les intempéries (op `weatherWard`) : aucun Test d'Exposition tant qu'elle dure. */
-export function isWeatherWarded(c: Combatant): boolean {
-  return effetsAgissants(c).some((e) => e.weatherImmune);
+/** Protection magique contre les intempéries du `volet` (op `weatherWard`), par un effet ou par un passif : aucun Test
+ *  d'Exposition tant qu'elle dure. DPG 34 l.201 */
+export function isWeatherWarded(c: Combatant, volet: ExposureKind, cat: Catalogue): boolean {
+  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && (op.volet ?? volet) === volet);
 }
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
@@ -127,6 +157,20 @@ export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogu
   if (kind !== 'froid' || hasCoat(c)) return [];
   const pen = Number(regle('exposition-sans-manteau', cat));
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
+}
+
+/** L'identité de la suspension qu'un abri d'Étape pose sur l'Exposition (`abriterDeLExposition`). */
+const ABRI_DE_LETAPE = 'abri-d-etape';
+
+/** L'abri de l'Étape suspend, dès la minute `minute`, les pénalités d'Exposition de `c` (`suspendSource`), au plus le temps
+ *  que durent celles qu'il porte ; ses États restent. Lustria 83 l.72 ; LDB 18 l.330 */
+export function abriterDeLExposition(c: Combatant, minute: number, cat: Catalogue): void {
+  suspendSource(c, refDeRegle('exposition'), { scale: 'clock', until: minute + regle('exposition-dissipation-heures', cat) * 60 + 1 }, t('exp.abri'), ABRI_DE_LETAPE);
+}
+
+/** `c` quitte l'abri de l'Étape (`abriterDeLExposition`). Lustria 83 l.72 */
+export function quitterLAbriDeLEtape(c: Combatant): void {
+  leverLaSuspension(c, ABRI_DE_LETAPE);
 }
 
 /** L'objet de `c` qui compte le plus dans son Encombrement (`encombrementPorte`, strictement positif), `undefined` si rien
@@ -168,7 +212,7 @@ export function applyExposureFailure(
       // CRB 037 l.57-59
       applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
+      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
     const penalite = entreeDeFait(c, {
@@ -195,7 +239,7 @@ export function applyExposureFailure(
       const reste = heures * 60 - minutesDejaEcoulees;
       if (reste <= 0) fateSaveOrDie(c, { genre: 'effet', source }, null, false, log, cat);
       else {
-        applyActiveEffect(c, { perilDExposition: true, label: t('exp.peril'), source, bonus: 0,
+        applyActiveEffect(c, { perilDExposition: kind, label: t('exp.peril'), source, bonus: 0,
           duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
         echeance = entreeDeFait(c, { genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 0, heuresAvantMort: reste / 60 });
       }

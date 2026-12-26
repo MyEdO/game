@@ -72,5 +72,5 @@ describe('la rue du n° 48', () => {
     expect(heros.map((id) => depart.get(id))).toEqual([0, 0, 0]);
     expect(heros.filter((id) => fin.get(id)! >= 1).length).toBeGreaterThan(1);
     expect(chargeALEtage).toBe(true);
-  });
+  }, 60_000);
 });

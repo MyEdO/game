@@ -296,6 +296,55 @@
       "note": "ZI 02 l.60"
     },
     "bypass": "all",
+    "effets": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effet": "bave-gluante",
+            "durationRounds": {
+              "bonusOf": "endurance"
+            },
+            "effects": [
+              {
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "agilite",
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "« chaque fois qu’elles veulent agir » (ZI 02 l.60) se lit une fois par Round, à l’ouverture du tour de la cible ; lecture révisable (#6289).",
     "rendu": {
       "id": "souffle-gluant"
     }
@@ -325,7 +374,8 @@
         "kind": "test",
         "test": {
           "characteristic": "force-mentale",
-          "difficulty": "difficile"
+          "difficulty": "difficile",
+          "contexte": "toxineAmbiante"
         },
         "reussite": {
           "kind": "sequence",
@@ -365,9 +415,153 @@
       "note": "ZI 13 l.128"
     },
     "bypass": "all",
+    "effets": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "blessuresRecues"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "contexte": "toxineAmbiante"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "value": 2,
+                    "valuePerSL": {
+                      "every": 1,
+                      "amount": 1,
+                      "onFailure": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "type": {
+                    "id": "peur"
+                  },
+                  "indice": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "rendu": {
       "id": "souffle-de-cauchemars"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "effets": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "blessuresRecues"
+            },
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "contexte": "toxineAmbiante"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 2,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "onFailure": true,
+                          "apresLePremier": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "vapeur",

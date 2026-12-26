@@ -9,6 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { castZoneSpell } from './combatFlow';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -28,6 +29,7 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
     hero.spells = ['fauche-demon'];
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
@@ -100,7 +102,7 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
       const jeu = banc.getState;
       H.spells = [sortDeZone.id];
       H.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
-      expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id)).toBe(true);
+      expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id, null)).toBe(true);
       jeu().jetLancer('incantation');
       jeu().jetImposerLeResultat('incantation', 3);
       expect(jeu().pendingCast).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });

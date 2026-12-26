@@ -398,9 +398,9 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
 describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jetterait (#1153 L3a)', () => {
   it('BORNE : la cible de la 2ᵉ frappe est écrêtée à 99 comme tout autre jet (`rollTest`)', () => {
-    const a = combatant({ id: 'A', advantage: elanFixe(6), weapons: [
+    const a = combatant({ id: 'A', advantage: elanFixe(8), weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
-      { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'main', hands: 1, uid: 'o' },
+      { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never });
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
@@ -414,13 +414,15 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
   it('MODS AU JET : la 2ᵉ frappe subit la somme ENTIÈRE des pénalités du jeteur (−40)', () => {
     // État Aveuglé ×2 (−20, `LDB 16`) + Maladresse du Round précédent (`LDB 14 l.26` ; −20 en fixture) : deux
     // modificateurs du JETEUR, hors table des Difficultés de Combat — rien à plafonner (l.48/95).
-    const a = combatant({ id: 'A', conditions: [{ id: 'aveugle', value: 2 }] as never, nextActionPenalty: -20, weapons: [
+    const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, nextActionPenalty: -20, weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
-      { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'main', hands: 1, uid: 'o' },
+      { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
-    const mods = attackModifiers(a, b, off, { kind: 'melee' }).mods;
+    const lignes = attackModifiers(a, b, off, { kind: 'melee' }).mods;
+    expect(ligneDe(lignes, MAIN_SECONDAIRE)?.value, 'LDB 14 l.139').toBe(-20);
+    const mods = lignes.filter((m) => !renvoieA(MAIN_SECONDAIRE)(m));
     const somme = mods.reduce((s, m) => s + m.value, 0);
     expect(somme, 'les deux sources somment −40 brut').toBe(-40);
     expect(mods.every((m) => m.famille === 'jet'), 'aucune entrée de la table ici').toBe(true);
@@ -428,7 +430,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
 
     seedBattleRng(7);
     const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
-    expect(res.attackerDetail!.target).toBe(combatValue(a, 'melee', off) - 40);
+    expect(res.attackerDetail!.target).toBe(combatValue(a, 'melee', off) - 60);
   });
 });
 

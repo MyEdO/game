@@ -195,7 +195,7 @@ describe('Résistance en fin de journée', () => {
     lesDesA(5, 1, () => {
       get().avancerLeTemps(1);
       expect(get().deferredUpkeepQueue.map((e) => e.kind)).toEqual(['plaie-ouverte', 'recuperation']);
-      openCombatEndCascade(get, set);
+      openCombatEndCascade(get, set, 'victoire');
       draineEtapes(get, 40, () => 1);
     });
     expect(get().pnjsHeberges).toHaveLength(0);
@@ -204,7 +204,7 @@ describe('Résistance en fin de journée', () => {
 
   it('le PNJ hébergé et le réserviste nourri conservent chacun leur solde, le réserviste affamé ne récupère pas', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } });
-    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true } });
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     const h = blesse();
     h.wounds.current = h.wounds.max;
     feedFromMeal(h);
@@ -224,7 +224,7 @@ describe('Résistance en fin de journée', () => {
         expect(applyHealWounds(patient, 1, [], {}, catalogue)).toBe(1);
         patient.wounds.current -= 3;
       }
-      openCombatEndCascade(get, set);
+      openCombatEndCascade(get, set, 'victoire');
       draineEtapes(get, 40, () => 1);
     });
     expect(get().fichesDesPnj.find((p) => p.fiche.id === 'p')?.fiche.wounds.current).toBe(fiche.wounds.max - 3);
@@ -242,7 +242,7 @@ describe('Résistance en fin de journée', () => {
     set({ party: [...get().party, present],
       battle: { combatants: [structuredClone(present)], order: [present.id], turn: 0, round: 1, log: [], over: null } as never });
     get().avancerLeTemps(1);
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     expect(get().pendingCascade?.participants.find((e) => e.kind === 'recuperation')?.participants?.map((r) => r.id)).toEqual(['h']);
     expect(draineEtapes(get, 40, () => 1).filter((e) => e.kind === 'recuperation')).toHaveLength(1);
     expect(get().party[0].wounds.current).toBeGreaterThan(1);
@@ -254,20 +254,21 @@ describe('Résistance en fin de journée', () => {
     set({ battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });
     get().avancerLeTemps(1);
     expect(combattant.conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     draineEtapes(get, 40, () => 1);
     expect(get().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
   });
 
-  it('une bête hors de la file de combat ne perd pas le soin au report', () => {
+  it('une bête hors de la file de combat, soignée par son maître engagé (AA 09 l.15), ne perd pas le soin au report', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
+    get().party[0].skills = [{ id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }];
     const combattant = structuredClone(get().party[0]);
     set({ possessions: [{ uid: 'pos-bete', nature: 'bete', ownerId: combattant.id, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1 }],
       battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });
     lesDesA(5, 1, () => {
       get().avancerLeTemps(1);
       expect(get().deferredUpkeepQueue.find((e) => e.kind === 'recuperation')?.participants?.map((row) => row.id)).toEqual(['h', 'pos-bete']);
-      openCombatEndCascade(get, set);
+      openCombatEndCascade(get, set, 'victoire');
       draineEtapes(get, 40, () => 1);
     });
     const possession = get().possessions[0];
@@ -288,7 +289,7 @@ describe('Résistance en fin de journée', () => {
     expect(applyHealWounds(combattant, 1, [], {}, catalogue)).toBe(1);
     combattant.wounds.current -= 3;
     set({ battle: structuredClone(get().battle), deferredUpkeepQueue: structuredClone(get().deferredUpkeepQueue) });
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     expect(draineEtapes(get, 40, () => 1).filter((e) => e.kind === 'recuperation').map((e) => e.meta?.day)).toEqual([1, 2]);
     expect(get().party[0].wounds.current).toBe(combattant.wounds.max - 3);
     expect(get().party[0].recuperationsEnAttente).toBeUndefined();
@@ -305,7 +306,7 @@ describe('Résistance en fin de journée', () => {
     expect(get().pendingCascade).toBeNull();
     if (soin) expect(applyHealWounds(combattant, soin, [], {}, cat)).toBe(Math.min(soin, manque));
     combattant.wounds.current -= 3;
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     expect(get().deferredUpkeepQueue).toHaveLength(0);
     expect(draineEtapes(get, 40, () => 1).filter((e) => e.kind === 'recuperation')).toHaveLength(1);
     expect(get().party[0].wounds.current).toBe(combattant.wounds.max - 3);

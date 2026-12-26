@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
+import { modificateurDeDifficulte, montantDe, type LigneDeDR, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { findTierEntry } from './tables';
@@ -72,15 +72,16 @@ export function rangeesEnVigueur(fiche: RegleData, cat: Catalogue): RangeeEnVigu
 const rangees = indexDuChamp<RegleChiffree, RangeeEnVigueur>((f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
 const tests = indexDuChamp<RegleATest, TestDeRegleData>((f) => f?.tests ?? []);
 
-/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
-export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;
+/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée, et s'il ne
+ *  s'oppose qu'à une assistance réticente. LDB 09 l.91 */
+export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente'> & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
 export function testDeRegle<R extends RegleATest>(
   id: R, cle: TestDe<R>, cat: Catalogue = catalogueDuProcessus(),
 ): TestNomme {
   const entree = tests(id, cat).get(cle)!;
-  return { ...structuredClone(entree.test), label: entree.label };
+  return { ...structuredClone(entree.test), label: entree.label, ...(entree.siReticente ? { siReticente: true } : {}) };
 }
 
 /** Les rangées en vigueur de la règle `id`, dans l'ordre de sa fiche. */
@@ -127,6 +128,13 @@ export function ligneDeRegle<R extends RegleChiffree>(
 ): LigneDeModificateur | null {
   const r = rangees(id, cat).get(cle);
   return r && vise(r, opts.canal) ? ligne(id, r, opts.ajuste ? opts.ajuste(r.mod) : r.mod) : null;
+}
+
+/** `l` comptée au DR d'un Test joué au seul DR, que sa rangée soit de valeur ou de DR. CRB 116 l.19 ; MDG 14 l.128 */
+export function ligneAuDR(l: LigneDeModificateur): LigneDeDR {
+  if (!('value' in l)) return { ...l, dr: montantDe(l) };
+  const { value, ...ligne } = l;
+  return { ...ligne, dr: drDuPourcentage(value) };
 }
 
 /** `ligneDeRegle` d'un lecteur dont le Test n'a que la colonne de valeur : une rangée en vigueur de DR ou de source y est

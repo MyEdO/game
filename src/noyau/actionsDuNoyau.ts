@@ -1,3 +1,4 @@
+import type { UsageDuPrisme } from './prismeDePouvoir';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
@@ -8,7 +9,7 @@ import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { CreatorDraft } from './creation/brouillon';
-import type { EntreeDeLEngagement, HerosEngage } from './creation/engagement';
+import type { EntreeDeLEngagement, HerosEngage, RemplacantEngage } from './creation/engagement';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -25,7 +26,7 @@ import type {
   IdDePatient,
   IdDeCibleDeSort,
   IdDeHerosPlace,
-  IdDeCompagnie,
+  IdDAccord, IdDeCaptif, IdDeChef, IdDeCompagnie, IdDeFaction,
   IdDeProfil,
   IdDePorteur,
   IdDePossession,
@@ -40,16 +41,16 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
-  IdDArticle,
   IdDeCargaison,
   IdDePorteurDeCargaison,
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
-  IdDeSortAApprendre,
+  IdDeDomaine,
   IdDePanoplie,
   IdDeGarniture,
   IdDeCondition,
+  IdDeRuneDormante,
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
@@ -74,22 +75,26 @@ import type {
   IdDeManoeuvre,
   IdDObjetRamassable,
   IdDeRangeeDeSite,
+  IdDeTableDeSites,
   IdDeFouille,
   IdDePorteurDAvancement,
   IdDObjetDuCatalogue,
   IdDeNiveau,
+  IdDArticle,
   IdDAffliction,
   IdDeMotivation,
+  IdDeGenerateur,
   IdDUsage,
   IdDAffaireDeVille,
   IdDeDeliberation,
   IdDeSiege,
   IdDeVoix,
   IdDIssue,
+  IdDeSortAApprendre,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -117,7 +122,7 @@ export interface VerbesDeLaBarre {
   /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
   prendreLaVisee: () => void;
   /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
-   *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.462 */
+   *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.464 */
   rechargerLArme: (weaponUid?: IdDObjet) => void;
   /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
    *  LDB 62 l.258 ; CRB 086 l.238 */
@@ -205,6 +210,12 @@ export interface VerbesDeLaBarre {
   transmettreLaProtection: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
   manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
+  /** Le pilote actif fait prendre l'air à son aéronef, de son Mouvement (`changerDAltitude`). DPG 29 l.21, l.58 */
+  decoller: () => void;
+  /** Il le pose. DPG 29 l.21, l.58 */
+  sePoser: () => void;
+  /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
+  eteindreLaCoque: () => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
   chanterLaChanson: (shipId: IdDeCombattant) => void;
   /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
@@ -227,6 +238,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  Rituel, qui peut viser une bête du lanceur (ADE3 70 l.17). Un sort qu'il n'a pas mémorisé se lit au grimoire qu'il
    *  porte (LDB 47 l.21) ; `supportUid` : le parchemin du lanceur où il le lit (ADE II 04 l.420). */
   incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleDuSortId?: IdDeCibleDeSort, supportUid?: IdDObjet) => void;
+  /** Arme en combat, pour l'actif `lanceurId`, l'incantation du Sort `spellId` en Action gratuite, contre 1 Momentum
+   *  (`refusDIncantationLibre`) ; la cible se désigne au clic. CRB 021 l.728 */
+  incanterEnActionGratuite: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
@@ -319,7 +333,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
    *  transférée au siège qui possédait `heroId`) : un autre héros porte la bourse du remplacé ; le même, édité avant la
    *  partie seulement, porte celle de son brouillon. */
-  remplacerLeHeros: (heroId: IdDeHeros, heros: HerosEngage) => void;
+  remplacerLeHeros: (heroId: IdDeHeros, heros: RemplacantEngage) => void;
   /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
    *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
   affecterLeHerosAuSiege: (heroId: IdDeHeros, siege: number) => void;
@@ -341,9 +355,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
    *  (`visiere` de `actions.json`). ADE3 25 l.34 */
   basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
+   *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
+  reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
-  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
+  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.549 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
   nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
@@ -352,6 +369,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 03 l.777-789 */
+  poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
@@ -388,10 +407,15 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
-  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
-  designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu, ou un objet de sorcier à un Domaine pratiqué.
+   *  LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
+  designerLObjet: (uid: IdDObjet, designe: IdDeSort | IdDeDomaine) => void;
   /** Écrit la Motivation ou la Destinée d'un héros hors combat (LDB 05) — persisté en save + roster. */
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; destinee?: TexteLibre }) => void;
+  /** Tire la prédiction d'un héros à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+  tirerLaDestinee: (membreId: IdDeMembre) => void;
+  /** Tire sur la fiche d'un héros un générateur à sortie « héros », avec le compagnon qu'il lie. GMB 36 l.154-156 */
+  tirerSurLaFiche: (membreId: IdDeMembre, generateur: IdDeGenerateur, avec?: IdDeHeros) => void;
   /** CRB 021 l.203 */
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
@@ -445,10 +469,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  coûte la maison `fouille-piece-minutes` une fois par geste (LDB 12 l.200). Refus DIT hors exploration,
    *  en dialogue, sans meneur debout, hors de toute pièce. */
   fouillerLaPiece: () => void;
-  /** Entre sur un site : la rangée désignée de la table des sites (destination connue, Lustria 84 l.9), sinon celle que
-   *  tire son dé plus `modificateur` (Lustria 84 l.11) ; `surPiste`, le groupe suit la piste d'une autre expédition
-   *  (Lustria 84 l.44). Refusé et dit par `refusDeChangerDeSite` et `refusDEntrerAuSite` (`noyau/sites.ts`). */
-  entrerAuSite: (rangee?: IdDeRangeeDeSite, modificateur?: number, surPiste?: boolean) => void;
+  /** Entre sur un site : à sa rangée `rangee`, sinon à celle que tire le dé de sa table, plus `modificateur`, que la bataille du lieu impose (`ReglageDuTour.fouille`) ; un lieu à
+   *  site impose sa rangée, sa table et sa piste, `table` et `surPiste` ne valent que hors de lui. Refusé et dit par
+   *  `refusDeChangerDeSite`, `fouilleDuGroupe` et `refusDEntrerAuSite` (`noyau/sites.ts`). Lustria 84 l.9-11, l.44 */
+  entrerAuSite: (rangee?: IdDeRangeeDeSite, modificateur?: number, surPiste?: boolean, table?: IdDeTableDeSites) => void;
   /** Le groupe quitte le site où il se tient (#5274) ; refusé et dit hors de tout site et par
    *  `refusDeChangerDeSite` (`noyau/sites.ts`). */
   quitterLeSite: () => void;
@@ -472,9 +496,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
    *  dit (`refusDEvaluation`, `merchantFlow.ts`). */
   evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
-  /** Un héros du groupe répare lui-même l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à ses
-   *  heures, ou par un Test étendu d'une heure par Round sous la règle `armures-ade3` ; `ajuster` : il ajuste au héros qui la
-   *  porte l'armure qui lui va mal. LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 */
+  /** Un héros du groupe répare lui-même l'arme ou l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à
+   *  ses heures, ou par un Test étendu d'une heure par Round (`reparationParUnHeros`) ; `ajuster` : il ajuste au héros qui la
+   *  porte l'armure qui lui va mal. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
   reparerParLeMetier: (uid: IdDObjet, ajuster?: boolean) => void;
   /** Un héros du groupe répare en une heure le mécanisme bloqué de la pièce `uid`, d'un Test de Métier. ADE3 27 l.28 */
   reparerLeMecanisme: (uid: IdDObjet) => void;
@@ -511,14 +535,35 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  délibération `deliberation` du lieu où elle se tient, par un Test de Charme ou d'Intimidation (noyau/siegerEnVille). Refus DIT
    *  (`refusDePeser`). EERC 100 l.63 ; MyEdO/game#7769 */
   peserSurUneVoix: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, voix: IdDeVoix, issue: IdDIssue, facon: import('./siegerEnVille').FaconDePeser) => void;
+  parlerAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
   /** Le héros vote l'issue `issue` de la délibération `deliberation`, de son siège, ou en seigneur du lieu. Refus DIT (`refusDeVoter`). EERC 102 l.17 ;
    *  MyEdO/game#7769 */
   voterAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
-  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.303 ; MyEdO/game#7769 */
+  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.327 ; MyEdO/game#7769 */
   briguerUnSiege: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, placeVisee: IdDeSiege) => void;
   /** Le héros qui siège, ou le seigneur du lieu, propose au conseil l'affaire `affaire` du catalogue, et y défend l'issue `issue`. Refus DIT (`refusDeProposer`). EDO 10 l.27 ;
    *  MyEdO/game#7769 */
   proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille, issue: IdDIssue) => void;
+  /** La compagnie `compagnie` décide du sort `sort` du captif de guerre `captif` qu'elle garde, ou que garde le lieu où elle se tient et qu'elle commande (noyau/sortDesCaptifs). Refus DIT
+   *  (`refusDeDecider`). LDB 09 l.124 ; MyEdO/game#7707 */
+  deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: import('./sortDesCaptifs').SortDUnCaptif) => void;
+  /** Elle rend le captif `rendu` contre `recu`, un des siens que garde l'IA. Refus DIT (`refusDEchanger`). MyEdO/game#7707 */
+  echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => void;
+  /** Elle paie la rançon, ou l'amende, du sien `captif`. Refus DIT (`refusDeRacheter`). DSLF 090 l.9 ; MyEdO/game#7707 */
+  racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
+  tenterLEvasion: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** La compagnie `compagnie` fait le geste `geste` envers le chef `chef`, un poste du lieu où elle se tient ou une compagnie qui s'y tient (noyau/chefs). Refus DIT
+   *  (`refusDeTraiter`). AA 04 l.32 ; MyEdO/game#7711 */
+  proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
+  traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
+  traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
+  /** La compagnie `compagnie` engage la compagnie franche `franche`, ou, le groupe à son service, en prend la tête (noyau/compagniesFranches). Refus DIT (`refusEnversUneFranche`). AA 04 l.57 ; MyEdO/game#7860 */
+  traiterAvecUneFranche: (compagnie: IdDeCompagnie, franche: IdDeCompagnie, geste: import('./compagniesFranches').GesteEnversUneFranche) => void;
+  /** La compagnie `compagnie`, qui mène le siège de la place où elle campe, la somme de se rendre à `condition`. Refus DIT (`refusDeSommer`). EERC 102 l.45 ; MyEdO/game#7708 */
+  sommerLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
+  /** Elle rend à `condition` la place assiégée où elle est et dont elle commande la garnison. Refus DIT (`refusDeRendre`). EER 071 l.33 ; MyEdO/game#7708 */
+  rendreLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
@@ -533,6 +578,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;
@@ -562,7 +609,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
   affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;
-  /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.410-424), sur le porteur
+  /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.412-426), sur le porteur
    *  qui le tient dans la bataille. `null` → retour au défaut (1re compatible). */
   approvisionnerLaPiece: (posteUid: IdDePoste, ammoUid: IdDObjet | null) => void;
   /** Renomme l'instance (`label`). */
@@ -585,10 +632,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */
   ouvrirEntretienDuNavire: () => void;
-  /** Répare la coque au chantier (1 CO/Blessure, MDG 13 l.643) — journalise le résultat. */
+  /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
   reparerLeNavire: () => void;
-  /** Le groupe répare lui-même la coque au chantier : un Test de Métier, des pièces détachées (MDG 13 l.641-643). */
+  /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
   reparerParLeGroupe: () => void;
+  /** Le groupe répare son appareil avec les moyens du bord. EER 014 l.115 ; DPG 28 l.25 */
+  reparerEnRoute: () => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
   /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
@@ -603,7 +652,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
-  ouvrirLeMarche: () => void;
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
   /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
    *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
   chercherLaContrebande: () => void;

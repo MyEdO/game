@@ -10,6 +10,7 @@ import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
 import { spellAffinity } from '../targetingModes';
 import { emptyScene } from './scene';
+import { doctrines } from '../../data';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
@@ -23,6 +24,7 @@ import { LIVRE_DU_PERSONNAGE } from './sceneCatalogue.testkit';
 type SpellData = EntreeDuDataset<'spells'>;
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
+  'doctrines.json': doctrines,
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',
@@ -73,7 +75,7 @@ const OPPOSE_GARDE = sort('oppose-garde', {
 });
 
 const scene = emptyScene('scene-test', 20, 20, CAT);
-const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
+const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
 function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
   return { enemy, heroes, scene, catalogue: CAT, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }

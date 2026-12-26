@@ -29,7 +29,7 @@ const contourDuReleveSchema = z.array(pointDuReleveSchema).min(3).superRefine((c
   else if (Math.abs(aireOrientee(plan)) < 0.01) ctx.addIssue({ code: 'custom', message: 'Le contour ne délimite aucune surface.' });
 });
 
-const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', stone: 'Pierre' }), epaisseurM: z.number().min(0.06).max(1) };
+const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', stone: 'Pierre', platre: 'Plâtre lisse', lambris: 'Plâtre lisse sur lambris de chêne' }), epaisseurM: z.number().min(0.06).max(1) };
 const libellesDeCloison = { matiere: { label: 'matière' }, epaisseurM: { label: 'épaisseur en mètres', neuve: 0.14 } };
 
 const localSchema = nommerChamps(z.strictObject({
@@ -82,7 +82,10 @@ const libellesDuPercement = {
 const passageSchema = z.discriminatedUnion('type', [
   variante('Porte ou ouverture', nommerChamps(z.strictObject({
     type: z.literal('baie'), ...percement, battant: enumNomme({ ferme: 'Fermé au départ', ouvert: 'Ouvert au départ' }).optional(),
-  }), { ...libellesDuPercement, battant: { label: 'battant' } })),
+    ascenseur: z.literal(true).optional(),
+  }).refine((p) => !p.ascenseur || p.niveau > 0, { path: ['ascenseur'], message: 'Un ascenseur monte de la rue à un étage.' }), {
+    ...libellesDuPercement, battant: { label: 'battant' }, ascenseur: { label: 'desservi de la rue par un ascenseur' },
+  })),
   variante('Volée d’escalier', nommerChamps(z.strictObject({
     type: z.literal('volee'), id: identifiant, niveau: z.number().int().min(-1),
     trajet: z.array(pointDuReleveSchema).min(2), largeurM: z.number().min(0.75), trappe: z.literal(true).optional(), pierre: z.literal(true).optional(),

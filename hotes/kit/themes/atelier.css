@@ -85,6 +85,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
   .atelier details:not(.menu-de-gestes) > summary { padding-block: 10px; }
   .atelier :is(.liste-a-choisir .tete > button, .champ > input) { height: 40px; }
   .atelier .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
+  .atelier .ligne-de-liste[role="button"]:not(.a-precision, .a-deux-lignes) { height: 40px; }
 }
 @media (max-width: 560px) {
   .atelier .carriere { grid-auto-flow: row; }

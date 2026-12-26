@@ -1012,7 +1012,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * MORSURE DE LA COMPOSITION — le dé ne tombe pas dans le corps de l'export appelé, mais derrière un
-   * helper MODULE-LOCAL ou derrière un AUTRE export du moteur (`creation.tirerLesDetails` → `rollAge`). Le moteur n'est pas scanné : l'appel consommateur de
+   * helper MODULE-LOCAL ou derrière un AUTRE export du moteur (`critical.resolveCritique` → `lancerDuTableau`). Le moteur n'est pas scanné : l'appel consommateur de
    * l'export composé est le seul site où ce dé se voit (#3725).
    */
   it('MORSURE : un export qui compose un export tireur entre dans la clôture, et son appelant consommateur est compté', () => {
@@ -1437,18 +1437,24 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
       'src/noyau/combatFlow.ts attaqueDeLaSerie',
       'src/noyau/combatFlow.ts autoCleave',
+      'src/noyau/combatFlow.ts commencerLaSerieSubie',
+      'src/noyau/combatFlow.ts coupNonParti',
+      'src/noyau/combatFlow.ts denouerLeCoupRetenu',
       'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
+      'src/noyau/combatFlow.ts guiderLImpact',
       'src/noyau/combatFlow.ts jouerLApresCoup',
+      'src/noyau/combatFlow.ts jouerLaDefenseVisee',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
       'src/noyau/combatFlow.ts jouerLaVolee',
       'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLeTourbillon',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
-      'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
+      'src/noyau/combatFlow.ts porterLImpact',
       'src/noyau/combatFlow.ts porterLeCoup',
       'src/noyau/combatFlow.ts poursuivreLaSerie',
       'src/noyau/combatFlow.ts poursuivreSansLeCoup',
+      'src/noyau/combatFlow.ts rendreLeCoup',
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',
       'src/noyau/combatFlow.ts runPreemptShots',

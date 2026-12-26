@@ -13,7 +13,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { OpDeLOccupant } from '../engine/ops';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { Possession } from '../engine/possession';
+import type { PossessionVivante } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
@@ -26,9 +26,12 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
 import type * as sites from './sites';
+import type * as naissances from './naissances';
+import type * as delegationDuPlan from './delegationDuPlan';
 import type * as engendrer from './engendrer';
 import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
+import type * as prismeDePouvoir from './prismeDePouvoir';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
 import type * as usureDArmure from './usureDArmure';
@@ -37,6 +40,7 @@ import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
+import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
@@ -45,6 +49,7 @@ import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as ventVariable from './ventVariable';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
+import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as combatSlice from './combatSlice';
@@ -54,6 +59,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
+import type * as rumeursFlow from './rumeursFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
@@ -79,10 +85,15 @@ import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
+import type * as chefs from './chefs';
+import type * as accords from './accords';
+import type * as siegesDuTour from './siegesDuTour';
+import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as defautsDeRune from './defautsDeRune';
 import type * as amenagements from './amenagements';
 import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
@@ -91,6 +102,10 @@ import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as ecrasement from './ecrasement';
+import type * as incendieDeCoque from './incendieDeCoque';
+import type * as reparationEnRoute from './reparationEnRoute';
+import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
@@ -112,6 +127,10 @@ export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Com
 /** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
 
+/** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
+ *  lignes de journal. LDB 40 l.36, l.46 */
+export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
+
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
 export interface Departage {
@@ -124,6 +143,8 @@ export interface Departage {
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
+  | (typeof naissances.GENRES_D_ETAPE)[number]
+  | (typeof delegationDuPlan.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
   | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
@@ -133,20 +154,24 @@ export type GenreDEtape =
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof agonie.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
+  | (typeof vortex.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
   | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
+  | (typeof noyade.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof combatSlice.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
+  | (typeof partyFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
+  | (typeof rumeursFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
@@ -172,17 +197,26 @@ export type GenreDEtape =
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
+  | (typeof chefs.GENRES_D_ETAPE)[number]
+  | (typeof accords.GENRES_D_ETAPE)[number]
+  | (typeof siegesDuTour.GENRES_D_ETAPE)[number]
+  | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof defautsDeRune.GENRES_D_ETAPE)[number]
   | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof infraction.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
+  | (typeof ecrasement.GENRES_D_ETAPE)[number]
+  | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
+  | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
@@ -208,7 +242,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];
@@ -275,8 +309,9 @@ export interface TablesDuJeu {
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
   readonly jouerLOccupant: JoueurDeLOccupant;
-  /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
-  readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }, cat?: Catalogue) => Combatant;
+  readonly jouerLaColereDuTest: JoueurDeLaColere;
+  /** La projection hors rencontre d'une bête ou d'un serviteur possédé (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
+  readonly projeterLaBeteHorsRencontre: (p: PossessionVivante, cat?: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */
   readonly apresToucheDeManoeuvre: ManeuverPostHitHook;
   /** Définitions de séquence, TOUTES (`SequenceFamilies`). */

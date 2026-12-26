@@ -1,6 +1,7 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
+import { enJours } from '../../../../src/engine/maladie.testkit';
 import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
 import { aubeApresNuits, dayIndex, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
@@ -25,7 +26,7 @@ function epuisee(e: PartieDuRoguelite): void {
   expect(compagnieEpuisee(e)).toBe(true);
 }
 /** La maladie `id` contractée par le moteur, `incubation` jours d'incubation et `duree` jours de Durée. */
-const contracter = (c: Combatant, id: string, incubation: number, duree: number) => { c.diseases = [contractDisease(id, { incubation, duration: duree })!]; };
+const contracter = (c: Combatant, id: string, incubation: number, duree: number) => { c.diseases = [contractDisease(id, { incubation: enJours(incubation), duration: enJours(duree) })!]; };
 const joursRestants = (h: Heros) => h.c.diseases![0].minutesLeft / MINUTES_PER_DAY;
 
 describe('l’horloge des maladies entre les expéditions', () => {
@@ -64,12 +65,16 @@ describe('l’horloge des maladies entre les expéditions', () => {
     expect(confierALHospice(base, id, 'chirurgie')).toBeNull();
     expect(soigne().sejour?.ou).toBe('hospice');
     const arrivee = base.etat.gameTime;
+    const reste = joursRestants(soigne());
+    const arriveeDuTemoin = temoin.etat.gameTime;
+    const resteDuTemoin = joursRestants(sansSoins());
+    const joursEcoules = (depuis: number, e: typeof base) => (e.etat.gameTime - depuis) / MINUTES_PER_DAY;
     const sortie = aubeApresNuits(arrivee, SEMAINE_DE_REPOS);
     const joursComplets = dayIndex(sortie) - Math.ceil(arrivee / MINUTES_PER_DAY);
     expect(attendreUneSemaine(base)).toBeNull();
     expect(attendreUneSemaine(temoin)).toBeNull();
-    expect(joursRestants(sansSoins()), 'à l’auberge, sans veilleur').toBe(20 - SEMAINE_DE_REPOS);
-    expect(joursRestants(soigne()), 'à l’hospice, veillé par les sœurs').toBe(20 - SEMAINE_DE_REPOS - joursComplets);
+    expect(joursRestants(sansSoins()), 'à l’auberge, sans veilleur').toBeCloseTo(resteDuTemoin - joursEcoules(arriveeDuTemoin, temoin));
+    expect(joursRestants(soigne()), 'à l’hospice, veillé par les sœurs').toBeCloseTo(reste - joursEcoules(arrivee, base) - joursComplets);
     expect(soigne().c.wounds.current, 'les nuits de l’hospice récupèrent des Blessures').toBeGreaterThan(1);
     expect(soigne().c.hunger?.days ?? 0, 'les sœurs nourrissent leurs patients').toBe(0);
   });
@@ -104,6 +109,17 @@ describe('la fiche montre la Corruption et les maladies', () => {
     expect(fiche).toContain(`${m.label} · incubation · 4 j`);
   });
 
+  it('les Poux durent jusqu’à leur traitement, et leur incubation se décompte (LDB 20 l.13 ; MSR 08 l.74)', () => {
+    const e = nouvellePartie(8);
+    const h = e.roster[0];
+    const surLaFiche = () => rendre(ecranDuHeros({ e, congediement: null }, h.c.id, null));
+    h.c.diseases = [contractDisease('poux', { incubation: enJours(1) })!];
+    const [m] = maladies(h.c);
+    expect(surLaFiche()).toContain(`${m.label} · incubation · 1 j`);
+    h.c.diseases = [contractDisease('poux', { incubation: 'instant' })!];
+    expect(surLaFiche()).toContain(`${m.label} · déclarée · jusqu’au traitement`);
+  });
+
   it('guérie, la maladie qui garde un symptôme jusqu’à la perte de sa Localisation se dit guérie, sans jours (LDB 20 l.176)', () => {
     const e = nouvellePartie(8);
     const h = e.roster[0];
@@ -111,6 +127,6 @@ describe('la fiche montre la Corruption et les maladies', () => {
     h.c.diseases![0].phase = 'sequelle';
     const [m] = maladies(h.c);
     expect(rendre(ecranDuHeros({ e, congediement: null }, h.c.id, null))).toContain(`${m.label} · guérie`);
-    expect(m.jours).toBeUndefined();
+    expect(m.reste).toBeUndefined();
   });
 });

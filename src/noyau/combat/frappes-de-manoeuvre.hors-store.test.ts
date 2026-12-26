@@ -1,6 +1,6 @@
 /**
  * Les frappes et le déplacement qu'accorde une manœuvre : qui frappe qui, dans quel ordre, avec quelle défense, et ce qui
- * les suit. Fixtures déclarées au seam des datasets. HEP 30 ; SWC 05 ; TOS 29 ; #7491
+ * les suit. Fixtures déclarées au seam des datasets. HEPG 30 ; SWC 05 ; TOS 29 ; #7491
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -22,6 +22,7 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -114,7 +115,7 @@ function figurer(c: Combatant, m: { id: string }, cible?: Combatant, d100 = 20):
 }
 /** Joue la figure `m` de l'ennemi `c`, sur lui-même ou sur `cible`. */
 const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void =>
-  jouerLaManoeuvre(g, banc.setState, c, { def: entreeDe('maneuvers', m.id, g().catalogue)!, indice: 0 }, null, 0, cible);
+  jouerLaManoeuvre(g, banc.setState, PASSE, c, { def: entreeDe('maneuvers', m.id, g().catalogue)!, indice: 0 }, null, 0, cible);
 /** Joue l'étape en cours : son Test, sa défense, ou son choix. */
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;
@@ -133,7 +134,7 @@ function frapper(frappeur: Combatant, n: number, d100 = 20): void {
   }
 }
 
-describe('une frappe contre chaque adversaire Engagé (HEP 30)', () => {
+describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
   it('trois Engagés sont frappés l’un après l’autre, trois fois la Nuée ; l’Action se paie une fois', () => {
     const [H, A, N, B] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('N', 'ennemi', 5, 6), de('B', 'ennemi', 4, 5)];
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
@@ -183,7 +184,7 @@ describe('une frappe contre chaque adversaire Engagé (HEP 30)', () => {
   });
 });
 
-describe('le coup imparable de l’auteur (HEP 30)', () => {
+describe('le coup imparable de l’auteur (HEPG 30)', () => {
   /** H danse à `danse` sur E, qui esquive à `esquive` : les Blessures perdues. */
   const danser = (danse: number, esquive: number): number => {
     const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
@@ -250,12 +251,11 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     c.station = 'banc-de-test';
     C.crewIds = [...(C.crewIds ?? []), c.id];
   }
-  it('les Blessures du choc, puis chaque occupant frappe, puis la cible riposte sur un seul corps du char', () => {
+  it('les Blessures du choc, puis chaque occupant frappe, puis la cible riposte sur un seul corps du char, qui ne jette rien', () => {
     const { E } = atteler(['H', 'P', 'E'], [40, 40], M.choc);
     expect(perdues(E)).toBeGreaterThan(3);
-    const [premiere, seconde, ...ripostes] = passes();
-    expect([premiere, seconde, ripostes]).toEqual([['H', 'E'], ['P', 'E'], []]);
-    expect(aFaire()).toEqual(['defense', 'char']);
+    expect(passes()).toEqual([['H', 'E'], ['P', 'E'], ['E', 'char']]);
+    expect(aFaire()).toBeUndefined();
   });
   it('la frappe comme en Charge, elle seule : l’arme Épuisante y ajoute ses unités', () => {
     /** Ce que perd E sous deux coups dont le dé des unités est 5, les armes portant `qualities`. */
@@ -307,7 +307,7 @@ it.each([['du même effet', M.chocMele], ['d’un effet d’avant', M.chocSuivi]
   expect([passes(), etats(E)]).toEqual([[['H', 'E']], ['assourdi']]);
 });
 
-describe('le déplacement qu’accorde une figure (HEP 30)', () => {
+describe('le déplacement qu’accorde une figure (HEPG 30)', () => {
   /** Un mur sur toute la colonne 3, ouvert à sa seule dernière case. */
   const murer = (): void => {
     const scene = g().scene!;

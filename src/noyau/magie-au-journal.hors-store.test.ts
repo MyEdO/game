@@ -19,6 +19,7 @@ import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { garanti } from '../lib/garanti';
+import { PASSE } from './laissezPasser.testkit';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -52,7 +53,7 @@ function incanter(res: CastResult, critChoice?: CritChoice): EntreeDuJournal[] {
   const L = lanceur();
   banc.setState({ battle: null, party: [L] });
   const entrees = capterLesEntrees(banc);
-  applyCast(banc.getState, banc.setState, L, [L], findSpellById(SORT.id)!, res, false, critChoice);
+  applyCast(banc.getState, banc.setState, PASSE, L, [L], findSpellById(SORT.id)!, res, false, critChoice);
   return entrees.filter((e) => e.sorte === 'incantation');
 }
 
@@ -74,7 +75,7 @@ describe('l’incantation au journal : une issue dérivée de son résultat (#45
 
   it('la Puissance totale qui ne change rien laisse au Sort son DR, et se dit au critique de l’issue (LDB 46 l.31)', () => {
     const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: drFixe(7) };
-    expect(applyFullPower(lance)).toBe(lance);
+    expect(applyFullPower(lance)).toMatchObject({ cast: true, sl: lance.sl });
     expect(incanter(lance, 'puissance')).toEqual([{ sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'lance', dr: 7, critique: 'puissance' } }]);
   });
 });

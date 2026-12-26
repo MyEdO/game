@@ -113,7 +113,6 @@ import {
   type LigneDuJournal,
   type LumiereDeLaScene,
   type ProjectDoc,
-  type Intention,
   type Partie,
   type Programme,
   type ResultatDeLAppel,
@@ -142,6 +141,7 @@ import {
   paquetDisqueDuJeu,
   type Livre,
   humanizeRefus,
+  sourceDeLaGraine,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -155,7 +155,7 @@ import {
   type PartieAuGroupe,
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
-import { envoyerLIntention } from '../../../src/hote/geste';
+import { envoyerLIntention, jouerLIntentionRecue } from '../../../src/hote/geste';
 import {
   casesAtteignables,
   casesDesCiblesDe,
@@ -171,6 +171,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
+import { nu } from '../../../src/hote/ficheDePnj';
 import {
   ameliorationsMontables,
   ameliorationsMontees,
@@ -251,6 +252,7 @@ import {
   type RosterDuJeu,
   type RosterMontre,
 } from '../../../src/hote/roster';
+import { ecouterLesErreurs, type ErreurDePage } from '../../../src/lib/tracesDePage';
 import { garanti } from '../../../src/lib/garanti';
 import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
@@ -272,10 +274,7 @@ type Reponse = ({ ok: true } & Record<string, unknown>) | { ok: false; erreur: {
 export type ReseauDuPont = Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'minuterie' | 'compression' | 'stockage'>;
 
 /** Une erreur de la page (`error`, `unhandledrejection`) ou du réseau, relevée entre deux appels de `erreursGlobales`. */
-interface ErreurGlobale {
-  message: string;
-  source: string | null;
-}
+type ErreurGlobale = Omit<ErreurDePage, 'pile'>;
 
 /**
  * @contrat Corps d'un combattant
@@ -426,7 +425,7 @@ export interface CorpsDuVehicule {
    * dernier `modeles` sert un élément `vehicule` de même `definition`, à la position de son bord qui suit celles des
    * pièces précédentes de ce bord dans ses postes en vigueur (`postesEnVigueur`, `atelier.ts`) : `postes` du manifeste
    * de l'élément du véhicule (section « Atelier 3D »), chaque bord que nomme `selon.<amelioration>.postes` d'une
-   * Amélioration de `ameliorations` de sa projection remplacé par les siens (MDG 12 l.362, Sabord), si ces postes
+   * Amélioration de `ameliorations` de sa projection remplacé par les siens (MDG 12 l.364, Sabord), si ces postes
    * l'offrent ; chacune y porte `element`, l'id de son élément, `bord`, `position` et `palette`, celle du véhicule où
    * la palette de sa `teinte` colore (`findTeinteById`).
    */
@@ -568,8 +567,8 @@ export interface VueDuPont {
    */
   zones: ZonesDeLEcran;
   /**
-   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), et rien hors de ce
-   * tour.
+   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), celles où se pose sa
+   * zone en pose (`casesDeLaPose`), et rien hors de ce tour.
    */
   cases: CaseAtteignable[];
   /**
@@ -604,8 +603,8 @@ export interface VueDuPont {
    * nomme le verbe du clic du champ (`CLIC_DU_CHAMP`, `src/noyau/actionsDuNoyau.ts` ; la barre de l'actif ouverte, ou
    * en exploration sans fenêtre), qui prend la case cliquée, `{ x, y }` au rez, `{ x, y, z }` à la couche `z` (`Pt`),
    * puis, en combat, le combattant qui s'y tient : `{ type: champ, args: [case, occupant] }`, ou `[case]` sur une case
-   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est pas ouverte ou qu'une
-   * fenêtre tient la main hors combat : le champ ne se clique pas.
+   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est ni ouverte ni tenue par
+   * sa zone en pose, ou qu'une fenêtre tient la main hors combat : le champ ne se clique pas.
    */
   champ: typeof CLIC_DU_CHAMP | null;
   /**
@@ -708,10 +707,10 @@ export interface MarqueServie extends MarqueDEtat {
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
 /** Le remplaçant de la réponse en JSON : un élément à `detail` nul qui porte un aperçu reçoit pour détail, que Godot montre
- *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
+ *  au survol (`projet/scripts/bulle.gd`), le résumé du texte nu de son aperçu (`nu`, `resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
   if (!v || typeof v !== 'object' || !('apercu' in v) || !('detail' in v) || v.detail) return v;
-  const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
+  const detail = resume(nu((v.apercu as Apercu | undefined)?.texte ?? ''));
   return detail ? { ...v, detail } : v;
 };
 
@@ -877,6 +876,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   tirerUnBrouillon: partie.tirerUnBrouillon,
   leverLeBrouillon: partie.leverLeBrouillon,
   leverLeTirage: partie.leverLeTirage,
+  leverUneRecrue: partie.leverUneRecrue,
+  leverLeDeDuPlan: partie.leverLeDeDuPlan,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -889,6 +890,12 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
   remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
   rendreLaRencontre: (rapport) => verser(partie.rendreLaRencontre(rapport)),
+  envoyerLaBande: (compagnie) => {
+    const envoi = partie.envoyerLaBande(compagnie);
+    verser(envoi);
+    return envoi;
+  },
+  rendreLaBande: (save) => verser(partie.rendreLaBande(save)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
@@ -1262,7 +1269,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *  (`pointDeRepriseAGarder`). */
   const garderLePointDeReprise = (o: Tenue): void => {
     const etat = o.partie.etat();
-    if (pointDeRepriseAGarder(etat, etat.net.mySeat)) sauver(o, AUTO_SLOT);
+    if (pointDeRepriseAGarder(etat)) sauver(o, AUTO_SLOT);
   };
 
   /** Les avis de `o`, vidés, en lignes `avis/<n>` à la suite des précédentes. */
@@ -1511,7 +1518,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('sauvegarder', json, ['sauvegarder']);
       valider(SAVE_SLOTS.includes(e.sauvegarder as SaveSlot), `sauvegarder : sauvegarder, un emplacement manuel (${SAVE_SLOTS.join(', ')})`);
       const etat = o.partie.etat();
-      const refus = refusDeSauvegarde(etat, etat.net.mySeat);
+      const refus = refusDeSauvegarde(etat);
       if (refus) throw new ErreurDeGeste('regle', t(MESSAGE_DU_REFUS[refus]));
       if (!sauver(o, e.sauvegarder as SaveSlot)) throw new ErreurDeGeste('regle', t('store.saveKo'));
       return { zones: zonesDesSauvegardes(stockage, contenu, etat) };
@@ -1957,7 +1964,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
-      }, () => undefined);
+      }, () => undefined, sourceDeLaGraine);
       const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};
@@ -2094,7 +2101,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => humanizeRefus(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
+          o.partie.etat, (action, args, siege) => jouerLIntentionRecue(o.partie, action, args, siege), geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });
@@ -2376,15 +2383,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
   };
 
-  const page = globalThis as { addEventListener?: (type: string, ecouteur: (ev: unknown) => void) => void };
-  page.addEventListener?.('error', (ev) => {
-    const e = ev as { message?: string; filename?: string; lineno?: number };
-    erreurs.push({ message: e.message ?? String(ev), source: e.filename ? `${e.filename}:${e.lineno ?? 0}` : null });
-  });
-  page.addEventListener?.('unhandledrejection', (ev) => {
-    const raison = (ev as { reason?: unknown }).reason;
-    erreurs.push({ message: raison instanceof Error ? raison.message : String(raison), source: 'unhandledrejection' });
-  });
+  ecouterLesErreurs(({ message, source }) => { erreurs.push({ message, source }); });
 
   /**
    * @contrat Transport

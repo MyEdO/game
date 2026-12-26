@@ -129,13 +129,14 @@ test('ORACLE : `porteeDeGarde` rend les dossiers des zones déclarées et refuse
   }
 })
 
-test('les six projets ne passent que par les portes de configuration de leur hôte (#5236)', () => {
+test('les sept projets ne passent que par les portes de configuration de leur hôte (#5236)', () => {
   const fixtures = []
   for (const [projet, porte, interne] of [
     ['chroniques', 'pions/pageDeCampagne', 'pions/ecranDeLaCarte'],
     ['ubersreik', 'pions/pageDeCampagne', 'pions/figures'],
     ['atelier-pnj', 'pions/pageDAtelier', 'pions/ficheDePnj'],
-    ['malepierre', 'pions/partieDeGestion', 'pions/pageDeGestion'],
+    ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
+    ['lustrie', 'pions/partieDeGestion', 'pions/pageDeGestion'],
     ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
     ['jeu-de-role', 'godot/pont/entree', 'godot/pont/pont'],
   ]) {

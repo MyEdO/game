@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import { poserLEtat, retirerLEtat } from './conditions';
@@ -68,7 +69,7 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
     { id: 'carriere-soldat', type: 'careers', label: 'Carrière soldat', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') }, grantGroups: groupes('soldat') },
     { id: 'carriere-martiale', type: 'careers', label: 'Carrière martiale', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') } },
   ],
-  'gods.json': [{ id: 'dieu-du-test', type: 'gods', label: 'Dieu du test', blessings: ['benediction-de-bataille'], miracles: [], grantGroups: groupes('culte-du-test') }],
+  'gods.json': [{ id: 'dieu-du-test', type: 'gods', label: 'Dieu du test', blessings: ['benediction-de-bataille'], miracles: [], associatedSkills: ['priere'], grantGroups: groupes('culte-du-test') }],
   'domains.json': [{ id: 'domaine-du-test', type: 'domains', label: 'Domaine du test', grantGroups: groupes('groupe-du-domaine') }],
   'talents.json': [
     talent('talent-beni', { specsSource: 'cultBlessings', grantSpecGroups: true }),
@@ -88,7 +89,7 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
     { id: 'phobie', type: 'psychology', label: 'Phobie', cibles: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
     { id: 'haine', type: 'psychology', label: 'Haine', cibles: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
   ],
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
   ...livre,
 });
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
@@ -193,7 +194,7 @@ describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 12 l.180
     expect(groupesDe({ groups: ['race-a'], mutations: [] }, cat)).toEqual(['race-a']);
   });
 
-  it('Cavalerie : le combattant monté (AA 04 l.204)', () => {
+  it('Cavalerie : le combattant monté (AA 04 l.205)', () => {
     expect(groupesDe({ mountId: 'monture' }, cat)).toEqual(['cavalerie']);
   });
 

@@ -19,7 +19,7 @@ function spellData(over: Partial<SpellData> = {}): SpellData {
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 function mk(
@@ -182,25 +182,25 @@ describe('IA — vision réciproque (perceived)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 });
     const seen = mk('seen', 'heros', { x: 7, y: 5 });
     const unseen = mk('unseen', 'heros', { x: 6, y: 5 }, { wounds: blessuresDeBase(10, 1) }); // adjacent + faible
-    const action = chooseEnemyAction(input(e, [seen, unseen], { perceived: new Set(['7,5,0']) }));
+    const action = chooseEnemyAction(input(e, [seen, unseen], { perceived: () => new Set(['7,5,0']) }));
     const tid = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(tid).toBe('seen'); // l'invisible (pourtant adjacent/faible) est ignoré
   });
   it('l’adversaire Engagé reste une cible, perçu ou non (LDB 14 l.79 ; CRB 024 l.31)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { engagedWith: ['h'] });
     const h = mk('h', 'heros', { x: 6, y: 5 }, { engagedWith: ['e'] });
-    expect(chooseEnemyAction(input(e, [h], { perceived: new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
+    expect(chooseEnemyAction(input(e, [h], { perceived: () => new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
   });
   it('au contact d’un adversaire non perçu, sans autre cible → le frappe à l’aveugle, l’Action prise → passe la main (LDB 14 l.79 ; CRB 024 l.31)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 });
     const h = mk('h', 'heros', { x: 6, y: 5 });
-    expect(chooseEnemyAction(input(e, [h], { perceived: new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
-    expect(chooseEnemyAction(input(e, [h], { perceived: new Set(), sansAction: true })).kind).toBe('fin');
+    expect(chooseEnemyAction(input(e, [h], { perceived: () => new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
+    expect(chooseEnemyAction(input(e, [h], { perceived: () => new Set(), sansAction: true })).kind).toBe('fin');
   });
   it('aucun héros perçu mais des adversaires EXISTENT → avance vers le plus proche non perçu (anti-immobilisme), sans tirer/lancer dessus', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 3 });
     const h = mk('h', 'heros', { x: 5, y: 10 });
-    const a = chooseEnemyAction(input(e, [h], { perceived: new Set() }));
+    const a = chooseEnemyAction(input(e, [h], { perceived: () => new Set() }));
     expect(a.kind).toBe('deplacement'); // se rapproche au lieu de planter
     if (a.kind === 'deplacement') {
       expect(a.thenTargetId).toBe('h');
@@ -215,12 +215,12 @@ describe('IA — vision réciproque (perceived)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 4 });
     const h = mk('h', 'heros', { x: 1, y: 1 });
     const blocked = new Set(['4,5', '6,5', '5,4', '5,6', '4,4', '6,4', '4,6', '6,6']); // 8 voisins bloqués (encerclement complet, grille 8-connexe)
-    expect(chooseEnemyAction(input(e, [h], { perceived: new Set(), env: { blocked } })).kind).toBe('fin');
+    expect(chooseEnemyAction(input(e, [h], { perceived: () => new Set(), env: { blocked } })).kind).toBe('fin');
   });
   it('perçoit une cible au tir → la vise', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [RANGED] });
     const seen = mk('seen', 'heros', { x: 5, y: 9 });
-    expect(chooseEnemyAction(input(e, [seen], { perceived: new Set(['5,9,0']) })).kind).toBe('tir');
+    expect(chooseEnemyAction(input(e, [seen], { perceived: () => new Set(['5,9,0']) })).kind).toBe('tir');
   });
 });
 
@@ -232,7 +232,7 @@ describe("IA — départ où l'empreinte ne tient pas (`walkReachableFrom`)", ()
   const h = mk('h', 'heros', { x: 7, y: 1 });
   for (const [cas, perceived] of [['cible perçue', undefined], ['aucune cible perçue (anti-immobilisme)', new Set<string>()]] as const) {
     it(`${cas} : sort vers sa cible`, () => {
-      const a = chooseEnemyAction(input(e, [h], { scene: s, ...(perceived ? { perceived } : {}) }));
+      const a = chooseEnemyAction(input(e, [h], { scene: s, ...(perceived ? { perceived: () => perceived } : {}) }));
       expect(a.kind).toBe('deplacement');
       if (a.kind === 'deplacement') {
         expect(a.thenTargetId).toBe('h');

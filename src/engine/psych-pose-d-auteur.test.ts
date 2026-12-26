@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest';
 import {
   psychBranchOps, sousPeur, isAfflictionActive, endEncounterPsych, type PsychAffliction,
 } from './psychology';
+import { entreeDeDonnee } from './journal';
 import { applyOps, opSansObjet } from './ops';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
@@ -95,17 +96,31 @@ describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
 describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
   const type = () => etendue!.id;
 
-  it('une pose d’auteur remet sous la Peur une Peur surmontée, et son Test étendu repart de zéro', () => {
-    const c = porteur([{ type: type(), indice: 2, calmeDR: 2, surmontee: true }]);
-    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest });
+  it('une pose d’auteur d’une Peur ou d’une Terreur ne s’écrit pas : elle part au crochet avec son auteur et sa source, l’op rend ses lignes, et sans auteur rien ne part', () => {
+    const source = { kind: 'sort', id: 'sort-de-test' } as const;
+    const recues: unknown[] = [];
+    const ligne = entreeDeDonnee({ category: 'spells', id: source.id });
+    const c = porteur();
+    const poses = [opPsy.pose(type(), { indice: 2 }), opPsy.pose(devenant!.id, { indice: 3 })];
+    const ctx = { idNeuf: idsDeTest, source, onFrayeur: (cible: Combatant, frayeur: object, auteurId: string, { source: recue }: { source?: object }) => { recues.push([cible, frayeur, auteurId, recue]); return [ligne]; } };
+    applyOps(c, poses, { ...ctx, auteurId: null });
+    expect(recues).toEqual([]);
+    expect(applyOps(c, poses, { ...ctx, auteurId: 'auteur' })).toEqual([ligne, ligne]);
+    expect(recues).toEqual([[c, { kind: type(), indice: 2 }, 'auteur', source], [c, { kind: devenant!.id, indice: 3 }, 'auteur', source]]);
+    expect(c.psychState).toEqual([]);
+  });
+
+  it('une pose sourcée remet sous la Peur une Peur surmontée, et son Test étendu repart de zéro', () => {
+    const c = porteur([{ type: type(), sourceId: 'src', indice: 2, calmeDR: 2, surmontee: true }]);
+    applyOps(c, [opPsy.pose(type(), { indice: 2, sourceId: 'src' })], { auteurId: null, idNeuf: idsDeTest });
     expect(c.psychState).toHaveLength(1);
     expect(sousPeur(c.psychState![0])).toBe(true);
     expect(c.psychState![0].calmeDR).toBeUndefined();
   });
 
-  it('une pose d’auteur sur une entrée née d’un Test n’est pas bornée à la rencontre', () => {
-    const c = porteur([{ type: type(), indice: 2, fromTest: true }]);
-    applyOps(c, [opPsy.pose(type(), { indice: 2 })], { auteurId: null, idNeuf: idsDeTest });
+  it('une pose sourcée sur une entrée née d’un Test n’est pas bornée à la rencontre', () => {
+    const c = porteur([{ type: type(), sourceId: 'src', indice: 2, fromTest: true }]);
+    applyOps(c, [opPsy.pose(type(), { indice: 2, sourceId: 'src' })], { auteurId: null, idNeuf: idsDeTest });
     endEncounterPsych(c);
     expect(c.psychState).toHaveLength(1);
   });

@@ -17,6 +17,7 @@ import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/s
 import { entreeDeNarration } from '../../engine/journal';
 import { texteRedige } from '../../hote/journal.testkit';
 import { fixtureText } from '../../i18n/fixtureText';
+import { sourceDeLaGraine } from '../rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -123,7 +124,7 @@ describe('dialogue.reponse — archivage (#718)', () => {
       dialogue: { dialogue: { ...makeDialogue(), nodes: makeDialogue().nodes.map(({ speakerId: _s, ...n }) => n) }, nodeId: 'n1', speakerId: pose.id, session: 3 },
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'salut');
-    expect(banc.getState().dialogueHistory[0].speaker).toBe(ficheDEntite(ent, () => undefined).label);
+    expect(banc.getState().dialogueHistory[0].speaker).toBe(ficheDEntite(ent, () => undefined, sourceDeLaGraine).label);
   });
 
   it('deux choix successifs archivent DEUX tours distincts', () => {

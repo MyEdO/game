@@ -1,10 +1,10 @@
-import { auxDes } from './maladie.testkit';
+import { enJours, auxDes, tickDisease } from './maladie.testkit';
 /** LDB 20 l.145, l.212-215 ; EDOC 08 l.104-108 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
-import { contractDisease, symptomOnTick, tickDisease } from './disease';
+import { contractDisease, symptomOnTick } from './disease';
 import { catalogueDu } from './catalogueDu';
 import { flowSchema, mecaniqueDe, noeudTestFixe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
@@ -126,12 +126,32 @@ describe('schéma des nœuds de cycle de maladie', () => {
     for (const [n, chemin, attendu] of [
       [{ reussite: branche }, 'reussite', 'ne serait jamais jouée'],
       [{ echec: { ...aLaTete, alors: symptome.onTick.test } }, 'echec', 'nœud interactif (« test »)'],
-      [{ echec: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Fixture.', oui: branche }] } }, 'echec', 'nœud interactif (« choix »)'],
+      [{ echec: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Fixture.', options: [{ id: 'oui', label: 'Oui', flow: branche }, { id: 'non', label: 'Non' }] }] } }, 'echec', 'nœud interactif (« choix »)'],
     ] as const) {
       const refus = fin(n);
       expect(refus.success).toBe(false);
       expect(refus.error?.issues).toContainEqual(expect.objectContaining({ path: [0, 'aLaFin', chemin], message: expect.stringContaining(attendu) }));
     }
+  });
+});
+
+describe('la perte localisée d’un symptôme (LDB 20 l.176)', () => {
+  it.each(['aLaLocalisation', 'aLaPerte'])('%s admet l’op sans maladie, refuse un Test', (champ) => {
+    const issues = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, perteLocalisee: { test: noeud('difficile'), aLaPerte: effet(), [champ]: flow } }], cat).error?.issues;
+    expect(issues(effet({ op: 'contractDisease', contraction: false }))).toBeUndefined();
+    expect(issues(symptome.onTick.test)).toEqual([expect.objectContaining({ path: [0, 'perteLocalisee', champ], message: expect.stringContaining('nœud interactif (« test »)') })]);
+  });
+});
+
+describe('la persistance d’un symptôme (LDB 20 l.200)', () => {
+  const persistance = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, persistance: flow }], cat).error?.issues;
+  it('admet un `si`, refuse un Test et une maladie hors du catalogue', () => {
+    const auDR = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -2 }, alors: effet({ op: 'kill' }) };
+    expect(persistance(auDR)).toBeUndefined();
+    expect(persistance({ ...auDR, sinon: symptome.onTick.test })).toEqual([expect.objectContaining({ path: [0, 'persistance'], message: expect.stringContaining('nœud interactif (« test »)') })]);
+    expect(persistance(effet({ op: 'contractDisease', disease: { id: idDeFixtureSousCatalogue('maladie', 'maladie-fantome', undefined, vide) } }))).toEqual([
+      expect.objectContaining({ path: [0, 'persistance', 'effet', 'ops', 0, 'disease', 'id'], message: expect.stringContaining('« maladie-fantome » est absent du catalogue') }),
+    ]);
   });
 });
 
@@ -150,7 +170,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
       minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 3 * MINUTES_PER_DAY,
     }] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
       meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
@@ -159,10 +179,10 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
 
   it('le Test quotidien déclaré sur la maladie remonte avec le symptôme mis en jeu', () => {
     const c = combattantDeTest({ diseases: [
-      contractDisease(maladieId, { incubation: 0, duration: 30 }, cat)!,
+      contractDisease(maladieId, { incubation: 'instant', duration: enJours(30) }, cat)!,
     ] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
       meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },

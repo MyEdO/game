@@ -692,21 +692,31 @@
                 "kind": "choix",
                 "invite": "Assaut féroce",
                 "icon": "action/attaque-gratuite",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantFreeAttack",
-                        "weapon": "held",
-                        "when": "immediate",
-                        "coutEnAvantage": 1
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": "held",
+                            "when": "immediate",
+                            "coutEnAvantage": 1
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             }
           }
@@ -1122,7 +1132,36 @@
           "book": "core-rulebook-5e",
           "page": 116,
           "note": "CRB 021 l.79-81"
-        }
+        },
+        "rachat": 100,
+        "colereAuRachat": true,
+        "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "resistance-a-la-magie",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
       }
     ],
     "grantGroups": [
@@ -1323,7 +1362,59 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tinker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49f1d8e205c2ba7d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.688"
+        },
+        "max": 1,
+        "test": {
+          "raw": "Advantage on Tests to repair associated items",
+          "matches": [
+            {
+              "skill": {
+                "id": "metier"
+              },
+              "contexte": "reparation",
+              "siAugmentee": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "reparationPlusRapide": 2
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "metier"
+            },
+            "contexte": "reparation"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "brouet",
@@ -2793,7 +2884,16 @@
     "source": {
       "book": "aux-armes",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "max": 1,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne se reprend que si son texte le dit ; celui-ci se prend une fois."
+      }
+    ]
   },
   {
     "id": "costaud",
@@ -2903,6 +3003,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
+    },
+    "combat": {
+      "gardeLAvantagePerdu": true
     },
     "variants": [
       {
@@ -3371,6 +3474,12 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
+    },
+    "destinee": {
+      "table": {
+        "id": "tableau-des-destinees"
+      },
+      "succession": "px"
     }
   },
   {
@@ -3399,6 +3508,13 @@
       "book": "core-rulebook-5e",
       "page": 118,
       "note": "CRB 021 l.201-203"
+    },
+    "destinee": {
+      "table": {
+        "id": "tableau-des-destinees-5e"
+      },
+      "succession": "destin",
+      "chanceDesAllies": true
     }
   },
   {
@@ -3540,43 +3656,53 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Déterminé",
-                "oui": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "spendAdvantage"
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "spendAdvantage"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "spendAdvantage"
+                          }
+                        ]
+                      }
                     }
                   }
-                },
-                "non": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "spendAdvantage"
-                      }
-                    ]
-                  }
-                }
+                ]
               }
             }
           }
@@ -3624,7 +3750,38 @@
     },
     "combat": {
       "castNoMiscastOnDouble": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "instinctive-diction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "002280ecc2091649"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.344"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "imparfaiteMineure": -20
+        }
+      }
+    ]
   },
   {
     "id": "discret",
@@ -4359,7 +4516,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4444,7 +4602,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4521,7 +4680,8 @@
     ],
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4599,7 +4759,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4683,7 +4844,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4785,7 +4947,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4881,7 +5044,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4959,7 +5123,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -5019,7 +5184,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -5202,6 +5367,23 @@
       "book": "livre-de-base",
       "page": 137
     },
+    "combat": {
+      "auditoire": {
+        "par": {
+          "id": "commandement"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -5239,7 +5421,8 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -5583,21 +5766,31 @@
                 "kind": "choix",
                 "invite": "Entrer en Frénésie",
                 "icon": "drapeau/frenesie",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "frenesie"
-                        }
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "frenesie"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             }
           }
@@ -5948,37 +6141,43 @@
           "kind": "choix",
           "invite": "Frappe réactive",
           "icon": "action/attaque-gratuite",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "characteristic": "initiative",
-              "difficulty": "intermediaire",
-              "label": "Frappe réactive"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "grantFreeAttack",
-                    "weapon": "mainHand",
-                    "when": "immediate",
-                    "perChargerOncePerRound": true
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "intermediaire",
+                  "label": "Frappe réactive"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "mainHand",
+                        "when": "immediate",
+                        "perChargerOncePerRound": true
+                      }
+                    ]
                   }
-                ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
               }
             },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
+            {
+              "id": "non",
+              "label": "Non"
             }
-          },
-          "non": {
-            "kind": "sequence",
-            "etapes": []
-          }
+          ]
         }
       }
     ],
@@ -6017,36 +6216,42 @@
               "kind": "choix",
               "invite": "Frappe réactive",
               "icon": "action/attaque-gratuite",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "characteristic": "initiative",
-                  "difficulty": "intermediaire",
-                  "label": "Frappe réactive"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantFreeAttack",
-                        "weapon": "mainHand",
-                        "when": "immediate"
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "initiative",
+                      "difficulty": "intermediaire",
+                      "label": "Frappe réactive"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": "mainHand",
+                            "when": "immediate"
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
                   }
                 },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              },
-              "non": {
-                "kind": "sequence",
-                "etapes": []
-              }
+              ]
             }
           }
         ]
@@ -6243,7 +6448,7 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "foule"
         }
       ]
     },
@@ -6641,7 +6846,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-hatred",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "828bf5869f825d15"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.316"
+        },
+        "max": 1,
+        "combat": {
+          "blessuresDeMiracle": 2
+        }
+      }
+    ]
   },
   {
     "id": "harmonisation-aethyrique",
@@ -6681,15 +6916,62 @@
     },
     "combat": {
       "focusNoMiscastOnDouble": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "aethyric-attunement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4d86be2978f935fe"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.17"
+        },
+        "max": 2,
+        "test": null,
+        "combat": {
+          "parPrise": [
+            {
+              "deuxJets": [
+                "imparfaiteMineure"
+              ]
+            },
+            {
+              "deuxJets": [
+                "imparfaiteMineure",
+                "imparfaiteMajeure"
+              ]
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "identite-secrete",
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence",
-      "parSpecialisation": 1
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        }
+      ]
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -7318,10 +7600,81 @@
       "page": 139
     },
     "combat": {
-      "castingKind": "invocation"
+      "castingKind": "invocation",
+      "apprentissage": {
+        "offerts": 1,
+        "cout": 100,
+        "pas": 100,
+        "tranche": 1
+      }
     },
     "grantGroups": [
       "veritables-fideles"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "invoke-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "0299e9b9d1b2c62a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.348-358"
+        },
+        "rachat": 100,
+        "colereAuRachat": true,
+        "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "resistance-a-la-magie",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ],
+        "combat": {
+          "castingKind": "invocation",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5
+          }
+        }
+      }
     ]
   },
   {
@@ -7332,7 +7685,7 @@
       "bonusOf": "intelligence"
     },
     "test": {
-      "raw": "Recherche et Langue si la vitesse de lecture est importante Vous lisez les livres à une cadence effrénée.",
+      "raw": "Recherche et Langue si la vitesse de lecture est importante",
       "matches": []
     },
     "descRef": {
@@ -7343,9 +7696,9 @@
           "kind": "blocs",
           "sec": "lecture-rapide",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 2,
-          "sum": "07c3076b390b96ca"
+          "b0": 2,
+          "b1": 3,
+          "sum": "c8b86dd861bce47d"
         }
       ]
     },
@@ -7748,39 +8101,49 @@
         "flow": {
           "kind": "choix",
           "invite": "Mâchoires d'acier",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "removeCondition",
-                    "id": {
-                      "id": "sonne"
-                    },
-                    "value": 1,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1
-                    }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "sonne"
+                        },
+                        "value": 1,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1
+                        }
+                      }
+                    ]
                   }
-                ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
               }
             },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -7874,6 +8237,11 @@
           "book": "core-rulebook-5e",
           "page": 128,
           "note": "CRB 021 l.728"
+        },
+        "combat": {
+          "incantationLibre": {
+            "niMax": 5
+          }
         }
       }
     ]
@@ -7898,11 +8266,60 @@
     },
     "combat": {
       "castingKind": "arcane",
-      "prixDesSorts": {
-        "base": 100,
-        "bandeDe": "intelligence"
+      "apprentissage": {
+        "offerts": 0,
+        "cout": 100,
+        "pas": 100,
+        "tranche": {
+          "bonusOf": "intelligence"
+        },
+        "domaineSuivant": {
+          "sorts": 8,
+          "augmentations": 20
+        }
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "arcane-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "cde7441f45a3c866"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.33-43"
+        },
+        "rachat": 100,
+        "combat": {
+          "castingKind": "arcane",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5,
+            "domaineSombreSeul": true,
+            "domaineSuivant": {
+              "sorts": 8
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-du-chaos",
@@ -7921,9 +8338,55 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "chaos"
+      "castingKind": "chaos",
+      "apprentissage": {
+        "offerts": 1,
+        "cout": 100,
+        "pas": 0,
+        "tranche": 1,
+        "unePrise": true,
+        "corruption": 1
+      }
     },
-    "grantSpecGroups": true
+    "grantSpecGroups": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chaos-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "c8f84b69777e27bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.117-129"
+        },
+        "max": 1,
+        "combat": {
+          "castingKind": "chaos",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5,
+            "corruption": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-mineure",
@@ -7956,12 +8419,54 @@
     },
     "combat": {
       "castingKind": "mineure",
-      "prixDesSorts": {
-        "base": 50,
-        "bandeDe": "force-mentale",
-        "premiereBandeIncluse": true
+      "apprentissage": {
+        "offerts": {
+          "bonusOf": "force-mentale"
+        },
+        "cout": 50,
+        "pas": 50,
+        "tranche": {
+          "bonusOf": "force-mentale"
+        }
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "petty-magic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "c28f94bd8fd48d78"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.468-478"
+        },
+        "rachat": 100,
+        "combat": {
+          "castingKind": "mineure",
+          "apprentissage": {
+            "offerts": 3,
+            "cout": 50,
+            "pas": 50,
+            "tranche": 5,
+            "plafond": 5
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magnum-opus",
@@ -8643,13 +9148,13 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         },
         {
           "skill": {
             "id": "projectiles"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         }
       ]
     },
@@ -8919,7 +9424,14 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "mensonge"
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "contexte": "mensonge",
+          "donne": "sansOpposition"
         }
       ]
     },
@@ -8973,8 +9485,8 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
-              "donne": "avantage"
+              "donne": "avantage",
+              "contexte": "mensonge"
             }
           ]
         }
@@ -9778,6 +10290,23 @@
       "book": "livre-de-base",
       "page": 142
     },
+    "combat": {
+      "auditoire": {
+        "par": {
+          "id": "charme"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -9809,11 +10338,12 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
-              "donne": "avantage"
+              "donne": "avantage",
+              "contexte": "foule"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -10456,7 +10986,21 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "size": "petite"
+    "size": "petite",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "size": "moyenne",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.212"
+        },
+        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 13 l.201), le suivent."
+      }
+    ]
   },
   {
     "id": "pharmacologie",
@@ -10979,8 +11523,12 @@
     "type": "talents",
     "label": "Rancune ancestrale",
     "max": {
-      "bonusOf": "force-mentale",
-      "parSpecialisation": 1
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
     },
     "test": null,
     "descRef": {
@@ -11005,7 +11553,10 @@
       "book": "guide-des-nains",
       "page": 80,
       "note": "DPG 21 l.39-49"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "rat-d-egout",
@@ -11531,7 +12082,8 @@
     "variants": [
       {
         "when": {
-          "coeur": "5e"
+          "coeur": "5e",
+          "rule": "resistance-a-la-magie-dissipe"
         },
         "descRef": {
           "book": "core-rulebook-5e",
@@ -11557,7 +12109,10 @@
           {
             "op": "incomingSpellDRMod",
             "amount": -3,
-            "auTest": true
+            "auTest": "plusForte"
+          },
+          {
+            "op": "dissipeParForceMentale"
           }
         ],
         "incompatible": [
@@ -11588,6 +12143,85 @@
           {
             "id": "sorcier",
             "type": "talent"
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "resistance-a-la-magie-dissipe",
+          "equals": false
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ccce9e6ee7ed0ceb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.394"
+        },
+        "max": 1,
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": "plusForte"
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "resistance-a-la-magie-dissipe"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -2
+          },
+          {
+            "op": "dissipeParForceMentale"
           }
         ]
       }
@@ -11881,70 +12515,80 @@
             "on": "soi",
             "flow": {
               "kind": "choix",
-              "invite": "Se relever d’un bond (Athlétisme)",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "athletisme"
-                  },
-                  "difficulty": "intermediaire",
-                  "label": "Saut carpé"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "removeCondition",
-                        "id": {
-                          "id": "a-terre"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
-                }
-              },
-              "non": {
-                "kind": "choix",
-                "invite": "Se relever d’un bond (Acrobaties)",
-                "oui": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "representation",
-                      "spec": "acrobaties"
+              "invite": "Se relever d’un bond ?",
+              "options": [
+                {
+                  "id": "athletisme",
+                  "label": "Par un Test d’Athlétisme",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Saut carpé"
                     },
-                    "difficulty": "intermediaire",
-                    "label": "Saut carpé"
-                  },
-                  "reussite": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "a-terre"
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "a-terre"
+                            }
                           }
-                        }
-                      ]
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
-                  },
-                  "echec": {
-                    "kind": "sequence",
-                    "etapes": []
                   }
+                },
+                {
+                  "id": "acrobaties",
+                  "label": "Par un Test de Représentation (Acrobaties)",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "representation",
+                        "spec": "acrobaties"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Saut carpé"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "a-terre"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           }
         ]
@@ -12213,6 +12857,15 @@
           "page": 77,
           "note": "EDOC 13 l.206"
         }
+      },
+      {
+        "id": "oceans",
+        "label": "Océans",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.29"
+        }
       }
     ],
     "source": {
@@ -12352,7 +13005,7 @@
         "source": {
           "book": "aux-armes",
           "page": 44,
-          "note": "AA 04 l.119"
+          "note": "AA 04 l.120"
         }
       },
       {
@@ -12379,7 +13032,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.360"
+          "note": "MDG 16 l.362"
         },
         "pool": false
       },
@@ -12389,7 +13042,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.360"
+          "note": "MDG 16 l.362"
         },
         "pool": false
       },
@@ -12475,7 +13128,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 101,
-          "note": "MSRC 17 l.332"
+          "note": "MSRC 17 l.333"
         }
       },
       {
@@ -12495,6 +13148,26 @@
           "book": "core-rulebook-5e",
           "page": 359,
           "note": "CRB 115 l.164"
+        },
+        "pool": false
+      },
+      {
+        "id": "culte-de-khaine",
+        "label": "Culte de Khaine",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.323"
+        },
+        "pool": false
+      },
+      {
+        "id": "nobles-elfes-noirs",
+        "label": "Nobles elfes noirs",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 56,
+          "note": "TOS 17 l.369"
         },
         "pool": false
       }
@@ -13055,6 +13728,70 @@
           "spec": "magick"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "witch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "75b75bc2f94744a5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.744-746"
+        },
+        "max": 1,
+        "rachat": 100,
+        "combat": {
+          "castingKind": "arcane",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 200,
+            "pas": 100,
+            "tranche": 1,
+            "domaines": [
+              "bete",
+              "cieux",
+              "mort",
+              "feu",
+              "lumiere",
+              "metal",
+              "ombres",
+              "vie",
+              "sorcellerie"
+            ]
+          }
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            }
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "focalisation"
+            },
+            "desSortsAppris": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -13337,6 +14074,19 @@
       "book": "livre-de-base",
       "page": 146
     },
+    "combat": {
+      "partDuPotDeVin": [
+        90,
+        80,
+        70,
+        60,
+        50,
+        40,
+        30,
+        20,
+        10
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -13369,9 +14119,17 @@
                 "id": "subornation"
               },
               "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "subornation"
+              },
+              "donne": "dispense",
+              "contexte": "potDeVin"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -15107,7 +15865,12 @@
     "type": "talents",
     "label": "Chanson de marin",
     "max": {
-      "bonusOf": "intelligence"
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        }
+      ]
     },
     "test": {
       "raw": "Divertissement (Chant)",
@@ -15157,7 +15920,8 @@
           "skill": {
             "id": "commandement"
           },
-          "contexte": "equipage"
+          "contexte": "equipage",
+          "donne": "drParNiveau"
         }
       ]
     },
@@ -15566,11 +16330,15 @@
       "domaine": {
         "id": "haute-magie"
       },
-      "prixDesSorts": {
-        "base": 200,
-        "bandeDe": "intelligence"
-      },
-      "surincantationParNiveau": 1
+      "surincantationParNiveau": 1,
+      "apprentissage": {
+        "offerts": 0,
+        "cout": 200,
+        "pas": 200,
+        "tranche": {
+          "bonusOf": "intelligence"
+        }
+      }
     },
     "when": {
       "kind": "all",
@@ -15681,6 +16449,207 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "magie-des-runes",
+    "type": "talents",
+    "label": "Magie des runes",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        },
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Forgeage de runes",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 2,
+          "sum": "25bc119f1d085e66"
+        }
+      ]
+    },
+    "specsSource": "runes",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.163"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
+  },
+  {
+    "id": "magie-des-runes-maitresses",
+    "type": "talents",
+    "label": "Magie des runes maîtresses",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Forgeage de runes",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "92f1a522ac5cde59"
+        }
+      ]
+    },
+    "specsSource": "runesMajeures",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.147"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
+  },
+  {
+    "id": "feu-de-la-forge",
+    "type": "talents",
+    "label": "Feu de la forge",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "275a96391b65001c"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 81,
+      "note": "DPG 21 l.87"
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeChar": "force-mentale",
+        "affects": "allies",
+        "porteurCompris": true,
+        "siEngage": true,
+        "passive": [
+          {
+            "op": "confereDesQualites",
+            "qualites": [
+              {
+                "id": "perforante"
+              }
+            ],
+            "genre": "melee",
+            "armureSiDeja": {
+              "nonMetal": 1
+            }
+          }
+        ]
+      }
+    ],
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "defi-a-la-magie",
+    "type": "talents",
+    "label": "Défi à la magie",
+    "max": {
+      "bonusOf": "force-mentale"
+    },
+    "test": {
+      "raw": "Force Mentale pour dissiper un Sort par la Résistance à la Magie",
+      "matches": [
+        {
+          "characteristic": "force-mentale",
+          "contexte": "dissipation"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "core-rulebook",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c494ec5bbec5333e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.139"
+    },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "menace": "magie"
+      },
+      {
+        "op": "grantReverseToken",
+        "characteristic": "force-mentale",
+        "contexte": "dissipation"
+      }
+    ],
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "danse-de-l-epee",
@@ -16880,7 +17849,10 @@
       "book": "guide-des-nains",
       "page": 81,
       "note": "DPG 21 l.51-55"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "demolisseur",
@@ -16922,6 +17894,9 @@
       "page": 81,
       "note": "DPG 21 l.63-71"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "cransDeCouvert": [
         {
@@ -16966,7 +17941,10 @@
       "book": "guide-des-nains",
       "page": 81,
       "note": "DPG 21 l.73-79"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "retranchement",
@@ -17006,6 +17984,9 @@
       "page": 81,
       "note": "DPG 21 l.81-85"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "cransDeCouvert": [
         {
@@ -17045,6 +18026,9 @@
       "page": 81,
       "note": "DPG 21 l.93-101"
     },
+    "races": [
+      "nain"
+    ],
     "effects": [
       {
         "trigger": "onGainCondition",
@@ -17054,20 +18038,30 @@
           "kind": "choix",
           "invite": "Fin glorieuse",
           "icon": "action/attaque-gratuite",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "grantFreeAttack",
-                  "weapon": "held",
-                  "when": "immediate"
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantFreeAttack",
+                      "weapon": "held",
+                      "when": "immediate"
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       },
       {
@@ -17078,21 +18072,31 @@
           "kind": "choix",
           "invite": "Fin glorieuse",
           "icon": "action/attaque-gratuite",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "grantFreeAttack",
-                  "weapon": "held",
-                  "when": "immediate",
-                  "coutEnChance": 1
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantFreeAttack",
+                      "weapon": "held",
+                      "when": "immediate",
+                      "coutEnChance": 1
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -17128,6 +18132,9 @@
       "page": 81,
       "note": "DPG 21 l.103-109"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "severiteEnPlus": {
         "groupe": {
@@ -17163,6 +18170,9 @@
       "page": 82,
       "note": "DPG 21 l.111-117"
     },
+    "races": [
+      "nain"
+    ],
     "aura": {
       "rangeMeters": 2,
       "affects": "allies",
@@ -17214,6 +18224,9 @@
       "page": 82,
       "note": "DPG 21 l.119-127"
     },
+    "races": [
+      "nain"
+    ],
     "effects": [
       {
         "trigger": "onBoisson",
@@ -17280,7 +18293,10 @@
       "book": "guide-des-nains",
       "page": 82,
       "note": "DPG 21 l.129-137"
-    }
+    },
+    "races": [
+      "nain"
+    ]
   },
   {
     "id": "meche-courte",
@@ -17310,6 +18326,9 @@
       "page": 83,
       "note": "DPG 21 l.175-179"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "indiceDAtoutEnPlus": {
         "atout": {
@@ -17349,6 +18368,9 @@
       "page": 83,
       "note": "DPG 21 l.181-187"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "pionsIgnores": [
         {
@@ -17389,6 +18411,9 @@
       "page": 83,
       "note": "DPG 21 l.189-195"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "reglesIgnorees": [
         "cible-en-contrebas"
@@ -17431,6 +18456,9 @@
       "page": 83,
       "note": "DPG 21 l.197-205"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "tourbillon": 1
     },
@@ -17451,7 +18479,7 @@
             "id": "voile",
             "spec": "aeronef"
           },
-          "manual": true
+          "contexte": "pointeDeVitesse"
         }
       ]
     },
@@ -17475,10 +18503,1841 @@
       "page": 82,
       "note": "DPG 21 l.157-161"
     },
+    "races": [
+      "nain"
+    ],
     "combat": {
       "reglesIgnorees": [
         "tir-en-vol"
       ]
     }
+  },
+  {
+    "id": "uranai-mal-degrossi",
+    "type": "talents",
+    "label": "Uranai mal dégrossi",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-uncouth-uranai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bee23e6dd8e416b8"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 57,
+      "note": "HEPG 24 l.36-38"
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": -1,
+        "groupes": [
+          "asur-de-caledor",
+          "asur-d-ellyrion",
+          "asur-d-avelorn",
+          "asur-de-saphery"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arts-martiaux",
+    "type": "talents",
+    "label": "Arts martiaux",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "capacite-de-combat"
+        }
+      ]
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-weapon-skill-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "350da33e7a98ef83"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "devastatrice",
+        "label": "Dévastatrice"
+      },
+      {
+        "id": "defensive",
+        "label": "Défensive"
+      },
+      {
+        "id": "perturbante",
+        "label": "Perturbante"
+      },
+      {
+        "id": "rapide",
+        "label": "Rapide"
+      },
+      {
+        "id": "perforante",
+        "label": "Perforante"
+      },
+      {
+        "id": "precise",
+        "label": "Précise"
+      },
+      {
+        "id": "assommante",
+        "label": "Assommante"
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 29 l.9-11"
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "arme": {
+          "id": "mains-nues"
+        },
+        "removeQualities": [
+          "inoffensive"
+        ]
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "devastatrice"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "defensive"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "perturbante"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "rapide"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "perforante"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "precise"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "assommante"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "style-de-combat"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "devastatrice"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "defensive"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Dévastatrice jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "devastatrice"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "devastatrice"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "defensive"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Défensive jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "defensive"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "defensive"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perturbante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perturbante jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "perturbante"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perturbante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "rapide"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Rapide jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "rapide"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "rapide"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perforante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perforante jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "perforante"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perforante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "precise"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "arts-martiaux",
+                    "spec": "assommante"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Précise jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "precise"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "precise"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "assommante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "style-de-combat",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "augmentWeapon",
+                          "arme": {
+                            "id": "mains-nues"
+                          },
+                          "addQualities": [
+                            "assommante"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "style-de-combat"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "devastatrice"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "defensive"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Dévastatrice jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "devastatrice"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "devastatrice"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "defensive"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Défensive jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "defensive"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "defensive"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perturbante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perturbante jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "perturbante"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perturbante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "rapide"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Rapide jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "rapide"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "rapide"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perforante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perforante jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "perforante"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perforante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "precise"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "arts-martiaux",
+                    "spec": "assommante"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Précise jusqu’à votre prochain Tour ?",
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "style-de-combat",
+                              "finDeRencontre": true,
+                              "passive": [
+                                {
+                                  "op": "augmentWeapon",
+                                  "arme": {
+                                    "id": "mains-nues"
+                                  },
+                                  "addQualities": [
+                                    "precise"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "precise"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "assommante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "style-de-combat",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "augmentWeapon",
+                          "arme": {
+                            "id": "mains-nues"
+                          },
+                          "addQualities": [
+                            "assommante"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "« Each subsequent level, you can use one of the following Qualities » : chaque prise après la première apprend une Qualité de plus, sa spécialisation, une fois chacune. La première prise ouvre ces spécialisations dans toute Carrière.",
+    "rendu": null
   }
 ]

@@ -99,7 +99,7 @@ rencontre. Le noyau ne porte aucune valeur du projet : durée, rencontre, compag
 Une compagnie pilotée (`Compagnie.pilotage`) est tenue par l'IA : un siège qui joue `ordonner` sur elle est refusé par
 la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:850`), la route d'`ordonner` nommant
 la compagnie en sujet. Toute autre compagnie est tenue par un siège, `siegeDeLaCompagnie` (`src/noyau/sieges.ts:176`) :
-celui que lui attribue `net.siegesDesCompagnies` (`attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
+celui de son participant (`Compagnie.participant`, `attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
 le siège du monde (`worldSeat`). La compagnie du groupe n'est jamais attribuée : elle est au siège du monde. `ordonner`
 est un verbe de classe `invité`, dont la route (`src/noyau/netOwnership.ts:752`) n'admet que ce siège. Le tour ne se
 résout pas tant qu'un siège autre que celui du monde doit l'ordre d'une compagnie qu'il tient (`siegesEnAttente`,
@@ -493,11 +493,13 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
 - **Les valeurs maison du camp**. Deux que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé
   par le MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est
   Accessible (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas
-  d'autre effet que l'échec. Quatre lacunes du RAW, tranchées au plus juste et révisables (MyEdO/game#6112) : V1, pas de
+  d'autre effet que l'échec. Cinq lacunes du RAW, tranchées au plus juste et révisables (MyEdO/game#6112) : V1, pas de
   Soutien au camp (LDB 12 l.189), chaque campeur ayant déjà son Test ; V2, le campeur pourvu par le DR d'un autre ne
   teste pas ; V3, le surplus de DR au-delà des campeurs non pourvus se perd ; V4, le suivant à tester est le meilleur
   des non pourvus non testés (`partyBest`), et le DR pourvoit d'abord les campeurs qui ne peuvent pas tenter (hors de
-  combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité.
+  combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité ;
+  V5 (MyEdO/game#7616), sous une tente de la compagnie, qui a de quoi manger est déjà pourvu et ne teste pas : le Test
+  procure « de la nourriture et un abri pour la nuit » (LDB 09 l.554), et la nuit du groupe l'épargne déjà sous sa tente.
 - **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
   l'IA, comme celle du groupe, vit de son sac et de son camp.
 - **Le camp du groupe** (#5859) : la même chaîne, à chaque camp, par beau temps comme sous la pluie, avec ou sans Tente.

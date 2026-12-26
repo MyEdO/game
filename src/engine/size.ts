@@ -4,7 +4,7 @@
  * comparaison se fait sur les cinq crans du CRB (CRB 115 l.206-216). « Moyenne » = standard implicite des espèces
  * jouables (LDB 14 l.128), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
- * Données règles (cranCRB, shipboardEnc, degatsDeTaille) : document `sizes.json` du catalogue.
+ * Données règles (cranCRB, shipboardEnc, blessures, degatsDeTaille) : document `sizes.json` du catalogue.
  */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type * as sizesDef from '../data/schemas/defs/sizes';
@@ -41,7 +41,7 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
 const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json'));
 
 
-/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.25-33 */
+/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.27-35 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
 
 /** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
@@ -261,29 +261,17 @@ export function trancherParLaTaille(o: OpposedResult, issues: IssuesSelonLaTaill
   return { ...o, winner: gagnant, attackerWins: gagnant === 'attaquant', netSL: 0, decidedBy: 'force' };
 }
 
-/** Un terme des Blessures de base : `n` fois le Bonus de la Caractéristique `bonus`, ou `n` seul. */
-export type TermeDesBlessures = { readonly n: number; readonly bonus?: Extract<CharKey, 'force' | 'endurance' | 'force-mentale'> };
+/** Les Blessures de base d'une Taille : ses termes et son facteur (`sizes.json`, `blessures`). */
+export type BlessuresDUneTaille = ReturnType<typeof taillesDe>['blessures'][SizeCategory];
 
-/** Les termes des Blessures de base d'une Taille Moyenne et au-delà. LDB 85 l.399 */
-const TERMES_DE_LA_MOYENNE: readonly TermeDesBlessures[] = [{ n: 1, bonus: 'force' }, { n: 2, bonus: 'endurance' }, { n: 1, bonus: 'force-mentale' }];
+/** Les Blessures de base d'un être de Taille `size`, au catalogue `cat`. LDB 85 l.391-401 ; CRB 115 l.262-272 */
+export const blessuresDeTaille = (size: SizeCategory, cat: Catalogue): BlessuresDUneTaille => taillesDe(cat).blessures[size];
 
-/** Les Blessures de base de chaque catégorie de Taille : la somme de ses termes, fois son facteur. LDB 85 l.393-401 */
-export const BLESSURES_PAR_TAILLE: Readonly<Record<SizeCategory, { readonly termes: readonly TermeDesBlessures[]; readonly facteur: number }>> = {
-  minuscule: { termes: [{ n: 1 }], facteur: 1 },
-  tresPetite: { termes: [{ n: 1, bonus: 'endurance' }], facteur: 1 },
-  petite: { termes: [{ n: 2, bonus: 'endurance' }, { n: 1, bonus: 'force-mentale' }], facteur: 1 },
-  moyenne: { termes: TERMES_DE_LA_MOYENNE, facteur: 1 },
-  grande: { termes: TERMES_DE_LA_MOYENNE, facteur: 2 },
-  enorme: { termes: TERMES_DE_LA_MOYENNE, facteur: 4 },
-  monstrueuse: { termes: TERMES_DE_LA_MOYENNE, facteur: 8 },
-};
-
-/** Points de Blessure de base à la Taille `size` (`BLESSURES_PAR_TAILLE`). bf/be/bfm = Bonus de F/E/FM ; `avantTaille`
+/** Points de Blessure de base à la Taille `size` (`blessuresDeTaille`), sous les Bonus de Caractéristique `bonusDe` ; `avantTaille`
  *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130 ; `bonusWoundsBFM`, ADE3 68 l.9). */
-export function woundsForSize(bf: number, be: number, bfm: number, size: SizeCategory = 'moyenne', avantTaille = 0): number {
-  const bonus = { force: bf, endurance: be, 'force-mentale': bfm };
-  const { termes, facteur } = BLESSURES_PAR_TAILLE[size];
-  return (termes.reduce((s, t) => s + t.n * (t.bonus ? bonus[t.bonus] : 1), 0) + avantTaille) * facteur;
+export function woundsForSize(bonusDe: (k: CharKey) => number, size: SizeCategory, cat: Catalogue, avantTaille = 0): number {
+  const { termes, facteur, plancher = 0 } = blessuresDeTaille(size, cat);
+  return Math.max(plancher, (termes.reduce((s, t) => s + t.n * (t.bonus ? bonusDe(t.bonus) : 1), 0) + avantTaille) * facteur);
 }
 
 /**

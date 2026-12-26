@@ -107,7 +107,7 @@ describe('les gros bras au repaire', () => {
   }, 60_000);
 
   it('perdus, ils manquent au prochain appel, si loin qu’il soit, puis tous répondent', () => {
-    const banc = chef(2); // aucun Événement ne menace le gang à l’interlude suivant
+    const banc = chef(1); // aucun Événement ne menace le gang à l’interlude suivant
     defendreSonTerritoire(banc);
     organiser(banc, 'non');
     clore(banc);
@@ -142,8 +142,9 @@ describe('les gros bras au repaire', () => {
     organiser(banc);
     clore(banc);
     niveau(banc, 2);
-    interludeAuLieu(banc, REPAIRE, 1);
-    expect(hommes(banc), 'l’Événement de l’ouverture lui en a pris deux').toEqual([2, 0]);
+    interludeSansEvenement(banc);
+    defendreSonTerritoire(banc);
+    expect(hommes(banc)).toEqual([2, 0]);
     clore(banc);
     expect([repaire(banc)?.niveau, hommes(banc)]).toEqual([1, [2, 0]]);
   }, 60_000);

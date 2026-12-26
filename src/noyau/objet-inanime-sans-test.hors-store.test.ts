@@ -1,6 +1,6 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
  * équipage touche automatiquement (MDG 13 l.612). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une
@@ -26,6 +26,8 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
+import { voileDuLieu } from './meteoDuLieu';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -35,13 +37,10 @@ const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Comb
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
 /** Déstabilisante (AA 08 l.83) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
-const RENVERSER: Flow = {
-  kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
-  oui: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') },
-};
+const RENVERSER: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') } }, { id: 'non', label: 'Non' }] };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
 const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'complexe' }, reussite: RIEN, echec: poser('empoisonne') };
-/** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.327). */
+/** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.329). */
 const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', difficulty: 'complexe' }, reussite: RIEN, echec: poser('a-terre') };
 
 /** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
@@ -104,7 +103,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
 
   it('Intimider (Intimidation/Calme, LDB 09 l.273) : la coque n’est ni une cible ni dans la bande', () => {
     const { h, e, e2 } = terrain();
-    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
+    expect(ids(adversairesAIntimider(banc.getState().battle!, banc.getState().scene, voileDuLieu(banc.getState(), h), h, banc.getState().catalogue))).toEqual([e.id, e2.id]);
   });
 
   it('Commandement (LDB 09 l.124-126) : la coque du groupe n’est pas un allié à portée de voix', () => {
@@ -139,7 +138,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     expect([stacks(lu(coqueEnnemie.id), 'empoisonne', cat), stacks(lu(e2.id), 'empoisonne', cat)]).toEqual([0, 1]);
   });
 
-  it('témoin : le Test d’Endurance sans Compétence (MDG 16 l.327) se jette toujours par la coque', () => {
+  it('témoin : le Test d’Endurance sans Compétence (MDG 16 l.329) se jette toujours par la coque', () => {
     const { e, coqueEnnemie, lu } = terrain();
     imposerLesD100(100);
     jouer(e, coqueEnnemie, ENDURER);
@@ -152,7 +151,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
       const livre = livreDe(banc.getState().catalogue);
       banc.recomposer(catalogueDeTest({ ...livre, 'maneuvers.json': [...(livre['maneuvers.json'] ?? []).filter((m) => !MANOEUVRES.some((d) => d.kind === m.kind)), ...MANOEUVRES] }));
       const def = collectionDuCatalogue('maneuvers', banc.getState().catalogue).find((m) => m.id === id)!;
-      resolveManeuver(banc.getState, banc.setState, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
+      resolveManeuver(banc.getState, banc.setState, PASSE, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
     };
     /** Les défenseurs nommés des oppositions que le journal du combat porte. */
     const defenseursOpposes = () => banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'opposition' ? [l.entree.defenseur.nom] : []));

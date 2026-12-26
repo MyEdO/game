@@ -7,6 +7,9 @@
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
  * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { francTireur } from '../engine/gages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
@@ -23,7 +26,9 @@ import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, meneurDuMonde } from './monde/combatants';
+import { CAMPS } from './objectifDeBataille';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
+import { contexteDeBord } from './monde/shipPostes';
 import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { conditionsTenues } from './soldeDuJet';
@@ -74,10 +79,13 @@ function releverLAbordage(get: Get, battle: BattleState): void {
 const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
   [s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.slice(c.cursor).some((e) => e.kind === DEROUTE && e.meta?.bande === camp));
 
-/** Le chef de la bande parmi ses membres debout : le meneur pour le groupe, sinon le premier au meilleur Commandement. */
-export function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
+/** Le chef de la bande parmi ses membres debout, un franc-tireur seulement s'ils le sont tous (`francTireur`) : le meneur pour
+ *  le groupe, sinon le premier au meilleur Commandement. MyEdO/game#5215 */
+export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes: Combatant[]): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
-  return aptes.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres: aptes, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
+  const siens = aptes.filter((c) => !francTireur(c, catalogueDu(s)));
+  const membres = siens.length ? siens : aptes;
+  return membres.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
@@ -113,7 +121,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];
   pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulte ?? morale.difficulte,
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulte ?? morale.difficulte,
     label: t('deroute.test'), meta: { bande: camp }, stake: combatStakeRef('combat-deroute'),
   }));
   return [];
@@ -133,7 +141,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   });
 }
 
-/** L'effectif de chaque camp présent à l'ouverture du combat, et ses pertes d'avant. MSRC 14 l.163-165 ; AU1 10 l.387 */
+/** L'effectif de chaque camp présent à l'ouverture du combat, sa réserve comprise (`BattleState.scenario`), et ses pertes d'avant. MSRC 14 l.163-165 ; AU1 10 l.387 */
 const figerLesBandes: CombatHook = {
   id: 'deroute-bandes',
   phase: 'onCombatStart',
@@ -147,6 +155,8 @@ const figerLesBandes: CombatHook = {
       bande.effectif.push(c.id);
       if (estUnePerte(c, cat)) bande.pertes.push(c.id);
     }
+    const reserve = battle.scenario?.reserve;
+    if (reserve) (bandes[CAMPS[reserve.camp].camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
     battle.bandes = bandes;
   },
 };

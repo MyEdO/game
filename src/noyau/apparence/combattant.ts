@@ -2,16 +2,17 @@
  * CE QUE PORTE UN COMBATTANT (#2972 J5, #3253, #3456) : un autre producteur des `Portee` d'une composition
  * (`porteeDeComposition`), lu sur son état : sa race de rendu, sa tête, ses armes tenues puis rangées, ses objets
  * équipés qui revêtent des pièces, son armure (`armuresDuCombattant`), chacun par le seul assembleur d'objet
- * (`porteesDesObjets`), la tenue de sa carrière et de son culte, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
+ * (`porteesDesObjets`), sa tenue, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
  * empreinte, son cap, sa palette et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
 import type { Combatant, FireArc, HitLocation, Weapon } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
+import { factionDe } from '../../engine/groups';
 import { priestCult } from '../../engine/magic';
 import { apparencesCandidates, estUneVraieArme, formeResolue } from '../../engine/items';
-import { armourPhysiqueAt, sourceDuTraitA } from '../../engine/armourBypass';
+import { armourPhysiqueAt, sommeDesPA, sourcesDuTraitA } from '../../engine/armourBypass';
 import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -121,15 +122,15 @@ const armuresDecritesParLeTrait = (c: Combatant, cat: Catalogue): Armure[] =>
 /** L'armure de statbloc est-elle portée : comme le déclare l'apparence d'auteur, sinon celle de sa créature
  *  (`armurePortee`, #774) ; sans déclaration, quand son Trait Armure est porté (`SourceDArmure.portee`). LDB 85 l.39 */
 const armureDeStatblocPortee = (c: Combatant, cat: Catalogue): boolean =>
-  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourceDuTraitA(c, loc, cat)?.portee === true);
+  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourcesDuTraitA(c, loc, cat).some((s) => s.portee));
 
 /** L'armure de statbloc portée regroupe ses Localisations par palier de PA nets. #774 */
 function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
   if (!armureDeStatblocPortee(c, cat)) return [];
   const parGroupe = new Map<GroupeDArmure, HitLocation[]>();
   for (const loc of LOCALISATIONS_DE_COUP) {
-    const trait = sourceDuTraitA(c, loc, cat);
-    const pa = trait ? (trait.matiere === 'peau' ? 0 : trait.pa) : armourPhysiqueAt(c, loc, cat);
+    const duTrait = sourcesDuTraitA(c, loc, cat);
+    const pa = duTrait.length ? sommeDesPA(duTrait.filter((s) => s.matiere !== 'peau')) : armourPhysiqueAt(c, loc, cat);
     if (pa <= 0) continue;
     const groupe = groupeDuPalier(pa, cat);
     parGroupe.set(groupe, [...(parGroupe.get(groupe) ?? []), loc]);
@@ -199,15 +200,17 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
-/** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
- *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
+/** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
+ *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue
+ *  que son engagement a fixée (`Appearance.tenue`), sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
  *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
-export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
+export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
   if (!race) return null;
   const tete = ligneDeGardeRobe('tete', race.id, cat);
-  const { tenues, rangees } = armesDuCombattant(c, cat);
+  const lues = armesDuCombattant(c, cat);
+  const { tenues, rangees } = auPoing ? lues : { tenues: [], rangees: [...lues.tenues.map((t) => t.arme), ...lues.rangees] };
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const armures = armuresDuCombattant(c, armes, cat);
   const objets: ObjetPorte[] = [
@@ -218,7 +221,9 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
+  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? tenuesDeLaFaction[c.career ?? '']?.id, cat)
+    ?? tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);

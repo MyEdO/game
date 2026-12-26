@@ -11,11 +11,12 @@ import { applyAttackResult, applyCast } from './combatFlow';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
 import {
-  avanceJusquAuGenre,
   draineCascade,
+  naitreDOffice,
+  avanceJusquAuGenre,
+  tirerLesLocalisations,
   draineEtapes,
   poseSurDeNonTombe,
-  tirerLesLocalisations,
   subirLaSeverite,
 } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -32,12 +33,13 @@ import type { CascadeStep } from './pendings';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const EXPLOSION = 'explosion-de-test';
 const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: EXPLOSION, value: 30 }] } as unknown as Weapon;
 /** Un sort sans effet : seul compte qu'il vise. */
-const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: [] } as unknown as SpellData;
+const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: { kind: 'sequence', etapes: [] } } as unknown as SpellData;
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 07 */
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
@@ -45,6 +47,7 @@ const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(banc.getState);
@@ -62,7 +65,7 @@ function abattre(banc: Banc, id: string): void {
   const n = cible.wounds!.current;
   applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
     hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, { suite: { passe: PASSE } });
 }
 
 /** Une touche réelle sur `id` qui ne lui ôte aucune Blessure : la résolution franchit `checkBattleOver`. */
@@ -70,13 +73,13 @@ function frolerSansPerte(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
   applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
     hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, { suite: { passe: PASSE } });
 }
 
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
 function ensorceler(banc: Banc, id: string, lance = true): void {
   const cible = combattant(banc, id);
-  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: drFixe(lance ? 0 : -4), isCritical: false, isFumble: false }, false);
+  applyCast(banc.getState, banc.setState, PASSE, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: drFixe(lance ? 0 : -4), isCritical: false, isFumble: false }, false);
 }
 
 /** L'étape de déroute qui attend sa validation, ouverte ou suspendue. */
@@ -144,7 +147,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     const [m0] = ids;
     applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
       hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    });
+    }, { suite: { passe: PASSE } });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
     const bandes = draineEtapes(banc.getState, 200, (e) => (e.kind === 'deroute' ? 1 : poseSurDeNonTombe(1)(e))).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
     expect([...new Set(bandes)]).toEqual(['groupe']);
@@ -201,7 +204,7 @@ describe('la bande du groupe', () => {
       const lanceur = adversaireDebout(banc, cibles[0]!);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(...ids.map(() => 100));
-      applyCast(banc.getState, banc.setState, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
       tirerLesLocalisations(banc.getState, 1);
       subirLaSeverite(banc.getState, 100);
       expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: ids[0], source: 'hit' });
@@ -248,7 +251,7 @@ describe('la bande du groupe', () => {
       const lanceur = adversaireDebout(banc, cible);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(1);
-      applyCast(banc.getState, banc.setState, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
       expect([cible.wounds.current, deroutes(banc)], 'chemin : à 0 Blessure, le Critique à venir').toEqual([0, 0]);
       tirerLesLocalisations(banc.getState, 1);
       subirLaSeverite(banc.getState, 1);
@@ -297,6 +300,7 @@ describe('la bande du groupe', () => {
   it('un membre déjà à 0 Blessure à l’ouverture n’est pas une perte neuve : un coup sans perte ne fait aucun Test', () => {
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueDuBanc(), etat: { tailleDuGroupe: 4 } });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
     banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
     banc.getState().lancerLeCombat('enc-mutants');

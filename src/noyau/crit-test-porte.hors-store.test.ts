@@ -20,6 +20,7 @@ import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -280,7 +281,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
     const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { critiques: [{ crit, deviation: 'subir' }] });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { suite: { passe: PASSE }, critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => expect.objectContaining({ localisation: 'brasG', rangee: crit.critique.rangee }).asymmetricMatch(e.text));
     const test = journal.findIndex((e) => expect.objectContaining({ sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false }).asymmetricMatch(e.text));
@@ -309,12 +310,12 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     draineEtapes(banc.getState);
     relireLaSauvegarde();
 
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
     expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
     expect(porteur().traumas?.some((t) => t.pendingAmputation)).toBe(false);
-    expect(banc.getState().pendingCascade!.combatEndBoundary).toBe(true);
+    expect(banc.getState().pendingCascade!.combatEndBoundary).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);
     expect(draineEtapes(banc.getState).filter((s) => s.kind === 'testDeclenche' && s.stake
@@ -330,7 +331,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     combat(hero, mk('e', 'ennemi'));
     subirCritique(hero, 'jambeG', 48);
     draineEtapes(banc.getState);
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
 
     attendreLeTestDe('coupure-a-l-orteil');
     avanceEtapeCascade(banc.getState, () => 93);
@@ -389,7 +390,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     expect(stacks(porteur(), 'a-terre')).toBe(1);
     expect(stacks(porteur(), 'sonne')).toBe(0);
 
-    if (horsCombat) expect(refusDeSauvegarde(banc.getState(), 0)).toBeNull();
+    if (horsCombat) expect(refusDeSauvegarde(banc.getState())).toBeNull();
     relireLaSauvegarde();
     const reprise = attendreLeTestDe('pied-ecrase');
     expect(reprise).toMatchObject({ id: plaie.id, label: plaie.label, stake: plaie.stake });

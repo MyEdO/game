@@ -193,14 +193,25 @@ describe('ce que fait chaque technique', () => {
     expect(offertes()).toEqual([['Envol du Phénix', expect.stringContaining('n’est pas Engagé')]]);
   });
 
+  it('Envol du Phénix : derrière une fumée, seul l’auteur qui la perce désigne (HEPG 30 l.31 ; DPG 34 l.183)', () => {
+    const coups = (perce: boolean) => {
+      const [H, E] = [de('H', 'heros', 1, 5), de('E', 'ennemi', 5, 5)];
+      if (perce) H.items![0].qualities.push({ id: 'rune-de-clairvoyance' });
+      combattre([H, E]);
+      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], rounds: 9, blocksLoS: true, vapeur: true }] } });
+      return frappes(() => tenter(H, 'envol-du-phenix', 45));
+    };
+    expect([coups(true), coups(false)]).toEqual([[['H', 'E']], []]);
+  });
+
   it('Voie du Soleil : le joueur partage ses DR entre niveaux et Rounds ; les niveaux prêtés s’éteignent, l’acquis reste', () => {
     const partager = (acquis: number, plus: number) => {
       const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
       if (acquis) H.talents = [{ talentId: 'seigneur-de-guerre', times: acquis }];
       combattre([H, E], [E]);
       tenter(H, 'voie-du-soleil', 35);
-      for (let i = 0; i < plus; i++) jouerLEtape(50, 'non');
-      finir(50, 'oui');
+      for (let i = 0; i < plus; i++) jouerLEtape(50, 'monter');
+      finir(50, 'garder');
       const h = reluDans(g, H);
       const niveau = () => effectiveTalents(h, g().catalogue).filter((t) => t.talentId === 'seigneur-de-guerre').reduce((n, t) => n + t.times, 0);
       const [pretes, rounds] = [niveau(), Math.max(...duree(H))];
@@ -310,7 +321,7 @@ it('le Talent ouvre neuf techniques à 100 PX par technique connue : la cinquiè
   expect(prix).toEqual([100, 200, 300, 400]);
 });
 
-it.each([['à l’aube', true, 'oui', 1, 1], ['au couchant', true, 'non', 1, -1], ['à 0 DR', true, 'oui', 0, 0], ['Test manqué', false, 'oui', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
+it.each([['à l’aube', true, 'lever', 1, 1], ['au couchant', true, 'coucher', 1, -1], ['à 0 DR', true, 'lever', 0, 0], ['Test manqué', false, 'lever', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
   ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), desFixes: true });
   const H = de('H', 'heros', 5, 5);
   H.talents = [{ talentId: 'danse-de-l-epee', times: 1 }];

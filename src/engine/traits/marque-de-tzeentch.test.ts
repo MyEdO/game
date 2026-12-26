@@ -11,6 +11,7 @@ import { statblockToCombatant } from '../../noyau/monde/spawn';
 import { findCreatureById } from '../../data';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 import { mutationAuxDes } from '../mutationsDeTest.testkit';
 
 /** Câblage du Trait « Marque de Tzeentch » (EDOC 13 l.522-524, #568) — chaque canal RAW prouvé isolément.
@@ -81,7 +82,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
     expect(encounterPsych(immuneNurgleFollower, [sourceCombattant(marked)])).toBeNull(); // Animosité posée mais jamais testée
   });
 
-  it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.53) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
+  it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.59) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
     const traits = findCreatureById('fr-hough-mournbreath')?.traits ?? [];
     expect(traits.some((t) => t.id === 'immunite-psychologique')).toBe(false);
     expect(traits.some((t) => t.id === 'animosite' && t.arg === 'tzeentch')).toBe(true);
@@ -137,12 +138,12 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
 
   it('Spawn intégral (`statblockToCombatant`) : ⌈d10/3⌉ mutations depuis les tables Tzeentch, alternées mental→phys, déterministe par id', () => {
     const traits = [{ id: 'marque-de-tzeentch' }];
-    const c1 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', { x: 0, y: 0 });
+    const c1 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c1.mutations?.length).toBeGreaterThan(0);
     expect(c1.mutations![0].kind).toBe('mentale'); // le RAW liste « mentales et physiques » : mentale d'abord
     if (c1.mutations!.length > 1) expect(c1.mutations![1].kind).toBe('physique');
     // Déterminisme : même id -> mêmes mutations.
-    const c2 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', { x: 0, y: 0 });
+    const c2 = statblockToCombatant({ name: 'Élu', char: {}, traits } as any, 'tzeentch-elu-1', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c2.mutations!.map((m) => m.label)).toEqual(c1.mutations!.map((m) => m.label));
   });
 });

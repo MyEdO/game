@@ -1,8 +1,10 @@
 /** EDO 12 l.13, l.17, l.19-30, l.32-47, l.60-203 */
+import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours, JourDuCalendrier, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -189,6 +191,16 @@ export const NIGHT_WINDOW = { start: 22 * 60, end: 5 * 60 } as const;
 
 const minuteOfDay = (minutes: number) => ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 
+/** Un créneau de la journée (`creneauHoraireSchema`) : depuis une heure comprise, jusqu'à une autre exclue, chacune facultative. */
+export type CreneauHoraire = z.output<ReturnType<typeof creneauHoraireSchema>>;
+
+/** La minute `minutes` tombe-t-elle dans le créneau `c` ? PUR. */
+export function dansLeCreneau(minutes: number, c: CreneauHoraire): boolean {
+  const m = minuteOfDay(minutes);
+  return !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
+    && !(c.beforeHour !== undefined && m >= c.beforeHour * 60 + (c.beforeMinute ?? 0));
+}
+
 /** Obscurité ? (seul seuil mécanique). Vrai si l'heure du jour ∈ NIGHT_WINDOW (qui enjambe minuit). */
 export function isNight(minutes: number): boolean {
   const m = minuteOfDay(minutes);
@@ -212,6 +224,12 @@ export function minutesUntilNext(currentMinutes: number, targetMinuteOfDay: numb
 /** Heure de l'aube (minutes-de-jour) — fin d'une nuit de sommeil ; cible du « Dormir ». */
 export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
   return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'aube');
+}
+
+/** Le jour de la dernière aube passée à la minute `minute` ; sous un calendrier sans aube, le jour de cette minute. */
+export function jourDeLaDerniereAube(minute: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const seuils = new Map(collectionDuCatalogue('calendarPhases', cat).map((p) => [p.id, p.seuil]));
+  return dayIndex(minute - (seuils.get('aube') ?? 0));
 }
 
 /** L'heure du réveil après `nuits` nuits de sommeil commencées à `from` : la première court jusqu'à

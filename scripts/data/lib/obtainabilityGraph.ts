@@ -1,7 +1,7 @@
 /**
  * Mécanique de la lentille « obtenabilité réelle » (#321 lentille 1) : graphe DONNÉE→DONNÉE pour
  * chaque Talent (talents.json) et chaque Sort (spells.json) — chemins RÉELS de carrière/niveau,
- * espèce, créature-statblock, Table des Talents aléatoires (LDB), Table d'effets (`tables.json`),
+ * espèce, créature-statblock, gabarit de créature, Table des Talents aléatoires (LDB), Table d'effets (`tables.json`),
  * GameOp `grantTalent` (mutations/étoiles/possessions/sorts/scènes), liste d'un Talent (`ouvrirDesTalents`), Effet de scène `learnSpell`, ou
  * achat PX légal (Talent de lanceur + Domaine/Culte atteignable, cf. `engine/grimoire.ts`). Réutilise `specPoolOf`
  * (src/data/index.ts, SOURCE UNIQUE du pool de spéc) plutôt que ré-implémenter la mécanique
@@ -21,9 +21,24 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { projectionsDuNiveau } from '../../../src/data/schemas/catalogue/porteurs';
 import {
-  talents, tableDeTalents, spells, careerLevels, species, creatures, mutations, stars, optionsDeCreation, trappingsInstanciables, gods, effectTables,
-  findTalentById, specPoolOf,
-  type AdvancementRef, type SpellData, type TalentData,
+  talents,
+  tableDeTalents,
+  spells,
+  careerLevels,
+  species,
+  creatures,
+  creatureTemplates,
+  mutations,
+  stars,
+  trappingsInstanciables,
+  gods,
+  effectTables,
+  findTalentById,
+  specPoolOf,
+  type AdvancementRef,
+  type SpellData,
+  type TalentData,
+  optionsDeCreation,
 } from '../../../src/data/index';
 
 export interface CasterInfo { obtainable: boolean; specs: Set<string>; anyUnspecialized: boolean }
@@ -64,6 +79,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   for (const sp of species) walkAdvancement(sp.talents, `espece:${sp.id}`);
   for (const cl of careerLevels.flatMap((n) => projectionsDuNiveau(n, catalogueDuProcessus()))) walkAdvancement(cl.talents, `carriere:${cl.career.id}#${cl.level}`);
   for (const cr of creatures) for (const t of cr.talents ?? []) addTalentSource(t.id, `creature:${cr.id}`);
+  for (const g of creatureTemplates) walkAdvancement(g.talents ?? [], `gabarit:${g.id}`);
 
   for (const m of mutations) walkNode(m, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `mutation:${m.id}`); });
   for (const s of stars) walkNode(s, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `etoile:${s.id}`); });
@@ -139,6 +155,9 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     const via: string[] = [];
     if (learnSpellIds.has(sp.id)) via.push('scene:learnSpell');
     const fam = sp.family;
+    // DPG 34 l.443 : la famille que frappe un objet posé s'ouvre par le Talent que nomme sa `lecture`.
+    for (const { id, lecture } of collectionDuCatalogue('trappings', catalogueDuProcessus()))
+      if (lecture && 'famille' in lecture && lecture.famille === fam && talentSources.has(lecture.talent.id)) via.push(`objet:${id}(${lecture.talent.id})`);
     // UN seul chemin par Talent de lanceur, entièrement DÉDUIT de l'entrée du Talent :
     //  - `combat.castingKind` dit la FAMILLE qu'il ouvre ;
     //  - `specsSource` dit la NATURE de sa spéc — absente = aucune (Magie mineure) ;
@@ -166,7 +185,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   // `TalentData.codexOnly`) a son inaccessibilité PJ déjà EXPLIQUÉE par cette donnée — pas une dette
   // distincte à re-signaler Sort par Sort. Déduit du `castingKind` déclaré, sans nommer de famille :
   // le cas mesuré est `chaos` (seul `magie-du-chaos` l'ouvre, et il est `codexOnly`).
-  const famillesCodexOnly = new Set(
+  const famillesCodexOnly = new Set<string>(
     CASTER_TALENTS.filter((t) => t.codexOnly === true).map((t) => t.combat!.castingKind!)
       .filter((k) => CASTER_TALENTS.filter((t) => t.combat!.castingKind === k).every((t) => t.codexOnly === true)),
   );

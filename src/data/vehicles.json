@@ -111,7 +111,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 2
+      "max": 2,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -180,7 +181,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 2
+      "max": 2,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -249,7 +251,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 4
+      "max": 4,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -871,7 +874,8 @@
     "traction": {
       "par": "porteurs",
       "min": 1,
-      "max": 2
+      "max": 2,
+      "part": 0.1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -1791,7 +1795,7 @@
         }
       ]
     },
-    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.126, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.133), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.128, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.135), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
     "enc": 180,
     "voies": [
       {
@@ -5002,7 +5006,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54. Ses quatre bombes aériennes sont une valeur du jeu, DPG 29 l.54 dit « a small payload ». #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5019,6 +5023,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5026,15 +5033,40 @@
         },
         "m": 20,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
-          "heures": 8
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
           "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
         },
         "nombre": 1
       }
@@ -5045,7 +5077,8 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
@@ -5065,7 +5098,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. Sa pièce de série est la crépiteuse, DPG 29 l.56. Ses huit bombes vengeresses sont une valeur du jeu, DPG 29 l.56 dit seulement « racks ». #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5082,6 +5115,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5089,15 +5125,34 @@
         },
         "m": 15,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
           "heures": 8
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
           "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-vengeresses"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-vengeresse": 8
+        }
+      },
+      {
+        "engin": {
+          "id": "crepiteuse"
         },
         "nombre": 1
       }
@@ -5108,13 +5163,478 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
       "manoeuvre": 0,
       "lengthM": 8,
       "capacity": 20,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-au-canon-a-soufre",
+    "type": "vehicles",
+    "label": "Gyrocoptère au canon à soufre",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 20,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "canon-a-soufre"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-sans-canon",
+    "type": "vehicles",
+    "label": "Gyrocoptère sans canon",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "nombre": 1,
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-rapide",
+    "type": "vehicles",
+    "label": "Gyrocoptère rapide",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
+    },
+    "maison": "Le livre le dit 25 % plus rapide : Mouvement 25. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 5,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre le surnomme « Pack Mule » et le dit 25 % plus lent : Mouvement 15. Il le dit plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 300,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat-arme",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât armé",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre donne sa Contenance armé, 250, sans dire son arme : le canon à vapeur du gyrocoptère. 25 % plus lent : Mouvement 15. Plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 250,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrobombardier-de-ravitaillement",
+    "type": "vehicles",
+    "label": "Gyrobombardier de ravitaillement",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.56"
+    },
+    "maison": "Le livre lui ôte ses râteliers de bombes et porte sa Contenance à 60 ; il garde sa crépiteuse. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrobombardier : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 350,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 60,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "crepiteuse"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 8,
+      "capacity": 60,
       "traits": []
     }
   },
@@ -5135,7 +5655,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5171,11 +5691,32 @@
         "crew": 2
       }
     ],
+    "plafond": 6000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
       }
     ],
     "hull": {
@@ -5184,14 +5725,19 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "enorme"
     },
     "ship": {
       "crew": 2,
       "manoeuvre": 0,
       "lengthM": 15,
       "capacity": 60,
-      "traits": []
+      "traits": [
+        {
+          "id": "peinture-de-camouflage"
+        }
+      ]
     }
   },
   {
@@ -5204,7 +5750,7 @@
       "page": 108,
       "note": "DPG 29 l.34"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. Ses deux canons Briseurs sont à la proue, DPG 29 l.40 ; leur coffre, dix boulets chacun, est une valeur du jeu. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5246,10 +5792,43 @@
         "crew": 2
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
+        }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-briseur"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "boulet-et-poudre": 10
         }
       }
     ],
@@ -5259,7 +5838,8 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 2,
@@ -5293,7 +5873,7 @@
         "quote": "Dirigeable nain moyen"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 2000,
@@ -5335,11 +5915,32 @@
         "crew": 3
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
       }
     ],
     "hull": {
@@ -5348,7 +5949,8 @@
         "B": 20
       },
       "bodyShape": "vehicule",
-      "footprint": 3
+      "footprint": 3,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 3,
@@ -5375,7 +5977,7 @@
       "page": 108,
       "note": "DPG 29 l.36"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. DPG 29 l.40 lui donne des bordées de canons orgues, sans nombre : un par bord. #7421",
     "purchase": {
       "price": {
         "gold": 5000,
@@ -5417,11 +6019,48 @@
         "crew": 10
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "babord",
+        "nombre": 1
+      },
+      {
+        "engin": {
+          "id": "canon-orgue-nain"
+        },
+        "side": "tribord",
+        "nombre": 1
       }
     ],
     "hull": {
@@ -5430,7 +6069,8 @@
         "B": 30
       },
       "bodyShape": "vehicule",
-      "footprint": 4
+      "footprint": 4,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 10,
@@ -6120,6 +6760,1501 @@
       "critique": {
         "id": "vehicule-hors-d-usage"
       }
+    }
+  },
+  {
+    "id": "barque-a-fond-plat",
+    "type": "vehicles",
+    "label": "Barque à fond plat",
+    "icon": "voyage/barque",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.104"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "4 GC",
+          "col": "Boat",
+          "sum": "b3ac992f65c227d0"
+        }
+      ]
+    },
+    "enc": 25,
+    "voies": [
+      {
+        "voie": {
+          "id": "fluvial"
+        },
+        "m": 4,
+        "lengthM": 6
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 3,
+        "crew": 1
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 30,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "couvertPenalty": "intermediaire"
+    },
+    "ship": {
+      "crew": 2,
+      "manoeuvre": 0,
+      "lengthM": 12,
+      "capacity": 40,
+      "traits": []
+    },
+    "purchase": {
+      "price": {
+        "gold": 4,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "limitee"
+    },
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Barque (LDB 70), la longueur au prorata."
+  },
+  {
+    "id": "peniche-strigani",
+    "type": "vehicles",
+    "label": "Péniche strigani",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.106"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "825 GC",
+          "col": "Boat",
+          "sum": "64514c1eca1d26f7"
+        }
+      ]
+    },
+    "enc": 180,
+    "voies": [
+      {
+        "voie": {
+          "id": "fluvial"
+        },
+        "m": 8,
+        "lengthM": 25
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 4,
+        "crew": 3,
+        "spec": "chaland"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 4
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3,
+      "couvertPenalty": "complexe"
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 2,
+      "lengthM": 30,
+      "capacity": 500,
+      "traits": [
+        {
+          "id": "lissage"
+        }
+      ]
+    },
+    "purchase": {
+      "price": {
+        "gold": 825,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "rare"
+    },
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus."
+  },
+  {
+    "id": "navire-dragon",
+    "type": "vehicles",
+    "label": "Navire-dragon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.39, l.56"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragonship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b860e15a9b3ba7c1"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 30,
+        "spec": "navire-dragon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 260
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 2,
+      "lengthM": 55,
+      "capacity": 600,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        },
+        {
+          "id": "eperon-lame-dragon"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-aigle",
+    "type": "vehicles",
+    "label": "Navire-aigle",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.40, l.66"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eagleship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0678261703c39842"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 15,
+        "spec": "navire-aigle"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 175
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 45,
+      "manoeuvre": 2,
+      "lengthM": 45,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-epervier",
+    "type": "vehicles",
+    "label": "Navire-épervier",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.41, l.70"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4d0a9bb993a5bef2"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 10,
+        "spec": "navire-epervier"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 110
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 3,
+      "lengthM": 35,
+      "capacity": 100,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "faucon-sanglant",
+    "type": "vehicles",
+    "label": "Faucon sanglant",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.42, l.72"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "3a85b70fd682ac54"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Ses pièces, dont le livre tait le nombre : deux Serres d’Aigle en proue, comme le navire-épervier ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 8,
+        "spec": "faucon-sanglant"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 60,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 18,
+      "manoeuvre": 3,
+      "lengthM": 30,
+      "capacity": 75,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-faucon",
+    "type": "vehicles",
+    "label": "Navire-faucon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.43, l.76"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "falconship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "18ae88bb9b856742"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 9,
+        "crew": 8,
+        "spec": "navire-faucon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 55,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 15,
+      "manoeuvre": 2,
+      "lengthM": 25,
+      "capacity": 50,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "albatros",
+    "type": "vehicles",
+    "label": "Albatros",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.7, l.13"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "albatross",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c6b27efd70f30b60"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 30,
+        "spec": "albatros"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 200
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 75,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 700,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "aigle-royal",
+    "type": "vehicles",
+    "label": "Aigle royal",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.8, l.17"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "golden-eagle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "25271c30fbf77133"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 10,
+        "spec": "aigle-royal"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 1,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "torda",
+    "type": "vehicles",
+    "label": "Torda",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.9, l.21"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorbill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41d5dbbaa1ac6049"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 6,
+        "crew": 2,
+        "spec": "torda"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 65
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 1,
+      "lengthM": 20,
+      "capacity": 50,
+      "traits": []
+    }
+  },
+  {
+    "id": "navire-corbeau",
+    "type": "vehicles",
+    "label": "Navire corbeau",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ravenship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "13b8f97ff480c212"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Le livre n’imprime aucun plan : deux mâts et un château arrière (CCF 16 l.7), 25 cases pour ses 50 m, la cale et le pont de la Galère de guerre. Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 18,
+        "spec": "navire-corbeau"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 30
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 180
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 65,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "corsairs-of-captain-flariel",
+        "page": 10,
+        "quote": "ravenship"
+      }
+    ],
+    "ponts": [
+      [
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c cHe c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n e e e e e e   e e e e e e e e e e e eHa e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +"
+      ],
+      {
+        "c": -2,
+        "e": 0.3,
+        "a": 2.85
+      }
+    ],
+    "amenagement": {
+      "decors": [
+        {
+          "id": "mat-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 8,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "mat-de-navire-2",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 14,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "coffre-1",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-2",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-3",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-4",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-5",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-6",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-7",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-8",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "ancre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "ancre-de-navire"
+          },
+          "pos": {
+            "x": 1,
+            "y": 1
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "barre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "barre-de-navire"
+          },
+          "pos": {
+            "x": 23,
+            "y": 1
+          },
+          "z": 2,
+          "facing": "E"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "barque-tempete",
+    "type": "vehicles",
+    "label": "Barque-tempête",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "storm-barque",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe59b24d417d9948"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 35,
+        "spec": "barque-tempete"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 210
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 0,
+      "lengthM": 60,
+      "capacity": 450,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "soute-epave",
+    "type": "vehicles",
+    "label": "Soute-épave",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wrackhold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53804a8c235dff07"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Douze carreaux par pièce.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 20,
+        "spec": "soute-epave"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 20
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 35,
+      "manoeuvre": 0,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "poupe",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "fleau-des-marees",
+    "type": "vehicles",
+    "label": "Fléau des marées",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.19-21 ; TOS 24 l.39"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tidescourge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d57027199ef72d56"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Son faible tirant d’eau lui ouvre les rivières (TOS 23 l.21).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      },
+      {
+        "voie": {
+          "id": "fluvial"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 4,
+        "crew": 2,
+        "spec": "fleau-des-marees"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 3,
+        "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 25
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2
+    },
+    "ship": {
+      "crew": 3,
+      "manoeuvre": 1,
+      "lengthM": 15,
+      "capacity": 120,
+      "traits": []
     }
   }
 ]

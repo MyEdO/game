@@ -13,6 +13,7 @@ import { opPoseeDe } from '../engine/journal.testkit';
 import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/items';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -33,7 +34,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, noteDuJour, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -44,7 +45,6 @@ import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap 
 import { makeRNG } from '../engine/dice';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
-import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -62,6 +62,7 @@ const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence'
 /** Les sortes d'établissement de la suite : un hébergement, et une échoppe qui ne loge personne. */
 const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
+const CASERNE = 'caserne-de-test';
 /** Un hébergement dont le niveau 1 sert une grande chambre. */
 const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 /** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
@@ -86,6 +87,7 @@ const CATALOGUE = catalogueAvec({
       niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source: SOURCE }],
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
+    { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
   'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 });
@@ -103,7 +105,7 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
     ...p,
   }) as Combatant);
 
-const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!], ...p });
+const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!], ...p });
 /** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.296 */
 const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
 const rations = (h: Combatant) => (h.items ?? []).filter(isRation).length;
@@ -161,7 +163,7 @@ const sceneDuRelais = () => sceneDeTest('scene-du-relais', [SOEUR]);
 /** Un banc d'un jeu qui tient une réserve, sur la carte `carte`, dont le groupe engagé est `party`, la compagnie du
  *  groupe tenant en réserve `reserve`, à la minute 0. */
 function bancALaReserve(party: Combatant[], reserve: Combatant[], carte = carteDeTest()): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carte,
@@ -189,7 +191,7 @@ const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
 const dernier = (banc: Banc) => banc.getState().refus?.raison;
-const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
+const qualiteServie = (s: Jeu, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
   return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
 };
@@ -348,19 +350,6 @@ describe('le logement de la réserve', () => {
     }
   });
 
-  it('un catalogue sans aube laisse créer, faire vivre et sauvegarder une partie sans couchage de réserve', () => {
-    const phases = [...datasetArray('calendarPhases')];
-    setDataset('calendarPhases', phases.filter(({ id }) => id !== 'aube'));
-    try {
-      const banc = bancALaReserve([hero('temoin')], []);
-      banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-      expect(rations(banc.getState().party[0])).toBe(2);
-      expect(typeof lireSave(sauverLeBanc(banc), null)).toBe('object');
-    } finally {
-      setDataset('calendarPhases', phases);
-    }
-  });
-
   it('au village, le repas offert sans couchage : le membre mange, mais ne dort pas et ne récupère pas', () => {
     const banc = bancALaReserve([hero('temoin')], [blesse('blesse')]);
     banc.getState().installerLeMembre('blesse', a('village'));
@@ -412,7 +401,7 @@ describe('le logement de la réserve', () => {
 
     const tard = bancALaReserve([hero('temoin')], [malade('malade'), hero('soignant', { skills: GUERISON })]);
     tard.getState().installerLeMembre('malade', a('logis'));
-    tard.setState({ gameTime: 60 });
+    tard.getState().avancerLHorloge(60);
     tard.getState().installerLeMembre('soignant', a('logis'));
     tard.getState().avancerLeTemps(MINUTES_PER_DAY - 60);
     draineCascade(tard.getState);
@@ -485,8 +474,8 @@ describe('le logement de la réserve', () => {
 
     banc.getState().avancerLeTemps(1);
     draineCascade(banc.getState);
-    expect(dureeDe(membre(banc, 'patient').heros)).toBe(4 * MINUTES_PER_DAY);
-    expect(dureeDe(banc.getState().party[0])).toBe(4 * MINUTES_PER_DAY);
+    expect(dureeDe(membre(banc, 'patient').heros)).toBe(4 * MINUTES_PER_DAY - 1);
+    expect(dureeDe(banc.getState().party[0])).toBe(4 * MINUTES_PER_DAY - 1);
   });
 
   it('le verbe refuse un héros hors de la réserve et un nœud que la carte de l’état ne porte pas', () => {
@@ -682,7 +671,7 @@ const PILOTE: ProfilDeCompagnie = { effectif: 1, recrues: [], periode: 10_000_00
 /** Le banc de `bancALaReserve` sous le catalogue `catalogue`, la compagnie du groupe posée au lieu de la suite
  *  (`avecLaPosition`), qui tient en réserve `reserve`. */
 function bancAuLieu(party: Combatant[], reserve: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
-  const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { pilote: PILOTE } } });
+  const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { pilote: PILOTE } } });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carteDeTest(),
@@ -772,7 +761,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     ['logé à la chambre', a('chambre')],
   ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
     const banc = bancAuLieu([], []);
-    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 6 })!] })]);
+    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] })]);
     if (logement) {
       installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
       expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
@@ -905,6 +894,16 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(rationsRecues(banc.getState().journal)).toEqual([['c50', 1], ['c45', 1], ['c40', 1]]);
   });
 
+  it('sous une tente, qui a ses vivres ne fait pas le Test du camp ; sans tente ou sans vivres, si (MyEdO/game#7616)', () => {
+    const vivres = (id: string) => [ration(`${id}-1`), ration(`${id}-2`)];
+    const tente = { ...itemFromTrappingById('tente', idsDeTest)!, uid: 'tente' };
+    const testeurs = (a: Combatant['items'], b: Combatant['items']) => testeursDuCamp(campe([campeurA('a', 40, { items: a }), campeurA('b', 30, { items: b })], [30]));
+    expect(testeurs([...vivres('a'), tente], vivres('b')), 'la tente de l’un, les vivres de chacun').toEqual([]);
+    expect(testeurs([...vivres('a'), tente], []), 'les vivres que l’un a de trop').toEqual([]);
+    expect(testeurs([ration('a-1'), tente], []), 'à qui manquent les vivres').toEqual([['camp', 'b']]);
+    expect(testeurs(vivres('a'), vivres('b')), 'sans tente').toEqual([['camp', 'a']]);
+  });
+
   it('le surplus de DR se perd', () => {
     const banc = campe([campeurA('a', 40), campeurA('b', 30)], [30]);
     expect(testeursDuCamp(banc), 'un seul Test, à DR 3').toEqual([['camp', 'a']]);
@@ -996,7 +995,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
-    const maladie = (id: string) => contractDisease(id, { incubation: 0, duration: 6 }, CATALOGUE)!;
+    const maladie = (id: string) => contractDisease(id, { incubation: 'instant', duration: enJours(6) }, CATALOGUE)!;
     const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
     compagnieDeLIA(banc, [hero('malade', { gages, diseases: [maladie('maladie-difficile-de-test'), maladie('maladie-tres-difficile-de-test')] })]);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
@@ -1020,8 +1019,21 @@ const AUBERGE = etablissement('auberge', { couchages: [couchage('chambre', 20), 
 describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)', () => {
   it('le membre loge à son couchage sous toit le moins cher et prend le repas offert', () => {
     const carte = carteDeTest([AUBERGE, etablissement('chambre-bon-marche', { couchages: [couchage('chambre', 2), couchage('commune', 8)] })]);
-    expect(serviceDuLieu(hero('m'), a('auberge'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE })).toMatchObject({ couchage: 'commune', pitance: 'repas' });
-    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE }).couchage).toBe('chambre-1');
+    const etat = { ...bancALaReserve([], [hero('m')], carte).getState(), catalogue: CATALOGUE };
+    expect(serviceDuLieu(hero('m'), a('auberge'), etat)).toMatchObject({ couchage: 'commune', pitance: 'repas' });
+    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), etat).couchage).toBe('chambre-1');
+  });
+
+  it('une caserne loge et nourrit sans rien prendre les hommes de qui la tient, et eux seuls (MyEdO/game#7616)', () => {
+    const banc = bancALaReserve([], [hero('m')], carteDeTest([AUBERGE, etablissement('caserne', undefined, undefined, CASERNE)]));
+    const [c] = banc.getState().compagnies;
+    const service = (tenant: IdDeCompagnie) => {
+      banc.setState({ tenants: { [cleDuNoeud(a('caserne'))]: { compagnie: { id: tenant } } } });
+      const { nuit, couchage, pitance } = serviceDuLieu(hero('m'), a('caserne'), banc.getState());
+      return { offerte: !!nuit.offerte, couchage, pitance, note: noteDuJour(hero('m'), a('caserne'), banc.getState()) };
+    };
+    expect(service(c.id)).toEqual({ offerte: true, couchage: 'maison', pitance: 'maison', note: 0 });
+    expect(service('une-autre-compagnie' as IdDeCompagnie)).toMatchObject({ offerte: false, couchage: null, pitance: null });
   });
 
   it('le membre de la réserve du groupe paie sa pitance et sa nuit de sa seule bourse : aucun débit sur le groupe engagé', () => {

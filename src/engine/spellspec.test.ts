@@ -47,6 +47,9 @@ describe('specs curées — résolution', () => {
     const caster = hero({ id: 'c' }); // Soc 42 → BSoc 4
     const target = hero();
     castVia(spell, caster, target);
+    expect(target.wounds.current).toBe(6);
+    const [differee] = spellOps(spell.effects, 'target').filter((o) => o.op === 'delayed');
+    applyOps(target, differee.ops, { idNeuf: idsDeTest, caster, auteurId: caster.id });
     expect(target.wounds.current).toBe(10); // 6 + 4
   });
 
@@ -61,7 +64,7 @@ describe('specs curées — résolution', () => {
 });
 
 describe('registre — couverture', () => {
-  it('les Bénédictions du registre sont exactement celles des cultes (LDB 41 l.5)', () => {
+  it('les Bénédictions du registre sont exactement celles des cultes (LDB 41 l.5 ; ADE3 53 l.13)', () => {
     const beni = spells.filter((s) => s.ecole === 'Béni').map((s) => s.id);
     expect(beni.length).toBeGreaterThan(0);
     expect(new Set(beni)).toEqual(new Set(gods.flatMap((g) => g.blessings)));

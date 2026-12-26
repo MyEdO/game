@@ -1,7 +1,7 @@
 /**
  * QUI TRANCHE (MyEdO/game#7769) : la position de chaque voix d'un gouvernement sur une délibération, et l'issue qui l'emporte. Le
  * seigneur présent décide ; sous un seuil, les voix qui l'atteignent décident pour lui ; sans lui, la majorité des présents.
- * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.122-140
+ * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.125-143
  */
 import type { z } from 'zod';
 import type { niveauDImpotSchema, soinDesRuesSchema } from '../data/schemas/grammaire/affaire-de-ville';
@@ -15,6 +15,10 @@ export type NiveauDImpot = z.output<typeof niveauDImpotSchema>;
 export type SoinDesRues = z.output<typeof soinDesRuesSchema>;
 /** Le Statut d'un ouvrier des rues. NADJ 05 l.441 */
 const STATUT_D_UN_OUVRIER: Status = { tier: 'bronze', standing: 3 };
+/** Le Statut d'un seigneur. Valeur maison. LDB 09 l.91 */
+export const STATUT_D_UN_SEIGNEUR: Status = { tier: 'or', standing: 3 };
+/** Le Statut d'un conseiller, qu'exige son siège. Valeur maison. EDO 10 l.27 */
+export const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
 /** Ce que lève un impôt bas ou haut, à la part de l'ordinaire. Valeur maison. EDOC 05 l.240 */
 const PART_DE_L_IMPOT: Readonly<Record<NiveauDImpot, number>> = { bas: 0.75, ordinaire: 1, haut: 1.25 };
 
@@ -31,8 +35,11 @@ export interface Verdict { readonly issue: string; readonly par: MotifDuVote }
 /** Ce que pèse la voix du siège `s`. */
 export const poidsDuSiege = (s: Siege): number => (s.sansVote ? 0 : s.poids ?? 1);
 
+/** Combien des siens il faut gagner au siège `s`, qui vote d'un bloc : leur majorité. Valeur maison. LDB 09 l.91 ; DSLF 096 l.7 */
+export const personnesAGagner = (s: Siege): number => Math.floor(poidsDuSiege(s) / 2) + 1;
+
 /** L'accord de `penchants` avec les thèmes d'une issue. */
-const accord = (penchants: ThemesPeses | undefined, issue: IssueProposee): number =>
+export const accord = (penchants: ThemesPeses | undefined, issue: IssueProposee): number =>
   Object.entries(issue.themes ?? {}).reduce((n, [theme, poids]) => n + poids * (penchants?.[theme as keyof ThemesPeses] ?? 0), 0);
 
 /** L'issue que des `penchants` préfèrent parmi `issues` ; `undefined` à égalité en tête : indécis. */
@@ -73,7 +80,7 @@ export const gagesDesOuvriers = (ouvriers: number): number => ouvriers * statusB
 
 /** L'issue qui l'emporte au gouvernement `g`, ses voix à ce que donnent `dites`, sinon à leurs penchants. `seigneurPresent` : son seigneur
  *  est là ; `duSeigneur`, l'issue qu'il a dite, sinon celle de ses penchants ; `presents`, les sièges occupés (absent : tous). Personne ne
- *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.122-140 */
+ *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.125-143 */
 export function trancher(g: Gouvernement, issues: readonly IssueProposee[], dites: Positions, { seigneurPresent, duSeigneur, presents, sinon }: {
   seigneurPresent: boolean; duSeigneur?: string | undefined; presents?: ReadonlySet<string> | undefined; sinon: string;
 }): Verdict {

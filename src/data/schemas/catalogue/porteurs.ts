@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
 import type { harvestRaritySchema, moneySchema } from '../grammaire/valeurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { niveauAdapte } from './adaptations';
 import { competencesEchangeables, type PorteurDEchange } from './echanges';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
@@ -68,7 +69,7 @@ export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 
   return genres;
 }
 
-/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.761 */
+/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.762 */
 export function estUneDesCreatures(id: string | undefined, creatures: readonly string[], cat: Catalogue): boolean {
   const creature = entreeDe('creatures', id, cat);
   return !!creature && [creature, ...genresDeLaCreature(creature, cat)].some((e) => creatures.includes(e.id));
@@ -97,10 +98,12 @@ export const niveauVise = (careerId: string, rang: number, id: string | undefine
 /** Les entrées de Niveau qu'un personnage a prises (`Combatant.niveauxPris`). */
 export type PorteurDeNiveaux = PorteurDEchange & { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
 
-/** Le Niveau `n` tel que l'offre la race du porteur `p` : ses Compétences d'armes échangeables (`competencesEchangeables`). */
+/** Le Niveau `n` tel que l'offre l'origine du porteur `p` : adapté à son espèce (`niveauAdapte`), puis ses Compétences d'armes
+ *  échangeables (`competencesEchangeables`). */
 export function niveauDuPorteur(n: NiveauDeCarriere, p: PorteurDEchange, cat: Catalogue): NiveauDeCarriere {
-  const skills = competencesEchangeables(n.skills, p, cat);
-  return skills === n.skills ? n : { ...n, skills: [...skills] };
+  const adapte = niveauAdapte(n, p, cat);
+  const skills = competencesEchangeables(adapte.skills, p, cat);
+  return skills === adapte.skills ? adapte : { ...adapte, skills: [...skills] };
 }
 
 /** La ligne du héros dans la carrière, triée par rang, chaque Niveau tel que sa race l'offre (`niveauDuPorteur`) : la ligne

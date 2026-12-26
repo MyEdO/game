@@ -37,9 +37,14 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
-import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
+import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import {
+  ACTIVITIES,
+  profilsDeVoyage,
+  rangeesNommees,
+  lieuxServices,
+  massBattleHazards,
+} from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
@@ -89,16 +94,18 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `epreuve` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65) : le foyer est le TEMPS, que l'enjeu authoré nomme ;
-  // `etapeEpreuve` (`travelPostes.ts`) le passe tel quel à `runFlow`.
-  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => noeudsTestDe(c.epreuve).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
+  // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
+  // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
+  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => [a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
     .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : []))),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
-  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
+  // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc()))
+    .flatMap((n) => [{ entryId: s.id, stake: n.test.stake }, ...testsArmesPar(n.echec).map((arme) => ({ entryId: 'invocation-de-khaine', stake: arme.test.stake }))]))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
@@ -110,20 +117,31 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
         .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
     ]);
   },
-  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le
-  // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
-  'breath-types.json': () => {
-    const souffle = findManeuverById('souffle')!;
-    return breathTypes.filter((ty) => ty.effets || ty.testDesDegats).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
-      .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
-      .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
-  },
+  // `effets` et `testDesDegats` d'un Type de Souffle, à l'ancre et à chaque variante, Tests qu'ils arment compris (LDB 51 l.17 ; ZI 02 l.60 ;
+  // ZI 03 l.27 ; ZI 13 l.128 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le Type pour argument, dont la
+  // fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
+  'breath-types.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/breath-types.json', import.meta.url)), 'utf8')) as TypeDeSouffleLu[])
+    .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effets, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
+    .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
+  // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
+  // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
+  'mass-battle.json': () => massBattleHazards.flatMap((h) => [
+    ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
+    ...noeudsTestDe(h.finDeRound),
+  ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
   'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>
     [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
       .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
+
+/** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
+interface TypeDeSouffleLu {
+  effets?: Flow;
+  testDesDegats?: Flow;
+  variants?: Omit<TypeDeSouffleLu, 'variants'>[];
+}
 
 /** Une table de contrecoup telle que son fichier l'écrit : ses rangées, à l'ancre et à chaque variante. */
 interface TableDeContrecoupLue {
@@ -139,6 +157,12 @@ interface TableauDIvresseLu {
   variants: Omit<TableauDIvresseLu, 'variants'>[];
 }
 
+/** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
+function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
+  if (f.kind !== 'effet' || f.effet.type !== 'ops') return [];
+  return f.effet.ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
+}
+
 /** Les nœuds `test` d'un Flow, dans l'ordre. */
 function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
   if (!f) return [];
@@ -146,7 +170,8 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'sequence': return f.etapes.flatMap(noeudsTestDe);
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
+    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
+    case 'repartition': return noeudsTestDe(f.effets);
     case 'pourChaque': return noeudsTestDe(f.faire);
     case 'effet': return [];
   }
@@ -257,7 +282,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       // L'enjeu se mesure sur chaque nœud : la porte (`gate`, Groupes) se juge à `resoudreFlowTest`.
       const { gate: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
-      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
+      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0, drDIncantation: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }
       const resolu = resolveStake(step.stake);
       const label = findById(CATEGORY_BY_SOURCE_KIND[kind], n.entryId)?.label;

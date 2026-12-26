@@ -11,7 +11,7 @@ import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait a
 import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
-import { champ, ecrireLeCode, segments } from './saisies';
+import { champ, ecrireLeCode, installerLesListesAChoisir, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
 
@@ -44,10 +44,31 @@ export const refDesMotifs = (cles: readonly string[], prefixe: string): Readonly
 export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet): string =>
   [...ref].map(([cle, id]) => `<symbol id="${esc(id)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`).join('');
 
-/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis chaque pose à la largeur
- *  `cote` d'un symbole à son échelle, citant son dessin par `ref`. */
-export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
-  `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
+/** Le nombre de poses du décor qu'une image tient. */
+const POSES_PAR_IMAGE = 250;
+
+/** Les poses `poses` d'un décor au cadre `L` × `H` en une image à leur emprise, chacune à la largeur `cote` d'un symbole
+ *  à son échelle, son dessin posé une fois, les jetons de couleur à leur valeur dans la page : le navigateur en garde
+ *  le dessin, sans un nœud par pose. */
+function imageDesPoses(poses: Plan['decor']['poses'], motifs: MotifsDuProjet, L: number, H: number, cote: number): string {
+  const ref = refDesMotifs(poses.map((p) => p.symbole), '');
+  const demi = (p: Plan['decor']['poses'][number]) => (cote * p.echelle) / 2;
+  const forme = motifs.hauteur / motifs.largeur;
+  const [x, y] = [Math.min(...poses.map((p) => p.x * L - demi(p))), Math.min(...poses.map((p) => p.y * H - demi(p) * forme))];
+  const [l, h] = [Math.max(...poses.map((p) => p.x * L + demi(p))) - x, Math.max(...poses.map((p) => p.y * H + demi(p) * forme)) - y];
+  const jetons = getComputedStyle(document.documentElement);
+  const dessin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${l} ${h}"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</svg>`
+    .replace(/var\((--[\w-]+)\)/g, (_, jeton: string) => jetons.getPropertyValue(jeton).trim());
+  return `<image x="${x}" y="${y}" width="${l}" height="${h}" href="data:image/svg+xml,${encodeURIComponent(dessin)}"/>`;
+}
+
+/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis ses poses dans leur ordre,
+ *  à la largeur `cote` d'un symbole, en images de `POSES_PAR_IMAGE` (`imageDesPoses`). */
+export const groupeDuDecor = (decor: Plan['decor'], motifs: MotifsDuProjet, L: number, H: number, cote: number): string => {
+  const images: string[] = [];
+  for (let n = 0; n < decor.poses.length; n += POSES_PAR_IMAGE) images.push(imageDesPoses(decor.poses.slice(n, n + POSES_PAR_IMAGE), motifs, L, H, cote));
+  return `<g class="decor">${decor.fragments.join('')}${images.join('')}</g>`;
+};
 
 /** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
  *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
@@ -58,16 +79,16 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), sa `figurine` en pied, tournée vers la droite ou `versLaGauche`, les symboles des plans (`MotifsDuProjet`), les emblèmes de la garde-robe
  *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
-  figurine?: (combattant: string) => string;
+  figurine?: (combattant: string, versLaGauche?: boolean) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
-  motifs: MotifsDuProjet;
+  motifs: MotifsDuProjet & { emblemes?: Readonly<Record<string, string>> };
   decor: { largeur: number; hauteur: number };
   table?: LecteurDeTable;
 }
@@ -143,7 +164,7 @@ export function saisie(s: Saisie): string {
   switch (s.type) {
     case 'fixe': return place('', ` data-valeur="${esc(JSON.stringify(s.valeur))}"`);
     case 'saisieChoix': return place(
-      `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
+      `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus, v.detail] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
       ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"${s.optionnel ? '' : ` data-attente="${esc(s.attente)}"`}`,
     );
     case 'saisieNombre': return place(champ(esc(s.libelle), `min="${s.min}" max="${s.max}" step="${s.pas}"`, { valeur: String(s.valeur), nature: 'nombre' }));
@@ -234,7 +255,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   const { largeur: L, hauteur: H } = d.decor;
   const { motifs } = d;
   const cote = p.symbole * L;
-  const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
+  const ref = refDesMotifs(p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
   const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}"${t.voie ? ` data-voie="${t.voie}"` : ''} fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
@@ -243,7 +264,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   });
   const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${pointsAuCadre(p.esquisse.points, L, H)}"/>` : '';
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
-    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, ref, motifs, L, H, cote)}`
+    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
   const sous = p.points.filter((x) => x.elements.length).map((x) => `<div ${designe('point', x.id, x.ton)}>${nom({ texte: esc(x.nom), taille: 'petit' })}${dessinerLesElements(x.elements, d)}</div>`);
   return `<div ${designe('plan', p.id)}>${svg}${sous.join('')}</div>`;
@@ -518,17 +539,11 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit.
- *  Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il perd) le dit d'abord à sa bulle, un second clic le joue. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
   if (presse?.disabled) return null;
-  if (presse?.dataset.confirme && presse.dataset.bulle !== presse.dataset.confirme) {
-    presse.dataset.bulle = presse.dataset.confirme;
-    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    return null;
-  }
   if (presse?.dataset.a === 'valeur') {
     presse.parentElement!.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b === presse));
@@ -569,9 +584,18 @@ export function cliquerAuClavier(racine: HTMLElement): void {
 /** Le temps sans frappe, en ms, au bout duquel un formulaire écrit au fil se joue. */
 const PAUSE_DE_LA_FRAPPE = 300;
 
-/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
- *  remis à `jouer`. */
+/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), les réglages de ses éléments et ses listes à choisir
+ *  (`installerLesListesAChoisir`), chaque jeu remis à `jouer`. Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il
+ *  perd) le dit d'abord à sa bulle, un second clic le joue, quel que soit celui des gestes de `racine` qu'il porte. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
+  installerLesListesAChoisir();
+  racine.addEventListener('click', (ev) => {
+    const presse = ev.target instanceof Element && ev.target.closest<HTMLButtonElement>('button[data-confirme]:enabled');
+    if (!presse || presse.dataset.bulle === presse.dataset.confirme) return;
+    ev.stopImmediatePropagation();
+    presse.dataset.bulle = presse.dataset.confirme;
+    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  }, true);
   racine.addEventListener('click', (ev) => {
     if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);

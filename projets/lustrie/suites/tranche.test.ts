@@ -6,6 +6,7 @@ import {
   BORNES,
   combatsEtBrasDeFer,
   contratsRemplisParLIA,
+  enSecondesDeReference,
   jugerLaTranche,
   mesurerLaTranche,
   puissancesEnPlace,
@@ -17,7 +18,7 @@ import { partie } from '../skeggi';
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi et de `contrats` contrats remplis par l'IA, les autres lectures dans leurs
  *  bornes. */
 const releve = (pnj: number, contrats = 1): ReleveDeLaTranche => ({
-  graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
+  graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, etalon: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
   puissancesEnPlace: 1, ventesAContrepartie: 1, combats: [], brasDeFer: 0, contratsRemplisParLIA: contrats,
 });
 
@@ -31,6 +32,7 @@ describe('le banc de la tranche', () => {
     expect(r.orTotal[0]).toBeGreaterThan(0);
     expect(r.pnjASkeggi).toBeGreaterThan(0);
     expect(r.duree).toBeGreaterThan(0);
+    expect(r.etalon).toBeGreaterThan(0);
     expect(r.sauvegarde).toBeGreaterThan(0);
   });
 
@@ -78,7 +80,7 @@ describe('le banc de la tranche', () => {
       const route = debut.worldMap!.routes.find((r) => r.id === 'piste-playa-cast-away')!;
       const faits: FaitDuTour[] = [
         { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('b1'), designe('b2')], [designe('m1')]] },
-        { genre: 'rencontre', numero: 1, route: [designe(route.a.id), designe(route.b.id)], minute: 0, camps: [[designe('m1')], [designe('b1')]] },
+        { genre: 'rencontre', numero: 1, route: [designe(route.a.id), designe(route.b.id)], idDeRoute: route.id, minute: 0, camps: [[designe('m1')], [designe('b1')]] },
         { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('x1')], [designe('m1')]] },
         { genre: 'bras-de-fer', numero: 1, lieu: designe('stockade'), camps: [[designe('b1')], [designe('m1')]], dr: [1, 0], vainqueurs: [designe('b1')] },
       ];
@@ -127,5 +129,16 @@ describe('le banc de la tranche', () => {
     expect(jugerLaTranche([1, 1, 1, 0, 0].map((n) => releve(10, n)), contrat)[0], 'un contrat rempli par l’IA sous trois graines sur cinq (MyEdO/game#7402)').toMatchObject({ etat: 'tenue', tenues: 3 });
     expect(jugerLaTranche([1, 1, 0, 0, 0].map((n) => releve(10, n)), contrat)[0], 'sous deux graines sur cinq').toMatchObject({ etat: 'hors-borne', tenues: 2 });
     expect(() => jugerLaTranche([10, 10, 10, 10].map((pnj) => releve(pnj)), BORNES)).toThrow('multiple de cinq');
+  });
+
+  it('juge la durée à la machine de référence : la même course sur une machine deux fois plus lente se juge pareil ; plus de calcul au même étalon la rougit (MyEdO/game#7331)', () => {
+    const lignes = BORNES.filter((l) => l.libelle.startsWith('Durée'));
+    const juger = (duree: number, etalon: number) => jugerLaTranche(enSecondesDeReference([1, 2, 3, 4, 5].map((n) => ({ ...releve(n), duree, etalon }))), lignes).map((l) => l.etat);
+    const [rapide, lente] = [0.05, 0.1];
+    const tenue = 1000 * rapide;
+    expect(juger(tenue, rapide)).toEqual(['tenue']);
+    expect(juger(tenue * 2, lente)).toEqual(['tenue']);
+    expect(juger(tenue * 4, rapide)).toEqual(['hors-borne']);
+    expect(juger(tenue * 8, lente)).toEqual(['hors-borne']);
   });
 });

@@ -9,6 +9,7 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
+import { PASSE } from './laissezPasser.testkit';
 
 const SYMPTOME = 'nausee-du-banc';
 
@@ -39,7 +40,7 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { label: 'Esquive', mode: 'esquive', success: false, roll: 80, target: 30, sl: -5, difficulty: 'intermediaire', mods: [] } as never,
     };
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
     const sonnes = banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'sonne' ? [e.entree] : []));
     expect(sonnes).toEqual([{
       sorte: 'fait', nom: nomDe(H), source: { entite: { kind: 'symptome', id: SYMPTOME } },
@@ -66,8 +67,8 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { label: 'Esquive', mode: 'esquive', success: false, roll: 80, target: 30, sl: -5, difficulty: 'intermediaire', mods: [] } as never,
     };
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee);
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.conditions.find((x) => x.id === 'sonne')?.value).toBe(2);
   });

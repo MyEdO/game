@@ -2,7 +2,7 @@
  * La variante d'espèce à la création d'un héros (#6003) : l'étape `variante` offre les Facultatifs du profil standard de
  * l'espèce filtrés pour la création, et le héros assemblé porte la variante choisie (Trait porté en direct, Taille en
  * Talent), jusque dans l'aller-retour de sa fiche. Le tirage et la mutation passent par la porte des jets
- * (`variante.hors-store.test.ts`, #6048). LDB 76 l.45 ; LDB 77 l.110
+ * (`variante.hors-store.test.ts`, #6048). LDB 76 l.45 ; LDB 77 l.111
  */
 import { describe, expect, it } from 'vitest';
 import { fabriqueLocale } from '../../engine/fabriqueDId';

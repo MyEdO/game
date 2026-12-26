@@ -18,7 +18,7 @@ import {
   type TypeAcquis,
 } from '../engine/psychology';
 import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
-import { desactiverLAfflictionSansTrait, grantPsychTrait } from '../engine/grantedTraits';
+import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
 import { COND } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -30,7 +30,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceOf, type MonoSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceDuChoix, type MonoSpec } from './rollSeam';
 import { revealPurpose } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { nomDIndividu } from './monde/sceneNpc';
@@ -43,25 +43,20 @@ export function faitDuTraitCible(s: Jeu, c: Combatant, pt: Pick<PsychTrait, 'typ
   return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op, psychType: { id: pt.type }, cible: refDeCible(pt.cible) }, valeur: 1, ...enversDeLaCible(pt.cible, nomDIndividu(s)) }, pt.src && { entite: pt.src });
 }
 
-/** Pose sur `c` le Trait acquis envers `cible` (`traitAcquis`, `grantPsychTrait`), en retire ceux qu'il remplace
- *  de sa fiche comme des suspensions de ses effets, désactive leur affliction (`desactiverLAfflictionSansTrait`),
+/** Pose sur `c` le Trait acquis envers `cible` à la place de ceux qu'il remplace (`traitAcquis`, `remplacerParLeTraitPsy`),
  *  et rend le fait de son octroi (`faitDuTraitCible`). */
 export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cible: CiblePsy): EntreeDuJournal {
   const acquis = traitAcquis(c, type, cible);
-  const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
-  c.psychTraits = garder(c.psychTraits ?? []);
-  for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
-  for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
-  grantPsychTrait(c, acquis.type, cible);
+  remplacerParLeTraitPsy(c, acquis, cible);
   return faitDuTraitCible(get(), c, { type: acquis.type, cible }, 'grantPsychTrait');
 }
 
 /** Le Trait `type` que `c` acquiert : à choisir à une étape `cibleAcquise`, ajoutée à la séquence d'accueil,
- *  quand plusieurs Cibles s'offrent à un porteur surfacé (`surfaceOf`), ou sans Cible par défaut — rend `null`,
+ *  quand plusieurs Cibles s'offrent à un porteur surfacé (`surfaceDuChoix`), ou sans Cible par défaut — rend `null`,
  *  l'étape posera le Trait —, sinon posé d'office envers la Cible par défaut — rend son entrée de journal. */
 export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcquis, cibles: CiblesAcquises): EntreeDuJournal | null {
   const { parDefaut } = cibles;
-  if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceOf(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
+  if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceDuChoix(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
   const jeu = get();
   const nom = nomDIndividu(jeu);
   pushStep(set, (i) => choiceStep({

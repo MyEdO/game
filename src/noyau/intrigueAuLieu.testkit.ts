@@ -12,7 +12,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
-import { draineEtapes, parLaVoie } from './cascade.testkit';
+import { draineCascade, draineEtapes, parLaVoie, poseSansEffet } from './cascade.testkit';
 import { relireLesConditionsDEtat } from './combatEffects';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
@@ -28,7 +28,13 @@ interface IntrigueDePaquet {
 
 const HEROS = 'intrigant';
 
-/** Le banc du paquet à son départ, le groupe réduit à l'intrigant. */
+/** Joue les étapes ouvertes, la persuasion par Charme, sans contrecoup ni complication, puis relit les objectifs. */
+function jouerLaSuite(banc: Banc): void {
+  draineEtapes(banc.getState, 40, (e) => (e.kind === 'contrecoupDIntrigue' ? 100 : e.kind === 'complicationDIntrigue' ? 1 : undefined), parLaVoie('charme'));
+  relireLesConditionsDEtat(banc.getState, banc.setState);
+}
+
+/** Le banc du paquet à son départ, son ouverture jouée (`jouerLaSuite`), le groupe réduit à l'intrigant. */
 function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: IntrigueDePaquet): Banc {
   const banc = ouvrirLeBanc({ graine: 7489, desFixes: true, etat: { profilsDeCompagnie: profils }, ...(catalogue ? { catalogue } : {}) });
   const heros = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Intrigant', seed: 7489, id: HEROS }, banc.getState().catalogue);
@@ -37,13 +43,8 @@ function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: Intrigu
   }
   banc.actions.fixerLeGroupe([coeur === '5e' ? { ...heros, progression: coeur } : heros]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne))).toBeNull();
+  draineCascade(banc.getState, 200, poseSansEffet);
   return banc;
-}
-
-/** Joue les étapes ouvertes, la persuasion par Charme, sans contrecoup ni complication, puis relit les objectifs. */
-function jouerLaSuite(banc: Banc): void {
-  draineEtapes(banc.getState, 40, (e) => (e.kind === 'contrecoupDIntrigue' ? 100 : e.kind === 'complicationDIntrigue' ? 1 : undefined), parLaVoie('charme'));
-  relireLesConditionsDEtat(banc.getState, banc.setState);
 }
 
 /** L'intrigue `x` offerte par son paquet : menée à bien, elle paie et se ferme ; démasquée, elle échoue et se ferme ; aucune

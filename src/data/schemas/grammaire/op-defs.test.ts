@@ -1,7 +1,7 @@
 /**
  * `OP_DEFS` (`grammaire/mecanique.ts`) — payload strict par op, refus au site.
  */
-import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { elanFixe } from '../../../engine/elan.testkit';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -18,10 +18,12 @@ import {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
-  SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import {
+  SELF_REF,
+  opAvecLArgument,
+} from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { conditionIds } from '../../index';
@@ -250,11 +252,11 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(JSON.stringify(res.error!.issues)).toMatch(/die/);
   });
 
-  /** `withArg` (`noyau/triggeredEffects`) écarte l'op dont l'instance n'a pas le paramètre (#3060) : un champ qui admet
-   *  `$arg` est requis ; un champ qui admet `$indice` peut être facultatif, parce que le chargement refuse l'instance d'une
+  /** `opAvecLArgument` écarte l'op dont l'instance n'a pas l'argument (#3060) : un champ qui admet `$arg` est requis, ou l'op
+   *  sans argument s'écarte ; un champ qui admet `$indice` peut être facultatif, parce que le chargement refuse l'instance d'une
    *  def à `$indice` sans Indice (bloc « Une instance d’une def à Indice »). Angle mort : un scénario de test écrit en TS
    *  (`src/scenes/test-scenarios/*.ts`) ne passe pas par ce chargement. MyEdO/game#6968 */
-  it('un champ d’op qui admet `$arg` est requis ; un champ qui admet `$indice` peut être facultatif', () => {
+  it('un champ d’op qui admet `$arg` est requis, ou l’op sans argument s’écarte ; un champ qui admet `$indice` peut être facultatif', () => {
     const porteurs: string[] = [];
     for (const [op, def] of Object.entries(OP_DEFS)) {
       const shape = (def as { shape?: Record<string, z.ZodType> }).shape ?? {};
@@ -268,7 +270,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
         const arg = admet(ARG_TEMPLATE);
         if (!arg && !admet(INDICE_TEMPLATE)) continue;
         porteurs.push(`${op}.${champ}`);
-        if (arg) expect(schema.safeParse(undefined).success, `${op}.${champ}`).toBe(false);
+        if (arg && schema.safeParse(undefined).success) expect(opAvecLArgument({ op, [champ]: { id: ARG_TEMPLATE } } as unknown as GameOp, {}), `${op}.${champ}`).toBeNull();
       }
     }
     expect(porteurs).toEqual(expect.arrayContaining(['exposeDisease.disease', 'topUpAdvantage.amount', 'condition.escapeStrength']));
@@ -335,12 +337,13 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     const champs = champsDOpASlot();
     // `summon.count` : une `Formula` porte le terme `{rule}`, feuille `idDe('regleOptionnelle')` ; `summon.addTraits`
     // des `traitInstanceSchema`, dont l'`id` est la feuille `idDe('trait')` ; `rollThreshold.thresholds` : le seuil
-    // `atLeast` est une `Formula` (terme `{rule}`), ses `ops` imbriquées n'y comptent pas.
-    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds']) {
+    // `atLeast` est une `Formula` (terme `{rule}`), ses `ops` imbriquées n'y comptent pas ;
+    // `zone.perRound` : un Flow, dont le Test et les Conditions désignent par id.
+    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound']) {
       expect(champs.has(k), k).toBe(true);
     }
-    // `entries`/`ops`/`onCross`/`perRound`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
-    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'zone.onCross', 'zone.perRound', 'augmentWeapon.passive']) {
+    // `entries`/`ops`/`onCross`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
+    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'zone.onCross', 'augmentWeapon.passive']) {
       expect(champs.has(k), k).toBe(false);
     }
   });

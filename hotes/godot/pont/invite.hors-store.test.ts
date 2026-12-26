@@ -5,7 +5,7 @@
  * contexte. Le pair joué par `FakeSocket`, les minuteurs factices.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drainer, erreurDe, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
+import { drainer, erreurDe, fenetresVidees, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
 import type { ReseauDuPont } from './pont';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { COULEUR_A_MODIFIER, poserLaCouleurAModifier, remettreLaBibliotheque, renommerLaCouleur } from '../../../src/hote/catalogue.testkit';
@@ -129,8 +129,8 @@ function groupeDeLHote(contenu: ContenuDUnJeu = contenuDeTest) {
   const { appel } = table(stockageEnMemoire(), reseau(), contenu);
   appel('reglages', { type: 'regle', args: [PLAFOND.id, 12] });
   let s = suiteDe(appel('ouvrir', { graine: 7 }));
-  s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/harbull-piedvelu', 'recruter').jeu));
-  s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/werner-murrmann', 'recruter').jeu));
+  s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/harbull-piedvelu', 'recruter').jeu)));
+  s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/werner-murrmann', 'recruter').jeu)));
   return { appel, s };
 }
 
@@ -464,7 +464,9 @@ describe('le pont rejoint un salon', () => {
 
   it('M4 — la room fermée par l’hôte : « aucune partie », `quittee` une fois avec la raison, emplacement et règles intacts', async () => {
     const { instantanes, dernier } = await tramesDeLHote();
-    expect(pointDeRepriseAGarder(appliquerLInstantane(dernier, etatInitialDuJeu()).etat, 0), 'témoin : le miroir au siège 0 serait à garder').toBe(true);
+    const miroir = appliquerLInstantane(dernier, etatInitialDuJeu()).etat;
+    expect(pointDeRepriseAGarder({ ...miroir, net: { ...miroir.net, mode: 'hote' } }), 'témoin : la même partie chez l’hôte serait à garder').toBe(true);
+    expect(pointDeRepriseAGarder(miroir), 'le miroir d’un invité').toBe(false);
     const { appel, stockage } = invite();
     const ws = await assis(appel);
     await recevoir(ws, instantanes[instantanes.length - 1]);

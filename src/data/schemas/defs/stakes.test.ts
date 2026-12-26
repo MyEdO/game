@@ -74,8 +74,8 @@ describe('stakes.json — une collection, quatre cascades, leurs invariants gard
   });
 
   it('une clé de CHARGE d’une autre cascade est refusée, en nommant la cascade', () => {
-    expect(refus([{ ...nuit, entryCategory: flux.entryCategory }])).toContainEqual(expect.objectContaining({
-      message: expect.stringContaining('« entryCategory » n’appartient qu’au(x) cas cascade « flux, combat »'),
+    expect(refus([{ ...voyage, entryCategory: flux.entryCategory }])).toContainEqual(expect.objectContaining({
+      message: expect.stringContaining('« entryCategory » n’appartient qu’au(x) cas cascade « nuit, flux, combat »'),
     }));
   });
 

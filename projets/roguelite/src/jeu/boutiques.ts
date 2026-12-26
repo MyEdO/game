@@ -16,6 +16,7 @@ import {
   equipConflicts,
   gabaritDObjet,
   isWearable,
+  leDieuReprouveLePort,
   maniement,
   objetsEnRayon,
   progression,
@@ -91,12 +92,14 @@ const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
  *  (`maniement`) une Compétence de Corps à corps ou de Projectiles de sa fiche ou de sa carrière (`progression`). */
 function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   if (GROUPES_SANS_COMPETENCE.has(articleDuCatalogue(id).groupe as GroupeDeLaForge)) return true;
-  const deCarriere = progression(h.c).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
+  const deCarriere = progression(h.c, cat).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
   const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: k.ref.id === 'projectiles' ? 'capacite-de-tir' as const : 'capacite-de-combat' as const, advances: 0 }))];
   return maniement({ ...h.c, skills }, id, cat).maitrise;
 }
-/** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(rayonDeLaForge(), e.niveaux.forge).filter((id) => manie(h, id, e.etat.catalogue)).map(article);
+/** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`), hors celles que son dieu
+ *  réprouve (`leDieuReprouveLePort`). LDB 40 l.25-31 */
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(rayonDeLaForge(), e.niveaux.forge)
+  .filter((id) => manie(h, id, e.etat.catalogue) && !leDieuReprouveLePort(h.c, gabaritDObjet(id)!, e.etat.catalogue)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>

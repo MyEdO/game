@@ -1,4 +1,4 @@
-import { CONTREMARCHE_M } from '../volume/pente';
+import { CONTREMARCHE_M } from '../relief';
 import { normaleDehors, type Emprise3 } from './angles';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import type { Plan } from './lot';

@@ -12,6 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -104,7 +105,7 @@ describe('Localisation relancée — la défense dépense +1 DR puis la Chance (
     let vus = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed);
-      if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])) continue;
+      if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })) continue;
       const g = banc.getState;
       g().jetLancer('defense');
       if (!g().pendingDefense!.result!.critLocation) continue;

@@ -24,7 +24,6 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { statutTenu } from '../engine/social';
 import { enPieces, gainDeStatut, toBrass } from '../engine/money';
-import { makeRNG } from '../engine/dice';
 import { richesseDeLEngagement } from './creation/engagement';
 import { CAREER_CHAR_ADVANCES } from './creation/procedure';
 
@@ -47,10 +46,10 @@ const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): Re
 });
 const PROFIL = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } } satisfies ProfilDeCompagnie<Livre>;
 
-/** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
+/** Le banc de graine `graine` sous le profil `pillards`, d'effectif `effectif`, à `renforts` recrues par période parmi `recrues`, et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
-function ouvrir(graine = 1) {
-  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+function ouvrir(graine = 1, effectif = PROFIL.effectif, renforts?: number, recrues: ProfilDeCompagnie<Livre>['recrues'] = PROFIL.recrues) {
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif, renforts, recrues } } } });
   const g = banc.getState;
   const journal = journalDuBanc(banc);
   g().creerLaCompagnie('Bande', 'pillards');
@@ -95,6 +94,12 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(dernierTour()).toBe(t0 + 3 * PERIODE);
   });
 
+  it('à l’effectif visé, elle n’engage plus personne de sa liste', () => {
+    const { g, membres } = ouvrir(1, 1);
+    g().avancerLeTemps(3 * PERIODE);
+    expect(fiches(membres())).toEqual([['soldat', PLAN_A]]);
+  });
+
   it('une période partielle reste due : le dernier tour avance de périodes entières', () => {
     const { g, t0, membres, dernierTour } = ouvrir();
     g().avancerLeTemps(PERIODE + PERIODE / 2);
@@ -123,7 +128,7 @@ describe('le tour d’une compagnie de l’IA', () => {
   it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
     const regle = { 'creation-chevaucheur-de-blaireau': true };
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regle), etat: { profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
     expect(refusDuProfil(profil, g().catalogue, null), 'admis à l’ouverture, sous sa règle').toBeNull();
     g().creerLaCompagnie('Bande', 'pillards');
@@ -145,14 +150,14 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it('la compagnie d’un jeu à livre engage une recrue de l’espèce et de la carrière de ce livre, sous le plan du livre', () => {
     const jeu: JeuOuvert<typeof LIVRE_D_UNE_RECRUE> = {
-      ...JEU_DE_TEST, tientUneReserve: true, composition: { regles: {}, livre: LIVRE_D_UNE_RECRUE },
+      ...JEU_DE_TEST, composition: { regles: {}, livre: LIVRE_D_UNE_RECRUE },
       profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{
         carriere: CARRIERE_DE_LA_RECRUE, espece: ESPECE_DE_LA_RECRUE, plan: PLAN_DE_LA_RECRUE, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
       }] } },
     };
     const catalogue = composerLeJeu(jeu.composition);
     expect(refusDuProfil(jeu.profilsDeCompagnie.pillards, catalogue, null), 'admis sous le catalogue du jeu, livre compris').toBeNull();
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: jeu.tientUneReserve, profilsDeCompagnie: jeu.profilsDeCompagnie } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: jeu.profilsDeCompagnie } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
@@ -162,7 +167,7 @@ describe('le tour d’une compagnie de l’IA', () => {
   });
 
   it('une recrue de l’IA est un PNJ : sans PX de création, Destin ni Résilience, sauf ces réserves à la recrue que son profil désigne PNJ importante (LDB 17 l.9)', () => {
-    const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
+    const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
@@ -177,7 +182,7 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue('soldat', PLAN_A), plan: undefined, budget: { px: 1500, argent: { gold: 0, silver: 0, brass: 0 } } }] };
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
     const journal = journalDuBanc(banc);
     g().creerLaCompagnie('Bande', 'pillards');
@@ -202,6 +207,20 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(fiches(membres().filter((h) => !h.dead))).toEqual([['chasseur', PLAN_B], ['soldat', PLAN_A]]);
   });
 
+  it('un profil à plusieurs renforts : en une période, elle remplace toutes ses pertes, sans dépasser son effectif', () => {
+    const { banc, g, membres } = ouvrir(1, 3, 5, [...PROFIL.recrues, ...PROFIL.recrues]);
+    g().avancerLeTemps(PERIODE);
+    expect(fiches(membres()), 'trois places pour quatre recrues').toEqual([['soldat', PLAN_A], ['chasseur', PLAN_B], ['soldat', PLAN_A]]);
+    for (const { id } of membres().slice(0, 2)) banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(PERIODE);
+    expect(membres().filter((h) => h.dead), 'ses deux morts').toHaveLength(2);
+    expect(membres().filter((h) => !h.dead), 'remplacés en une période').toHaveLength(3);
+  });
+
+  it.each([0, 1.5])('un profil à %s renfort est refusé', (renforts) => {
+    expect(refusDuProfil({ ...PROFIL, renforts }, CATALOGUE, null)).toEqual({ motif: 'profilRenforts', renforts });
+  });
+
   it('une compagnie que la mort a vidée ne recrute plus (MyEdO/game#5959)', () => {
     const { banc, g, membres } = ouvrir();
     g().avancerLeTemps(2 * PERIODE);
@@ -220,7 +239,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     };
     expect(refusDuProfil(profil, catalogue, null)).toBeNull();
     expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toEqual({ motif: 'ficheInconnue', id: 'bete-absente' });
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { betes: profil } } });
     const g = banc.getState;
     const journal = journalDuBanc(banc);
     g().creerLaCompagnie('Bande', 'betes');
@@ -237,17 +256,37 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
   });
 
-  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle, tirée ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
+  it('une compagnie menée par un champion : ses gabarits distinguent la recrue de la même créature, mort il se remplace par un champion, refusé à qui l’exclut (CRB 113 ; MyEdO/game#7495)', () => {
+    const [bete] = LIVRE_DE_LA_BETE['creatures.json']!;
+    const EXCLUE = idDeFixture('creature', 'bete-exclue');
+    const CHAMPION = 'champion-de-test';
+    const catalogue = catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'creatures.json': [bete, { ...bete, id: EXCLUE, label: 'Bête exclue' }],
+      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, caracteristiques: { force: 20 }, exclut: [EXCLUE] }],
+    } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+    const gabarits = [{ id: CHAMPION }] as never;
+    const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: PERIODE, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE, gabarits } }, { fiche: { ref: BETE_DE_FIXTURE } }] };
+    expect(refusDuProfil(profil, catalogue, null)).toBeNull();
+    expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: EXCLUE, gabarits } }] }, catalogue, null)).toMatchObject({ motif: 'gabaritsRefuses', id: EXCLUE });
+    const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { betes: profil } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Bande', 'betes');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    const vivants = () => effectifDeLaCompagnie(g(), id).filter((h) => !h.dead);
+    const forces = () => vivants().map((h) => h.characteristics.force);
+    g().avancerLeTemps(3 * PERIODE);
+    const [champion, simple] = forces();
+    expect(champion).toBe(simple + 20);
+    banc.setState((s) => ecrireActeur(s, vivants()[0].id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(2 * PERIODE);
+    expect(forces()).toEqual([simple, champion]);
+  });
+
+  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
     const catalogue = catalogueAvec(LIVRE_DE_LA_BETE);
-    const parcours = { carrieres: { chasseur: 1, soldat: 2 } };
     const { tier, standing } = statutTenu({ career: 'soldat', careerLevel: 2 }, catalogue);
     const { de, unite } = gainDeStatut(tier, standing);
-    for (const graine of [1, 2, 3]) {
-      expect(toBrass(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, makeRNG(graine), catalogue)), 'sans parcours').toBe(0);
-      const richesse = richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours } }, makeRNG(graine), catalogue);
-      expect(richesse, 'en pièces du Statut de la carrière actuelle').toEqual(enPieces(unite, richesse[unite]));
-      expect(richesse[unite]).toBeGreaterThanOrEqual(de.n);
-      expect(richesse[unite]).toBeLessThanOrEqual(de.n * de.sides);
-    }
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, catalogue)).toEqual(enPieces('brass', 0));
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1, soldat: 2 } } } }, catalogue)).toEqual({ monnaie: unite, count: { roll: de } });
   });
 });

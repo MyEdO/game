@@ -5,7 +5,7 @@ repère normal à un axe, le point d'une boîte de la recette compté en demi-c�
 plan à un angle, les normales d'une tangente, le point d'un chemin à une hauteur, la courbe lissée par des points, le
 facteur d'un relief, l'anneau régulier, la section bosselée et la coque close d'une suite d'anneaux ; les pièces que
 les familles partagent
-(coque bosselée, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
+(coque bosselée, pièce fuselée et bête, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
 et la pièce profilée dans une boîte de la recette, pièce tournée, son profil droit, le fil droit et la pièce tournée
 dans un cylindre de la recette, prolongée dans ses voisines, étoffe froncée et le point de sa surface, pièce ronde
 courbée, feuille en lame, cheville et ses cotes, clou, anneau plat de section rectangulaire, chaîne pendue, bougie sur
@@ -15,6 +15,7 @@ planches côte à côte, pièce plate découpée, relevé OBJ d'une statue) et l
 famille, avec ses nœuds par matériau et la construction d'un décor dont les nœuds se bâtissent ensemble."""
 import math
 
+import bmesh
 from mathutils import Vector
 
 import habillage
@@ -185,6 +186,30 @@ def bossue(m, a, b, section, rayon, profil, mat, pointe):
     anneaux = [section(a.lerp(b, t), rayon * part) for t, part in profil]
     coque(m, anneaux, mat, pointe)
     return anneaux
+
+
+def fuselee(m, points, rayons, cotes, mat, pointe=None):
+    """Une pièce fuselée le long de `points`, ses sections ovales de `rayons` [(en travers, sur l'horizontale normale
+    au fil ; dans le plan vertical du fil)], fermée à plat, ou en cône vers `pointe`."""
+    dernier = len(points) - 1
+    anneaux = []
+    for i, (p, (ru, rv)) in enumerate(zip(points, rayons)):
+        t = (points[min(i + 1, dernier)] - points[max(i - 1, 0)] if dernier else pointe - p).normalized()
+        u = (Y - t * Y.dot(t)).normalized()
+        v = u.cross(t)
+        anneaux.append([p + u * (ru * math.cos(2 * math.pi * j / cotes)) + v * (rv * math.sin(2 * math.pi * j / cotes))
+                        for j in range(cotes)])
+    coque(m, anneaux, mat, pointe)
+
+
+def bete(m, lieu, demi, B, mat):
+    """Une bête d'après `B` : ses `pieces` fuselées (`fuselee`), leurs positions rendues par `lieu` (`cadre`), leurs
+    rayons en parts de `demi`, les pièces `paires` de chaque côté de son axe."""
+    for nom, (stations, pointe) in B["pieces"].items():
+        for cote in COTES if nom in B["paires"] else (1,):
+            fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
+                    [(ru * demi, rv * demi) for _, ru, rv in stations], B["cotes"], mat,
+                    pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
 
 
 def octogone(c, u, v, du, dv, chanfrein):
@@ -427,6 +452,28 @@ def onde(c, u, n, demi, epais, creux, plis, phase, pas, festons, chute):
     return [p + n * (epais / 2) for p in fil] + [p - n * (epais / 2) for p in reversed(fil)]
 
 
+def pointe(pieces, bords, T):
+    """Une toile en pointe d'après `T`, un lé de chaque nœud `rayure` et `fond` tour à tour entre deux points voisins de
+    `bords` (horizontaux, en parts du rayon), chacun clos sur son épaisseur, et son lambrequin à festons."""
+    chute, feston = T["lambrequin"]
+    for k, bord in enumerate(bords):
+        nom = "rayure" if k % 2 else "fond"
+        voisins = (bord, bords[(k + 1) % len(bords)])
+        anneaux = []
+        for t in T["rangs"]:
+            r = T["pointe"] + (T["rayon"] - T["pointe"]) * t
+            z = T["faite"] + (T["egout"] - T["faite"]) * t - T["creux"] * math.sin(math.pi * t)
+            dessus = [b * r + HAUT * z for b in voisins]
+            anneaux.append([*dessus, *(p - HAUT * T["epais"] for p in reversed(dessus))])
+        coque(pieces[nom], anneaux, nom)
+        a, b = (v * T["rayon"] + HAUT * T["egout"] for v in voisins)
+        dehors = (b - a).cross(HAUT).normalized() * T["epais"]
+        haut = [a.lerp(b, j / T["festons"]) for j in range(T["festons"] + 1)]
+        bas = [p - HAUT * (chute + feston * math.sin(math.pi * j / T["festons"])) for j, p in enumerate(haut)]
+        contour = [*haut, *reversed(bas)]
+        coque(pieces[nom], [contour, [p - dehors for p in contour]], nom)
+
+
 def dais(m, pente, V, tombee, chute, chevron, a):
     """La toile d'un dais sur le rampant `pente` (`rampant`), d'après `V`, en fractions de sa largeur : `epais`,
     `creux` de son onde sur la pente, `pli` de son lambrequin ; `largeur`, sa demi-largeur (part de celle du
@@ -628,8 +675,8 @@ def decoupee(m, contour, n, faces, arete, mat):
 
 def releve(m, chemin, sol, recul):
     """Le relevé OBJ `chemin`, objet par objet, posé à la hauteur `sol` et reculé de `recul` (m) : Y vertical et Z vers le
-    regard, indices absolus, ses `usemtl` aux noms des matériaux de `m`."""
-    sommets, materiaux = [], {mat.name: i for i, mat in enumerate(m.materiaux)}
+    regard, ses `usemtl` aux noms des matériaux de `m`."""
+    sommets, deja, materiaux = [], len(m.v), {mat.name: i for i, mat in enumerate(m.materiaux)}
     with chemin.open(encoding="utf-8") as fichier:
         for ligne in fichier:
             mot, *valeurs = ligne.split()
@@ -639,7 +686,7 @@ def releve(m, chemin, sol, recul):
             elif mot == "usemtl":
                 mat = materiaux[valeurs[0]]
             elif mot == "f":
-                m.f.append([int(i) - 1 for i in valeurs])
+                m.f.append([deja + int(i) - 1 for i in valeurs])
                 m.m.append(mat)
                 m.uv.append(None)
     m.v.extend(sommets)
@@ -651,10 +698,36 @@ def par_materiau(materiaux, emissif=None):
     return {NOEUD_EMISSIF if nom == emissif else nom: (nom,) for nom in materiaux}
 
 
+def coques_vers_le_dehors(o):
+    """Retourne chaque coque de l'objet `o` au volume négatif : Blender oriente une coque sur sa face la plus lointaine, à
+    l'envers quand la pièce est creuse ou recourbée. Une coque se suit par les sommets de même position, soudés comme les
+    lit `glb.coques_en_defaut`."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    faces_au_point = {}
+    for face in bm.faces:
+        for sommet in face.verts:
+            faces_au_point.setdefault(tuple(sommet.co), []).append(face)
+    restantes, envers = set(bm.faces), []
+    while restantes:
+        composante = [restantes.pop()]
+        for face in composante:
+            voisines = {f for sommet in face.verts for f in faces_au_point[tuple(sommet.co)]} & restantes
+            restantes -= voisines
+            composante.extend(sorted(voisines, key=lambda f: f.index))
+        if sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in composante) < 0:
+            envers += composante
+    if envers:
+        bmesh.ops.reverse_faces(bm, faces=envers)
+        bm.to_mesh(o.data)
+    bm.free()
+
+
 def par_noeuds(D, id_, noeuds, batir):
     """Le décor `id_` dont les `noeuds` {nœud : noms de ses matériaux (`D["MATERIAUX"]`)} se bâtissent ensemble par
     `batir(D, gabarit, mailles par nœud, aléa)`, chaque sommet ramené dans l'enveloppe à `D["RETRAIT"]` sous elle
-    (`Gabarit.rentrer`), chaque nœud lissé sous `D["ANGLE_LISSE"][nœud]`, ses triangles dans `D["BUDGET_TRIANGLES"]`."""
+    (`Gabarit.rentrer`), chaque nœud lissé sous `D["ANGLE_LISSE"][nœud]`, ses coques tournées vers le dehors
+    (`coques_vers_le_dehors`), ses triangles dans `D["BUDGET_TRIANGLES"]`."""
     G = Gabarit(id_)
     mats = habillage.materiaux(D["MATERIAUX"][id_])
     pieces = {noeud: Maille([mats[nom] for nom in noms]) for noeud, noms in noeuds.items()}
@@ -663,6 +736,7 @@ def par_noeuds(D, id_, noeuds, batir):
     for noeud, maille in pieces.items():
         maille.v = [tuple(p) for p in G.rentrer(maille.v, D["RETRAIT"])]
         objets.append(objet(noeud, maille, (0.0, 0.0, 0.0), D["ANGLE_LISSE"][noeud]))
+        coques_vers_le_dehors(objets[-1])
     triangles = sum(len(o.data.polygons) for o in objets)
     if triangles > D["BUDGET_TRIANGLES"][id_]:
         raise ValueError(f"{id_} : {triangles} triangles, budget {D['BUDGET_TRIANGLES'][id_]}")

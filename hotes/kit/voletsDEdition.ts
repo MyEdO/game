@@ -5,7 +5,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { cadre, esc, onglets, picto } from './kit';
 import { ligneDeListe } from './listes';
 import { defile } from './pages';
-import { champ, pourLeFiltre } from './saisies';
+import { champ, motsDuFiltre, pourLeFiltre } from './saisies';
 import { glose } from './textes';
 
 /** Les pictogrammes de la palette de scène et de la carte, par mode de l'outil. */
@@ -128,7 +128,7 @@ function recherche(v: Volet) {
 /** La recherche ne masque jamais les commandes de création ni le calque. */
 export function filtrerLeVolet(champ: HTMLInputElement) {
   const volet = champ.closest<HTMLElement>('[data-volet]')!;
-  const mots = pourLeFiltre(champ.value).trim().split(/\s+/);
+  const mots = motsDuFiltre(champ.value);
   const items = volet.querySelectorAll<HTMLButtonElement>(':is(.liste-du-volet, .palette-d-edition) > button');
   let premier: HTMLButtonElement | undefined;
   let nombre = 0;

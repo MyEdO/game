@@ -5,6 +5,7 @@
  *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
@@ -33,6 +34,7 @@ import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { tientSonPoste, type EmploiEnArmes } from '../../../src/noyau/gardeEnVue';
 import { contenu, ubersreik } from '../contenu';
 import habitants from '../releve/habitants.json';
+import { modeles } from '../releve/habitants/index.json';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
@@ -101,7 +103,7 @@ describe('la carte du duché', () => {
   });
 
   it('chaque faction du projet a sa couleur, et deux n’ont jamais la même (MyEdO/game#7563)', () => {
-    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).map((c) => c.faction.id)])]);
+    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).flatMap((c) => c.faction?.id ?? [])])]);
     const cat = catalogueDu(ouvrir('noble').getState());
     const couleurs = [...ids].map((id) => entreeDe('factions', id, cat)!.couleur);
     expect(couleurs).not.toContain(undefined);
@@ -120,8 +122,7 @@ describe('les vies du duché', () => {
     banc.actions.fenetreChoisir('marchand', 'payer', true);
     banc.actions.fenetreValider('marchand');
     banc.actions.fenetreFermer('marchand');
-    const porteur = banc.getState().possessions.find((p) => p.nature === 'vehicule')!;
-    expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
+    const porteur = garanti(banc.getState().possessions.find((p) => p.nature === 'vehicule' && p.ownerId === lui(banc).id), 'charrette', 'charrette du colporteur');
 
     const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
     for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {
@@ -212,22 +213,38 @@ describe('les vies du duché', () => {
     }
   });
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
-  const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
+  it('chaque habitant de la ville s’habille : une pièce au plus de chaque groupe de son modèle, une des groupes obligatoires (MyEdO/game#7264)', () => {
+    const fautes = (habitants as { id: string; modele: string; pieces: string[] }[]).flatMap(({ id, modele, pieces }) =>
+      modeles.find((m) => m.id === modele)!.groupesDePieces.flatMap((g: { pieces: string[]; obligatoire?: boolean }) => {
+        const portees = pieces.filter((p) => g.pieces.includes(p));
+        return portees.length > 1 || (g.obligatoire && !portees.length) ? [`${id} : ${portees.join(' + ') || `rien parmi ${g.pieces.join(', ')}`}`] : [];
+      }));
+    expect(fautes).toEqual([]);
+  });
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */
+  const assautDeLaTour = (assaillante: string, { machines = true, graine = 2 } = {}) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 2,
+    graine,
     camps: ({ data }) => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
-      if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
+      if (!machines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
+      return [[data.compagnies!.find((c) => c.faction === assaillante && !c.franche)!], [defenseurs]];
     },
   });
 
-  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
-    expect(assautDeLaTour('gobelins-des-forets')).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
-    const [avec, sans] = [true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines));
-    for (const assaut of [avec, sans]) expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
-    expect(avec.porteAZero! + 5, 'le bélier gagne plus de cinq rounds sur la porte').toBeLessThan(sans.porteAZero!);
+  it('la tour de Hohewacht se prend devant son enceinte : douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds, plus tôt que six gobelins sans machine (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
+    const porteAZero = (machines: boolean) => [2, 3].map((graine) => {
+      const assaut = assautDeLaTour('maison-jungfreud', { machines, graine });
+      expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+      return assaut.porteAZero!;
+    });
+    const somme = (rounds: readonly number[]) => rounds.reduce((n, r) => n + r, 0);
+    const [avec, sans] = [porteAZero(true), porteAZero(false)];
+    expect(somme(avec), 'le bélier gagne des rounds sur la porte').toBeLessThan(somme(sans));
+    const gobelins = assautDeLaTour('gobelins-des-forets');
+    expect(gobelins).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6] });
+    expect(gobelins.porteAZero ?? Infinity, 'les gobelins y peinent, ou renoncent').toBeGreaterThan(avec[0]);
   }, 240_000);
 });

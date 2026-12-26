@@ -15,7 +15,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
 import {
-  monoStep, tableStep, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushTable, pushBand,
+  monoStep, tableStep, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushBand,
   type TableSpec,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -293,11 +293,11 @@ describe('#1262 — les portes d’APPEND', () => {
 
   it('une déclaration REFUSÉE par son mint n’appende RIEN', () => {
     pushMono(banc.setState, { id: 'ok', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
-    expect(() => pushTable(banc.setState, {
+    expect(() => pushStep(banc.setState, () => tableStep({
       id: 'ko', kind: cleDeFixture('k'), label: fixtureText('L'), actorId: 'H1',
       table: { tableId: TABLE, result: { roll: 60, die: 60, id: 'haute', lines: [] } },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })).toThrow(/re-jeté/);
+    }), 'combat')).toThrow(/re-jeté/);
     expect(etapes().map((s) => s.id), 'la séquence n’a pas bougé').toEqual(['ok']);
   });
 

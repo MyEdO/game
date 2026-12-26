@@ -15,9 +15,12 @@ import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
+import { flowPorteUneOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -27,6 +30,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'W', seed: 3 });
     banc.setState({ party: [W] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -59,7 +63,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.749)', () => {
     const { caster } = setup();
-    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines');
+    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 3);
     banc.getState().jetValider('incantation');
@@ -73,8 +77,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Bouclier anti-flèches / Dôme : auras posées par le cast ; géométrie intérieur/extérieur', () => {
     const { caster, T } = setup();
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
-    applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('dome')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('dome')!, ok, false);
     const effects = caster.activeEffects ?? [];
     // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.356` pour le
     // Bouclier anti-flèches, `l.408` pour le Dôme). Une ZdE est un DIAMÈTRE (`LDB 47 l.28`) : à BFM 4,
@@ -127,11 +131,11 @@ describe('L11 — zones persistantes posées par les sorts', () => {
       cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false,
       hit: true, woundsLost: 0, defenderDefeated: false, location: 'corps', issue: TOUCHE_DE_TEST,
     };
-    applyCast(banc.getState, banc.setState, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;
     expect(fire).toBeTruthy();
     expect(fire.rounds).toBe(4); // (BFM) Rounds
-    expect(fire.perRound?.some((o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
+    expect(flowPorteUneOp(fire.perRound!, (o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
     expect(fire.tiles).toHaveLength(9);
     expect(fire.tiles.some((t) => t.x === 10 && t.y === 10)).toBe(true);
   });

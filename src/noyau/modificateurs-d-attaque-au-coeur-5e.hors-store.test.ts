@@ -36,6 +36,7 @@ import type { Combatant, HitLocation, LigneDeModificateur, ModificateursDuTest, 
 import { estLigneDeDR } from '../engine/types';
 import type { RegleChiffree } from '../engine/ruleRefs';
 import { buildActorView } from '../engine/actorView';
+import { tailleDuHeros } from '../engine/character';
 import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
@@ -43,6 +44,9 @@ import { jeterLeD100 } from './battleRng.testkit';
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
 const objet = (cat: Catalogue) => (id: string | null | undefined) => entreeDe('trappings', id, cat);
+
+/** La Taille d'un Halfling, celle de son Talent sous `cat`. LDB 10 l.939-943 ; CRB 115 l.212 */
+const tailleDuHalfling = (cat: Catalogue): SizeCategory => tailleDuHeros([{ talentId: 'petit' }], undefined, cat);
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;
@@ -103,8 +107,10 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(taille('monstrueuse')).toBe(2);
     expect(taille('monstrueuse', 'enorme'), 'Monstrueuse, absolue').toBe(2);
     expect(taille('tresPetite')).toBe(-1);
-    expect(taille('moyenne', 'petite'), 'un Halfling tire sur un Humain : même cran').toBeUndefined();
-    expect(taille('petite'), 'un Humain tire sur un Halfling : même cran').toBeUndefined();
+    expect([taille('petite'), taille('moyenne', 'petite')], 'Small contre Average (CRB 105 l.73)').toEqual([-1, 1]);
+    expect(taille('tresPetite', 'petite'), 'Très petite et Petite : Small toutes deux').toBeUndefined();
+    const halfling = tailleDuHalfling(CAT_5E);
+    expect([taille('moyenne', halfling), taille(halfling)], 'Halfling et Humain : même cran').toEqual([undefined, undefined]);
   });
 
   it('le couvert de la scène : une seule ligne, −1, au tir seulement ; À terre n’est pas un couvert (CRB 036 l.159)', () => {
@@ -149,26 +155,26 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   });
 
   it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 08 l.127)', () => {
-    expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
-    expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
+    expect(drDe(attaque(mk('t', 5), mk('c', 16), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
+    expect(drDe(attaque(mk('t', 5), mk('c', 7), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ weather: { id: 'blizzard' } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
     const blizzard = (() => ({ scene: scene({ weather: { id: 'blizzard' } }), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
-  it('témoin 4e : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
+  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
     const sousBois = scene({ weather: { id: 'pluie' }, layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe').map((t, i) => (i === 5 * 60 + 15 ? 'bois' : t)) }] } as Partial<Scene>);
-    const nuit = (sc: Scene) => (() => ({ scene: sc, battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
-    expect(attackEnv(nuit(sousBois), mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
+    const nuit = (sc: Scene, x: number) => (() => ({ scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
+    expect(attackEnv(nuit(sousBois, 16), mk('t', 5), mk('c', 16), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
       ['tir-sous-la-pluie', 'Météo : Pluie'],
       ['cible-sous-couverture', expect.any(String)],
       ['cible-dissimulee', expect.any(String)],
     ]);
-    expect(attackEnv(nuit(scene({ weather: { id: 'pluie-diluvienne' } })), mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env[0]?.label).toBe('Météo : Pluie diluvienne');
+    expect(attackEnv(nuit(scene({ weather: { id: 'pluie-diluvienne' } }), 7), mk('t', 5), mk('c', 7), ARC, { tirImmobile: true }).env[0]?.label).toBe('Météo : Pluie diluvienne');
   });
 
   it('les lignes de DR font le jet : la cible du d100 ne bouge pas, son DR en reçoit la somme (CRB 024 l.58-75)', () => {
-    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, { attaque: 24, defense: d100(desEnSuite([24, 50], { boucle: true })) }, cases, undefined, undefined, undefined, 2, false, undefined, false, CAT_5E).attackerDetail!;
+    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, { attaque: 24, defense: d100(desEnSuite([24, 50], { boucle: true })) }, cases, undefined, undefined, undefined, 2, false, undefined, { deFace: false }, CAT_5E).attackerDetail!;
     const [courte, moyenne] = [jet(10), jet(40)];
     expect(courte.modsDR, 'le jet porte la composition de l’attaque').toEqual(composeAttack(attaque(mk('t', 5), mk('c', 15), ARC), CAT_5E).modsDR);
     expect(courte.modsDR?.map((l) => l.dr)).toEqual([1]);
@@ -178,7 +184,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
 
   it('le DR fait la réussite : au tir passif, « échec −1 DR » manque et « réussite +2 DR » touche ; l’attaque figée se lit pareil (CRB 024 l.58-75 ; CRB 036 l.158, l.160)', () => {
     const tir = (tireur: Combatant, cases: number, d: number) =>
-      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, { attaque: d, defense: d100(desEnSuite([d, 50], { boucle: true })) }, cases, undefined, undefined, undefined, 2, false, undefined, false, CAT_5E);
+      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, { attaque: d, defense: d100(desEnSuite([d, 50], { boucle: true })) }, cases, undefined, undefined, undefined, 2, false, undefined, { deFace: false }, CAT_5E);
     const longue = tir(mk('t', 5), 80, 40);
     expect([longue.attackerDetail?.success, longue.attackerDetail?.sl, longue.hit], 'Longue, 40 sur 40').toEqual([false, -1, false]);
     const viseeCourte = tir(mk('t', 5, { aiming: true }), 10, 45);
@@ -228,7 +234,7 @@ describe('la table des modificateurs d’attaque en mêlée, au cœur 5e (CRB 03
     setEngaged(reluDans(banc.getState, H), reluDans(banc.getState, E));
     const h = reluDans(banc.getState, H);
     h.talents = [...(h.talents ?? []), { talentId: 'battement', times: 1 }];
-    h.size = 'petite';
+    h.size = tailleDuHalfling(CAT_5E);
     reluDans(banc.getState, E).size = 'moyenne';
     const s = banc.getState();
     const offre = offresDeLActif({ scene: s.scene, active: h, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'battement-de-lame');
@@ -271,17 +277,17 @@ describe('la Taille de deux acteurs se compare au cran du cœur (CRB 115 l.206-2
   };
   const vue = (c: Combatant, cat: Catalogue): ActorView => buildActorView(c, cat)!;
   const humain = mk('humain', 5);
-  const halfelin = mk('halfelin', 6, { size: 'petite' });
+  const halfelin = (cat: Catalogue) => mk('halfelin', 6, { size: tailleDuHalfling(cat) });
 
   it('Tueur : un humain qui charge un halfelin n’est pas plus grand sous 5e, il l’est à l’échelle du 4e', () => {
     const tueur = conditionDe(entreeDe('talents', 'tueur', CAT_5E));
-    const plusGrand = (cat: Catalogue) => evalCondition(tueur, { flags: {}, gameTime: 0, target: vue(humain, cat), caster: vue(halfelin, cat) });
+    const plusGrand = (cat: Catalogue) => evalCondition(tueur, { flags: {}, gameTime: 0, target: vue(humain, cat), caster: vue(halfelin(cat), cat) });
     expect([plusGrand(CAT_5E), plusGrand(CAT_4E)]).toEqual([false, true]);
   });
 
   it('Attaque caudale qui blesse : un halfelin n’est pas plus petit qu’un humain sous 5e, il l’est sous 4e', () => {
     const plusPetite = (cat: Catalogue) =>
-      evalCondition(conditionDe(entreeDe('maneuvers', 'caudale', cat)), { flags: {}, gameTime: 0, woundsDealt: 1, target: vue(halfelin, cat), caster: vue(humain, cat) });
+      evalCondition(conditionDe(entreeDe('maneuvers', 'caudale', cat)), { flags: {}, gameTime: 0, woundsDealt: 1, target: vue(halfelin(cat), cat), caster: vue(humain, cat) });
     expect([plusPetite(CAT_5E), plusPetite(CAT_4E)]).toEqual([false, true]);
   });
 });
@@ -292,15 +298,15 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
   const etat = (cat: Catalogue, combattants: Combatant[], gameTime = 12 * 60, sc: Scene = scene()) =>
     (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
   const deLaRegle = (env: readonly LigneDeModificateur[], id: RegleChiffree) => env.filter((l) => l.ref?.id === id);
-  /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`. */
+  /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`, celui de sa défense `defense`. */
   function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false, defense = 1) {
     const rng = battleRng();
-    poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: defense }), graine: () => 0 });
+    poserBattleRng({ ...desEnSuite([d, defense], { borne: true, ensuite: defense }), graine: () => 0 });
     try { return resolveAttack(get, a, c, ARC, jeterLeD100, undefined, undefined, dansLeTas, true)!; } finally { poserBattleRng(rng); }
   }
   /** Ce que le tir de `a` sur `c` au d100 `d` frappe au hasard : les éligibles et la touche du premier. */
-  function hasard(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false) {
-    const tir = tirAuHasard(get, a, c, ARC, tirer(get, a, c, d, dansLeTas).res, { dansLeTas, tirImmobile: true });
+  function hasard(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false, defense?: number) {
+    const tir = tirAuHasard(get(), a, c, ARC, tirer(get, a, c, d, dansLeTas, defense).res, { dansLeTas });
     return { eligibles: tir?.eligibles.map((x) => x.id) ?? [], touche: tir?.touche(tir.eligibles[0]) };
   }
 
@@ -357,9 +363,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const c = mk('c', 9, { engagedWith: ['tiers'] });
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const lu = (cat: Catalogue) => attackEnv(etat(cat, [t, c, tiers]), t, c, ARC, { tirImmobile: true });
-    expect(lu(CAT_5E).inMelee.map((x) => x.id)).toEqual(['tiers']);
+    const engages = (cat: Catalogue) => engagesDuTirDansLaMelee({ combatants: [t, c, tiers] } as unknown as BattleState, t, c, cat).map((x) => x.id);
+    expect(engages(CAT_5E)).toEqual(['tiers']);
     expect(deLaRegle(lu(CAT_5E).env, 'tir-dans-un-combat-au-corps-a-corps').map((l) => 'sens' in l && l.sens)).toEqual(['desavantage']);
-    expect(lu(CAT_4E).inMelee, '4e : le tiers n’est pas un allié du tireur').toEqual([]);
+    expect(engages(CAT_4E), '4e : le tiers n’est pas un allié du tireur').toEqual([]);
     expect(attackEnv(etat(CAT_5E, [t, c, tiers]), t, c, ARC, { tirImmobile: true, dansLeTas: true }).env.filter((l) => l.ref?.id === 'tir-dans-un-combat-au-corps-a-corps'), 'traitée en groupe (CRB 036 l.205)').toEqual([]);
   });
 
@@ -370,7 +377,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const { eligibles, touche } = hasard(etat(CAT_5E, [t, c, tiers]), t, c, 19);
     expect(eligibles).toEqual(['tiers']);
-    expect(touche?.incidents).toEqual([{ id: 'tirDevieDansLaMelee' }]);
+    expect([touche?.incidents, touche?.echangeVise?.cibleId]).toEqual([[{ id: 'tirDevieDansLaMelee' }], 'c']);
     expect([touche?.attackerDetail?.roll, touche?.attackerDetail?.success, touche?.attackerDetail?.sources], 'le jet sans la source').toEqual([19, true, undefined]);
     expect(hasard(etat(CAT_5E, [t, c, tiers]), t, c, 60).eligibles, 'raté sans le Désavantage aussi : aucun dévié').toEqual([]);
   });
@@ -384,14 +391,32 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     };
     const [t, c, allie] = melee(50);
     const get = etat(CAT_4E, [t, c, allie]);
-    const cible = tirer(get, t, c, 100).res.attackerDetail!.target;
-    expect(hasard(get, t, c, cible + 1).eligibles, 'le −20 seul en cause').toEqual(['allie']);
-    expect(hasard(get, t, c, cible + 21).eligibles, 'raté sans lui aussi').toEqual([]);
+    const franc = tirer(get, t, c, 100).res;
+    const [cible, perdue] = [franc.attackerDetail!.target, franc.defenderDetail && franc.defenderDetail.target - 10];
+    expect(hasard(get, t, c, cible + 1, false, perdue).eligibles, 'le −20 seul en cause').toEqual(['allie']);
+    expect(hasard(get, t, c, cible + 21, false, perdue).eligibles, 'raté sans lui aussi').toEqual([]);
     const touche = tirer(get, t, c, cible, false, 99).res;
-    expect([touche.hit, tirAuHasard(get, t, c, ARC, touche, { tirImmobile: true })]).toEqual([true, null]);
-    expect(tirAuHasard(get, t, c, ARC, { ...touche, hit: false }, { tirImmobile: true }), 'Test réussi, tir paré').toBeNull();
+    expect([touche.hit, tirAuHasard(get(), t, c, ARC, touche, {})]).toEqual([true, null]);
+    const paree = tirer(get, t, c, cible, false, 1).res;
+    expect([paree.attackerDetail!.success, paree.hit], 'prémisse').toEqual([true, false]);
+    expect(tirAuHasard(get(), t, c, ARC, paree, {}), 'Test réussi, tir paré').toBeNull();
     const [as, visee, voisin] = melee(100);
     expect(hasard(etat(CAT_4E, [as, visee, voisin]), as, visee, 97).eligibles, 'bande 96-00').toEqual([]);
+  });
+
+  it('le tir défendu, manqué par le seul Désavantage : la défense figée retient ou laisse la déviation (CRB 036 l.187, l.203)', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
+    const c = mk('c', 7, { engagedWith: ['tiers'], skills: [{ id: 'esquive', characteristic: 'agilite', advances: 60 }] });
+    const tiers = mk('tiers', 8, { kind: 'pnj', engagedWith: ['c'] });
+    const get = etat(CAT_5E, [t, c, tiers]);
+    const devies = (defense: number) => {
+      const { res } = tirer(get, t, c, 19, false, defense);
+      expect([res.hit, res.attackerDetail!.success, res.defenderDetail!.success], 'prémisse').toEqual([false, false, true]);
+      return tirAuHasard(get(), t, c, ARC, res, {})?.eligibles.map((x) => x.id) ?? [];
+    };
+    expect(devies(1), 'paré même sans le Désavantage').toEqual([]);
+    expect(devies(89)).toEqual(['tiers']);
   });
 
   it('le groupe : une source d’Advantage à six, rien à cinq ; la posture s’arme à six et non à cinq (CRB 036 l.199)', () => {
@@ -445,11 +470,12 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
   });
 
   /** Les victimes éligibles du tir de `a` sur `c` manqué par la seule ligne du tir dans la mêlée (au 5e, 19 que le
-   *  Désavantage fait 91 ; au 4e, le d100 juste au-dessus de la cible qu'elle abaisse). */
+   *  Désavantage fait 91 ; au 4e, le d100 juste au-dessus de la cible qu'elle abaisse), la défense à 1 DR. */
   function victimesDuTirDevie(cat: Catalogue, a: Combatant, c: Combatant, combattants: Combatant[]): string[] {
     ouvrirLeBanc({ catalogue: cat });
     const get = etat(cat, combattants);
-    return hasard(get, a, c, coeurDeLaPartie(cat) === '5e' ? 19 : tirer(get, a, c, 100).res.attackerDetail!.target + 1).eligibles;
+    const franc = tirer(get, a, c, 100).res;
+    return hasard(get, a, c, coeurDeLaPartie(cat) === '5e' ? 19 : franc.attackerDetail!.target + 1, false, franc.defenderDetail && franc.defenderDetail.target - 10).eligibles;
   }
 
   it('le tireur Engagé avec la cible fait la mêlée au 5e, jamais sa propre victime, sous les deux cœurs (CRB 036 l.203 ; LDB 14 l.116)', () => {
@@ -468,7 +494,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const lu = (cat: Catalogue) => attackEnv(etat(cat, [tireur, c]), tireur, c, ARC, { tirImmobile: true });
     expect(deLaRegle(lu(CAT_5E).env, 'tir-dans-un-combat-au-corps-a-corps').map((l) => 'sens' in l && l.sens)).toEqual(['desavantage']);
     expect(victimesDuTirDevie(CAT_5E, tireur, c, [tireur, c]), 'nul autre engagé').toEqual([]);
-    expect(lu(CAT_4E).inMelee).toEqual([]);
+    expect(engagesDuTirDansLaMelee({ combatants: [tireur, c] } as unknown as BattleState, tireur, c, CAT_4E)).toEqual([]);
     expect(deLaRegle(lu(CAT_4E).env, 'tir-dans-un-combat-au-corps-a-corps')).toEqual([]);
   });
 

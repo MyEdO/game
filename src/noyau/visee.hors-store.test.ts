@@ -9,6 +9,7 @@ import { collectionDuCatalogue, composer, livreAugmente, type Catalogue } from '
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attaqueSansOpposition } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items';
@@ -17,13 +18,15 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackEnv, crochetDePoussee, doAttack, previewAttack } from './combatFlow';
+import { attackEnv, crochetDePoussee, doAttack, previewAttack, startVisee } from './combatFlow';
+import { willAutoResolve } from './combatAuto';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { emptyScene, type Scene } from './monde/scene';
 import { sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -87,7 +90,7 @@ const marcher = ({ banc }: Champ, x: number): void => banc.getState().cliquerLaC
 function frappe(c: Champ, arme: Weapon = EPEE): void {
   auTourDe(c, 'e');
   c.ici('e').weapons = [arme];
-  doAttack(c.banc.getState, c.banc.setState as never, c.ici('e'), c.ici('h'));
+  doAttack(c.banc.getState, c.banc.setState as never, PASSE, c.ici('e'), c.ici('h'));
 }
 const GARDEE = { '4e': true, '5e': { cible: 'e' } } as const;
 const PERDUE_AU_5E = { '4e': true, '5e': false } as const;
@@ -208,7 +211,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 3);
       auTourDe(c, 'e');
       const def = collectionDuCatalogue('maneuvers', c.cat).find((m) => (m.id as string) === REGARD)!;
-      expect(resolveManeuver(c.banc.getState, c.banc.setState as never, c.ici('e'), def, 0, { roll: 6, target: 70, base: 70, ...issue(5, true), isDouble: false }, 0, c.ici('h'))).toBe(true);
+      expect(resolveManeuver(c.banc.getState, c.banc.setState as never, PASSE, c.ici('e'), def, 0, { roll: 6, target: 70, base: 70, ...issue(5, true), isDouble: false }, 0, c.ici('h'))).toBe(true);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
       avanceEtapeCascade(c.banc.getState);
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
@@ -258,6 +261,30 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
     expect(c4.banc.getState().pendingCascade).toBeNull();
     auTourDe(c4, 'h');
     expect([ligne(c4, 'e'), ligne(c4, 'f')]).toEqual([true, true]);
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combatFlow.ts`) — rouge. */
+  it('5e, cadence Rapide : le choix de la cible attend le joueur ; cadence Auto : la première, d’office (#7103)', () => {
+    const c = deux('5e');
+    const g = c.banc.getState;
+    try {
+      setCadence('rapide');
+      g().prendreLaVisee();
+      c.banc.reprendreLesEnAttente();
+      const choix = g().pendingCascade?.participants[0];
+      expect([choix?.kind, choix?.chosen, willAutoResolve(g()), c.b().acted]).toEqual(['cibleDeVisee', undefined, false, false]);
+      g().jetRegler('cascade', 'choix', 'f', choix!.id);
+      g().jetValider('cascade');
+      expect([g().pendingCascade, c.visee()]).toEqual([null, { cible: 'f' }]);
+
+      const auto = deux('5e');
+      setCadence('auto');
+      startVisee(auto.banc.getState, auto.banc.setState as never, auto.ici('h'));
+      expect(willAutoResolve(auto.banc.getState()), 'le pilote tranche le choix ouvert').toBe(true);
+      auto.banc.jusquA(() => !!auto.visee());
+      auto.banc.abandonner();
+      expect(auto.visee()).toEqual({ cible: 'e' });
+    } finally { resetCadence(); }
   });
 
   it('viser une autre cible reste offert au 5e, refusé au 4e', () => {

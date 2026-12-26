@@ -1,5 +1,6 @@
 /** La compagnie au hameau ou en voyage, ses destinations, ses services et les choix de sa quête. MyEdO/game#5236 */
 import { avecSigne } from '../../../../src/lib/avecSigne';
+import { tableTotale } from '../../../../src/lib/tableTotale';
 import * as J from '../jeu';
 import {
   apercuDuRenvoyable,
@@ -27,7 +28,7 @@ import {
 } from '../../../../hotes/pions/compositionDAventure';
 import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
-import { lieuDAventure, type Socle } from './ecran';
+import { lieuDAventure, lieuSansPartie, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
 
@@ -94,6 +95,17 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: Piece | '', service
   });
 }
 
+/** Le hameau du premier lancement, que montre le `carton` des règles avant que la partie s'ouvre : aucun
+ *  bâtiment relevé, sans compagnie. #7810 */
+export function ecranDuPremierLancement(carte: Piece): Piece {
+  const niveaux = tableTotale(J.ETABLISSEMENTS.map((b) => b.id), () => 0);
+  return lieuSansPartie({
+    type: 'hameau', nom: 'Grisefosse', sous: 'Hameau du Reikland', fiche: '', carte, service: null, vide: '',
+    socle: { heros: [], geste: 'heros', choisi: () => false },
+    panorama: { nom: 'Le hameau de Grisefosse', niveaux, enseignes: J.ETABLISSEMENTS.map((b) => ({ ...b, ruine: J.enRuine(niveaux, b.id), peutBatir: false, soins: false })) },
+  });
+}
+
 export const NOM_DE_SALLE: Record<J.TypeDeSalle, string> = {
   combat: 'Embuscade', elite: 'Élite', camp: 'Camp', tresor: 'Cache', rencontre: 'Rencontre', autel: 'Autel', puits: 'Puits', blesse: 'Blessé', boss: 'Maître',
 };
@@ -107,7 +119,7 @@ export const PICTO_DE_SALLE: Record<J.TypeDeSalle, IconId> = {
  *  se choisit au socle (`choix`, un second clic y renonce). */
 function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle | null) {
   const plusBlesse = groupe.filter((x) => !x.c.dead).sort((a, b) => a.c.wounds.current / a.c.wounds.max - b.c.wounds.current / b.c.wounds.max)[0];
-  const f = ficheDuSort('benediction-de-guerison');
+  const f = ficheDuSort('benediction-de-guerison', e.etat.catalogue);
   return groupe.map((h) => {
     const actions: ActionDuSac[] = [];
     if ((h.c.spells ?? []).includes('benediction-de-guerison')) actions.push({
@@ -241,7 +253,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: Piece | '', se
   const aChoisir = !recit && J.salleAChoisir(e);
   const carte = aChoisir ? salleAChoixEnCarton(e, choix) : recit;
   const socle: Socle = recit || !choix ? { heros: groupe, geste: 'heros', choisi: () => false } : socleDuChoix(e, groupe, choix);
-  const annonce = salle.ennemis.length ? `Devant : ${salle.ennemis.map(nomDeCreature).join(', ')}.`
+  const annonce = salle.ennemis.length ? `Devant : ${salle.ennemis.map((id) => nomDeCreature(id, e.etat.catalogue)).join(', ')}.`
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 

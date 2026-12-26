@@ -25,6 +25,7 @@ import { deFixe, desDe } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { PASSE } from './laissezPasser.testkit';
 
 // LDB 21 l.33
 /** Le jet de l'attaquant, réussi de 2 DR. */
@@ -146,7 +147,7 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
       const loin = combattantDeTest({ id: 'l', kind: 'heros', pos: { x: 9, y: 0 } });
       const attaque = garanti(creatureAttacks(souffle, CAT).find((a) => a.cle === SOUFFLE_DE_FIXTURE), SOUFFLE_DE_FIXTURE, 'attaque');
       banc.setState({ pendingCascade: null, battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin], over: null, log: [] } as never });
-      resolveManeuver(banc.getState, banc.setState, E, attaque.def, attaque.indice, JET_REUSSI, 0, centre);
+      resolveManeuver(banc.getState, banc.setState, PASSE, E, attaque.def, attaque.indice, JET_REUSSI, 0, centre);
       return !!banc.getState().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre' && p.actorId === loin.id);
     };
     expect(atteint(true)).toBe(true);

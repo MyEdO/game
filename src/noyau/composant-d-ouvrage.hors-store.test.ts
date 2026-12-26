@@ -1,7 +1,7 @@
 /**
  * Le composant essentiel d'un ouvrage (MyEdO/game#738) : les pièces de la créature que nomme sa fiche, prises au sac de
  * qui l'engage ou le commande ; les DR des objets magiques et les Métiers des préparations du Zoo impérial.
- * ZI 13 l.437-468, l.761, l.864-884
+ * ZI 13 l.438-469, l.762, l.865-885
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,6 +18,7 @@ import {
   expertDeTest,
 } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -75,15 +76,15 @@ const manque = (objet: string, creatures: readonly string[], n: number) =>
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => {
+describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.865-885)', () => {
   it.each([
-    ['vision-de-vie', 'chevalier-mort-vivant-revenant', 2, 14],
-    ['silence', 'sirene', 1, 15],
-    ['cape-du-loup', 'chimere', 2, 15],
-    ['broyeur-d-os', 'stegadon', 3, 18],
-    ['gants-de-l-etrangleur', 'geant', 1, 19],
-  ])('%s : les pièces de %s dépecées en paient %i, et %i DR l’achèvent', (ouvrage, creature, n, dr) => {
-    const banc = interludeApres([artisan('A', ['forgeron'])], [[creature, 'A']]);
+    ['vision-de-vie', 'chevalier-mort-vivant-revenant', 2, 14, 'forgeron'],
+    ['silence', 'sirene', 1, 15, 'forgeron'],
+    ['cape-du-loup', 'chimere', 2, 15, 'tailleur'],
+    ['broyeur-d-os', 'stegadon', 3, 18, 'forgeron'],
+    ['gants-de-l-etrangleur', 'geant', 1, 19, 'tailleur'],
+  ])('%s : les pièces de %s dépecées en paient %i, et %i DR l’achèvent', (ouvrage, creature, n, dr, metier) => {
+    const banc = interludeApres([artisan('A', [metier])], [[creature, 'A']]);
     const avant = unites(banc);
     const ecrites = capterLesEntrees(banc);
     engager(banc, ouvrage);
@@ -97,16 +98,26 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
     expect([ouvrageDe(heros(banc)), porte(banc, ouvrage).length, unites(banc)]).toEqual([undefined, 1, avant - n]);
   });
 
-  it.each([['silence', 'sirene', prixDe('arme-simple') * 50], ['gants-de-l-etrangleur', 'geant', toBrass(priceToMoney({ gold: 1000, silver: 0, brass: 0 }))]])(
-    '%s : ses matériaux se paient cinquante fois le prix de son arme ordinaire, ou le coût maison de l’objet insolite (ADE II 04 l.27, l.36, l.71)', (ouvrage, creature, cout) => {
-      const banc = interludeApres([artisan('A', ['forgeron'])], [[creature, 'A']]);
+  it('la sauvegarde rend l’ouvrage engagé à l’identique, son composant compris', () => {
+    const banc = interludeApres([artisan('A', ['tailleur'])], [['chimere', 'A']]);
+    engager(banc, 'cape-du-loup');
+    const { ouvrages } = heros(banc);
+    expect(ouvrages).toMatchObject([{ activite: ARTISANAT, objet: { composant: { prisDeForce: true } } }]);
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, banc.getState().catalogue);
+    if (typeof lue === 'string') throw new Error(lue);
+    expect(chargerLaSave(lue, banc.getState().catalogue).etat.party[0].ouvrages).toEqual(ouvrages);
+  });
+
+  it.each([['silence', 'sirene', prixDe('arme-simple') * 50, 'forgeron'], ['gants-de-l-etrangleur', 'geant', toBrass(priceToMoney({ gold: 1000, silver: 0, brass: 0 })), 'tailleur']])(
+    '%s : ses matériaux se paient cinquante fois le prix de son arme ordinaire, ou le coût maison de l’objet insolite (ADE II 04 l.27, l.36, l.71)', (ouvrage, creature, cout, metier) => {
+      const banc = interludeApres([artisan('A', [metier])], [[creature, 'A']]);
       const avant = bourse(banc);
       engager(banc, ouvrage);
       expect(avant - bourse(banc)).toBe(cout / 4);
     });
 
   it('les pièces qui restent allègent encore ses séances', () => {
-    const banc = interludeApres([artisan('A', ['forgeron'])], [['chimere', 'A']]);
+    const banc = interludeApres([artisan('A', ['tailleur'])], [['chimere', 'A']]);
     engager(banc, 'cape-du-loup');
     const [{ uid }] = piecesDe(banc.getState, 'A');
     const reste = unites(banc);
@@ -115,7 +126,7 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
   });
 });
 
-describe('le composant exigé (ZI 13 l.761)', () => {
+describe('le composant exigé (ZI 13 l.762)', () => {
   it.each<[string, readonly (readonly [string, string])[]]>([
     ['sans pièce', []],
     ['aux pièces d’une autre créature', [['griffon', 'A']]],
@@ -149,10 +160,10 @@ describe('le composant exigé (ZI 13 l.761)', () => {
   });
 });
 
-describe('fabriquer un lot de munitions (ZI 13 l.761)', () => {
+describe('fabriquer un lot de munitions (ZI 13 l.762)', () => {
   it.each([['empennage-de-griffon', 'griffon', 12], ['pointes-barbelees', 'dragon-barbele', 12], ['seve-de-tregara', 'tregara', 6]])(
     '%s : une unité de %s pour %i munitions', (ouvrage, creature, lot) => {
-      const banc = interludeApres([artisan('A', ['fleches'])], [[creature, 'A']]);
+      const banc = interludeApres([artisan('A', ['fabricant-de-fleches'])], [[creature, 'A']]);
       const avant = unites(banc);
       engager(banc, ouvrage);
       expect(avant - unites(banc)).toBe(1);
@@ -165,7 +176,7 @@ describe('fabriquer un lot de munitions (ZI 13 l.761)', () => {
     });
 });
 
-describe('le Métier d’une préparation (ZI 13 l.447, l.457, l.468)', () => {
+describe('le Métier d’une préparation (ZI 13 l.448, l.458, l.469)', () => {
   /** Le Métier et le modificateur du Test d'`ouvrage`, engagé par qui tient `metiers`. */
   const jet = (metiers: readonly string[], ouvrage: string, creature: string) => {
     const banc = interludeApres([artisan('A', metiers, 60)], [[creature, 'A']]);
@@ -187,7 +198,7 @@ describe('le Métier d’une préparation (ZI 13 l.447, l.457, l.468)', () => {
   ])('%s', (_cas, metiers, ouvrage, creature, attendu) => expect(jet(metiers, ouvrage, creature)).toEqual(attendu));
 });
 
-describe('commander un ouvrage à composant (ZI 13 l.761)', () => {
+describe('commander un ouvrage à composant (ZI 13 l.762)', () => {
   const offerts = (banc: Banc) => reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ouvrage', 'A').valeurs!.map((v) => v.valeur);
 
   it('la lame à poignée en bois de cerf se commande contre une pièce de grand cerf et son prix, et se reçoit', () => {

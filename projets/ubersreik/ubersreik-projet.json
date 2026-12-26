@@ -4,7 +4,7 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -23,6 +23,7 @@
   "etats": [],
   "ambitions": [],
   "documents": [],
+  "origines": [],
   "clotures": []
  },
  "scenes": [
@@ -82472,6 +82473,9 @@
      "y": 32.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-roche-noire"
@@ -82481,6 +82485,9 @@
       "id": "chapelle-de-saint-arnold",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La Chapelle de Saint Arnold"
      },
@@ -82526,12 +82533,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La Chapelle d’Ulric"
      },
      {
       "id": "temple-nord-de-sigmar",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "Le Temple Nord de Sigmar"
      },
@@ -82785,6 +82798,9 @@
      "y": 42.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -82867,6 +82883,9 @@
       "id": "maison-kat",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "katya"
       },
       "label": "La Maison Kat"
      },
@@ -82976,6 +82995,13 @@
      {
       "label": "Les voyous du Baron",
       "profil": "bande-du-baron",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
+     },
+     {
+      "label": "Les contrebandiers du Baron",
+      "profil": "contrebandiers",
       "faction": {
        "id": "gangs-du-baron"
       }
@@ -83094,6 +83120,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "grimnir"
+      },
       "label": "Le Khazalgirt"
      },
      {
@@ -83143,6 +83172,9 @@
      "y": 69.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -83168,6 +83200,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "Le Grand Temple de Sigmar"
      },
      {
@@ -83175,12 +83210,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "shallya"
+      },
       "label": "Le Temple de Shallya"
      },
      {
       "id": "temple-de-verena",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "verena"
       },
       "label": "Le Temple de Verena"
      },
@@ -83511,7 +83552,12 @@
       "kind": {
        "id": "guilde"
       },
-      "label": "La Guilde des Marchands"
+      "label": "La Guilde des Marchands",
+      "tenant": {
+       "faction": {
+        "id": "guilde-des-marchands-d-ubersreik"
+       }
+      }
      },
      {
       "id": "bourse-aux-grains",
@@ -83590,6 +83636,13 @@
       "profil": "bande-havrebas",
       "faction": {
        "id": "clan-havrebas"
+      }
+     },
+     {
+      "label": "Le convoi de la Guilde des Marchands",
+      "profil": "convoi-de-la-guilde",
+      "faction": {
+       "id": "guilde-des-marchands-d-ubersreik"
       }
      }
     ],
@@ -83781,6 +83834,9 @@
       "id": "champ-de-morr",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "morr"
       },
       "label": "Le Champ de Morr"
      }
@@ -84171,6 +84227,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -84441,6 +84500,33 @@
       "id": "maison-jungfreud"
      }
     },
+    "compagnies": [
+     {
+      "label": "Les Maraudeurs de Trott",
+      "profil": "maraudeurs",
+      "faction": {
+       "id": "maison-jungfreud"
+      },
+      "franche": 52,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 80
+       }
+      ]
+     },
+     {
+      "label": "La Compagnie Nuvala",
+      "profil": "compagnie-nuvala",
+      "franche": 0,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 40
+       }
+      ]
+     }
+    ],
     "region": {
      "id": "duche-de-roche-noire"
     },
@@ -84520,6 +84606,9 @@
      "y": 50.39
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/chateau",
     "scene": {
@@ -84560,6 +84649,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -84719,6 +84811,9 @@
      "y": 33.98
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -84757,6 +84852,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -84885,6 +84983,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -85101,6 +85202,15 @@
     "scene": {
      "id": "plateau-foret"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la harde"
+     }
+    ],
     "presences": [
      "hommes-betes"
     ],
@@ -85362,6 +85472,9 @@
      "y": 52.64
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "motif": "lieu/ville",
     "scene": {
@@ -85399,6 +85512,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -85565,6 +85681,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La chapelle"
      }
     ],
@@ -85594,6 +85713,15 @@
     "scene": {
      "id": "plateau-montagne"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la Mort Rampante"
+     }
+    ],
     "presences": [
      "gobelins-des-forets"
     ],
@@ -85631,6 +85759,9 @@
      "y": 81.05
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -85672,6 +85803,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -85821,6 +85955,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -85991,6 +86128,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La chapelle"
      }
     ],
@@ -85999,6 +86139,33 @@
       "id": "maison-schadelfaust"
      }
     },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "pilier-solitaire",
+    "label": "Le Pilier solitaire",
+    "pos": {
+     "x": 48.28,
+     "y": 72.9
+    },
+    "motif": "lieu/ruine",
+    "scene": {
+     "id": "plateau-montagne"
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Les Morts du Pilier",
+      "profil": "morts-sans-repos",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ],
     "region": {
      "id": "val-de-la-veuve"
     }
@@ -86206,6 +86373,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "ulric"
       },
       "label": "La chapelle"
      }
@@ -88560,6 +88730,62 @@
     }
    },
    {
+    "id": "chemin-hugeldal-pilier-solitaire",
+    "a": {
+     "id": "hugeldal"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-collines"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "chemin-bamenz-pilier-solitaire",
+    "a": {
+     "id": "bamenz"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-montagne"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
     "id": "fleuve-teubrucke-buchendorf",
     "a": {
      "id": "teubrucke"
@@ -88573,6 +88799,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88604,6 +88833,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88633,6 +88865,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88664,6 +88899,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88693,6 +88931,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88724,6 +88965,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88753,6 +88997,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88784,6 +89031,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88813,6 +89063,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {

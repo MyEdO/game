@@ -21,13 +21,16 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
-import { cibleDeMeleeOuverte, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
+import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
+import { tileKey } from './monde/path';
 import { gacherLaVisee } from './visee';
 import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import {
   occupiesTile,
+  corpsDe,
+  directionDesCorps,
   footprintN,
   distanceDeContact,
   porteParLaScene,
@@ -35,9 +38,9 @@ import {
   EN_DECA_M,
   rayonDuCorps,
 } from './monde/footprint';
-import { corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
+import { casesTenues, corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
 import { capEnCombat } from './planDeNavire';
-import { directionVers, rotateDir8 } from '../geometry/dir8';
+import { rotateDir8 } from '../geometry/dir8';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
@@ -50,7 +53,7 @@ import {
   nApprochePas,
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -83,6 +86,12 @@ export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
 }
 
+/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
+export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
+  const cavalier = isControlledMount(c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
+  return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
+}
+
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
  *  monture (`chevaucher`). AA 09 l.30 ; LDB 10 l.154 ; CRB 021 l.538 */
 export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
@@ -96,11 +105,11 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
 
 /** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
  *  propre (`isControlledMount`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
- *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
+ *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 ; LDB 09 l.219 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
   const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
-    && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
+    && !detourneDe(monture, c, battle.combatants, cat) && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
   if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
   return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
@@ -339,11 +348,10 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
-  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, mount.altitude, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
   const z = p.z ?? 0;
   const n = footprintN(mount);
-  const occupied = (x: number, y: number): boolean =>
-    battle.combatants.some((c) => c.id !== rider.id && c.id !== mount.id && !isOutOfAction(c) && c.pos && (c.pos.z ?? 0) === z && occupiesTile(c.pos, footprintN(c), x, y));
+  const tenues = casesTenues(battle.combatants, mount.altitude, (c) => c.id !== rider.id && c.id !== mount.id);
   const pied = heightAt(scene, p.x, p.y, z);
   /** Au-delà de toute distance de la fenêtre balayée. */
   const FALAISE = 100;
@@ -351,7 +359,7 @@ export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combat
   let bestD = Infinity;
   for (let y = p.y - 3; y <= p.y + n + 2; y++)
     for (let x = p.x - 3; x <= p.x + n + 2; x++) {
-      if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || occupied(x, y)) continue;
+      if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || tenues.has(tileKey(x, y, z))) continue;
       const ecart = tileToFootprint(mount, x, y);
       const d = ecart > 0 && gradeBetween(pied, heightAt(scene, x, y, z)) === 'cliff' ? FALAISE + ecart : ecart;
       if (d > 0 && d < bestD) { bestD = d; best = { x, y, ...(z ? { z } : {}) }; }
@@ -412,7 +420,7 @@ export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Eche
 
 /** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
  *  court (`allure`, fiche `mouvement`), sinon la Course de la table et ses Traits (`runMultiplier`), Rampant n'interdisant
- *  que l'Action de Course (MSRC 15 l.171). LDB 15 l.68 ; CRB 035 l.55 */
+ *  que l'Action de Course (MSRC 15 l.182). LDB 15 l.68 ; CRB 035 l.55 */
 export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue): number {
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);
@@ -603,8 +611,9 @@ export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle
   const monture = mountOf(battle, tireur);
   const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
   const cap = monture && capEnCombat(etat, monture.id);
-  if (!cotes || !cap || !tireur.pos || !cible.pos || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
-  const vers = directionVers(tireur.pos, cible.pos, echelleDe(etat.scene as Scene | null));
+  const de = monture && corpsDe(monture), a = corpsDe(corpsQuiPorte(battle.combatants, cible));
+  if (!cotes || !cap || !de || !a || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
+  const vers = directionDesCorps(etat.scene, de, a, cat);
   return cotes.every((c) => isFlankOrRear(c === 'avant' ? cap : rotateDir8(cap, arme.hand === 'secondaire' ? -2 : 2), vers));
 }
 

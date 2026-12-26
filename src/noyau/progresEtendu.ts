@@ -30,8 +30,11 @@ import {
   focalisationTestee,
   focalisationValue,
   focusCriticalDR,
-  focusDROf,
+  consumeMalepierre,
+  drDuJetDeFocalisation,
+  withCastTestDRMods,
   niSansFocalisation,
+  auVentDuLieu,
   type CastTestModsContext,
   type FocusResult,
   type SpellLike,
@@ -88,7 +91,7 @@ export function progresDuRound(
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
- *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
+ *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.464 */
 export function progresDeRecharge(
   jet: { success: boolean; sl: number; isDouble: boolean }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
@@ -114,6 +117,15 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
   return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
+/** Progrès d'un ouvrage après les Tests `jets` d'une même séance, agrégés en `jet` : un double ne compte que d'un Test au DR
+ *  retenu. LDB 12 l.170-185 ; CRB 076 l.111-113 ; ADE II 04 l.98 */
+export function progresDeLaSeance(
+  jet: { success: boolean; sl: number }, jets: readonly CascadeStep['result'][], avant: number, cible: number, cat: Catalogue,
+): ReturnType<typeof extendedTestStep> {
+  const isDouble = jets.some((r) => r?.sl === jet.sl && r.roll !== undefined && isDoubleRoll(r.roll));
+  return extendedTestStep(avant, { ...jet, isDouble }, cible, getTestPolicy(cat));
+}
+
 /** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
@@ -135,9 +147,10 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `spell`, sous le contexte `ctx` du
- *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
- *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
- *  réserve atteinte ne mène jamais au NI. `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
+ *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
+ *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
+ *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
+ *  `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, spell: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,
@@ -149,46 +162,80 @@ export function roundsDeFocalisationAttendus(
   const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), policy, sommeDesModificateursDR(drDesEffets(lanceur, { skill: skill.id }, cat))), ctx.soutien);
   const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill }, composeSonDR: true }, cible, cat) : modulation;
   if (!recue) return null;
-  const ni = niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods);
+  const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
+  const auVent = auVentDuLieu(lanceur, sort, ctx.env, cat);
   // Les cent dés, groupés par ce que le pas en lit.
-  const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
+  const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
-    const { adj, dr } = focusDROf(lanceur, sort, issueModulee(roll, cible, recue, undefined, policy, cat), atSea, ctx.wind ?? {}, ctx.env, cat);
-    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
-    const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
-    const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
+    const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auVent, atSea, cat);
+    const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
+    const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
     issue.poids += 1 / 100;
     issues.set(cle, issue);
   }
-  // La chaîne des réserves atteintes : `versReserve[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
-  const porteurs: Combatant[] = [lanceur];
-  const rangs = new Map<number, number>();
-  const versReserve: number[][] = [];
+  // Un étage par quantité de malepierre restante : ce que chaque issue y ajoute, et les objets qu'elle y laisse.
+  const malepierre = (items: Combatant['items']): number => (items ?? []).reduce((n, it) => n + (it.niReserve ?? it.niPerGram ?? 0), 0);
+  const pasDeLEtage = (items: Combatant['items']) => [...issues.values()].map(({ jet, critique, poids }) => {
+    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, ctx.env, cat);
+    const apres = { ...lanceur, items: malepierreConsumed ? items?.map((it) => ({ ...it })) : items };
+    consumeMalepierre(apres, malepierreConsumed, cat);
+    return { res: { ...jet, dr }, critique, poids, items: apres.items, etage: malepierre(apres.items) };
+  });
+  // La chaîne des réserves atteintes : `vers[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
+  const depart = malepierre(lanceur.items);
+  const porteurs = [{ c: lanceur, etage: depart }];
+  const pas = new Map([[depart, pasDeLEtage(lanceur.items)]]);
+  const rangs = new Map<string, number>();
+  const vers: Map<number, number>[] = [];
   for (let i = 0; i < porteurs.length; i++) {
-    const chances: number[] = [];
-    for (const { res, critique, poids } of issues.values()) {
-      const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
-      const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
+    const { c, etage } = porteurs[i];
+    const chances = new Map<number, number>();
+    for (const issue of garanti(pas.get(etage), etage, 'étage de malepierre')) {
+      const { total } = progresDeFocalisation(sort, issue.res, c, ni, cat);
+      const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
-      const rang = rangs.get(dr) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, ...(sort.domainId ? { domaine: sort.domainId.id } : {}), dr } }) - 1;
-      rangs.set(dr, rang);
-      chances[rang] = (chances[rang] ?? 0) + poids;
+      const cle = `${issue.etage}|${dr}`;
+      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, ...(sort.domainId ? { domaine: sort.domainId.id } : {}), dr } }, etage: issue.etage }) - 1;
+      rangs.set(cle, rang);
+      if (!pas.has(issue.etage)) pas.set(issue.etage, pasDeLEtage(issue.items));
+      chances.set(rang, (chances.get(rang) ?? 0) + issue.poids);
     }
-    versReserve.push(chances);
+    vers.push(chances);
   }
-  // Durée moyenne d'absorption : chaque réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent.
-  const rounds = porteurs.map(() => 1);
-  for (let k = porteurs.length - 1; k >= 0; k--) {
-    const sortie = 1 - (versReserve[k][k] ?? 0);
-    if (sortie < 1e-9) return null;
-    rounds[k] /= sortie;
-    for (let i = 0; i < k; i++) {
-      const passage = versReserve[i][k] ?? 0;
-      if (!passage) continue;
-      rounds[i] += passage * rounds[k];
-      for (let j = 0; j < k; j++) versReserve[i][j] = (versReserve[i][j] ?? 0) + passage * (versReserve[k][j] ?? 0) / sortie;
+  // Durée moyenne d'absorption, l'étage le plus bas d'abord : la malepierre ne remonte jamais. Dans un étage, chaque
+  // réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent, puis la descente rend chaque durée.
+  const rounds: number[] = [];
+  for (const etage of [...pas.keys()].sort((a, b) => a - b)) {
+    const membres = porteurs.flatMap((p, i) => (p.etage === etage ? [i] : []));
+    const place = new Map(membres.map((i, k) => [i, k]));
+    const passage = membres.map(() => membres.map(() => 0));
+    const duree = membres.map((i, k) => {
+      let n = 1;
+      for (const [j, chance] of vers[i]) {
+        const l = place.get(j);
+        if (l === undefined) n += chance * rounds[j];
+        else passage[k][l] = chance;
+      }
+      return n;
+    });
+    for (let k = membres.length - 1; k >= 0; k--) {
+      const sortie = 1 - passage[k][k];
+      if (sortie < 1e-9) return null;
+      duree[k] /= sortie;
+      for (let j = 0; j < k; j++) passage[k][j] /= sortie;
+      for (let i = 0; i < k; i++) {
+        const chance = passage[i][k];
+        if (!chance) continue;
+        duree[i] += chance * duree[k];
+        for (let j = 0; j < k; j++) passage[i][j] += chance * passage[k][j];
+      }
     }
+    membres.forEach((i, k) => {
+      rounds[i] = duree[k];
+      for (let j = 0; j < k; j++) rounds[i] += passage[k][j] * rounds[membres[j]];
+    });
   }
   return rounds[0];
 }

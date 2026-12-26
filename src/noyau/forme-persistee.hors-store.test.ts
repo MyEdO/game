@@ -94,12 +94,13 @@ describe('forme persistée — ce que le chargement lit', () => {
   });
 
   it('les rayons de lumière PERSISTÉS sont en MÈTRES (#1507)', () => {
-    const lumiere = spellEffectOps(findSpellById('lumiere')!.effects).find((o) => o.op === 'light')!;
+    const lanterne = 20;
+    const lumiere = spellEffectOps(findSpellById('lumiere')!.effects).find((o) => o.op === 'light' && o.radiusM === lanterne)!;
     expect((lumiere as unknown as Record<string, unknown>).radiusTiles, 'graphie en cases ressuscitée').toBeUndefined();
     const porteur = hero38();
     applyOps(porteur, [lumiere], { auteurId: null, idNeuf: idsDeTest, label: 'Lumière' });
     const effet = (porteur.activeEffects ?? []).find((e) => e.light)!;
-    expect(effet.light!.radiusM, 'la forme PERSISTÉE porte les mètres du folio (LDB 74 l.58)').toBe(20);
+    expect(effet.light!.radiusM, 'la forme PERSISTÉE porte les mètres du folio (LDB 74 l.58)').toBe(lanterne);
     expect((effet.light as unknown as Record<string, unknown>).radiusTiles).toBeUndefined();
   });
   it('le `critTrigger` persisté porte son ENJEU (#1657 B3-1)', () => {

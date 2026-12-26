@@ -28,13 +28,17 @@ const catalogue = catalogueAvec({
   'trappings.json': [
     objet('anneau-de-guerre', { kind: 'si', condition: { kind: 'roundDeCombat' }, alors: {
       kind: 'choix', invite: 'Botte secrète ?',
-      oui: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantTalent', talent: { id: TALENT }, jusquALaFinDuTourDuPorteur: true }] } },
-      non: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } },
+      options: [
+        { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantTalent', talent: { id: TALENT }, jusquALaFinDuTourDuPorteur: true }] } } },
+        { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } },
+      ],
     } }),
     objet('coupe', {
       kind: 'choix', invite: 'Boire cul sec ?',
-      oui: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
-      non: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } },
+      options: [
+        { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } },
+        { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } },
+      ],
     }),
   ],
 });

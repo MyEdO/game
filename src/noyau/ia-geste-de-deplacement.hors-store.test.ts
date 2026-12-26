@@ -47,7 +47,7 @@ const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: Partial<Combat
     id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
-    conditions: [], skills: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
+    conditions: [], skills: [], talents: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
     ...over,
   })) as unknown as Combatant;
 
@@ -164,9 +164,9 @@ describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433
   it('Vol 20, M 4 : les budgets de Course et de Charge sont ceux de M 4 ; le Déplacement, celui du Vol', () => {
     const marcheur = heroAuTour(null);
     const mpt = sceneMetresPerTile(g().scene);
-    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
+    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, null, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
     const volant = heroAuTour(20);
-    expect({ charge: budgetDeCharge(g().battle!, volant, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
+    expect({ charge: budgetDeCharge(g().battle!, volant, null, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
     expect(mountMovement(g().battle!, volant, mpt), 'Vol 20 m : 10 cases de Déplacement').toBe(20 / mpt);
   });
 

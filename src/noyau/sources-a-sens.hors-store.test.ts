@@ -166,7 +166,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });
     let tir: ReturnType<typeof resolveAttack>;
     try { tir = resolveAttack(get, tireur, cible, ARC_4E, jeterLeD100)!; } finally { poserBattleRng(rng); }
-    const vue = victimeEnVue(get, tireur, cible, ARC_4E, {}, tir!.res);
+    const vue = victimeEnVue(get(), tireur, cible, ARC_4E, {}, tir!.res);
     if (vue.eligibles) throw new Error('un seul engagé, aucun dé');
     expect(vue.victime.id).toBe('allie');
     expect(vue.lance.attackerDetail, 'cible 45 + 20 : 55 touche à +1 DR, −1 DR du Voile').toMatchObject({ roll: 55, target: 65, success: true, sl: 0 });

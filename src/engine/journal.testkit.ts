@@ -72,6 +72,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'dePose': return e.nom ?? '';
+    case 'tirages': return [e.qui ?? '', ...e.entrees.map(texteOuNomDe)].filter(Boolean).join(' ');
     case 'lotDeDes': return e.libelle;
     case 'testDEquipage': return e.libelle;
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
@@ -88,6 +89,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
+    case 'sommeilDeRune': return e.objet;
     case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
@@ -111,7 +113,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
         case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';
-        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
+        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': case 'prisme': return '';
         default: { const jamais: never = j; return jamais; }
       }
     }
@@ -134,7 +136,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         default: { const jamais: never = c; return jamais; }
       }
     }
-    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
+    case 'piste': return e.piste.genre === 'oui-dire' ? ('site' in e.piste.sujet ? e.piste.sujet.site.nom : 'garnison' in e.piste.sujet ? e.piste.sujet.garnison.nom : e.piste.sujet.objet.nom) : e.piste.genre === 'rumeur-dementie' ? e.piste.site.nom : e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
   }
 }
 

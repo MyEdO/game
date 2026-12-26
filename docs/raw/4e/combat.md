@@ -34,6 +34,7 @@
 - [Armes de corps à corps (LDB) : groupes et tables](#armes-de-corps-à-corps-ldb--groupes-et-tables)
 - [Armes à distance et munitions (LDB) : groupes et tables](#armes-à-distance-et-munitions-ldb--groupes-et-tables)
 - [Portée, Allonge et dégradation des armes](#portée-allonge-et-dégradation-des-armes)
+- [Dégâts d'arme (détérioration et réparation)](#dégâts-darme-détérioration-et-réparation)
 - [Atouts et Défauts d'arme](#atouts-et-défauts-darme)
 - [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation)
 - [Armures d'Archives III (ADE3 22-27)](#armures-darchives-iii-ade3-22-27)
@@ -48,6 +49,7 @@
 - [Trait Nuée](#trait-nuée)
 - [AA : système alternatif de Blessures et Critiques](#aa--système-alternatif-de-blessures-et-critiques)
 - [AA : État Hémorragique et nouveaux Atouts/Défauts](#aa--état-hémorragique-et-nouveaux-atoutsdéfauts)
+- [Bouclier et pavois (AA)](#bouclier-et-pavois-aa)
 - [AA : armes de mêlée — tables et règles spéciales](#aa--armes-de-mêlée--tables-et-règles-spéciales)
 - [AA : armes à poudre à canon et munitions — tables](#aa--armes-à-poudre-à-canon-et-munitions--tables)
 - [AA : Combat Monté étendu et dressage](#aa--combat-monté-étendu-et-dressage)
@@ -69,10 +71,49 @@
 - MDG : Collisions, Indice de Collision et béliers
 - MDG : Artillerie navale — pièces, portées, recharge et munitions
 - MDG : nouveaux Atouts et Défauts d'arme (Arme d'équipe, Tir de zone)
+- [Se battre en char — SWC 05](#se-battre-en-char--swc-05)
+- [Artillerie naine — DPG 27](#artillerie-naine--dpg-27)
+- [Tank à vapeur — EW 16 à 20](#tank-à-vapeur--ew-16-à-20)
+- [Une réserve d'Avantages pour un groupe — GMB 19](#une-réserve-davantages-pour-un-groupe--gmb-19)
+- [Armes à plusieurs effets — AA 08](#armes-à-plusieurs-effets--aa-08)
 
 ---
 
 ## Structure du Round et ordre d'Initiative
+
+### Règle
+
+#### Un combat › Le déroulement
+
+1. **Qui est surpris ?** Le MJ le décide, en général au premier Round seulement. (LDB 13 l.21)
+2. **Le Round commence** : ce qui arrive « au début du Round » arrive maintenant. (LDB 13 l.22)
+3. **Chacun joue son Tour**, dans l'ordre d'Initiative : un Mouvement et une Action. (LDB 13 l.23)
+4. **Le Round finit** quand tous ont joué : ce qui arrive « à la fin du Round » arrive maintenant. (LDB 13 l.24)
+5. **Un nouveau Round commence**, sans surprise cette fois, jusqu'à ce qu'un camp fuie ou soit vaincu. (LDB 13 l.19, LDB 13 l.25)
+
+**Un Round** dure quelques secondes. Le MJ peut en décider autrement. (LDB 13 l.13)
+
+#### Un combat › Qui joue en premier
+
+- **La plus haute Initiative d'abord**, à chaque Round. (LDB 13 l.29)
+- **À égalité** : la plus haute Agilité. Encore à égalité : un Test opposé d'Agilité. (LDB 13 l.31)
+- **Certains Talents** changent cet ordre. (LDB 13 l.31)
+
+#### Un combat › Tirer l'Initiative au sort
+
+**Au choix**, à la place de l'ordre fixe : (LDB 13 l.37)
+
+- un Test d'Initiative, et on compare les DR ; (LDB 13 l.39)
+- 1d10 + ton Initiative ; (LDB 13 l.40)
+- 1d10 + tes Bonus d'Agilité et d'Initiative. (LDB 13 l.41)
+
+**Lance une fois pour tout le combat**, ou à chaque Round. (LDB 13 l.43)
+
+#### Un combat › Hors combat
+
+**Le MJ peut compter en Rounds** quand le temps presse, par exemple pour un Test étendu : un Test par Round. (LDB 13 l.47)
+
+### Preuves
 
 En Combat, le temps est découpé pour gérer le timing des actions opposées. Trois unités structurent ce découpage (`LDB 13 l.11-15`) :
 
@@ -153,6 +194,26 @@ Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il 
 
 ## Surprise
 
+### Règle
+
+#### La Surprise › Surprendre l'ennemi
+
+- **En te cachant** : un Test de Discrétion. (LDB 13 l.53)
+- **En attaquant** par derrière, dans le noir, dans le brouillard ou d'en haut. (LDB 13 l.56)
+- **Pendant une distraction** : une détonation, une rixe, un sermon. (LDB 13 l.57)
+- **Quand il ne se méfie pas du tout** : il est surpris d'office. (LDB 13 l.58)
+- **Autrement** : le MJ a le dernier mot. (LDB 13 l.59)
+
+#### La Surprise › Repérer l'embuscade
+
+1. **S'il y a une chance de la voir**, faites un Test opposé de Discrétion et de Perception : la plus faible Discrétion de l'embuscade contre chaque guetteur. (LDB 13 l.67)
+2. **Chaque guetteur battu est *Surpris*.** (LDB 13 l.67)
+3. **S'il n'y a aucune chance de la voir**, certains Talents évitent encore la Surprise, comme *Vigilance*. (LDB 13 l.63, LDB 13 l.65)
+
+**Un point de Détermination** t'enlève l'État *Surpris*. (LDB 13 l.71)
+
+### Preuves
+
 La **Surprise** représente le fait de prendre un adversaire au dépourvu au tout début d'un combat : elle confère « un énorme avantage » au camp embusqué. Le MJ décide, à l'**étape 1 du Résumé d'un Combat** (« Déterminer la Surprise »), si certains Personnages sont *surpris*. **Cela ne se produit normalement que lors du premier Round de combat** (`LDB 13 l.21`).
 
 ### Conditions qui peuvent accorder la Surprise (LDB 13 l.51-59)
@@ -219,6 +280,28 @@ L'État *Surpris* signifie : « Vous avez été pris au dépourvu et vous n'ête
 
 ## Action, Mouvement et options du Tour
 
+### Règle
+
+#### Ton Tour › Un Mouvement et une Action
+
+- **Dans l'ordre que tu veux.** (LDB 13 l.79)
+- **Tu peux te passer de l'un ou de l'autre**, mais il est perdu jusqu'au Round suivant. (LDB 13 l.79)
+- **Une Action** : tout ce qui tient dans un Round. Le MJ dit s'il faut un Test, et lequel. (LDB 13 l.94, LDB 13 l.96)
+- **Un saut ou une escalade qui demande un Test** prend aussi ton Action. (LDB 13 l.88)
+- **Sans précision**, un Test de combat est Intermédiaire (+0). (LDB 13 l.118)
+
+#### Ton Tour › Les actions gratuites
+
+- **Dégainer, boire une potion** : elles ne prennent pas ton Action. Le MJ décide de ce qui en est une. (LDB 13 l.106)
+- **S'il faut un Test**, ce n'en est pas une. (LDB 13 l.106)
+- ***Engagé***, tu peux perdre celles qui demandent de la concentration ou t'exposent. (LDB 13 l.106)
+
+#### Ton Tour › Sur la Défensive <!-- option: Sur la Défensive -->
+
+**Prends ton Action et choisis une Compétence** pour te défendre : parer, esquiver, dissiper. Tu as +20 aux Tests de défense jusqu'au début de ton prochain Tour. (LDB 13 l.110)
+
+### Preuves
+
 Lorsqu'un combat débute, le temps se découpe en **Rounds**, eux-mêmes subdivisés en **Tours** : « Au cours d'un Round, chaque combattant a un tour pour effectuer une Action et un Mouvement. » Chaque combattant joue son tour dans l'**ordre d'Initiative**, de la valeur la plus élevée à la plus basse (`LDB 13 l.14-15`). Ce topic décrit ce qu'un combattant peut faire pendant *son* tour : son Mouvement, son Action, les Actions Gratuites, l'option « Sur la Défensive », et la difficulté supposée par défaut.
 
 ### Une Action et un Mouvement, dans l'ordre voulu
@@ -264,7 +347,7 @@ Si vous êtes *Engagé* et ne souhaitez plus échanger de coups, deux options po
 
 Certains actes ne comptent **pas** comme votre Action du Round — « dégainer votre arme ou boire une potion, par exemple. » **C'est le MJ qui décide** de ce qui coûte une Action et de ce qui est gratuit. Règle générale : « si un acte nécessite un Test, c'est que c'est une Action plutôt qu'une Action gratuite. » Être *Engagé* peut **interdire** une Action gratuite « qui nécessite une certaine concentration ou qui pourrait octroyer un bonus à l'ennemi qui vous attaque » (`LDB 13 l.106-107`).
 
-Arbitrage utilisateur (#3595, 2026-11-07) : le critère du livre tranche les pièces d'artillerie. Prendre et quitter une pièce sont des Actions gratuites, *Engagé* compris (`servirLePoste`, `quitterLePoste`, et le tour de l'IA) ; la recharge d'une pièce coûte l'Action de son chef comme celle d'une arme portée (`rechargerLArme`, `MDG 12 l.462` pour le Soutien de l'équipage).
+Arbitrage utilisateur (#3595, 2026-11-07) : le critère du livre tranche les pièces d'artillerie. Prendre et quitter une pièce sont des Actions gratuites, *Engagé* compris (`servirLePoste`, `quitterLePoste`, et le tour de l'IA) ; la recharge d'une pièce coûte l'Action de son chef comme celle d'une arme portée (`rechargerLArme`, `MDG 12 l.464` pour le Soutien de l'équipage).
 
 ### Option : Sur la Défensive
 
@@ -304,6 +387,69 @@ Pour votre **Action**, vous pouvez vous mettre **Sur la Défensive** : choisisse
 ---
 
 ## Résolution d'une attaque : les 4 étapes
+
+### Règle
+
+#### Au corps à corps › Toucher au corps à corps
+
+**Il te faut.** Une arme prête, et être Engagé avec la cible ou pouvoir la Charger. (LDB 13 l.114)
+
+**Attaquer.** Test opposé : ton Corps à corps contre son Corps à corps ou son Esquive. Le plus haut DR l'emporte ; à égalité, la plus haute Compétence. Le vainqueur gagne +1 Avantage. (LDB 13 l.123, LDB 13 l.167, LDB 12 l.160)
+
+**Te défendre autrement.** Si le MJ l'accepte, avec Intimidation, Charme, Commandement ou une autre Compétence, mais sans pouvoir porter de Coup critique. (LDB 13 l.167)
+
+**Engagé.** Tu l'es avec qui tu attaques ou qui t'attaque au corps à corps. Un Round complet sans vous attaquer, et vous ne l'êtes plus. (LDB 13 l.171)
+
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215) <!-- id: avantage-bonus -->
+
+#### Quand ça touche › Où ça touche
+
+Inverse les chiffres de ton jet : 23 devient 32, le bras droit. (LDB 13 l.133)
+
+| 1d100 | Résultat |
+|---|---|
+| 01-09 | tête |
+| 10-24 | bras gauche |
+| 25-44 | bras droit |
+| 45-79 | corps |
+| 80-89 | jambe gauche |
+| 90-00 | jambe droite |
+
+(LDB 13 l.133)
+
+Un adversaire en selle ou une créature d'une autre forme a son propre tableau. (LDB 13 l.135)
+
+#### Quand ça touche › Dégâts
+
+**Blessures perdues.** Dégâts de l'arme + DR − Bonus d'Endurance − armure à cet endroit. Toujours 1 au minimum. Au corps à corps, le DR est l'écart entre les deux jets ; à distance, celui de ton tir. (LDB 13 l.151, LDB 13 l.159)
+
+**Plus de Blessures qu'il n'en reste.** La cible subit une Blessure critique et tombe À Terre. (LDB 13 l.161)
+
+#### Quand ça touche › Un double aux dés
+
+**Double réussi.** Coup critique : une Blessure critique tout de suite, en plus des Dégâts. Vaut aussi pour le défenseur. (LDB 14 l.3)
+
+**Double raté.** Maladresse : lance 1d100 sur le Tableau des Oups ! (LDB 14 l.19)
+
+#### Quand ça touche › Une cible sans défense
+
+**Cible endormie ou inconsciente.** Au corps à corps, tu touches sans lancer. (LDB 14 l.102)
+
+#### Au corps à corps › Sans la bonne Compétence de mêlée
+
+**Attaque avec ta Capacité de Combat.** L'arme garde ses Défauts et perd ses Atouts. (LDB 62 l.139)
+
+- **Fléau** : il devient Dangereux. (LDB 62 l.147)
+- **Arme de cavalerie, à pied** : à deux mains, elle se manie comme une arme à deux mains. (LDB 62 l.143)
+
+#### Au corps à corps › Allonge
+
+**Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (LDB 62 l.163, LDB 62 l.164)
+
+- **Ton arme est plus longue** : il a −10 pour te toucher. (LDB 62 l.172) <!-- option: Longueur d'arme et combat au contact -->
+- **Entrer au contact** : ton Action, un Test opposé de Corps à corps. Le vainqueur choisit si vous combattez au contact. Toute arme plus longue que Courte n'y est plus qu'une arme improvisée. (LDB 62 l.176) <!-- option: Longueur d'arme et combat au contact -->
+
+### Preuves
 
 Attaquer est l'une des Actions les plus fréquentes en combat. **Pour une attaque à distance**, l'arme doit être à la bonne portée et la cible dans la Ligne de Vue. **Pour une attaque de Corps à corps**, il faut pouvoir charger ou être déjà *Engagé* avec la cible, une arme prête en main (`LDB 13 l.113-114`). En l'absence d'indication contraire, toute Difficulté de Combat est supposée **Intermédiaire (+0)** (`LDB 13 l.117-118`).
 
@@ -378,44 +524,6 @@ Trois précisions s'ajoutent à l'étape 1 quand on tire (`LDB 14 l.37-53`, suit
 
 Les Tests de Capacité de Combat **contre une cible endormie, inconsciente ou sans défense sont automatiquement des succès** (`LDB 14 l.134-135`).
 
-### Difficultés de Combat (modificateurs)
-
-Les Tests de Combat se modifient comme les autres Tests. Tableau des modificateurs les plus courants :
-
-| Difficulté | Mod. | Exemples |
-|---|---|---|
-| Très Facile | +60 | Tirer sur une cible monstrueuse (Taille géant) ; tirer dans une foule (13+ cibles) ; tirer sur une cible à Distance Bout Portant (p.297) ; tirer sur une cible énorme (Taille griffon) |
-| Facile | +40 | Attaquer en surnombre, 3 contre 1 ; tirer sur un groupe important (7-12 cibles) ; tirer sur une cible grande (Taille ogre) ; tirer à Distance Courte (< la moitié de la portée) ; tirer sur un petit groupe (3-6 cibles) |
-| Accessible | +20 | Tirer alors que vous avez passé votre dernière action à viser (pas de Test pour viser) ; attaquer un adversaire *Engagé* dans le dos ou sur les côtés ; attaquer en surnombre, 2 contre 1 ; attaquer une cible *À Terre* |
-| Intermédiaire | +0 | Une attaque standard ; tirer sur une cible normale (Taille humain) |
-| Complexe | -10 | Attaquer alors que vous êtes *À Terre* ou en-dessous de votre cible ; attaquer dans la boue, sous la pluie battante ou sur terrain difficile ; tirer à Distance Longue (jusqu'à 2× la portée) ; tirer pendant un Round où vous utilisez aussi votre Mouvement ; tirer sur une petite cible (Taille enfant) ; cible sous couverture imparfaite (haie) ; attaque visant une Localisation particulière (sur un succès, vous touchez l'endroit désiré) ; combat en espace clos avec une arme à l'Allonge supérieure à Moyenne ; cible dissimulée par brouillard/brume/obscurité |
-| Difficile | -20 | Attaquer sous la mousson, ouragan, blizzard ou climat extrême ; esquiver alors que vous êtes *À Terre* ou sur une monture (p.163) ; attaquer avec votre main secondaire ; combat rapproché dans le noir ; tirer sur une cible très petite (Taille chat) ; cible sous couverture moyenne (barrière en bois) ; attaquer/esquiver dans la neige profonde, l'eau ou terrain difficile ; tirer sur une cible minuscule (Taille souris) |
-| Très Difficile | -30 | Tirer à Distance Extrême (jusqu'à 3× la portée) ; tirer dans l'obscurité ; cible en couverture totale (mur de pierre) |
-
-— `LDB 14 l.65-115` (Difficulté de Combat)
-
-**Combiner les difficultés** : sommez les modificateurs **sans dépasser ±60** (et **Très Difficile -30** pour les pénalités cumulées) ; une pénalité et un bonus simultanés se somment algébriquement. Exemple : brouillard (-20) + Localisation précise (-20) = -40 → plafonné à **Très Difficile (-30)** ; neige profonde (-30) + cible *À Terre* (+20) = **Difficile (-10)** (`LDB 14 l.91-94`).
-
-### Tableau des Tailles (modificateur au toucher à distance)
-
-| Taille | Hauteur ou longueur | Exemples | Mod. |
-|---|---|---|---|
-| Minuscule | Moins de 30 cm | Papillon, souris, pigeon | -30 |
-| Très Petite | Jusqu'à 60 cm | Chat, faucon, bébé humain | -20 |
-| Petite | Jusqu'à 1,20 m | Rat géant, halfling, enfant humain | -10 |
-| Moyenne | Jusqu'à 2,10 m | Nain, elfe, humain | 0 |
-| Grande | Jusqu'à 3,65 m | Cheval, ogre, troll | +20 |
-| Énorme | Jusqu'à 6 m | Griffon, vouivre, manticore | +40 |
-| Monstrueuse | + de 6 m | Dragon, géant, Prince démon | +60 |
-
-— `LDB 14 l.118-131` (Taille). Si le bonus de taille fait toucher alors que le Test aurait échoué, vous réussissez avec **0 DR** (`LDB 14 l.120`).
-
-### Supériorité numérique
-
-À **2 contre 1** : **+20** au toucher en Corps à corps. À **3 contre 1** : **+40**. De plus, à la fin de chaque Round, tout adversaire surpassé en nombre **perd 1 Avantage** (`LDB 14 l.110`).
-
-> « La supériorité numérique est en générale déterminée par le nombre de Personnages *Engagés* avec d'autres ; s'il y a le moindre doute, le MJ décide qui des deux camps est en supériorité numérique. » — `LDB 14 l.110`
-
 ### Application aux portes / objets résistants
 
 Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (Bagarre)** ou de Corps à corps avec une **arme appropriée** (hache, marteau). **Le DR obtenu est ajouté au Bonus de Force ; le total est infligé à l'objet. Si une arme est utilisée, on n'ajoute que la moitié des dégâts de l'arme.** L'objet est défini par son **Bonus d'Endurance (BE)** et ses **Blessures (B)**. Contre les objets inanimés, la règle du **minimum 1 Blessure ne s'applique pas** (`EDO 11 l.89-95`). Notation abrégée d'une porte verrouillée : **(D −10, DR 2 ; FT 6, B 15)** = serrure Complexe (−10) demandant 2 DR à crocheter, porte de Bonus d'Endurance 6 et 15 Blessures (`EDO 11 l.86-101`).
@@ -430,10 +538,7 @@ Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (
 - `LDB 13 l.170-171` — État *Engagé* : entré en attaquant/étant attaqué en mêlée ; cesse si on n'attaque pas l'autre pendant un Round complet.
 - `LDB 13 l.174-175` — DR en combat (usage spécifique) : DR → Dégâts (pas de Tableau des Résultats), Tests de Combat génèrent Critiques/Maladresses.
 - `LDB 14 l.37-53` — Détails Combat à Distance : pas d'opposition CC sauf talent/bouclier large (p.298) ; Esquive possible si à bout portant (p.297) ; tir impossible en étant Engagé sauf trait Pistolet ; si on tire en étant Engagé avec la cible, elle s'oppose avec n'importe quelle Compétence Corps à corps.
-- `LDB 14 l.65-115` — Tableau des Difficultés de Combat (verbatim) + combinaison (l.95-96, plafond ±60 / -30).
-- `LDB 14 l.120, l.108-110` — Bonus de taille fait toucher → 0 DR ; supériorité numérique +20 / +40 et perte d'Avantage des surpassés.
 - `LDB 14 l.100-102` — Cible sans défense (endormie/inconsciente/sans défense) = touche automatique.
-- `LDB 14 l.118-131` — Tableau des Tailles (verbatim).
 - `LDB 16 l.15-17` — État *À Terre* dans la liste des États (référence d'application de l'étape 4) ; États ne se cumulent pas (pénalité la plus forte).
 - `EDO 11 l.86-101` — Portes/objets : Test CC (Bagarre) ou arme appropriée, DR + BF en dégâts (moitié des dégâts d'arme si arme), objet = (BE, B), pas de minimum 1 Blessure sur l'inanimé, notation abrégée (D, DR ; FT, B).
 
@@ -500,6 +605,29 @@ Ce tableau est celui des cibles à **forme humanoïde** (bipède). Les créature
 
 ## Critiques et Frappe Mortelle
 
+### Règle
+
+#### Coup critique › Un double réussi
+
+- **Un double réussi** à un Test de Corps à corps ou de Projectiles, en attaque comme en défense. (LDB 13 l.183, LDB 14 l.3)
+- **Avec une arme Empaleuse** : aussi 10, 20, 30 et ainsi de suite, si le Test est réussi. (LDB 62 l.248)
+
+#### Coup critique › Ce qui se passe
+
+1. **Tire l'endroit** : 1d100 sur le tableau « Où ça touche », sans inverser ton jet. Les Dégâts du coup vont au même endroit. (LDB 18 l.53, LDB 18 l.55)
+2. **Tire la Blessure critique** : 1d100 sur le Tableau des Critiques de cet endroit. (LDB 18 l.53)
+3. **La cible perd les Points de Blessure écrits**, sans compter ni Bonus d'Endurance ni armure, et subit les effets écrits. (LDB 18 l.53)
+
+Le DR et le vainqueur du Test opposé ne changent pas. (LDB 14 l.3)
+
+#### Coup critique › Frappe mortelle <!-- option: Frappe mortelle -->
+
+**Tu tues un adversaire** d'un seul coup au corps à corps : prends sa place et attaque un autre adversaire. Autant de fois que ton Bonus de Capacité de Combat. (LDB 14 l.9)
+
+**Une créature plus grande** peut le faire à chaque coup réussi, même si sa cible survit. (LDB 85 l.362)
+
+### Preuves
+
 Un **Coup Critique** représente le coup extraordinaire dans le feu du combat. Cette entrée couvre uniquement **comment un Critique se déclenche, son effet immédiat, et l'option de balayage « Frappe Mortelle »**. Le détail des séquelles (Tableaux des Critiques ligne par ligne, fractures, déchirures, amputations) relève de l'entrée *Blessures critiques (Tableaux)* / *Traumatisme* ; seuls les éléments mécaniques nécessaires à comprendre le déclenchement et la résolution sont transcrits ici (avec les en-têtes des tables et l'intégralité des tables alternatives d'*Aux Armes*, qui sont la donnée additive autorisée).
 
 ### 1. Déclenchement d'un Critique (LDB 13)
@@ -535,7 +663,7 @@ Procédure exacte :
 5. Un résultat de **00** sur un **Tableau des Critiques** = **coup mortel** (Décapitation / Éventré / Démembrement brutal / Bassin fracassé selon la zone).
 6. Pour finir, les Dégâts non critiques de l'attaque utilisent **la nouvelle localisation** déterminée par la Blessure critique (`LDB 18 l.55`).
 
-- **`ldb` — Coup Critique qui dépasse.** Un Coup Critique dont le coup dépasse aussi les PB restants inflige **deux** Blessures critiques, toutes deux à la Localisation du Coup Critique : la première au d100 nu, la seconde (le dépassement) avec le modificateur d'overkill du point 4 ; chacune se dévie séparément (`LDB 14 l.3`, `LDB 13 l.161`, `LDB 18 l.53`, `l.55`, `l.17`, `LDB 63 l.30` ; arbitrage #1595 c.6220635824). `LDB 18 l.23` n'y sert PAS d'appui. En `aa`, une seule Blessure critique par coup (`AA 07 l.36`).
+- **Coup Critique qui dépasse.** Un Coup Critique dont le coup dépasse aussi les PB restants inflige **deux** Blessures critiques, toutes deux à la Localisation du Coup Critique : la première au d100 nu, la seconde (le dépassement) avec le modificateur d'overkill du point 4 ; chacune se dévie séparément (`LDB 14 l.3`, `LDB 13 l.161`, `LDB 18 l.53`, `l.55`, `l.17`, `LDB 63 l.30` ; arbitrage #1595 c.6220635824). `LDB 18 l.23` n'y sert PAS d'appui. En `aa`, une seule Blessure critique par coup (`AA 07 l.36`).
 - **Mort subite.** Un figurant soumis à la Mort subite ne reçoit **aucune** Blessure critique : le coup qui dépasse ses PB déclenche l'issue de la Mort subite (`LDB 18 l.44` ; `AA 07 l.65` ; #1595 c.6219992594).
 
 **Tableau de Localisation (1ᵉʳ d100, forme humanoïde)** — `LDB 13 l.137-145` :
@@ -661,7 +789,7 @@ Conditions et limites :
 - **Mêlée uniquement** ; il faut **tuer la cible en un seul coup**.
 - On se déplace **sur la case** de l'adversaire tué, puis on attaque **un autre** adversaire. L’attaque suit la portée ordinaire de mêlée depuis cette case. Avec une arme prête, l’Allonge **Très longue** permet d’Engager à 4 m et l’Allonge **Considérable** à 6 m (`LDB 13 l.114`, `LDB 62 l.163-164`).
 - Nombre maximum d'enchaînements = **Bonus de Capacité de Combat (BCC)** de l'attaquant.
-- **Exception « grandes créatures »** : certaines créatures de grande Taille activent Frappe Mortelle **sans avoir à tuer** — il leur suffit de **toucher** un adversaire sans le tuer pour se déplacer dans sa zone et frapper une autre cible le même Round. Confirmé par un statbloc :
+- **Exception « grandes créatures »** : certaines créatures de grande Taille activent Frappe Mortelle **sans avoir à tuer** — il leur suffit de **toucher** un adversaire sans le tuer pour se déplacer dans sa zone et frapper une autre cible le même Round. Le basilic en donne l'exemple :
 
 > « Frappe mortelle (WFJDR, page 160). En raison de sa taille, le basilic peut se déplacer dans la zone d'un adversaire qu'il a touché, mais n'a pas réussi à tuer, puis attaquer immédiatement une autre cible dans le même Round. » — `AU1 04 l.18`
 
@@ -675,7 +803,7 @@ Une Blessure critique frappant une localisation **protégée par une armure** pe
 
 - **La Blessure supplémentaire est un recompte, pas un +1 fixe** (#1595 c.6231943159) : les Blessures normales du même coup se relisent à PA−n (« vos PA sont à présent réduits de 1 Point » — `LDB 63 l.32`). Le « probablement » tient au plancher (« Si le résultat est de 0 ou moins, votre adversaire a évité le pire de l'attaque et ne perd qu'un seul Point de Blessure. » — `LDB 13 l.159`) et aux PA que ce coup ignore déjà (Partielle, Points faibles, sort qui ignore les PA, pièce déjà à 0 PA) : retirer 1 PA n'y change alors rien.
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** (Cieux, Métal, Ombres) : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17). Aucun texte ne dit si sa Blessure critique se dévie. Lecture retenue : la Déviation se lit sur la pièce, « **Emplacement :** la Localisation que l'Armure protège. » (`LDB 63 l.13`), « une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`), et une pièce qui n'absorbe rien s'endommage encore : « Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » (`LDB 63 l.21`). La lecture contraire est citable : « car le coup est absorbé par votre armure à présent endommagée » (`LDB 63 l.32`) ; « L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » (`ADE II 04 l.349`). Le livre écrit ses exclusions ailleurs : « Ce PA ne peut pas être utilisé pour la Déviation Critique. » (`EDO 11 l.196`) ; Impénétrable, « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » (`LDB 63 l.78`). Blessure supplémentaire : 0, les PA ne comptant pas dans le coup ; Métal : [magie.md § Domaine du Métal](magie.md#domaine-du-métal-chamon--vent-doré).
-- **Plusieurs Déviations sur le même coup** : une Déviation par Blessure critique, une à la fois, chacune retirant 1 PA (« Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19`) ; les Blessures normales se relisent à PA−n (#1595 c.6231943159). Sans objet en `aa` (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 07 l.42`).
+- **Plusieurs Déviations sur le même coup** : une Déviation par Blessure critique, une à la fois, chacune retirant 1 PA (« Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19`) ; les Blessures normales se relisent à PA−n (#1595 c.6231943159). Sans objet avec les tables d'*Aux Armes* (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 07 l.42`).
 
 - **Ce que la Déviation efface** : la Blessure critique et ses effets (« dans le but d'ignorer la Blessure Critique » — `LDB 63 l.30` ; « mais vous évitez les effets de la Blessure Critique, car le coup est absorbé par votre armure à présent endommagée » — `LDB 63 l.32`). Le texte n'efface ni le Critique **obtenu** par l'attaquant (son double réussi, `LDB 13 l.183`) ni le lancer fait : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
 - **Silence du texte** : `LDB 63 l.30` ne place pas le moment du choix par rapport au d100 du Tableau des Critiques (avant ou après ce jet). Il suppose la Localisation connue (« une attaque visant un emplacement protégé par une armure » — `LDB 63 l.30`), donc la procédure du Coup Critique entamée (`LDB 18 l.53`), dont le second d100 est le lancer du tableau.
@@ -731,6 +859,32 @@ Ces tables **remplacent** celles du LDB. Les **quatre tableaux complets** (Tête
 
 ## Maladresses, Oups ! et Incident de Tir
 
+### Règle
+
+#### Maladresse › Un double raté
+
+**Un double raté** à un Test de combat. Dans un Test opposé, tu peux gagner l'échange et subir quand même ta Maladresse. (LDB 14 l.13, LDB 14 l.19)
+
+#### Maladresse › Tableau des Oups !
+
+| 1d100 | Ce qui t'arrive |
+|---|---|
+| 01-20 | **Tu te blesses.** Tu perds 1 Blessure, sans compter ni Bonus d'Endurance ni armure. |
+| 21-40 | **Ton arme s'abîme** et subit 1 Dégât. Au prochain Round, tu agis en dernier. |
+| 41-60 | **Tu es mal placé.** −10 à ton Action au prochain Round. |
+| 61-70 | **Tu trébuches.** Tu perds ton prochain Mouvement. |
+| 71-80 | **Tu lâches prise.** Tu perds ta prochaine Action. |
+| 81-90 | **Tu te tords la cheville.** Déchirure musculaire (Mineure), qui compte comme une Blessure critique. |
+| 91-00 | **Tu touches un allié** à portée, au hasard. Le chiffre des unités de ton jet donne le DR. Sans allié à portée, tu te frappes : tu es Sonné. |
+
+(LDB 14 l.24-30)
+
+#### Maladresse › Incident de tir
+
+**Maladresse et nombre pair** avec une arme à poudre noire, mécanique ou explosive : elle explose dans ta main. Tu subis tous ses Dégâts au bras principal, le chiffre des unités de ton jet donne le DR, et l'arme est détruite. (LDB 14 l.34)
+
+### Preuves
+
 ### Définition d'une Maladresse
 
 Une **Maladresse** est l'inverse exact d'un **Critique** : *tout Test de combat (Corps à corps ou Projectiles) qui est un **échec** et dont le résultat du d100 est un **double** est une Maladresse*. Les doubles sont `11, 22, 33, 44, 55, 66, 77, 88, 99` et `00` (= 100). Quand cela arrive, « quelque chose de très déplaisant vient de se produire » : dans la plupart des cas on consulte le **Tableau des Oups !**, sauf cas particuliers (armes à Poudre noire / mécaniques / explosives → **Incident de Tir**).
@@ -749,7 +903,7 @@ En combat de Corps à corps, le « Lancer pour Toucher » est un **Test opposé*
 
 ### Tableau des Oups ! (d100)
 
-On lance 1d100 et on applique le résultat suivant — table reproduite verbatim :
+On lance 1d100 et on applique le résultat suivant :
 
 | Lancer | Résultat |
 |---|---|
@@ -813,6 +967,103 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 ---
 
 ## Combat à Distance : restrictions et règles de tir
+
+### Règle
+
+#### À distance › Toucher à distance
+
+**Il te faut.** Une cible à portée de ton arme, et que tu vois. (LDB 13 l.114)
+
+**Tirer.** Test de Projectiles. Réussi, tu touches et gagnes +1 Avantage ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, avec un bouclier assez large, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (LDB 13 l.125, LDB 14 l.40, LDB 14 l.44)
+
+**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (LDB 14 l.41)
+
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215) <!-- id: avantage-bonus -->
+
+#### À distance › Bonus et malus à distance
+
+Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
+
+- **+60** : cible Monstrueuse (géant). (LDB 14 l.52)
+- **+60** : foule de treize ou plus. (LDB 14 l.53)
+- **+40** : bout portant. (LDB 14 l.54)
+- **+40** : cible Énorme (griffon). (LDB 14 l.55)
+- **+40** : groupe de sept à douze. (LDB 14 l.57)
+- **+20** : portée Courte (moins de la moitié de la portée). (LDB 14 l.59)
+- **+20** : cible Grande (ogre, cheval). (LDB 14 l.58)
+- **+20** : groupe de trois à six. (LDB 14 l.60)
+- **+20** : ton Action précédente a servi à viser. (LDB 14 l.61)
+- **−10** : portée Longue (jusqu'au double). (LDB 14 l.69)
+- **−10** : petite cible (enfant). (LDB 14 l.71)
+- **−10** : derrière une haie. (LDB 14 l.72)
+- **−10** : tu te déplaces dans le même Round. (LDB 14 l.70)
+- **−20** : cible Très Petite (chat). (LDB 14 l.80)
+- **−20** : derrière une barrière en bois. (LDB 14 l.81)
+- **−20** : cachée par le brouillard ou l'obscurité. (LDB 14 l.75)
+- **−20** : tempête. (LDB 14 l.76)
+- **−20** : tu vises une localisation précise. (LDB 14 l.73)
+- **−30** : portée Extrême (jusqu'au triple). (LDB 14 l.84)
+- **−30** : cible Minuscule (souris). (LDB 14 l.83)
+- **−30** : derrière un mur. (LDB 14 l.86)
+- **−30** : tu tires dans l'obscurité. (LDB 14 l.85)
+
+#### À distance › Tirer dans un groupe ou une mêlée
+
+**Tirer dans un groupe.** Le MJ tire au hasard qui est touché. (LDB 14 l.106)
+
+**Touché grâce au seul bonus.** Si seul le bonus de groupe ou de Taille change ton échec en réussite, tu touches avec 0 DR. (LDB 14 l.106, LDB 14 l.120)
+
+**Tirer dans la mêlée** : −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116) <!-- option: Tirer dans la mêlée -->
+
+#### À distance › Portées
+
+La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 62 l.196)
+
+| Portée | Jusqu'à |
+|---|---|
+| Bout portant | Portée ÷ 10 |
+| Courte | Portée ÷ 2 |
+| Moyenne | Portée |
+| Longue | Portée × 2 |
+| Extrême | Portée × 3 |
+
+(LDB 62 l.196, LDB 62 l.200-206)
+
+#### À distance › Recharger
+
+- **Arme avec Recharge** : un Test étendu de Projectiles. L'arme est prête quand tes DR atteignent l'Indice de Recharge. (LDB 62 l.335)
+- **Interrompu** : tu recommences à zéro. (LDB 62 l.335)
+- **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. (LDB 62 l.231)
+- **Talent *Rechargement rapide*** : ajoute son niveau en DR à ces Tests. (LDB 10 l.998)
+
+#### À distance › Sans la bonne Compétence
+
+**Impossible de tirer**, sauf : (LDB 62 l.180)
+
+- **arbalète et armes de lancer** : avec ta Capacité de Tir ; (LDB 62 l.184)
+- **armes d'ingénierie** : avec Projectiles (Poudre noire) ; (LDB 62 l.188)
+- **poudre noire et explosifs** : avec Projectiles (Ingénierie), sans rien perdre. (LDB 62 l.192)
+
+Dans les deux premiers cas, l'arme perd ses Atouts et garde ses Défauts. (LDB 62 l.184, LDB 62 l.188)
+
+#### À distance › Arme de jet qui manque
+
+Lance 1d10. T est la cible. (LDB 14 l.144)
+
+| 1 | 2 | 3 |
+|---|---|---|
+| 4 | T | 5 |
+| 6 | 7 | 8 |
+
+(LDB 14 l.146-149)
+
+- **1 à 8** : elle part dans cette direction, à 2d10 mètres, mais jamais plus loin que la moitié de la distance entre toi et la cible. (LDB 14 l.151)
+- **9** : elle tombe à tes pieds. (LDB 14 l.151)
+- **10** : elle tombe aux pieds de la cible. (LDB 14 l.151)
+
+Sers-t'en chaque fois qu'il faut une direction au hasard. (LDB 14 l.151)
+
+### Preuves
 
 Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - Critiques et Maladresses.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
 
@@ -915,40 +1166,6 @@ La Difficulté d'un tir dépend de la **distance** rapportée à la **Portée mo
 
 — `LDB 62 l.204-215`
 
-### Taille de la cible (modificateur au tir)
-
-La Taille de la cible visée modifie le tir (il est plus facile d'atteindre une porte de grange qu'une pomme). Si le modificateur de Taille permet de toucher alors que le Test aurait dû échouer, on **obtient un succès avec 0 DR**. `LDB 14 l.131`
-
-| Taille | Hauteur ou longueur | Exemples | Mod. |
-|---|---|---|---|
-| Minuscule | Moins de 30 cm | Papillon, souris, pigeon | −30 |
-| Très Petite | Jusqu'à 60 cm | Chat, faucon, bébé humain | −20 |
-| Petite | Jusqu'à 1,20 m | Rat géant, halfling, enfant humain | −10 |
-| Moyenne | Jusqu'à 2,10 m | Nain, elfe, humain | 0 |
-| Grande | Jusqu'à 3,65 m | Cheval, ogre, troll | +20 |
-| Énorme | Jusqu'à 6 m | Griffon, vouivre, manticore | +40 |
-| Monstrueuse | + de 6 m | Dragon, géant, Prince démon | +60 |
-
-— `LDB 14 l.118-131`
-
-### Table « Difficulté de Combat » — lignes liées au tir (verbatim)
-
-La table générale des modificateurs de Combat rassemble plusieurs lignes propres au tir. Extrait des entrées **de tir** :
-
-| Difficulté | Mod. | Exemples de tir |
-|---|---|---|
-| Très Facile | +60 | Tirer sur une cible monstrueuse (Taille géant) ; Tirer dans une foule (13+ cibles) |
-| Facile | +40 | Tirer sur une cible énorme (Taille griffon) ; Tirer sur un groupe important (7-12 cibles) ; Tirer sur une cible grande (Taille ogre) ; Tirer à Distance Courte, à moins de la moitié de la portée de l'arme |
-| Accessible | +20 | Tirer sur un petit groupe (3-6 cibles) ; Tirer alors que vous avez passé votre dernière action à viser (pas de Test exigé pour viser) |
-| Intermédiaire | +0 | Tirer sur une cible normale (Taille humain) |
-| Complexe | −10 | Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme ; Tirer pendant un Round où vous utilisez aussi votre Mouvement ; Tirer sur une petite cible (Taille enfant) ; un tir qui cherche à atteindre une Localisation particulière (sur un succès, vous touchez à l'endroit désiré) ; la cible du tir est dissimulée par le brouillard, la brume ou l'obscurité |
-| Difficile | −20 | Tirer sur une cible très petite (Taille chat) |
-| Très Difficile | −30 | Tirer sur une cible minuscule (Taille souris) ; Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme ; Tirer dans l'obscurité |
-
-— `LDB 14 l.68-113` *(la table mêle Taille et bandes de portée ; ces deux facteurs ont chacun leur propre table dédiée ci-dessus, qui prime en cas de besoin de la valeur exacte)*
-
-**Combiner les Difficultés** : si plusieurs pénalités s'additionnent, on plafonne à **Très Difficile −30** ; si plusieurs bonus s'additionnent, on plafonne à **Très Facile +60** ; pénalité + bonus se somment algébriquement. `LDB 14 l.120-124`
-
 ### Dispersion (armes de jet, sur échec)
 
 Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d10. Un **1 à 8** indique une direction (lancer 2d10 pour la distance en mètres, sans dépasser la moitié de la distance entre le lanceur et la cible) ; un **9** = l'arme atterrit aux pieds du lanceur ; un **10** = aux pieds de la cible. La Dispersion sert chaque fois qu'une direction aléatoire est requise. `LDB 14 l.142-151`
@@ -961,12 +1178,9 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 - `LDB 14 l.43` — **Tir impossible si _Engagé_**, sauf arme à Atout **Pistolet**.
 - `LDB 14 l.53` — Tireur **Engagé** utilisant Projectiles → la cible peut **s'opposer avec n'importe quelle Compétence de Corps à corps**.
 - `LDB 14 l.126-129` — Option **Tirer Dans Un Combat au Corps À Corps** : **−20** pour viser une cible Engagée avec un allié ; si le −20 fait rater un Test sinon réussi → touche un adversaire au hasard de la cible ; sinon renoncer pour +20 à +60 (Tirer dans le tas).
-- `LDB 14 l.131` — Taille de la cible : si le mod permet de toucher alors que le Test aurait raté → succès à **0 DR**.
 - `LDB 14 l.135` — **Cible Sans Défense** (endormie/inconsciente/sans défense) : Test de Capacité de Combat = **succès automatique**.
 - `LDB 14 l.137-138` — **Tirer Dans le Tas** : 3-6 → +20, 7-12 → +40, 13+ → +60 ; touche au hasard ; touche permise par le mod = **0 DR**.
-- `LDB 14 l.118-131` — Table de **Taille** (Minuscule −30 … Monstrueuse +60).
-- `LDB 14 l.68-113` — Table « Difficulté de Combat » (bandes de portée + Taille + couverture/météo).
-- `LDB 14 l.120-124` — Combinaison des Difficultés (plafonds −30 / +60).
+- `LDB 14 l.47-86` — Table « Difficulté de Combat » : bandes de portée.
 - `LDB 14 l.142-151` — Dispersion (armes de jet sur échec).
 - `LDB 62 l.198-206` / `l.208-215` — Calcul des fourchettes de portée + exemples (Arc, Arbalète lourde, Fronde, Pistolet).
 - `LDB 62 l.283-284` — Atout **Pistolet** (tirer en Combat rapproché → autorise le tir en étant Engagé).
@@ -981,11 +1195,34 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 
 ## Difficultés de combat, Taille et Supériorité numérique
 
+### Règle
+
+#### Au corps à corps › Bonus et malus au corps à corps
+
+Sans rien de tout cela, le Test est Intermédiaire (+0). Tout s'additionne, entre −30 et +60. (LDB 13 l.118, LDB 14 l.95, LDB 14 l.96)
+
+- **+40** : vous êtes trois contre un. (LDB 14 l.56)
+- **+20** : vous êtes deux contre un. (LDB 14 l.63)
+- **+20** : tu l'attaques de dos ou de côté. (LDB 14 l.62)
+- **+20** : il est À Terre. (LDB 14 l.64)
+- **−10** : tu es À Terre ou en contrebas. (LDB 14 l.67)
+- **−10** : boue, forte pluie ou terrain difficile. (LDB 14 l.68)
+- **−20** : arme en main secondaire. (LDB 14 l.78)
+- **−20** : endroit étroit, avec une arme plus longue que Moyenne. (LDB 14 l.74)
+- **−20** : tu vises une localisation précise. (LDB 14 l.73)
+- **−20** : noir. (LDB 14 l.79)
+- **−20** : tempête. (LDB 14 l.76)
+- **−30** : neige épaisse ou eau. (LDB 14 l.82)
+
+**En sous-nombre.** À la fin de chaque Round, chaque adversaire en sous-nombre perd 1 Avantage. (LDB 14 l.110) <!-- id: avantage-perdre -->
+
+### Preuves
+
 Comme tous les Tests, les **Tests de Combat** (Corps à corps et Projectiles) peuvent être modifiés pour refléter le terrain, la météo et une foule d'autres facteurs. La **Difficulté par défaut d'un Combat est Intermédiaire (+0)** : si rien n'est précisé, on utilise Intermédiaire. Le MJ décide en dernier ressort de la Difficulté d'un Test ; les exemples ci-dessous servent de guide quand une situation n'est pas listée.
 
 ### Tableau des Difficultés de Combat
 
-Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Très Difficile −30**) regroupe des exemples précis de situations de combat. La table ci-dessous est reproduite intégralement, exemple par exemple.
+Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Très Difficile −30**) regroupe des exemples précis de situations de combat.
 
 | Difficulté | Modificateur | Exemples |
 |---|---|---|
@@ -993,9 +1230,9 @@ Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Tr�
 | **Facile** | **+40** | Tirer sur une cible à Distance Bout Portant. · Tirer sur une cible énorme (Taille griffon). · Attaquer en surnombre un adversaire, à 3 contre 1. · Tirer sur un groupe important (7-12 cibles). |
 | **Accessible** | **+20** | Tirer sur une cible grande (Taille ogre). · Tirer à Distance Courte, à moins de la moitié de la portée de l'arme. · Tirer sur un petit groupe (3-6 cibles). · Tirer alors que vous avez passé votre dernière action à viser (pas de Test exigé pour viser). · Attaquer un adversaire _Engagé_ dans le dos ou sur les côtés. · Attaquer en surnombre un adversaire, à 2 contre 1. · Attaquer une cible _À Terre_. |
 | **Intermédiaire** | **+0** | Une attaque standard. · Tirer sur une cible normale (Taille humain). |
-| **Complexe** | **−10** | Attaquer alors que vous êtes _À Terre_ ou en-dessous de votre cible. · Attaquer alors que vous êtes dans la boue, sous la pluie battante ou sur un terrain difficile. · Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme. · Tirer pendant un Round où vous utilisez aussi votre Mouvement. · Tirer sur une petite cible (Taille enfant). · La cible est sous couverture imparfaite (derrière une haie, par exemple). · Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous touchez à l'endroit désiré. · Combat dans un espace clos avec une arme à l'Allonge Supérieure à Moyenne. |
-| **Difficile** | **−20** | La cible du tir est dissimulée par le brouillard, la brume ou l'obscurité. · Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique extrême. · Esquiver alors que vous êtes _À Terre_ ou sur une monture. · Attaquer avec votre main secondaire. · Combat rapproché dans le noir. · Tirer sur une cible très petite (Taille chat). · Cible protégée par une couverture moyenne (une barrière en bois, par exemple). · Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain difficile. |
-| **Très Difficile** | **−30** | Tirer sur une cible minuscule (Taille souris). · Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme. · Tirer dans l'obscurité. · Cible en couverture totale (derrière un mur de pierre, par exemple). |
+| **Complexe** | **−10** | Attaquer alors que vous êtes _À Terre_ ou en-dessous de votre cible. · Attaquer alors que vous êtes dans la boue, sous la pluie battante ou sur un terrain difficile. · Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme. · Tirer pendant un Round où vous utilisez aussi votre Mouvement. · Tirer sur une petite cible (Taille enfant). · La cible est sous couverture imparfaite (derrière une haie, par exemple). |
+| **Difficile** | **−20** | Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous touchez à l'endroit désiré. · Combat dans un espace clos avec une arme à l'Allonge Supérieure à Moyenne. · La cible du tir est dissimulée par le brouillard, la brume ou l'obscurité. · Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique extrême. · Esquiver alors que vous êtes _À Terre_ ou sur une monture. · Attaquer avec votre main secondaire. · Combat rapproché dans le noir. · Tirer sur une cible très petite (Taille chat). · Cible protégée par une couverture moyenne (une barrière en bois, par exemple). |
+| **Très Difficile** | **−30** | Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain difficile. · Tirer sur une cible minuscule (Taille souris). · Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme. · Tirer dans l'obscurité. · Cible en couverture totale (derrière un mur de pierre, par exemple). |
 
 > « Lors d'un Combat, les Difficultés sont supposées être au niveau **Intermédiaire (+0).** Donc, si rien n'est précisé, utilisez Intermédiaire. » — `LDB 13 l.118`
 
@@ -1003,9 +1240,9 @@ Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Tr�
 
 Quand plusieurs facteurs s'appliquent, on combine les modificateurs selon trois règles :
 
-- **Plusieurs pénalités** : on fait la somme des malus, **sans dépasser Très Difficile −30**. Exemple : brouillard (Difficile −20 sur la cible dissimulée) + Localisation précise (−10) donne un Test qui resterait −30 (et non −40).
+- **Plusieurs pénalités** : on fait la somme des malus, **sans dépasser Très Difficile −30**. Exemple : viser une Localisation précise (Difficile −20) dans le brouillard (Difficile −20) donne un Test Très Difficile à −30, et non à −40.
 - **Plusieurs bonus** : on fait la somme des bonus **jusqu'à un maximum de +60 (Très Facile)**.
-- **Mélange pénalité + bonus** : on les additionne pour obtenir la Difficulté nette. Exemple : attaquer dans la neige jusqu'à la taille (Très Difficile −30) un adversaire _À Terre_ (Facile +20 *— RAW dit « Facile (+20) » dans l'exemple ; la table classe « cible À Terre » en Accessible +20*) donne un Test à **−10** (« parce que **−30** plus **+20** font **−10** »).
+- **Mélange pénalité + bonus** : on les additionne pour obtenir la Difficulté nette. Exemple : attaquer dans la neige jusqu'à la taille (Très Difficile −30) un adversaire _À Terre_ (Accessible +20) donne un Test à **−10** (« parce que **−30** plus **+20** font **−10** »).
 
 > « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme des différents modificateurs sans dépasser **Très Difficile −30**. […] De la même façon, si la situation implique l'addition de deux bonus, faites la somme des modificateurs jusqu'à un maximum de **+60** ou **Très Facile**. » — `LDB 14 l.95`
 
@@ -1041,7 +1278,7 @@ La **Taille** de la cible modifie le tir : « il est bien plus facile d'atteindr
 | **Énorme** | Jusqu'à 6 m | Griffon, vouivre, manticore | **+40** |
 | **Monstrueuse** | + de 6 m | Dragon, géant, Prince démon | **+60** |
 
-Ces modificateurs sont identiques à ceux listés dans le Tableau des Difficultés de Combat (cible monstrueuse +60, énorme +40, grande/ogre +20, normale/humain +0, petite/enfant −10, très petite/chat −20, minuscule/souris −30). La Taille standard implicite des espèces jouables (Nain, elfe, humain) est **Moyenne**.
+La Taille standard implicite des espèces jouables (Nain, elfe, humain) est **Moyenne**.
 
 ### Cas spéciaux
 
@@ -1089,6 +1326,34 @@ Règle optionnelle pour le tir sur une cible déjà _Engagée_ avec un (ou des) 
 ---
 
 ## Deux armes, Dispersion et Mains nues
+
+### Règle
+
+#### Deux armes › Tes deux mains
+
+- **Une arme dans chaque main** : des armes de mêlée à une main, ou des pistolets. (LDB 14 l.138)
+- **Tu attaques avec la main de ton choix.** Main secondaire : −20. (LDB 14 l.139)
+- **Talent *Ambidextre*** : −10 au lieu de −20. Pris deux fois, aucun malus. (LDB 10 l.50)
+- **Parer de la main secondaire** : sans malus avec une arme Défensive et Corps à corps (Parade). (LDB 62 l.151)
+
+#### Deux armes › Attaquer des deux
+
+**Il te faut** le Talent *Maniement de deux armes*. C'est une seule Action. (LDB 14 l.140, LDB 10 l.773)
+
+1. **Attaque avec ta main principale** et garde ton jet. (LDB 10 l.773)
+2. **Si tu touches, attaque avec l'autre main** un adversaire de ton choix. Prends ton premier jet inversé, avec le malus de main secondaire : 34 devient 43. Il lance une nouvelle défense. (LDB 10 l.773)
+
+- **Premier coup critique** : le jet de la Blessure critique sert de second jet. (LDB 10 l.773)
+- **Jusqu'à ton prochain Tour** : −10 à toutes tes défenses. (LDB 10 l.773)
+- **Avantages** : tu n'en gagnes que si les deux attaques touchent. (LDB 10 l.773)
+
+#### Mains nues › Frapper
+
+**Test de Corps à corps (Bagarre)**, comme toute attaque. (LDB 14 l.155)
+
+**Dégâts** : ton Bonus de Force, + DR. Les mains nues sont Inoffensives : l'armure de la cible est doublée, et le coup peut ne rien lui enlever. (LDB 62 l.28, LDB 62 l.327)
+
+### Preuves
 
 Trois sous-systèmes de combat du Livre de Base WFRP4 (tous traités aux pages 164-165, fichier `LDB 14`), plus la table des **Armes de Bagarre** d'*Aux Armes* qui étend le combat à mains nues.
 
@@ -1211,6 +1476,34 @@ Notes mécaniques par arme (`AA 08 l.228-260`) :
 
 ## Empoignade
 
+### Règle
+
+#### Empoigner › Saisir
+
+**À mains nues, dis-le avant de lancer.** Si tu gagnes l'échange, pas de Dégâts : vous êtes Empoignés, et ton adversaire est Empêtré. (LDB 14 l.159)
+
+#### Empoigner › À ton Tour, empoigné
+
+**Ton Action est un Test opposé de Force.** Gagné, choisis : (LDB 14 l.161)
+
+- tu le blesses : Bonus de Force + DR, sans compter l'armure, à l'endroit donné par ton jet ; (LDB 14 l.163)
+- tu lui donnes un État Empêtré ; (LDB 14 l.165)
+- tu perds un État Empêtré, et 1 de plus par DR. (LDB 14 l.165)
+
+**Perdu**, tu ne fais rien d'autre et il gagne +1 Avantage. (LDB 14 l.167)
+
+**Avec plus d'Avantages que lui**, pas de Test : tu peux te libérer et bouger, sans compter comme Engagé. (LDB 14 l.161) <!-- id: empoigne-plus-d-avantages -->
+
+#### Empoigner › Frapper des gens empoignés
+
+**Quand tu n'es pas dans l'empoignade** : +20 pour toucher celui qui a le moins d'Avantages, +10 pour toucher l'autre. (LDB 14 l.169) <!-- id: empoigne-toucher -->
+
+#### Empoigner › Essayer autre chose <!-- option: Empoigner avec une autre Compétence -->
+
+**Si le MJ l'accepte**, un autre Test remplace la Force : Langue (Magick) pour un sort, Charme ou Commandement pour qu'il lâche. Raté, le MJ peut te donner un État Empêtré de plus. (LDB 14 l.173)
+
+### Preuves
+
 L'**Empoignade** est l'option de combat qui permet, lors d'un **Combat à mains nues**, de saisir et d'immobiliser un adversaire au lieu de lui infliger des Dégâts. Elle ne se déclenche que dans le cadre d'un **Test de Corps à corps (Bagarre)** : un combat à mains nues réussi se gère exactement comme n'importe quel autre Test de Combat, mais ouvre cette option supplémentaire.
 
 > « Certains combats dans **Warhammer Fantasy** n'impliquent ni armes à feu ni épées. De nombreux conflits se règlent avec les bons vieux coups de poing. Un Test de Corps à corps (Bagarre) réussi pour un combat à mains nues se gère exactement comme n'importe quel autre Test de Combat, mais vous disposez d'une option supplémentaire : vous pouvez prendre part à une Empoignade ! » — `LDB 14 l.155`
@@ -1289,6 +1582,62 @@ L'Empoignade fonctionne entièrement via l'État _Empêtré_ infligé. Sa défin
 
 ## Combat Monté (règles de base)
 
+### Règle
+
+#### À ton tour › Se déplacer en selle
+
+**Te déplacer.** Tu utilises le Mouvement de ta monture. (LDB 14 l.179)
+
+**Courir ou sauter.** Test de Chevaucher. Avec le Mouvement de ta monture. (LDB 14 l.179)
+
+#### À ton tour › Attaquer en selle
+
+- **+20** : ta cible est plus petite que ta monture. (LDB 14 l.180)
+
+**Tu Charges.** Compte les Dégâts avec la Force et la Taille de ta monture. Si elle est plus grande que ta cible d'une catégorie, ton arme est Dévastatrice ; de deux catégories, elle est aussi Percutante et les Dégâts doublent ; de trois, ils triplent. (LDB 14 l.183, LDB 85 l.360, LDB 85 l.361)
+
+#### À ton tour › Faire agir la monture
+
+**Elle attaque.** Si elle n'est pas Nerveuse, elle a sa propre Action pour attaquer un ennemi Engagé. (LDB 14 l.182) <!-- id: monture-sans-nerveux -->
+
+**Elle piétine.** Contre un ennemi plus petit qu'elle, une attaque en Action gratuite, pour 1 Avantage : Corps à corps (Bagarre), avec son Bonus de Force en Dégâts. (LDB 85 l.387)
+
+**Elle quitte le combat.** Elle n'a pas à se Désengager d'ennemis plus petits qu'elle. (LDB 85 l.374)
+
+**Tu lui commandes une Action.** Test de Chevaucher. Sans Test avec le Talent Cavalier émérite. (LDB 10 l.154) <!-- id: ordre-4e -->
+
+#### Quand on attaque › Se défendre en selle
+
+- **−20** : tu Esquives, sauf avec le Talent Acrobaties équestres. (LDB 14 l.184)
+
+#### Quand on attaque › Attaquer un cavalier
+
+**Choisis ta cible.** Le cavalier ou sa monture, à chaque attaque. (LDB 14 l.181)
+
+- **−10** : tu vises le cavalier au corps à corps, et tu es plus petit que sa monture. (LDB 14 l.181)
+
+#### Quand on attaque › Se défendre contre une monture
+
+**Elle est plus grande que toi.** Au Corps à corps, tu te défends à −2 DR par catégorie de Taille d'écart. L'Esquive n'a pas ce malus. (LDB 85 l.370)
+
+**Test opposé de Force contre elle.** Plus grande que toi d'une catégorie, elle gagne, sauf si tu obtiens un Critique : comparez alors vos DR. De deux catégories, elle gagne toujours. (LDB 85 l.378)
+
+**Elle est agressive.** Elle te fait Peur si elle est plus grande que toi d'une catégorie, Terreur à partir de deux. (LDB 85 l.383)
+
+#### Quand ça tourne mal › La monture prend peur
+
+**Elle est Nerveuse.** Au premier bruit fort, ou devant la magie, elle gagne 3 États Brisé. (LDB 85 l.250)
+
+#### Quand ça tourne mal › Tomber de selle
+
+**Dégâts de la chute.** 1d10 + 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. S'il perd plus de Blessures que son Bonus d'Endurance, il est À Terre. (LDB 15 l.80, LDB 15 l.84)
+
+#### Ta monture › Dressée ou pas
+
+**Elle est Dressée (Guerre).** Elle a +10 en Capacité de Combat et ne craint pas les bruits forts. (LDB 85 l.110)
+
+### Preuves
+
 Le **Combat monté** est un sous-système qui s'ajoute aux règles normales de Combat sans les remplacer : *« Le Combat monté utilise les mêmes règles que tout autre Combat, avec ces ajouts »* (LDB 14 l.177). Un cavalier et sa monture forment un **couple de deux combattants distincts** ; la monture est *« un autre combattant à part entière »* (l.182). Six ajouts s'appliquent. Tous les renvois de Taille ci-dessous utilisent les sept catégories du jeu (Minuscule → Monstrueuse, cf. ci-dessous), et la notion de « plus petit/plus grand » se mesure par écart de catégorie.
 
 ### Les six ajouts du Combat monté
@@ -1365,6 +1714,65 @@ Aptitudes d'entraînement des animaux (LDB 85 l.110) qui neutralisent ce Trait :
 
 ## Avantage : gain, bénéfices et perte
 
+### Règle
+
+#### Prendre le dessus › En combat
+
+**Des Avantages.** Chacun compte les siens, avec des jetons ou sur sa feuille. (LDB 14 l.191) <!-- id: avantage-chacun -->
+
+#### Prendre le dessus › Ce que ça donne
+
+**+10 par Avantage** aux Tests de combat, à l'attaque comme à la défense, et aux Tests de Psychologie. Cinq Avantages donnent +50. (LDB 14 l.215) <!-- id: avantage-bonus -->
+
+#### Prendre le dessus › Gagner
+
+- **+1** : tu gagnes un Test opposé en combat. (LDB 14 l.208) <!-- id: avantage-gagner -->
+- **+1** : tu blesses un adversaire sans Test opposé. (LDB 14 l.209) <!-- id: avantage-gagner -->
+- **+1** : tu attaques un ennemi Surpris. (LDB 14 l.204) <!-- id: avantage-gagner -->
+- **+1** : tu charges. (LDB 14 l.205) <!-- id: avantage-gagner -->
+- **+1** : tu te sers d'une Compétence pour te placer mieux que lui. (LDB 14 l.206) <!-- id: avantage-gagner -->
+- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (LDB 14 l.207) <!-- id: avantage-gagner -->
+
+Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons. (LDB 14 l.202, LDB 14 l.211) <!-- id: avantage-gagner -->
+
+#### Prendre le dessus › Perdre
+
+- **Tous** : tu perds un Test opposé en combat. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **Tous** : tu perds une Blessure. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **Tous** : tu subis un État. (LDB 16 l.7) <!-- id: avantage-perdre -->
+- **Tous** : le combat s'arrête. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **1** : tu n'en as gagné aucun ce Round. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **1** : tu finis le Round en sous-nombre. (LDB 14 l.219) <!-- id: avantage-perdre -->
+
+#### Prendre le dessus › Dépenser
+
+**Pour te désengager** : tu sacrifies ta supériorité et tu quittes le combat. (LDB 14 l.219) <!-- id: avantage-depenser -->
+
+#### Prendre le dessus › Un plafond <!-- option: Limiter les Avantages -->
+
+**Chaque Personnage** est limité, au choix : (LDB 14 l.195)
+
+- à ton Bonus d'Initiative ; (LDB 14 l.197)
+- ou au même nombre pour tous : 2, 4 ou plus. (LDB 14 l.198)
+
+#### Commander et menacer › Donner un ordre
+
+**Test de Commandement.** Tu commandes autant de personnes que ton Bonus de Sociabilité + tes DR. Le Test est opposé au Calme de la cible si elle n'est pas sous tes ordres, ou si l'ordre est très risqué. (LDB 09 l.124)
+
+#### Commander et menacer › Encourager
+
+**Test de Commandement réussi** : tes subalternes ont +10 aux Tests de Psychologie jusqu'à la fin du prochain Round. (LDB 09 l.126)
+
+#### Commander et menacer › Passer l'avantage à un allié
+
+**Test de Commandement réussi** : tu donnes 1 de tes Avantages à un allié qui t'entend, et 1 de plus par DR, au même ou à d'autres. (LDB 09 l.128) <!-- id: avantage-allie -->
+
+#### Commander et menacer › Intimider
+
+**Test d'Intimidation opposé au Calme.** Réussi, tu intimides autant de cibles que ton Bonus de Force + tes DR. Chacune recule, s'écarte et se tait, ou se prépare au combat. (LDB 09 l.273)
+
+### Preuves
+
 L'**Avantage** représente votre **vitesse en combat** : il se gagne lorsqu'on se montre plus malin que ses adversaires, qu'on les domine ou qu'on les bat. Il se matérialise par des **jetons / pions / compteurs** (ou une simple note sur la feuille). Chaque combattant suit ses propres pions Avantage. La gestion est explicitement laissée à l'appréciation du MJ : les sources listées ci-dessous sont des exemples « loin d'être exhaustifs », et le MJ peut attribuer des pions selon les circonstances.
 
 ### Bénéfices — ce que rapporte chaque pion
@@ -1439,6 +1847,46 @@ Le **Bras de fer** est un Test opposé **étendu** de **Force Intermédiaire (+0
 
 ## Déplacement en combat : Marche, Course, Charge, grille
 
+### Règle
+
+#### Se déplacer › La distance
+
+**Avec ton Mouvement**, sans Test : (LDB 15 l.16)
+
+| Mouvement | Marche | Course |
+|---|---|---|
+| 1 | 2 mètres | 4 mètres |
+| 2 | 4 mètres | 8 mètres |
+| 3 | 6 mètres | 12 mètres |
+| 4 | 8 mètres | 16 mètres |
+| 5 | 10 mètres | 20 mètres |
+| 6 | 12 mètres | 24 mètres |
+| 7 | 14 mètres | 28 mètres |
+| 8 | 16 mètres | 32 mètres |
+| 9 | 18 mètres | 36 mètres |
+| 10 | 20 mètres | 40 mètres |
+
+(LDB 15 l.20-31)
+
+**Sur un plan** : une case vaut 2 mètres. Une grande créature en occupe plusieurs. (LDB 15 l.12)
+
+#### Se déplacer › Courir plus loin
+
+1. **Prends ton Action** : Test d'Athlétisme Accessible (+20). (LDB 15 l.41)
+2. **Ajoute à ton Mouvement du Round** ta distance de Course, plus tes DR en mètres. (LDB 15 l.41)
+
+**Exemple** : Mouvement 4 et −2 DR, 14 mètres de plus. (LDB 15 l.41)
+
+#### Se déplacer › Charger
+
+- **Il te faut** ne pas être *Engagé*. (LDB 15 l.35)
+- **Prends ton Mouvement**, jusqu'à ta distance de Course. (LDB 15 l.35, LDB 15 l.37)
+- **Ton Action est alors une attaque** au corps à corps. (LDB 15 l.35)
+- **+1 Avantage** si la cible était au moins à autant de mètres que ton Mouvement. (LDB 15 l.37) <!-- id: charge-avantage -->
+- **+10 à ton premier Test de Corps à corps** après la Charge, au lieu de l'Avantage. (AA 11 l.92) <!-- 4e --> <!-- option: Avantage de groupe --> <!-- remplace: charge-avantage -->
+
+### Preuves
+
 En combat, chacun dispose à son tour d'un **Mouvement** (déplacement) **et** d'une **Action**. Le déplacement gratuit du tour est régi par la caractéristique **Mouvement** (M, valeur 0 à 10), qui se lit dans le **Tableau des Mouvements** ci-dessous : il donne, en mètres, la distance parcourue **sans avoir à effectuer un Test d'Athlétisme**. C'est le « Mouvement du Tour ». La **Course** et la **Charge** sont des emplois particuliers de ce Mouvement, détaillés plus bas.
 
 ### Représentation : théâtre de l'esprit ou grille
@@ -1447,7 +1895,7 @@ Le déplacement peut se gérer au « théâtre de l'esprit » (positions et dist
 
 > « nous vous recommandons d'utiliser une grille dont les cases font 3 cm d'arête, chaque case représentant une distance de 2 mètres dans le jeu. Si vous avez Mouvement 4, vous pouvez vous déplacer de 4 cases sur la carte. » — `LDB 15 l.12`
 
-### Tableau des Mouvements (verbatim)
+### Tableau des Mouvements
 
 Le Tableau du Mouvement indique la distance, en mètres, parcourue en un tour sans Test d'Athlétisme. **Marche** = distance du Mouvement du Tour ; **Course** = distance maximale en courant (= 2 × Marche).
 
@@ -1485,7 +1933,7 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 **Portée de la Charge** : elle utilise le **Mouvement de Course** du Tableau (2 × M cases / 4 × M mètres) pour atteindre l'adversaire.
 
-**Bonus d'Avantage (+1)** : si l'adversaire se trouve, **avant la Charge, à une distance d'au moins votre caractéristique de Mouvement (en mètres)** — tout en restant dans la portée de Course — vous obtenez **+1 Avantage** en fonçant. Autrement dit, foncer de loin (au moins M mètres) octroie l'Avantage ; charger un ennemi quasi adjacent ne le donne pas. (Ce +1 Avantage est aussi listé parmi les sources d'Avantage : « **Charge :** charger tête la première en combat confère +1 Avantage. », `LDB 14 l.205`.)
+**Bonus d'Avantage (+1)** : si l'adversaire se trouve, **avant la Charge, à une distance d'au moins votre caractéristique de Mouvement (en mètres)** — tout en restant dans la portée de Course — vous obtenez **+1 Avantage** en fonçant. Autrement dit, foncer de loin (au moins M mètres) octroie l'Avantage ; charger un ennemi quasi adjacent ne le donne pas.
 
 > « Si votre adversaire se trouve au moins à une distance, en mètres, égale à votre caractéristique de Mouvement de votre Course avant votre Charge, mais toujours dans la portée de cette dernière […], vous obtenez également +1 Avantage en fonçant sur votre adversaire. » — `LDB 15 l.37`
 
@@ -1516,7 +1964,7 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 ### Tenue sous un plafond plus bas que le corps (grille)
 
-Le RAW ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
+Le livre ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
 
 > « Les ogres sont grands. À vrai dire, ils sont même énormes. Si l'on considère que la taille moyenne d'un Reiklander est de 1,75 m, la majorité des bâtiments de l'Empire seront trop étroits pour les ogres, sans compter que de nombreuses aventures se déroulent dans des endroits étriqués, comme des égouts ou des tunnels. » — `ADE II 02 l.606`
 
@@ -1530,7 +1978,7 @@ Le RAW ne fixe aucune règle générale du déplacement sous un plafond plus bas
 
 > « Pendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher. » — `LDB 16 l.35`
 
-> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1396`
+> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1397`
 
 > « Le couloir est assez bas de plafond (environ 1,80 m), et les Personnages de grande taille doivent baisser la tête pour ne pas se cogner. Le sol est recouvert d'une fine couche de boue glissante : si les Personnages veulent aller plus vite que leur vitesse de marche normale, ils devront faire un Test d'**Athlétisme Accessible (+20)** pour ne pas tomber. » — `PDTC 63 l.27`
 
@@ -1553,6 +2001,30 @@ Les tailles du corps, bornes de la plage :
 ---
 
 ## Désengagement et Fuite
+
+### Règle
+
+#### Quitter le corps à corps › Engagé
+
+- **Tu l'es** avec qui tu attaques ou qui t'attaque au corps à corps. (LDB 13 l.171)
+- **Tu ne l'es plus** après un Round complet sans vous attaquer. (LDB 13 l.171)
+
+#### Quitter le corps à corps › Te désengager
+
+- **Tu as plus d'Avantages que ton adversaire** : perds-les tous, et pars sans risque. Tu peux Charger quelqu'un d'autre, courir ou tirer. (LDB 15 l.47) <!-- id: se-desengager -->
+- **Sinon, prends ton Action** : un Test opposé, ton Esquive contre son Corps à corps. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Réussi** : +1 Avantage, et tu te déplaces normalement. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Raté** : ton adversaire gagne +1 Avantage. Tu restes, ou tu fuis. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Prends 2 Avantages** à la réserve de ton camp, et éloigne-toi sans malus. (AA 11 l.37) <!-- 4e --> <!-- option: Avantage de groupe --> <!-- remplace: se-desengager -->
+
+#### Quitter le corps à corps › Fuir
+
+1. **Prends ton Mouvement.** Ton adversaire gagne +1 Avantage et une attaque gratuite, à +20, sans que tu puisses t'y opposer. (LDB 15 l.61, LDB 15 l.63, LDB 15 l.66)
+2. **Touché**, il gagne encore +1 Avantage, et tu fais un Test de Calme Intermédiaire (+0). (LDB 15 l.66)
+3. **Test raté** : 1 État *Brisé*, plus 1 par DR sous 0. (LDB 15 l.66)
+4. **Pars à l'opposé**, jusqu'à ta distance de Course. (LDB 15 l.68)
+
+### Preuves
 
 Quand un combattant est **Engagé** en combat (à portée de Corps à corps d'un adversaire) et qu'il ne veut plus échanger de coups, il peut quitter le contact de deux manières « propres » (**Désengagement**) ou d'une manière risquée et souvent involontaire (**Fuite**). Ces règles vivent dans le chapitre Déplacement du Livre de base, sous les titres *Désengagement* et *Fuite*.
 
@@ -1586,13 +2058,13 @@ La **Fuite** consiste à faire demi-tour et à utiliser son Mouvement pour fuir.
 1. **L'adversaire gagne immédiatement +1 Avantage** et **une Attaque gratuite**.
 2. Cette attaque est un **Test de Corps à corps non opposé** ; le **DR sert à infliger les Dégâts** comme d'habitude. Comme vous lui tournez le dos, **l'adversaire bénéficie de +20 au toucher**.
 3. **Si vous êtes touché** : l'adversaire gagne **+1 Avantage supplémentaire**, et vous devez effectuer un **Test de Calme Intermédiaire (+0)**. Sur un **échec**, vous obtenez l'**État Brisé**, plus **+1 Brisé par DR inférieur à 0**.
-4. **Une fois ce coup gratuit résolu**, vous pouvez vous déplacer **jusqu'à la limite de votre Mouvement de Course** (cf. Tableau des Mouvements), dans la **direction opposée** à celle de votre adversaire — en partant du principe que vous en êtes encore capable.
+4. **Une fois ce coup gratuit résolu**, vous pouvez vous déplacer **jusqu'à la limite de votre Mouvement de Course** (4 × Mouvement, en mètres), dans la **direction opposée** à celle de votre adversaire — en partant du principe que vous en êtes encore capable.
 
 > « Si vous fuyez, votre adversaire gagne immédiatement +1 Avantage et une Attaque gratuite. Cette attaque est un Test de Corps à corps non opposé, et le DR est utilisé pour vous infliger des Dégâts, comme d'habitude. […] votre adversaire bénéficie de +20 au toucher. Si vous êtes touché, votre adversaire gagne +1 Avantage, et vous devez effectuer un Test de Calme Intermédiaire (+0) : sur un échec, vous obtenez l'État Brisé, ainsi que +1 Brisé par DR inférieur à 0. » — `LDB 15 l.63-68`
 
 > « Une fois que ce coup gratuit est résolu, vous pouvez vous déplacer jusqu'à la limite de votre Mouvement de Course (voir le Tableau des Mouvements) dans la direction opposée à celle de votre adversaire, en partant du principe que vous en êtes encore capable. » — `LDB 15 l.68`
 
-**Séquence de Fuite (verbatim mécanique)** :
+**Séquence de Fuite** :
 
 | Étape | Effet |
 |---|---|
@@ -1603,24 +2075,6 @@ La **Fuite** consiste à faire demi-tour et à utiliser son Mouvement pour fuir.
 | 4. Déplacement | Jusqu'à la **Course** (Mouvement de Course), **direction opposée** à l'adversaire |
 
 *Réf. table : `LDB 15 l.63-68`.*
-
-**Tableau des Mouvements** (pour la distance de Course du repli — Marche = 2×M, Course = 4×M) :
-
-| Mouvement | Marche (mètres) | Course (mètres) |
-|---|---|---|
-| 0 | 0 | 0 |
-| 1 | 2 | 4 |
-| 2 | 4 | 8 |
-| 3 | 6 | 12 |
-| 4 | 8 | 16 |
-| 5 | 10 | 20 |
-| 6 | 12 | 24 |
-| 7 | 14 | 28 |
-| 8 | 16 | 32 |
-| 9 | 18 | 36 |
-| 10 | 20 | 40 |
-
-*Réf. table : `LDB 15 l.18-31`.*
 
 ### Notes de cohérence
 
@@ -1662,6 +2116,36 @@ Un combat dure jusqu'à ce qu'un des groupes fuie ou soit vaincu (`LDB 13 l.19`)
 ---
 
 ## Escalade, Saut et Chute
+
+### Règle
+
+#### Bouger › Grimper
+
+**Une échelle ou une surface aussi facile.** Aucun Test, à la moitié de ta vitesse : 2 mètres d'échelle coûtent 4 mètres de Mouvement. (LDB 15 l.55)
+
+**Plus vite.** Avec ton Action, Test d'Escalade (+20) : Mouvement + DR mètres de plus. (LDB 15 l.55)
+
+**Une paroi avec des prises.** Il faut tes deux mains et ton Action. Test d'Escalade, à la Difficulté que fixe le MJ : tu montes ou descends de la moitié de ton Mouvement + DR, en mètres. (LDB 15 l.57)
+
+**Une paroi trop lisse.** Il faut le Talent Grimpeur. (LDB 15 l.57)
+
+#### Bouger › Sauter
+
+**Sans Test.** Un tiers de ton Mouvement, en mètres. (LDB 15 l.76)
+
+**Plus loin.** Test d'Athlétisme, +20 avec un élan d'au moins ton Mouvement en mètres, +0 sinon. Réussi : 30 cm de plus par DR, ou 15 cm avec 0 DR. (LDB 15 l.76)
+
+**Quand la distance importe peu.** Un simple Test d'Athlétisme ou de Représentation (Acrobatie) suffit. (LDB 15 l.72)
+
+#### Quand ça tourne mal › Tomber
+
+**Dégâts.** 1d10 + 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. (LDB 15 l.80)
+
+**À Terre.** Si tu perds plus de Blessures que ton Bonus d'Endurance. (LDB 15 l.84)
+
+**Sauter exprès vers le bas.** Test d'Athlétisme (+20) : compte 1 mètre de chute en moins par DR. À 0 mètre, aucun Dégât. (LDB 15 l.82)
+
+### Preuves
 
 Règles de **Déplacement** (LDB 15) régissant l'escalade verticale, le saut horizontal et la chute. Toutes les distances du livre sont exprimées en **mètres** ; le livre recommande une grille à **2 m par case** (`LDB 15 l.12`), le jeu convertit en cases à l'échelle de la scène (`metresPerTile`).
 
@@ -1718,6 +2202,34 @@ Note (LDB 15 l.72) : dans la plupart des cas un simple Test d'**Athlétisme** (o
 ---
 
 ## Poursuite (procédure de base)
+
+### Règle
+
+#### La poursuite › La jouer
+
+1. **Le MJ fixe la Distance** : 1, presque à portée ; 4, une avance confortable ; 8, presque semé. (LDB 15 l.90)
+2. **Chacun fait un Test** : Athlétisme à pied, Chevaucher en selle, Conduite d'attelage en chariot. (LDB 15 l.92)
+3. **Compare** le pire DR des fuyards au meilleur DR des poursuivants. La différence s'ajoute à la Distance si les fuyards font mieux, et s'en retire sinon. (LDB 15 l.93)
+4. **Regarde la Distance**, puis reprends à l'étape 2 : (LDB 15 l.94)
+
+| Distance | Ce qui se passe |
+|---|---|
+| 0 ou moins | Les poursuivants les rattrapent |
+| 1–9 | La poursuite continue |
+| 10 ou plus | Les fuyards s'échappent |
+
+(LDB 15 l.94)
+
+- **Rattrapés, les fuyards** s'arrêtent et font face, ou abandonnent le plus lent et repartent. (LDB 15 l.94)
+- **Les poursuivants** choisissent alors qui s'arrête et qui continue. (LDB 15 l.94)
+- **Un meilleur Mouvement** : +1 DR par point de plus que l'autre. (LDB 15 l.106)
+
+#### La poursuite › Des complications <!-- option: Complications de poursuite -->
+
+- **Un obstacle** : à chaque Round, qui a le plus haut DR peut en créer un. Il choisit quelqu'un, qui prend −1 DR au Round suivant. (LDB 15 l.117)
+- **Le terrain** : le MJ change le Test d'un Round à l'autre. Un ruisseau à sauter, une porte gardée à passer. (LDB 15 l.119)
+
+### Preuves
 
 Les **poursuites** (course effrénée dans un marché bondé, chariot lancé à grande vitesse, fuite à cheval) se résolvent par une procédure abstraite en **4 étapes**, répétée chaque Round, fondée sur un Avantage chiffré appelé **Distance**. La Distance représente l'écart entre poursuivants et poursuivis : plus elle est grande, plus la proie a de l'avance.
 
@@ -2335,18 +2847,6 @@ La Portée listée d'une arme à distance est sa **portée moyenne en mètres** 
 - Certaines armes sont **Immobilisantes** (Fouet, Lasso, Bolas) : « Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée. » (LDB 62 l.101)
 - Certaines portées sont exprimées en fonction du **Bonus de Force** (BF) plutôt qu'en mètres fixes : Lasso = `BF ×2`, Bolas / Javelot / Rocher = `BF ×3`, Couteau de lancer / Fléchette = `BF ×2`, etc. (LDB 62 l.78-92).
 
-### Dégâts d'arme (détérioration et réparation)
-
-Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme (LDB 62 l.133-136) :
-
-- **Détérioration** : « Pour chaque point de Dégâts que votre arme reçoit, **réduisez ses Dégâts de 1**. »
-- **Réduction à l'état improvisé** : « Si les Dégâts sont réduits à **+0 (ou BF +0)**, l'arme est tellement abîmée qu'elle n'est plus identifiable, et elle est à présent **considérée comme une Arme improvisée**. » (L'Arme improvisée a les Dégâts **+BF+1** et l'Atout **Inoffensive** — LDB 62 l.31 ; elle perd donc tout Atout préexistant.)
-- **Arme improvisée endommagée** : « Si une Arme improvisée est endommagée, elle est considérée comme **inutile pour le Combat au Corps à corps**. »
-- **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
-- **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
-
-> *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
-
 ### Annexe — règles connexes de groupes d'armes (au contexte d'Allonge/Portée)
 
 Les groupes d'armes à distance et leurs spécialisations conditionnent l'usage des armes par portée (LDB 62 l.179-192) :
@@ -2373,6 +2873,54 @@ Les groupes d'armes à distance et leurs spécialisations conditionnent l'usage 
 **Voir aussi** : Bandes de portée et modificateurs de tir (Bout portant +60 / Courte +40 / Moyenne +0 / Longue -10 / Extrême -30) ; Engagement et déplacement (1 case = 2 m) ; Atouts et Défauts d'arme ; Groupes d'armes et spécialisations ; Maladresses au combat.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatannexe-regles-connexes-de-groupes-d-armes-au-contexte-d-allonge-portee)
+
+---
+
+## Dégâts d'arme (détérioration et réparation)
+
+### Règle
+
+#### Porter une armure › Avec un bouclier
+
+| Bouclier | Protectrice | Enc | Prix |
+|---|---|---|---|
+| Targe | 1 | 0 | 18 pistoles 2 sous |
+| Bouclier | 2 | = | = |
+| Grand bouclier | 3 | 3 | 3 CO |
+
+(LDB 62 l.33-35)
+
+**Protectrice** : quand tu te défends avec ton bouclier, son Indice s'ajoute à tes PA, partout sur le corps. (LDB 62 l.296) <!-- id: protectrice -->
+
+**Contre un tir** : il faut Protectrice 2 ou plus, et voir le tireur. (LDB 62 l.296) <!-- id: protectrice-tir -->
+
+#### S'abîmer › Arme abîmée
+
+**Chaque dégât à l'arme**, par une Maladresse ou un sort, retire 1 à ses Dégâts. (LDB 62 l.135)
+
+**À +0, ou BF + 0**, elle ne vaut plus qu'une Arme improvisée, qu'on ne peut plus réparer. Abîmée encore, elle ne sert plus à rien au corps à corps. (LDB 62 l.135)
+
+**Incassable** : elle ne casse, ne rouille et ne s'émousse presque jamais. (LDB 62 l.262)
+
+#### Réparer › Réparer une arme
+
+**Par un artisan** : 10 % du prix de l'arme par point de Dégâts perdu. (LDB 62 l.135)
+
+**Toi-même** : il faut la Compétence Métier et les outils, plus un atelier au-delà d'un point. (LDB 62 l.135)
+
+### Preuves
+
+Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme (LDB 62 l.133-136) :
+
+- **Détérioration** : « Pour chaque point de Dégâts que votre arme reçoit, **réduisez ses Dégâts de 1**. »
+- **Réduction à l'état improvisé** : « Si les Dégâts sont réduits à **+0 (ou BF +0)**, l'arme est tellement abîmée qu'elle n'est plus identifiable, et elle est à présent **considérée comme une Arme improvisée**. » (L'Arme improvisée a les Dégâts **+BF+1** et l'Atout **Inoffensive** — LDB 62 l.31 ; elle perd donc tout Atout préexistant.)
+- **Arme improvisée endommagée** : « Si une Arme improvisée est endommagée, elle est considérée comme **inutile pour le Combat au Corps à corps**. »
+- **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
+- **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
+
+**Arbitrage maison** (révisable, #7376) : le livre ne dit ni quel Métier ni en combien de temps ; le jeu demande Métier (Forgeron) et 5 DR de travail par point de Dégâts, comptés en heures sans Test par la règle optionnelle `reparation-dr-par-heure`.
+
+> *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
 
 ---
 
@@ -2534,7 +3082,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `ADE II 04 l.218-253` — **tableau d100 complet des Atouts d'armes magiques** (28 entrées) : 01-19 sans particularité, 20-23 Dissimulée dans l'ombre, 24-27 Embrasée, 28-31 Funeste, 32-35 D'argent vif, 36-39 Taillée dans la rage, 40-43 Robuste, 44-47 Liée au destin, 48-51 De colère implacable, 52-54 De sorcellerie inflexible, 55-57 Déroutante, 58-60 D'aplomb, 61-63 De l'immense gueule du loup, 64-66 D'habileté et de ruse, 67-69 De sel et de saumure, 70-72 De plaies atroces, 73-75 De crocs et de griffes, 76-78 Du bannissement le plus profond, 79-81 De matière excessive, 82-84 De mort languissante, 85-87 Du bord le plus tranchant, 88-90 De féau, 91-92 De coupure infinie, 93-94 D'or vif, 95-96 De blessure grave, 97-98 D'apparence évolutive, 99 Lame du givre, 00 Arme légendaire.
 - `ADE II 04 l.278` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 04 l.280-287` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
-- `ZI 13 l.759-844` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
+- `ZI 13 l.760-845` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
 - `NADJ 08 l.170-171` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 4 l.239` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
@@ -2560,54 +3108,89 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 
 ---
 
-## Type et histoire d'une arme magique — ADE II 04
-
-**Source :** ADE II 04 l.187-203, l.253-273.
-
-> « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
-
-Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
-
-| d100 | Résultat |
-|---|---|
-| 01–50 | Arme simple |
-| 51–60 | Dague |
-| 61–65 | Rapière |
-| 66–68 | Hallebarde |
-| 69–72 | Lance |
-| 73–75 | Épée bâtarde |
-| 76–78 | Grande hache |
-| 79–83 | Marteau de guerre |
-| 84–85 | Zweihänder |
-| 86–90 | Hache de lancer |
-| 91–98 | Arc |
-| 99–00 | Arbalète |
-
-> « Les armes magiques ont souvent une histoire riche, avec leurs propres nom et influence. Si les Personnages trouvent une arme magique, le MJ doit effectuer un lancer sur le tableau suivant pour voir si elle a une réputation. Le Personnage qui est en possession de la lame n'en saura rien à moins de réussir un Test de **Savoir (Histoire) Difficile (–20)** ou consacrer du temps à faire des recherches sur son histoire. Certains effets psychologiques peuvent découler de ce tableau. Ces effets ne s'appliquent qu'à ceux qui reconnaissent l'arme, mais ne connaissent pas le porteur, ou s'en méfient déjà. » — `ADE II 04 l.256`
-
-Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
-
-| d100 | Historique de l'arme | Réf |
-|---|---|---|
-| 01–17 | « L'arme n'a aucune importance historique particulière. » | `ADE II 04 l.263` |
-| 18–29 | « Usée : l'arme a été émoussée et abîmée après de longues années d'utilisation et de mauvais traitements. Choisissez un Défaut dans la liste suivante et appliquez-le à l'arme : Bâclé, Laid ou Peu fiable. » | `ADE II 04 l.264` |
-| 30–37 | « Forgée de main de maître : cette arme a été fabriquée par un artisan mage de renom, comme Volans, l'homme qui a aidé Teclis à fonder les Collèges de Magie, ou le grand Hagmar Wyrmschlager. Choisissez un Atout dans la liste suivante et appliquez-le à l'arme : Léger, Pratique, Raffiné ou Solide. » | `ADE II 04 l.265` |
-| 38–44 | « Brandie par un tyran : cette arme était autrefois utilisée par un régent cruel et vil du Vieux Monde. Les Agitateurs, Vérénéens et autres champions du peuple peuvent se souvenir de cet objet comme d'un symbole d'horrible injustice. Si tel est le cas, ils ont un Préjugé envers le porteur (WFJDR, page 190). » | `ADE II 04 l.266` |
-| 45–51 | « Hérétique : cette arme est désormais associée à une faction précise de l'Ère des guerres et symbolise la séparation entre les Sigmarites et les Ulricains. Choisissez si l'arme représente un affront pour les Sigmarites ou les Ulricains. Ces individus ressentent de l'Animosité pour le porteur (WFJDR, page 190). » | `ADE II 04 l.267` |
-| 52–56 | « Ensorcelée : un nécromancien ou un sorcier impie a autrefois brandi cette arme. Même si celle-ci n'est pas véritablement corrompue, elle pourrait être perçue comme telle. Lancez 1d10 pour déterminer l'effet. 1 : cette arme compte comme une source de Corruption mineure. 2–5 : générez une Particularité ou une Malédiction supplémentaire en effectuant un lancer sur le Tableau Particularités et Malédictions (voir page 56) et en ajoutant +40 au résultat. 6–10 : ceux qui reconnaissent l'arme ressentent de l'Animosité à l'encontre du porteur. » | `ADE II 04 l.268` |
-| 57–73 | « Prête au combat : cette arme s'est distinguée au cours d'une illustre bataille contre l'un des nombreux ennemis de l'Empire. Peut-être a-t-elle fait tomber des têtes de skavens à la bataille des Collines hurlantes, fait voler des squelettes en mille morceaux pendant les Guerres des Vampires ou vaincu des nuées de gobelins à la suite de Grom la Panse. Ceux qui reconnaissent et respectent l'origine de l'arme traitent son porteur comme s'il avait un Échelon de Statut (WFJDR, page 49) supérieur au leur (Or au maximum) pour les Tests d'Intimidation, de Commandement et de Charme. » | `ADE II 04 l.269` |
-| 74–80 | « Tristement célèbre : cette arme a autrefois vaincu le puissant champion d'une espèce hostile connue pour sa rancune et qui se rappelle encore parfaitement cet événement. Certains membres de l'espèce qui reconnaissent l'arme deviennent sujets à la Haine envers le porteur (WFJDR, page 190). Lancez un d10 pour déterminer qui déteste l'arme : 1 : fimir, 2 : elfes noirs, 3 : dragons, 4 : démons, 5–6 : les fidèles mortels d'un dieu du Chaos à déterminer, 7-8 : vampires et nécromanciens, 9-10 : nains. Les autres membres de cette espèce n'y prêtent pas attention, ou gardent une rancœur envers leur champion vaincu. » | `ADE II 04 l.270` |
-| 81–89 | « Héritage : cette arme appartenait autrefois à une famille riche et puissante. Celle-ci se montrerait sûrement très généreuse pour la récupérer, mais pourrait tout aussi bien ne pas apprécier qu'on refuse de la lui vendre. » | `ADE II 04 l.271` |
-| 90–96 | « Recherchée : l'ancien propriétaire de cette arme fait partie d'un groupe d'aventuriers mercenaires. Tout juste revenus de leur dernière mission, ils sont désormais à la recherche de l'arme perdue. » | `ADE II 04 l.272` |
-| 97–00 | « Chargée d'histoire : faites deux jets sur ce tableau. » | `ADE II 04 l.273` |
-
-**Voir aussi** : [Trouver un artefact magique](activites.md#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](activites.md#particularités-et-malédictions--ade-ii-04), [Tableau de créature aléatoire](activites.md#tableau-de-créature-aléatoire--ade-ii-04).
-
-**Implémente :** [État calculé](../implemente.generated.md#4ecombattype-et-histoire-d-une-arme-magique-ade-ii-04)
-
----
-
 ## Armures : table, PA, dégâts et réparation
+
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Cuir souple** | | | | |
+| Calotte de cuir | = | = | = | = |
+| Jambières de cuir | = | = | = | = |
+| Justaucorps de cuir | = | = | = | = |
+| Veste de cuir | = | = | = | = |
+| **Cuir bouilli** | | | | |
+| Plastron de cuir | = | = | = | = |
+| **Mailles** | | | | |
+| Chausses de mailles | = | = | = | = |
+| Chemise de mailles | = | = | = | = |
+| Coiffe de mailles | = | = | = | = |
+| Cotte de mailles | = | = | = | = |
+| **Plate** | | | | |
+| Brassards | = | = | = | = |
+| Heaume | = | = | = | = |
+| Heaume ouvert | = | = | = | = |
+| Jambières d'acier | = | = | = | = |
+| Plastron | = | = | = | = |
+
+(LDB 63 l.41-58) <!-- id: pieces -->
+
+**Les PA** se retranchent des Dégâts reçus à cet endroit. (LDB 63 l.14)
+
+**Portée, une pièce pèse 1 de moins.** (LDB 61 l.21)
+
+- **Mailles ou plate** : −10 aux Tests de Discrétion, chaque fois. (LDB 63 l.92)
+- **Jambières de plate** : −10 de plus aux Tests de Discrétion. (LDB 63 l.57)
+- **Coiffe de mailles ou heaume ouvert** : −10 aux Tests de Perception. (LDB 63 l.51, LDB 63 l.56)
+- **Heaume** : −20 aux Tests de Perception. (LDB 63 l.55)
+
+#### Porter une armure › L'une sur l'autre
+
+- **Cuir souple** : sans malus sous n'importe quelle autre armure. (LDB 63 l.60) <!-- id: cuir-dessous -->
+- **Mailles** (*Flexible*) : sous une armure qui n'est pas Flexible. Les PA des deux comptent. (LDB 63 l.74) <!-- id: flexible -->
+
+#### Porter une armure › Atouts et Défauts
+
+- **Impénétrable** (plate, sauf heaume ouvert) : ignore une Blessure Critique causée par un jet impair, comme 11 ou 33. (LDB 63 l.78, LDB 63 l.54, LDB 63 l.55, LDB 63 l.57, LDB 63 l.58)
+- **Partielle** (calotte de cuir, coiffe de mailles, heaume ouvert) : ses PA ne comptent pas contre un jet pair pour toucher, ni contre un Coup Critique. (LDB 63 l.86, LDB 63 l.42, LDB 63 l.51, LDB 63 l.56)
+- **Points faibles** (plastron de cuir, plate sauf heaume ouvert) : ses PA ne comptent pas contre le Critique d'une arme *Empaleuse*. (LDB 63 l.90, LDB 63 l.47, LDB 63 l.54, LDB 63 l.55, LDB 63 l.57, LDB 63 l.58)
+
+#### Porter une armure › En version rapide <!-- option: Armure en version rapide -->
+
+Trois armures complètes, qui couvrent tout le corps. (LDB 63 l.97)
+
+| Armure | PA | Enc | Prix | Malus |
+|---|---|---|---|---|
+| Légère | 1 | 1 | 2 CO | – |
+| Moyenne | 2 | 5 | 5 CO | −10 en Perception et en Discrétion |
+| Lourde | 3 | 6 | 30 CO | −20 en Perception et en Discrétion |
+
+(LDB 63 l.99-103)
+
+- **Légère et moyenne** sont *Flexibles*. (LDB 63 l.101, LDB 63 l.102)
+- **Lourde** : *Impénétrable*, *Points faibles*. (LDB 63 l.103)
+
+#### S'abîmer › Armure abîmée
+
+**Chaque dégât à l'armure** retire 1 PA à l'endroit touché. Une fois ces PA perdus, elle n'y sert plus à rien. (LDB 63 l.19, LDB 63 l.21)
+
+**Ce qui l'abîme** : un sort, un Talent, une arme de *Taille* (1 point par coup qui touche, au bouclier aussi), ou une Blessure Critique déviée. (LDB 63 l.25, LDB 63 l.26, LDB 62 l.307)
+
+#### S'abîmer › Dévier une Blessure Critique
+
+**Tu subis une Blessure Critique à un endroit protégé ?** Tu peux perdre 1 PA à cet endroit pour l'ignorer. (LDB 63 l.30)
+
+Tu perds quand même les Blessures normales, comptées avec ce PA en moins. (LDB 63 l.32)
+
+#### Réparer › Réparer une armure
+
+**Par un artisan** : 10 % du prix de base par PA perdu. Une partie complètement brisée : 30 %, et sans doute une longue attente. (LDB 63 l.64)
+
+**Toi-même** : il faut la Compétence Métier qui convient et les outils, plus un atelier pour la plate. (LDB 63 l.66) <!-- id: reparer-soi -->
+
+### Preuves
 
 Les **Armures** réduisent les dégâts subis en ajoutant des **Points d'Armure (PA)** à la Localisation touchée. Une armure couvre un ou plusieurs **emplacements** (Tête, Bras, Corps, Jambes), chacun protégé par les PA de la (ou des) pièce(s) qui le recouvrent. *« D'abord, évitez tout contact. C'est votre principe de base. Et si vous ne pouvez pas, portez toujours une protection… D'accord ? »* — Caporal « Nobbs » Nobbilar, Instructeur de combat de base.
 
@@ -2657,7 +3240,7 @@ Le **cuir souple** est la seule armure que l'on peut superposer **sans pénalit�
 
 ### Pénalité de Discrétion pour maille et plate (LDB 63 l.92, note \*\*)
 
-**Porter n'importe quelle maille OU plate confère chaque fois une pénalité de -10 en Discrétion.** Cette pénalité est globale (s'applique au seul fait d'en porter), et **s'ajoute** aux pénalités de port spécifiques listées dans la colonne *Pénalité* (p.ex. les Jambières d'acier ont déjà « -10 en Discrétion » en propre, et les heaumes / coiffe ont des pénalités de Perception). Le cuir souple et le cuir bouilli n'imposent pas cette pénalité de Discrétion.
+**Porter n'importe quelle maille OU plate confère chaque fois une pénalité de -10 en Discrétion.** Cette pénalité est globale (s'applique au seul fait d'en porter, une fois pour les mailles et une fois pour la plate, quel que soit le nombre de pièces : l'armure lourde des règles rapides, `LDB 63 l.103`, totalise -20), et **s'ajoute** aux pénalités de port spécifiques listées dans la colonne *Pénalité* (p.ex. les Jambières d'acier ont déjà « -10 en Discrétion » en propre, et les heaumes / coiffe ont des pénalités de Perception). Le cuir souple et le cuir bouilli n'imposent pas cette pénalité de Discrétion.
 
 ### Dégâts d'Armure (LDB 63 l.18-27)
 
@@ -2805,11 +3388,107 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 
 ## Armures d'Archives III (ADE3 22-27)
 
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Tenue matelassée** | Bras, corps, jambes | – | 1 | 18 pistoles |
+| La même, *Renforcée* | Bras, corps, jambes | 1 | 1 | 2 CO |
+| **Coiffe matelassée** | Tête | – | 0 | 2 pistoles |
+| Camail, *Renforcé* | Tête | 1 | 1 | 12 pistoles |
+| **Veste de brigandine** | = | = | = | = |
+| Justaucorps de brigandine | = | = | = | = |
+| **Bassinet** ou armet | Tête | 3 | 2 | 3 CO |
+| Salade | = | = | = | = |
+
+(ADE3 26 l.8-33)
+
+**Ces trois casques** ont une *Visière*, sont *Impénétrables* avec des *Points faibles*, et donnent −20 aux Tests de Perception. (ADE3 26 l.31, ADE3 26 l.32, ADE3 26 l.33)
+
+**Les pièces du livre de base changent** : (ADE3 26 l.13) <!-- 4e -->
+
+| Pièce | Ce qui change |
+|---|---|
+| Toute la plate | 3 PA |
+| Heaume | 2 CO |
+| Cotte de mailles | Enc 4 |
+| Chemise de mailles | Enc 3 |
+| Calotte de cuir | plus *Partielle* |
+| Coiffe de mailles | plus *Partielle*, et −10 aux Tests de Discrétion |
+| Mailles | plus *Flexibles* |
+
+(ADE3 26 l.13-33) <!-- 4e -->
+
+#### Porter une armure › L'une sur l'autre
+
+- **La tenue et la coiffe matelassées** vont sous toute armure. (ADE3 25 l.56)
+- **La brigandine et le plastron de plate** vont sur le cuir ou les mailles. (ADE3 25 l.26, ADE3 25 l.58, ADE3 25 l.60)
+- **Rien ne va sur la brigandine.** (ADE3 25 l.62)
+- **Le cuir** ne va pas sous les mailles. (ADE3 25 l.58) <!-- 4e -->
+- **Le reste de la plate** ne va que sur du matelassé. Brassards et jambières l'exigent. (ADE3 25 l.64, ADE3 25 l.46, ADE3 26 l.26, ADE3 26 l.29) <!-- 4e --> <!-- remplace: cuir-dessous flexible -->
+
+#### Porter une armure › Atouts et Défauts
+
+- **Renforcée** : portée sous de la plate, elle lui retire *Points faibles*. (ADE3 25 l.30)
+- **Visière** : relevée, le casque perd ses qualités et devient *Partiel*, et le malus de Perception n'est plus que de −10. La lever ou la baisser prend une Action. (ADE3 25 l.34)
+
+#### Porter une armure › Une armure ramassée
+
+Le MJ dit si elle te va. S'il hésite, lance 1d10 : (ADE3 22 l.11)
+
+| 1d10 | Cuir, matelassé | Brigandine, mailles | Plate |
+|---|---|---|---|
+| 1–2 | Va bien | Va bien | Va bien |
+| 3–4 | Va bien | Va bien | Va mal |
+| 5–6 | Va bien | Va mal | Va mal |
+| 7–8 | Va mal | Va mal | Ne va pas |
+| 9–10 | Ne va pas | Ne va pas | Ne va pas |
+
+(ADE3 22 l.13-19)
+
+- **Elle va mal** : elle pèse son Encombrement entier même portée. La mettre à ta taille coûte autant que réparer une armure tombée à 0 PA partout. (ADE3 22 l.27)
+- **Elle ne va pas** : tu ne peux pas la porter. Un compagnon peut tenter sa chance. (ADE3 22 l.31, ADE3 22 l.33)
+
+#### S'abîmer › Dévier une Blessure Critique
+
+**Tes Blessures sont tombées sous 0 ?** Le PA sacrifié n'évite le Critique que s'il te ramène à 0 ou plus. (ADE3 23 l.24) <!-- 4e -->
+
+#### Réparer › Réparer une armure
+
+**Toi-même**, avec les outils : un Test étendu de Métier (+0), un jet par heure. Pour chaque PA à un endroit : (ADE3 24 l.17, ADE3 24 l.9) <!-- 4e --> <!-- remplace: reparer-soi -->
+
+| Armure | Métier | DR par PA |
+|---|---|---|
+| Cuir | Tailleur | 5 |
+| Brigandine | Tailleur | 7 |
+| Mailles, matelassé renforcé | Forgeron | 10 |
+| Plate, avec une forge ou un atelier | Forgeron | 15 |
+
+(ADE3 24 l.11-24) <!-- 4e -->
+
+**Entre deux aventures**, une Activité : un seul Test de Métier (+20), et 1 PA réparé par DR. Il faut les outils, et une forge ou un atelier pour la plate. (ADE3 24 l.28, ADE3 24 l.30)
+
+### Preuves
+
 Section sœur de [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation). *Archives of the Empire, Volume III* est un livre VO : ses citations restent en anglais, le texte français qui les entoure est une reformulation. Le chapitre se présente comme un complément du livre de base :
 
 > « The rules for armour presented in this chapter provide more options and detail to those given in **WFRP** pages 299 to 300. » — `ADE3 22 l.5`
 
 **Qui fait foi** (lectures de l'orchestrateur, révisables, #7468 c.7954894670) : le LDB par défaut, au cœur 4e seul. Ce qu'ADE3 24 à 27 dit autrement (Tests de réparation, qualités, table des pièces, superposition, casques) vit derrière une seule règle optionnelle, désactivée par défaut. Le chapitre 23 est écarté là où il diverge. Règle éteinte, qui a le Métier, les outils et l'atelier répare sans Test (`LDB 63 l.66` ; `LDB 09 l.354`), à une durée maison ; l'armure récupérée (chapitre 22) a sa propre règle optionnelle, active par défaut. Détail : [Partage avec le LDB, règle par règle](#partage-avec-le-ldb-règle-par-règle).
+
+> « During the course of their adventures Characters are more likely to come across armour on the bodies of fallen foes and companions rather than commissioning a fitted suit for themselves. This is a great way to save money, but it does mean that many Characters will be wearing armour that was not made for them, and that will therefore be rather poorly fitted. » — `ADE3 22 l.9`
+
+Table de la taille d’une armure ramassée : `ADE3 22 l.13-19`.
+
+> « They still suffer all normal Wounds (and given their APs are now 1 point lower, they probably suffer an additional Wound), but they avoid the Critical Wound effects as the blow is absorbed by their now destroyed armour. » — `ADE3 23 l.22`
+
+> « A Character may attempt to repair a piece of armour if they have the appropriate Skill and meet other criteria depending on the piece of armour. » — `ADE3 24 l.9`
+
+Compétence et outils par type d’armure : `ADE3 24 l.11-15`. DR pour 1 PA : `ADE3 24 l.19-24`.
+
+Table des armures : `ADE3 26 l.7-33`.
 
 ### Armure récupérée sur autrui (ADE3 22 l.7-33)
 
@@ -3044,8 +3723,8 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 **Partielle, sur une touche sans attaque propre à sa victime** (lectures de l'orchestrateur, révisables, #7547). Le jet « pour vous toucher » est celui du coup dont la touche vient, un allié touché comptant comme un adversaire :
 
 - l'allié d'un *Oups !* 91-00 : le Test d'attaque raté, qui donne aussi la Localisation et, par son dé des unités, le DR (`LDB 14 l.30`) ;
-- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.464` ; `AA 10 l.274-276`) ;
-- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
+- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.466` ; `AA 10 l.274-276`) ;
+- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.473`) ;
 - le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
 
 Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
@@ -3089,6 +3768,8 @@ Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, igno
 **Voir aussi** : [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation) ; [§ 5 Déviation Critique par l'armure](#5-déviation-critique-par-larmure-ldb-63) ; [Encombrement et Surcharge](#encombrement-et-surcharge).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatpartage-avec-le-ldb-regle-par-regle)
+
+---
 
 ## Localisation des créatures non humaines
 
@@ -3404,7 +4085,7 @@ Traits de créature ajoutés par le Tome 1 (`EDO 11 l.220-243`) :
 
 ### 9. Traits de créature additionnels (Mort sur le Reik Compagnon — `MSRC 15`)
 
-Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, à effet de combat direct, qui n'apparaissent ni au LDB, ni dans ZI, ni dans EDO. Introduction : *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* (`MSRC 15 l.133-135`). Effet mécanique **verbatim** (`MSRC 15 l.138-163`) :
+Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, à effet de combat direct, qui n'apparaissent ni au LDB, ni dans ZI, ni dans EDO. Introduction : *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* (`MSRC 15 l.144-146`). Effet mécanique **verbatim** (`MSRC 15 l.149-174`) :
 
 | Trait | Effet mécanique (RAW) |
 |---|---|
@@ -3417,9 +4098,9 @@ Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, 
 | **Capricieux** | Le tempérament de la créature passe d'un extrême à l'autre. Lorsqu'un Personnage effectue un Test de **Sociabilité** en traitant avec la créature, lancez 1d10 selon le tableau ci-dessous. |
 | **Engloutir** | Si la créature est de taille suffisante, **toute attaque réussie engloutit une victime, même si elle ne cause aucun Dégât**, infligeant l'État **Empêtré d'une Force égale à celle de la créature**. Au début de chaque Round, les victimes englouties **gagnent un État *Empêtré* supplémentaire** et **perdent automatiquement 1 Blessure** alors que de puissantes enzymes commencent la digestion. Si la créature n'est pas de taille suffisante pour engloutir entièrement une victime, elle peut néanmoins être assez grande pour immobiliser un endroit du corps touché. La créature **ne peut plus effectuer d'attaques contre les victimes entièrement englouties**, mais elle peut encore en attaquer d'autres si elles sont suffisamment proches. |
 
-— `MSRC 15 l.138-163` (transcription verbatim ; le bloc « relâchement / retrait par Force / Effrayé » de `MSRC 15 l.145-147` s'applique à **Salive Anticoagulante**)
+— `MSRC 15 l.149-174` (transcription verbatim ; le bloc « relâchement / retrait par Force / Effrayé » de `MSRC 15 l.156-158` s'applique à **Salive Anticoagulante**)
 
-**Tableau de Capricieux** (`MSRC 15 l.153-160`, table verbatim) :
+**Tableau de Capricieux** (`MSRC 15 l.164-171`, table verbatim) :
 
 | 1d10 | Résultat |
 |---|---|
@@ -3429,15 +4110,15 @@ Le **Bestiaire fluvial** du Compagnon T2 ajoute 8 nouveaux Traits de créature, 
 | 8-9 | Ajouter 1 au DR |
 | 10 | Ajouter 2 au DR |
 
-— `MSRC 15 l.153-160`
+— `MSRC 15 l.164-171`
 
-Exemple d'application dans le même chapitre — le **Troll des rivières** (`MSRC 15 l.119-128`) emploie plusieurs de ces Traits standard mêlés (Amphibie, Limicole, Vomissement, Perturbant (Odeur), Increvable, Régénération…) :
+Exemple d'application dans le même chapitre — le **Troll des rivières** (`MSRC 15 l.129-140`) emploie plusieurs de ces Traits standard mêlés (Amphibie, Limicole, Vomissement, Perturbant (Odeur), Increvable, Régénération…) :
 
 | M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|---|---|---|----|-----|-----|----|-----|---|
 | 6 | 30 | 15 | 55 | 45 | 10 | 15 | 15 | 10 | 20 | 5 | 30 |
 
-**Traits :** Amphibie, Arme +9, Armure 2, Coriace, Increvable, Infecté, Limicole, Morsure +8, Perturbant (Odeur), Régénération, Taille (Grande), Stupide, Vision nocturne, Vomissement. **Facultatif :** Affamé, Belliqueux, Bestial, Brutal, Discrétion, Dur à Cuire, Frénésie, Grand, Insensible à la douleur, Mutation, Parasité, Résistance à la Magie, Taille (Énorme), Territorial — `MSRC 15 l.119-128`
+**Traits :** Amphibie, Arme +9, Armure 2, Coriace, Increvable, Infecté, Limicole, Morsure +8, Perturbant (Odeur), Régénération, Taille (Grande), Stupide, Vision nocturne, Vomissement. **Facultatif :** Affamé, Belliqueux, Bestial, Brutal, Discrétion, Dur à Cuire, Frénésie, Grand, Insensible à la douleur, Mutation, Parasité, Résistance à la Magie, Taille (Énorme), Territorial — `MSRC 15 l.129-140`
 
 ### 10. Profils-exemples illustrant le schéma (Traits fixes / Facultatif)
 
@@ -3460,15 +4141,15 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 - `ZI 14 l.1013-1035` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
 - `ZI 14 l.1037-1087` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
 - `EDO 11 l.172-243` — nouveaux Traits (Absorption, Amorphe, Contagieux, Décérébré, Dédoublement, Voleur de Chair) + Mutations à effet de combat (Écailles Épineuses, Chair Nécrosée, Pattes Chèvre, Tête Pointue, Crétin).
-- `MSRC 15 l.133-135` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
-- `MSRC 15 l.138-163` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
-- `MSRC 15 l.153-160` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
-- `MSRC 15 l.119-128` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
+- `MSRC 15 l.144-146` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
+- `MSRC 15 l.149-174` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
+- `MSRC 15 l.164-171` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
+- `MSRC 15 l.129-140` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
 - `EDO 07 l.320-348`, `EDO 09 l.517-574`, `EDO 01 l.271-290` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
 
 > *« Les Traits standard de créature sont ajoutés à la liste Facultative de toutes les créatures. »* — `LDB 76 l.33`
 > *« L'arme inflige Indice Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force. »* — `LDB 85 l.35`
-> *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* — `MSRC 15 l.133-135`
+> *« Les Traits suivants reflètent les capacités des créatures de ce chapitre, mais au choix du MJ, ils peuvent être appliqués à d'autres. »* — `MSRC 15 l.144-146`
 
 **Voir aussi** : Localisation et Tableaux de Critiques (localisation inversée, Tableau des Bras pour membres sans table) ; Taille et combat (Dévastatrice/Percutante, Frappe Mortelle, Piétinement) ; Psychologie (Peur, Terreur, Frénésie, Animosité, Haine, Préjugé) ; États (Empêtré, Sonné, Inconscient, Hémorragique — infligés par les Traits MSRC) ; Blessures et Bonus de caractéristique (BF+2×BE+BFM) ; Corruption et Mutations ; Attaques gratuites et Avantage.
 
@@ -3491,6 +4172,11 @@ Une Attaque gratuite **ne consomme pas l'Action** du tour ; elle est en plus de 
 > « L'arme inflige _Indice_ Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force (représentant une arme simple). » — `LDB 85 l.35`
 
 Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes, gourdin) : **Action normale**, jet de CC, Indice ≈ 4 + BF. C'est la référence pour tous les autres : chaque Indice de Trait inclut déjà BF.
+
+**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.285` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 16 l.307`, `l.327` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 01 l.478`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
+- l'Indice dépasse Bonus de Force imprimé + Dégâts de l'arme : l'excédent, jusqu'au bonus, est déjà compris ; le reste du bonus s'ajoute ;
+- arme sans Dégâts au catalogue (naturelle, unique) : bonus présumé compris, valeur maison ;
+- niveau de Talent acquis après le profil (`LDB 76 l.9`) ou bonus conditionnel (Charge, visée, Avantage) : il s'ajoute.
 
 ### Tableau de synthèse des Traits d'attaque (LDB 85, verbatim consolidé)
 
@@ -3639,9 +4325,9 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 
 | Statbloc | Type imprimé | Lecture |
 |---|---|---|
-| Dragon (`LDB 79 l.51`) | « Souffle +15 (divers) » | le livre laisse le Type ouvert (« Les effets de leur célèbre souffle sont aussi variés que leur apparence », `ZI 03 l.7`) : **Feu** |
-| Géant (`LDB 79 l.82`) | « Souffle (Vomi d'ivrogne) » | Type sans règle propre (aucune dans les livres) : le Souffle seul, par `LDB 85 l.322` |
-| Squig des cavernes (`LDB 79 l.207-209`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
+| Dragon (`LDB 79 l.57`) | « Souffle +15 (divers) » | le livre laisse le Type ouvert (« Les effets de leur célèbre souffle sont aussi variés que leur apparence », `ZI 03 l.7`) : **Feu** |
+| Géant (`LDB 79 l.87`) | « Souffle (Vomi d'ivrogne) » | Type sans règle propre (aucune dans les livres) : le Souffle seul, par `LDB 85 l.322` |
+| Squig des cavernes (`LDB 79 l.209-211`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
 
@@ -3729,7 +4415,11 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
-L'app applique l'ignorance des PA des trois Types, et la règle entière du Soporifique. Le reste (Test à chaque Action puis *À Terre* pour la Bave gluante ; Test de Terreur 2 sur la Résistance, immunités comprises, pour les Cauchemars) est une dette ouverte : #6289.
+L'app joue l'ignorance des PA des trois Types et la règle entière de chacun (#6289) ; la Bave gluante et les Cauchemars s'y lisent ainsi :
+
+- **Bave gluante** : toute cible touchée, blessée ou non, subit l'effet pendant un nombre de Rounds égal au Bonus d'Endurance de l'attaquant ; une seconde touche remplace la première. « chaque fois qu'elles veulent agir » (`ZI 02 l.60`) se lit une fois par Round, à l'ouverture du tour de la cible : valeur maison, révisable.
+- **Cauchemars** : seule une cible blessée passe un Test de **Résistance Intermédiaire (+0)**, immunités psychologiques sans effet (`ZI 13 l.128`) ; à l'échec, 2 États *Brisé*, plus un par DR négatif (`LDB 21 l.54`).
+- **Peur 2 après les Cauchemars** (`LDB 21 l.56`) : à l'issue du Test, réussi ou raté, le Fantasma cause la *Peur* 2 à la cible blessée ; une cible immunisée à la Psychologie ne l'éprouve pas.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatregles-propres-des-types-de-souffle-du-zoo-imperial)
 
@@ -3746,8 +4436,8 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 **Parenthèse de l'Armure dans les profils.** Les profils imprimés précisent souvent l'Armure entre parenthèses, et la parenthèse y désigne des Localisations, des pièces d'armure ou une matière :
 - des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2041` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
 - un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 09 l.52` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 09 l.184` ;
-- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.698` ;
-- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1504` ;
+- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.699` ;
+- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1505` ;
 - une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.95`.
 
 Lecture du livre (arbitrage du 2026-10-27, #1463) : la parenthèse restreint l'Armure aux Localisations qu'elle désigne, sinon l'Indice vaut à toutes ses Localisations (`LDB 85 l.39`).
@@ -3761,8 +4451,8 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Règles rapides : Légère en cuir, Moyenne en mailles, Lourde en plate (« Les Légères sont principalement en cuir, les Moyennes en maille et les Lourdes en plate » — `LDB 63 l.97`) ; Cuir en cuir ; Plate (Demi-plate, Plate complète) en métal — lecture recommandée, révisable (#1463).
 - Nature du corps (peau, écailles, fourrure, chitine) : ni métal ni cuir, ignorée par Perforante — lecture recommandée, révisable (#1463).
 - Ni pièce ni Aspect de matière (Indice seul, Divers, zones seules) : matière inconnue, qu'aucune règle ne contourne par matière, sauf quand le profil la dit ailleurs, lue par les règles des pièces et des Aspects ci-dessus : une armure nommée (« Un familier de combat commence avec une armure de plates complète » — `VDM 13 l.497`) ; un Aspect des règles rapides en Possessions ; des pièces de métal dont les PA atteignent l'Indice à chaque Localisation (« pansière, cotte de mailles et chausses, coiffe de mailles » — `ADE II 01 l.229`). Des Possessions qui laissent une Localisation sous l'Indice en métal, mêlent les matières ou nomment une armure hors table laissent la matière inconnue si le livre n'identifie aucune matière — lecture recommandée, révisable (#1463).
-- Wulfrik (`MDG 16 l.464`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
-- Vrisk (`MDG 16 l.497/499/506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
+- Wulfrik (`MDG 16 l.466`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
+- Vrisk (`MDG 16 l.499/501/508`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 02 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.150`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 02 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
@@ -3828,7 +4518,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-81`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.101-103`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -3842,13 +4532,14 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.172-174` — **Immunité (Type)** : Dégâts du Type (Critiques inclus) totalement ignorés.
 - `LDB 85 l.302` — **Résistance à la Magie (Indice)** : DR de tous les Sorts l'affectant réduit de l'Indice (ex. 2 → −2 DR).
 - `LDB 85 l.195-195` — **Insensible à la Douleur** : pénalités de Critiques non-amputants ignorées ; États subis normalement.
+- `LDB 85 l.59` — **Bestial** ; `LDB 85 l.298` — les Blessures du Feu, notées à part (`wounds.deFeu`), ne se rendent pas par `heal` sous `saufLeFeu`, ni ses Blessures critiques par `cureCriticalWound` sous `regeneration`, qui rend aussi le membre perdu et ôte les États associés (`LDB 85 l.294-296`).
 - `LDB 85 l.293-302` — **Régénération** : début de Round, >0 PB → +1d10 PB ; à 0 PB → 8+ régénère 1 PB ; 10 régénère aussi 1 Critique ; Feu jamais régénéré (noté à part).
 - `LDB 85 l.182-183` — **Increvable** : Critiques non-mortels recousables, même la mort si parties rattachées ; Test de Résistance Intermédiaire (+0) DR 6 chaque début de Round, *bonus d'Endurance* Rounds → retour à 1 PB.
 - `LDB 85 l.268-268` — **Sang Corrosif** : à chaque Blessure subie, tous les Engagés reçoivent 1d10 (modifié par BE+PA), minimum 1.
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.79-81` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.101-103` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -4186,6 +4877,76 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 ---
 
 ## Taille : catégories et modificateurs de combat
+
+### Règle
+
+#### La Taille › Les Tailles
+
+| Taille | Jusqu'à | Exemples | Pour la toucher à distance |
+|---|---|---|---|
+| Minuscule | 30 cm | souris, pigeon | −30 |
+| Très Petite | 60 cm | chat, faucon | −20 |
+| Petite | 1,20 m | halfling, rat géant | −10 |
+| Moyenne | 2,10 m | humain, elfe, nain | 0 |
+| Grande | 3,65 m | cheval, ogre, troll | +20 |
+| Énorme | 6 m | griffon, vouivre | +40 |
+| Monstrueuse | plus de 6 m | dragon, géant | +60 |
+
+(LDB 14 l.124-131)
+
+#### La Taille › Le plus grand frappe
+
+- **Dégâts multipliés** par le nombre de Tailles d'écart : ×2 pour deux Tailles, ×3 pour trois. On multiplie après tous les modificateurs. (LDB 85 l.361)
+- **Une Taille d'écart** : ses armes sont Dévastatrices. Pour les Dégâts, il choisit entre son DR et le chiffre des unités de son jet. (LDB 85 l.360, LDB 62 l.244)
+- **Deux Tailles d'écart** : ses armes sont aussi Percutantes. Il ajoute le chiffre des unités aux Dégâts. (LDB 85 l.360, LDB 62 l.266)
+- **Frappe mortelle** à chaque coup réussi, même si la cible survit. (LDB 85 l.362)
+
+#### La Taille › Le plus petit frappe
+
+**+10 pour toucher** plus grand que soi. (LDB 85 l.366)
+
+#### La Taille › Le plus petit se défend
+
+**−2 DR par Taille d'écart** quand il pare. Esquiver ne coûte rien. (LDB 85 l.370)
+
+#### La Taille › Peur
+
+**Une créature agressive fait Peur** à qui est plus petit d'une Taille, et le Terrorise à partir de deux. L'Indice est l'écart entre les Tailles. (LDB 85 l.383)
+
+#### La Taille › Quitter le combat
+
+**Le plus grand n'a pas à se désengager** : il écarte les plus petits et va où il veut. (LDB 85 l.374)
+
+#### La Taille › Force contre Force
+
+- **Deux Tailles d'écart** : le plus grand gagne, sans jet. (LDB 85 l.378)
+- **Une Taille d'écart** : le plus petit ne peut gagner qu'avec un Critique. On compare alors les DR. (LDB 85 l.378)
+
+#### La Taille › Piétiner
+
+**Contre plus petit que soi**, une attaque gratuite pour 1 Avantage : Corps à corps (Bagarre), Dégâts égaux au Bonus de Force. (LDB 85 l.387)
+
+#### La Taille › Blessures
+
+**Total de base** : Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale. (LDB 85 l.398)
+
+| Taille | Points de Blessure |
+|---|---|
+| Minuscule | 1 |
+| Très Petite | Bonus d'Endurance |
+| Petite | 2 × Bonus d'Endurance + Bonus de Force Mentale |
+| Moyenne | le total de base |
+| Grande | le total × 2 |
+| Énorme | le total × 4 |
+| Monstrueuse | le total × 8 |
+
+(LDB 85 l.395-401)
+
+#### La Taille › Agrandir une créature
+
+**Par Taille de plus** : +10 en Force et en Endurance, −5 en Agilité. L'inverse pour la rapetisser. (LDB 85 l.340)
+
+### Preuves
 
 Le **Trait de créature Taille (Divers)** représente toute créature dont la taille s'écarte du standard du jeu — environ la taille humaine, soit la catégorie **Moyenne** (implicite, sans Trait, pour les espèces jouables : nain, elfe, humain). Il existe **sept catégories**, de Minuscule à Monstrueuse. La Taille n'est pas une valeur testée mais une **comparaison d'écart** entre deux combattants : c'est la **différence de catégories** entre l'attaquant et sa cible qui dicte tous les modificateurs ci-dessous.
 
@@ -4710,6 +5471,36 @@ Le **Tableau des Armes de Base** d'*Aux Armes* utilise ces nouveaux Atouts. Extr
 
 ---
 
+## Bouclier et pavois (AA)
+
+### Règle
+
+#### Porter une armure › Avec un bouclier
+
+**Protectrice** : ses PA comptent dès que tu te défends avec Corps à corps, même en parant avec l'arme de ton autre main. (AA 08 l.102, AA 08 l.104) <!-- 4e --> <!-- remplace: protectrice -->
+
+**Contre un tir** : il faut Protectrice 2 ou plus, et voir le tireur. (AA 08 l.102) <!-- 4e --> <!-- remplace: protectrice-tir -->
+
+**Un pavois** se plante devant soi en 2 Actions, dans la direction de ton choix. Reste à 1 mètre derrière : (AA 08 l.166, AA 08 l.168)
+
+- **Contre les tirs** venus de là : *Protectrice 5* et *Défensive*. (AA 08 l.168)
+- **Au corps à corps**, venu de là : pareil, au premier Round seulement. (AA 08 l.168)
+- **En main**, c'est un grand bouclier, mais *Épuisant* et *Lent*. (AA 08 l.164)
+
+### Preuves
+
+> « **Protectrice (Indice) :** chaque fois que vous vous opposez à une attaque avec votre Capacité de Combat ou avec votre Compétence Corps à Corps, vous bénéficiez d'un nombre de PA supplémentaires égal à l'Indice de *Protectrice*. Si votre arme a un Indice *Protectrice* de 2 minimum, vous pouvez aussi l'utiliser pour vous opposer aux tirs de projectiles dans votre ligne de vue. » — `AA 08 l.102`
+
+> « Cela signifie que vous pouvez utiliser une arme de corps à corps dans votre main principale pour vous opposer à l'attaque de corps à corps d'un adversaire sans subir de pénalité et gagner le bénéfice des PA du bouclier dans votre main secondaire, même si vous n'avez techniquement pas utilisé le bouclier pour vous opposer à l'attaque. » — `AA 08 l.104`
+
+> « Il peut être employé comme un grand bouclier. Mais ce n'est pas une bonne manière de s'en servir car c'est une lourde structure de bois et de cuir. Dans ce cas, il confère tous les Atouts et les Défauts d'un grand bouclier (*Protectrice 3*, *Défensive*, *Inoffensive*) et acquiert les Défauts *Épuisante* et *Lente*. Un pavois employé de cette manière a toujours un Encombrement de 4 et n'inflige que +BF +2 Dégâts. » — `AA 08 l.164`
+
+> « Mais le pavois est conçu pour être installé comme couvert portatif. L'installer coûte 2 Actions à celui qui le manie. Ce dernier doit indiquer la direction du couvert, comme par exemple : une orientation (nord, sud, est, ouest) ; la position du corps de l'utilisateur (à gauche, à droite, devant ou derrière) ; un repère géographique en particulier (« *Je l'ai installé entre le château et moi* »). » — `AA 08 l.166`
+
+> « Si celui qui manie le pavois reste à 1 mètre maximum derrière le pavois, ce dernier le protège contre toute attaque de projectiles venant de la direction indiquée, en accordant les Atouts *Protectrice 5* et *Défensive*. Si un opposant engage le combat au corps à corps avec celui que le pavois protège, le pavois ne fournit une protection que si l'attaque est portée depuis la direction indiquée, et seulement lors du premier Round de combat. » — `AA 08 l.168`
+
+---
+
 ## AA : armes de mêlée — tables et règles spéciales
 
 *Aux Armes* (supplément *Up in Arms* VF) révise et enrichit les profils d'armes de mêlée du Livre de base. Cette entrée transcrit **verbatim** les huit tableaux d'armes de mêlée du chapitre 1 d'AA ainsi que les huit règles spéciales associées (Pavois, lance de cavalerie improvisée, gantelet verrouillé, lacet étrangleur, fléaux sans formation, armes de parade en main secondaire, Force d'entrave des armes d'entrave, etc.). Toutes les valeurs (Prix / Encombrement / Disponibilité / Allonge / Dégâts / Atouts et Défauts) viennent directement des tableaux d'AA, et non du Livre de base. Notation des dégâts : `+BF +N` signifie « Bonus de Force + N » (sauf armes improvisées et munitions à modificateur fixe). Prix en `X/Y` = X sous d'argent / Y sous de bronze ; « N CO » = N Couronnes d'or. Le préfixe **(2M)** marque les armes maniées à deux mains.
@@ -5005,6 +5796,98 @@ C'est une **extension de la règle de Maladresse** : la Maladresse standard d'un
 
 ## AA : Combat Monté étendu et dressage
 
+### Règle
+
+#### À ton tour › Se déplacer en selle
+
+**Se faire porter.** Diriger ses déplacements te coûte ton Mouvement. Il lui faut le Trait Dressé (Monture) ; une créature intelligente peut accepter un cavalier sans lui, mais comprend mal où il veut aller. (AA 09 l.23, AA 09 l.27)
+
+#### À ton tour › Attaquer en selle
+
+**Tu tires.** Arme à deux mains : vers l'avant seulement. Arme à une main : vers l'avant, ou du côté où tu la tiens. Avec le Talent Acrobaties équestres, dans toutes les directions. (AA 09 l.40)
+
+#### À ton tour › Charger à travers les rangs
+
+**La monture est Dressée (Cavalerie de choc).** En Chargeant, elle renverse les créatures plus petites qu'elle sur son chemin. Une créature aussi grande qu'elle l'arrête. (AA 09 l.86, AA 09 l.88)
+
+**Chaque créature renversée.** Test d'Esquive Intermédiaire (+0). Raté, elle subit 4 + le Bonus de Force de la monture en Dégâts. Si elle est blessée, la monture perd 2 mètres de Mouvement. (AA 09 l.86, AA 09 l.88)
+
+**Riposter au lieu d'esquiver.** Si elle n'a pas encore agi ce Round, la créature peut porter une attaque au cavalier ou à la monture. La Charge continue, sauf si la monture est tuée ou mise hors de combat. (AA 09 l.90)
+
+**Au bout de la Charge.** Tout ennemi à portée de corps à corps est Engagé, et la Charge frappe l'un d'eux. (AA 09 l.88)
+
+#### À ton tour › Faire agir la monture
+
+**Elle attaque, Dressée (Guerre).** Elle frappe les ennemis que tu veux. Si elle n'est pas Nerveuse, elle le fait avec sa propre Action. (AA 09 l.44, AA 09 l.52) <!-- remplace: monture-sans-nerveux -->
+
+**Elle attaque, sans être Dressée (Guerre).** Trop occupée à suivre tes ordres, elle ne fait rien d'autre sans être guidée. C'est le MJ qui choisit sa cible. Nerveuse, elle ne s'en prend guère qu'à ceux qui l'ont attaquée. (AA 09 l.46, AA 09 l.53) <!-- 4e -->
+
+**Tu lui commandes une Action.** Cela te coûte ton Action, et peut demander un Test si elle n'est pas dressée. Avec le Talent Cavalier émérite, ni Action ni Test. (AA 09 l.27, AA 09 l.30) <!-- remplace: ordre-4e ordre-5e -->
+
+#### Quand on attaque › Attaquer un cavalier
+
+**Ton arme a une Allonge Longue ou plus, ou tu montes toi-même une bête de même taille.** Tu vises le cavalier sans ce malus. (AA 09 l.36) <!-- 4e -->
+
+**Tu montes toi-même une bête de même taille.** Tu vises le cavalier sans ce Désavantage. (AA 09 l.36) <!-- 5e -->
+
+#### Quand on attaque › Localisation sur la monture
+
+Table : AA 09 l.100-105
+
+#### Quand ça tourne mal › La monture prend peur
+
+**Elle est Brisée et s'enfuit.** À ton tour, Test de Chevaucher Intermédiaire (+0). Réussi, elle perd un État Brisé, et un de plus par DR supplémentaire. À son tour, elle tente aussi son Test de Calme. (AA 09 l.63)
+
+#### Quand ça tourne mal › Tomber de selle
+
+**Le cavalier ou la monture est À Terre, Inconscient ou mort.** Le cavalier tombe, sans jet, sauf avec un équipement fait pour l'en empêcher. (AA 09 l.124)
+
+**Le cavalier est Surpris.** Test de Chevaucher Facile (+40). Raté, il tombe. (AA 09 l.128)
+
+**Le cavalier est Sonné.** Test de Chevaucher Intermédiaire (+0). Raté, il tombe. (AA 09 l.128)
+
+**La monture est Surprise, et Nerveuse.** Test de Chevaucher Facile (+40). Raté, le cavalier tombe. (AA 09 l.130)
+
+**La monture est Empêtrée, et Nerveuse.** Test de Chevaucher Intermédiaire (+0). Raté, le cavalier tombe. (AA 09 l.136)
+
+**Un lasso ou un fouet retient le cavalier.** Test de Chevaucher Intermédiaire (+0). Réussi, il se cramponne : au Test opposé de Force, il compte comme s'il avait la Taille de sa monture. (AA 09 l.134)
+
+**Hauteur de la chute.** 2 mètres, plus 1 mètre par catégorie de Taille à partir de Grande : 3 mètres depuis un cheval. (AA 09 l.114)
+
+**Et la monture ?** Le MJ peut lui donner un Test de Perception Accessible (+20) pour remarquer la chute. D'ordinaire, elle s'arrête quelques minutes plus tard. (AA 09 l.116)
+
+#### Ta monture › Avantages en commun
+
+**Vos Avantages.** Si elle est Dressée (Guerre) et que tu as une Augmentation dans la bonne Compétence Chevaucher, vous les mettez en commun. Un coup qui les ferait perdre n'en retire que la moitié. Sans Dressé (Guerre), elle n'en gagne pas. (AA 09 l.57, AA 09 l.59) <!-- 4e --> <!-- id: monture-avantages -->
+
+#### Ta monture › Dresser sa monture
+
+**Savoir ce qu'elle sait faire.** Test de Dressage Intermédiaire (+0), plus difficile si la bête est droguée ou sous influence. Il dit quels Traits Dressé elle a. (AA 09 l.67)
+
+**Lui en apprendre un.** L'Activité *Dressage*, avec la Compétence Dressage. (AA 09 l.70)
+
+- **Dressé (Guerre) :** +10 en Capacité de Combat, et le Trait Nerveux ne joue plus pour les bruits forts. (AA 09 l.76)
+- **Dressé (Magie) :** le Trait Nerveux ne joue plus pour la magie. (AA 09 l.80)
+- **Dressé (Cavalerie de choc) :** elle charge à travers les rangs. Il lui faut d'abord Dressé (Guerre). (AA 09 l.84)
+
+#### Ta monture › Soigner sa monture
+
+Il faut au moins une Augmentation en Soin aux animaux pour la nourrir, l'étriller et la harnacher. Une personne s'occupe de six bêtes dans de mauvaises conditions, de douze avec une bonne écurie. (AA 09 l.13, AA 09 l.15)
+
+**Longue campagne, mauvais pâturage.** Le MJ peut demander chaque jour un Test de Soin aux animaux Accessible (+20) ou Intermédiaire (+0). (AA 09 l.13)
+
+**Un jour sans soins.** La monture fait un Test de Résistance Intermédiaire (+0). Raté, elle gagne un État Exténué ; ensuite viennent la maladie, un fer perdu, les parasites, ou la fuite. (AA 09 l.15)
+
+#### Ta monture › Chevaucher un demigriffon
+
+**Le dompter.** Il faut rester sur son dos un jour et une nuit, malgré tout ce qu'il fait pour te jeter à terre. Il gagne alors Dressé (Dompté), et n'accepte que toi. (AA 09 l.157)
+
+**Adulte et dressé.** Il a aussi Dressé (Monture, Guerre, Magie et Cavalerie de choc). (AA 09 l.157)
+
+**L'entretenir.** Il mange pour 2 CO de viande fraîche par semaine et doit pouvoir chasser au moins une fois par mois. Sa selle et son harnais se font sur mesure, au double du prix de ceux d'un cheval. (AA 09 l.163, AA 09 l.165, AA 09 l.167)
+
+### Preuves
+
 *Aux Armes* (chapitre « Le Combat Monté ») **complète** les règles de Combat monté du Livre de base (LDB 14 p.163) sans les remplacer : entretien d'une monture en campagne, mouvement/initiative du couple cavalier↔monture, modificateurs d'attaque et de ciblage, restrictions de tir, comportement de la monture selon son dressage, Avantages partagés, Peur/Terreur, le Dressage proprement dit (identification + apprentissage), trois Traits Dressé (Guerre, Magie, et le **nouveau** Cavalerie de Choc), la chute de monture, les États d'un personnage monté, et le profil de la monture demigriffon. Toutes ces règles « s'ajoutent à ces règles de base et peuvent être utiles pour une aventure ou un groupe avec lequel le combat monté est fréquent ».
 
 ### Qu'est-ce qui compte comme une monture
@@ -5022,6 +5905,8 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Si le MJ juge les circonstances laborieuses (longue campagne militaire, pas de pâturage de qualité), le Personnage peut devoir un Test de **Soin aux animaux Accessible (+20)** ou même **Intermédiaire (+0)** par jour.
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
+
+**Dans le jeu**, ce jour vaut pour toute bête dont le maître vit le sien et pour toute bête déposée à un lieu, en rencontre comme hors d'elle (`src/noyau/upkeep.ts`, #7726, #6307). Ses soigneurs sont ceux de sa place : sa compagnie, ou le logement. Une bête logée, ou déposée à un lieu qui héberge, y est soignée contre une nuit d'écurie par jour (`ecurie-nuit`, `LDB 66 l.14`), que paie son maître logé, sinon la compagnie de son maître ; impayée, elle revient aux soigneurs présents au lieu, et n'est négligée que s'ils manquent (`LDB 09 l.523`, `AA 09 l.15`). La bête d'un maître du groupe qui dort à l'auberge y est logée de même ; la nuit qui ne franchit aucun minuit la tient pour soignée jusqu'au minuit suivant compris (`ecurieJusquAu`). Dans la ville où sa compagnie a une Entreprise en fonction à écurie (`apporte.ecurie`), un palefrenier à l'œuvre (`estALOeuvre`, `AA 09 l.467-470`) en soigne douze sans paiement, et un soigneur en garde douze au lieu de six (`animaux-par-soigneur-a-l-ecurie`, `AA 09 l.15`, `ADE3 15 l.21`). Hors du groupe, elle dort à chaque aube (`LDB 18 l.296`).
 
 **Sources RAW** :
 - `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
@@ -5042,7 +5927,8 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 
 ### Attaquer et se défendre monté
 - **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
-- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. Cette pénalité est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
+- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps.
+- **La pénalité de ciblage du cavalier** est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
 - **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
 - **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
 
@@ -5160,7 +6046,9 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 **Implémente :** [État calculé](../implemente.generated.md#4ecombattable-de-localisation-des-degats-sur-les-quadrupedes)
 
 ### Tomber d'une monture
-Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166) et inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
+Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166). Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
+
+Cette chute inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**.
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
 
@@ -5214,6 +6102,205 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 ---
 
 ## AA : Structures et armes de Siège
+
+### Règle
+
+#### Attaquer un mur › Quand s'en servir
+
+**Une Structure** est trop grande et trop solide pour céder à un Test de Force : mur, herse, bateau, chariot. Pour une porte ordinaire ou un meuble, le Test de Force suffit. (AA 10 l.11)
+
+#### Attaquer un mur › Les Structures
+
+| Structure | E | Blessures | Couvert | Enc. / Limite |
+|---|---|---|---|---|
+| Charrette | 25 | 10 | +0 | 10/30 |
+| Chariot léger | 50 | 35 | −10 | 30/30 |
+| Chariot moyen | 50 | 60 | −20 | 50/60 |
+| Chariot lourd | 50 | 95 | −20 | 75/80 |
+| Diligence | 45 | 50 | −10 | 100/80 |
+| Barge moyenne | 45 | 60 | −10 | 100/300 |
+| Bateau de patrouille | 60 | 120 | −20 | 130/50 |
+| Chaloupe | 35 | 10 | +0 | 25/60 |
+| Clôture en clayonnage† | 25 | 10 | +0 | – |
+| Herse† | 70 | 20 | – | – |
+| Mantelet de bois | 50 | = | −10 | 5 / – |
+| Mur à ossature en bois | 40 | = | −10 | –/30 |
+| Mur de château† | 65 | 100 | −30 | –/150 |
+| Mur de forteresse naine† | 80 | 150 | −30 | –/200 |
+| Mur de pierre† | 60 | 50 | −20 | –/100 |
+| Mur en pierres sèches† | 60 | 20 | −10 | –/30 |
+| Palissade de pieux† | 50 | 30 | −20 | –/60 |
+| Solide porte en bois | 50 | = | – | 5 / – |
+| Terrassement† | 50 | 30 | −10 | –/60 |
+
+(AA 10 l.28-51)
+
+- **†** : le profil vaut pour 5 mètres de mur. Le détruire laisse le reste debout. (AA 10 l.53, AA 10 l.102)
+- **Couvert** : le modificateur pour tirer sur quelqu'un qui s'abrite derrière, sauf s'il est *Surpris* ou ne se cache pas. (AA 10 l.23)
+- **Limite** : l'Encombrement que la Structure supporte, artillerie comprise. Le MJ juge si l'artillerie peut tirer de là. (AA 10 l.19)
+
+#### Attaquer un mur › Toucher et blesser
+
+- **Au corps à corps, tu touches toujours.** Si la Structure roule, ou si tu vises un endroit précis, c'est un Tir ciblé à −20. (AA 10 l.96)
+- **Attaquer le conducteur** d'un véhicule en marche : Test opposé de Corps à corps. Il peut se défendre avec Conduite d'attelage. (AA 10 l.96)
+- **Une arme ordinaire** compte le Bonus d'Endurance de la Structure une fois de plus par cran de Taille au-dessus de l'attaquant. Contre un mur de pierre Énorme, au BE de 6, un humain compte 18. (AA 10 l.98)
+- **Une arme de siège** ne le compte qu'une fois. (AA 10 l.98)
+
+**Un tir raté sur quelqu'un à couvert** touche la Structure si le DR est de 0 à −2. À −3 ou pire, il ne touche rien. (AA 10 l.105, AA 10 l.109, AA 10 l.110)
+
+#### Attaquer un mur › Coup Critique sur une Structure
+
+**Il faut un double, et** que l'attaque enlève au moins un quart des Blessures restantes. À 0 Blessure, chaque coup qui touche est Critique. (AA 10 l.114)
+
+**Une Blessure Critique qui tuerait un Personnage** fait s'effondrer la Structure. (AA 10 l.114)
+
+| 1d100 | Effet sur la Structure |
+|---|---|
+| 01–35 | **Ébréchée.** Un Personnage au hasard, dessus ou à couvert, reçoit des débris. |
+| 36–50 | **Secouée.** 1 Blessure. Dessus ou dedans : Test d'Athlétisme Facile (+40) ou *Surpris*. |
+| 51–60 | **Percée.** 1 Blessure. Son couvert baisse d'un cran : −10 devient +0. |
+| 61–70 | **Ébranlée.** 2 Blessures. Dessus ou dedans : Test d'Athlétisme Accessible (+20) ou *À Terre*. |
+| 71–80 | **Pluie d'échardes.** 2 Blessures. Tous ceux dessus ou à couvert reçoivent des débris. |
+| 81–90 | **Effondrement partiel.** 3 Blessures. Dessus ou dedans : Test d'Athlétisme Intermédiaire (+0) ou chute. La Limite d'Encombrement baisse de moitié : une pièce d'artillerie trop lourde tombe, inutilisable avant réparation. |
+| 91–95 | **Enfoncée.** 3 Blessures. Dessus ou dedans, on reçoit des débris. La Structure n'abrite plus personne. |
+| 96 et plus | **Effondrement.** Détruite. À couvert, on reçoit des débris. Dessus ou dedans : Test d'Athlétisme Intermédiaire (+0) pour ne pas tomber, puis des Dégâts comme d'une arme dont la Force vaut les Blessures restantes de la Structure. L'artillerie tombe, inutilisable avant réparation. |
+
+(AA 10 l.118-127)
+
+**Des débris** infligent des Dégâts égaux au Bonus d'Endurance de la Structure. (AA 10 l.120)
+
+#### Attaquer un mur › Réparer
+
+- **Au calme :** Test de Métier (Charpentier) Accessible (+20) pour le bois, de Métier (Maçon) Accessible (+20) pour la pierre. 1d10 heures, puis +1d10 Blessures. (AA 10 l.132)
+- **En plein combat :** le même Métier, mais Très Difficile (-30), en Test étendu jusqu'à 20 DR. Puis +1d10 Blessures. (AA 10 l.134)
+- **Guérison** n'y fait rien. Le MJ peut accepter un Sort ou un Miracle bien trouvé. (AA 10 l.134)
+
+#### Armes de siège › Qui peut s'en servir
+
+- **Baliste :** Projectiles (Arbalète). Sans cette Compétence, la Capacité de Tir suffit, mais la baliste perd ses Atouts et garde ses Défauts. (AA 10 l.142, AA 10 l.148)
+- **Catapulte :** Projectiles (Catapulte), et rien d'autre. (AA 10 l.144)
+- **Canon, mortier, pierrier :** Projectiles (Poudre noire), ou Projectiles (Ingénierie) sans pénalité. (AA 10 l.142, AA 10 l.146)
+- **Batterie tonnerre de feu, canons à répétition :** Projectiles (Ingénierie). (AA 10 l.184-187)
+
+**Chaque arme a ses munitions.** Un canon ne tire pas des balles d'arquebuse, ni une baliste des carreaux d'arbalète. (AA 10 l.150)
+
+#### Armes de siège › Les armes de siège
+
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc. | Disponibilité |
+|---|---|---|---|---|---|---|
+| Baliste | = | = | = | = | = | = |
+| Catapulte petite | 75 m | +10 | Imprécise, Recharge 3, Arme d'équipe 2 | 20 CO | 25 | Limitée |
+| Catapulte moyenne | 100 m | +15 | Imprécise, Recharge 3, Arme d'équipe 3 | 40 CO | 40 | Limitée |
+| Catapulte grande | 175 m | +18 | Imprécise, Recharge 4, Arme d'équipe 4 | 60 CO | 65 | Limitée |
+| Batterie tonnerre de feu | = | = | = | = | = | = |
+| Canon à répétition | = | = | = | = | = | = |
+| Canon à répétition feu d'enfer | = | = | = | = | = | = |
+| Canon petit | 50 m | +10 | Dangereuse, Recharge 4, Arme d'équipe 2 | 40 CO | 30 | Limitée |
+| Canon moyen | 75 m | +14 | Dangereuse, Recharge 6, Arme d'équipe 3 | 100 CO | 50 | Exotique |
+| Canon grand | 150 m | +16 | Dangereuse, Recharge 8, Arme d'équipe 4 | 250 CO | 75 | Exotique |
+| Mortier | = | = | = | = | = | = |
+| Pierrier | = | = | = | = | = | = |
+
+(AA 10 l.177-193)
+
+- **†** : la Recharge ne rend qu'**un point de Salve** à la fois. Une batterie vide demande 9 fois Recharge 6 pour être pleine. (AA 10 l.195)
+- **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 10 l.163)
+- **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 10 l.156)
+
+#### Armes de siège › Munitions de siège
+
+| Munition | Prix et Disponibilité | Effet |
+|---|---|---|
+| Carreau de baliste | 4/–, Limitée | Perforante, Empaleuse |
+| Missile de batterie | 5 CO, Exotique | – |
+| Boulet de canon et poudre | 8/–, Limitée | Explosion 2, Percutante |
+| Mitraille de canon et poudre | 6/6, Exotique | Quart de la Portée, Dégâts −2, Tir de zone 5 |
+| 12 balles de canon à répétition et poudre | 3/3, Commune | Dégâts +1, Empaleuse, Perforante |
+| Balle de feu d'enfer et poudre | 8/–, Limitée | Explosion 2, Percutante |
+| Rocher de catapulte | 8/–, Commune | Dévastatrice, Percutante |
+| Carcasse d'animal, à la catapulte | Commune | Moitié de la Portée. Dégâts +4 en Explosion 3. En Explosion 20 : Test de Résistance Très Facile (+60) ou *Blessure purulente* |
+| Bombe incendiaire, à la catapulte ou au mortier | 1 CO, Limitée | Moitié de la Portée, Explosion 4, Dangereuse. Pas de Dégâts : DR + 1 *En flammes* |
+| Bombe de mortier | 3 CO, Rare | Dégâts +12, Explosion 5, Dangereuse, Percutante |
+| Balles de pierrier et poudre, 1 tir | 2/2, Commune | Dégâts +1, Empaleuse, Perforante, Tir de zone 3 |
+| Petites munitions de pierrier et poudre, 1 tir | 2/2, Commune | Tir de zone 6 |
+
+(AA 10 l.200-225)
+
+**Encombrement :** 1 pour un missile, un boulet, une balle de feu d'enfer ou un rocher, 0 pour le reste. (AA 10 l.200-221)
+
+#### Armes de siège › Servir à plusieurs
+
+**Arme d'équipe 3** demande 3 personnes. Chacune doit avoir la bonne Compétence de Projectiles. Une seule fait le Test. (AA 10 l.230)
+
+| Il manque | Effet |
+|---|---|
+| 1 personne | Temps de recharge doublé |
+| 2 personnes | Et l'arme devient *Imprécise* |
+| 3 personnes | Et l'arme devient *Dangereuse* |
+
+(AA 10 l.236-243)
+
+- **L'arme a déjà ce Défaut :** −10 aux Tests de Projectiles pour tirer. (AA 10 l.245)
+- **Un membre de l'équipe** peut aider aux Tests de recharge. (AA 10 l.247)
+- **Un Incident de tir** touche toute l'équipe. (AA 10 l.249)
+
+#### Armes de siège › Tirer en Salve
+
+**Une arme à Salve 9** a 9 tirs. Chaque tir en retire un, et on ne recharge qu'à 0. (AA 10 l.260)
+
+**Tu peux tirer plusieurs fois par Round**, avec −10 de plus à chaque tir après le premier. (AA 10 l.262)
+
+**Sur un Incident de tir**, applique-le, puis lance 1d10. (AA 10 l.264)
+
+| 1d10 | Effet |
+|---|---|
+| 1–4 | Toute l'équipe subit les Dégâts au bras principal. Le dé des unités sert de DR. La pièce est détruite. |
+| 5–7 | Toute l'équipe subit les Dégâts à une Localisation au hasard. Le dé des unités sert de DR. La pièce est détruite. |
+| 8–9 | Comme 5–7, mais une fois par tir restant. |
+| 10 | Chaque tir restant part au hasard, à 1d100 mètres. Qui se trouve sur son chemin doit réussir un Test d'Esquive Très Difficile (-30) ou être touché. |
+
+(AA 10 l.272-277)
+
+#### Machines de guerre d'une grande bataille › Les machines
+
+**Toutes** ont aussi les Atouts Dévastatrice et Percutante, et se servent avec Projectiles (Machine de guerre). Le bélier se sert avec la Force. (ADE II 08 l.233)
+
+| Machine | Portée | Dégâts | Équipe, Atouts et Défauts | Prix | Disponibilité |
+|---|---|---|---|---|---|
+| Baliste | = | = | Équipe 4, Empaleuse, Perforante, Recharge 2 | = | = |
+| Bélier | Moyenne | = | Équipe 6, Siège | = | = |
+| Batterie tonnerre de feu | = | = | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 | = | = |
+| Canon à répétition feu d'enfer | = | = | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 | = | = |
+| Canon | = | = | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège | = | = |
+| Canon à flammes nain | = | = | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible | = | = |
+| Mangonneau | = | = | Équipe 6, Explosion 5, Recharge 4, Siège | = | = |
+| Onagre | = | = | Équipe 6, Explosion 5, Recharge 4, Siège | = | = |
+| Trébuchet | = | = | Équipe 8, Explosion 5, Recharge 5, Siège | = | = |
+| Mortier | = | = | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège | = | = |
+
+(ADE II 08 l.235-270)
+
+- **Équipe incomplète :** −20 pour tirer. À moins de la moitié, impossible de s'en servir. (ADE II 08 l.233)
+- **À Bout portant**, aucune machine ne tire. Le trébuchet et le mortier ne tirent pas non plus à Portée Courte. (ADE II 08 l.251, ADE II 08 l.253)
+- **Le bélier** ne vaut que contre une porte. Ailleurs, c'est une Arme improvisée. (ADE II 08 l.249)
+
+#### Machines de guerre d'une grande bataille › Portes et murs
+
+| Structure | BE | Blessures | Atout |
+|---|---|---|---|
+| Porte | = | = | = |
+| Porte blindée | = | = | = |
+| Porte de ville | = | = | = |
+| Mur en bois | = | = | = |
+| Mur en pierre | = | = | = |
+
+(ADE II 08 l.282-288)
+
+- **Siège :** Dégâts doublés contre un mur, une tour ou une porte. (ADE II 08 l.292)
+- **Résistant :** à distance, seule une arme avec *Siège* l'abîme. (ADE II 08 l.296)
+- **Impénétrable :** seule une arme avec *Siège* l'abîme. (ADE II 08 l.300)
+
+### Preuves
 
 Règles d'*Aux Armes* pour attaquer/défendre des **Structures** (véhicules, embarcations, fortifications) et pour employer l'**artillerie** (armes de siège). Le supplément précise que les grandes manœuvres militaires sortent du cadre de WFJDR — pour un affrontement militaire à grande échelle, il renvoie aux règles de combat de masse d'*Archives de l'Empire : volume 2*. Ces règles servent quand les PJ doivent attaquer un emplacement gardé par des fortifications/de l'artillerie, ou en défendre un. `AA 10 l.3-7`
 
@@ -5451,6 +6538,130 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 
 ## AA : Rompre le combat et Poursuites détaillées
 
+### Règle
+
+#### La poursuite › Après un combat
+
+**Tu quittes le corps à corps et l'autre te suit** : la poursuite commence, avec cette avance : (AA 10 l.424) <!-- 4e -->
+
+| Comment tu pars | Poursuite | Poursuite complexe |
+|---|---|---|
+| Avec tes Avantages | 1 par Avantage dépensé | 1, ou 2 si tu en dépenses au moins 3 |
+| Par l'Esquive | 1 | 1 |
+| En fuyant | 3, ou 1 si l'autre renonce à son attaque gratuite | Ton premier Test donne l'avance, à +2 DR s'il a pris son attaque gratuite |
+
+(AA 10 l.428-432) <!-- 4e -->
+
+**Tu quittes le corps à corps et l'autre te suit** : une poursuite complexe peut commencer. En te désengageant, tu as 1 d'avance. En fuyant, ton premier Test donne l'avance, à +2 DR si l'autre a pris son attaque gratuite. (AA 10 l.424, AA 10 l.430, AA 10 l.431, AA 10 l.432) <!-- 5e -->
+
+#### La poursuite complexe › Chacun à son allure
+
+**Quand chacun va à son allure** : chaque Personnage a sa propre Distance. (AA 10 l.308, AA 10 l.310)
+
+1. **Le MJ fixe la Distance** entre le fuyard et le poursuivant les plus proches. Un point vaut 10 mètres. (AA 10 l.312)
+2. **Chacun fait son Test**, par ordre d'Initiative : Athlétisme, Chevaucher ou Conduite d'attelage, Accessible (+20). (AA 10 l.328)
+3. **Chacun avance** : (AA 10 l.328)
+
+| DR | Distance parcourue |
+|---|---|
+| 4 et plus | Ta Course en mètres, divisée par 10, plus 1 |
+| +0 à 3 | Ta Course en mètres, divisée par 10 |
+| −0 à −2 | Ta Course en mètres, divisée par 10, moins 1 |
+| −3 à −4 | Aucune |
+| −5 et moins | Aucune, et tu tombes : État *À Terre*, et peut-être des Dégâts de chute |
+
+(AA 10 l.333-343)
+
+4. **À 0**, le poursuivant charge, ou dépasse pour en attraper un autre. (AA 10 l.346)
+5. **Recomptez les Distances**, puis reprenez à l'étape 2. (AA 10 l.348)
+
+- **La division** s'arrondit à l'inférieur, et donne au moins 1. (AA 10 l.339, AA 10 l.340)
+- **À pied avec un petit Mouvement**, le Test est plus dur : Intermédiaire (+0) à 3, Difficile (−20) à 2, Très difficile (−30) à 1. (AA 10 l.330)
+- **Un groupe serré** partage la même Distance. À plus de 16 mètres, chacun la sienne. (AA 10 l.324)
+- **Des poursuivants au même Mouvement** peuvent compter comme un seul groupe. (AA 10 l.326)
+- ***À Terre*, *Empêtré* ou bloqué** : tu perds ton prochain Test pour te dégager. (AA 10 l.352)
+
+#### La poursuite complexe › S'échapper
+
+| Lieu | Distance pour s'échapper |
+|---|---|
+| Rues bondées, égouts, dédale de haies | 3 |
+| Montagnes, forêt dense, marécage brumeux | 5 |
+| Petit village, forêt claire, marais | 7 |
+| Prairie, collines, plage rocheuse | 10 |
+| Désert plat, steppe, plateau | 13 |
+
+(AA 10 l.314-320)
+
+#### La poursuite complexe › Des obstacles
+
+- **Le MJ en pose un** à une certaine Distance du premier fuyard. Il compte comme un participant immobile. (AA 10 l.359, AA 10 l.361)
+- **Tu le vois** : contourne-le si le terrain le permet, ou passe-le. (AA 10 l.359)
+- **Quand tu arrives à 0 de lui**, arrête-toi ou fais son Test. (AA 10 l.363)
+- **En créer un**, pour un fuyard : trouve de quoi par un Test de Perception, ou lâche une possession pointue ou glissante. Fais ensuite un Test d'Athlétisme Intermédiaire (+0). Raté, tu peux perdre du Mouvement ou t'empêtrer. (AA 10 l.369, AA 10 l.373)
+
+| Obstacle | Test pour passer | Raté |
+|---|---|---|
+| Gros rondin | Athlétisme (+20) | *À Terre* |
+| Tas de foin | Escalade (−20) | *Empêtré*, Force 2d10 + 20 |
+| Caisses | Athlétisme (+0) | *À Terre*, 2d10 marchandises cassées |
+| Grille fermée | Escalade (−20) | Bloqué ce Round. Sur un Échec Impressionnant, chute de 2 mètres |
+| Troupeau de chèvres | Athlétisme (−20) | Un coup d'Arme (Cornes), à 6 Dégâts |
+| Seau d'entrailles de poisson | Athlétisme (+40) | *À Terre*, et une flaque derrière toi |
+| Flaque d'entrailles | Athlétisme (−20) | *À Terre*, sale, et tes plaies peuvent devenir Purulentes |
+| Ouvrier sur une échelle | Athlétisme (+40) | *À Terre*. L'ouvrier fait Athlétisme (−20), ou tombe de 1d10 mètres |
+| Charrette | Escalade (+20) | Bloqué ce Round |
+| Charrette de choux | Escalade (+0) | Initiative (+20), ou *Surpris*. Les choux font un obstacle de plus |
+| Choux éparpillés | Athlétisme (−20) | Chute de 1 mètre, et *À Terre* |
+
+(AA 10 l.388-404)
+
+**Sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 10 l.392)
+
+#### La poursuite complexe › Des obstacles cachés
+
+**Fais un Test de Perception pour le voir.** Le Test pour passer en dépend : (AA 10 l.365)
+
+| Obstacle | Le voir | Vu | Pas vu |
+|---|---|---|---|
+| Flaque d'eau sale | (+20) | (+20) | (−20) |
+| Nid-de-poule | (+0) | (+40) | (−20) |
+| Sables mouvants | (+0) | (+40) | (−20) |
+| Plancher pourri | (−20) | (+20) | (−30) |
+
+(AA 10 l.392-400)
+
+**Le Test pour passer est un Test d'Athlétisme.** Raté : (AA 10 l.392)
+
+- **Flaque d'eau sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 10 l.392)
+- **Nid-de-poule** : la Blessure Critique *Cheville tordue*. (AA 10 l.395)
+- **Sables mouvants** : *Empêtré*, Force 1d10 + 20. Cette Force gagne 1d10 par Round, pendant 6 Rounds. Ensuite, Test de Calme Intermédiaire (+0), ou tu risques de te noyer. (AA 10 l.396)
+- **Plancher pourri** : chute de 3 mètres. (AA 10 l.400)
+
+#### La poursuite complexe › L'épuisement
+
+**Au bout d'autant de Rounds d'affilée**, fais un Test de Résistance, ou prends 1 État *Exténué*. En selle ou en véhicule, ce sont les bêtes qui le font. (AA 10 l.379, AA 10 l.383)
+
+| Round | À pied | Monture | Attelage |
+|---|---|---|---|
+| 10 | (+60) | – | – |
+| 15 | (+40) | (+60) | – |
+| 18 | (+20) | – | (+60) |
+| 20 | (+0) | (+40) | – |
+| 21 | (−10) | – | – |
+| 22 | (−20) | (+20) | (+40) |
+| 23 | (−30) | – | – |
+| 24 | (−40) | (+0) | – |
+| 25 | (−50) | – | (+20) |
+| 26 | (−60) | (−10) | – |
+
+(AA 10 l.409-420)
+
+- **Le MJ adapte** à la charge, aux blessures et aux maladies. (AA 10 l.381)
+- **Une bête *Exténuée* repasse au pas.** Pour la relancer : Emprise sur les animaux Intermédiaire (+0), Chevaucher Complexe (−10) ou Conduite d'attelage Difficile (−20). (AA 10 l.383)
+
+### Preuves
+
 Le supplément *Aux Armes* (« La Poursuite de l'Excellence ») clarifie et étend les règles du **Livre de Base** (p. 165 pour Rompre le Combat, p. 166 pour les Poursuites) : il en redonne un résumé, puis ajoute un **système de Poursuite complexe** chiffré en mètres pour les cas où les participants ont des Mouvements inégaux ou quand la performance de chaque individu compte. Aucune valeur ci-dessous n'est inventée : tout est tiré des passages cités.
 
 ### Rompre le Combat — les trois méthodes
@@ -5506,9 +6717,7 @@ Le résultat du Test (DR) détermine la progression du Personnage ce Round :
 | **–3 à –4** | Le Personnage **s'arrête brutalement** pour éviter de tomber. **Il ne progresse pas** ce Round. |
 | **–5 ou moins** | Le Personnage **trébuche / tombe de cheval** (calamité similaire). Déterminez si la chute cause des Dégâts (LDB p. 166) ; le Personnage subit ensuite l'**État _À Terre_**. |
 
-*— `AA 10 l.333-344` (Table de Progression d'un Personnage en Poursuite Complexe)*
-
-> ⚠️ L'extraction de ce tableau a perdu sa colonne de DR (`AA 10 l.333-344`) : elle se relit au PDF (folio 129).
+*— `AA 10 l.333-343` (Table de Progression d'un Personnage en Poursuite Complexe)*
 
 À ce stade, si un Poursuivant réduit la Distance avec un membre de la Cible à **0**, il décide de le **charger** (déclenche le combat) ou de le **dépasser** pour attraper un membre situé plus loin.
 
@@ -5586,7 +6795,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 - `AA 10 l.294-304` — **Poursuite simple** (résumé LDB p. 166) : Distance 0–10, Test Athlétisme/Chevaucher/Conduite, comparaison DR (min Cible vs max Poursuivant), issue à 0 / 10+, +1 DR par point de Mouvement supérieur.
 - `AA 10 l.306-348` — **Poursuite complexe** : Distance en mètres (1 point = 10 m), seuils d'échappement par environnement, Test +20 par ordre d'Initiative, pénalités Mouvement ≤ 3, table de Progression (sprint / course / gêné / arrêt / À Terre), seuil de 16 m pour la Distance individuelle.
 - `AA 10 l.314-320` — **Table de Seuil de Fuite selon l'Environnement** (3 / 5 / 7 / 10 / 13).
-- `AA 10 l.333-344` — **Table de Progression d'un Personnage en Poursuite Complexe** (par bande de DR).
+- `AA 10 l.333-343` — **Table de Progression d'un Personnage en Poursuite Complexe** (par bande de DR).
 - `AA 10 l.350-352` — **Mouvement gêné** : _À Terre_ / _Empêtré_ → perte de la prochaine occasion de Test, temps passé à se libérer.
 - `AA 10 l.355-372` — **Obstacles** : obstacle = participant fixe, Test de négociation à Distance 0, perception facile ou non, changement de trajectoire ; **Créer des Obstacles** (Test de Perception + Athlétisme Intermédiaire (+0)).
 - `AA 10 l.386-406` — **Table des Obstacles de Poursuite** (rondin, tas de foin, flaque d'eau sale, caisses, grille, nid-de-poule, sables mouvants, troupeau de chèvres, seau/flaque d'entrailles, lattes pourries, ouvrier sur échelle, charrettes, pile de choux).
@@ -5608,6 +6817,63 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 ---
 
 ## AA : système d'Avantage de Groupe
+
+### Règle
+
+#### Avantages de groupe › Deux réserves <!-- option: Avantage de groupe -->
+
+Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e --> <!-- remplace: avantage-chacun avantage-gagner avantage-perdre avantage-depenser empoigne-plus-d-avantages empoigne-toucher monture-avantages avantage-allie -->
+
+**Ils ne donnent plus +10.** On les dépense, chacun à son Tour, sans avoir à demander l'accord des autres. (AA 11 l.5, AA 11 l.30) <!-- 4e --> <!-- remplace: avantage-bonus -->
+
+#### Avantages de groupe › En gagner <!-- option: Avantage de groupe -->
+
+- **+1** : tu gagnes un Test opposé que tu as toi-même lancé. (AA 11 l.24) <!-- 4e -->
+- **+1** : tu blesses sans Test opposé. Un seul par action, quel que soit le nombre de blessés. (AA 11 l.25) <!-- 4e -->
+- **+1** : tu attaques un ennemi Surpris. (AA 11 l.21) <!-- 4e -->
+- **+2** : tu te sers d'une Compétence pour te placer mieux que lui. +3 avec 6 DR ou plus. (AA 11 l.22, AA 11 l.94) <!-- 4e -->
+- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (AA 11 l.23) <!-- 4e -->
+
+#### Avantages de groupe › En dépenser <!-- option: Avantage de groupe -->
+
+- **1, Battre.** Une Action : Test opposé de Force. Gagné, il tombe À Terre et son camp perd 1 Avantage. Perdu, son camp en gagne 1. (AA 11 l.34) <!-- 4e -->
+- **1, Coup tordu.** Une Action : Test opposé d'Agilité. Gagné, ton camp gagne 1 Avantage et, si le MJ l'accepte, il est Aveuglé, Empêtré ou En Flammes. Perdu, son camp en gagne 1. (AA 11 l.35) <!-- 4e -->
+- **2, Effort supplémentaire.** +10 à un Test, avant de lancer, et +10 par Avantage dépensé en plus. Ce Test n'en rapporte jamais. (AA 11 l.36) <!-- 4e -->
+- **2, Retraite stratégique.** Tu t'éloignes sans malus, au lieu de te désengager. (AA 11 l.37) <!-- 4e -->
+- **4, Action supplémentaire.** Une Action de plus, une fois par Tour. Elle n'en rapporte jamais. (AA 11 l.38) <!-- 4e -->
+- **Un Trait de créature** qui coûte des Avantages. (AA 11 l.40) <!-- 4e -->
+
+**Battre et Coup tordu** ne donnent pas en plus l'Avantage d'un Test opposé gagné. (AA 11 l.34, AA 11 l.35) <!-- 4e -->
+
+#### Avantages de groupe › Fin du Round <!-- option: Avantage de groupe -->
+
+1. **Le MJ désigne le camp qui domine** : le plus nombreux. À égalité, celui qui est le mieux placé. (AA 11 l.44) <!-- 4e -->
+2. **Il prend 1 Avantage à l'autre réserve.** Si elle est vide, il en gagne 1 quand même. (AA 11 l.44) <!-- 4e -->
+
+#### Avantages de groupe › Au début du combat <!-- option: Avantage de groupe -->
+
+**Au choix**, les réserves commencent à zéro ou avec ces Avantages. Pour une même raison, seul le plus haut compte. (AA 11 l.49, AA 11 l.51) <!-- 4e -->
+
+| Le camp | Avantages |
+|---|---|
+| se déplace mieux : il est monté, ou à l'aise dans les arbres | 2 |
+| a une menace : ogre, troll, lance-feu | 1 |
+| a une grande menace : manticore, griffon, canon orgue | 3 |
+| a une menace extrême : dragon, démon majeur | 5 |
+| est plus nombreux | 1 |
+| est deux fois plus nombreux | 2 |
+| est trois fois plus nombreux | 3 |
+| attaque par surprise | 2 |
+| a un couvert léger, ou tient une colline | 1 |
+| a un couvert lourd, ou tient un pont | 2 |
+
+(AA 11 l.55-65) <!-- 4e -->
+
+#### Avantages de groupe › Trait Instable <!-- option: Avantage de groupe -->
+
+À la fin de chaque Round, le MJ tire au hasard une créature Instable. Si la réserve d'en face est plus haute que la sienne, elle perd la différence en Blessures. À 0, elle disparaît. (AA 11 l.79) <!-- 4e -->
+
+### Preuves
 
 > **Règle optionnelle** (Annexe I d'*Aux Armes*). Remplace le système d'Avantage **individuel** du Livre de Base (où chaque combattant accumule ses propres Avantages et les convertit en bonus de +10 sur ses jets) par un système où l'Avantage devient **une ressource d'équipe** : il ne donne plus automatiquement de bonus, mais s'accumule dans deux réserves mutualisées et se **dépense** à un moment décisif pour décrocher la victoire.
 
@@ -5875,7 +7141,9 @@ Le Personnage consulte le manuel d'entraînement d'**Allavandrel Fanmaris** et s
 | +4 à +5 | Vous infligez automatiquement un Coup Critique. |
 | +6 | Votre arme gagne l'Atout *Dévastatrice* (page 298 de WFJDR) pour cette attaque. Si elle est déjà *Dévastatrice*, elle gagne l'Atout *Percutante* (page 298 de WFJDR). |
 
-*— `AA 12 l.12-18`*
+- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
+
+*— `AA 12 l.9-18`*
 
 ---
 
@@ -5888,7 +7156,6 @@ Le Personnage consulte le fascicule de la **Défense de Leitdorf**, censé rédi
 - **L'adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence** quand il se défend contre cette attaque.
 - **Si vous remportez le Test :** après avoir résolu l'attaque, **vous subissez 1d10 Dégâts qui ignorent l'Armure** (le contrecoup de la manœuvre risquée).
 - **Si l'adversaire remporte le Test :** **il vous inflige un Coup Critique** (la manœuvre risquée vous expose et vous rend vulnérable).
-- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
 
 > « Votre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique […]. » — `AA 12 l.30`
 
@@ -5904,7 +7171,7 @@ Mélange de cris, menaces, discours, alcool et subornation pour transformer rapi
 - Les Personnages possédant déjà Coude-à-coude peuvent **augmenter de 1 leur rang**, sans dépasser le rang de Coude-à-coude du Personnage qui entreprend l'Activité.
 - Les Personnages dotés du Talent **Exaltant** multiplient le nombre de Personnages qui reçoivent Coude-à-coude, comme indiqué dans le Livre de Règles (page 137 de WFJDR). *Exemple RAW :* DR +3 au Test de Commandement + 2 rangs d'Exaltant → accorder +1 rang de Coude-à-coude à **jusqu'à 30 personnes**.
 
-*— `AA 12 l.36-44`*
+*— `AA 12 l.33-43`*
 
 ---
 
@@ -6024,9 +7291,9 @@ Listée dans la même annexe (le Personnage raconte ses aventures à un imprimeu
 
 **Sources RAW** :
 - `AA 12 l.3-5` — Annexe II « Activités de guerrier » : cadre général + règle d'accès (non-Guerrier = Difficulté +1 Niveau, p. ex. Complexe –10 → Difficile –20).
-- `AA 12 l.8-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR.
-- `AA 12 l.21-32` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu ; renouvelable.
-- `AA 12 l.36-44` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
+- `AA 12 l.7-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR ; renouvelable.
+- `AA 12 l.20-30` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu.
+- `AA 12 l.33-43` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
 - `AA 12 l.46-49` — Fabuleuse Vente du Comte de Punchausen : Test Charme Complexe (–10) ou Divertissement (Narration) Intermédiaire (+0) ; gain 2d10 pistoles + inversion des dés sur 1 Test de Charme/Divertissement.
 - `AA 12 l.52-61` — Remaniement du Contremaître : objet (Atouts) à coût ≤20 CO (MJ peut lever) ; Test Ragot Intermédiaire (+0) pour le contact ; mission = Test Corps à Corps ou Projectiles Complexe (–10) ; Succès = objet + Critique avec –20 au jet ; Échec = objet + Critique avec +coût-en-CO au jet ; Critique non déviable par armure mais Destin possible.
 - `AA 12 l.61-145` — Générateur de Mission : règle d'usage des 3 tableaux (`l.66`) + Tableau de Lieu (`l.68-92`), Tableau d'Objectif (`l.94-120`) et Tableau de Personnalité (`l.122-145`), tous en 1d100.
@@ -6103,6 +7370,141 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 ---
 
 ## ADE II : combat de masse (Puissance de Bataille) et machines de guerre
+
+### Règle
+
+#### Avant la bataille › La Puissance d'une armée
+
+**Chaque armée a une Puissance de 0 à 100**, choisie par le MJ selon sa taille et sa valeur. (ADE II 08 l.19, ADE II 08 l.24)
+
+| L'armée des Personnages est | Sa Puissance | Celle de l'ennemi |
+|---|---|---|
+| Insignifiante | = | = |
+| Désavantagée | = | = |
+| De force égale | = | = |
+| Avantagée | = | = |
+| Écrasante | = | = |
+
+(ADE II 08 l.26-32)
+
+**Ou bien compte-la :** pars de 30 pour chaque armée, puis ajoute. (ADE II 08 l.34)
+
+| L'armée | Puissance |
+|---|---|
+| Mal équipée : armure de 1 PA au plus, armes à 4 Dégâts au plus | 10 de moins |
+| Bien équipée : armure de 3 PA, armes à Poudre noire ou à 10 Dégâts et plus | 10 de plus |
+| A des sorciers, des prêtres ou des vampires | 10 de plus |
+| A des vétérans : 45 en Corps à corps ou en Projectiles | 10 de plus |
+| A une élite : 60 en Corps à corps ou en Projectiles | 20 de plus |
+| A des troupes de Taille Petite | 10 de moins |
+| A des troupes de Taille Grande, cavalerie comprise | 10 de plus |
+| A des troupes de Taille Énorme | 20 de plus |
+| A des troupes de Taille Monstrueuse | 30 de plus |
+| Chaque machine de guerre | 5 de plus |
+| Chaque machine à l'Atout Siège, pour l'assaillant d'un siège | 10 de plus au lieu de 5 |
+
+(ADE II 08 l.36-46, ADE II 08 l.304)
+
+- **Une machine sans équipe complète** compte pour moitié. (ADE II 08 l.304)
+- **Si une armée dépasse 100**, retire 10 aux deux jusqu'à ce qu'elles soient entre 0 et 100. (ADE II 08 l.34)
+- **Plus de 100 d'écart :** l'issue est déjà jouée. (ADE II 08 l.34)
+
+#### Avant la bataille › Préparer la bataille
+
+**Entre deux aventures, trois Activités au plus par Personnage**, selon le temps que donne le MJ. Une Activité ratée ne se retente que par une autre approche. (ADE II 08 l.65, ADE II 08 l.67)
+
+| Activité | Test | Réussi |
+|---|---|---|
+| Discours inspirant | Commandement. Difficulté : l'écart de Puissance | +10 au Test de Puissance du premier Round de bataille |
+| Repérage | Chevaucher et Perception Intermédiaire (+0), combinés | Tu connais l'armée ennemie et sa Puissance. +10 à la Planification |
+| Infiltration, après une Planification réussie | Discrétion et Perception, ou Divertissement (Interprétation) et Perception, combinés | Tu voles ses plans. +20 à la Planification |
+| Planification | Savoir (Guerre) | +10 à tous les Tests de Puissance, +20 avec 6 DR ou plus |
+| Rassembler des forces | Selon la méthode | Puissance 5 de plus, 10 avec 6 DR ou plus |
+| Sabotage, après un Repérage réussi | Discrétion ou Divertissement (Interprétation) | La Puissance ennemie perd 5, ou 10 avec 6 DR ou plus |
+
+(ADE II 08 l.71, ADE II 08 l.75, ADE II 08 l.81, ADE II 08 l.96, ADE II 08 l.102, ADE II 08 l.106)
+
+- **Planification :** choisissez le champ de bataille, la stratégie et un plan de secours. Qui a une Augmentation en Savoir (Guerre) peut aider. (ADE II 08 l.81, ADE II 08 l.85, ADE II 08 l.87)
+- **Repérage raté :** des informations fausses ou trop tardives. À −6 DR ou pire, des éclaireurs à semer, ou la capture. (ADE II 08 l.102)
+- **Infiltration ou Sabotage raté :** il faut fuir le camp ennemi, ou se battre pour en sortir. (ADE II 08 l.75, ADE II 08 l.106)
+- **S'infiltrer chez une autre Race** est bien plus difficile. (ADE II 08 l.77)
+- **Rassemblement raté à −6 DR ou pire :** ta Puissance perd 10. (ADE II 08 l.96)
+- **Une autre idée ?** Le MJ fixe un Test, sa Difficulté, un gain, et ce qui arrive à −6 DR ou pire. (ADE II 08 l.110)
+
+#### Avant la bataille › Payer l'armée <!-- option: Payer l'armée -->
+
+Chaque jour, une armée coûte le Statut de chacun de ses soldats : 100 chevaliers au Statut Argent 5 coûtent 500 pistoles d'argent. (ADE II 08 l.56)
+
+- **Payée à moitié :** −10 à tous ses Tests de Puissance. (ADE II 08 l.56)
+- **Pas payée :** elle se disperse après 2 jours. Un Test de Commandement Intermédiaire (+0) réussi la retient DR jours de plus, avec −20 à ses Tests de Puissance. (ADE II 08 l.56)
+
+#### La bataille › Un Round de bataille
+
+1. **Le MJ décrit le champ de bataille** et les scènes possibles. (ADE II 08 l.116)
+2. **Les Personnages jouent leurs scènes.** Chacun a la sienne ou en partage une. (ADE II 08 l.118)
+3. **Les deux armées s'attaquent en même temps.** Chacune fait un Test sur sa Puissance actuelle : l'autre perd **10 + DR** de Puissance, 5 au minimum. (ADE II 08 l.120)
+4. **Les Personnages soufflent.** Un Test de Résistance Intermédiaire (+0) réussi rend DR + Bonus d'Endurance Blessures. Un Test de Guérison Intermédiaire (+0) en soigne d'autres, et chacun peut boire ses potions. (ADE II 08 l.122)
+
+**Un Round pour une escarmouche, 5 ou plus pour un siège.** À la fin, la plus forte Puissance gagne. Les vaincus fuient ou sont détruits. (ADE II 08 l.124)
+
+#### La bataille › Les scènes
+
+**Une scène** ne monte jamais ta Puissance au-dessus de sa valeur de départ. (ADE II 08 l.135)
+
+| Scène | Durée | Effet |
+|---|---|---|
+| Charge | 2 Rounds de combat. Qui charge a 1 Avantage | La Puissance ennemie perd 1 par ennemi touché, et 2 de plus s'il est hors de combat |
+| Pluie de flèches | 2 Rounds de tir, armes de siège comprises | Comme la Charge. Jamais deux fois la même cible dans une foule |
+| Motivation | Un Test, ou un Test étendu : Commandement, Charme, Intimidation… | Ta Puissance regagne DR |
+| Protection | 3 Rounds à défendre une cible. Chaque Test réussi pour l'aider en retire 1 | L'ennemi perd 5, ou tu regagnes 5 |
+| Tenez votre position | 5 Rounds au plus. Un Test opposé par Round, l'ennemi cumule ses DR | L'ennemi perd 2 par Round tenu, mais prend +10 de plus à chaque Round. À 10 DR cumulés, ou après 5 Rounds, c'est la déroute |
+| Compte à rebours | 3 Rounds pour empêcher un coup terrible | Ratée : ta Puissance perd 10, puis une scène de Motivation |
+| Percée | 3 Rounds pour prendre une position ou atteindre un but | Ta Puissance regagne 10. Ratée : retraite, ou Charge |
+
+(ADE II 08 l.139, ADE II 08 l.145, ADE II 08 l.151, ADE II 08 l.157, ADE II 08 l.163, ADE II 08 l.169, ADE II 08 l.175)
+
+#### La bataille › Des scènes uniques
+
+- **Ligne de mire :** un capitaine ennemi est isolé. Charge-le, ou attaque-le à 12 mètres. Vaincu, l'ennemi perd 5, et 5 de plus si c'est le général. Puis bats en retraite. Attaquer encore mène à une Charge au prochain Round, à 1 contre 3, où seul l'ennemi charge. (ADE II 08 l.208)
+- **Tuez la bête :** 3 Rounds pour abattre une créature gigantesque, à la moitié de ses Blessures. L'ennemi perd 10. (ADE II 08 l.213)
+- **Grimper sur une bête Monstrueuse :** elle peut te secouer par un Test opposé de Corps à corps (Bagarre) contre ton Escalade. Si elle échoue, elle est *Sans défense* contre toi. (ADE II 08 l.213)
+- **Survol,** sur une monture volante : un Test de Chevaucher Intermédiaire (+0) te mène à 15 − DR mètres du général pour une seule attaque à distance ou Action. Avec 6 DR ou plus, tu peux frapper au corps à corps. L'attaque réussie ôte 5 à l'ennemi, et 15 de plus si le général tombe. (ADE II 08 l.217)
+- **Survol à −6 DR ou pire :** une chute de 5 mètres dans la mêlée, puis une Charge au prochain Round, où seul l'ennemi charge. (ADE II 08 l.217)
+- **Intrus :** des démons sont dans ton camp. −20 aux Tests de toutes les autres scènes tant qu'ils ne sont pas vaincus. (ADE II 08 l.221)
+- **Duel des généraux :** le camp du perdant perd 20. Si un autre Personnage s'en mêle et tue le général, l'ennemi ne perd que 10, et suit une Charge. (ADE II 08 l.225)
+
+#### La bataille › Inventer une scène
+
+- **Un but clair :** un objectif, un nombre de Rounds ou un seul Test. Les joueurs savent ce qu'ils gagnent et ce qu'ils risquent. (ADE II 08 l.198)
+- **Un gain :** de la Puissance, un bonus pour la scène suivante, ou une scène mieux payée plus tard. (ADE II 08 l.200)
+- **De la place pour chacun :** pas que du combat, et des scènes à la mesure des Compétences du groupe. (ADE II 08 l.194, ADE II 08 l.196)
+
+#### La bataille › Un imprévu <!-- option: Un imprévu dans la bataille -->
+
+Tire-le pour la bataille ou pour un Round de bataille, ou choisis-le. (ADE II 08 l.309)
+
+| 1d10 | Imprévu |
+|---|---|
+| 1 | **Tempête.** Sous la Taille Grande, −10 aux Tests de combat au corps à corps et Mouvement de moitié. −20 pour tirer et pour les montures volantes. +20 en Discrétion. +10 en Incantation et en Focalisation pour le Domaine des Cieux. |
+| 2 | **Pièges.** En te déplaçant, Test de Perception Intermédiaire (+0) ou tu en déclenches un. Puis Test d'Esquive Intermédiaire (+0) ou 8 Dégâts et un État, *Empêtré* ou *À Terre*. Après chaque piège, un Test de Perception Difficile (-20) réussi t'apprend à les voir. L'ingénieur ennemi a le plan. |
+| 3 | **Armes de siège.** À la fin de chaque Round de bataille, chaque Personnage doit réussir un Test d'Esquive Facile (+40) ou subir une Blessure Critique. Battez les équipes pour y mettre fin, et servez-vous des armes. |
+| 4 | **Influence corruptrice.** À la fin de chaque Round de bataille, Test de Résistance Intermédiaire (+0) ou 1 Point de Corruption. Le MJ peut faire un Test de Résistance Facile (+40) pour les troupes, sur 35 d'Endurance : raté, un allié mute et attaque tout le monde. |
+| 5 | **Nuage toxique.** Il cache comme un brouillard. Dedans, à la fin de chaque Round, Test de Résistance Intermédiaire (+0) ou 1 *Empoisonné*. S'il prend feu, 3 *En flammes*. |
+| 6 | **Broussailles.** Mouvement de moitié. Une Maladresse donne aussi 1 *Empêtré*. Une scène et un Test de Corps à corps les dégagent. |
+| 7 | **Rivière.** Sous la Taille Grande, −20 aux Tests de combat dans l'eau. Finir son tour dedans : Test de Force Intermédiaire (+0) ou être emporté. Tenir un pont force l'ennemi à passer par l'eau. |
+| 8 | **Brasier.** En te déplaçant, Test d'Athlétisme Intermédiaire (+0) ou 1 *En flammes*. Neutraliser sa source l'éteint après 1 Round de bataille. |
+| 9 | **Retour à la vie.** Chaque point de Puissance que tu perds, l'ennemi le gagne. Vaincre le nécromancien lui ôte tout ce gain. |
+| 10 | **Peur.** −10 à tous tes Tests de Puissance tant que l'idole de l'ennemi est debout. |
+
+(ADE II 08 l.311-322)
+
+#### La bataille › Les horreurs de la guerre <!-- option: Les horreurs de la guerre -->
+
+Au sortir d'une bataille perdue, un Personnage peut prendre le Trait *Animosité* envers le vainqueur. S'il l'a déjà, il peut devenir *Haine* avec l'accord du MJ. (ADE II 08 l.186)
+
+**La guerre peut aussi lui donner** la *Peur* ou la *Terreur* d'une créature. (ADE II 08 l.184)
+
+### Preuves
 
 Sous-système **facultatif** d'*Archives de l'Empire : volume 2* (chapitre « Le théâtre de la guerre ») pour mener des batailles à grande échelle tout en gardant les Personnages au centre de l'action. C'est le système RAW vers lequel *Aux Armes* (AA) renvoie explicitement pour les affrontements de grande ampleur. Ces règles ne simulent pas l'intégralité d'une bataille (« si c'est ce que vous cherchez, essayez le *Warhammer Fantasy Battle, le jeu de figurines* ») : elles offrent des **scènes de jeu de rôle** dont l'issue modifie le score abstrait de **Puissance** de chaque camp [ADE II 08 l.13-15].
 
@@ -6275,6 +7677,14 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 | Réfugiés | 40 de plus par jour | font tout ce qui est nécessaire |
 | Citoyens | 600 | à bien superviser ; querelleurs s'ils croient que d'autres ne font pas leur part |
 
+**L'encadrement des troupes** [EERC 128 l.11-25] :
+
+- Les 180 cadets du collège vont par compagnies de 60 sous un major, et par unités de 20 sous un capitaine, avec deux sergents, un caporal et 10 officiers de rang junior [EERC 128 l.11].
+- Les gardes du collège obéissent au commandant de la garde ; ceux des portes et de la muraille, au commandant du Guet [EERC 128 l.13-15].
+- La milice s'entraîne quatre jours par an, et n'a d'équipement en bon état que pour 40 hommes [EERC 128 l.25].
+
+> « Ces unités sont soutenues par deux sergents et un caporal accompagné de 10 officiers de rang junior. » — `EERC 128 l.11`
+
 **Les travaux** se comptent en travailleurs-jours :
 
 | Travail | Travailleurs-jours | Ce qu'il en coûte | Points de Victoire |
@@ -6301,10 +7711,91 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 - `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
 - `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
 - `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
+- `EERC 128 l.9-27` — les troupes mobilisées et leur encadrement.
 
 **Voir aussi** : ADE II, combat de masse (Puissance de Bataille, structures de siège).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombateerc-preparer-une-ville-a-un-siege)
+
+---
+
+## AA, EER et EERC : affamer une place assiégée
+
+Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
+
+**Attendre ou donner l'assaut** [AA 04 l.319-321] :
+
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 04 l.319].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 04 l.321].
+- Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
+
+**Les réserves d'une ville** se comptent en jours, et se prolongent :
+
+- Des silos mal entretenus : sans réapprovisionnement, deux jours [EERC 103 l.29].
+- Réserves presque vides : on ouvre les celliers des guildes [EERC 107 l.9], on abat les chevaux de trait [EERC 107 l.17], on rachète le bétail à ses propriétaires [EERC 107 l.61].
+
+**Se rendre** :
+
+- Un héraut de l'assiégeant propose un accord, au prix d'un habitant sur trois, sous menace de raser la ville ; le conseil en décide au vote, et des termes plus favorables se négocient [EERC 102 l.45].
+- Des citoyens demandent la capitulation au conseil [EERC 103 l.7].
+- Une ville affaiblie par la famine cède ses libertés à sa suzeraine contre du secours [EER 071 l.33].
+
+**L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 08 l.56].
+
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 04 l.319`
+
+> « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
+
+**Sources RAW** :
+- `AA 04 l.319-321` — le blocus, ses risques, le coût de l'assaut.
+- `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
+- `EERC 102 l.45` — le héraut et ses conditions.
+- `EERC 103 l.7, l.29` — la demande de capitulation, les silos.
+- `EERC 107 l.9, l.17, l.61` — prolonger les réserves.
+
+**Voir aussi** : ADE II, combat de masse (Coût de la Guerre, structures de siège) ; EERC, préparer une ville à un siège.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombataa-eer-et-eerc-affamer-une-place-assiegee)
+
+---
+
+## AA, EER et EERC : un pays qui souffre de la guerre
+
+Aucun livre ne chiffre ce qu'une guerre coûte à un lieu, ni le temps qu'il met à s'en relever. Ils disent ce qui le ruine et ce qu'il devient.
+
+**Le lieu frappé** :
+
+- Schertal, sur la frontière du Wissenland, est rasé par des pillards qui emportent ce qu'ils peuvent [EER 068 l.51].
+- Les prix montent à mesure que l'ennemi approche ; les gens accusent les commerçants, puis le conseil s'il ne régule pas les tarifs [EERC 107 l.13].
+
+**Les réfugiés** :
+
+- Ceux des villages alentour se ruent dans les murs d'une ville menacée [EERC 100 l.73].
+- Des villages refusent les leurs [EER 068 l.11].
+- Fermer les portes trop tôt fâche les habitants, qui jugent devoir accueillir ; une fois la ville engorgée, le peuple change d'avis et la tension monte [EERC 107 l.21].
+- Refoulés, ils campent devant les murs et n'en partent qu'à l'approche de l'ennemi [EERC 107 l.27].
+- Ils font volontiers tout travail nécessaire [EERC 102 l.15].
+
+**Les déserteurs** : certains deviennent des hors-la-loi ou des criminels, d'autres rejoignent des compagnies de mercenaires [AA 02 l.103] ; l'armée qu'on ne paie plus se disperse [ADE II 08 l.56].
+
+> « Les prix montent de plus en plus au fur et à mesure que l'armée ennemie se rapproche. » — `EERC 107 l.13`
+
+> « Des réfugiés venant des villages des alentours se ruent à l'intérieur des murailles de la ville pour y être en sécurité. » — `EERC 100 l.73`
+
+> « Il a été rasé par des pillards du Wissenland qui ont traversé la frontière et emporté ce qu'ils pouvaient. » — `EER 068 l.51`
+
+> « Certains regrettent leur décision, deviennent des hors-la-loi ou des criminels, ou rejoignent des compagnies de mercenaires » — `AA 02 l.103`
+
+**Sources RAW** :
+- `AA 02 l.103` — ce que deviennent les déserteurs.
+- `EER 068 l.7-11, l.51` — la flottille des réfugiés de Schertal, le village rasé.
+- `EERC 100 l.73` — les réfugiés aux murs.
+- `EERC 102 l.15` — les bras des réfugiés.
+- `EERC 107 l.11-13, l.19-27` — les prix, les portes, les réfugiés.
+
+**Voir aussi** : EERC, préparer une ville à un siège ; affamer une place assiégée ; ADE II, combat de masse (Coût de la Guerre) ; [commerce de cargaison](economie.md), pour la Richesse d'un lieu.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombataa-eer-et-eerc-un-pays-qui-souffre-de-la-guerre)
 
 ---
 
@@ -6424,7 +7915,6 @@ Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessio
 
 ---
 
-
 ---
 
 <!-- MDG-INTEGRATION -->
@@ -6435,14 +7925,14 @@ Le supplément *La Mer des Griffes* (chapitres 12-13) ajoute un sous-système de
 
 ### Profil défensif d'un navire (E / BE / B / BB)
 
-Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.56-64`, `MDG 13 l.569`) :
+Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.58-66`, `MDG 13 l.569`) :
 
-- **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.58`).
-- **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.60-64`).
+- **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.60`).
+- **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.62-66`).
 
-> « Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.58`
+> « Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.60`
 
-Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dégâts des coups touchant la Coque sont réduits des PA **puis** du BE. Contrairement à une armure personnelle, **le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques** (`MDG 12 l.232`). Bronze = 1 PA à la Coque ; Fer = 2 PA, mais si le vaisseau devient *Sali* les plaques de fer rouillent et les PA sont retirés (`MDG 12 l.234-236`). Un **Bélier** fixé à la proue fournit **5 PA** protégeant contre les Dégâts d'une collision ou d'une attaque venant de l'avant (`MDG 12 l.221`).
+Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dégâts des coups touchant la Coque sont réduits des PA **puis** du BE. Contrairement à une armure personnelle, **le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques** (`MDG 12 l.234`). Bronze = 1 PA à la Coque ; Fer = 2 PA, mais si le vaisseau devient *Sali* les plaques de fer rouillent et les PA sont retirés (`MDG 12 l.236-238`). Un **Bélier** fixé à la proue fournit **5 PA** protégeant contre les Dégâts d'une collision ou d'une attaque venant de l'avant (`MDG 12 l.223`).
 
 ### Localisation des Dégâts sur un bateau
 
@@ -6488,9 +7978,9 @@ Les armes de corps à corps ne sont pas conçues pour endommager un bateau, mais
 Les Dégâts se réparent **définitivement** sur un Test de **Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à −10). Un constructeur naval PNJ répare pour 1 CO par Blessure ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Dégâts à la **Coque** ne se réparent définitivement qu'**en cale sèche / quai sec** (`MDG 13 l.641-643`). Des **réparations temporaires** (sans cale sèche) sont possibles via un Test de **Métier (Constructeur de navires/Charpentier)** de **Complexe (−10)** à **Très Difficile (−30)** : chaque réparation prend 1 h et restaure 1d10 Blessures, mais le navire doit ensuite réussir un **Test d'Endurance** par jour de voyage et avant chaque Test de Manœuvre, chaque échec infligeant **1d10−4 Dégâts** (la réparation cède) (`MDG 13 l.649-651`).
 
 **Sources RAW** :
-- `MDG 12 l.56-64` — Caractéristiques défensives d'un navire : Endurance (1er chiffre = BE déduit de tous les Dégâts), Blessures (dizaines des Blessures restantes = BB, variable en cours de rencontre).
-- `MDG 12 l.221` — Bélier : 5 PA protégeant des Dégâts d'une collision/attaque venant de l'avant (+ bonus à l'Indice de Collision, cf. topic Collisions).
-- `MDG 12 l.232-236` — Blindage de coque : réduit les Dégâts Coque des PA puis du BE ; ne peut pas être sacrifié contre un Critique ; Bronze 1 PA, Fer 2 PA (perdus si Sali).
+- `MDG 12 l.58-66` — Caractéristiques défensives d'un navire : Endurance (1er chiffre = BE déduit de tous les Dégâts), Blessures (dizaines des Blessures restantes = BB, variable en cours de rencontre).
+- `MDG 12 l.223` — Bélier : 5 PA protégeant des Dégâts d'une collision/attaque venant de l'avant (+ bonus à l'Indice de Collision, cf. topic Collisions).
+- `MDG 12 l.234-238` — Blindage de coque : réduit les Dégâts Coque des PA puis du BE ; ne peut pas être sacrifié contre un Critique ; Bronze 1 PA, Fer 2 PA (perdus si Sali).
 - `MDG 13 l.569-571` — Endurance modifie les Dégâts, Blessures = encaisse ; Localisation = jet d'attaque inversé ou 1d100.
 - `MDG 13 l.575-584` — Tableau de Localisation des Dégâts pour un bateau (3 colonnes selon propulsion) ; coup à l'Équipage = matelot exposé sinon Coque ; bateau non ponté → peut toucher la Cargaison.
 - `MDG 13 l.605-607` — Tirs de petites armes : Dégâts insuffisants contre la coque mais peuvent blesser un matelot exposé ; viser un matelot précis vs viser le navire.
@@ -6515,7 +8005,7 @@ Un navire subit un Critique dans **deux cas** (`MDG 13 l.656`) :
 - un **jet d'attaque réussi donne un double** ;
 - **tout coup porté une fois les Blessures du vaisseau tombées à 0** est un Critique.
 
-On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.664`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.656`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.660`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.313`).
+On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.664`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.656`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.660`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.315`).
 
 ### Effet générique : Éclats (Indice)
 
@@ -6581,7 +8071,7 @@ Chaque table donne des **Blessures (T = effet temporaire), un effet et une Répa
 - `MDG 13 l.721-744` — Blessures Critiques sur la Coque (d10), dont les trois paliers de Voie d'eau.
 - `MDG 13 l.747-756` — Blessures Critiques sur les Avirons (d10).
 - `MDG 13 l.758-766` — Blessures Critiques sur les Équipements (d10).
-- `MDG 12 l.313` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
+- `MDG 12 l.315` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
 
 > « Quand un jet d'attaque réussi contre un bateau donne un double, il subit un Critique. De plus, tous les coups qui touchent une fois que le score de Blessures d'un vaisseau est tombé à 0 sont des Critiques. » — `MDG 13 l.656`
 
@@ -6632,7 +8122,7 @@ Plusieurs facteurs modifient les Dégâts d'un choc (`MDG 13 l.448`) :
 
 ### Bélier
 
-Un **Bélier** en métal fixé à l'avant fournit **5 PA** au navire contre tout Dégât d'une collision ou attaque venant de l'avant, **et ajoute 5 au Bonus d'Endurance pour calculer son Indice de Collision** si le bateau au Bélier cause la collision en frappant de sa proue (`MDG 12 l.221`).
+Un **Bélier** en métal fixé à l'avant fournit **5 PA** au navire contre tout Dégât d'une collision ou attaque venant de l'avant, **et ajoute 5 au Bonus d'Endurance pour calculer son Indice de Collision** si le bateau au Bélier cause la collision en frappant de sa proue (`MDG 12 l.223`).
 
 ### Indices de Collision de l'environnement
 
@@ -6643,7 +8133,7 @@ Pour résoudre les Dégâts d'un choc contre un péril, le RAW donne des IC type
 - `MDG 13 l.442-446` — Indice de Collision : BE + Blessures restantes ; Dégâts d'un choc = IC de l'autre + M du navire qui cause la collision.
 - `MDG 13 l.448-462` — Facteurs atténuants/aggravants (éloignement, poupe 2 PA, milieu de coque ×2, manœuvres ± DR sur l'IC des deux, collision frontale + M total).
 - `MDG 13 l.464` — Les coups d'une collision touchent toujours la Coque sauf précision contraire.
-- `MDG 12 l.221` — Bélier : 5 PA à l'avant + 5 au BE pour l'IC quand il cause la collision de sa proue.
+- `MDG 12 l.223` — Bélier : 5 PA à l'avant + 5 au BE pour l'IC quand il cause la collision de sa proue.
 - `MDG 13 l.479` — Iceberg : M1, IC moyen 25.
 - `MDG 13 l.485` — Débris marins : M1, IC 3, 20 % de s'empêtrer.
 - `MDG 13 l.497-499` — Rocher moyen IC 47 (20 % Échouer) ; Bas-fonds IC 10 (40 % Échouer).
@@ -6661,9 +8151,9 @@ L'artillerie de bord (balistes, canons, mortiers, pierriers) est l'arme principa
 
 ### Maniement et compétences
 
-Les pièces d'artillerie suivent **les mêmes principes que les armes plus petites** : un tireur formé à l'arbalète peut charger et tirer une baliste, manier un canon n'est pas plus complexe qu'une arquebuse (`MDG 12 l.373`). **Il est impossible de manier une arme de siège sans la compétence du Groupe d'armes approprié** ; les armes du Groupe **Poudre noire** requièrent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.375`). Cas particulier des balistes : n'importe quel Personnage peut tenter un **Test de Projectiles (Arbalète)** avec sa CT, mais **l'arme perd alors tous ses Atouts tout en conservant ses Défauts** (`MDG 12 l.377`). Les pièces tirent obligatoirement des **munitions spéciales dédiées** : un canon ne tire pas de balle d'arquebuse, une baliste pas de carreau d'arbalète (`MDG 12 l.379`).
+Les pièces d'artillerie suivent **les mêmes principes que les armes plus petites** : un tireur formé à l'arbalète peut charger et tirer une baliste, manier un canon n'est pas plus complexe qu'une arquebuse (`MDG 12 l.375`). **Il est impossible de manier une arme de siège sans la compétence du Groupe d'armes approprié** ; les armes du Groupe **Poudre noire** requièrent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.377`). Cas particulier des balistes : n'importe quel Personnage peut tenter un **Test de Projectiles (Arbalète)** avec sa CT, mais **l'arme perd alors tous ses Atouts tout en conservant ses Défauts** (`MDG 12 l.379`). Les pièces tirent obligatoirement des **munitions spéciales dédiées** : un canon ne tire pas de balle d'arquebuse, une baliste pas de carreau d'arbalète (`MDG 12 l.381`).
 
-> « Il est impossible de manier une arme de siège sans posséder la compétence du Groupe d'armes approprié. » — `MDG 12 l.375`
+> « Il est impossible de manier une arme de siège sans posséder la compétence du Groupe d'armes approprié. » — `MDG 12 l.377`
 
 ### Tableau des Pièces d'Artillerie (navales)
 
@@ -6676,7 +8166,7 @@ Les pièces d'artillerie suivent **les mêmes principes que les armes plus petit
 | **POUDRE NOIRE** — Mortier | 50 CO | 50 | Exotique | 100 | – | Arme d'équipe 3, Recharge 4 |
 | **POUDRE NOIRE** — Pierrier | 20 CO | 5 | Rare | 30 | +14 | Dangereuse, Recharge 4 |
 
-— `MDG 12 l.401-407`. Note : ces stats sont identiques à celles du tableau d'artillerie d'*Aux Armes !* (cf. topic *AA : Structures et armes de Siège*) — MDG ne reprend que le sous-ensemble naval (sans catapultes ni armes d'Ingénierie). Le **mortier** tire sur trajectoire courbée : moins efficace pour percer une coque qu'un canon, mais mortel pour l'équipage sur le pont et utile pour incendier (`MDG 12 l.391`). Le **pierrier** est un gros tromblon, normalement monté sur pivot ou trépied (`MDG 12 l.395`).
+— `MDG 12 l.403-409`. Note : ces stats sont identiques à celles du tableau d'artillerie d'*Aux Armes !* (cf. topic *AA : Structures et armes de Siège*) — MDG ne reprend que le sous-ensemble naval (sans catapultes ni armes d'Ingénierie). Le **mortier** tire sur trajectoire courbée : moins efficace pour percer une coque qu'un canon, mais mortel pour l'équipage sur le pont et utile pour incendier (`MDG 12 l.393`). Le **pierrier** est un gros tromblon, normalement monté sur pivot ou trépied (`MDG 12 l.397`).
 
 ### Tableau des Munitions pour Pièces d'Artillerie (navales)
 
@@ -6691,30 +8181,30 @@ Les pièces d'artillerie suivent **les mêmes principes que les armes plus petit
 | **PIERRIER** — Balles et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | +1 | Empaleuse, Perforante, Tir de zone 3 |
 | **PIERRIER** — Petites munitions et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | – | Tir de zone 6 |
 
-— `MDG 12 l.413-424`. \* **Bombe incendiaire** : n'inflige pas de Dégâts ; fait subir à toutes les cibles affectées **1 + DR États *En flammes*** (`MDG 12 l.426`).
+— `MDG 12 l.415-426`. \* **Bombe incendiaire** : n'inflige pas de Dégâts ; fait subir à toutes les cibles affectées **1 + DR États *En flammes*** (`MDG 12 l.428`).
 
 ### Recharge
 
-Toutes ces armes portent le Défaut **Recharge (Indice)** : le rechargement complet prend un nombre d'Actions/Tests égal à l'Indice (baliste 3, canon petit/moyen/grand 4/6/8, mortier 4, pierrier 4) (`MDG 12 l.401-407`). Pour recharger une arme à **Arme d'équipe**, un membre peut apporter son **Soutien** sur les Tests déterminant la durée du rechargement (`MDG 12 l.462`) ; un équipage en sous-effectif **double le temps de recharge** (cf. topic Atouts/Défauts d'arme).
+Toutes ces armes portent le Défaut **Recharge (Indice)** : le rechargement complet prend un nombre d'Actions/Tests égal à l'Indice (baliste 3, canon petit/moyen/grand 4/6/8, mortier 4, pierrier 4) (`MDG 12 l.403-409`). Pour recharger une arme à **Arme d'équipe**, un membre peut apporter son **Soutien** sur les Tests déterminant la durée du rechargement (`MDG 12 l.464`) ; un équipage en sous-effectif **double le temps de recharge** (cf. topic Atouts/Défauts d'arme).
 
 ### Placement des canons sur le pont
 
-Concentrer l'artillerie d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement et la manœuvre (`MDG 12 l.430`) :
+Concentrer l'artillerie d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement et la manœuvre (`MDG 12 l.432`) :
 - poids des pièces sur **un côté > 25 % de la Contenance** : **−1 supplémentaire au M et à la Man**, et **−1 DR** aux Tests de Navigation ;
-- poids sur un côté **> 50 % de la Contenance** : **−2 au M et à la Man**, **−2 DR** aux Tests de Navigation (`MDG 12 l.432-433`).
+- poids sur un côté **> 50 % de la Contenance** : **−2 au M et à la Man**, **−2 DR** aux Tests de Navigation (`MDG 12 l.434-435`).
 
-Un placement équilibré (ou compensé par du lest) n'impose aucune pénalité de pilotage (`MDG 12 l.435`). Les **Sabords** (trappes refermables) permettent de tirer à couvert : sans Sabord, les tirs partent du pont, qui ne fournit aucun couvert, alors qu'un Sabord donne une **couverture totale** ; ouvrir/fermer un Sabord est **une seule action** (`MDG 12 l.364`).
+Un placement équilibré (ou compensé par du lest) n'impose aucune pénalité de pilotage (`MDG 12 l.437`). Les **Sabords** (trappes refermables) permettent de tirer à couvert : sans Sabord, les tirs partent du pont, qui ne fournit aucun couvert, alors qu'un Sabord donne une **couverture totale** ; ouvrir/fermer un Sabord est **une seule action** (`MDG 12 l.366`).
 
 **Sources RAW** :
-- `MDG 12 l.369-379` — Généralités d'artillerie navale : suit les principes des armes à main ; Groupe d'armes obligatoire ; Poudre noire = Projectiles (Ingénierie/Poudre noire) ; baliste via Projectiles (Arbalète) perd ses Atouts ; munitions spéciales obligatoires.
-- `MDG 12 l.381-395` — Descriptions : balistes (grandes arbalètes à torsion), canons (Nuln), mortiers (trajectoire courbe, anti-équipage/incendie), pierriers (gros tromblon sur pivot).
-- `MDG 12 l.401-407` — Tableau des Pièces d'Artillerie : Baliste, Canon (petit/moyen/grand), Mortier, Pierrier (Prix/Enc/Disponibilité/Portée/Dégâts/Atouts et Défauts, dont les Indices de Recharge).
-- `MDG 12 l.413-426` — Tableau des Munitions pour Pièces d'Artillerie (Carreau, Carreau nain norse, Boulet, Mitraille, Bombe, Bombe incendiaire, Balles/Petites munitions de pierrier) + note Bombe incendiaire = 1 + DR États *En flammes*.
-- `MDG 12 l.462` — Recharge d'une Arme d'équipe : un membre apporte son Soutien.
-- `MDG 12 l.430-435` — Placement des canons : >25 % Contenance d'un côté → −1 M/Man et −1 DR Navigation ; >50 % → −2 M/Man et −2 DR ; lest de compensation.
-- `MDG 12 l.356-364` — Sabords : tir à couvert (couverture totale) vs tir depuis le pont (aucun couvert) ; ouvrir/fermer = une action.
+- `MDG 12 l.371-381` — Généralités d'artillerie navale : suit les principes des armes à main ; Groupe d'armes obligatoire ; Poudre noire = Projectiles (Ingénierie/Poudre noire) ; baliste via Projectiles (Arbalète) perd ses Atouts ; munitions spéciales obligatoires.
+- `MDG 12 l.383-397` — Descriptions : balistes (grandes arbalètes à torsion), canons (Nuln), mortiers (trajectoire courbe, anti-équipage/incendie), pierriers (gros tromblon sur pivot).
+- `MDG 12 l.403-409` — Tableau des Pièces d'Artillerie : Baliste, Canon (petit/moyen/grand), Mortier, Pierrier (Prix/Enc/Disponibilité/Portée/Dégâts/Atouts et Défauts, dont les Indices de Recharge).
+- `MDG 12 l.415-428` — Tableau des Munitions pour Pièces d'Artillerie (Carreau, Carreau nain norse, Boulet, Mitraille, Bombe, Bombe incendiaire, Balles/Petites munitions de pierrier) + note Bombe incendiaire = 1 + DR États *En flammes*.
+- `MDG 12 l.464` — Recharge d'une Arme d'équipe : un membre apporte son Soutien.
+- `MDG 12 l.432-437` — Placement des canons : >25 % Contenance d'un côté → −1 M/Man et −1 DR Navigation ; >50 % → −2 M/Man et −2 DR ; lest de compensation.
+- `MDG 12 l.358-366` — Sabords : tir à couvert (couverture totale) vs tir depuis le pont (aucun couvert) ; ouvrir/fermer = une action.
 
-> « Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes. » — `MDG 12 l.426`
+> « Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes. » — `MDG 12 l.428`
 
 **Voir aussi** : Atouts et Défauts d'arme (MDG : Arme d'équipe, Tir de zone) ; AA : Structures et armes de Siège (stats d'artillerie jumelles) ; Combat naval — Endurance, Blessures et Localisation (MDG) ; Coups Critiques sur un navire (MDG) ; Armes à distance et munitions (LDB) : groupes et tables ; Portée, Allonge et dégradation des armes ; Atouts et Défauts d'arme (Recharge, Dangereuse, Explosion, Percutante, Empaleuse, Perforante, Pointue).
 
@@ -6726,9 +8216,9 @@ Le chapitre 12 introduit deux qualités d'arme employées par l'artillerie naval
 
 ### Défaut : *Arme d'équipe (Indice)*
 
-Une arme à *Arme d'équipe* est si imposante, lourde et complexe qu'elle **ne fonctionne bien que gérée par une équipe**. Tous les membres de l'équipe doivent posséder la **Compétence Projectiles appropriée** ; ils peuvent **nommer l'un d'eux** pour effectuer le Test de Projectiles déterminant l'efficacité du tir (`MDG 12 l.442`). La plupart des armes ont un équipage de **2, 3 ou 4** ; les membres au-delà de l'Indice n'améliorent pas l'arme mais peuvent la déplacer ou compenser les pertes (`MDG 12 l.444`).
+Une arme à *Arme d'équipe* est si imposante, lourde et complexe qu'elle **ne fonctionne bien que gérée par une équipe**. Tous les membres de l'équipe doivent posséder la **Compétence Projectiles appropriée** ; ils peuvent **nommer l'un d'eux** pour effectuer le Test de Projectiles déterminant l'efficacité du tir (`MDG 12 l.444`). La plupart des armes ont un équipage de **2, 3 ou 4** ; les membres au-delà de l'Indice n'améliorent pas l'arme mais peuvent la déplacer ou compenser les pertes (`MDG 12 l.446`).
 
-Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulatives** (`MDG 12 l.446`, `MDG 12 l.458`) :
+Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulatives** (`MDG 12 l.448`, `MDG 12 l.460`) :
 
 | Équipage présent | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |
 |---|---|---|---|
@@ -6737,31 +8227,31 @@ Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulat
 | 2 | N/A | Temps de recharge doublé | Reçoit le Défaut *Imprécise* |
 | 1 | Temps de recharge doublé | Reçoit le Défaut *Imprécise* | Reçoit le Défaut *Dangereuse* |
 
-— `MDG 12 l.448-456`. Les pénalités se **cumulent** : une Arme d'équipe 4 maniée par une seule personne voit son temps de recharge doublé **et** reçoit *Imprécise* **et** *Dangereuse* (`MDG 12 l.458`). Si l'arme **reçoit un Défaut qu'elle possède déjà**, imposer à la place une **pénalité de −10** sur tous les Tests de Projectiles pour tirer (`MDG 12 l.460`). Pour recharger, un membre peut apporter son **Soutien** sur les Tests de durée de rechargement (`MDG 12 l.462`). Si l'arme subit un **Incident de tir**, **tous les membres de l'équipage sont affectés** (`MDG 12 l.464`).
+— `MDG 12 l.450-458`. Les pénalités se **cumulent** : une Arme d'équipe 4 maniée par une seule personne voit son temps de recharge doublé **et** reçoit *Imprécise* **et** *Dangereuse* (`MDG 12 l.460`). Si l'arme **reçoit un Défaut qu'elle possède déjà**, imposer à la place une **pénalité de −10** sur tous les Tests de Projectiles pour tirer (`MDG 12 l.462`). Pour recharger, un membre peut apporter son **Soutien** sur les Tests de durée de rechargement (`MDG 12 l.464`). Si l'arme subit un **Incident de tir**, **tous les membres de l'équipage sont affectés** (`MDG 12 l.466`).
 
-> « Les pénalités infligées par un équipage réduit sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts *Imprécise* et *Dangereuse*. » — `MDG 12 l.458`
+> « Les pénalités infligées par un équipage réduit sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts *Imprécise* et *Dangereuse*. » — `MDG 12 l.460`
 
 ### Atout : *Tir de zone (Indice)*
 
-Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie et peut frapper plusieurs cibles. Son comportement dépend de la **portée à laquelle se trouve la cible** (`MDG 12 l.468`) :
+Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie et peut frapper plusieurs cibles. Son comportement dépend de la **portée à laquelle se trouve la cible** (`MDG 12 l.470`) :
 
 - **Bout portant** : le tir cible un seul individu — **ajoutez l'Indice aux Dégâts** de l'arme.
 - **Portée Courte à Longue** : le tir cible un individu **et les (Indice) créatures visibles les plus proches** ; deux cibles ne peuvent pas être à plus de **(Indice) mètres** l'une de l'autre.
 - **Portée Extrême** : comme Courte à Longue, mais **réduit les Dégâts de l'arme de (Indice)**.
 
-— `MDG 12 l.470-472`
+— `MDG 12 l.472-474`
 
 **Sources RAW** :
-- `MDG 12 l.442` — *Arme d'équipe* : tous les servants doivent avoir la Compétence Projectiles appropriée ; un seul désigné effectue le Test d'efficacité.
-- `MDG 12 l.444` — Équipage de 2/3/4 ; les membres supplémentaires ne renforcent pas l'arme mais aident à la déplacer/compenser les pertes.
-- `MDG 12 l.446-456` — Table des pénalités d'équipage réduit (recharge doublée → *Imprécise* → *Dangereuse* selon l'Indice et l'effectif présent).
-- `MDG 12 l.458` — Pénalités cumulatives (Arme d'équipe 4 maniée seul = recharge doublée + *Imprécise* + *Dangereuse*).
-- `MDG 12 l.460` — Doublon de Défaut : −10 aux Tests de Projectiles au lieu d'un second exemplaire du Défaut.
-- `MDG 12 l.462` — Recharge : un membre apporte son Soutien sur les Tests de durée.
-- `MDG 12 l.464` — Incident de tir d'une Arme d'équipe : tous les membres affectés.
-- `MDG 12 l.466-472` — *Tir de zone* : bout portant (+Indice aux Dégâts), Courte à Longue (Indice cibles proches, ≤ Indice mètres), Extrême (−Indice aux Dégâts).
+- `MDG 12 l.444` — *Arme d'équipe* : tous les servants doivent avoir la Compétence Projectiles appropriée ; un seul désigné effectue le Test d'efficacité.
+- `MDG 12 l.446` — Équipage de 2/3/4 ; les membres supplémentaires ne renforcent pas l'arme mais aident à la déplacer/compenser les pertes.
+- `MDG 12 l.448-458` — Table des pénalités d'équipage réduit (recharge doublée → *Imprécise* → *Dangereuse* selon l'Indice et l'effectif présent).
+- `MDG 12 l.460` — Pénalités cumulatives (Arme d'équipe 4 maniée seul = recharge doublée + *Imprécise* + *Dangereuse*).
+- `MDG 12 l.462` — Doublon de Défaut : −10 aux Tests de Projectiles au lieu d'un second exemplaire du Défaut.
+- `MDG 12 l.464` — Recharge : un membre apporte son Soutien sur les Tests de durée.
+- `MDG 12 l.466` — Incident de tir d'une Arme d'équipe : tous les membres affectés.
+- `MDG 12 l.468-474` — *Tir de zone* : bout portant (+Indice aux Dégâts), Courte à Longue (Indice cibles proches, ≤ Indice mètres), Extrême (−Indice aux Dégâts).
 
-> « Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. » — `MDG 12 l.468`
+> « Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. » — `MDG 12 l.470`
 
 **Voir aussi** : Artillerie navale (MDG) ; AA : Structures et armes de Siège (définitions jumelles d'*Arme d'équipe* et de *Salve*) ; Atouts et Défauts d'arme (Recharge, Dangereuse, Imprécise, Tir de zone, Explosion) ; AA : armes à poudre à canon et munitions — tables ; Combat à Distance : restrictions et règles de tir (bandes de portée).
 
@@ -7078,7 +8568,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `ADE II 04 l.247` (ADE II) — Atout arme magique Coupure infinie : Dégâts infligent +2 Blessures supplémentaires.
 - `ADE II 04 l.285` (ADE II) — Munition magique Flèche puissance : Dégâts infligés = +1d10 supplémentaires ignorant Armure/Endurance.
 - `EDO 11 l.157-165` (EDO) — Suggestion : deux niveaux de Difficulté supplémentaires — Presque Impossible (-40) et Impossible (-50) — à ajouter au tableau LDB standard. Plafond combiné reste -50. Recommandé d'utiliser avec les règles d'Échec/Réussite automatique (01-05 = succès minimum même sous 0). Ces difficultés s'appliquent aussi aux tests de combat (Calme vs Terreur 3-5, crochetage de serrures ultra-complexes). topicId suggéré : 'difficultes-combat-taille-surnombre' ou 'autre'.
-- `MSRC 15 l.138-163` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
+- `MSRC 15 l.149-174` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
 - `MSRC 12 l.16-48` (MSRC) — Tactiques des naufrageurs : Balisage Trompeur (nuit), Faux Pilote (test Intuition opposé), Dangers Artificiels (récifs, barrières à chaînes) ; dégâts de naufrage décrits p.30 du livre (ref externe).
 - Plat-bord, poids (MSRC) : « +5 Points d'Encombrement (barque) ; +20 Points d'Encombrement (esquif de pêche) ; +35 Points d'Encombrement (barge moyenne ou bateau de patrouille) ; +60 Points d'Encombrement (grande barge). » (`MSRC 12 l.109`)
 - Plat-bord, couvert (MSRC) : « le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont » (`MSRC 12 l.111`)
@@ -7093,3 +8583,879 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 ---
 
 *Couverture du survey (passages repérés par livre)* : LDB 36 · ADE I 0 · ADE II 24 · AA 28 · ZI 11 · MCLB 0 · EDO 18 · EDOC 1 · MSR 0 · MSRC 7 · PDT 0 · ACE 0 · AU1 8 · NADJ 13.
+
+---
+
+## Se battre en char — SWC 05
+
+**Source :** SWC 05 l.11-15, SWC 05 l.21-29, SWC 05 l.33, SWC 05 l.39-45, SWC 05 l.49-55, SWC 05 l.59, SWC 05 l.63, SWC 05 l.67, SWC 05 l.71-77, SWC 05 l.81-83, SWC 05 l.87, SWC 05 l.93-95, SWC 05 l.99-111, SWC 05 l.117-119, SWC 05 l.123-125, SWC 05 l.131-135, SWC 05 l.139-141, SWC 05 l.145-149, SWC 05 l.155-157, SWC 05 l.161-165, SWC 05 l.171-174
+
+### Règle
+
+#### Le char › Les modèles
+
+| Char | Prix | Bêtes | Porte |
+|---|---|---|---|
+| Léger | 80 CO | 2 | 16 |
+| Moyen | 110 CO | 2 à 4 | 24 |
+| De Tiranoc | 440 CO | 2 | 24 |
+| Des Lions blancs | 440 CO | 2 | 24 |
+| Lourd | 150 CO | 4 | 32 |
+
+(SWC 05 l.25-29)
+
+**Tous sont Exotiques.** (SWC 05 l.25-29)
+
+| Véhicule | End. | Bless. | Choc | Enc. |
+|---|---|---|---|---|
+| Char léger | 35 | 10 | M ÷ 2 | 10 |
+| Char moyen | 50 | 20 | M | 20 |
+| Char de Tiranoc | 50 | 20 | M + 1 | 15 |
+| Char des Lions blancs | 50 | 20 | M + 1 | 25 |
+| Char lourd | 50 | 30 | M | 50 |
+| Charrette | 25 | 10 | M ÷ 2 | 10 |
+| Chariot léger | 50 | 35 | M ÷ 2 | 30 |
+| Chariot moyen | 50 | 60 | M | 50 |
+| Chariot lourd | 50 | 95 | M | 75 |
+
+(SWC 05 l.21-29)
+
+- **M** est le Mouvement du char à ce Tour. La moitié s'arrondit en dessous. (SWC 05 l.73, SWC 05 l.75)
+- **Porte** : en Encombrement. Un occupant compte 2 s'il est Très petit, 5 s'il est Petit, 10 s'il est Moyen, 30 s'il est Grand. Ses affaires ne comptent pas, sauf très encombrantes. (SWC 05 l.11)
+- **Pour les bêtes** : additionne le char, ses occupants et sa charge, divise par 10, et partage entre elles. (SWC 05 l.13)
+
+#### Le char › Skycutter et Tidecutter
+
+**Deux chars légers des Hauts Elfes**, l'un tiré dans les airs par un *Roc vifplume*, l'autre sur l'eau par des poissons géants. Il faut toujours des Tests de Conduite d'attelage. Un Accident t'expose à une chute, ou à te perdre en mer. (SWC 05 l.145, SWC 05 l.147)
+
+- **Tidecutter** : 40 CO. (SWC 05 l.149)
+- **Skycutter** : 500 CO au moins, chez un artisan spécialisé, sans compter l'animal. Il porte souvent une petite baliste. (SWC 05 l.147, SWC 05 l.149)
+
+#### Conduire › Le Test de Manœuvre
+
+**C'est un Test de Conduite d'attelage**, d'autant plus dur que tu vas vite : (SWC 05 l.87, SWC 05 l.33)
+
+| Allure | Mètres par Tour | M | Malus |
+|---|---|---|---|
+| Pas | jusqu'à 8 | 1–4 | – |
+| Trot | 9–16 | 5–8 | −1 DR |
+| Petit galop | 17–24 | 9–12 | −2 DR |
+| Galop | 25–32 | 13–16 | −3 DR |
+| À tombeau ouvert | 33 et plus | plus de 16 | −4 DR |
+
+(SWC 05 l.39-43)
+
+**Avec une charrette ou un chariot** : −2 DR de plus. (SWC 05 l.45)
+
+| DR | Résultat |
+|---|---|
+| +0 ou mieux | La manœuvre réussit |
+| −0 à −5 | Le char continue tout droit, à la même allure |
+| −6 ou pire | **Accident.** Le char verse. Chaque occupant subit 2d10 Dégâts à un endroit au hasard, puis fait un Test d'Athlétisme Très Difficile (−30) ou prend l'État À Terre. Le char est inutilisable jusqu'à sa réparation par un Métier, comme Charpentier |
+
+(SWC 05 l.93-95)
+
+#### Conduire › À ton Tour
+
+**Au début du Round, le char garde sa direction et son allure.** Le conducteur choisit : (SWC 05 l.101)
+
+| Choix | Ce qu'il dépense | Test |
+|---|---|---|
+| **Tout droit** | rien, il peut agir | aucun |
+| **Manœuvre simple** : après avoir avancé, tourner jusqu'à 90°, s'arrêter ou accélérer | Action | aucun |
+| **Tirer sur les rênes** : arrêt net | Mouvement et Action | aucun. Les autres occupants : Athlétisme Intermédiaire (+0) ou À Terre |
+| **Manœuvre rapide** : tourner jusqu'à 90° ou changer d'allure avant d'avancer | Mouvement et Action | Manœuvre Accessible (+20) |
+| **Manœuvre complexe** : demi-tour, ou slalom entre des obstacles | Mouvement et Action | Manœuvre Complexe (−10) |
+
+(SWC 05 l.103-111)
+
+#### Se battre › À bord
+
+- **Mouvement** : tu as celui des bêtes. Pour foncer, le conducteur lance Conduite d'attelage. (SWC 05 l.157)
+- **Contre plus petit que le char** : +2 DR à tes attaques de corps à corps. (SWC 05 l.157)
+- **Esquive** : −20, sauf avec le Talent *Acrobaties équestres*. (SWC 05 l.157)
+- **Les bêtes dressées à la guerre** attaquent avec leur propre Action. Leur Taille compte pour les Dégâts, la *Peur* et la *Terreur*. (SWC 05 l.157)
+- **Pendant une manœuvre de combat**, les occupants frappent au Tour du conducteur, sans attendre leur Initiative. (SWC 05 l.117, SWC 05 l.119)
+
+#### Se battre › Écraser
+
+Le conducteur dépense son Mouvement et son Action : (SWC 05 l.123)
+
+1. **Test de Manœuvre Intermédiaire (+0).** Garde le DR, et ajoute 2 si le char a des faux. (SWC 05 l.125)
+2. **Test opposé** : ce DR et ta Conduite d'attelage contre l'Esquive de la cible. Si elle ne peut pas bouger, elle a fait 00. (SWC 05 l.125)
+
+| DR du conducteur | La cible |
+|---|---|
+| +6 ou plus | **Piétinée.** Dégâts du Choc, et À Terre. Chaque bête et chaque occupant peut l'attaquer aussitôt |
+| +3 à +5 | **Heurtée.** Dégâts du Choc. Les occupants peuvent l'attaquer |
+| +0 à +2 | **Bondit de côté.** Elle perd son prochain Mouvement et sa prochaine Action. Les occupants peuvent l'attaquer |
+| −0 à −2 | **S'écarte.** Elle perd son prochain Mouvement. Les occupants peuvent l'attaquer, puis elle peut frapper une bête, le char ou un occupant |
+| −3 ou moins | **Se dérobe.** Le char a un Accident |
+
+(SWC 05 l.131-135)
+
+- **Dégâts du Choc** : ceux de la table des chars, où M remplace le Bonus de Force. Le Choc est *Inoffensif*. (SWC 05 l.73, SWC 05 l.77)
+- **Des faux aux roues** : le Choc n'est plus *Inoffensif*, et devient *Percutant*. (SWC 05 l.83)
+
+#### Se battre › Frapper et filer
+
+Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
+
+1. **Test de Manœuvre Intermédiaire (+0)** pour passer tout près de l'ennemi. (SWC 05 l.141)
+2. **Réussi** : les occupants qui n'ont pas encore agi attaquent comme s'ils avaient chargé. (SWC 05 l.141)
+3. **L'ennemi riposte** seulement si son Initiative vaut au moins celle du conducteur. Il frappe une bête, le char ou un occupant. (SWC 05 l.141)
+4. **Le char repart**, sans rien subir pour avoir quitté le combat. (SWC 05 l.141)
+
+#### Se battre › Attaquer un char
+
+- **À l'arrêt** : toute attaque de corps à corps le touche. (SWC 05 l.49)
+- **En marche, ou à un endroit précis** : comme une attaque visée, à −20. (SWC 05 l.49)
+- **Le conducteur** : Test opposé de Corps à corps, ou il se défend avec Conduite d'attelage. (SWC 05 l.49)
+- **À distance** : +20, car il est Grand. Flèches, balles et carreaux ne font presque rien au bois, mais un tir visé peut atteindre le harnais. (SWC 05 l.51) <!-- 4e -->
+- **À distance** : +1 DR si tu es plus petit que Grand. Flèches, balles et carreaux ne font presque rien au bois, mais un tir visé peut atteindre le harnais. (SWC 05 l.51) <!-- 5e -->
+
+**Un char ne subit pas de Blessure critique**, sauf sur une attaque visée : (SWC 05 l.55)
+
+| Endroit | Sur un Critique |
+|---|---|
+| Plateforme | Un trou. Un occupant au hasard subit la moitié des Dégâts |
+| Harnais | −4 DR à tous les Tests de Conduite d'attelage |
+| Roue | Brisée. Le char s'arrête jusqu'à la réparation. S'il roulait, c'est un Accident |
+
+(SWC 05 l.59-67)
+
+**S'il roulait**, le conducteur fait aussi un Test de Manœuvre Difficile (−20) pour garder le contrôle. (SWC 05 l.55)
+
+#### Se battre › Une bête est tuée
+
+**Le char ne peut plus rouler** tant qu'elle n'est pas remplacée. S'il roulait, Test de Conduite d'attelage Intermédiaire (+0) : (SWC 05 l.161, SWC 05 l.163, SWC 05 l.172)
+
+| DR | Le char |
+|---|---|
+| +3 ou plus | S'arrête sans mal |
+| +0 à +2 | S'arrête net. Les occupants : Athlétisme Intermédiaire (+0) ou À Terre |
+| −0 à −2 | S'arrête en cahotant. Les occupants : 1d10 Dégâts, puis Athlétisme Complexe (−10) ou À Terre |
+| −3 ou moins | A un Accident |
+
+(SWC 05 l.171-174)
+
+**À Terre**, un occupant perd les avantages du char. (SWC 05 l.165)
+
+### Preuves
+
+> « **Carries:** This refers to the number of Encumbrance points the vehicle can comfortably fit in its cargo area. In the case of crew, a creature of *Little* Size counts as 2 Enc, a creature of *Small* Size counts as 5 Enc, a creature of *Average* Size counts as 10 Enc, and a creature of *Large* Size counts as 30 Enc. Items worn or carried by a character do not count against the Carries limit of a chariot unless they are very bulky and weighty. » — SWC 05 l.11
+
+> « **Motive Power:** This refers to the number of creatures needed to pull the vehicle. When determining whether a creature is encumbered when pulling or pushing a wheeled vehicle, the combined Encumbrance of the vehicle, its occupants, and its cargo is reduced to one tenth (this number is then shared between the team). » — SWC 05 l.13
+
+> « **Cost:** This is the basic price a cartwright might ask for if asked to build a chariot. Consider that many cultures and species regard chariots as foreign or outdated curiosities. A cartwright in the Empire may well take money to build a chariot, but the resulting creation will likely be flawed. Orcs, Goblins, and Beastmen are exuberant builders of chariots, though their creations are rickety and ramshackle. The Elves of Ulthuan and Naggaroth do construct chariots, and take the commission to build one seriously, using fine materials, and the resulting creations are often much more expensive. » — SWC 05 l.15
+
+| Cart | 20 GC | 10 | 25 | Common | 1 A | 25 | 10 | M / 2 | SWC 05 l.21 |
+|---|---|---|---|---|---|---|---|---|---|
+| Light Wagon | 75 GC | 30 | 30 | Common | 2–4 A | 50 | 35 | M / 2 | SWC 05 l.22 |
+| Medium Wagon | 100 GC | 50 | 60 | Common | 2–6 A | 50 | 60 | M | SWC 05 l.23 |
+| Heavy Wagon | 125 GC | 75 | 100 | Common | 2–8 A | 50 | 95 | M | SWC 05 l.24 |
+| Light Chariot | 80 GC | 10 | 16 | Exotic | 2 A | 35 | 10 | M / 2 | SWC 05 l.25 |
+| Medium Chariot | 110 GC | 20 | 24 | Exotic | 2–4 A | 50 | 20 | M | SWC 05 l.26 |
+| Tiranoc Chariot | 440 GC | 15 | 24 | Exotic | 2 A | 50 | 20 | M + 1 | SWC 05 l.27 |
+| White Lion Chariot | 440 GC | 25 | 24 | Exotic | 2 A | 50 | 20 | M + 1 | SWC 05 l.28 |
+| Heavy Chariot | 150 GC | 50 | 32 | Exotic | 4 A | 50 | 30 | M | SWC 05 l.29 |
+
+> « The speed of a chariot dictates not just how far it moves, but also the degree to which it inflicts damage on those struck by it. However, the faster a chariot moves, the harder it is to perform Manoeuvre Tests. » — SWC 05 l.33
+
+| Walk (up to 8 yards per Turn) | 1 to 4 | – | SWC 05 l.39 |
+|---|---|---|---|
+| Trot (9 to 16 yards per Turn) | 5 to 8 | –1 SL | SWC 05 l.40 |
+| Canter (17 to 24 yards per Turn) | 9 to 12 | –2 SL | SWC 05 l.41 |
+| Gallop (25 to 32 yards per Turn) | 13 to 16 | –3 SL | SWC 05 l.42 |
+| Careering (33 or more yards per Turn) | 16+ | –4 SL | SWC 05 l.43 |
+
+> « If a cart or wagon is being used to perform like a chariot, any Manoeuvre Tests suffer from a further –2 SL. » — SWC 05 l.45
+
+> « Given that a chariot cannot dodge or move of its own accord, melee attacks made against a stationary chariot automatically hit. If the chariot is moving, or a creature wishes to attack a specific, difficult-to-hit spot, count the attack as a Called Shot at –20. If the driver of a moving chariot is attacked in melee, resolve this as an **Opposed Melee** Test, but the driver may use their *Drive* Skill if they wish. » — SWC 05 l.49
+
+> « Ranged attacks against chariots are resolved as normal. Chariots are generally *Large* targets, so the Difficulty of hitting them is Average (+20). However, bullets, arrows, and bolts typically do no appreciable damage to the wood and canvas construction. At the GM's discretion, Called Shots against fragile components such as the vehicle's harness may still trigger one of the special effects, described below. » — SWC 05 l.51
+
+> « Vehicles have a *Toughness* Characteristic, which determines their Toughness Bonus, and a number of Wounds, which function in exactly the same way as any other target in combat. » — SWC 05 l.53
+
+> « Vehicles cannot suffer Critical Wounds, but if a Called Shot to one of the locations below scores a Critical, then the described effect occurs. Furthermore, if the vehicle is in motion when a Critical Hit is suffered, the driver must make a **Hard (–20) Manoeuvre** Test to retain control. » — SWC 05 l.55
+
+> « The attack hits the part of the vehicle where passengers stand, smashing a sizeable hole in the vehicle. Half the attack's Damage is also inflicted on a random passenger inside the chariot. » — SWC 05 l.59
+
+> « The shafts are shattered, the traces cut, or the team is separated from the vehicle in some other way. Drive Tests suffer from –4 SL from now on. » — SWC 05 l.63
+
+> « A wheel breaks or falls off, requiring repairs before the vehicle can proceed any further. If the chariot was moving when this occurred, it is treated as a *Crash* result on the **Manoeuvre Test Results** table. » — SWC 05 l.67
+
+> « In battle, chariots are sometimes used as weapons in and of themselves, as the vehicle is driven into (or over) the enemy. This is most effective when faced with massed ranks of troops who have little room to take evasive action, but even in smaller skirmishes, a chariot may be used to smash into an opponent who fails to get out of the way. » — SWC 05 l.71
+
+> « When a chariot strikes an enemy, it inflicts Damage as listed in the Strike column of the vehicle profile. Instead of using SB to determine the Damage, the chariot's M is used. This is determined by the distance the chariot moves in the Turn it strikes — not the maximum it could move if it was unimpeded. By default, 1 M is equal to a rate of 2 yards per Turn. » — SWC 05 l.73
+
+> « The mass of a chariot also plays a large part in determining how much Damage it inflicts, with smaller vehicles having a Strike value of half their M (rounding down). » — SWC 05 l.75
+
+> « Chariots also possess the *Undamaging* Flaw when used to strike an enemy. » — SWC 05 l.77
+
+> « Some charioteers are so determined to inflict maximum carnage that they fit blades or spikes to the axles of their chariot. A chariot fitted with wheel scythes receives the following benefits. » — SWC 05 l.81
+
+> « Strikes made by the chariot lose the *Undamaging* Flaw. Strikes made by the chariot benefit from the *Impact* Quality. Add +2 SL to successful Trample and Crush manoeuvres (see page 79). » — SWC 05 l.83
+
+> « The rules that follow call for **Manoeuvre** Tests in several different situations. This is a **Drive** Test that refers to the following table. » — SWC 05 l.87
+
+| +0 or more | **Success:** The manoeuvre is successful. Any benefits described by the manoeuvre may now be applied. | SWC 05 l.93 |
+|---|---|---|
+| –0 to –5 SL | **Failure:** The driver struggles to control the chariot. It continues in the same direction and at the same speed as it travelled in the previous Round. | SWC 05 l.94 |
+| –6 SL or less | **Crash:** The chariot topples over. Occupants of the chariot suffer 2d10 Damage to a random Hit Location and must pass a **Very Hard (–30) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as *Trade (Carpenter)* or *Trade (Cartwright)*. The fighting platform is ruined and confers no benefits. | SWC 05 l.95 |
+
+> « Most chariots require a driver, though exceptions may exist in the cases of intelligent bearers or draft animals who voluntarily carry or pull the fighting platform. The driver directs the draft animals, and there may only be one driver at a time. » — SWC 05 l.99
+
+> « At the start of any Round, the chariot is assumed to be travelling in the same direction and at the same speed as it did the previous Turn. In the driver's Turn, they may choose one of the following courses of action. » — SWC 05 l.101
+
+> « **Maintain Heading:** The chariot continues in the same direction and at the same speed. The driver does not need to focus on driving alone and may take an Action like other characters. No Manoeuvre Test is required. » — SWC 05 l.103
+
+> « **Simple Manoeuvre:** The chariot continues in the same direction and at the same speed. After it has moved, the driver can use their Action to turn up to 90 degrees, bring the chariot to a halt, or increase the speed of the chariot. No Manoeuvre Test is required. » — SWC 05 l.105
+
+> « **Haul on the Reins:** The driver can use their Move and Action to bring the chariot to a sudden halt. Other occupants of the chariot must pass a **Challenging (+0) Athletics** Test or gain the *Prone* Condition. No Manoeuvre Test is required. » — SWC 05 l.107
+
+> « **Quick Manoeuvre:** The driver can use their Move and Action to make an **Average (+20) Manoeuvre** Test to turn up to 90 degrees or alter the speed of the chariot before the chariot moves. If the Test succeeds, the chariot performs the manoeuvre and moves to the new heading and at the desired rate. » — SWC 05 l.109
+
+> « **Complex Manoeuvre:** The driver can use their Move and Action to make a **Difficult (–10) Manoeuvre** Test to have the chariot perform a U-turn, or jink past oncoming obstacles. If the Test succeeds, the chariot performs the manoeuvre and moves to the new heading and at the desired rate. » — SWC 05 l.111
+
+> « Because a chariot's driver makes these actions during their Turn, any characters on board the chariot who can make an attack because of the manoeuvre may do so outside of their normal Combat Initiative. This represents them either waiting for their chance (if they are normally quicker) or benefitting from the momentum of the chariot (if they are normally slower). » — SWC 05 l.117
+
+> « Note that these exceptions only occur in cases where the driver pulls off a combat manoeuvre. If the chariot is engaged in combat in any other circumstances, the normal Initiative order applies. » — SWC 05 l.119
+
+> « The driver can use their Move and Action to bring the chariot to bear on an enemy and drive right at them, hoping to knock them down and crush them underneath the hooves of the horses and wheels of the chariot. This is worked out in the following way: » — SWC 05 l.123
+
+> « The driver makes a **Challenging (+0) Manoeuvre** Test to guide the chariot directly towards an enemy. If this Manoeuvre Test is successful, retain the SL, adding a further +2 SL if the chariot is equipped with wheel scythes. Use the total SL to work out the result of an **Opposed Drive/Dodge** Test against the target. If the target cannot move for some reason, treat their score on the Test as if they had rolled 00. » — SWC 05 l.125
+
+| +6 SL or more | Trample: The target is struck by the full force of the chariot. The target is struck by the chariot and gains a Prone Condition. All creatures pulling the chariot and characters on board the chariot may make an immediate melee attack against the target. | SWC 05 l.131 |
+|---|---|---|
+| +3 to +5 SL | Glancing Blow: The target is struck by the chariot. Characters on board the chariot may make a melee attack against the target. | SWC 05 l.132 |
+| +0 to +2 SL | Scramble Aside: The target can scramble aside, but the effort costs them their next Move and Action. Characters on board the chariot may make a melee attack against the target. | SWC 05 l.133 |
+| –0 to –2 SL | Step Aside: The target steps aside; the effort costs them their next Move. Characters on board the chariot may make a melee attack against the target. The target may then make a melee attack against their choice of draft animals, chariot structure, or chariot crew. | SWC 05 l.134 |
+| –3 SL or less | Jink: Occupants of the chariot suffer 2d10 Damage on random Hit Locations and must pass a Very Hard (–30) Athletics Test or gain the Prone Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as Trade (Carpenter) or Trade (Cartwright). The fighting platform is ruined and confers no benefits. | SWC 05 l.135 |
+
+> « A benefit of fighting from the back of a chariot is that the bulk and the momentum of the vehicle means it may engage and then disengage with an opponent without incurring the usual risks. Using this manoeuvre, a driver can use their Move and Action to bring the chariot close to an opponent, allowing passengers to strike, and then drive away rather than getting bogged down in combat. This is worked out in the following way: » — SWC 05 l.139
+
+> « The driver makes a **Challenging (+0) Manoeuvre** Test to guide the chariot directly past an enemy. If this Manoeuvre Test is successful, any chariot crew who have not made an Action this Round may make a melee attack against the target as if they had Charged into combat. If the target has a Combat Initiative that is equal to or higher than that of the driver, they may strike back against their choice of draft animals, chariot structure, or chariot crew. If it is lower, they may not. The chariot may continue to move. This counts as Disengaging rather than Fleeing. » — SWC 05 l.141
+
+> « The Asur employ a form of chariot known as a Skycutter, which is enchanted to hover in the air. The chariot is usually pulled by a swiftfeather roc, a gigantic bird of prey. The merchant adventurers of Cothique also often take to the seas in Tidecutters, similar craft that are pulled by giant fish that skip and skim over the surface of the water. » — SWC 05 l.145
+
+> « Both craft count as Light Chariots, but they can only be flown through the air or pulled across the water, respectively. Despite this, Drive Tests are still necessary to control or manoeuvre the vehicles. Neither of these vehicles are particularly useful for fighting in melee the way chariots can be. Tidecutters are more often used to scout the seas and carry small quantities of cargo, whilst Skycutters often mount a small bolt thrower to assist in skirmishing actions. Any crash that results from damage or mishap on board these vehicles carries the additional risk of falling from the sky or being lost at sea. » — SWC 05 l.147
+
+> « A Tidecutter's asking price is 40 CG. Skycutters are rare and magically enchanted military assets, and to commission one would mean tracking down a specialist artificer and parting with no less than 500 GC. And this is before factoring in the cost of acquiring, training, and keeping a swiftfeather roc or flying fish. » — SWC 05 l.149
+
+> « Whatever the nature of the platform, it confers the following advantages: » — SWC 05 l.155
+
+> « For the purposes of their Move, riders count as having the *Movement* Attribute of the creatures carrying or drawing the platform. Drivers take Drive Tests for any Tests to Sprint and use the draft animals' Movement Attribute. Any melee attack from a rider on a target smaller than their platform gains a bonus of +2 SL. If you are rolling to hit a mounted character, you choose whether to hit the rider or the mount. If you are in melee, you also suffer a penalty of –10 to your Melee Test if you target the rider and are smaller than the mount (see **Size** in **Warhammer Fantasy Roleplay**, page 162). Draft animals with the *Trained (War)* Trait are effectively extra combatants and may use their own Action to attack opponents. The Size rules of the mounts are used when calculating Damage of these attacks. They may cause *Fear* or *Terror*, and gain other combat advantages as explained in **Warhammer Fantasy Roleplay**, page 341. When riding in a chariot, you suffer a –20 penalty to use the *Dodge* Skill unless you have the *Trick Rider* Talent. » — SWC 05 l.157
+
+> « Should one of the creatures pulling the chariot be killed or incapacitated, the chariot may not move. Any surviving creatures are too encumbered by the corpse, and even if it is cut free, the chariot is not designed to be pulled by an under-strength team. » — SWC 05 l.161
+
+> « Should an animal be killed whilst the chariot is in motion, the driver of the chariot should make a **Challenging (+0) Drive** Test to bring the vehicle to a safe stop. If the creature is killed during a Turn before the driver of a chariot has a chance to declare an Action, it counts as moving as fast as it did the previous Turn. » — SWC 05 l.163
+
+> « The results of the Test are outlined in the table below. The term occupants is used to refer to any creature riding the chariot, pulling the chariot, or riding creatures pulling the chariot. Any creatures who gain the *Prone* Condition no longer benefit from any protection or bonus associated with being on a fighting platform. » — SWC 05 l.165
+
+| +3 SL or more | **Safe Stop:** The driver brings the chariot to a safe stop. | SWC 05 l.171 |
+|---|---|---|
+| +0 to +2 SL | **Sudden Stop:** The driver brings the chariot to a safe but sudden stop. Occupants must pass a **Challenging (+0) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless the dead animal is disposed of and a suitable creature replaces it. | SWC 05 l.172 |
+| –0 to –2 SL | **Juddering Stop:** Occupants of the chariot suffer 1d10 Damage to random Hit Locations and must pass a **Difficult (–10) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless the dead animal is disposed of and a suitable creature replaces it. | SWC 05 l.173 |
+| –3 SL or less | **Crash:** Occupants of the chariot suffer 2d10 Damage to random Hit Locations and must pass a **Very Hard (–30) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as *Trade (Carpenter)* or *Trade (Cartwright)*. The fighting platform is ruined and confers no benefits. | SWC 05 l.174 |
+
+---
+
+## Artillerie naine — DPG 27
+
+**Source :** DPG 27 l.5-7, DPG 27 l.11-18, DPG 27 l.22-42, DPG 27 l.46, DPG 27 l.50, DPG 27 l.54, DPG 27 l.58, DPG 27 l.80, DPG 27 l.88, DPG 27 l.96-117, DPG 27 l.129, DPG 27 l.133
+
+### Règle
+
+#### Artillerie naine › Qui peut s'en servir
+
+- **Trois servants, avec Projectiles (Ingénierie).** Chaque servant qui manque ou n'a pas la Compétence : −10 au Test. (DPG 27 l.7)
+- **Catapulte** : Projectiles (Catapulte), et rien d'autre. (DPG 27 l.5)
+
+#### Artillerie naine › Sur le terrain
+
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc | Disponibilité |
+|---|---|---|---|---|---|---|
+| Couleuvrine à pivot, à balles | 30 m | +15 | Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 3 | 20 CO | 5 | Limitée |
+| Bombarde | 50 m | +10 | À Explosion 2, Arme d'équipe 2, Dangereuse, Recharge 4 | 40 CO | 30 | Limitée |
+| Mortier nain | = | = | = | = | = | = |
+| Canon de campagne nain | = | = | = | = | = | = |
+| Catapulte à rancunes | = | = | = | = | = | = |
+| Baliste naine | = | = | = | = | = | = |
+| Lance-feu nain | = | = ‡ | = | = | = | = |
+| Canon à flammes nain | = | = ‡ | = | = | = | = |
+| Canon à répétition nain | = | = | = | = | = | = |
+| Canon orgue | = | = | = | = | = | = |
+| Fauche-gobelins | = | = | = | = | = | = |
+
+(DPG 27 l.23-36)
+
+- **‡** : la cible prend aussi 1 + DR États *En Flammes*. (DPG 27 l.40)
+- **À Poudre noire et Dévastatrices** : couleuvrine, bombarde, mortier, canon de campagne, canon à répétition et canon orgue. (DPG 27 l.23-26, DPG 27 l.34-35)
+- **Mortier et catapulte à rancunes** tirent sur une cible qu'ils ne voient pas, à −30. Un guetteur ou un signaleur peut aider, même de loin. (DPG 27 l.38)
+- **Mortier** : chaque tir est Difficile (−20), sauf si un guetteur renseigne le tireur. (DPG 27 l.54)
+- **Canon à flammes** : à Portée Longue ou Extrême, il faut forcer le tir. Une Maladresse est alors toujours un raté. (DPG 27 l.42)
+- **Couleuvrine chargée de plusieurs projectiles** : À Explosion 2. Il faut deux servants, l'un tire, l'autre pose le trépied. (DPG 27 l.46)
+- **Bombarde** : à deux, on la déplace et on la réinstalle en 1d3 Rounds, et elle tire au suivant. Seul, on tire sans pouvoir la bouger, et la Recharge double. (DPG 27 l.50)
+- **Canon à répétition** : seul, sans malus, mais la Recharge double et on ne peut pas le bouger. (DPG 27 l.80)
+- **Canon orgue** : cinq tubes, à tirer ensemble ou un par un. (DPG 27 l.88)
+
+#### Artillerie naine › Ratés
+
+**Test raté sur un double** : lance 1d100. Cela remplace la règle ordinaire. Un canon de campagne nain n'a de raté que sur un double pair. (DPG 27 l.11, DPG 27 l.58)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–45 | Rien ne part. 1d3 Rounds pour vider l'arme et la recharger |
+| 46–85 | Rien ne part, mais une chance sur deux que le coup parte au Round suivant |
+| 86–00 | **L'arme explose.** Les servants subissent ses Dégâts au maximum |
+
+(DPG 27 l.16-18)
+
+#### Artillerie naine › Montée sur un véhicule ou un fort
+
+**Trop lourdes ou trop particulières pour être portées**, ces armes ne servent qu'à leur poste. Leur prix sert surtout à en échanger une contre une autre. (DPG 27 l.96)
+
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc | Disponibilité |
+|---|---|---|---|---|---|---|
+| Crépiteuse | = | = | = | = | = | = |
+| Canon Briseur | = | = | = | = | = | = |
+| Canon Tempête | = | = | = | = | = | = |
+| Canon Tonnerre | = | = | = | = | = | = |
+| Canon à vapeur | = | = | = | = | = | = |
+| Canon à soufre | = | = et *En Flammes* | = | = | = | = |
+| Tube à torpille | 100 m | +14 | À Explosion 4, Arme d'équipe 2, Dangereuse, Recharge 8 | 250 CO | 40 | Exotique |
+| Bombe aérienne | 50 m | +10 | À Explosion 3, Dangereuse, Percutante, Perforante | 3 CO | 1 | Rare |
+| Bombe Brise-rancune | 50 m | +10 | À Explosion 6, Dangereuse, Percutante, Perforante | 10 CO | 1 | Exotique |
+
+(DPG 27 l.101-111, DPG 27 l.113)
+
+- **À Poudre noire et Dévastatrices** : toutes, sauf le canon à vapeur et les bombes. (DPG 27 l.101-111)
+- **Une bombe** ne touche que ce qui est juste en dessous. Sa Portée est une hauteur : au-delà de la Portée Extrême, elle tombe loin de la cible. Le pilote peut la lâcher au milieu de son Mouvement. (DPG 27 l.115)
+- **La Brise-rancune rebondit** : après l'attaque, fais-la dévier comme un tir manqué, et elle inflige ses Dégâts une seconde fois, avec À Explosion 3. Si le dé de déviation fait 9 ou 10, elle ne rebondit pas. (DPG 27 l.117)
+- **Canon Tonnerre** : il faut aussi un Test de Métier (Ingénieur) Intermédiaire (+0). Raté, −10 au tir par DR manquant. (DPG 27 l.133)
+
+### Preuves
+
+> « A Dwarf throng rarely goes into battle without war machines to cover their advance. Like any ranged weapon, artillery can only be used if you have the right Skill Specialisation (with the exceptions noted on **WFRP Core Rulebook**). Catapults are a new Weapon Group that can only be used if you have the Ranged (Catapult) Skill. Unlike Human Engineering weapons, not every Dwarf Engineering weapon uses blackpowder — the *Blackpowder* and *Damaging* Qualities only apply to Engineering weapons if explicitly listed in their profile. » — DPG 27 l.5
+
+> « The Dawi were the first to use gunpowder for anything beyond fireworks. Even before Cathay, Karaz Ankor was deploying not just arquebuses and swivel guns, but heavy cannon for defence of their holds. While some see use on the battlefield, others are fixed in place to defend mountain pass and fortress gates. Ever inventive, the Dwarfs of Barak Varr have even found a way to use heavy explosives underwater. All weapons in this section require a crew of three and the Ranged (Engineering) Skill. For each crew member lacking the appropriate skill, or for every skilled crew member below the required number, the Test is made at a (-10) penalty. » — DPG 27 l.7
+
+> « This table replaces the section on misfires in ***WFRP*** Core Rulebook. On any failed roll that is also a double, roll a d100 and consult this chart. For Torpedos, see the Misfire Table under that entry. » — DPG 27 l.11
+
+| D100 | Effect | DPG 27 l.15 |
+|---|---|---|
+| 01-45 | The weapon fails to fire. The weapon can be cleared and reloaded in 1d3 rounds. | DPG 27 l.16 |
+| 46-85 | Hang fire. The weapon fails to fire as above, but there is a 50% chance it will fire in the next round. | DPG 27 l.17 |
+| 86-00 | Catastrophe! The weapon explodes, dealing its maximum damage to the crew. | DPG 27 l.18 |
+
+| Swivel Gun (with bullets) | 20 GC | 5 | Scarce | 30 | +15 | Blackpowder, Damaging, Dangerous, Impale, Penetrating, Reload 4, Spread 3 | DPG 27 l.23 |
+|---|---|---|---|---|---|---|---|
+| Bombard (small cannon) | 40 GC | 30 | Scarce | 50 | +10 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 4 | DPG 27 l.24 |
+| Dwarf Mortar* | 45 GC | 30 | Rare | 75 | +10 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 3 | DPG 27 l.25 |
+| Field Cannon | 100 GC | 50 | Rare | 75 | +14 | Blackpowder, Blast 2, Crewed 3, Damaging, Dangerous, Reload 6 | DPG 27 l.26 |
+| Grudge Thrower* | 40 GC | 60 | Rare | 50 | +15 | Crewed 3, Damaging, Imprecise, Reload 3 | DPG 27 l.28 |
+| Bolt Thrower | 40 GC | 30 | Scarce | 100 | +13 | Accurate, Crewed 3, Impale, Penetrating, Reload 3 | DPG 27 l.30 |
+| Firethrower | 25 GC | 5 | Rare | 15 | +9** | Crewed 2, Dangerous, Reload 4, Spread 4 | DPG 27 l.32 |
+| Flame Cannon | 300 GC | 75 | Exotic | 30*** | +11** | Crewed 3, Dangerous, Reload 6, Spread 6 | DPG 27 l.33 |
+| Dwarf Volley Gun | 15 GC | 5 | Exotic | 30 | +10 | Blackpowder, Crewed 2, Damaging, Dangerous, Impale, Penetrating, Reload 4, Salvo 10 | DPG 27 l.34 |
+| Organ Gun | 250 GC | 60 | Exotic | 50 | +13 | Blackpowder, Blast 1, Crewed 3, Damaging, Dangerous, Reload 4, Salvo 4 | DPG 27 l.35 |
+| Goblin-hewer | 150 GC | 50 | Exotic | 50 | +10 | Crewed 3, Hack, Reload 2, Salvo 8 | DPG 27 l.36 |
+
+> « \*Indirect fire weapons can shoot at targets the attacker cannot see, though this imposes a –30 modifier to hit. Carefully positioned spotters and signallers can provide Assistance (**WFRP Core Rulebook**) to help mitigate these penalties, even if they are not adjacent to the Testing Character. » — DPG 27 l.38
+
+> « \*\*In addition to inflicting Damage, this weapon inflicts 1+SL *Ablaze* Conditions. » — DPG 27 l.40
+
+> « \*\*\*A Flame Cannon can only attack at Long or Extreme Range by supercharging the shot. Any supercharged shot that generates a Fumble automatically generates a Misfire. » — DPG 27 l.42
+
+> « Sometimes called the 'Halfling's Cannon', the swivel gun is somewhere between a large blunderbuss and a small artillery weapon. It consists of two pieces, the gun itself and a heavy, collapsible tripod as a mount. When loaded, it can fire almost any shot, from a single small cannonball to multiple small lead bullets to even rocks. When firing multiple projectiles, the swivel gun has the **Blast (2)** Quality. Effective use of the swivel gun requires two trained crew with the Ranged (Swivel Gun) Skill, one to fire the gun, the other to set up the tripod. Of limited use on the open battlefield, the swivel gun is popular for use in tunnels, defending fortifications from assault, and as anti-personnel weapons on the ships of Barak Varr. » — DPG 27 l.46
+
+> « A small cannon that fires lead shot the size of a Dawi's fist, Dwarfs value the bombard for delivering a punch while still easily portable. A crew of two Dwarfs can carry it to a new location and set it up in 1d3 rounds. It can then be fired on the next round. Both gunners must have the Ranged (Bombard) Skill. A single crewman can operate the bombard, but not move it, and the reload time is doubled. » — DPG 27 l.50
+
+> « Squat like a Dwarf, the mortar is a short-barreled cannon meant for indirect fire. Launching a cannonball on a high, arching trajectory, it can hit targets otherwise protected by being behind buildings, forests, or fortifications. While a line of sight to the target is not necessary, all shots from a mortar are a **Hard (-20)** Test, unless there is a spotter to relay precise information about the target. The mortar crew consists of two Dwarfs, each of whom has the Ranged (Mortar) Skill. » — DPG 27 l.54
+
+> « The typical artillery piece of Karaz Ankor's armies, the cannon is similar to those used by the Empire, an unsurprising fact given the assistance of Imperial Dwarfs in the gunnery school at Nuln. They are, however, more reliable, as the Karaz Ankor Engineers Guild is fond of pointing out. A Dwarf field cannon only misfires on an even-numbered double that is also a failed roll. Barak Varr makes use of a somewhat larger version on its heavy ships, called the 'Tempest' cannon, with 50% greater range and an additional D+2. » — DPG 27 l.58
+
+> « Rather than a cranked circle of tubes, as with Imperial volley Guns, the Dwarf volley gun is a smaller, more 'intimate' version of the organ gun. It fires a blast of lead musket balls from up to ten barrels at once. Often mounted on a wheeled carriage for mobility on the battlefield, the volley gun serves to savagely rip through a charging enemy before they can come into contact with the Dwarf lines. The volley gun requires a crew of two with the Ranged (Blackpowder) Skill. A crew of one can fire it with no penalty, but the reload time is doubled, nor can it be moved. » — DPG 27 l.80
+
+> « The organ gun consists of five light cannons set on a frame and designed to fire in a volley, though each may fire individually, too. Not as powerful as the field cannon, but moreso than the volley gun, the combined fire of an organ gun can shred the packed lines of an enemy force. » — DPG 27 l.88
+
+> « Some weapons are too heavy to be carried or wheeled into battle, even by Dwarfs. Other weapons are only suitable when fired from the range and vantage point of skycraft. The weapons below can be found installed in Dwarfen vehicles or fortifications, and cannot usually be operated except when occupying those positions. Though they usually cannot be purchased separately from the vehicles that mount them, the table includes Prices and Availabilities to provide a guideline when exchanging one weapon installation with another. » — DPG 27 l.96
+
+| Weapon | Price | Enc | Availability | Range | Damage | Qualities and Flaws | DPG 27 l.98 |
+|---|---|---|---|---|---|---|---|
+| Clattergun | 15 GC | 5 | Rare | 50 | +10 | Blackpowder, Damaging, Dangerous, Impale, Penetrating, Reload 4, Spread 2 | DPG 27 l.101 |
+| Breaker Cannon | 60 GC | 40 | Rare | 60 | +12 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 4 | DPG 27 l.102 |
+| Tempest Cannon | 150 GC | 60 | Exotic | 120 | +15 | Blackpowder, Blast 2, Crewed 3, Damaging, Dangerous, Reload 6 | DPG 27 l.103 |
+| Thunder Cannon | 500 GC | 100 | Exotic | 200 | +20 | Blackpowder, Blast 2, Crewed 5, Damaging, Dangerous, Reload 10 | DPG 27 l.104 |
+| Steam Gun | 10 GC | 10 | Rare | 5 | +8 | Dangerous, Penetrating, Reload 3, Spread 5 | DPG 27 l.106 |
+| Brimstone Gun | 25 GCC | 10 | Rare | 30 | +12* | Blackpowder, Damaging, Dangerous, Penetrating, Reload 4, Repeater 3 | DPG 27 l.107 |
+| Nautilus Torpedo Tube | 250 GC | 40 | Exotic | 100 | +14 | Blackpowder, Blast 4, Crewed 2, Damaging, Dangerous, Reload 8 | DPG 27 l.108 |
+| Aerial Bomb | 3 GC | 1 | Rare | 50** | +10 | Blast 3, Dangerous, Impact, Penetrating | DPG 27 l.110 |
+| Grudgebuster Bomb*** | 10 GC | 1 | Exotic | 50** | +10 | Blast 6, Dangerous, Impact, Penetrating | DPG 27 l.111 |
+
+> « \*In addition to inflicting Damage, this weapon inflicts the *Ablaze* Condition on affected targets. » — DPG 27 l.113
+
+> « \*\*This weapon can only fire at targets directly below the vehicle. The weapon's Range denotes vertical distance, with shots beyond Extreme Range presumed to land far wide of the target. Explosives installed in a vehicle's bomb racks may be fired at any point during a vehicle's Move, allowing the pilot to fly over a target, drop their payload, then continue their movement after if they wish. » — DPG 27 l.115
+
+> « \*\*\*After making an attack with a Grudgebuster Bomb, scatter the attack (**WFRP Core Rulebook**) as though it had missed, then inflict Damage a second time, this time with the *Blast 3* Quality. If the scatter roll is a 9 or 10, the bomb fails to bounce, and the second instance of Damage does not trigger. » — DPG 27 l.117
+
+Barak Varr makes use of a somewhat larger version on its heavy ships, called the 'Tempest' cannon, with 50% greater range and an additional D+2 : `DPG 27 l.129`.
+
+> « The thunder cannon is the largest gun Karaz Ankor produces, so heavy that it cannot travel with an army. Instead, this cannon guards the gates and mountain passes leading to the Dwarf Empire's holds. Mounted in fortified casements on the sides of mountains, its crew of five operates carefully engineered clockworks and steam-powered hydraulics to control its aim and elevation. In addition to the Ranged (Engineering) Skill to fire, properly operating the aiming mechanisms requires a successful **Challenging (+0) Trade (Engineering)** Test. On a failure, each -1 SL counts as a -10 penalty to the **Ranged (Engineering)** Test. » — DPG 27 l.133
+
+---
+
+## Tank à vapeur — EW 16 à 20
+
+**Source :** EW 16 l.9-41, EW 17 l.5-40, EW 18 l.5-41, EW 19 l.5-34, EW 19 l.39-50, EW 19 l.66, EW 19 l.114-145, EW 20 l.5-76
+
+### Règle
+
+#### Le tank › Monter à bord
+
+- **Dedans** : 5 personnes de Taille Moyenne ou moins, si elles se serrent. **Dessus** : 5 de plus. (EW 16 l.13)
+- **Sans tourelle** : 4 dedans, 6 dessus. (EW 16 l.15)
+- **Charge** : 2 d'Encombrement dedans, 50 dessus. (EW 16 l.17)
+
+**Trois postes à tenir** : (EW 16 l.21)
+
+| Poste | Ce qu'on y fait |
+|---|---|
+| **Conduite** | Avancer, tourner, écraser |
+| **Armes** | Tirer et recharger |
+| **Chaudière** | Monter ou baisser la pression |
+
+(EW 16 l.23-27)
+
+- **Chaque poste sert une fois par Round**, même à plusieurs. Chaque arme tire une fois, mais tous ceux qui veulent peuvent recharger. (EW 16 l.29)
+- **Changer de poste** en combat te coûte ton Mouvement. (EW 16 l.31)
+
+#### Le tank › En voyage
+
+**Un ingénieur**, avec des Augmentations en Métier (Ingénierie), doit s'occuper de la chaudière. (EW 16 l.35)
+
+- **Allure normale** : celle d'un marcheur de Mouvement 4, 12 heures durant. Puis Test de Métier (Ingénierie) Intermédiaire (+0), ou une Avarie. Un tank ne court jamais. (EW 16 l.35)
+- **Pousser l'allure** : au bout d'une heure, ce Test, ou une Avarie. (EW 16 l.37)
+
+| Test au bout d'une heure | Ingénieur et conducteur | Un seul pour les deux |
+|---|---|---|
+| Intermédiaire (+0) | – | – |
+| Complexe (−10) | Mouvement 5 ou 6 | Mouvement 5 |
+| Difficile (−20) | Mouvement 7 ou 8 | Mouvement 6 |
+| Très Difficile (−30) | Mouvement 9 ou 10 | Mouvement 7 |
+
+(EW 16 l.37, EW 16 l.39)
+
+**Un terrain difficile ou le mauvais temps ralentissent**, mais il traverse feuillages et ruines sans rien perdre. (EW 16 l.41)
+
+#### Se battre › La pression
+
+**Bouger et tirer dépense des points de Vapeur.** (EW 18 l.9)
+
+- **Au début du combat** : autant que tu veux, si quelqu'un qui a des Augmentations en Métier (Ingénierie) tient la chaudière. Sinon, 0. (EW 18 l.9)
+- **Pression maximale** : 10. (EW 18 l.11)
+- **Avarie** : dès que la Vapeur passe sous 0 ou au-dessus du maximum, et encore au début de chaque Round où elle y reste. (EW 18 l.13)
+
+**Régler la chaudière**, une fois par Round, avec une Action : (EW 18 l.17)
+
+1. **Annonce** combien de points tu ajoutes ou retires. (EW 18 l.17)
+2. **Teste Métier (Ingénierie)** : Intermédiaire (+0) pour monter, Accessible (+20) pour baisser. (EW 18 l.19)
+3. **Réussi** : c'est fait, et tu peux changer ce nombre de tes DR, en plus ou en moins. (EW 18 l.21)
+4. **Raté** : c'est fait aussi, mais le MJ change ce nombre de tes DR d'échec, 1 au moins, en plus ou en moins. Jamais au point d'inverser le sens. (EW 18 l.23, EW 18 l.25)
+
+#### Se battre › Avancer et écraser
+
+**Une fois par Round, avec une Action**, le conducteur dépense autant de Vapeur qu'il veut : (EW 18 l.31)
+
+| 1 point de Vapeur | Puis, s'il veut |
+|---|---|
+| 3 mètres tout droit | Tourner de 45° |
+| 2 mètres en arrière | Tourner de 45° |
+
+(EW 18 l.33)
+
+- **Marais et terrains lourds** : moitié moins vite. Clôtures, murets et buissons ne l'arrêtent pas. (EW 18 l.35)
+- **Rouler sur un ennemi** : Test opposé, un seul Test de Conduite d'attelage contre l'Esquive de chacun. Dégâts +10, et la Taille Énorme compte. Chaque cible une fois par Tour. (EW 18 l.37, EW 18 l.39)
+- **Personne n'y gagne ni n'y perd** d'Avantage, et le tank repart sans se désengager. (EW 18 l.37)
+- **Rouler sur un allié** : le tank fait 0 DR. À égalité, l'allié s'écarte. (EW 18 l.41)
+
+#### Se battre › Tirer
+
+**Toutes ces armes** se tirent avec Projectiles (Ingénierie), et seulement sur le tank, chaudière allumée. (EW 19 l.5, EW 19 l.19)
+
+- **L'arme principale** coûte 4 points de Vapeur, et ne vise que devant. (EW 19 l.7, EW 19 l.9)
+- **L'arme de tourelle** en coûte 2, et vise partout. (EW 19 l.7, EW 19 l.9)
+- **Pas de tir** qui ferait passer la Vapeur sous 0. (EW 19 l.7)
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| **Canon triple feu d'enfer**, principale d'origine | 130 | +9 | Dangereuse, Recharge 4†, Salve 3 |
+| **Canon à vapeur**, tourelle d'origine | 20 | +6 | Dangereuse, Explosion 5 |
+| **Canon moyen** à vapeur | 120 | +12 | Dangereuse, Recharge 6, Arme d'équipe 2 |
+| **Mortier** | 160 | selon la bombe | Recharge 4, Arme d'équipe 2 |
+| **Pierrier** | 60 | +14 | Dangereuse, Recharge 4 |
+
+(EW 19 l.28-32)
+
+- **†** : la Recharge ne rend qu'un point de Salve à la fois. (EW 19 l.34)
+- **Le canon à vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
+
+| Munition | Prix | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|---|
+| **Boulet**, canon moyen ou triple | 8/– | entière | – | Explosion +2, Dévastatrice |
+| **Mitraille**, canon moyen | 6/6 | un quart | −5 | Tir de zone +5 |
+| **Bombe**, mortier | 3 CO | entière | +12 | Explosion +5, Dangereuse, Percutante |
+| **Incendiaire**, mortier | 1 CO | moitié | *En Flammes*, 1 de plus par DR | Explosion +4, Dangereuse |
+| **Balles**, pierrier | 2/2 | entière | +1 | Empaleuse, Perforante, Tir de zone +3 |
+| **Grenaille**, pierrier | 2/2 | entière | – | Tir de zone +6 |
+
+(EW 19 l.39, EW 19 l.40, EW 19 l.42, EW 19 l.43, EW 19 l.45, EW 19 l.46, EW 19 l.48, EW 19 l.50)
+
+**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et on a −30 pour te toucher de loin. (EW 19 l.13, EW 19 l.15) <!-- 4e -->
+
+**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et tu es à couvert : −1 DR pour te toucher de loin. (EW 19 l.13, EW 19 l.15) <!-- 5e -->
+
+#### Se battre › Attaquer un tank
+
+**Il cause *Terreur 1*** à tous ses ennemis. (EW 19 l.114)
+
+| Endurance | Blessures | Taille |
+|---|---|---|
+| 80 | 80 | Énorme |
+
+(EW 19 l.118, EW 19 l.120)
+
+- **Au corps à corps** : contre la Conduite d'attelage du conducteur, avec +10 si tu es Grand ou plus petit. (EW 19 l.116, EW 19 l.118)
+- **À distance** : +40. (EW 19 l.118) <!-- 4e -->
+- **À distance** : +2 DR. (EW 19 l.118) <!-- 5e -->
+- **Monter dessus** : Test d'Athlétisme Intermédiaire (+0). Le tank fait alors −10 DR à sa défense, comme si personne ne conduisait. (EW 19 l.116)
+- **Aucune Localisation.** Il a une Avarie à chaque coup qui lui prend 20 Blessures ou plus, ou qui serait une Blessure Critique en lui prenant au moins 1 Blessure. (EW 19 l.120, EW 19 l.124)
+- **À 0 Blessure**, c'est une épave, jusqu'à l'atelier. (EW 19 l.122)
+
+**Viser un endroit**, avec −20, change l'Avarie que tu causes : (EW 19 l.126)
+
+| Endroit | Avarie changée |
+|---|---|
+| **Roues** | « Arme hors d'usage » devient « Immobilisé » |
+| **Une arme** | « Fou furieux » et « Immobilisé » deviennent « Arme hors d'usage » |
+| **Chaudière** | « Fuite » et « Surchauffe » comptent double |
+| **Trappe ou porte** | Pas d'Avarie : elle saute, et on peut frapper l'équipage |
+
+(EW 19 l.128-131)
+
+#### Se battre › Avaries
+
+| 1d100 | Avarie |
+|---|---|
+| 01–24 | **Fou furieux.** Au Tour du conducteur, le tank dépense toute sa Vapeur pour aller où veut le MJ. À 0 Vapeur, une autre Avarie. Le conducteur le reprend avec une Action et un Test de Conduite d'attelage Intermédiaire (+0) |
+| 25–49 | **Fuite.** Quelqu'un à bord, au hasard, prend 1d10 Dégâts. Puis 1 point de Vapeur perdu à la fin de chaque Round |
+| 50–74 | **Surchauffe.** 1d10 Dégâts à tous. Pression maximale −1 |
+| 75–94 | **Arme hors d'usage.** Une arme au hasard. 1d10 Dégâts à ses servants |
+| 95–99 | **Immobilisé.** 1d10 Dégâts à la conduite et à la chaudière. Le tank ne bouge plus. Relance les prochains « Fou furieux » et « Immobilisé » |
+| 00 | **Explosion.** 2d10 Dégâts à tous. Plus aucune Vapeur. Le tank est une épave |
+
+(EW 17 l.11-16, EW 17 l.20, EW 17 l.24, EW 17 l.28, EW 17 l.32, EW 17 l.36, EW 17 l.40)
+
+- **Endurance et armure** réduisent ces Dégâts. Ceux qui sont montés dessus les prennent aussi. (EW 17 l.5, EW 17 l.24)
+- **Fuite et Surchauffe** ralentissent aussi le voyage, de 1,6 km par heure chacune. (EW 17 l.24, EW 17 l.28)
+
+#### Réparer et modifier › Réparer
+
+**Toujours un Test de Métier (Ingénierie) Intermédiaire (+0)**, avec outils et matériel : (EW 19 l.135)
+
+| Réparer | Temps |
+|---|---|
+| 1d10 + DR Blessures | 1 heure |
+| Une fuite, une surchauffe | 1 heure |
+| Une arme | 12 heures |
+| Un tank immobilisé | Des jours en atelier, sauf idée de génie |
+| Une épave | En atelier. À remorquer, elle pèse 450 d'Encombrement |
+
+(EW 19 l.135, EW 17 l.24, EW 17 l.28, EW 17 l.32, EW 17 l.36, EW 19 l.139)
+
+#### Réparer et modifier › Modifications
+
+**À l'École impériale d'Ingénierie d'Altdorf**, il faut surtout obtenir l'accord des maîtres. Ailleurs : des outils, du matériel, et un Test étendu de Métier (Ingénierie), si le MJ l'accepte. (EW 19 l.143)
+
+| Modification | À la place de | Effet |
+|---|---|---|
+| **Canon** ou **mortier** | l'arme principale | Le mortier demande le toit ouvert |
+| **Proue renforcée** | l'arme principale | Endurance +10. Écraser fait +12 Dégâts |
+| **Deux pierriers** | rien | Toit ouvert. Ils visent partout, sans Vapeur |
+| **Couronne de Bazalgette** | le canon à vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
+| **Tourelle ôtée** | la tourelle | Voir « Monter à bord » |
+| **Plateforme de combat** | la tourelle | −30 pour toucher ceux du dessus. Au corps à corps, il leur faut une arme Longue au moins, avec +20 |
+| **Toit ouvert** | la tourelle | Endurance et Blessures −20. On peut frapper l'équipage, avec −30 |
+| **Purge d'urgence** | rien | Baisser la pression brûle tout ce qui est à 3 mètres et dessus : 1d10 Dégâts, sans compter l'armure |
+| **Seconde chaudière** | rien | Pression maximale +5, vitesse divisée par deux, plus de −20 pour viser la chaudière |
+| **Autodestruction** | rien | Une Action et un Test de Métier (Ingénierie) Intermédiaire (+0) : « Explosion », et ses Dégâts à tous à 3 mètres |
+
+(EW 20 l.26-38, EW 20 l.11, EW 20 l.15, EW 20 l.44, EW 20 l.48, EW 20 l.54, EW 20 l.58, EW 20 l.66, EW 20 l.72, EW 20 l.76)
+
+### Preuves
+
+> « The first step in learning to pilot a Steam Tank is coaxing the boiler's steam pressure to propel locomotive systems. Outside of battle this is far less taxing, but never without risk, even for veteran engineers. » — EW 16 l.9
+
+> « The interior of a Steam Tank is extremely cramped, but if all occupants are cooperating to share the space, it can fit up to five Characters of Size Medium or smaller. Five additional Size Medium Characters can ride atop the Steam Tank's exterior. » — EW 16 l.13
+
+> « If the Steam Tank is without a turret, only four Size Medium Characters can fit inside the Steam Tank, but six Size Medium Characters can ride on top of it. » — EW 16 l.15
+
+> « Despite their formidable locomotive power, Steam Tanks are rarely used to transport cargo, to avoid placing stress upon their delicate systems. If obliged to do so, a Steam Tank can transport 2 Encumbrance inside the vehicle (usually Trade Tools and replacement components), and up to 50 Encumbrance on top of it. » — EW 16 l.17
+
+> « Whilst inside a Steam Tank, a Character has access to the following systems: » — EW 16 l.21
+
+> « Locomotion (for driving the Steam Tank). » — EW 16 l.23
+
+> « Weaponry (for operating one of the Steam Tank's weapons, as a gunner or loader). » — EW 16 l.25
+
+> « Engineering (for working the Steam Tank's boiler to build up Steam Points). » — EW 16 l.27
+
+> « Each of these Steam Tank systems can only be used once per combat round, even if multiple Characters are operating the system. The exceptions are the Steam Tank's weapons, each of which can only be fired once per round but can be loaded by any number of Characters whether the weapon fired that round or not. » — EW 16 l.29
+
+> « During combat, swapping places with an allied Character operating a different Steam Tank system, or taking up position beside an unoccupied Steam Tank system, requires a Character to use their Move for the turn. » — EW 16 l.31
+
+> « Undertaking a journey aboard a Steam Tank requires at least one Character to have Advances in the Trade (Engineering) Advanced Skill and fulfil the role of engineer commander. Whilst so occupied, a Steam Tank can move at a speed equivalent to the walking speed for a Character with M of 4, for up to 12 hours, without placing undue stress upon its boiler. Steam Tanks may not run. After every 12 hours of travel, the engineer commander must make a **Challenging (+0) Trade (Engineering)** Test. If they fail, the vehicle suffers a Steam Tank Mishap (see below). » — EW 16 l.35
+
+> « When time is of the essence, a Steam Tank can move up to five times this speed, assuming the engineer commander can manage to regulate the boiler pressure. After an hour of moving at accelerated speed, the Steam Tank commander must succeed on a **Challenging (+0) Trade (Engineering)** Test, or the vehicle suffers a Steam Tank Mishap. The difficulty of this Test increases to **Difficult (–10)** if moving the equivalent of M 5–6, **Hard (–20)** if moving M 7–8, or **Very Hard (–30)** if moving M 9–10. Again, these Movement scores only relate to walking speed; Steam Tanks may not run. » — EW 16 l.37
+
+> « If a single Character is operating a Steam Tank as both driver and engineer commander, the vehicle's maximum movement speeds listed above are reduced. In this case the difficulty of this Test increases to **Difficult (–10)** if moving the equivalent of M 5, **Hard (–20)** if moving M 6, or **Very Hard (–30)** if moving M 7. Again, these Movement scores only relate to walking speed; Steam Tanks may not run. » — EW 16 l.39
+
+> « Difficult terrain and bad weather can also slow a Steam Tank's travel speed, though some environments obstructive to travellers on foot (such as light foliage and urban ruins) can be demolished by a Steam Tank without slowing down. » — EW 16 l.41
+
+> « A Steam Tank suffers Mishaps from battle damage or system stress. When prompted, roll a d100, and consult the chart one page 22 for the Mishap's effects. Note that Mishap effects which injure all Characters inside the Steam Tank also injure Characters riding on top of it. For this reason, warriors do not usually ride atop a Steam Tank once battle begins! » — EW 17 l.5
+
+| D100 Roll | Effect | EW 17 l.9 |
+|---|---|---|
+| 01-24 | Out of Control | EW 17 l.11 |
+| 25-49 | Leaking Steam | EW 17 l.12 |
+| 50-74 | Overheating | EW 17 l.13 |
+| 75-94 | Weapon Disabled | EW 17 l.14 |
+| 95-99 | Immobilised | EW 17 l.15 |
+| 00 | Meltdown | EW 17 l.16 |
+
+> « A rocking jolt shakes the Steam Tank, and its locomotion systems jerk into overdrive. At the start of the driver's turn (or at the end of the turn, if no Character is occupying the locomotion systems), the Steam Tank spends all available Steam Points to move in a direction of the GM's choosing. GMs are encouraged to sadistically direct the Steam Tank towards an unbreakable obstacle, towards unsuspecting allies, away from support, or over a cliff edge. If the Steam Tank has no Steam Points when making this involuntarily movement, it instead grinds its gears, and suffers an additional Steam Tank Mishap (re-roll additional Out of Control results). The driver cannot move the Steam Tank of their own accord until they spend an Action and succeed on a **Challenging (+0) Drive** Test. » — EW 17 l.20
+
+> « The Steam Tank's pipes violently vent a thin, uncontrolled stream of water vapour from out of the closed system. A random Character inside the tank suffers +d10 Damage from the sudden discharge, reduced by Toughness and Armour. At the end of each combat round, the Steam Tank loses 1 Steam Point per Leaking Steam Mishap. When moving outside combat, the tank reduces its speed 1 mph per Leaking Steam Mishap suffered. Repairing a Leaking Steam Mishap requires an hour of work and a successful **Challenging (+0) Trade (Engineering)** Test. » — EW 17 l.24
+
+> « The boiler buckles against its restraints, and scorching water gushes from the container, suffocating the tank's occupants in a cloud of steam. Every Character aboard the tank suffers +d10 Damage, reduced by Toughness and Armour. The Steam Tank's Maximum Pressure (see page 23) is reduced by 1 per Overheating Mishap. When moving outside combat, the tank reduces its speed 1 mph per Overheating Mishap suffered. Repairing an Overheating Mishap requires an hour of work and a successful **Challenging (+0) Trade (Engineering)** Test. » — EW 17 l.28
+
+> « The pipes connecting one of the Steam Tank's weapons to the boiler shears off. Choose one of the Steam Tank's operational weapons at random. Every Character operating the weapon as a gunner or loader suffers +d10 Damage from the steam backwash, reduced by Toughness and Armour. The weapon becomes unusable until the Mishap is repaired, which requires 12 hours of work and a successful **Challenging (+0) Trade (Engineering)** Test. If the Steam Tank does not have any operational weapons when this Mishap is rolled, re-roll until you receive a different Steam Tank Mishap. » — EW 17 l.32
+
+> « The pistons that turn the Steam Tank's wheels explode, bringing the vehicle to a screeching halt as its prow buries itself in the dirt. Every Character operating the Steam Tank's locomotive and engineering systems suffers +d10 Damage from the blast of searing vapour, reduced by Toughness and Armour. Whilst Immobilised, the vehicle cannot move, and any Out of Control and Immobilised results on the Mishap table are re-rolled. Repairing this Mishap usually requires days of work in a dedicated workshop, but ingenious engineers may jury-rig a solution in the field. » — EW 17 l.36
+
+> « The pressure on the boiler proves unsustainable, resulting in a catastrophic explosion that douses the crew in boiling water. All Characters aboard the Steam Tank suffer +2d10 Damage, reduced by Toughness and Armour. The vehicle's Steam Points are reset to 0, and the Steam Tank's systems can neither generate nor spend Steam Points. The vehicle is Wrecked (see page 27), and must be returned to an engineering workshop before it can be repaired. » — EW 17 l.40
+
+> « Steam Tanks do not take their own actions in combat, but Characters crewing the vehicle can use its systems on their turn: to manage the boiler pressure, drive the tank forward, and fire its assortment of artillery. » — EW 18 l.5
+
+> « To move a Steam Tank and use its weapons in combat, the vehicle must spend Steam Points, which are built up within the steam boiler and directed to relevant systems. If at the start of combat a Character with Advances in the Trade (Engineering) Skill is operating the vehicle's boiler, that Character may choose how many Steam Points the vehicle begins with. Otherwise the vehicle begins combat with 0 Steam Points. » — EW 18 l.9
+
+> « Steam Tanks have a Maximum Pressure rating, which determines the highest number of Steam Points the Steam Tank can store without suffering a Mishap. By default, a Steam Tank's Maximum Pressure is 10. Mishaps or modifications can affect this rating. » — EW 18 l.11
+
+> « Steam Points can drop below 0 (into negative numbers) and have no upper limit (they can exceed the tank's Maximum Pressure). However, if during a Character's turn a vehicle's Steam Points are reduced below 0, or become higher than the tank's Maximum Pressure rating, it immediately rolls for a Steam Tank Mishap. A Steam Tank also suffers a Mishap if, at the start of a combat round, its Steam Points are lower than 0, or higher than the tank's Maximum Pressure rating. » — EW 18 l.13
+
+> « Once per round, a Character operating the Steam Tank's engineering systems can spend an Action to adjust the boiler pressure. Before making their Test, the Character must declare exactly how many Steam Points they want the vehicle to gain or lose. » — EW 18 l.17
+
+> « Increasing the number of Steam Points is a **Challenging (+0) Trade (Engineering)** Test. Decreasing the number of Steam Points is an **Average (+20) Trade (Engineering)**  Test. » — EW 18 l.19
+
+> « If the Test succeeds, the vehicle gains the number of Steam Points specified. If the Test generates positive SLs, the Character may optionally choose to increase or decrease the Steam Point adjustment beyond what they originally specified, so long as the value of this adjustment does not exceed the number of SLs generated. » — EW 18 l.21
+
+> « If the Test fails, the Character still adjusts the number of Steam Points, but the value of this adjustment is modified by the number of negative SLs generated. GMs may choose to increase or decrease the amount of Steam Points generated, so long as the value of their adjustment does not exceed the number of negative SLs generated. Tests which fail but generate 0 negative SLs are assumed to generate 1 negative SL for purposes of this adjustment. » — EW 18 l.23
+
+> « No matter how badly the Test fails, an attempt to increase Steam Points can never result in a net reduction of Steam Points, and an attempt to decrease Steam Points can never result in a net increase of Steam Points. Enough negative SLs can however reduce the effects of the Action to 0 Steam Points gained or lost. » — EW 18 l.25
+
+> « As usual, if a Character working the boiler adjusts the vehicle's Steam Points so they are less than 0, or greater than the Maximum Pressure rating, it suffers a Steam Tank Mishap. » — EW 18 l.27
+
+> « Once per round, a Character operating the Steam Tank's locomotion systems can spend Steam Points to move the vehicle as an Action. The driver declares how many Steam Points are being to spent to move the vehicle; they cannot choose to spend more Steam Points than the vehicle currently has. » — EW 18 l.31
+
+> « For each Steam Point spent, the vehicle moves 3 yards directly forward. After each section of 3 yard movement, the driver may choose to rotate the vehicle 45 degrees in either direction. Alternatively, for each Steam Point spent, the vehicle can move 2 yards directly backwards, and the driver can choose to rotate the vehicle 45 degrees after every 2 yards reversed. » — EW 18 l.33
+
+> « If driving through terrain that impedes the Steam Tank's movement, such as marshland, the Steam Tank's speed is halved. GMs may rule that many inanimate obstacles, such as fences, walls, and foliage, can simply be demolished by the Steam Tank as it moves through without slowing. » — EW 18 l.35
+
+> « If a Steam Tank is driven through any enemy Characters as part of this movement, the driver resolves a melee attack against each target. This is an **Opposed Drive/Dodge**  Test — the driver makes a single Drive Test that applies against all targets, but each defender Tests to Dodge separately. If the defender succeeds, they avoid the Steam Tank's rampage. If the defender fails, they suffer Damage as usual, with the Steam Tank's Weapon Damage rated at +10. Because Steam Tanks have Enormous Size, this Damage may gain Qualities or be multiplied per the rules for Size (see **WFRP**, page 341). Attackers do not gain or lose Advantage during a ramming Action, and do not have to Disengage to leave a rammed Character's melee range. » — EW 18 l.37
+
+> « Whilst multiple Characters can be attacked as part of a Steam Tank's movement, a single Character can only be targeted once per turn. If a Character would be impacted multiple times, all subsequent attacks are assumed to be dodged without Testing. » — EW 18 l.39
+
+> « If a Steam Tank drives into an ally (most likely due to the Out of Control Mishap), the target is attacked as above, except the driver does not Test themself. Instead, the attack is assumed to automatically score 0 SLs. If the defender's Dodge Test also scores 0 SLs, ties are resolved in the defender's favour. » — EW 18 l.41
+
+> « The Emperor's Wrath is equipped with a Helblaster tri-gun (main weapon) and a steam gun (turret weapon). Any Character operating a weapon can attack with it, though each weapon can only be used to attack once per combat round. All Steam Tank weapons belong to the Ranged (Engineering) group. » — EW 19 l.5
+
+> « Firing a Steam Tank's main weapon costs 4 Steam Points. Firing a Steam Tank's turret weapon costs 2 Steam Points. A gunner cannot choose to use a Steam Tank weapon if attacking would reduce the vehicle to below 0 Steam Points. » — EW 19 l.7
+
+> « As part of making an attack with a turret weapon, the turret can be turned to face in any direction. Main weapons can only be fired at targets directly in front of the Steam Tank. » — EW 19 l.9
+
+> « A Character inside a Steam Tank may spend a Move to open the hatch on top of the turret and climb halfway out. From this position, a Character can make an attack with any ranged weapons they are carrying, whilst enjoying the benefit of hard cover (–30 to Tests made to target them with missiles) from any return attacks. However, if a Character standing within the turret hatch is incapacitated, enemies who climb atop the Steam Tank (a Challenging (+0) Athletics Test) can attack crew inside the tank directly through the open hatch. » — EW 19 l.13
+
+> « A Character who appears from the top hatch may spend a Move in future turns to climb back inside and close the hatch. » — EW 19 l.15
+
+> « Steam Tank weapons are all large and powerful, but their operation is dependent on pressurised steam- and/ or water-driven systems integral to the Steam Tank on which they are fitted. As such they cannot be used if removed from the Steam Tank, or if the boiler of the Steam Tank is not operational. » — EW 19 l.19
+
+> « Because they are designed to be carried about upon a Steam Tank these weapons are often lighter and shorter than serious artillery weapons of the same type, and the range and force of projectiles fired by such weapons is less than optimal. » — EW 19 l.21
+
+> « Note: Steam Tank weapons must use special ammunition as detailed in the table below. » — EW 19 l.23
+
+| WEAPON | PRICE | ENC | AVAILABILITY | RANGE | DAMAGE | QUALITIES AND FLAWS | EW 19 l.25 |
+|---|---|---|---|---|---|---|---|
+| Steam-Powered Cannon (medium) | 100 GC | 45 | Exotic | 120 | +12 | Blackpowder, Dangerous, Reload 6, Crewed 2 | EW 19 l.28 |
+| Mortar | 50 GC | 45 | Exotic | 160 | — | Blackpowder, Reload 4, Crewed 2 | EW 19 l.29 |
+| Swivel Gun | 20 GC | 5 | Rare | 60 | +14 | Blackpowder, Dangerous, Reload 4 | EW 19 l.30 |
+| Steam Gun | 50 GC | 10 | Exotic | 20 | +6 | Dangerous, Blast 5 | EW 19 l.31 |
+| Helblaster Tri-Gun | 500 GC | 75 | Exotic | 130 | +9 | Blackpowder, Dangerous, Reload 4\*, Salvo 3 | EW 19 l.32 |
+
+> « \*Reloading a weapon with the *Salvo* Quality is a laborious process. The Reload number does not fully reload the weapon, but it increases the *Salvo* number by 1 each time it is achieved (so an empty Helstorm Rocket Battery would be *Salvo* 0, requiring Reload 6 to reach *Salvo* 1 and 9 times Reload 6 before it was fully loaded and *Salvo* 9). » — EW 19 l.34
+
+| Ball and Powder | 8/– | 1 | Scarce | As Weapon | — | Blast +2, Damaging | EW 19 l.39 |
+|---|---|---|---|---|---|---|---|
+| Grapeshot and Powder | 6/6 | 0 | Exotic | Quarter Weapon | -5 | Spread +5 | EW 19 l.40 |
+| Bomb | 3 GC | 0 | Rare | As Weapon | +12 | Blast +5, Dangerous, Impact | EW 19 l.42 |
+| Incendiary | 1 GC | 0 | Scarce | Half Weapon | Special* | Blast +4, Dangerous | EW 19 l.43 |
+| Bullets and Powder for 1 shot | 2/2 | 0 | Common | As Weapon | +1 | Impale, Penetrating, Spread +3 | EW 19 l.45 |
+| Small Shot and Powder for 1 shot | 2/2 | 0 | Common | As Weapon | — | Spread +6 | EW 19 l.46 |
+| Ball and Powder | 8/– | 1 | Scarce | As Weapon | — | Blast +2, Damaging | EW 19 l.48 |
+
+> « \*An Incendiary gives every affected target +1 SL *Ablaze* Condition. » — EW 19 l.50
+
+> « A steam gun vents super-heated water from the tank's boiler in an arcing spray. The attacker designates a single target within 20 yards. All Characters within 5 yards of the target, or between the Steam Tank and the target, are struck. The attacker Tests against each struck Character with an **Opposed Ranged (Engineering)/Dodge** Test — the attacker rolls once, and compares their result to each defender in turn. Each defender who fails to Dodge suffers +6 Damage, modified by the attack's SL and the defender's Toughness Bonus, but ignoring deductions from AP. Attackers do not generate or lose Advantage when making an attack with a steam gun. » — EW 19 l.66
+
+> « Steam Tanks are cacophonous, smog-belching monstrosities of industrial warfare, the likes of which are rarely seen in the Old World. They cause *Terror 1* in all enemies who confront one in combat. » — EW 19 l.114
+
+> « If an enemy can overcome their fear, they may attempt to destroy a Steam Tank. Attacking a Steam Tank is resolved like an attack against a Character, except a Character operating the Steam Tank's locomotion systems defends against melee attacks using their Drive Skill. If no-one is operating the Steam Tank's locomotion systems when it is attacked in melee, or if the Steam Tank is attacked by a Character who successfully boarded the vehicle with a **Challenging (+0) Athletics** Test, the Steam Tank counts as automatically scoring –10 SL on its Drive Test. » — EW 19 l.116
+
+> « Because Steam Tanks have Enormous Size, ranged attacks against them gain a +40 modifier, and melee attacks against them by Characters of Size Large or smaller gain a +10 modifier. » — EW 19 l.118
+
+> « For purposes of absorbing Damage, Steam Tanks have 80 Toughness (reducing all incoming Damage by their Toughness Bonus of 8), and 80 Wounds. Steam Tanks do not have Hit Locations and have special rules for resolving Critical Wounds (see below). » — EW 19 l.120
+
+> « If a Steam Tank is reduced to 0 Wounds, it is Wrecked. It cannot use or generate Steam Points and is functionally unusable until it is returned to an engineering workshop for repairs. » — EW 19 l.122
+
+> « In addition, if a Steam Tank suffers 20 or more Wounds from a single attack (after deductions from its Toughness Bonus), or if it would suffer a Critical Wound on an attack that inflicted at least 1 Wound, it must immediately roll on the **Steam Tank Mishaps** table (see page 21). » — EW 19 l.124
+
+> « As part of an attack against a Steam Tank, an attacker may make a called shot (–20 attack modifier), to single out a vulnerable target. If a called shot attack successfully inflicts a Steam Tank Mishap, apply the additional effects below, corresponding to the targeted component: » — EW 19 l.126
+
+> « Wheels: If you roll a Weapon Disabled Mishap, count it as an Immobilised Mishap instead. » — EW 19 l.128
+
+> « Weapon (choose one): If you roll an Out of Control or Immobilised Mishap, count it as a Weapon Disabled Mishap instead. » — EW 19 l.129
+
+> « Rear Boiler: If you roll a Leaking Steam or Overheating Mishap, count it as applying the same Mishap twice. » — EW 19 l.130
+
+> « External Access (top hatch or side door): Instead of rolling for a Steam Tank Mishap, the attack destroys the access panel, allowing other enemies to make attacks against the Steam Tank's crew directly. » — EW 19 l.131
+
+> « Outside of combat, a Character can make a **Challenging (+0) Trade (Engineer)** Test to repair a Steam Tank as long as they have access to relevant materials and tools. A repair Test takes one hour, with successful Tests restoring (1d10+SL) Wounds. » — EW 19 l.135
+
+> « Each Steam Tank Mishap (see page 21) provides guidance for how to undo its negative effects. » — EW 19 l.137
+
+> « If a Steam Tank is Wrecked, the vehicle must be towed to an engineering workshop to undergo repairs. For purposes of transportation whilst Wrecked, a Steam Tank has an Encumbrance rating of 450. » — EW 19 l.139
+
+> « The engineers of the Empire are tinkerers by nature, and every Steam Tank in their care has been modified countless times over its long, glorious history. Where possible, these alterations are undertaken with great care inside the School's extensive workshop facilities in Altdorf — arranging for modifications is less a matter of expense or engineering skill than a social challenge to secure consent from the School's leadership. However, circumstances may force Characters to modify a Steam Tank 'in the field', which will surely require tools, materials, and an Extended **Trade (Engineering)** Test, assuming it is possible at all. » — EW 19 l.143
+
+> « The alternate Steam Tank load-outs listed below can be used for making modifications to the Emperor's Wrath, or to represent the configurations of other Steam Tanks listed on pages 4-5. » — EW 19 l.145
+
+> « Aside from swivel guns,which are mounted to the sides, each of these weapons replaces the Helblaster tri-gun installed on the Emperor's Wrath by default. Steam cannons and steam mortars are described in the table on page 25. » — EW 20 l.5
+
+> « This crude weapon, little more than a glorified battering ram, is typically only used when all available steam-power artillery has been destroyed or run out of ammunition. Nonetheless, it has a celebrated history, first adopted by Leonardo's favourite student Heinrich Woolendurst centuries ago. Nowadays, this variant of Steam Tank is known as the Sigmar's Hammer, after the most recent Steam Tank to adopt the configuration. » — EW 20 l.9
+
+> « Steam Tanks with a reinforced prow gain +10 Toughness, and increase the Weapon Damage for ramming attacks to +12. » — EW 20 l.11
+
+> « If a Steam Tank is open-topped, it may install two guns atop its side barriers, as an additional form of anti-personnel protection. Unlike other main weapons, swivel guns do not cost Steam Points to fire, do not replace the Steam Tank's existing main weapon, and can be turned to fire in any direction. » — EW 20 l.15
+
+> « Each of these modifications alters the top of the Steam Tank, where the steam gun turret of the Emperor's Wrath is usually installed. » — EW 20 l.19
+
+| Modification | Requirements | EW 20 l.23 |
+|---|---|---|
+| Steam cannon | Replaces Helblaster tri-gun | EW 20 l.26 |
+| Steam mortar | Replaces Helblaster tri-gun, requires open-top (below) | EW 20 l.27 |
+| Reinforced prow | Replaces Helblaster tri-gun | EW 20 l.28 |
+| Swivel guns | Requires open top (below) | EW 20 l.29 |
+| Bazalgette gun-ring | Replaces steam gun | EW 20 l.31 |
+| Install fighting platform | Replaces turret and steam gun | EW 20 l.33 |
+| Open top | Replaces turret and steam gun | EW 20 l.34 |
+
+> « Properly known as 'Bazalgette's exalted-velocity fusillade of ultra-rotary unleashment', this extraordinarily impractical weapon consists of a circular mount with 24 handguns in concentric circles, all fired within seconds by turning a crank which spins the firing mechanism. Its devastating rate of fire cannot compensate for its appalling reload time, but the maverick engineers under Baron von Helsing labour tirelessly to devise a solution. » — EW 20 l.42
+
+> « Bazalgette gun-rings use the profile of a handgun (**WFRP**, page 295), with the *Blast 2*, *Impact* (replaces Damaging), *Repeater 2*, and *Reload 12* (replaces *Reload 3*) Qualities and Flaws. » — EW 20 l.44
+
+> « A Steam Tank's turret may be removed to reduce its weight, remove a target for boarders, or improve its exterior transport capacity (at the cost of interior transport capacity — see page 21 for details). » — EW 20 l.48
+
+> « Inspired by the design of the horse-drawn Imperial war wagon, a fighting platform erects a defensive perimeter around the edge of a Steam Tank's topside. As well as providing cover, it gives mounted engineers something to brace against, allowing them to stand atop the Steam Tank without falling off when it moves. » — EW 20 l.52
+
+> « Characters riding upon a fighting platform gain the benefit of hard cover (–30 to hit) from enemy attacks. Characters atop a fighting platform cannot make melee attacks against an enemy on foot unless they are wielding a weapon with Reach Long or greater, but gain +20 to hit when using those weapons. » — EW 20 l.54
+
+> « Removing the roof of a Steam Tank entirely exposes its crew to much greater dangers, but also permits the vehicle to mount indirect-fire weaponry that shoots in a high arc. This modification reduces the Steam Tank's Toughness and Wounds by 20, and permits enemies to make attacks against its crew directly. Crew targeted by attacks from outside the Steam Tank gain the benefit of hard cover (–30 to hit). » — EW 20 l.58
+
+> « Each of these modifications applies tweaks to a Steam Tank's boiler, its most essential component. » — EW 20 l.62
+
+> « Instead of directing excess steam through the vehicle's chimney (producing its signature 'whistle'), this modification blasts superheated water out the Steam Tank's flanks, leading to screaming, scalding death for any foe who gets too close. When a Character operating the Steam Tank's engineering systems successfully Tests to reduce the Steam Tank's Steam Points, all creatures within 3 yards of the vehicle (including those on top, but excluding those inside) suffer d10 Damage, modified by the defender's Toughness Bonus, but ignoring deductions from Armour. » — EW 20 l.66
+
+> « This modification, most renowned for its attachment to the Steam Tank Deliverance, couples a second carriage to the back of the vehicle. This carriages contains an overflow water tank, allowing the Steam Tank to consume greater quantities of steam power for the operation of more powerful weaponry. » — EW 20 l.70
+
+> « A Steam Tank with an additional boiler carriage raises its Maximum Pressure rating by +5, but reduces its movement speed (in and out of combat) by 50%. In addition, called shots against the Steam Tank's boiler do not suffer a –20 penalty on attack Tests. » — EW 20 l.72
+
+> « This tool of last resort is used by vengeful engineer commanders who are determined to take as many foes as possible with them, and to protect the Empire's technological secrets from falling into enemy hands. As an Action, a Character operating a Steam Tank's engineering system may make a **Challenging (+0) Trade (Engineering)** Test to immediately inflict the Meltdown Steam Tank Mishap on the vehicle. The Damage inflicted by this Mishap is also inflicted on all creatures within 3 yards of the vehicle. » — EW 20 l.76
+
+---
+
+## Une réserve d'Avantages pour un groupe — GMB 19
+
+**Source :** GMB 19 l.15-18
+
+### Règle
+
+#### Grands combats › Une réserve pour un groupe d'ennemis <!-- option: Une réserve pour un groupe d'ennemis -->
+
+**Dès une dizaine de combattants**, mets en commun les Avantages d'un groupe qui se bat ensemble. Tous ses membres en profitent. (GMB 19 l.15, GMB 19 l.18) <!-- 4e -->
+
+- **On les gagne comme d'habitude**, mais pas plus par Round que le Bonus d'Initiative du groupe. (GMB 19 l.18) <!-- 4e -->
+- **Quand un membre devrait tout perdre**, le groupe en perd 2 et garde le reste. (GMB 19 l.18) <!-- 4e -->
+
+**Ou change plusieurs créatures en une seule *Nuée***, même des paysans ou des guerriers des clans. (GMB 19 l.17) <!-- 4e -->
+
+### Preuves
+
+> « The Advantage system works well when there are only a handful of combatants, but it quickly becomes unmanageable when there are ten or more Characters and Creatures all fighting together. In such situations, here are two approaches that work well: » — GMB 19 l.15
+
+> « Convert multiple Creatures into a Swarm. The Swarm rules (**WFRP**, page 342) are purposefully vague enough that they can be applied to any group of combatants, whether they are actually swarming creatures like rats, or just a rabble of peasants. Two Swarms of Clanrats backed up by a single Rat Ogre is a much more manageable encounter than managing 20 Clanrats individually. » — GMB 19 l.17
+
+> « Use Group Advantage. When there are multiple combatants working together as a group, you may abstract their Advantage into one single pool of Advantage that they all use. When you do this, generate Advantage as normal, but with a limit of Initiative Bonus gained per Round of combat, regardless of the source. Additionally, whenever a member of the group would lose all of their Advantage, the group loses 2 instead, keeping the remainder. » — GMB 19 l.18
+
+---
+
+## Armes à plusieurs effets — AA 08
+
+**Source :** AA 08 l.69-77, AA 08 l.212, AA 08 l.264, AA 08 l.272, AA 08 l.314, AA 08 l.343
+
+### Règle
+
+#### Au corps à corps › Choisir ce que fait ton arme
+
+**Si ses Atouts sont séparés par « ou »**, dis lequel tu prends avant de lancer les dés. Sans choix de ta part, c'est le premier. (AA 08 l.77)
+
+Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est toujours *Déséquilibré*, et tu frappes de la tête plate ou de la pointe. (AA 08 l.75)
+
+#### Au corps à corps › Lances, fléaux et armes de parade
+
+- **Lance ou demi-lance de cavalerie**, un Round où tu n'as pas chargé : une arme improvisée. (AA 08 l.212)
+- **Fléau, sans sa Compétence** : *Dangereux*, et tous ses autres Atouts sont perdus. (AA 08 l.264)
+- **Parer de l'autre main** : avec Corps à corps (Parade) et une arme *Défensive* à une main, sans le malus de la main secondaire. (AA 08 l.272)
+- **Main gauche, sans Corps à corps (Parade)** : une simple dague. (AA 08 l.314)
+- **Épée bâtarde à une main**, avec Corps à corps (Base) : elle devient *Épuisante* et *Lente*. (AA 08 l.343)
+
+### Preuves
+
+> « Certaines armes ont un effet très différent selon la manière dont elles sont maniées. Par exemple, un marteau de guerre a généralement une face de tête contondante (ce qui lui permet d'utiliser l'Atout *Assommante*) et une autre face de tête pointue (ce qui lui permet d'utiliser l'Atout *Perforante*). Ces deux Atouts ne peuvent pas être employés simultanément, car celui qui tient l'arme essaie de frapper soit avec une face, soit avec l'autre. » — AA 08 l.69
+
+> « Les armes de ce type énumèrent leurs Atouts de manière particulière. Les Atouts qui s'appliquent systématiquement à l'arme sont indiqués en premier, puis viennent les Atouts optionnels entre lesquels le Personnage doit choisir. Les Atouts du marteau de guerre sont donc les suivants : » — AA 08 l.71
+
+> « *Déséquilibrée*, *Assommante* ou *Perforante* » — AA 08 l.73
+
+> « Cela signifie que l'arme est toujours *Déséquilibrée*, mais que celui qui la manie peut choisir d'utiliser *Assommante* ou *Perforante*. » — AA 08 l.75
+
+> « Ce choix doit être effectué avant tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le premier des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — AA 08 l.77
+
+> « \* Les lances de cavalerie et les demi-lances de cavalerie sont considérées comme des armes improvisées si vous les utilisez lors d'un Round où vous n'avez pas Chargé. » — AA 08 l.212
+
+> « Les fléaux sont des armes puissantes, mais sans entraînement spécialisé, celui qui en manie un peut finir par se frapper lui-même aussi souvent que son adversaire. Les Personnages dépourvus de la Compétence Corps à Corps (Fléau) ajoutent le Défaut d'arme *Dangereuse* à leurs fléaux, et perdent tout autre Atout d'arme que le fléau peut posséder. » — AA 08 l.264
+
+> « Toute arme à une main dotée de l'Atout *Défensive* peut être utilisée avec Corps à Corps (Parade). Quand vous utilisez Corps à Corps (Parade), vous pouvez vous opposer à une attaque portée avec une arme sans la pénalité habituelle de -20 liée à l'utilisation de votre main secondaire (voir page 161 de **WFJDR**). » — AA 08 l.272
+
+> « Un combattant qui ne possède pas la Compétence Corps à Corps (Parade) peut tout de même utiliser une main gauche, mais dans ce cas, elle devient une dague et perd l'Atout *Défensive*. » — AA 08 l.314
+
+> « **Épée bâtarde :** aussi appelée épée à une main et demie, l'épée bâtarde est plus longue et plus lourde qu'une lame ordinaire, mais plus courte et plus légère qu'une zweihänder. Un combattant possédant la Compétence Corps à Corps (Base) peut utiliser une épée bâtarde comme une arme à une main, mais elle acquiert alors les Défauts *Épuisante* et *Lente*. » — AA 08 l.343

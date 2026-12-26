@@ -2,10 +2,19 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import { buildHero, draftSpecies, ID_D_APERCU, prisesDuBrouillon, withCareerTalentSpec, type CreatorDraft } from './brouillon';
+import {
+  buildHero,
+  draftSpecies,
+  ID_D_APERCU,
+  withCareerTalentSpec,
+  withSortsParDefaut,
+  type CreatorDraft,
+  prisesDuBrouillon,
+} from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
+import { sourceDeLaGraine } from '../rollSeam';
 import { simulerAchatsDeProgression } from '../partyFlow';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
@@ -105,8 +114,8 @@ export function ficheDeHerosDuBrouillon(
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
   for (const [rang, [carriere, niveau]] of etapes.entries()) {
-    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
-    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, cat, selection, true);
+    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, sourceDeLaGraine, cat, selection);
+    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, sourceDeLaGraine, cat, selection, true);
   }
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
@@ -120,12 +129,12 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
 }
 
 /** Le brouillon `d` à la divinité `dieu` de sa carrière (`divinitesDeLaCarriere`) : posée à son Talent de carrière s'il
- *  nomme un dieu (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`) ; rendue à part, que la fiche suit par
+ *  nomme un dieu (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`), ses Prières au choix par défaut (`withSortsParDefaut`) ; rendue à part, que la fiche suit par
  *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
   if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
   if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
   const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
-  return { brouillon: withCareerTalentSpec(d, d.careerTalent!, nommee), ...(nommee === dieu ? {} : { divinite: dieu }) };
+  return { brouillon: withSortsParDefaut(withCareerTalentSpec(d, d.careerTalent!, nommee), cat), ...(nommee === dieu ? {} : { divinite: dieu }) };
 }

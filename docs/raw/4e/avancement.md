@@ -37,6 +37,34 @@ Les trois formes d'Augmentation partagent le même principe : chaque Augmentatio
 
 ## Gain de PX — attribution par le MJ
 
+### Règle
+
+#### Gagner des PX › À la fin de la séance
+
+Le MJ donne des PX à chaque joueur : (LDB 51 l.232)
+
+| La séance | D'ordinaire | Fin d'aventure | Fin de campagne |
+|---|---|---|---|
+| Insuffisante | 75 | 100 | 150 |
+| Bonne | 100 | 150 | 200 |
+| Exceptionnelle | 125 | 200 | 250 |
+
+(LDB 51 l.244-249)
+
+- **25 à 50 PX de plus** pour un rôle très bien joué, un beau travail d'équipe, ou quelque chose du genre. (LDB 51 l.234)
+- **Une aventure publiée** donne ses propres récompenses. (LDB 51 l.234)
+
+#### Gagner des PX › Tes ambitions
+
+| Ambition réussie | La tienne | Celle du groupe |
+|---|---|---|
+| À court terme | 50 PX | 50 PX chacun |
+| À long terme | 500 PX, ou la retraite | 500 PX chacun |
+
+(LDB 05 l.795, LDB 05 l.797-800, LDB 05 l.837, LDB 05 l.841)
+
+### Preuves
+
 Le MJ attribue les PX à la fin de chaque séance, selon la performance du groupe ; un bonus de 25 à 50 PX récompense l'interprétation ou le travail d'équipe, et une aventure officielle indique ses propres récompenses par séance (`LDB 51 l.232-234`). Valeurs de la table « Récompense en points d'expérience » (`LDB 51 l.242-249`) :
 
 > « À la fin de chaque séance de jeu, vous devriez attribuer des PX à vos Joueurs. »
@@ -59,6 +87,14 @@ Les tomes de la campagne **L'Ennemi dans l'Ombre** et **Mort sur le Reik** donne
 ---
 
 ## Hommes de main — la moitié des PX de leur Joueur
+
+### Règle
+
+#### Gagner des PX › Un Homme de main
+
+**Il gagne la moitié de tes PX**, arrondie à l'inférieur, et c'est toi qui les dépenses pour lui. Si ton Personnage meurt, il peut devenir le suivant. (LDB 75 l.11)
+
+### Preuves
 
 Un Homme de main est un membre permanent du groupe (Mercenaire, compagnon, ami, animal familier ou autre PNJ). Il peut avoir une fiche de Personnage complète, et il est lié à un Joueur. Il gagne la moitié des PX de ce Joueur, arrondie à l'inférieur, et c'est le Joueur qui les dépense pour lui. Si le Personnage du Joueur meurt, l'Homme de main peut devenir son PJ de remplacement (`LDB 75 l.11`).
 
@@ -83,6 +119,36 @@ Un Homme de main est un membre permanent du groupe (Mercenaire, compagnon, ami, 
 ---
 
 ## Coût des Augmentations — table verbatim
+
+### Règle
+
+#### Dépenser tes PX › Caractéristiques et Compétences
+
+**Une Augmentation donne +1.** Son prix monte avec celles que tu as déjà prises dans cette Caractéristique ou cette Compétence. (LDB 07 l.45, LDB 07 l.47, LDB 07 l.78, LDB 07 l.80)
+
+| Déjà prises | Caractéristique | Compétence |
+|---|---|---|
+| 0 à 5 | 25 PX | 10 PX |
+| 6 à 10 | 30 PX | 15 PX |
+| 11 à 15 | 40 PX | 20 PX |
+| 16 à 20 | 50 PX | 30 PX |
+| 21 à 25 | 70 PX | 40 PX |
+| 26 à 30 | 90 PX | 60 PX |
+| 31 à 35 | 120 PX | 80 PX |
+| 36 à 40 | 150 PX | 110 PX |
+| 41 à 45 | 190 PX | 140 PX |
+| 46 à 50 | 230 PX | 180 PX |
+| 51 à 55 | 280 PX | 220 PX |
+| 56 à 60 | 330 PX | 270 PX |
+| 61 à 65 | 390 PX | 320 PX |
+| 66 à 70 | 450 PX | 380 PX |
+| 71 et plus | 520 PX | 440 PX |
+
+(LDB 07 l.51-70)
+
+**Il n'y a pas de maximum.** (LDB 07 l.49, LDB 07 l.84)
+
+### Preuves
 
 Table copiée verbatim depuis `LDB 07 l.51-70` (colonne « Augmentations » = nombre d'Augmentations **déjà achetées** pour cet élément avant d'acheter la prochaine) :
 
@@ -162,6 +228,15 @@ Les Caractéristiques des niveaux inférieurs restent disponibles aux niveaux su
 
 ## Augmentations hors carrière (coût doublé)
 
+### Règle
+
+#### Dépenser tes PX › Hors de ta Carrière
+
+- **Caractéristiques et Compétences** : le double du prix, si le MJ est d'accord. Il peut demander que tu trouves un mentor. (LDB 07 l.89, LDB 07 l.91)
+- **Talents** : pas avec des PX seuls. Il faut l'Activité *Apprentissage particulier*, entre deux aventures. (LDB 07 l.93)
+
+### Preuves
+
 > « Si le MJ est d'accord, cela ne pose aucun problème, mais, dans ce cas, le coût en est doublé. De plus, le MJ peut exiger que vous trouviez un mentor qui puisse vous enseigner cette formation inhabituelle. »
 > — LDB 07 l.89
 
@@ -183,6 +258,22 @@ Résumé :
 ---
 
 ## Augmentation de Talent
+
+### Règle
+
+#### Dépenser tes PX › Talents
+
+- **La première fois** : 100 PX. (LDB 07 l.107)
+- **Le même Talent encore** : 200 PX la deuxième fois, 300 PX la troisième, et ainsi de suite. (LDB 07 l.105, LDB 07 l.107)
+- **Certains Talents** ne se prennent qu'une fois : leur fiche le dit. (LDB 07 l.109)
+
+#### Dépenser tes PX › Ce que ta Carrière te permet
+
+- **Caractéristiques** : trois au premier niveau, puis une de plus à chaque niveau. (LDB 07 l.41, LDB 07 l.43)
+- **Compétences** : celles de ton niveau et des niveaux d'avant. (LDB 07 l.76)
+- **Talents** : ceux de ton niveau actuel seulement. (LDB 07 l.103)
+
+### Preuves
 
 > « Les Augmentations de Talent coûtent 100 PX + 100 PX par Augmentation déjà achetée pour ce Talent. »
 > — LDB 07 l.105
@@ -216,6 +307,31 @@ Formule : **coût de la N+1ᵉ acquisition = 100 × (N + 1)** où N = nombre d'a
 
 ## Compléter un Niveau de Carrière
 
+### Règle
+
+#### Monter de niveau › Finir ton niveau
+
+Ton niveau est fini quand tu as : (LDB 07 l.124)
+
+- **toutes les Caractéristiques** qu'il t'ouvre, au nombre d'Augmentations demandé ; (LDB 07 l.124)
+- **huit des Compétences** qu'il t'ouvre, au même nombre ; (LDB 07 l.124)
+- **un Talent** de ce niveau. (LDB 07 l.124)
+
+| Niveau de Carrière | Augmentations dans chacune |
+|---|---|
+| 1 | 5 |
+| 2 | 10 |
+| 3 | 15 |
+| 4 | 20 |
+
+(LDB 07 l.126-131)
+
+**Une Carrière à plus de huit Compétences**, comme Frère Loup : huit suffisent. Pour finir le premier niveau, celle qui te fait gagner de l'argent, en italique, doit en être. (MCLB 09 l.63) <!-- 4e -->
+
+**Rien ne t'oblige à monter** : tu peux garder ton niveau aussi longtemps que tu veux. (LDB 07 l.133)
+
+### Preuves
+
 > « Compléter une Carrière signifie que vous maîtrisez votre vocation actuelle et que vous êtes prêt à en embrasser une nouvelle. »
 > — LDB 07 l.122
 
@@ -244,6 +360,15 @@ Pour compléter un Niveau de Carrière, il faut (`LDB 07 l.124`) :
 
 ## Changer de Niveau au sein de la même Carrière
 
+### Règle
+
+#### Monter de niveau › Passer au suivant
+
+- **Niveau fini** : 100 PX pour le niveau suivant, ou pour n'importe quel niveau plus bas. (LDB 07 l.137)
+- **Sauter un niveau** : seulement si le MJ est d'accord, d'habitude après un événement de la partie. 100 PX si ton niveau est fini, 200 sinon. (LDB 07 l.140)
+
+### Preuves
+
 > « Si vous avez achevé votre Niveau de Carrière actuel, vous pouvez passer au Niveau de Carrière suivant, ou à n'importe quel Niveau de Carrière inférieur pour 100 PX. Donc, si vous avez achevé Chasseur (Chasseur Niveau 2), vous pouvez passer à Pisteur (Chasseur Niveau 3) ou à Traqueur (Chasseur Niveau 1) pour 100 PX, mais pas à Maître de la Chasse (Chasseur Niveau 4). »
 > — LDB 07 l.137
 
@@ -266,7 +391,15 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 
 ## Ascension vers le pouvoir (MSRC)
 
-Propre à la Carrière de Guerrier de Tzeentch (`MSRC 17 l.297`, schéma `MSRC 17 l.320`) : monter d'un Niveau y exige, en plus des PX, une offrande.
+### Règle
+
+#### Monter de niveau › Guerrier de Tzeentch
+
+**Il faut aussi une offrande à chaque niveau** : un acte majeur de corruption et de changement, comme gagner un citoyen loyal à la cause ou soulever une région. Le MJ juge s'il suffit. (MSRC 17 l.303)
+
+### Preuves
+
+Propre à la Carrière de Guerrier de Tzeentch (`MSRC 17 l.297`, schéma `MSRC 17 l.321`) : monter d'un Niveau y exige, en plus des PX, une offrande.
 
 > « Il ne suffit pas de dépenser les Points d'Expérience requis pour progresser dans cette Carrière : les Puissances de la Ruine exigent davantage de leurs adeptes élus. Un acte majeur de corruption et de changement, faisant office d'offrande à Tzeentch, est nécessaire chaque fois que vous souhaitez passer à un niveau supérieur. Vous pouvez, par exemple, recruter un ancien citoyen loyal qui se dévouera à la cause du changement ou fomenter une rébellion qui verra des duchés entiers se détacher du giron de l'Empire. Les détails sont du ressort de votre MJ : lui seul peut juger de la satisfaction de Tzeentch à l'égard des exploits de votre Personnage. »
 > — MSRC 17 l.303
@@ -280,6 +413,26 @@ Le jugement de l'acte est laissé au MJ : arbitrage maison à la règle optionne
 ---
 
 ## Changer pour une Nouvelle Carrière
+
+### Règle
+
+#### Changer de Carrière › Le prix
+
+| Nouvelle Carrière, au niveau 1 | Niveau fini | Niveau pas fini |
+|---|---|---|
+| De la même Classe | 100 PX | 200 PX |
+| D'une autre Classe | 200 PX | 300 PX |
+
+(LDB 07 l.144, LDB 07 l.156-159)
+
+- **Au même niveau** dans une autre Carrière de ta Classe : 100 PX, si ton niveau est fini et que le MJ est d'accord. Certaines Carrières, comme Sorcier, demandent les bases d'abord. Les Talents des niveaux que tu sautes te restent fermés. (LDB 07 l.148)
+- **Le MJ** peut demander ce qui, dans la partie, explique le changement. (LDB 07 l.146)
+
+#### Changer de Carrière › Entre deux aventures
+
+**Avec l'Activité *Changement de Carrière*** et l'accord du MJ, tu prends n'importe quel niveau qui colle à ton histoire. C'est gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.108)
+
+### Preuves
 
 > « Si vous avez achevé votre Niveau de Carrière actuel, vous pouvez faire vos débuts au premier Niveau d'une autre Carrière de votre Classe pour 100 PX, ou pour 200 PX si vous n'avez pas achevé votre Niveau de Carrière actuel. Si vous voulez commencer le premier Niveau d'une Carrière d'une Classe différente, il vous en coûtera 100 PX supplémentaires. »
 > — LDB 07 l.144

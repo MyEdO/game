@@ -25,9 +25,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
     const faveur = { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
     const narration = { op: 'narrative', text: 'Narration.' };
     const sansSuite = { kind: 'sequence', etapes: [] };
-    const choix = {
-      kind: 'choix', invite: 'Poursuivre ?',
-      oui: {
+    const choix = { kind: 'choix', invite: 'Poursuivre ?', options: [{ id: 'oui', label: 'Oui', flow: {
         kind: 'sequence',
         etapes: [
           ...[journal, objectif, faveur].flatMap((effet) => [
@@ -44,14 +42,14 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
             reussite: sansSuite, echec: sansSuite,
           },
         ],
-      },
-    };
+      } }, { id: 'non', label: 'Non' }] };
     const projet = {
       type: 'projet', id: 'projet-sonde', label: 'Sonde', maison: 'Projet de test.', versionContenu: 1,
       narratif: {
         affaires: [], indices: [], presetsPnj: [], objets: [], documents: [],
         etats: [{ id: 'heros-sonde', label: 'Héros', maison: 'État de test.', forme: { kind: 'heros' } }],
         ambitions: [],
+        origines: [],
         clotures: [],
         ouverture: { titre: 'Ouverture', pitch: 'Accroche.' },
       },
@@ -102,7 +100,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
         horsSchema: [
           { effet: journal }, { effet: { ...journal, adapteDe } }, { effet: { adapteDe } },
           { ops: [narration, { ...narration, adapteDe }] },
-          { flow: { kind: 'choix', invite: 'Homonyme.', oui: sansSuite } },
+          { flow: { kind: 'choix', invite: 'Homonyme.', options: [{ id: 'oui', label: 'Oui', flow: sansSuite }, { id: 'non', label: 'Non' }] } },
         ],
       }));
       writeFileSync(join(dossier, 'src/data', CATALOGUE), JSON.stringify({ flow: choix }));

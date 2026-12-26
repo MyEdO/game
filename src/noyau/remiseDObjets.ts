@@ -2,6 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { inventaireDesDotations, contexteDeNaissanceDObjet, sePorteAReception, recevoirLObjet, recomputeLoadout, type DotationResolue } from '../engine/items';
+import { ecrireLesGrimoires } from '../engine/grimoire';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyEquip } from './partyFlow';
@@ -19,6 +20,7 @@ export function recevoirLesObjetsDuCatalogue(
 
   const porteur = structuredClone(heros);
   for (const objet of acquis) recevoirLObjet(porteur, { ...objet, equipped: false }, cat);
+  ecrireLesGrimoires(porteur, cat);
   const uids = new Set(acquis.map((objet) => objet.uid));
   return { heros: porteur, objets: (porteur.items ?? []).filter((objet) => uids.has(objet.uid)) };
 }

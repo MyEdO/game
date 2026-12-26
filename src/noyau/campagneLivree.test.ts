@@ -9,6 +9,7 @@ import { documentDeProjet, parseProject, ProjetRefuse } from './worldMap';
 import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { allAxes } from '../data';
+import { composerLeJeu } from '../hote/catalogue';
 
 const fichier = 'banc-projet.json';
 const paquetLitteral = JSON.parse(JSON.stringify(documentDeProjet(
@@ -115,6 +116,20 @@ describe('paquetDuJeu et campagneDuJeu — le paquet passé par la porte au gest
     expect(a).toEqual(paquetDuJeu(campagne));
     expect(a.scenes[0]).not.toBe(paquetDuJeu(campagne).scenes[0]);
     expect(a.scenes[0]).not.toBe(paquetLitteral.scenes[0]);
+  });
+
+  it('un id de référence se résout dans la base et le livre du même jeu, nulle part ailleurs (MyEdO/game#5215)', () => {
+    const tenuePar = (faction: string) => ({
+      ...paquetLitteral,
+      worldMap: { id: 'carte', label: 'Carte', routes: [], places: [{ id: 'lieu', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'banc-entree' }, tenant: { faction: { id: faction } } }] },
+    });
+    const livre = { 'factions.json': [{ id: 'faction-du-livre', type: 'factions', label: 'Faction du livre', maison: 'fixture de test', source: { book: 'livre-de-base', page: 1 } }] };
+    const cat = composerLeJeu({ regles: {}, livre });
+    const tenant = (faction: string, sous?: typeof cat) => paquetDuJeu(campagneDuPaquet(tenuePar(faction), fichier, sous)).worldMap?.places[0].tenant;
+    expect(tenant('faction-du-livre', cat), 'un id du livre').toEqual({ faction: { id: 'faction-du-livre' } });
+    expect(tenant('repurgateurs', cat), 'un id de la base').toEqual({ faction: { id: 'repurgateurs' } });
+    expect(() => tenant('faction-du-livre'), 'le même id sans ce livre').toThrow(ProjetRefuse);
+    expect(() => tenant('faction-de-nulle-part', cat), 'un id des deux inconnu').toThrow(ProjetRefuse);
   });
 
   it('un paquet que la porte refuse : `paquetDuJeu` et `campagneDuJeu` lèvent `ProjetRefuse`', () => {

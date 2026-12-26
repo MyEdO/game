@@ -5,6 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combatFlow';
 import { applyEffects, refusDOuvrirLeFlow } from './combatEffects';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
@@ -13,6 +14,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +37,7 @@ function setBattle(combatants: Combatant[]) {
  *  jusqu'à fermeture (les conséquences mutent `c.diseases`/`c.corruption`). `finishCombatEnd` n'est pas
  *  requis hors victoire ; le writeback `party` n'est PAS testé ici (on lit les combattants du `battle`). */
 function resolveCombatEnd(): void {
-  openCombatEndCascade(banc.getState, banc.setState);
+  openCombatEndCascade(banc.getState, banc.setState, 'victoire');
   for (let guard = 0; guard < 30; guard++) {
     const p = banc.getState().pendingCascade;
     if (!p?.combatEndBoundary) break;
@@ -80,7 +82,7 @@ describe('Fin de combat — infection post-critique (LDB 20 l.90) & persistance 
   });
 
   it('une maladie déjà contractée survit à la fin du combat (aucun nouveau Test)', () => {
-    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-mineure', { incubation: 2, duration: 5 })!] });
+    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-mineure', { incubation: enJours(2), duration: enJours(5) })!] });
     setBattle([combatant]);
     banc.setState({ party: [hero({ id: 'a' })] });
     resolveCombatEnd();
@@ -204,7 +206,7 @@ describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData
 
   it('Cultiste (bestiaire, flagué) contracte une Infection Mineure post-critique comme un héros (LDB 20 l.90)', () => {
     seedBattleRng(4); // même graine que le #143 direct : E30 → 1er d100 93 > cible 90 → échec garanti
-    const npc = spawnEnemy({ ref: 'cultiste' }, 'e', { x: 0, y: 0 });
+    const npc = spawnEnemy({ ref: 'cultiste' }, 'e', { x: 0, y: 0 }, sourceDeLaGraine);
     npc.tookCriticalThisFight = true;
     setBattle([npc]);
     banc.setState({ party: [] });
@@ -215,7 +217,7 @@ describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData
 
   it('Orc (bestiaire, GÉNÉRIQUE non flagué) n’a AUCUN Test de maladie de fin de combat, même après un critique', () => {
     seedBattleRng(4);
-    const npc = spawnEnemy({ ref: 'orc' }, 'e', { x: 0, y: 0 });
+    const npc = spawnEnemy({ ref: 'orc' }, 'e', { x: 0, y: 0 }, sourceDeLaGraine);
     npc.tookCriticalThisFight = true;
     setBattle([npc]);
     banc.setState({ party: [] });
@@ -226,9 +228,9 @@ describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData
 
   it('Cultiste (bestiaire, flagué) EST exposé à la Corruption de fin de combat comme un héros (LDB 19/85 p.338)', () => {
     seedBattleRng(4); // roll 93 > cible ~30 (Résistance Intermédiaire, E 30) → échec garanti → gain de Corruption
-    const corruptSource = spawnEnemy({ ref: 'orc' }, 'src', { x: 0, y: 0 });
+    const corruptSource = spawnEnemy({ ref: 'orc' }, 'src', { x: 0, y: 0 }, sourceDeLaGraine);
     corruptSource.traits = [{ id: 'corruption', arg: 'mineure' }];
-    const npc = spawnEnemy({ ref: 'cultiste' }, 'e', { x: 0, y: 0 });
+    const npc = spawnEnemy({ ref: 'cultiste' }, 'e', { x: 0, y: 0 }, sourceDeLaGraine);
     setBattle([corruptSource, npc]);
     banc.setState({ party: [] });
     resolveCombatEnd();
@@ -237,9 +239,9 @@ describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData
 
   it('Orc (bestiaire, GÉNÉRIQUE non flagué) exposé à une créature corrompue n’a AUCUN Test de Corruption de fin de combat', () => {
     seedBattleRng(4);
-    const corruptSource = spawnEnemy({ ref: 'orc' }, 'src', { x: 0, y: 0 });
+    const corruptSource = spawnEnemy({ ref: 'orc' }, 'src', { x: 0, y: 0 }, sourceDeLaGraine);
     corruptSource.traits = [{ id: 'corruption', arg: 'mineure' }];
-    const npc = spawnEnemy({ ref: 'orc' }, 'e', { x: 0, y: 0 });
+    const npc = spawnEnemy({ ref: 'orc' }, 'e', { x: 0, y: 0 }, sourceDeLaGraine);
     setBattle([corruptSource, npc]);
     banc.setState({ party: [] });
     resolveCombatEnd();

@@ -1,20 +1,24 @@
 /** LDB 64 l.11 */
+import { betesDuHeros } from '../engine/mountTravel';
+import { profilDeLaBete } from '../engine/possession';
+import { aggregateActivityOutcomes } from '../engine/activities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';
 import { catalogueDu } from '../engine/catalogueDu';
+import { foisLeRevenu, potDeVinNegocie } from '../engine/persuasion';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { francTireur } from '../engine/gages';
 import { giveTrappingLabel, prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
-import { guetVeille } from '../engine/activities';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
 import type { Get, Set } from './flowTypes';
-import type { Detenu, Jeu } from './etat';
+import type { Compagnie, Detenu, Jeu } from './etat';
 import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { tientSonSac } from '../engine/possession';
@@ -33,7 +37,7 @@ import {
 import type { IdDeCompagnie } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
-import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
+import type { MontantDuChoix, PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import { referentDeScene, referentDuHeros } from './navireOps';
@@ -47,7 +51,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes, evenementDuJet } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { cargaisonCouverte, contenanceAFlot, lotsIllicites } from './carriers';
-import type { MondeEnLecture } from '../engine/factions';
+import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
@@ -57,8 +61,10 @@ import {
   lieuDeLaScene,
 } from './worldMap';
 import { detenteursDuGrief } from './griefs';
+import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { paysDuLieu } from './paysDuLieu';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -80,20 +86,38 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
  *  la compagnie `compagnie`, sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5214 ; ADE3 06 l.36 */
 export type Cotisation = PorteeDeCotisation | { heros: string | undefined | readonly string[] } | { compagnie: IdDeCompagnie };
 
-/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement : ceux dont la bourse paie ; pour les
- *  `objets` d'un prix, aussi chaque bête nommée qui tient son sac (`tientSonSac`). MyEdO/game#5251 ; MyEdO/game#5468 ; #7465 */
-export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces, cotisation?: Cotisation): Combatant[];
-export function porteursDeLaCotisation(s: Jeu & Partial<CatalogueDeLaPartie>, cotisation: Cotisation | undefined, quoi: 'objets'): Combatant[];
-export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces | Jeu, cotisation?: Cotisation, quoi?: 'objets'): Combatant[] {
+/** Les héros placés que nomme la cotisation `cotisation`. */
+const idsNommes = ({ heros }: Extract<Cotisation, { heros: unknown }>): readonly string[] => (heros === undefined ? [] : typeof heros === 'string' ? [heros] : heros);
+
+/** Les membres de la portée `cotisation`, dans leur ordre. MyEdO/game#5251 ; MyEdO/game#5468 */
+export function membresDeLaCotisation(s: EtatDesCompagniesEtPlaces, cotisation?: Cotisation): Combatant[] {
   if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
   if (cotisation === undefined) return s.party;
   if ('compagnie' in cotisation) return effectifDeLaCompagnie(s, cotisation.compagnie);
-  const ids = cotisation.heros === undefined ? [] : typeof cotisation.heros === 'string' ? [cotisation.heros] : cotisation.heros;
-  const jeu = quoi && (s as Jeu & Partial<CatalogueDeLaPartie>);
-  return ids.flatMap((id) => {
-    const p = jeu && possessionEnJeu(jeu, id);
+  return idsNommes(cotisation).flatMap((id) => placeDuHeros(s, id)?.heros ?? []);
+}
+
+/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement : ses membres
+ *  (`membresDeLaCotisation`), hormis les francs-tireurs (`francTireur`) d'une portée qui ne nomme pas ses héros ; pour les
+ *  `objets` d'un prix, aussi chaque bête nommée qui tient son sac (`tientSonSac`). MyEdO/game#5251 ; MyEdO/game#5468 ;
+ *  MyEdO/game#5215 ; #7465 */
+export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, cotisation?: Cotisation): Combatant[];
+export function porteursDeLaCotisation(s: Jeu & Partial<CatalogueDeLaPartie>, cotisation: Cotisation | undefined, quoi: 'objets'): Combatant[];
+export function porteursDeLaCotisation(s: (EtatDesCompagniesEtPlaces | Jeu) & Partial<CatalogueDeLaPartie>, cotisation?: Cotisation, quoi?: 'objets'): Combatant[] {
+  if (typeof cotisation !== 'object' || !('heros' in cotisation)) return membresDeLaCotisation(s, cotisation).filter((h) => !francTireur(h, catalogueDu(s)));
+  if (!quoi) return membresDeLaCotisation(s, cotisation);
+  const jeu = s as Jeu & Partial<CatalogueDeLaPartie>;
+  return idsNommes(cotisation).flatMap((id) => {
+    const p = possessionEnJeu(jeu, id);
     return (p && tientSonSac(p, catalogueDu(jeu)) ? actorIn(jeu, id) : placeDuHeros(s, id)?.heros) ?? [];
   });
+}
+
+/** Qui se partage par tête un gain de la cotisation : ses porteurs, ou ses membres quand elle n'a que des francs-tireurs.
+ *  MyEdO/game#5215 */
+export function beneficiairesDeLaCotisation(s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, cotisation?: Cotisation): Combatant[] {
+  const porteurs = porteursDeLaCotisation(s, cotisation);
+  return porteurs.length ? porteurs : membresDeLaCotisation(s, cotisation);
 }
 
 /** La cotisation de la compagnie `compagnie` qui agit : pour la compagnie du groupe, la portée `portee` (sans portée,
@@ -106,12 +130,12 @@ export function cotisationDeLaCompagnie(s: EtatDesCompagniesEtPlaces, compagnie:
 /** La cotisation de la compagnie `compagnie` qui paie le héros `heroId` : les porteurs de sa cotisation
  *  (`cotisationDeLaCompagnie`) hormis lui, qu'aucune bourse ne paie de la sienne. Lue par le refus d'un paiement au héros
  *  et par son débit (`payerUnHerosDeLaCompagnie`). LDB 75 l.5 ; MyEdO/game#7018 */
-export const cotisationQuiPaieLeHeros = (s: EtatDesCompagniesEtPlaces, compagnie: IdDeCompagnie, heroId: string | undefined): Cotisation =>
+export const cotisationQuiPaieLeHeros = (s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, heroId: string | undefined): Cotisation =>
   ({ heros: porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).filter((h) => h.id !== heroId).map((h) => h.id) });
 
-/** Qui paie l'amende du détenu `d` : lui, puis l'effectif de sa compagnie. DSLF 090 l.9, l.29 */
-export const payeursDeLAmende = (s: EtatDesCompagniesEtPlaces, { heros, compagnie }: Pick<Detenu, 'heros' | 'compagnie'>): Extract<Cotisation, { heros: unknown }> =>
-  ({ heros: [heros.id, ...effectifDeLaCompagnie(s, compagnie).map((h) => h.id)] });
+/** Qui paie l'amende du détenu `d` : lui, puis les porteurs de sa compagnie (`porteursDeLaCotisation`). DSLF 090 l.9, l.29 */
+export const payeursDeLAmende = (s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, { heros, compagnie }: Pick<Detenu, 'heros' | 'compagnie'>): Extract<Cotisation, { heros: unknown }> =>
+  ({ heros: [heros.id, ...porteursDeLaCotisation(s, { compagnie }).map((h) => h.id)] });
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: readonly Combatant[]): Money {
@@ -137,7 +161,7 @@ export function cotisationDuPrix(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'posse
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
  *  porteurs (`porteursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
  *  Verdict UNIQUE d'une dépense. */
-export function refusDuMontant(s: EtatDesCompagniesEtPlaces, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
+export function refusDuMontant(s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
   if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return { motif: 'prixSansPayeur' };
   return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
@@ -165,21 +189,25 @@ export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; f
  *  héros (`referentDuHeros`), sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
  *  (`valeurLiee`) ; ses objets, regroupés par objet, et son fret. Sans héros qui le paie, son montant est nul et son refus le dit
  *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie, ou de
- *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`).
- *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 ; DSLF 060 l.15 */
-export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
+ *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`) ; un pot-de-vin, tel que le négocie le meilleur Suborneur de qui paie, multiplié
+ *  à la gravité de son délit par l'intégrité du corrompu (`foisLeRevenu`).
+ *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 ; DSLF 060 l.15 ; LDB 11 l.63 ; DSLF 096 l.13-18 */
+export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation).slice(0, 1).map((h) => referentDuHeros(s, h))[0]
-    : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
-  const montantLu = (lu: Extract<PrixDuChoix['montant'], { deLEntreprise: unknown }>['deLEntreprise']): number => {
+    : referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined);
+  const montantLu = (lu: Extract<MontantDuChoix, { deLEntreprise: unknown }>['deLEntreprise']): number => {
     const ref = payeurId === undefined ? undefined : lu.sorte ? bienDuHeros(s, payeurId, lu.sorte.id) : entrepriseDuHeros(s, payeurId);
     return ref ? montantDeLEtablissement(s, ref, lu) : 0;
   };
-  const brass = !referent ? 0
+  const brass = !referent || !prix.montant ? 0
     : 'deLEntreprise' in prix.montant ? montantLu(prix.montant.deLEntreprise)
       : valeurLiee(prix.montant.brass, referent);
-  const montant = referent ? fromBrass(Math.max(0, Math.round(brass))) : ZERO_MONEY;
+  const cat = catalogueDu(s);
+  const fois = typeof prix.potDeVin === 'object' ? foisLeRevenu(prix.potDeVin.rangee, (payeurId === undefined ? undefined : placeDuHeros(s, payeurId)?.heros.casier?.gravite) ?? 'mineur', cat) : 1;
+  const du = Math.max(0, Math.round(brass)) * fois;
+  const montant = referent ? fromBrass(prix.potDeVin ? Math.min(du, ...porteursDeLaCotisation(s, cotisation).map((c) => potDeVinNegocie(du, c, cat))) : du) : ZERO_MONEY;
   const objets = new Map<string, number>();
   const fret: FretDuPrix[] = [];
   for (const o of prix.objets ?? []) {
@@ -191,15 +219,15 @@ export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | und
 
 /** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est son preneur
  *  `preneurId` quand il est donné, sinon le meneur du monde (`meneurDuMonde`). MyEdO/game#5468 */
-export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
+export const prixHorsChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
 
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
 export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
-  const refus = refusDuMontant(s, prix.montant, prix.cotisation);
-  if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation, 'objets');
+  const refus = porteurs.length ? refusDuMontant(s, prix.montant, prix.cotisation) : { motif: 'prixSansPayeur' as const };
+  if (refus) return refus;
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
@@ -224,9 +252,9 @@ export const prixDeLEtape = (s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessio
     ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(s, meta.payeurDuChoix, deciseurId) }
     : undefined;
 
-/** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
+/** La bourse de la compagnie `id` : la somme des bourses de ses porteurs (`porteursDeLaCotisation`), une vue, jamais une
  *  monnaie de la compagnie. MyEdO/game#5251 */
-export const bourseDeLaCompagnie = (s: EtatDesCompagniesEtPlaces, id: IdDeCompagnie): Money => totalDesBourses(effectifDeLaCompagnie(s, id));
+export const bourseDeLaCompagnie = (s: EtatDesCompagniesEtPlaces & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): Money => totalDesBourses(porteursDeLaCotisation(s, { compagnie: id }));
 
 /** L'or de la partie, en sous de cuivre : les bourses des héros placés (`herosPlaces`), les Bourses portées par une
  *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées (`pendingOrders`,
@@ -251,34 +279,45 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'objectives'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<CatalogueDeLaPartie>;
+
+/** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
+export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
+  const regions = lignee(carte, regionDe(carte, { route }));
+  return { route, regions: regions.map((r) => r.id), savoirs: savoirsDesRegions(regions) };
+}
+
+/** La compagnie `c` est-elle pilotée par un profil sans ordres (`ProfilDeCompagnie.ordres`), qui tient son lieu ? */
+const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagnie): boolean =>
+  c.pilotage !== undefined && profils?.[c.pilotage.profil] !== undefined && !profils[c.pilotage.profil].ordres;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
- *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
+ *  (`cotisationDeLaCompagnie`), son effectif, les lieux que ses rumeurs lui font connaître (`lieuxDits`) et sa position, dont le lieu est le lieu évalué des Conditions de lieu
  *  (`MondeEnLecture.lieuEvalue`), sauf pendant l'Événement d'un établissement (`InterludeState.bienEnJeu`), dont le lieu
  *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; le Contact dont l'évolution se joue
  *  (`InterludeState.contactEnJeu`) ; les Faveurs dues de la
- *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
- *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
+ *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour une compagnie en route, son
+ *  trajet (`TravelPlan.routeId`, ou celui du tour de campagne), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
  *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
- *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), et l'environnement et l'Échelon de sa scène,
+ *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
-  const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
+  const party = membresDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
   const devoirs = s.interlude ? Object.fromEntries(Object.entries(s.interlude.perHero).flatMap(([id, st]) => (st.elfDuty ? [[id, true as const]] : []))) : undefined;
   const flags = compagnie === s.compagnieDuGroupe ? s.flags : compagnieParId(s, compagnie)?.flags ?? {};
-  const ctx = conditionCtx({ flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites, devoirs });
+  const ctx = conditionCtx({ flags, gameTime: s.gameTime, party, money: totalDesBourses(porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie))), etats: s.etats, activites, devoirs });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
   const position = compagnieParId(s, compagnie)?.position ?? null;
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
-  const etape = compagnie === s.compagnieDuGroupe ? s.travelPlan?.stage : undefined;
+  const plan = compagnie === s.compagnieDuGroupe ? s.travelPlan : undefined;
+  const trajetDuTour = s.tourDeCampagne?.trajets[compagnie];
+  const route = plan?.routeId ?? trajetDuTour?.route;
+  const etape = plan ? plan.stage : trajetDuTour?.stage;
   const cat = catalogueDu(s);
-  const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
   const lieuDeSaScene = lieuDeLaScene(s.worldMap, s.scene?.id)?.id;
   const scene = compagnie === s.compagnieDuGroupe && (lieuDeSaScene === undefined || lieuDeSaScene === position?.lieu) ? s.scene : undefined;
@@ -287,9 +326,9 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const tranche = { ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [] };
   const monde: MondeEnLecture = {
-    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
+    worldMap: s.worldMap ?? null, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
-    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
+    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),
     contenanceAFlot: position ? contenanceAFlot(tranche, position.lieu, cat) : 0,
     faveurs: s.favors ?? [],
@@ -305,13 +344,15 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(tranche, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
-    ...(route === undefined || regionsDuTrajet === undefined ? {} : {
-      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: savoirsDesRegions(regionsDuTrajet) },
-    }),
+    ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
-  return { ...ctx, abattus, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season, auxAguets: guetVeille(etape.results) } } } : {}) };
+  return { ...ctx, abattus, compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
+    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
+    betes: Object.fromEntries(porteurs.map((h) =>
+      [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
+  } } : {}) };
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.157 */
@@ -430,6 +471,13 @@ export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe
     return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
   });
 
+/** Le paiement `debits` encaissé par le héros `receveur`, crédité de `montant` : les faits d'argent des deux, sous `source` ;
+ *  sans receveur, ceux des seuls débités. */
+export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, Money>, receveur: { id: string; montant: Money } | undefined, source: SourceDuFait): EntreeDuJournal[] {
+  if (receveur) creditBourse(get, set, receveur.id, receveur.montant);
+  return [...faitsDuMouvement(get(), debits, -1, source), ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: receveur.montant }, 1, source) : [])];
+}
+
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
  *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
 export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money): EntreeDuJournal[] {
@@ -506,7 +554,7 @@ export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, c
   if (brass < 0) return drainGroup(get, set, fromBrass(-brass), cotisation);
   if (!(brass > 0)) return {};
   const montant = fromBrass(brass);
-  const parts = perHead(porteursDeLaCotisation(get(), cotisation), montant);
+  const parts = perHead(beneficiairesDeLaCotisation(get(), cotisation), montant);
   const credits = Object.fromEntries(Object.entries(parts).filter(([, part]) => toBrass(part) > 0));
   distributeCredit(get, set, montant, credits);
   return credits;
@@ -516,8 +564,8 @@ export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, c
  *  au doyen. Miroir crédit de `payWithAllocation`. Un remboursement (`rembourse`) retire la dépense remboursée du
  *  train de vie de ses bénéficiaires. No-op si le groupe est vide. */
 export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>, rembourse?: Required<Depense>): void {
-  const { party, forgerUnId, catalogue } = get();
-  const alloc = allocation ?? perHead(party, m);
+  const { forgerUnId, catalogue } = get();
+  const alloc = allocation ?? perHead(beneficiairesDeLaCotisation(get()), m);
   if (!Object.keys(alloc).length) return;
   set((s) => patchDuCredit(s, forgerUnId, alloc, rembourse, catalogue));
 }

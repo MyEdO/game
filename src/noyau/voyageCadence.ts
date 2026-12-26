@@ -63,13 +63,13 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * surfaces PROPRES : ils suspendent la boucle par eux-mêmes ; les urgences, par `KINDS_HORS_ORDRES`.
  */
 export const KINDS_SOUS_ORDRES: ReadonlySet<GenreDeCascade> = new Set<GenreDeCascade>([
-  'equipage-progression', 'equipage-affaler', 'equipage-phare', 'equipage-orientation', 'equipage-entretien',
+  'equipage-progression', 'equipage-affaler', 'equipage-phare', 'equipage-orientation', 'equipage-zone-de-mer', 'mer-zone-prealable', 'equipage-entretien',
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-mal-de-mer', 'mer-scorbut', 'merExposition', 'mer-epuisement', 'temps-de-maladie', 'echeance-de-jauge',
   'fleuveExpositionTirage', 'fleuveExposition',
 ]);
 
 /** Tests de ROUTE qu'aucun ordre ne commande : le pilote d'une journée sous ordres (`cascade.jouerLaJournee`) rend la
- *  main à leur étape quand un siège humain la tient — LISTE FERMÉE. Mer : MDG 12 l.326-328. */
+ *  main à leur étape quand un siège humain la tient — LISTE FERMÉE. Mer : MDG 12 l.328-330. */
 export const KINDS_HORS_ORDRES: ReadonlySet<GenreDeCascade> = new Set<GenreDeCascade>(['mer-fuite-de-vapeur']);
 
 /** Ce que la politique d'ordres lit de l'état — sa signature la plus ÉTROITE. */

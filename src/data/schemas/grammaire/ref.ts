@@ -99,6 +99,8 @@ export const TYPES = {
   crewRole: { espace: 'crew-roles.json', catalogue: 'rôles d’équipage' },
   crewTestType: { espace: 'crew-test-types.json#types', catalogue: 'types de Test d’équipage' },
   table: { espace: 'tables.json', catalogue: 'tables' },
+  // Lustria 84 l.11 ; MyEdO/game#5274
+  tableDeSites: { espace: 'sites.json', catalogue: 'tables de sites' },
   mutation: { espace: 'mutations.json', catalogue: 'mutations' },
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
@@ -133,6 +135,7 @@ export const TYPES = {
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
+  riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
@@ -197,7 +200,7 @@ export const TYPES = {
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
-  // MDG 12 l.131-133 ; MDG 13 l.17-19 ; #7491
+  // MDG 12 l.133-135 ; MDG 13 l.17-19 ; #7491
   propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
   // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
   localisationDeCoque: { espace: 'localisations-de-coque.json', catalogue: 'localisations de coque' },
@@ -205,6 +208,7 @@ export const TYPES = {
   voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  reseauRoutier: { espace: 'reseau-routier.json', catalogue: 'réseau routier' },
   // HEPG 51
   methodeDIntrigue: { espace: 'methodes-d-intrigue.json', catalogue: 'méthodes d’intrigue' },
   // MyEdO/game#7489
@@ -229,6 +233,8 @@ export const TYPES = {
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   // MyEdO/game#7769
   affaireDeVille: { espace: 'affaires-de-ville.json', catalogue: 'affaires d’une ville' },
+  // MyEdO/game#7712
+  accord: { espace: 'accords.json', catalogue: 'accords' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },
   // EERC 103 l.11-41 ; EERC 104 l.25
   travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },

@@ -21,11 +21,14 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
+import { casesDuDecor } from './monde/decorIndex';
 import { METRES_PER_LEVEL } from './monde/relief';
 import { buildRoofs, shelterField } from './monde/volume/toits';
 import type { Evenement } from './partie';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -98,7 +101,7 @@ describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
   });
 
   it('sous la voûte de la porte, la face du mur se voit jusqu’à la voûte, pas le chemin de ronde au-dessus', () => {
-    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, banc.getState().catalogue);
+    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, undefined, banc.getState().catalogue);
     expect([vus.has('13,38,0'), vus.has('13,38,1')]).toEqual([true, false]);
   });
 
@@ -188,6 +191,19 @@ describe('entiteConnue — embusqué, personnage, décor', () => {
       entiteConnue(etat(), ent('prop', NON_VUE)),
       entiteConnue(etat(), ent('prop', LOIN)),
     ]).toEqual([true, false, false, true, false]);
+  });
+
+  it('un décor opaque se connaît à son pied : une case voisine de son emprise en vue le montre entier, une case explorée le garde en mémoire, sinon rien', () => {
+    const opaque = collectionDuCatalogue('props', banc.getState().catalogue).find((p) => p.opaque)!;
+    const maison = { id: 'maison', kind: 'prop', pos: { x: LOIN.x + 4, y: LOIN.y }, decor: { id: opaque.id } } as unknown as SceneEntity;
+    const scene = { ...etat().scene!, entities: [maison] };
+    const cases = [...casesDuDecor(scene, maison, banc.getState().catalogue)].map((k) => k.split(',').map(Number));
+    const etats = () => [entiteConnue(etat(), maison), ...new Set(cases.map(([x, y]) => connaissanceDuGroupe(etat())(`${x},${y},0`)))];
+    const pied = { x: Math.max(...cases.map(([x]) => x)) + 1, y: cases[0][1], z: 0 };
+    banc.setState({ scene });
+    expect(etats(), 'rien de vu alentour').toEqual([false, 'unknown']);
+    explorer([pied]);
+    expect(etats(), 'son pied exploré').toEqual([true, 'explored']);
   });
 
   it('hors rencontre, un personnage de la scène a son nom et sa fiche sur une case vue, ni l’un ni l’autre sur une case inconnue', () => {
@@ -335,7 +351,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
       ...livreDe(cat),
       'terrains.json': cat['terrains.json'].map((t) => ({ ...t, absence: t.id === 'plancher' ? true : undefined })),
     });
-    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+    const vue = { scene: sc, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
     const auToit = (catalogue: typeof cat, plan: number) =>
       depuisBase64(visionDuMonde({ ...vue, catalogue }).masque)[(plan * H + CORPS.y) * W + CORPS.x];
     expect(auToit(cat, TOIT_Z1)).toBe(255);

@@ -1,8 +1,9 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
+import { itemCapability } from '../engine/capabilities';
 import { elanDe } from '../engine/elan';
-import { entreeDeCompte } from '../engine/journal';
+import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
-import { objetTenu } from '../engine/items';
+import { objetTenu, retirerLesUnites } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
@@ -32,6 +33,7 @@ import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { diviseurDeReparation } from '../engine/repair';
 import { designeGaranti } from './ligneDeJet';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -76,7 +78,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const p = get().pendingForceDoor;
         const part = p?.participants.find((x) => x.id === heroId);
         const actor = part ? porteurParId(get(), part.id) : undefined;
-        if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }))) {
+        if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }, get().catalogue))) {
           refuserGeste(get, set, { motif: 'armeDEnfoncementIndisponible' });
           return;
         }
@@ -99,7 +101,8 @@ const entreeDuTestEtendu = (p: PendingExtendedTest, total: number) =>
   ({ sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible }) as const;
 
 /** Clôt le Test étendu `p` à son cumul `total` : son journal, le drapeau de sa réussite, son issue de domaine, puis le
- *  temps de ses `rounds` Rounds joués (`minutesParRound`). LDB 12 l.170-185 */
+ *  temps de ses `rounds` Rounds joués (`minutesParRound`), celui d'une réparation à l'allure du meneur
+ *  (`diviseurDeReparation`). LDB 12 l.170-185 ; CRB 021 l.688 */
 function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total, done, rounds, echoue }: { total: number; done: boolean; rounds: number; echoue: boolean }): void {
   sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {
     const avant = comptePorteursDeSuite(get());
@@ -111,7 +114,7 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
       const out = applier?.(get, set, p, total, done);
       for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
     }
-    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound }]);
+    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound / (p.contexte === 'reparation' ? diviseurDeReparation(garanti(porteurParId(get(), p.actorId), p.actorId, 'meneur du Test étendu'), p.skill, get().catalogue) : 1) }]);
   });
 }
 
@@ -132,8 +135,8 @@ export const TABLES = {
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
-    issueDuTest: (get, set, { actorId, reussi, sl, jet }) => {
-      const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, set });
+    issueDuTest: (get, set, { actorId, verbe: _verbe, ...issue }) => {
+      const fired = jouerLIssueDuTest(get, actorId, { ...issue, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get(), [actorId]));
     },
@@ -168,6 +171,15 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const p = get().pendingForceDoor;
       if (!p) return;
       const { degats, reste: doorB, cede } = bilanDuRound(p);
+      for (const { id, armeUid } of p.participants) {
+        const porteur = porteurParId(get(), id);
+        const objet = armeUid && porteur?.items?.find((i) => i.uid === armeUid);
+        if (!porteur || !objet || !itemCapability(objet, 'dissoutLObstacle')) continue;
+        const pris: EntreeDuJournal[] = [];
+        retirerLesUnites(porteur, { [objet.uid]: 1 }, pris, { entite: { kind: 'objet', id: garanti(objet.trappingId, objet.uid, 'objet qui dissout l’obstacle') } }, get().catalogue);
+        for (const entree of pris) get().ecrireAuJournal(entree);
+        set(touchActors(get()));
+      }
       const compte = entreeDeCompte({ flux: 'enfoncement', porte: dataLabel(p.label), degats, reste: Math.max(0, doorB) });
       if (cede) {
         sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)
@@ -228,16 +240,16 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
             if (chute) branch = flowFromEffects([chute]);
           }
         }
+        const peche = actorIn(get(), pt.actorId)?.sinPoints ?? 0;
         const signal = pt.subi
           ? reprendreTestSubi(get, set, pt, issue)
           : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · l'issue du Test (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat) : Crampes
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
-        //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
+        //    Test ; celle d'un sous-Test d'issue (`issueTue`) ne joue que sa Colère. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
-        const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
-        clotures.push(...issueDecideeDe(pt.actorId, pt));
+        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

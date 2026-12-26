@@ -14,7 +14,7 @@ import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import type { DefenseMode } from '../engine/combat';
+import type { ModeDeDefenseArmee } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -52,9 +52,9 @@ describe('fenêtre de Défense — la cible de chaque réaction est celle du jet
     ouvrirLaDefense();
     const pd0 = g().pendingDefense;
     expect(pd0, 'chemin : la Défense du héros s’ouvre').toBeTruthy();
-    const offertes = fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur);
-    expect(offertes, 'fixture : les trois réactions s’offrent').toEqual(['parade', 'esquive', 'social']);
-    for (const mode of offertes as DefenseMode[]) {
+    const offertes = fenetreDeDefense(g())!.reaction!.options.flatMap((o) => o.valeur ?? []);
+    expect(offertes, 'fixture : les quatre réactions s’offrent').toEqual(['parade', 'esquive', 'substituee:charme', 'substituee:intimidation']);
+    for (const mode of offertes) {
       banc.setState({ pendingDefense: pd0 });
       const annoncee = fenetreDeDefense(g())!.reaction!.options.find((o) => o.valeur === mode)!.cible;
       g().jetRegler('defense', 'reaction', mode);
@@ -71,7 +71,7 @@ describe('fenêtre de Défense — la cible de chaque réaction est celle du jet
 
 it('annonce la réaction sociale choisie sous le même catalogue que ses options', () => {
   ouvrirLaDefense();
-  g().jetRegler('defense', 'reaction', 'social');
+  g().jetRegler('defense', 'reaction', 'substituee:intimidation');
   const etat = g();
   const autre = catalogueDeTest({
     ...livreDe(CATALOGUE),
@@ -81,12 +81,12 @@ it('annonce la réaction sociale choisie sous le même catalogue que ses options
   const lire = (catalogue: typeof autre) => fenetreDeDefense({ ...etat, catalogue });
   const privee = lire(autre);
   expect(privee?.test).toBe('Menace du témoin');
-  expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'social', libelle: 'Menace du témoin' }));
+  expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'substituee:intimidation', libelle: 'Menace du témoin' }));
   expect(lire(CATALOGUE)?.test).toBe('Intimidation');
   expect(lire(autre)?.test).toBe(privee?.test);
 });
 
-it.each<[string, Catalogue, DefenseMode, { id: string; unite?: string; n?: number }]>([
+it.each<[string, Catalogue, ModeDeDefenseArmee, { id: string; unite?: string; n?: number }]>([
   ['au cœur 4e, l’Esquive gagnée donne l’Avantage', CATALOGUE, 'esquive', { id: 'rateEtAvantage', unite: 'avantage', n: 1 }],
   ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), 'parade', { id: 'rateEtAvantage', unite: 'momentum', n: 1 }],
   ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), 'esquive', { id: 'manque' }],

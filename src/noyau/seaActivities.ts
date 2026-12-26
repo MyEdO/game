@@ -1,6 +1,6 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -9,7 +9,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
+import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -82,11 +82,11 @@ export function activitesDuNavireEnResolution(pending: PendingSeaActivities | nu
   return pending?.file !== undefined || pending?.opportunityQueue !== undefined;
 }
 
-/** Les bourses du groupe, en CO, moins ce qu'y engagent déjà les choix de la semaine des héros autres que `pid` : leurs
+/** Les bourses des porteurs du groupe (`porteursDeLaCotisation`), en CO, moins ce qu'y engagent déjà les choix de la semaine des héros autres que `pid` : leurs
  *  mises (MDG 15 l.276) et leurs planques (l.292). PUR. */
-function boursesLibres(s: Pick<Jeu, 'party' | 'pendingSeaActivities'>, pid: string): number {
+function boursesLibres(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, pid: string): number {
   const engage = Object.entries(s.pendingSeaActivities?.picks ?? {}).reduce((n, [id, p]) => (id === pid || !p ? n : n + (p.investGold ?? 0) + (p.stashGold ?? 0)), 0);
-  return Math.floor(toBrass(totalDesBourses(s.party)) / PA_PER_CO) - engage;
+  return Math.floor(toBrass(totalDesBourses(porteursDeLaCotisation(s))) / PA_PER_CO) - engage;
 }
 
 /** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 15 l.276) : l'Enc libre non surchargé du navire
@@ -97,7 +97,7 @@ export function plafondDeMiseDOpportunite(s: CarrierStateSlice & Pick<Jeu, 'pend
 
 /** Plafond de la planque de Cartographie du héros `hero`, en CO (MDG 15 l.292) : sa bourse, bornée par les bourses du
  *  groupe que les autres choix de la semaine laissent libres. PUR. */
-export function plafondDePlanque(s: Pick<Jeu, 'party' | 'pendingSeaActivities'>, hero: Combatant): number {
+export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, hero: Combatant): number {
   return Math.max(0, Math.min(Math.floor(toBrass(bourseOf(hero)) / PA_PER_CO), boursesLibres(s, hero.id)));
 }
 
@@ -123,7 +123,7 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
 export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   if (def.resolver === 'crewTraining' || def.resolver === 'shipMaintenance') return undefined;
   const test = seaActivityTest(def, cat);
-  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def)!.refus;
+  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def, {}, cat)!.refus;
   return refus;
 }
 
@@ -165,7 +165,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
  *  ce résolveur au catalogue livré. Ses tests posent une Activité 'mer' dérivée d'une entrée réelle au
  *  catalogue par le seam `setDataset` (`activiteMer.testkit.ts`). */
 export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: ActivityDef): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def)!;
+  const spec = travelActivitySpec(hero, def, {}, get().catalogue)!;
   if (spec.target == null) {
     const { applique } = appliquerIssueActivite(get, set, hero, def, spec, null);
     set({ party: [...get().party] });
@@ -383,7 +383,7 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
 }
 
 function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): RaisonDuRefus | undefined {
-  const spec = travelActivitySpec(hero, def);
+  const spec = travelActivitySpec(hero, def, { contexte: 'reparation' }, cat);
   return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? { motif: 'entretienIndisponible' } : undefined);
 }
 
@@ -458,13 +458,13 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods }, get().catalogue);
+  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods, contexte: 'reparation' }, get().catalogue);
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
   return monoStep({
-    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN,
+    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN, contexte: 'reparation',
     label: composeRollLabel(hero, label, spec.test, get().catalogue),
     difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
     ligne: { test: spec.test, surLaCible: spec.mods },
@@ -678,7 +678,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   }
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, { motif: 'testDeReparationManque' });
   const skill = step.teste?.skill;
-  if (skill && !peutTenter(hero, { skill }, get().catalogue)) {
+  if (skill && !peutTenter(hero, { skill, contexte: 'reparation' }, get().catalogue)) {
     return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {
@@ -713,7 +713,7 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        applique.push(...appliquerLesOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
+        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const debits = soloPayer(hero.id, fromBrass(stashBrass));
@@ -732,7 +732,7 @@ export const TABLES = {
     'merActiviteGenerique': (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def) : null;
+      const spec = def ? travelActivitySpec(hero, def, {}, get().catalogue) : null;
       if (!def || !spec) return;
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });

@@ -28,7 +28,7 @@ function spellData(over: Partial<SpellData> = {}): SpellData {
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
@@ -60,7 +60,7 @@ describe('GOLDEN parité Lot 2 — gardes RAW/psychologie (forcées, hors scorin
   it('vivier perçu vide mais adversaires existants → anti-immobilisme (move vers le plus proche)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 3 });
     const h = mk('h', 'heros', { x: 5, y: 12 });
-    const a = chooseEnemyAction(input(e, [h], { perceived: new Set() }));
+    const a = chooseEnemyAction(input(e, [h], { perceived: () => new Set() }));
     expect(a.kind).toBe('deplacement');
     expect(tidOf(a)).toBe('h');
   });

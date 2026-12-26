@@ -81,7 +81,7 @@ describe('le document de la version 4', () => {
     const mes = chargerMesPnj();
     expect([pions(mes.rencontres), chargerLePnjEnCours()]).toEqual([[['Pont', [['Otto', 'ennemi']]]], { pnj: { entite: OTTO }, refus: [] }]);
     expect([CLE_DU_STOCKAGE_V4, CLE_DU_PNJ_EN_COURS_V4].map((k) => localStorage.getItem(k))).toEqual([null, null]);
-    expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([5, 5]);
+    expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([6, 6]);
     expect(chargerMesPnj()).toEqual(mes);
   });
 });

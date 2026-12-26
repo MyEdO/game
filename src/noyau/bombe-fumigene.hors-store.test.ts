@@ -8,7 +8,7 @@ import type { BattleState } from './etat';
 import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { smokeOf } from './monde/combatGeometry';
+import { voileDuLieu } from './meteoDuLieu';
 import { losClear } from './monde/lineOfSight';
 import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
@@ -20,6 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -112,14 +113,14 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, desDe(deMin), 6, undefined, [], undefined, 1, false, undefined, false, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, desDe(deMin), 6, undefined, [], undefined, 1, false, undefined, { deFace: false }, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
   const off = bus.on(EVT.ANIM_AOE, (d) => { zones.push(d); });
   try {
-    applyAttackResult(banc.getState, banc.setState, h, e, w, res);
+    applyAttackResult(banc.getState, banc.setState, h, e, w, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 20, poseLaDuree);
   } finally { off(); }
   return { zones, avant };
@@ -143,7 +144,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(z.tiles).not.toContainEqual({ x: 5, y: 7 });
     expect(zones).toEqual([expect.objectContaining({ de: 'h1', centre: { x: 8, y: 7 }, rendu: 'souffle-de-fumee' })]);
     // Un tir qui traverse le nuage n'a plus de Ligne de Vue.
-    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, smokeOf(bataille()))).toBe(false);
+    expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, voileDuLieu(banc.getState(), null))).toBe(false);
   });
 
   it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {

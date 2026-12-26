@@ -23,11 +23,12 @@ poserLeDataset('props', (livre) => [...livre, ARBRE, SANS_POIDS, REPERE, CHARIOT
 
 const lisiere = (id: string, densite: number, bandes = [{ min: 1, max: 3, densite, decors: [{ decor: { id: ARBRE.id }, poids: 1 }, { decor: { id: SANS_POIDS.id }, poids: 0 }] }]) =>
   ({ id: idDeFixtureSousCatalogue('lisiere', id, undefined, VIDE), type: 'lisieres' as const, label: id, bords: ['nord' as const, 'ouest' as const], bandes });
-/** Une lisière pleine, une à demi, et une de deux bandes (la plus loin d'un autre décor), toutes au nord et à l'ouest. */
+/** Une lisière pleine, une à demi, une de deux bandes (la plus loin d'un autre décor) et une de deux décors pesés, toutes au nord et à l'ouest. */
 const PLEINE = lisiere('lisiere-pleine', 1);
 const DEMIE = lisiere('lisiere-demie', 0.5);
 const BANDES = lisiere('lisiere-en-bandes', 1, [{ min: 3, max: 3, densite: 1, decors: [{ decor: { id: REPERE.id }, poids: 1 }] }, { min: 1, max: 1, densite: 1, decors: [{ decor: { id: ARBRE.id }, poids: 1 }] }]);
-poserLeDataset('lisieres', (livre) => [...livre, PLEINE, DEMIE, BANDES]);
+const MELEE = lisiere('lisiere-melee', 1, [{ min: 1, max: 3, densite: 1, decors: [{ decor: { id: SANS_POIDS.id }, poids: 0 }, { decor: { id: ARBRE.id }, poids: 1 }, { decor: { id: REPERE.id }, poids: 1 }] }]);
+poserLeDataset('lisieres', (livre) => [...livre, PLEINE, DEMIE, BANDES, MELEE]);
 
 /** Une arène de 6 × 4 cases, le départ du groupe en (2, 3). */
 const ARENE = arena({ id: 'arene-de-la-lisiere', label: 'Arène', w: 6, h: 4, heroStart: { x: 2, y: 3 } });
@@ -107,6 +108,10 @@ describe('la scène en jeu sème sa lisière (#6459)', () => {
     const prises = new Set(semes(s).map((e) => cle(e.pos)));
     for (const c of ['0,0', '1,0', '0,1', '1,1']) expect(prises.has(c), c).toBe(false);
     expect(prises.has('2,0')).toBe(true);
+  });
+
+  it('tire chaque décor de la bande à son poids', () => {
+    expect(new Set(semes(sceneEnJeu(entouree(MELEE))).map((e) => e.decor?.id))).toEqual(new Set([ARBRE.id, REPERE.id]));
   });
 
   it('sème à graine de la scène : la même pour la même scène, une autre pour une autre', () => {

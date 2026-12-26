@@ -4,7 +4,7 @@
 
 Comme les Personnages, les bateaux ont des Caractéristiques qui décrivent leurs capacités. Ils peuvent également posséder des Traits pour leur donner des aptitudes spéciales. Les fiches plus loin dans ce chapitre sont celles de bateaux typiques de la catégorie concernée. Gardez à l'esprit qu'il existe rarement deux bateaux identiques : leurs Caractéristiques varient en fonction de leur état d'usure, de leur qualité de construction, de leur aménagement et de leur style. Le profil d'un bateau est formulé comme suit :
 
-| Nom du navire | Coût | Équipage | Voiles | Avirons | Man | Taille | E | B | Contenanc<br>e | Traits et     |
+| Nom du navire | Coût | Équipage | Voiles | Avirons | Man | Taille | E | B | Contenance | Traits et     |
 |---------------|------|----------|--------|---------|-----|--------|---|---|----------------|---------------|
 |               |      |          | M (É)  | M (É)   |     |        |   |   |                | Améliorations |
 
@@ -22,7 +22,9 @@ Le nombre de membres d'équipage que le navire peut porter sans problème de pla
 
 Un membre d'équipage occupe aussi davantage d'espace d'Équipage ou de Contenance en fonction de sa Taille. Le tableau qui suit indique la quantité approximative d'espace que prend un Personnage sur un bateau :
 
-| Taille      | Espaces d'équipage<br>occ<br>upés | Enc |  |
+#### **CARRURE DE L'ÉQUIPAGE**
+
+| Taille      | Espaces d'équipage<br>occupés | Enc |  |
 |-------------|-----------------------------------|-----|--|
 | Minuscule   | –                                 | –   |  |
 | Très Petite | 0,25                              | 1   |  |
@@ -255,7 +257,7 @@ Un bateau propulsé par ses Voiles doté d'un Clinfoc utilise le tableau d'Effet
 
 | EFFET DU VENT (CLINFOC) |                    |                           |                    |  |  |
 |-------------------------|--------------------|---------------------------|--------------------|--|--|
-| Résultat<br>du d10      | Vent arr<br>ière   | Vent latéral              | Vent de face       |  |  |
+| Résultat<br>du d10      | Vent arrière   | Vent latéral              | Vent de face       |  |  |
 | Calme plat              | Encalminé          | Encalminé                 | Encalminé          |  |  |
 | Légère brise            | +10 %              | +0 %                      | –10 %              |  |  |
 | Brise fraîche           | +25 %              | Virement de<br>bord +25 % | –25 %              |  |  |
@@ -423,7 +425,7 @@ Un pierrier est l'équivalent d'un tromblon en plus grand. En raison de son poid
 | Balles et poudre<br>pour 1 tir            | 2/2  | 0   | Commune       | Comme l'arme                       | +1       | Empaleuse, Perforante, Tir de zone 3 |
 | Petites munitions et<br>poudre pour 1 tir | 2/2  | 0   | Commune       | Comme l'arme                       | –        | Tir de zone 6                        |
 
-#### \* Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.
+\* Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.
 
 # **Placement des canons sur le pont**
 

@@ -213,7 +213,7 @@ func _scenes(dossier: String) -> Array:
 
 
 func _recetter_la_vue(zones: Array[Zone], vue: Dictionary) -> void:
-	for source in vue.zones:
+	for source in vue.zones.keys().filter(func(cle: String) -> bool: return Noyau.SOURCES.has(cle)):
 		_verifier(_zone_de(zones, source) != null, "%s : la source %s n'a pas de zone" % [vue.nom, source])
 	Zone.montrer_toutes(zones, vue.zones)
 	zones = zones.filter(func(zone: Zone) -> bool: return _journal.visible or not _journal.is_ancestor_of(zone))
@@ -279,7 +279,7 @@ func _dessines(zone: Zone) -> Array:
 
 
 ## Chaque texte lisible sous `noeud` (`_lisible`) : le titre de son onglet, étiquettes, boutons, champs, chaque entrée
-## d'une liste déroulante, et la bulle de chaque contrôle.
+## d'une liste déroulante, la bulle de chaque contrôle et le nom qu'un lecteur d'écran en lit.
 func _textes(noeud: Node) -> Array:
 	var textes := []
 	if noeud.get_parent() is TabContainer:
@@ -296,6 +296,8 @@ func _textes(noeud: Node) -> Array:
 			textes.append_array((n as Plan).noms_lisibles())
 		if (n as Control).tooltip_text != "":
 			textes.append((n as Control).tooltip_text)
+		if (n as Control).accessibility_name != "":
+			textes.append((n as Control).accessibility_name)
 		if n is OptionButton:
 			for i in (n as OptionButton).item_count:
 				textes.append((n as OptionButton).get_item_text(i))

@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
@@ -9,6 +10,7 @@ import { parseProject } from '../../../src/noyau/worldMap';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { caracDeProfil } from '../../../src/engine/characteristics';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +46,7 @@ function ecartsAuCombatant(ou: string, preset: PresetLivre, c: Combatant): strin
 describe('presets des projets livrés — chaque profil se retrouve au Combatant spawné (#680)', () => {
   const projets = listerProjetsLivres().map((rel) => ({
     rel,
-    narratif: parseProject(lireProjetLivre(rel)).narratif,
+    narratif: parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).narratif,
   }));
 
   it('résolu, spawné sans lever, caractéristiques / M / B / Corruption du profil portés par le Combatant', () => {
@@ -61,7 +63,7 @@ describe('presets des projets livrés — chaque profil se retrouve au Combatant
         }
         let c: Combatant;
         try {
-          c = creatureToCombatant(r.creature, preset.id, { x: 0, y: 0 });
+          c = creatureToCombatant(r.creature, preset.id, sourceDeLaGraine, { x: 0, y: 0 });
         } catch (e) {
           fautes.push(`${ou} : creatureToCombatant lève (${String(e)})`);
           continue;
@@ -78,7 +80,7 @@ describe('presets des projets livrés — chaque profil se retrouve au Combatant
     const [{ narratif }] = projets.filter((p) => p.narratif.presetsPnj.some((x) => x.profil?.char && x.profil.corruption !== undefined));
     banc.setState({ campaignNarratif: narratif });
     const preset = narratif.presetsPnj.find((x) => x.profil?.char && x.profil.corruption !== undefined)!;
-    const c = creatureToCombatant(resolvePresetCreature(preset.id, presetPnjById)!.creature, preset.id, { x: 0, y: 0 });
+    const c = creatureToCombatant(resolvePresetCreature(preset.id, presetPnjById)!.creature, preset.id, sourceDeLaGraine, { x: 0, y: 0 });
     const [cle, v] = Object.entries(preset.profil!.char!).find(([, x]) => typeof x === 'number')! as [string, number];
     const altere: PresetLivre = { ...preset, profil: { ...preset.profil, char: { ...preset.profil!.char, [cle]: v + 1 }, corruption: preset.profil!.corruption! + 1 } };
     expect(ecartsAuCombatant(preset.id, preset, c), 'le profil réel ne diverge pas').toEqual([]);

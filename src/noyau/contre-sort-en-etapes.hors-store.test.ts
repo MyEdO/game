@@ -70,7 +70,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
   ],
   'traits.json': [
     { id: INCANTATION_PAR_L_ENDURANCE, type: 'traits', label: 'Incantation par l’Endurance de test',
-      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance' } },
+      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance', castingSkill: { id: 'langue', spec: 'magick' } } },
     { id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 },
       capabilities: { spellcaster: true } },
   ],
@@ -706,7 +706,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
     const stop = banc.subscribe((s) => { for (const st of s.pendingCascade?.participants ?? []) etapes.add(`${st.kind}:${st.actorId ?? ''}`); });
     return { etapes, stop };
   }
-  const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id);
+  const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id, null);
 
   it('a — lanceur ennemi, candidate tenue : déclaration puis rangée à l’humaine, l’hôte qui reprend est le moment partagé, puis le tour reprend', () => {
     tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible'), pose(lanceur('h', 'heros', 20, 0), 'h')]);

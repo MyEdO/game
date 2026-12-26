@@ -6,6 +6,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
+import { constaterAuLieu } from './humeurDesLieux';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -15,6 +16,7 @@ import type { FaitDuTour } from '../engine/journal';
 import type { TestDe } from '../engine/ruleRefs';
 import type { TravelMode } from '../engine/travel';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
+import { cargoTotalEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsAPrix, valeurDeLObjet } from '../engine/items';
 import { toBrass } from '../engine/money';
@@ -31,8 +33,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { issueOpposee } from './cascade';
+import { faitsDeCargaison } from './carriers';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
-import { designeLaCompagnie, effectifDeLaCompagnie, membresDebout } from './compagnies';
+import { designeLaCompagnie, effectifDeLaCompagnie, membresDebout, vueDeLaCompagnie } from './compagnies';
+import { ballotsDe, livraisonsDe } from './convoi';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, monoStep, openSequence, type GroupeDuTest } from './rollSeam';
@@ -140,10 +144,12 @@ function butinDe(s: Jeu & CatalogueDeLaPartie, proie: IdDeCompagnie, objets: num
     .map(({ h, i }) => ({ de: h.id, lot: lotDeLObjet(h.items ?? [], i.uid) }));
 }
 
-/** La compagnie `bande` détrousse la compagnie `proie` : sa bourse et `objets` objets (`butinDe`) passent à qui mène la
+/** La compagnie `bande` détrousse la compagnie `proie` sur la route `route`, dont les deux lieux s'en ressentent (constat `detrousse`) : sa bourse et `objets` objets (`butinDe`) passent à qui mène la
  *  menace, qui en répond selon leur valeur (`TABLE_DU_DETROUSSEMENT`). DSLF 099 l.13-19 ; DSLF 091 l.59-61 ; MyEdO/game#7467 */
-export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie, objets: number): void {
+export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie, route: IdDeRoute, objets: number): void {
   const s = get();
+  const { a, b } = garanti(s.worldMap!.routes.find((r) => r.id === route), route, 'route du détroussement');
+  for (const { id } of [a, b]) constaterAuLieu(get, set, id, 'detrousse');
   const cat = catalogueDu(s);
   const membres = membresDebout(s, bande);
   const meneur = membreAuTest(membres, { skill: testDeRegle('detroussement', 'menacer', cat).skill }, 'meilleur', cat);
@@ -154,6 +160,23 @@ export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: Id
   set(patch);
   s.ecrireAuJournal(faits);
   s.ecrireAuJournal(jouerLaRangee(get, set, findTableEntry(findEffectTableById(TABLE_DU_DETROUSSEMENT, cat).entries, Math.max(1, valeur)), membresDebout(get(), bande).filter((h) => h.id === meneur.id), { referent: meneur.id }));
+}
+
+/** La bande `bande`, victorieuse, prend la cargaison de la compagnie `proie`, morts compris : ses ballots à livrer
+ *  (`ballotsDe`) et ce qui porte ses lots, chargé, passent à son premier membre debout. Valeur maison. MyEdO/game#7625 */
+export function prendreLaCargaison(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie): void {
+  const s = get();
+  const [meneur] = membresDebout(s, bande);
+  if (!meneur) return;
+  const victimes = effectifDeLaCompagnie(s, proie);
+  const livraisons = livraisonsDe(s, proie);
+  const source = { entite: { kind: 'regle' as const, id: 'detroussement' } };
+  const { patch, faits } = patchDuTransfert(s, victimes.flatMap((h) => ballotsDe(h, livraisons).map((i) => ({ de: h.id, lot: lotDeLObjet(h.items ?? [], i.uid), vers: meneur.id }))), catalogueDu(s), source);
+  const chargees = s.possessions.filter((p) => p.cargo?.length && victimes.some((h) => h.id === p.ownerId));
+  set(patch);
+  set((etat: Jeu) => ({ possessions: etat.possessions.map((p) => (chargees.some((c) => c.uid === p.uid) ? { ...p, ownerId: meneur.id } : p)) }));
+  s.ecrireAuJournal(faits);
+  s.ecrireAuJournal(chargees.flatMap((p) => faitsDeCargaison(vueDeLaCompagnie(get(), bande), p.uid, p.cargo!.map(({ cargoId, enc }) => ({ cargoId, enc })), cargoTotalEnc(p.cargo!), source)));
 }
 
 /** Chaque membre debout de la proie `proie`, tenue par un siège et menacée avec succès au DR net `net`, a Peur du meneur `meneur`, sauf immunité (`isPsychImmune`, `psychImmuneToFrom`), au début du combat
@@ -180,7 +203,7 @@ export function jugerLEmbuscade(get: Get, set: SetFn, step: CascadeStep, ctx: Pa
   if (acte.acte === 'sommation') {
     if (step.chosen !== 'ceder') return { insert: etapesDeLaMenace(get(), acte) };
     journaliser(get, acte, 'detroussement');
-    return void detrousser(get, set, acte.bande, acte.proie, 0);
+    return void detrousser(get, set, acte.bande, acte.proie, acte.route, 0);
   }
   const paire = ctx.steps[ctx.index - 1];
   const premier = paire?.meta?.embuscade;
@@ -196,7 +219,7 @@ export function jugerLEmbuscade(get: Get, set: SetFn, step: CascadeStep, ctx: Pa
   if (acte.acte === 'barrage') return gagne ? { insert: etapesDeLArret(s, acte) } : void journaliser(get, acte, 'evitee');
   if (gagne && !estTenueParUnSiege(s, acte.proie)) {
     journaliser(get, acte, 'detroussement');
-    return void detrousser(get, set, acte.bande, acte.proie, Math.max(0, netSL - 1));
+    return void detrousser(get, set, acte.bande, acte.proie, acte.route, Math.max(0, netSL - 1));
   }
   journaliser(get, acte, 'combat');
   if (gagne) effrayer(get, set, acte.proie, garanti(membresDebout(s, acte.bande).find((h) => h.id === paire.actorId), paire.id, 'meneur de la menace'), netSL);

@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
  * RÉELLE — jamais une liste recopiée, jamais un cardinal écrit à la main.
@@ -15,7 +15,7 @@ import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
  *
  * La PORTE MALADIE (`rendreMalade` → `nuitDuMalade`) y vit aussi : un nœud de cycle (`onTick.test` d'un
  * symptôme, `dailyTest.test` d'une maladie) se joue par l'ENTRETIEN réel de la nuit (étape `maladie-test-quotidien`,
- * `engine/disease.ts` `tickDisease` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
+ * `engine/disease.ts` `journeeDesMaladies` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -25,7 +25,6 @@ import { fileURLToPath } from 'node:url';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
-import { tickDisease } from '../engine/disease';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
@@ -62,7 +61,12 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'mutations.json': 'mutation',
   'regles.json': 'regle',
   'gods.json': 'dieu',
+  'jauges.json': 'jauge',
+  'reglesOptionnelles.json': 'regleOptionnelle',
 };
+
+/** NATURE de source des familles dont chaque RANGÉE est l'entité porteuse de ses `FlowTest`. */
+const KIND_DE_RANGEE_PAR_FICHIER: Record<string, EffectSourceKind> = { 'mass-battle.json': 'aleaDeBataille' };
 
 export interface Noeud {
   /** Fichier de `src/data` qui porte l'entrée (nom nu, ex. `symptoms.json`). */
@@ -104,20 +108,21 @@ export function noeudsDeTest(): Noeud[] {
       const id = (lue as { id?: string })?.id;
       if (!id) continue;
       const entree = entreeJouee(fichier, lue);
-      const walk = (n: unknown, chemin: string): void => {
-        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
+      const walk = (n: unknown, chemin: string, porteur: string): void => {
+        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`, porteur)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
+        const rangee = typeof brut.id === 'string' && 'label' in brut ? brut.id : porteur;
         const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
-          const kind = KIND_PAR_FICHIER[fichier];
-          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id } } : {}) });
+          const kind = KIND_PAR_FICHIER[fichier] ?? KIND_DE_RANGEE_PAR_FICHIER[fichier];
+          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id: KIND_PAR_FICHIER[fichier] ? id : rangee } } : {}) });
         }
-        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`);
+        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`, rangee);
       };
-      walk(entree, '');
+      walk(entree, '', id);
     }
   }
   return out;
@@ -146,7 +151,7 @@ export function decorHorsCombat(): Partial<Jeu> {
   const gameTime = 480;
   return {
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
-    pendingTest: null, pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
+    pendingTest: null, pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [],
   };
 }
@@ -175,10 +180,11 @@ export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; 
 export function rendreMalade(c: Combatant, n: Noeud): Combatant {
   const porte = porteDeMaladie(n);
   if (!porte) throw new Error(`${n.fichier} ${n.entryId}${n.chemin} : pas un nœud de maladie`);
-  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 0 });
+  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 'instant' });
   if (!dz) throw new Error(`maladie « ${porte.maladie} » inconnue de la base`);
   const h: Combatant = { ...structuredClone(c), diseases: [...(c.diseases ?? []), dz] };
   for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, auxDes(battleRng()), () => {});
+  delete dz.vecueJusqua;
   return h;
 }
 

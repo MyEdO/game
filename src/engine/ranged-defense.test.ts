@@ -90,11 +90,11 @@ describe('resolveRanged — tir DÉFENDU = Test OPPOSÉ (cœur combineOpposed pa
   const bw: Weapon = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [] } as unknown as Weapon;
 
   it('sans défense → résolution NON opposée (aucun defenderDetail)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, undefined, undefined, 2, undefined, undefined, false);
+    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeUndefined();
   });
   it('avec défense (esquive) → Test OPPOSÉ (defenderDetail présent)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, false);
+    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeDefined();
   });
 });

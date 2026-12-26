@@ -18,6 +18,7 @@ import { jetPourToucherDe } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [] } as unknown as Weapon;
 const QUATRE = catalogueDuBanc(SANS_DEROUTE);
@@ -51,7 +52,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
+  resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }
@@ -106,7 +107,7 @@ describe('Salve, Localisation tirée (AA 10 l.275) : le Test de l’Incident au 
     const aide = coiffe('aide', 5, 'coiffe-de-mailles', cat);
     monter(chef, aide);
     banc.setState({ scene: null });
-    chef.mannedPoste = { crewIds: ['chef', 'aide'] } as never;
+    chef.mannedPoste = { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never;
     const piece = { ...ARC, label: 'Pièce', subType: 'ingenierie', qualities: [{ id: 'salve', value: 9 }, { id: 'arme-d-equipe', value: 3 }], chambered: 5 } as unknown as Weapon;
     applyOups(banc.getState, banc.setState, chef, piece, cat === QUATRE
       ? { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: jetDuTest, kind: 'misfire', label: 'Incident', explosion: { dr: jetDuTest % 10 } }

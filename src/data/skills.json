@@ -62,6 +62,15 @@
           "page": 34,
           "note": "EDOC 08 l.161"
         }
+      },
+      {
+        "id": "poesie",
+        "label": "Poésie",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 66,
+          "note": "HEPG 28 l.29"
+        }
       }
     ],
     "descRef": {
@@ -144,6 +153,13 @@
     "label": "Charme",
     "characteristic": "sociabilite",
     "acces": "base",
+    "combatSubstitute": {
+      "role": "defense",
+      "gate": "sensible",
+      "joueLAction": {
+        "id": "charmer"
+      }
+    },
     "specs": [],
     "descRef": {
       "book": "livre-de-base",
@@ -170,7 +186,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 119
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "charm-fel-basic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b02629e566b50ab6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 111,
+          "note": "CRB 020 l.87-89"
+        },
+        "combatSubstitute": null
+      }
+    ]
   },
   {
     "id": "chevaucher",
@@ -269,6 +312,25 @@
           "note": "TNP 12 l.5"
         },
         "pool": false
+      },
+      {
+        "id": "manticore",
+        "label": "Manticore",
+        "source": {
+          "book": "salzenmund",
+          "page": 111,
+          "note": "Salzenmund 56 l.61"
+        },
+        "pool": false
+      },
+      {
+        "id": "sang-froid",
+        "label": "Sang-froid",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 53,
+          "note": "TOS 17 l.107"
+        }
       }
     ],
     "descRef": {
@@ -635,7 +697,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 152,
-          "note": "MDG 16 l.401"
+          "note": "MDG 16 l.403"
         },
         "pool": false
       },
@@ -1264,6 +1326,26 @@
             "quote": "Langue (Langue obscure)"
           }
         ]
+      },
+      {
+        "id": "sylvanien",
+        "label": "Sylvanien",
+        "source": {
+          "book": "sylvania",
+          "page": 15,
+          "note": "SYL 07 l.147"
+        },
+        "pool": false
+      },
+      {
+        "id": "hattennaff",
+        "label": "Hattennaff",
+        "source": {
+          "book": "sylvania",
+          "page": 80,
+          "note": "SYL 40 l.31"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2097,7 +2179,7 @@
         "source": {
           "book": "aux-armes",
           "page": 18,
-          "note": "AA 02 l.469"
+          "note": "AA 02 l.471"
         }
       },
       {
@@ -2517,7 +2599,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.358"
+          "note": "MDG 16 l.360"
         },
         "pool": false
       },
@@ -2527,7 +2609,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 149,
-          "note": "MDG 16 l.301"
+          "note": "MDG 16 l.303"
         },
         "pool": false
       },
@@ -2537,7 +2619,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 155,
-          "note": "MDG 16 l.460"
+          "note": "MDG 16 l.462"
         },
         "pool": false
       },
@@ -2788,8 +2870,81 @@
         "source": {
           "book": "guide-des-nains",
           "page": 80,
-          "note": "DPG 21 l.11"
-        }
+          "note": "DPG 21 l.5, l.11"
+        },
+        "races": [
+          "nain"
+        ]
+      },
+      {
+        "id": "sylvanie",
+        "label": "Sylvanie",
+        "source": {
+          "book": "sylvania",
+          "page": 15,
+          "note": "SYL 07 l.147"
+        },
+        "pool": false
+      },
+      {
+        "id": "bylorak",
+        "label": "Bylorak",
+        "source": {
+          "book": "sylvania",
+          "page": 88,
+          "note": "SYL 46 l.33"
+        },
+        "pool": false
+      },
+      {
+        "id": "drakenhof",
+        "label": "Drakenhof",
+        "source": {
+          "book": "sylvania",
+          "page": 84,
+          "note": "SYL 44 l.25"
+        },
+        "pool": false
+      },
+      {
+        "id": "marais",
+        "label": "Marais",
+        "source": {
+          "book": "sylvania",
+          "page": 82,
+          "note": "SYL 42 l.27"
+        },
+        "pool": false
+      },
+      {
+        "id": "stirland",
+        "label": "Stirland",
+        "source": {
+          "book": "sylvania",
+          "page": 13,
+          "note": "SYL 07 l.73"
+        },
+        "pool": false
+      },
+      {
+        "id": "vampires",
+        "label": "Vampires",
+        "source": {
+          "book": "sylvania",
+          "page": 14,
+          "note": "SYL 07 l.109"
+        },
+        "pool": false
+      },
+      {
+        "id": "khaine",
+        "label": "Khaine",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.319"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2935,7 +3090,7 @@
         "source": {
           "book": "aux-armes",
           "page": 32,
-          "note": "AA 03 l.266"
+          "note": "AA 03 l.268"
         }
       },
       {
@@ -2944,7 +3099,7 @@
         "source": {
           "book": "aux-armes",
           "page": 34,
-          "note": "AA 03 l.344"
+          "note": "AA 03 l.346"
         }
       },
       {
@@ -2953,7 +3108,7 @@
         "source": {
           "book": "aux-armes",
           "page": 36,
-          "note": "AA 03 l.426"
+          "note": "AA 03 l.428"
         }
       },
       {
@@ -3010,6 +3165,34 @@
           "note": "EER 098 l.57"
         },
         "pool": false
+      },
+      {
+        "id": "guerriers-fantomes",
+        "label": "Guerriers fantômes",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 70,
+          "note": "HEPG 31 l.27"
+        }
+      },
+      {
+        "id": "autarii",
+        "label": "Autarii",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 54,
+          "note": "TOS 17 l.185"
+        },
+        "pool": false
+      },
+      {
+        "id": "confrerie-de-grimnir",
+        "label": "Confrérie de Grimnir",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 60,
+          "note": "DPG 20 l.247"
+        }
       }
     ],
     "descRef": {
@@ -3181,7 +3364,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.88"
+          "note": "MDG 12 l.90"
         }
       },
       {
@@ -3190,7 +3373,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.95"
+          "note": "MDG 12 l.97"
         },
         "pool": false
       },
@@ -3200,7 +3383,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.96"
+          "note": "MDG 12 l.98"
         }
       },
       {
@@ -3209,7 +3392,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.98"
+          "note": "MDG 12 l.100"
         }
       },
       {
@@ -3218,7 +3401,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.99"
+          "note": "MDG 12 l.101"
         }
       },
       {
@@ -3227,7 +3410,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.101"
+          "note": "MDG 12 l.103"
         }
       },
       {
@@ -3236,7 +3419,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.102"
+          "note": "MDG 12 l.104"
         }
       },
       {
@@ -3245,7 +3428,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.103"
+          "note": "MDG 12 l.105"
         }
       },
       {
@@ -3328,6 +3511,116 @@
           "note": "DPG 30 l.37"
         },
         "pool": false
+      },
+      {
+        "id": "faucon-sanglant",
+        "label": "Faucon sanglant",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-faucon",
+        "label": "Navire-faucon",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-epervier",
+        "label": "Navire-épervier",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-aigle",
+        "label": "Navire-aigle",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 40,
+          "note": "HEPG 11 l.40"
+        },
+        "pool": false
+      },
+      {
+        "id": "albatros",
+        "label": "Albatros",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.7"
+        },
+        "pool": false
+      },
+      {
+        "id": "aigle-royal",
+        "label": "Aigle royal",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.8"
+        },
+        "pool": false
+      },
+      {
+        "id": "torda",
+        "label": "Torda",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.9"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-corbeau",
+        "label": "Navire corbeau",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+        },
+        "pool": false
+      },
+      {
+        "id": "barque-tempete",
+        "label": "Barque-tempête",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "soute-epave",
+        "label": "Soute-épave",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+        },
+        "pool": false
+      },
+      {
+        "id": "fleau-des-marees",
+        "label": "Fléau des marées",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.19-21 ; TOS 24 l.39"
+        },
+        "pool": false
       }
     ],
     "specsSoeursDeBase": true,
@@ -3374,7 +3667,13 @@
       "book": "vents-de-la-magie",
       "page": 44,
       "note": "VDM 03 « AUGURE (INT) »"
-    }
+    },
+    "incompatible": [
+      {
+        "id": "psychometrie",
+        "type": "skill"
+      }
+    ]
   },
   {
     "id": "psychometrie",
@@ -3399,7 +3698,59 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 « PSYCHOMÉTRIE (INT) »"
-    }
+      "note": "VDM 03 l.585, l.611"
+    },
+    "races": [
+      "humain"
+    ],
+    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 05 l.484) ; valeur maison, MyEdO/game#7842",
+    "carrieresPrealables": [
+      "mystique",
+      "sorcier-de-village",
+      "nonne",
+      "pretre",
+      "devin",
+      "pretre-guerrier",
+      "sorcier-dissident",
+      "sorcier"
+    ],
+    "contreUnTalentAleatoire": 5,
+    "incompatible": [
+      {
+        "id": "augure",
+        "type": "skill"
+      }
+    ]
+  },
+  {
+    "id": "forgeage-de-runes",
+    "type": "skills",
+    "label": "Forgeage de runes",
+    "characteristic": "dexterite",
+    "acces": "avancee",
+    "specs": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dex-advanced",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "966485d2a69760ad"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.19-25"
+    },
+    "races": [
+      "nain"
+    ],
+    "secretDuMetier": true
   }
 ]

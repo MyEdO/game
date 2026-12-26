@@ -20,6 +20,7 @@ import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.tes
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
 import type { CascadeStep } from '../pendings';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -48,11 +49,11 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     cavalier.weapons = [EPEE];
     cavalier.talents = [];
     cavalier.fate = destin;
-    const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, undefined, cat);
+    const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, sourceDeLaGraine, undefined, cat);
     monture.kind = 'heros';
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'dresse-guerre' }, ...(choc ? [{ id: 'dresse-cavalerie-de-choc' }] : [])];
     const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, kind: Combatant['kind'] = 'ennemi') => {
-      const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, undefined, cat);
+      const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, sourceDeLaGraine, undefined, cat);
       c.kind = kind;
       c.size = size;
       c.traits = [{ id: 'taille', arg: size }];
@@ -108,7 +109,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   const porter = (id: string, cases: number) => {
     for (let m = 1; m < 20; m++) {
       vif('monture').movement = m;
-      if (budgetDeCharge(banc.getState().battle!, vif(id), echelleDe(banc.getState().scene), cat) >= cases) return budgetDeCharge(banc.getState().battle!, vif(id), echelleDe(banc.getState().scene), cat);
+      if (budgetDeCharge(banc.getState().battle!, vif(id), null, echelleDe(banc.getState().scene), cat) >= cases) return budgetDeCharge(banc.getState().battle!, vif(id), null, echelleDe(banc.getState().scene), cat);
     }
     throw new Error('aucun Mouvement ne porte si loin');
   };
@@ -121,6 +122,23 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(frappe).toMatchObject({ attackerId: id, targetId: 'cible', fromCharge: true });
     expect(vif(id)).toMatchObject({ pos: { x: 9, y: 8 }, chargedThisTurn: true });
     expect(vif('monture').pos).toMatchObject({ x: 9, y: 8 });
+  });
+
+  it.each<[string, string, [number, boolean, number]]>([['héros', 'renoncer', [1, false, 0]], ['héros', 'persister', [1, true, 2]], ['machine', '', [0, false, 0]]])('renverser une protégée est l’acte du cavalier : %s, %s (LDB 40 l.25-31)', (qui, choix, attendu) => {
+    const id = charge();
+    vif(id).talents = [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never;
+    vif('a').groups = ['nain'];
+    rate('a');
+    const portes = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'infraction').length;
+    if (qui === 'machine') {
+      const { battle, party } = banc.getState();
+      for (const c of battle!.combatants) c.kind = c.kind === 'heros' ? 'ennemi' : 'heros';
+      banc.setState({ party: battle!.combatants.filter((c) => c.kind === 'heros' && !party.includes(c)) });
+      expect(ouvrirLaChargeDeChoc(banc.getState, banc.setState, vif(id), vif('cible'), Array.from({ length: 6 }, (_, i) => ({ x: 4 + i, y: 8 })), {} as never)).toBe(true);
+    } else cliquer();
+    const etapes = jouer((e) => (e.kind === 'infraction' ? choix : e.kind === 'chargeDeChoc' ? 'renverser' : undefined));
+    expect([portes(etapes), pertes('a') > 0, vif(id).sinPoints ?? 0]).toEqual(attendu);
+    if (qui === 'héros') expect([banc.getState().pendingAttack?.targetId, vif(id).pos]).toMatchObject(['cible', { x: 9, y: 8 }]);
   });
 
   it('l’Esquive est Intermédiaire et, réussie, épargne les Dégâts sans ralentir (l.86)', () => {

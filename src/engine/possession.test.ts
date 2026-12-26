@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import {
   possessionCapacity,
   possessionRideable,
@@ -6,11 +7,13 @@ import {
   possessionTotalEnc,
   possessionLoadEnc,
   canEmbark,
+  objetsSurElle,
   profilDeLaBete,
   type Possession,
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
+import { hydratePoste } from './items';
 import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
@@ -65,7 +68,7 @@ const cat = catalogueDeTest({
   'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, test: null, specs: [], size: 'petite', source }],
   'sizes.json': {
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
-    cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
+    blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     compteAuSurnombre: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     shipboardEnc: { minuscule: 0, tresPetite: 1, petite: 3, moyenne: 6, grande: 18, enorme: 54, monstrueuse: 162 },
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
@@ -86,7 +89,7 @@ function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possess
 
 /** Un engin de siège possédé, servi en poste. #4143 */
 function engin(): Possession {
-  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', trappingId: ENGIN };
+  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', exemplaire: hydratePoste({ engin: { id: ENGIN } }, 'piece', cat).item };
 }
 
 describe('possessionCapacity — source par nature (§4.2/§5)', () => {
@@ -188,7 +191,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
     expect(possessionTotalEnc(charrette, registry, cat)).toBe(27);
   });
 
-  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
+  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.27-35) + cargo (4) + items (1) = 11', () => {
     expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(11);
   });
 
@@ -198,7 +201,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
   });
 });
 
-describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.25-33)', () => {
+describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.27-35)', () => {
   /** Une bête à fiche d'auteur, seule, sans charge : son total est son poids propre. */
   const enc = (custom: Partial<CustomStatblock>): number => {
     const bete: Possession = {
@@ -268,6 +271,33 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
     const fleetRegistry = [navire, muleVideEmbarquee];
     // La barge déclarée n'a pas d'`enc` propre (0) ; la mule VIDE embarquée pèse son CORPS (6) dans la cale.
     expect(possessionTotalEnc(navire, fleetRegistry, cat)).toBe(6);
+  });
+});
+
+describe('objetsSurElle — ce qu’une bête a sur elle, et son chargement (#6267)', () => {
+  const objet = (uid: string, champs: Partial<Possession['items'][number]> = {}) => ({ uid, enc: 1, equipped: false, ...champs }) as Possession['items'][number];
+  const portee = bete({
+    items: [
+      objet('charge'), objet('selle', { equipped: true }), objet('griffe'), objet('nee', { possessionDeDepart: 'pos-1' }), objet('d-une-autre', { possessionDeDepart: 'pos-9' }),
+      objet('sacoche', { equipped: true }), objet('dans-la-sacoche', { inside: 'sacoche' }), objet('ballot'), objet('dans-le-ballot', { inside: 'ballot' }),
+    ],
+    corps: { loadouts: [{ id: 'lo-1' }, { id: 'lo-2', secondaire: 'griffe' }] },
+  }) as Possession & { nature: 'bete' };
+
+  it('ce qu’elle porte, ce que tient un de ses sets, ce qui est né avec elle, et le contenu de leurs contenants', () => {
+    expect(portee.uid, 'prémisse').toBe('pos-1');
+    expect(objetsSurElle(portee, cat).map((i) => i.uid)).toEqual(['selle', 'griffe', 'nee', 'sacoche', 'dans-la-sacoche']);
+  });
+
+  it('un serviteur a tout son sac sur lui (#6536)', () => {
+    const { uid, ownerId, location, items, ref } = portee;
+    expect(objetsSurElle({ uid, ownerId, location, items, ref, nature: 'serviteur' }, cat)).toEqual(items);
+  });
+
+  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 12 l.37)', () => {
+    const sansNee = { ...portee, items: portee.items.filter((i) => i.uid !== 'nee') };
+    expect(possessionLoadEnc(portee, [portee], cat)).toBe(possessionLoadEnc(sansNee, [sansNee], cat));
+    expect(possessionLoadEnc(portee, [portee], cat)).toBeGreaterThan(0);
   });
 });
 

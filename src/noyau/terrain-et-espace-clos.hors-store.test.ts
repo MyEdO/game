@@ -19,6 +19,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /**
  * Le sol sous le combattant (`terrains.json › difficulte`) et l'espace clos de sa case, par la production (`attackEnv` →
@@ -209,7 +210,7 @@ describe('la Parade en espace clos, à l’arme de parade en vigueur', () => {
       const orque = mk('o', 3, 1, { weapons: [EPEE] });
       banc.setState({ party: [heros], mode: 'battle', scene: COULOIR, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
       seedBattleRng(4);
-      expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
       banc.getState().jetRegler('defense', 'reaction', 'parade');
       return banc;
     };
@@ -235,7 +236,7 @@ describe('la Parade contre un tir en espace clos, l’Esquive fût-elle la meill
     const orque = mk('o', 3, 1, { weapons: [ARC, EPEE], engagedWith: ['d'] });
     banc.setState({ party: [heros], mode: 'battle', scene: sc, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, ARC), 'la fenêtre s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, ARC, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     const ouverte = banc.getState().pendingDefense!;
     expect([ouverte.mode, ouverte.modes], 'l’Esquive est la meilleure défense, la Parade reste offerte').toEqual(['esquive', ['parade', 'esquive']]);
     banc.getState().jetRegler('defense', 'reaction', 'parade');
@@ -261,7 +262,7 @@ describe('la fenêtre de défense lit le sol sous le défenseur', () => {
     const heros = mk('h', 2, 1, { kind: 'heros', characteristics: { 'capacite-de-combat': 10, agilite: 50 } });
     const orque = mk('o', 2, 0, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: plan('.....', '.bn..', '.....'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
-    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE)).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE })).toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.esquive)).toEqual([-30]);
   });
 });

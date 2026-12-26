@@ -35,6 +35,7 @@ import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { PASSE } from './laissezPasser.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -220,7 +221,7 @@ function deuxHerosBlindes() {
 /** L'Incantation critique du Sort à Dégâts de E sur `cibles` (LDB 46 l.30), chaque Critique à la Tête (01) et Décapitation (100). */
 function sortCritique(banc: ReturnType<typeof ouvrirLeBanc>, E: Combatant, [cible, ...autres]: Combatant[]): void {
   imposerLesD100(...[cible, ...autres].flatMap(() => [1, 100]));
-  applyCast(banc.getState, banc.setState, E, [cible, ...autres], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+  applyCast(banc.getState, banc.setState, PASSE, E, [cible, ...autres], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
 }
 
 describe('« Comment ça a pu rater ? » sur le Critique d’un Sort à Dégâts suspendu à l’étape Dévier/Subir (LDB 46 l.30 ; LDB 17 l.32)', () => {
@@ -345,7 +346,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
       ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
       { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: combatStakeRef('piege-lame-force', undefined, catalogueDuProcessus()) }, reussite: { kind: 'sequence', etapes: [] }, echec: sonne },
     ] } } as never;
-    applyCast(banc.getState, banc.setState, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
+    applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
     expect(avanceEtapeCascade(banc.getState, () => 100)).toBe('testDeclenche');
     expect(H.conditions, 'chemin : le Test du Sort joué et raté').toEqual([expect.objectContaining({ id: COND.sonne })]);
     imposerLesD100(100);
@@ -538,14 +539,14 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   it('l’Exposition que l’attaquant doit d’un coup sans trace reste quand il évite le Critique de la défense (LDB 13 l.183)', () => {
     const { banc, H, E } = deuxHerosBlindes();
     H.weapons = [MELEE];
-    applyAttackResult(banc.getState, banc.setState, H, E, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    applyAttackResult(banc.getState, banc.setState, H, E, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
     coupSansTrace(banc, E, H);
     const premier = structuredClone(banc.getState().pendingCorruption!.avantLeCoup);
     imposerLesD100(1, 100);
     applyAttackResult(banc.getState, banc.setState, H, E, MELEE, {
       hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, parryWeapon: { ...MELEE, uid: 'parade' } as Weapon,
       defenderDetail: { roll: 11, target: 60, sl: drFixe(5), success: true, mode: 'parade' },
-    } as never);
+    } as never, { suite: { passe: PASSE } });
     subirJusquAuDestin(banc);
     expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ heroId: H.id, avantLeCoup: premier });
     eviter(banc);
@@ -560,9 +561,9 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } },
       ] } } as never;
       imposerLesD100(1, 100);
-      applyCast(banc.getState, banc.setState, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
       expect([dues(banc), banc.getState().critiquesSuspendus.length], 'chemin : l’Exposition due avant le choix').toEqual([[[H.id, 'mineure']], 1]);
-      if (entreDeux) applyAttackResult(banc.getState, banc.setState, E, H, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+      if (entreDeux) applyAttackResult(banc.getState, banc.setState, E, H, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
       expect(subirJusquAuDestin(banc), 'chemin : le Critique suspendu à l’étape Dévier/Subir').toBe(1);
       eviter(banc);
       expect(dues(banc)).toEqual([]);

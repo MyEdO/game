@@ -12,6 +12,7 @@ import { MAIN_RENDUE } from './combatEffects';
 import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -98,8 +99,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   // K1 — chaque producteur déclare EXACTEMENT ce que la fenêtre porte.
   it('K1 attaque principale de la machine : ses gratuites à la touche (LDB 10 l.72)', () => {
     const { enemy, hero } = setup(false);
-    expect(doAttack(banc.getState, banc.setState, enemy, hero)).toBe(MAIN_RENDUE);
-    expect(suiteDeLaFenetre()).toEqual({ mode: 'machine', coup: { gratuitesALaTouche: true } });
+    expect(doAttack(banc.getState, banc.setState, PASSE, enemy, hero)).toBe(MAIN_RENDUE);
+    expect(suiteDeLaFenetre()).toEqual({ mode: 'machine', coup: { passe: PASSE, gratuitesALaTouche: true } });
   });
 
   it('K1 maillon de balayage : la chaîne, telle que le coup précédent la lègue', () => {
@@ -131,7 +132,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme).toBe(1);
   });
 
-  it('K1 attaque PILOTÉE : l’attaque figée, marquée défendue', () => {
+  it('K1 attaque PILOTÉE : l’attaque figée, sans défense au résultat', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
@@ -139,7 +140,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     g().jetValider('attaque');
     const suite = suiteDeLaFenetre();
     expect(suite.mode).toBe('pilotee');
-    expect(suite.mode === 'pilotee' && suite.pa.defended).toBe(true);
+    expect(suite.mode === 'pilotee' && suite.pa.result!.attackerDetail).toBeTruthy();
+    expect(suite.mode === 'pilotee' && suite.pa.result!.defenderDetail).toBeUndefined();
     expect(suite.mode === 'pilotee' && suite.pa.attackerId).toBe(enemy.id);
   });
 
@@ -220,7 +222,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   // fenêtre du défenseur comprise), et la suite portée par la fenêtre reste celle de SA frappe.
   it('K7 balayage lancé par-dessus une fenêtre vivante : la porte REFUSE, la suite de la fenêtre ne bouge pas', () => {
     const { enemy, heros } = setup(false, 3);
-    expect(doAttack(banc.getState, banc.setState, enemy, heros[0])).toBe(MAIN_RENDUE);
+    expect(doAttack(banc.getState, banc.setState, PASSE, enemy, heros[0])).toBe(MAIN_RENDUE);
     const vivante = banc.getState().pendingDefense!;
     const suiteAvant = JSON.parse(JSON.stringify(vivante.suite));
     expect(() => autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie())).toThrow(/coup déjà en cours/);
@@ -303,7 +305,7 @@ describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
   it('aucun maillon de balayage ne s’ouvre', () => {
     const { enemy, heros } = setup(false, 2);
     horsDeCombat(enemy);
-    jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[0].id, weapon: sword, res: toucheQuiBalaie(), depuis: 'oupsAttaquant' });
+    jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[0].id, weapon: sword, res: toucheQuiBalaie(), depuis: 'oupsAttaquant', suite: { passe: PASSE } });
     expect(banc.getState().pendingDefense, 'un mort n’ouvre aucun maillon').toBeNull();
   });
 
@@ -312,7 +314,7 @@ describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
     horsDeCombat(enemy);
     banc.setState({ pendingDualStrike: null });
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[0].id, weapon: sword, res: toucheQuiBalaie(),
-      suite: { dualMain: { offWeaponUid: 'sw', par: 'fenetre' }, enchainement: { mode: 'aucun' } }, depuis: 'oupsAttaquant' });
+      suite: { passe: PASSE, dualMain: { offWeaponUid: 'sw', par: 'fenetre' }, enchainement: { mode: 'aucun' } }, depuis: 'oupsAttaquant' });
     expect(banc.getState().pendingDualStrike, 'un mort n’ouvre aucune 2ᵉ frappe').toBeNull();
   });
 });
@@ -366,7 +368,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     h.wounds.current = 0; (h as { dead?: boolean }).dead = true;
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: e2.id, weapon: sword, res: toucheDuHeros(false),
-      suite: { restitution: { prevActed: false }, enchainement: { mode: 'heros', wasChain: true } }, depuis: 'oupsAttaquant' });
+      suite: { passe: PASSE, restitution: { prevActed: false }, enchainement: { mode: 'heros', wasChain: true } }, depuis: 'oupsAttaquant' });
     const st = banc.getState();
     expect(st.pendingCleave, 'un mort ne garde aucune chaîne ouverte').toBeNull();
     expect(st.battle!.acted).toBe(false);

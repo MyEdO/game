@@ -1,8 +1,9 @@
 /** La Motivation reconnue en jeu : l'acte de sa donnée rend la Détermination de la règle `motivation`, une fois par
- *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 */
+ *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 ; GMB 30 l.129-131 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Cadence } from '../engine/cadence';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -16,13 +17,14 @@ import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
+import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -37,7 +39,7 @@ function seul(patch: Partial<Combatant>): Combatant {
 const heros = () => banc.getState().party[0];
 /** L'issue d'un Test de la Compétence `skill` du héros, réussi ou raté. */
 const test = (skill: string, reussi = true): void => {
-  jouerLIssueDuTest(banc.getState, heros(), { reussi, sl: reussi ? 1 : -1, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
+  jouerLIssueDuTest(banc.getState, heros(), { reussi, sl: reussi ? 1 : -1, de: null, jet: { porteur: heros().id, teste: { skill: { id: skill } } }, set: banc.setState });
 };
 
 describe('l’acte reconnu (LDB 17 l.81-83)', () => {
@@ -50,10 +52,18 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     expect(heros().resolve).toBe(1);
   });
 
+  it('« Trouver l’espoir » : l’action tentée malgré tout paie quand elle échoue (GMB 30 l.53)', () => {
+    seul({ motivation: 'trouver-l-espoir' });
+    test('ragot');
+    expect(heros().resolve).toBe(0);
+    test('ragot', false);
+    expect(heros().resolve).toBe(1);
+  });
+
   it('le Point rendu se lit au journal, sous le nom de la Motivation', () => {
     seul({ motivation: 'curieux' });
     const entrees = capterLesEntrees(banc);
-    const lignes = jouerLIssueDuTest(banc.getState, heros(), { reussi: true, sl: 1, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
+    const lignes = jouerLIssueDuTest(banc.getState, heros(), { reussi: true, sl: 1, de: null, jet: { porteur: heros().id, teste: { skill: { id: 'ragot' } } }, set: banc.setState });
     expect([...entrees, ...lignes].filter((e) => e.sorte === 'fait')).toMatchObject([
       { fait: { genre: 'reserve', champ: 'resolve', valeur: 1, total: 1 }, source: { entite: { kind: 'motivation', id: 'curieux' } } },
     ]);
@@ -114,6 +124,80 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     expect(banc.getState().battle!.combatants.find((c) => c.id === heros().id)!.resolve).toBe(1);
+  });
+});
+
+describe('la foi et la Motivation du même prêtre (LDB 17 l.81-83 ; LDB 40 l.25-31)', () => {
+  const pecher = (): void => {
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, infractionsConsenties: ['gods/shallya/oisivete'] })) }));
+    jouerLActivite(banc.getState, banc.setState, heros(), 'tripot');
+  };
+  const PRETRE: Partial<Combatant> = { motivation: 'curieux', talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }], sinPoints: 0 };
+
+  it('un Péché du jour n’oublie pas l’acte payé dans la semaine : chaque clé garde sa période', () => {
+    const [lundi] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, cat);
+    seul(PRETRE);
+    banc.setState({ gameTime: lundi });
+    test('ragot');
+    banc.setState({ gameTime: lundi + 2 * MINUTES_PER_DAY });
+    pecher();
+    test('ragot');
+    expect([heros().sinPoints, heros().resolve]).toEqual([1, 1]);
+  });
+
+  it('sa Détermination à son maximum n’empêche pas le Péché', () => {
+    seul(PRETRE);
+    heros().resolve = resolveMax(heros(), cat);
+    pecher();
+    expect(heros().sinPoints).toBe(1);
+  });
+});
+
+describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
+  /** Le héros à la Motivation ruineuse « Débauche », sa Détermination à `resolve`, gagne un pari. */
+  const suivre = (resolve: number, active: boolean, cadence: Cadence = 'manuel') => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': active }) });
+    seul({ motivation: 'debauche', resolve, corruption: 0 });
+    test('pari');
+  };
+  const choisir = (choix: 'oui' | 'non') => draineEtapes(banc.getState, 5, poseSansEffet, () => choix);
+
+  it('l’acte offre un Point de plus contre un Point de Corruption ; le joueur accepte ou non', () => {
+    suivre(0, true);
+    expect(heros().resolve, 'le Point de l’acte ne se paie pas').toBe(1);
+    expect(choisir('oui').map((e) => e.kind)).toEqual(['choixDeclenche']);
+    expect([heros().resolve, heros().corruption]).toEqual([2, 1]);
+    suivre(0, true);
+    choisir('non');
+    expect([heros().resolve, heros().corruption]).toEqual([1, 0]);
+  });
+
+  it('règle éteinte, ou réserve que l’acte remplit : aucun échange', () => {
+    for (const [resolve, active] of [[0, false], [2, true]] as const) {
+      suivre(resolve, active);
+      expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, resolve + 1, 0]);
+    }
+  });
+
+  it('en cadence automatique, personne ne prend la Corruption pour le joueur', () => {
+    suivre(0, true, 'auto');
+    expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, 1, 0]);
+  });
+
+  /** Le combat ouvert par un héros à la Motivation « Un bon combat » : sa Détermination et sa Corruption, et les choix offerts. */
+  const ouvrirLeCombat = (cadence: Cadence) => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': true }) });
+    seul({ motivation: 'un-bon-combat', corruption: 0 });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    const offerts = draineEtapes(banc.getState, 40, poseSansEffet, () => 'oui').filter((e) => e.kind === 'choixDeclenche').length;
+    const { resolve, corruption } = banc.getState().battle!.combatants.find((c) => c.id === heros().id)!;
+    return { offerts, resolve, corruption, enVol: banc.getState().pendingCascade };
+  };
+
+  it('en combat, l’échange s’offre à l’ouverture et le combat reprend, en cadence rapide aussi ; en cadence automatique, il n’est pas pris', () => {
+    for (const cadence of ['manuel', 'rapide'] as const) expect(ouvrirLeCombat(cadence), cadence).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
+    expect(ouvrirLeCombat('auto')).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
   });
 });
 

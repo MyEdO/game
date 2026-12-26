@@ -9,9 +9,13 @@
  * (`resoudreLeTour`) à l'écran du lieu, le temps passé hors tour par le verbe `laisserPasserLeTemps`.
  */
 import { describe, expect, it } from 'vitest';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { stacks } from '../engine/conditions';
+import { poserLEtat, stacks } from '../engine/conditions';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import type { PartieAuGroupe } from '../hote/partie';
 import type { WorldMap } from './worldMap';
 import { engage } from './creation/engagement.testkit';
@@ -24,20 +28,29 @@ import { lancer, resoudreLeTour } from '../bancDeLExpedition.testkit';
 
 const HALTE = lieuDeTest('nuit-halte');
 const JOURS = 3;
+const REGION = regionDeTest('nuit-region');
+const TENACE = idDeFixtureSousCatalogue('profilDeVoyage', 'nuit-fatigue-tenace', undefined, catalogueDeTest({}));
+poserLeDataset('profilsDeVoyage', (profils) => [...profils, ...profils.filter((p) => p.parDefaut).map(({ parDefaut: _parDefaut, ...p }) => ({ ...p, id: TENACE, passive: [{ op: 'etatTenace' as const, etat: { id: 'extenue' as const } }] }))]);
 /** La halte, seule sur la carte, à personne, sans route ni établissement. */
 const carte = (): WorldMap => ({
   id: 'carte-de-la-nuit', label: 'Carte de la nuit', routes: [],
   places: [{ id: HALTE, label: 'Halte', pos: { x: 0, y: 0 }, scene: { id: `scene-${HALTE}` } }],
 });
 
-/** La partie lancée sur la halte sous le réglage du tour `reglage`, `m1` recruté au groupe, posé à la halte. */
-function groupePose(reglage: Parameters<typeof jeu>[0]): PartieAuGroupe {
-  const o = lancer(carte(), jeu(reglage));
+/** La partie lancée sur la carte `sur` de la halte, sous le réglage du tour `reglage`, `m1` recruté au groupe, posé à la halte. */
+function groupePose(reglage: Parameters<typeof jeu>[0], sur = carte()): PartieAuGroupe {
+  const o = lancer(sur, jeu(reglage));
   o.partie.etat().recruterLeHeros(engage('m1'));
   const s = o.partie.etat();
   expect(compagnieParId(s, s.compagnieDuGroupe)?.position, 'le groupe posé à la halte').toEqual({ lieu: HALTE });
   return o;
 }
+/** La halte, un site à explorer (`site`) ou non, sous un profil de voyage à fatigue tenace. */
+const haltePar = (site: boolean): WorldMap => ({
+  ...carte(),
+  regions: [{ id: REGION, label: 'Région de la nuit', profilDeVoyage: { id: TENACE }, provenanceDuProfilDeVoyage: { maison: 'Banc de la nuit.' } }],
+  places: carte().places.map((p) => ({ ...p, region: { id: REGION }, ...(site ? { site: { table: { id: 'cite-temple' } } } : {}) })),
+});
 const m1 = (o: PartieAuGroupe) => o.partie.etat().party.find((h) => h.id === 'm1')!;
 
 describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ; plan § 3.15)', () => {
@@ -54,6 +67,19 @@ describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ;
       expect(dayIndex(s.gameTime) - depart, 'les jours du tour franchis').toBe(JOURS);
       expect(stacks(m1(o), 'extenue'), 'aucun Exténué de privation').toBe(0);
       expect(s.lastNightDay, 'la dernière aube franchie, dormie').toBe(dayIndex(s.gameTime - dawnMinute(s.catalogue)));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it.each([{ site: true, reste: 2 }, { site: false, reste: 0 }])('sous un profil à fatigue tenace, halte à explorer $site : la nuit, le Test du camp réussi, laisse $reste Exténué ; Lustria 83 l.66 ; LDB 09 l.554', ({ site, reste }) => {
+    const o = groupePose({ ...REGLAGE, duree: MINUTES_PER_DAY }, haltePar(site));
+    try {
+      poserLEtat(m1(o), 'extenue', 2, o.partie.etat().catalogue);
+      m1(o).items = [{ ...itemFromTrappingById('ration', idsDeTest)!, uid: 'r1' }];
+      o.partie.etat().ouvrirLeLieu();
+      lesDesA(5, 1, () => resoudreLeTour(o));
+      expect(stacks(m1(o), 'extenue')).toBe(reste);
     } finally {
       o.partie.fermer();
     }

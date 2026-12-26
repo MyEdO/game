@@ -63,7 +63,7 @@ beforeEach(() => {
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
     flags: {}, etats: { elu: 'h-1' }, journal: [], pendingTest: null, pendingCascade: null,
-    worldMap: carte(), ...avecLaPosition(banc.getState(), { lieu: BOURG }), tenants: {}, attitudes: {},
+    worldMap: carte(), ...avecLaPosition(banc.getState(), { lieu: BOURG }), tenants: {}, ententes: {},
   });
   g().ensemencerLeTirage(7);
 });
@@ -123,7 +123,7 @@ describe('#5473 — `presenceDeFaction`', () => {
 describe('#5473 — `poserAttitude`', () => {
   it('pose une attitude dans l’état, dans un seul sens', () => {
     jouer({ op: 'poserAttitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'allie' } });
-    expect(g().attitudes).toEqual({ [LIGUE]: { [GUILDE]: 'allie' } });
+    expect(g().ententes).toMatchObject({ [LIGUE]: { [GUILDE]: { score: 88 } } });
   });
 
   it('refuse une faction inconnue, de part ou d’autre', () => {

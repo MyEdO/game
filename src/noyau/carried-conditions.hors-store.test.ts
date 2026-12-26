@@ -36,6 +36,7 @@ import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -46,6 +47,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -86,7 +88,7 @@ function lancerChamon(caster: Combatant, cible: Combatant, steps = 0): void {
   const spell = findSpellById(CHAMON)!;
   const ocDur = overcastDurationParts(overcastSourceOf(spell), steps);
   const res = evaluateMissile(caster, cible, spell, cr());
-  applyCast(banc.getState, banc.setState, caster, [cible], spell, res, true, undefined, {
+  applyCast(banc.getState, banc.setState, PASSE, caster, [cible], spell, res, true, undefined, {
     durationMult: ocDur.mult, durationBonusRounds: ocDur.bonusRounds, overcastDurationSteps: steps,
   });
 }
@@ -185,7 +187,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     const spell = findSpellById('grands-feux-d-u-zhul')!;
     const ocDur = overcastDurationParts(overcastSourceOf(spell), steps);
     const res = evaluateMissile(caster, cible, spell, cr());
-    applyCast(banc.getState, banc.setState, caster, [cible], spell, res, true, undefined, {
+    applyCast(banc.getState, banc.setState, PASSE, caster, [cible], spell, res, true, undefined, {
       durationMult: ocDur.mult, durationBonusRounds: ocDur.bonusRounds, overcastDurationSteps: steps,
     });
   }
@@ -204,7 +206,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     const res = evaluateMissile(mage, cible, spell, cr());
     // `overcastDurationParts` DÉCOMPOSE la Surincantation en `mult` ET `bonusRounds` : la zone lit les
     // deux, comme la branche non-zone (`base × mult + bonus`) — sinon le bonus se perdait en route.
-    applyCast(banc.getState, banc.setState, mage, [cible], spell, res, true, undefined, {
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, res, true, undefined, {
       durationMult: 1, durationBonusRounds: 6, overcastDurationSteps: 1,
     });
     expect(banc.getState().battle!.zones![0].rounds, 'le bonus de Rounds n’atteint pas la zone').toBe(3 + 6);
@@ -343,7 +345,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   });
 
   it('un Sort à Durée INSTANTANÉE portant un `carried` est refusé au parse du document', () => {
-    const { variants: _deCoeur, ...base } = findSpellById(CHAMON)!;
+    const { variants: _deCoeur, ...base } = versDisque(findSpellById(CHAMON)!);
     const ok = parserSousCatalogue(spellEntreeSchema, JSON.parse(JSON.stringify(base)), catalogueDuProcessus());
     expect(ok.success, 'le Sort RÉEL, à Durée en Rounds, doit passer').toBe(true);
     const instantane = { ...JSON.parse(JSON.stringify(base)), duration: { kind: 'instant' } };
@@ -373,25 +375,25 @@ describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
 
   it('les effets d’un Projectile durent BFM + DR Rounds', () => {
     const spell = auDR(CHAMON);
-    applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
     expect(porteurs(vue(cible.id))).toHaveLength(3);
     for (const e of porteurs(vue(cible.id))) expect(e.duration).toEqual({ scale: 'rounds', left: 6 });
   });
 
   it('les effets d’un Sort hors Projectile durent BFM + DR Rounds', () => {
-    applyCast(banc.getState, banc.setState, mage, [cible], auDR(CHAMON), aDR3(), false);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], auDR(CHAMON), aDR3(), false);
     expect(porteurs(vue(cible.id))).toHaveLength(3);
     for (const e of porteurs(vue(cible.id))) expect(e.duration).toEqual({ scale: 'rounds', left: 6 });
   });
 
   it('la ZONE du Sort dure BFM + DR Rounds', () => {
     const spell = auDR('grands-feux-d-u-zhul');
-    applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
     expect(banc.getState().battle!.zones![0].rounds).toBe(6);
   });
 
   it('l’INVOCATION dure BFM + DR Rounds', () => {
-    applyCast(banc.getState, banc.setState, mage, [cible], auDR('hurlement-du-loup'), aDR3(), false);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], auDR('hurlement-du-loup'), aDR3(), false);
     const invoque = banc.getState().battle!.combatants.find((c) => c.summon);
     expect(invoque?.summon?.expiresAtRound, 'round 1 + 6 Rounds').toBe(7);
   });

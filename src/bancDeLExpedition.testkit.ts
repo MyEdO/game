@@ -11,11 +11,9 @@ import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
 import { livreAugmente } from './data/schemas/catalogue/catalogue';
 import type { FaitDuTour } from './engine/journal';
 import type { Combatant } from './engine/types';
-import { LIVRE_DES_FACTIONS, GUILDE } from './engine/factionsDeTest.testkit';
+import { FACTIONS_DU_BANC, GUILDE } from './engine/factionsDeTest.testkit';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from './hote/partie';
-import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
-import { draineCascade } from './noyau/cascade.testkit';
 import type { CascadeApplier } from './noyau/cascade';
 import type { Jeu } from './noyau/etat';
 import { avecLesTables } from './noyau/noyau.testkit';
@@ -24,14 +22,15 @@ import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
 import { placesOffertes } from './noyau/creation/engagement';
-import { engage } from './noyau/creation/engagement.testkit';
-import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './noyau/sites.testkit';
-import { CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { engage, metierDeLEngage } from './noyau/creation/engagement.testkit';
+import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
+import { ALEAS_DE_FIXTURE, CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
 import type { Scene } from './noyau/monde/scene';
-import type { Ambition } from './data/schemas/defs-scenes/narratif';
+import type { Ambition, ClotureBlock } from './data/schemas/defs-scenes/narratif';
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
 /** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.47). */
@@ -43,7 +42,7 @@ const BATAILLE = {
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
   mightModifiers: [], warMachines: [], structures: [], travaux: [],
-  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
+  hazards: ALEAS_DE_FIXTURE,
 };
 
 /** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
@@ -56,26 +55,32 @@ export function poserLeBancDeLExpedition(
   { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
 ): void {
   poserLaTableDesSites(gardes);
-  poserLeDataset('citesTemples', (rangees) => rangeesDeFixture(rangees.map((r) => {
+  poserLesRangees((rangees) => rangees.map((r) => {
     if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
     return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;
-  })));
+  }));
   poserLeDataset('activities', (activites) => activites.map((a) => ((a.id as string) === FOUILLES.sansTest ? { ...a, jours: 1 } : a)));
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
+    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC, 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }
 
 /** Les explorateurs : les conquérants au seul but `explorer`. */
 const EXPLORATEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { explorer: 1 }, portee: 10 } };
+/** Le profil `p` à deux hommes du métier `carriere`, celui de `engage` par défaut : il en manque un à qui n'en compte qu'un. */
+export const enManque = (p: ProfilDeCompagnie, carriere: string = metierDeLEngage()): ProfilDeCompagnie =>
+  ({ ...p, effectif: 2, recrues: [1, 2].map(() => ({ ...CONQUERANTS.recrues[0], carriere })) as unknown as ProfilDeCompagnie['recrues'] });
 /** Le jeu du tour sous le réglage `reglage`, ses explorateurs. */
 export const jeuDeLExpedition = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: EXPLORATEURS } } as JeuOuvert);
 
-/** Le jeu de l'expédition qui tient une réserve, sous le réglage `reglage`. */
-export const jeuAccompagne = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeuDeLExpedition(reglage), tientUneReserve: true } as JeuOuvert);
+/** Le jeu de l'expédition sous le réglage `reglage`, dont les explorateurs cherchent un des leurs hors de leurs rangs (`sansGarnison`). */
+export const jeuAccompagne = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: enManque(EXPLORATEURS) } } as JeuOuvert);
+
+/** La carte `c`, son comptoir sans un homme à donner à ses compagnies. */
+export const sansGarnison = (c: WorldMap): WorldMap => ({ ...c, places: c.places.map((p) => (p.id === COMPTOIR ? { ...p, effectif: { garnison: [] } } : p)) });
 
 /** Le héros `r1` recruté au groupe, mis en réserve, puis détaché auprès de la compagnie en partance par la place qu'elle
  *  lui offre (`placesOffertes`), par la porte des intentions. */
@@ -93,20 +98,21 @@ export function defricheurs(o: PartieAuGroupe, detache = true): string {
   return c;
 }
 
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
- *  portant les Ambitions `ambitions`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
+/** La partie lancée sur `carteDonnee`, le comptoir d'un jeu accompagné sans garnison (`sansGarnison`), sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
+ *  portant les Ambitions `ambitions` et les fins `clotures`, ses dés à la graine `graine`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
 export function lancer(
-  carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
-  { scenes = [], ambitions = [] }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[] } = {},
+  carteDonnee: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
+  { scenes = [], ambitions = [], clotures = [], graine = ENTREES.graine }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[]; graine?: number } = {},
 ): PartieAuGroupe {
+  const carteDuTour = (jeuOuvert.profilsDeCompagnie.explorateurs?.effectif ?? 0) > EXPLORATEURS.effectif ? sansGarnison(carteDonnee) : carteDonnee;
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], toutes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, graine, regles: { ...REGLES, ...regles } } as unknown as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
 export function resoudreLeTour(o: PartieAuGroupe): void {
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
+  resoudreAuSiege(o);
+  draineLeTour(o);
 }
 
 /** Les faits du tour archivés de genre `genre`, à leur rang (`EtatDeJeu.faitsDuTour`). */

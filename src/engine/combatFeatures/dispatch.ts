@@ -16,7 +16,8 @@ import type {
 import { isShieldItem } from '../items';
 import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { COVER_ORDER } from '../cover';
 import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualities } from '../qualities/dispatch';
@@ -50,7 +51,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
  *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domaine`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
 export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
+  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
   return undefined;
 }
 
@@ -72,7 +73,7 @@ export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
-export function estMagieDuChaos(spell: { family?: CastingKind }, caster: Combatant | undefined, cat: Catalogue): boolean {
+export function estMagieDuChaos(spell: { family?: string }, caster: Combatant | undefined, cat: Catalogue): boolean {
   return spell.family === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
 }
 
@@ -91,6 +92,11 @@ export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = cata
 /** Pénalité de défense après une double frappe (LDB 10 l.773), celle de la capacité qui la porte ; 0 sans. */
 export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
+}
+
+/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite, contre 1 Momentum ; 0 sans la capacité. CRB 021 l.728 */
+export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
+  return featuresOf(c, cat).reduce((ni, { def }) => Math.max(ni, def.incantationLibre?.niMax ?? 0), 0);
 }
 
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
@@ -115,12 +121,14 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
 
 /** Les Dégâts que les capacités de `c` ajoutent à cette attaque de `weapon`, chacun par niveau, à son canal, à son Groupe
- *  et dans sa circonstance (`degatsEnPlus`). LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
-export function talentDamageBonus(c: Combatant, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
+ *  et dans sa circonstance (`degatsEnPlus`), moins ceux que son Indice compte déjà (`talentsInclus`). LDB 10 l.168, l.208,
+ *  l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 ; MyEdO/game#7793 */
+export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
   const groupe = groupeDeLArme(weapon, cat);
+  const inclus = ('talentsInclus' in weapon.damage && weapon.damage.talentsInclus) || 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
     d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
-  ), total), 0);
+  ), total), 0) - inclus;
 }
 
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
@@ -405,6 +413,9 @@ export function couvreLeDesengagement(c: Combatant, cat: Catalogue = catalogueDu
   return featuresOf(c, cat).some(({ def }) => def.couvreLeDesengagement);
 }
 
+/** Combien d'Avantages `c` garde de ceux qu'un ennemi lui fait perdre au contact du rang, un par niveau. LDB 10 l.279 */
+export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSum(c, (d) => !!d.gardeLAvantagePerdu, cat);
+
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
@@ -420,9 +431,17 @@ export function frenesieMaitrisee(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.frenesieMaitrisee);
 }
 
+/** Les États dont une capacité du catalogue ignore des pions (`pionsIgnores`). */
+const etatsAuxPionsIgnores = memoParIdentite((cat: Catalogue): ReadonlySet<string> => new Set(
+  [...collectionDuCatalogue('talents', cat), ...collectionDuCatalogue('psychologies', cat)]
+    .flatMap(({ combat }): CombatFeature[] => (combat ? [combat, ...('parPrise' in combat ? combat.parPrise ?? [] : [])] : []))
+    .flatMap((def) => (def.pionsIgnores ?? []).map((p) => p.etat.id)),
+));
+
 /** Les pions de l'État `etat` dont `c` ignore les pénalités, ou les effets de fin de Round (`pionsIgnores`).
  *  LDB 10 « Endurci » ; DPG 21 l.187 */
 export function pionsIgnores(c: Combatant, etat: string, de: NonNullable<CombatFeature['pionsIgnores']>[number]['de'], cat: Catalogue): number {
+  if (!etatsAuxPionsIgnores(cat).has(etat)) return 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.pionsIgnores ?? []).reduce((n, p) => (
     p.etat.id === etat && p.de === de ? n + (p.base ?? 0) + ctx.level : n
   ), total), 0);
@@ -577,6 +596,14 @@ export const brasDeLEquipage = (equipage: readonly Combatant[], voie: string | u
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
+
+/** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.419-440, l.866-884 */
+export const multiplicateurDAuditoire = (c: Combatant, par: string, cat: Catalogue): number =>
+  Math.max(1, ...featuresOf(c, cat).flatMap(({ def: { auditoire }, ctx }) => (auditoire?.par.id === par ? [auditoire.fois[ctx.level - 1] ?? Infinity] : [])));
+
+/** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
+export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>
+  Math.min(100, ...featuresOf(c, cat).flatMap(({ def: { partDuPotDeVin: p }, ctx }) => (p ? [p[Math.min(ctx.level, p.length) - 1]] : [])));
 
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →
  *  Métier (Apothicaire)…), dans le contexte que le Talent déclare (Pilote, Pansement de fortune) : renvoie le plafond de DR éventuel (`capDR`), `null` si aucun talent ne

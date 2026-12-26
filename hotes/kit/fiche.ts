@@ -26,6 +26,7 @@ import { apercuDe, coins, croix, esc, jauge, moinsPlus, onglets, picto, plaque, 
 import { ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { reserves, sceau } from './marques';
 import { defile, prose } from './pages';
+import { rapidesDeLaFiche } from './tour';
 import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 
 /** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge, sous une racine sans boîte
@@ -86,7 +87,7 @@ export const figure = (pose: number): string => {
  *  des États, le profil à la sienne ; les sections, l'onglet de chacune à la place de son rang parmi celles du héros
  *  (`sections-du-heros/onglet-<k>`, sans trou pour une section absente), une place tenant l'onglet de son premier id
  *  et absorbant les autres sections qu'elle prend (l'armure portée, que la page des possessions montre), la chose
- *  ouverte (`fiche.objet`) dans le volet, à droite de toute page ; la croix de `fiche.gestes`, le groupe au socle. */
+ *  ouverte (`fiche.objet`) dans le volet, à droite de toute page, et les emplacements rapides (`fiche.rapides`) à son pied ; la croix de `fiche.gestes`, le groupe au socle. */
 export const FICHE = {
   cadres: [
     {
@@ -105,7 +106,7 @@ export const FICHE = {
         'onglet-4': { zone: 'fiche.sections', ids: ['section/sorts'] },
         'onglet-5': { zone: 'fiche.sections', ids: ['section/possessions', 'section/armure'] },
       },
-      zones: ['fiche.objet'],
+      zones: ['fiche.objet', 'fiche.rapides'],
     },
   ],
   socle: ['groupe.heros'],
@@ -118,6 +119,7 @@ export const FICHE = {
 const MOTS = {
   profil: 'Caractéristiques', panoplies: 'celle que le héros tient est cernée de laiton', vide: 'Vide', prise: 'Prise', sans: '—', lier: 'd’Arcane ou de Domaine, connu', acquis: 'acquis', biens: 'Animaux et autres biens',
   aide: 'Une panoplie dit ce que le héros tient dans chaque main. Presser une panoplie la prend en main ; le héros change ainsi d’armes d’un seul geste.',
+  raccourcis: 'Raccourcis', parcours: { carriere: 'Carrière', ambition: 'Ambition', destinee: 'Destinée' }, ecrire: 'L’écrire vous-même',
   rien: 'Presser une chose de la fiche ouvre ici son détail.', caracteristique: 'Carac.', augmentations: 'Aug.',
 };
 
@@ -248,7 +250,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const enTete = `${passage ? passageDu(passage, d) : ''}${apports.map(apportDu).join('')}${choix(listes.filter((l) => l.id === 'parcours'))}`;
   return `<div class="chose-ouverte">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${texte || enTete ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !!enTete }) : choisir}
+    ${texte || enTete || listes.length > 1 ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !texte || !!enTete }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -259,8 +261,8 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
 /** Le volet, à droite de toute page : la chose ouverte, ou l'invite à en ouvrir une ; il tient sa place ouvert comme
  *  fermé. */
 const voletDu = (objet: Entite | undefined, d: DessinsDeLHote) => (objet ? ouvertDu(objet, d) : `<div class="chose-ouverte sans">${glose({ texte: MOTS.rien, variante: 'consigne' })}</div>`);
-/** Une page et son volet : la page à gauche, à droite ce que la page pose en `tete` de colonne puis le volet. */
-const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '') => `<div class="page-a-volet"><div class="page-de-fiche">${page}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
+/** Une page et son volet : la page à gauche, son `pied` dessous, à droite ce que la page pose en `tete` de colonne puis le volet. */
+const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '', pied = '') => `<div class="page-a-volet"><div class="page-de-fiche">${page}${pied}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
 
 /** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
  *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la
@@ -350,6 +352,25 @@ const pageDesTermes = (termes: readonly (Puce | Ligne)[]) => {
   }).join('')}</div>`, { liste: true });
 };
 
+/** Une part du parcours (`carriere`, `ambition/`, `destinee`) : ce qu'elle est, son nom, son texte, ce que le niveau demande
+ *  (`passageDu`), les étapes cochées une fois franchies, ses gestes, chacun la raison qui le ferme écrite dessous ; le
+ *  texte à écrire, replié. */
+const partDuParcours = (e: Entite, d: DessinsDeLHote) => {
+  const genre = e.id.split('/')[0] as keyof typeof MOTS.parcours;
+  const passage = entiteDe(e.elements, 'passage');
+  const etapes = e.elements.filter((x): x is Puce => x.type === 'puce');
+  const boutons = e.elements.filter((x): x is Bouton => x.type === 'bouton');
+  const ecrire = e.elements.filter((x) => x.type === 'formulaire');
+  return `<section class="part-du-parcours" data-part="${genre}">${rubrique({ texte: MOTS.parcours[genre] })}${nomme({ texte: esc(e.nom) })}
+    ${prose(e.elements.flatMap((x) => (x.type === 'ligne' ? [x.texte] : [])), genre)}${passage ? passageDu(passage, d) : ''}
+    ${etapes.map((p) => ligneDeListe({ marque: puceDeListe(p.ton === 'reussite' ? d.icone('interface/fait') : undefined), nom: esc(p.libelle), cle: esc(p.libelle) })).join('')}
+    <div class="gestes-du-parcours">${boutons.map((b) => `<div>${gesteDObjet(b)}${b.refus ? glose({ texte: esc(b.refus) }) : ''}</div>`).join('')}</div>
+    ${ecrire.length ? `<details><summary>${MOTS.ecrire}</summary>${dessinerLesElements(ecrire, d)}</details>` : ''}</section>`;
+};
+/** La page du parcours : ses parts en deux colonnes sur toute la largeur, en une quand une chose est ouverte au volet. */
+const pageDuParcours = (elements: readonly Element[], d: DessinsDeLHote) =>
+  defile(elements.flatMap((e) => (e.type === 'entite' ? [partDuParcours(e, d)] : [])).join(''), { classe: 'parcours', liste: true });
+
 /** Le rendu de la page d'une section, par la place de la table `FICHE` qui la tient. */
 const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (page: Entite, d: DessinsDeLHote, elements: readonly Element[]) => { page: string; tete?: string }>> = {
   'onglet-1': pageDesAttaques,
@@ -365,7 +386,7 @@ const choisieSiOuverte = (p: Puce) => (p.ton === 'reussite' ? ' class="choisie"'
  *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
  *  onglet), tous se partageant la largeur du
  *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
- *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des termes (`pageDesTermes`), ses
+ *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des termes (`pageDesTermes`), le parcours en parts (`pageDuParcours`), ses
  *  éléments sinon, et le volet à sa droite (`feuillet`) ; le profil, chaque case sous sa valeur ce qui la compose
  *  (sa `page` : l'`initiale`, ses `augmentations`), l'ouverte cernée ; la croix ; `o.avis`, le refus que l'hôte dit ; `o.coin`, ce qu'il pose au coin bas-droit de l'écran
  *  (`coins`) ; le groupe au socle. */
@@ -411,9 +432,10 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const objet = z['fiche.objet']?.[0];
   const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];
   const elements = ouverte?.elements ?? [];
-  const { page, tete: enTete = '' } = ouverte?.page && rendu ? rendu(ouverte.page, d, elements)
+  const parcours = ouverte?.id === 'section/parcours';
+  const { page, tete: enTete = '' } = parcours ? { page: pageDuParcours(elements, d) } : ouverte?.page && rendu ? rendu(ouverte.page, d, elements)
     : { page: elements.length && elements.every(estUnTerme) ? pageDesTermes(elements) : defile(dessinerLesElements(elements, d), { liste: true }) };
-  const contenu = feuillet(page, objet, d, `${don.length ? `<div class="tenue">${dessinerLesElements(don, d)}</div>` : ''}${enTete}`);
+  const contenu = parcours && !objet && !don.length ? page : feuillet(page, objet, d, `${don.length ? `<div class="tenue">${dessinerLesElements(don, d)}</div>` : ''}${enTete}`, z['fiche.rapides']?.length ? `<div class="raccourcis">${rubrique({ texte: MOTS.raccourcis })}<div>${rapidesDeLaFiche(z['fiche.rapides'], d)}</div></div>` : '');
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const heros = z['groupe.heros'] ?? [];
   const cadres = [

@@ -41,7 +41,7 @@ import { lesDesA } from '../noyau/battleRng.testkit';
 
 const ENTREES = { graine: 12, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];
 const ADVERSES = ['c1', 'c2'];
 /** La recrue de la compagnie adverse que la rencontre n'engage pas : elle reste en réserve. */
@@ -188,7 +188,7 @@ describe('#5204 — le butin des vaincus', () => {
     debout.items = [objet('dague')];
     const allie = combattantDeTest({ id: 'allie', kind: 'heros', dead: true });
     allie.items = [objet('dague')];
-    const lignes = butinDesVaincus([tombe, enFuite, debout, allie], idsDeTest);
+    const lignes = butinDesVaincus([tombe, enFuite, debout, allie], 'hostile', idsDeTest);
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
   });
 

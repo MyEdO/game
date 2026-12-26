@@ -25,7 +25,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intuition",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Toute création, les cieux » et des Adorateurs « Dirigeants, juges, juristes ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 93,
+        "note": "HEPG 44 l.51",
+        "quote": "Asuryan, the Creator"
+      }
+    ]
   },
   {
     "id": "atharti",
@@ -53,7 +67,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "emprise-sur-les-animaux",
+      "representation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Plaisir, séduction, serpents » et des Adorateurs « Hédonistes, racoleurs ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 96,
+        "note": "HEPG 44 l.127-129",
+        "quote": "Atharti, Lady of Desire"
+      }
+    ]
   },
   {
     "id": "bogenauer",
@@ -79,7 +107,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "ramer",
+      "natation",
+      "marchandage"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Rivière Bögen » et des Adorateurs « Bateliers, marchands »."
   },
   {
     "id": "borchbach",
@@ -105,7 +139,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "commandement",
+      "subornation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Rhétorique » et des Adorateurs « Agitateurs, politiciens, juristes »."
   },
   {
     "id": "clio",
@@ -131,7 +171,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Histoire » et des Adorateurs « Érudits »."
   },
   {
     "id": "deesse-araignee",
@@ -163,7 +209,23 @@
       "piegeage",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie)."
+    "penitences": [
+      {
+        "id": "survie",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      }
+    ],
+    "serviteur": {
+      "id": "araignee-geante-tt"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie). Serviteur divin : l’araignée, sa forme (LDB 40 l.96)."
   },
   {
     "id": "dyrath",
@@ -189,7 +251,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "guerison",
+      "ragot"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Femmes » et du culte secret des villages."
   },
   {
     "id": "esmeralda",
@@ -217,7 +285,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "charme",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Terre, foyer, hospitalité » et des Offrandes « Nourriture, feu, confort »."
   },
   {
     "id": "evawn",
@@ -274,7 +348,32 @@
       "escamotage",
       "evaluation"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs »."
+    "penitences": [
+      {
+        "id": "larcin",
+        "label": "Vivre de larcins",
+        "trigger": "onActivite",
+        "activites": [
+          "vol-a-la-tire"
+        ],
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      },
+      {
+        "id": "marchandage",
+        "label": "Conclure un marché avantageux",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "marchandage"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      }
+    ],
+    "serviteur": {
+      "id": "corneille"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs ». Serviteur divin : l’oiseau du bestiaire le plus proche de sa pie (LDB 40 l.96)."
   },
   {
     "id": "grand-pere-reik",
@@ -300,7 +399,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "ramer",
+      "natation",
+      "marchandage",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Fleuve Reik » et des Adorateurs « Marchands, mariniers, pêcheurs »."
   },
   {
     "id": "grimnir",
@@ -329,6 +435,13 @@
       "book": "livre-de-base",
       "page": 216
     },
+    "associatedSkills": [
+      "corps-a-corps",
+      "calme",
+      "resistance",
+      "intimidation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerrier, courage » et des Adorateurs « Soldats, tueurs ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -364,6 +477,12 @@
       "book": "livre-de-base",
       "page": 216
     },
+    "associatedSkills": [
+      "metier",
+      "evaluation",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Exploitation minière, travail des métaux, travail de la pierre » et des Adorateurs « Artisans, mineurs ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -417,6 +536,40 @@
         "page": 47,
         "quote": "Priests of Handrich can access the following Blessings"
       }
+    ],
+    "associatedSkills": [
+      "marchandage",
+      "evaluation",
+      "charme",
+      "intuition"
+    ],
+    "serviteur": {
+      "id": "maistre-marchand-habitants-des-villes"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 31 l.25). Serviteur divin : un dévot défunt, marchand (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "rumeurs",
+        "label": "Répandre des rumeurs",
+        "trigger": "onActivite",
+        "activites": [
+          "campagne-de-rumeurs"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "marchandage",
+        "label": "Conclure un marché avantageux",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "marchandage"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      }
     ]
   },
   {
@@ -445,7 +598,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Sagesse, connaissance, apprentissage » et des Adorateurs « Érudits, mages ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.73",
+        "quote": "Hoeth, Lord of Wisdom"
+      }
+    ]
   },
   {
     "id": "hyacinthe",
@@ -473,7 +640,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "guerison",
+      "charme",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Naissance, fertilité, sexe » et des Adorateurs « Sages-femmes, femmes enceintes, fêtards »."
   },
   {
     "id": "isha",
@@ -501,7 +674,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "guerison",
+      "soin-aux-animaux",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Fertilité, vie » et des Adorateurs « Populations rurales ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 93,
+        "note": "HEPG 44 l.61",
+        "quote": "Isha, the Mother"
+      }
+    ]
   },
   {
     "id": "josias",
@@ -529,7 +716,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "soin-aux-animaux",
+      "dressage",
+      "conduite-d-attelage",
+      "metier"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Agriculture, animaux domestiques » et des Adorateurs « Fermiers, bergers, jardiniers »."
   },
   {
     "id": "katya",
@@ -555,7 +749,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "representation",
+      "divertissement"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Beauté désarmante » et des Adorateurs « Racoleurs, amoureux »."
   },
   {
     "id": "khaine",
@@ -583,7 +783,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "discretion",
+      "intimidation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerre, sang versé, violence » et du meurtre patient que prise son culte (ADE3 40).",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 95,
+        "note": "HEPG 44 l.103-105",
+        "quote": "Khaine, the Bloody-handed"
+      }
+    ]
   },
   {
     "id": "khorne",
@@ -613,7 +827,13 @@
     },
     "grantGroups": [
       "khorne"
-    ]
+    ],
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de la Rage » et de son nom de « dieu du Sang »."
   },
   {
     "id": "kurnous",
@@ -641,7 +861,22 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "pistage",
+      "survie-en-exterieur",
+      "projectiles",
+      "emprise-sur-les-animaux"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Animaux, régions sauvages, chasse » et des Adorateurs « Chasseurs, hommes des bois ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.69",
+        "quote": "Kurnous, the Hunter"
+      }
+    ]
   },
   {
     "id": "mabyn",
@@ -697,7 +932,33 @@
       "pistage",
       "perception"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice »."
+    "penitences": [
+      {
+        "id": "discretion",
+        "label": "Passer inaperçu",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "discretion"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      },
+      {
+        "id": "entrainement",
+        "label": "S’entraîner au combat",
+        "trigger": "onActivite",
+        "activites": [
+          "entrainement-au-combat",
+          "entrainement-au-combat-5e"
+        ],
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      }
+    ],
+    "serviteur": {
+      "id": "gnome-crb"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice ». Serviteur divin : une dévote défunte (LDB 40 l.96)."
   },
   {
     "id": "manann",
@@ -761,7 +1022,35 @@
       "orientation",
       "ramer"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs »."
+    "penitences": [
+      {
+        "id": "voile",
+        "label": "Mener un bateau à la voile",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "voile"
+          }
+        }
+      },
+      {
+        "id": "stromfelsien",
+        "label": "Tuer un adorateur de Stromfels",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "stromfelsien"
+          }
+        }
+      }
+    ],
+    "serviteur": {
+      "id": "triton"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs ». Serviteur divin : un seigneur de ses mers (LDB 40 l.96)."
   },
   {
     "id": "mathlann",
@@ -789,7 +1078,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "voile",
+      "natation",
+      "orientation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Océans » et des Adorateurs « Tous les peuples liés à la mer ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.85",
+        "quote": "Mathlann, Lord of the Deeps"
+      }
+    ]
   },
   {
     "id": "morai-heg",
@@ -817,7 +1120,21 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "calme",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mort, destin, corbeaux » et des Adorateurs « Les endeuillés ».",
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 96,
+        "note": "HEPG 44 l.119",
+        "quote": "Morai-Heg, the Crone"
+      }
+    ]
   },
   {
     "id": "morr",
@@ -871,7 +1188,38 @@
       "intuition",
       "perception"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques »."
+    "penitences": [
+      {
+        "id": "mort-vivant",
+        "label": "Détruire un mort-vivant ou un nécromancien",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "mort-vivant"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "necromancien"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "serviteur": {
+      "id": "garde-noir-de-morr"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques ». Serviteur divin : un dévot défunt, de sa Garde noire (LDB 40 l.96)."
   },
   {
     "id": "myrmidia",
@@ -934,7 +1282,145 @@
       "corps-a-corps",
       "projectiles"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges »."
+    "serviteur": {
+      "id": "aigle-geant"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 28 l.37-41 ; AA 06 l.223). Serviteur divin : l’aigle que nomme le livre (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "sans-defense",
+        "label": "Frapper un ennemi sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">",
+              "value": 0
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "humain"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "nain"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "elfe"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "halfling"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "chaos"
+                }
+              }
+            }
+          ]
+        },
+        "peche": 3
+      },
+      {
+        "id": "neutre",
+        "label": "S’en prendre à qui ne se bat pas",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "relation",
+              "who": "target",
+              "is": "neutre"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "vol",
+        "label": "Voler ou extorquer",
+        "trigger": "onActivite",
+        "activites": [
+          "extorsion",
+          "vol-a-la-tire",
+          "cambriolage",
+          "grand-larcin"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "commandement",
+        "label": "Commander une troupe",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "nurgle",
@@ -968,6 +1454,12 @@
     "grantGroups": [
       "nurgle"
     ],
+    "associatedSkills": [
+      "resistance",
+      "calme",
+      "guerison"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu du Désespoir » et des maladies qu’il répand.",
     "variants": [
       {
         "when": {
@@ -1053,7 +1545,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Connaissance, tradition ancestrale » et des Adorateurs « Érudits »."
   },
   {
     "id": "ranald",
@@ -1113,7 +1611,85 @@
       "pari",
       "charme"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs »."
+    "serviteur": {
+      "id": "chat-sauvage"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 29 l.40-41). Serviteur divin : le chat, son animal (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      },
+      {
+        "id": "denonciation",
+        "label": "Livrer autrui aux autorités",
+        "trigger": "onActivite",
+        "activites": [
+          "rejoindre-la-guilde-des-chasseurs"
+        ],
+        "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "crochetage",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      },
+      {
+        "id": "cambriolage",
+        "label": "Mener un cambriolage",
+        "trigger": "onActivite",
+        "activites": [
+          "cambriolage"
+        ]
+      }
+    ]
   },
   {
     "id": "ranald-le-joueur",
@@ -1156,7 +1732,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.15"
-    }
+    },
+    "associatedSkills": [
+      "pari",
+      "charme",
+      "intuition"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du joueur, qui tente sa chance contre ses rivaux (DSLF 005)."
   },
   {
     "id": "ranald-le-protecteur",
@@ -1200,7 +1782,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.23"
-    }
+    },
+    "associatedSkills": [
+      "ragot",
+      "commandement",
+      "discretion"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du défenseur des pauvres, agitateur et meneur d’opprimés (DSLF 005)."
   },
   {
     "id": "ranald-le-rodeur-nocturne",
@@ -1244,7 +1832,14 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.7"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "crochetage",
+      "escamotage",
+      "escalade"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du patron des voleurs, contrebandiers et coupe-bourses (DSLF 005)."
   },
   {
     "id": "ranald-le-trompeur",
@@ -1287,7 +1882,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.31"
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "divertissement",
+      "representation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du menteur, patron des charlatans, espions et amuseurs (DSLF 005)."
   },
   {
     "id": "rhya",
@@ -1347,7 +1948,78 @@
       "soin-aux-animaux",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes »."
+    "serviteur": {
+      "id": "grande-pretresse-de-rhya"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 30 l.39). Serviteur divin : une dévote défunte (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      }
+    ],
+    "penitences": [
+      {
+        "id": "guerison",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      },
+      {
+        "id": "soin-aux-animaux",
+        "label": "Soigner une bête",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "soin-aux-animaux"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "ringil",
@@ -1404,7 +2076,23 @@
       "charme",
       "ragot"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions »."
+    "penitences": [
+      {
+        "id": "divertissement",
+        "label": "Donner un spectacle",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+      }
+    ],
+    "serviteur": {
+      "id": "gnome-crb"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions ». Serviteur divin : un dévot défunt (LDB 40 l.96)."
   },
   {
     "id": "shallya",
@@ -1458,7 +2146,165 @@
       "intuition",
       "calme"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades »."
+    "serviteur": {
+      "id": "pretresse-de-shallya"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 31 l.36-39). Serviteur divin : une dévote défunte (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "nurgle"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "fideles-mortels-de-nurgle"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">",
+              "value": 0
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "nurgle"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "fideles-mortels-de-nurgle"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "peche": 3
+      },
+      {
+        "id": "armes",
+        "label": "Prendre une arme autre qu’un bâton",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "armes-d-hast",
+            "bagarre",
+            "base",
+            "cavalerie",
+            "deux-mains",
+            "escrime",
+            "fleau",
+            "parade",
+            "arbalete",
+            "arc",
+            "entraves",
+            "explosifs",
+            "fronde",
+            "lancer",
+            "ingenierie",
+            "catapulte",
+            "poudre-noire",
+            "armes-de-siege",
+            "machine-de-guerre"
+          ],
+          "sauf": [
+            "baton-de-combat",
+            "baton-enchante",
+            "baton-interdit",
+            "baton-de-corruption"
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "oisivete",
+        "label": "Se laisser aller au tripot",
+        "trigger": "onActivite",
+        "activites": [
+          "tripot"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "guerison",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "sigmar",
@@ -1514,7 +2360,41 @@
       "calme",
       "intimidation"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire."
+    "serviteur": {
+      "id": "griffon"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 32 l.26). Serviteur divin : le griffon, symbole de son Empire (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "nain",
+        "label": "S’en prendre à un Nain",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        },
+        "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "slaanesh",
@@ -1550,6 +2430,13 @@
     "grantGroups": [
       "slaanesh"
     ],
+    "associatedSkills": [
+      "charme",
+      "representation",
+      "divertissement",
+      "musicien"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de l’Excès ».",
     "variants": [
       {
         "when": {
@@ -1663,7 +2550,44 @@
       "book": "archives-de-l-empire-3",
       "page": 52,
       "note": "ADE3 43 l.3"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "calme",
+      "intuition"
+    ],
+    "serviteur": {
+      "id": "repurgateur"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 45 l.8). Serviteur divin : un dévot défunt, chasseur de corrompus (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "amusement",
+        "label": "Se livrer aux amusements",
+        "trigger": "onActivite",
+        "activites": [
+          "tripot",
+          "divertir-les-colons"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "stromfels",
@@ -1729,7 +2653,31 @@
       "intimidation",
       "corps-a-corps"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11)."
+    "serviteur": {
+      "id": "requins"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (MDG 11 l.72-74). Pénitence : la nage est de son culte (MDG 11 l.82). Serviteur divin : le requin, sa forme (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "force",
+        "label": "Augmenter une autre Caractéristique avant la Force",
+        "trigger": "onAugmentation",
+        "avantLaCaracteristique": "force",
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "natation",
+        "label": "Affronter les eaux à la nage",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "natation"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "taal",
@@ -1792,7 +2740,101 @@
       "emprise-sur-les-animaux",
       "soin-aux-animaux"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers »."
+    "serviteur": {
+      "id": "grand-cerf"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 33 l.45-47). Serviteur divin : le cerf de ses forêts (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "bete",
+        "label": "Blesser une bête hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "bete"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "armure-de-metal",
+        "label": "Porter une armure de métal",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "mailles",
+            "plate",
+            "brigandine"
+          ]
+        },
+        "peche": 1
+      },
+      {
+        "id": "poudre",
+        "label": "Prendre une arme à poudre ou technologique",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "poudre-noire",
+            "ingenierie",
+            "explosifs"
+          ]
+        },
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "mutants",
+        "label": "Tuer un mutant",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "mutants"
+          }
+        }
+      },
+      {
+        "id": "escalade",
+        "label": "Gravir une hauteur",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escalade"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "tzeentch",
@@ -1841,6 +2883,12 @@
     "grantGroups": [
       "tzeentch"
     ],
+    "associatedSkills": [
+      "focalisation",
+      "savoir",
+      "charme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de l’Ambition » et du changement qu’il sert.",
     "variants": [
       {
         "when": {
@@ -1947,7 +2995,119 @@
       "resistance",
       "intimidation"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers »."
+    "serviteur": {
+      "id": "loup-blanc"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 34 l.41-43). Serviteur divin : le loup blanc que nomme le livre (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "armes-indignes",
+        "label": "Porter une arme à poudre, une arbalète ou un heaume",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "poudre-noire",
+            "ingenierie",
+            "arbalete"
+          ],
+          "objets": [
+            "heaume",
+            "heaume-ouvert",
+            "bassinet",
+            "armet",
+            "salade"
+          ]
+        },
+        "peche": 1
+      },
+      {
+        "id": "duperie",
+        "label": "Mentir, duper ou voler",
+        "trigger": "onActivite",
+        "activites": [
+          "identite-d-emprunt",
+          "campagne-de-rumeurs",
+          "vol-a-la-tire",
+          "cambriolage",
+          "grand-larcin"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "abattre",
+        "label": "Tuer un homme-bête, un hors-la-loi ou un monstre",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "homme-bete"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "hors-la-loi"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "monstres"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 213,
+          "note": "CRB 060 l.41"
+        },
+        "commandements": [
+          {
+            "id": "armes-indignes",
+            "label": "Prendre une arme à poudre",
+            "trigger": "onPort",
+            "objets": {
+              "groupes": [
+                "poudre-noire"
+              ]
+            },
+            "peche": 1
+          },
+          {
+            "id": "duperie",
+            "label": "Mentir, duper ou voler",
+            "trigger": "onActivite",
+            "activites": [
+              "identite-d-emprunt",
+              "campagne-de-rumeurs",
+              "vol-a-la-tire",
+              "cambriolage",
+              "grand-larcin"
+            ],
+            "peche": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "valaya",
@@ -1976,6 +3136,12 @@
       "book": "livre-de-base",
       "page": 216
     },
+    "associatedSkills": [
+      "metier",
+      "guerison",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Brassage, terre, guérison » et des Adorateurs « Artisans, érudits, médecins ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -2037,7 +3203,212 @@
       "recherche",
       "intuition"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits »."
+    "serviteur": {
+      "id": "hiboux-geants"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 35 l.32-35). Serviteur divin : la chouette, son symbole (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      },
+      {
+        "id": "injustice",
+        "label": "Se faire l’outil d’une injustice",
+        "trigger": "onActivite",
+        "activites": [
+          "extorsion"
+        ],
+        "peche": 2
+      },
+      {
+        "id": "mensonge",
+        "label": "Mentir ou répandre des rumeurs",
+        "trigger": "onActivite",
+        "activites": [
+          "identite-d-emprunt",
+          "campagne-de-rumeurs"
+        ],
+        "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "savoir",
+        "label": "Rechercher un savoir perdu",
+        "trigger": "onActivite",
+        "activites": [
+          "recherche-de-savoir",
+          "recherche-de-savoir-5e"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vieille-foi",
+    "type": "gods",
+    "label": "Vieille Foi",
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [
+      "benediction-de-bataille",
+      "benediction-de-chance",
+      "benediction-de-charisme",
+      "benediction-de-conscience",
+      "benediction-de-convalescence",
+      "benediction-de-courage",
+      "benediction-de-droiture",
+      "benediction-de-finesse",
+      "benediction-de-grace",
+      "benediction-de-guerison",
+      "benediction-de-la-chasse",
+      "benediction-de-protection",
+      "benediction-de-puissance",
+      "benediction-de-sagesse",
+      "benediction-de-sauvagerie",
+      "benediction-de-souffle",
+      "benediction-de-tenacite",
+      "benediction-de-vigueur",
+      "benediction-de-vivacite"
+    ],
+    "miracles": [],
+    "prieresAuChoix": {
+      "beni": 6,
+      "invocation": 1
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "worshippers",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "holy-sites",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "cab3fb27bfc5d25a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 58,
+      "note": "ADE3 53 l.5"
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "soin-aux-animaux",
+      "orientation",
+      "savoir"
+    ],
+    "serviteur": {
+      "id": "homme-arbre"
+    },
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 52 l.5-6). Serviteur divin : l’esprit des forêts anciennes (LDB 40 l.96).",
+    "commandements": [
+      {
+        "id": "bete",
+        "label": "Blesser une bête hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "bete"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "deforestation",
+        "label": "Abattre la forêt",
+        "trigger": "onActivite",
+        "activites": [
+          "deforestation"
+        ],
+        "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "survie",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "chotec",
@@ -2063,7 +3434,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "athletisme",
+      "resistance",
+      "commandement"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le soleil, le feu, l’énergie et la vigueur."
   },
   {
     "id": "tzunki",
@@ -2089,7 +3466,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "natation",
+      "esquive",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’eau, les rivières et l’agilité de ses élus."
   },
   {
     "id": "tepok",
@@ -2115,7 +3498,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "focalisation",
+      "intuition",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’air, la sagesse et la contemplation mystique."
   },
   {
     "id": "tlazcotl",
@@ -2141,7 +3530,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "calme",
+      "perception",
+      "intuition"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’impassibilité, la patience et le regard de la lune."
   },
   {
     "id": "huanchi",
@@ -2167,7 +3562,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "pistage",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la chasse nocturne et silencieuse."
   },
   {
     "id": "quetzl",
@@ -2193,7 +3594,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "resistance",
+      "calme",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la résistance, la défense et la protection."
   },
   {
     "id": "itzl",
@@ -2220,7 +3627,14 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.65"
-    }
+    },
+    "associatedSkills": [
+      "dressage",
+      "emprise-sur-les-animaux",
+      "chevaucher",
+      "soin-aux-animaux"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : les bêtes et les montures."
   },
   {
     "id": "sotek",
@@ -2247,7 +3661,13 @@
       "book": "lustria",
       "page": 120,
       "note": "Lustria 50 l.100"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "priere"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la vengeance sanglante et le sacrifice."
   },
   {
     "id": "axlberyn",
@@ -2274,7 +3694,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.81"
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "orientation",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le ciel nocturne et les constellations."
   },
   {
     "id": "caxuatn",
@@ -2301,7 +3727,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.82"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "calme",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’immobilité du prédateur à l’affût."
   },
   {
     "id": "conalxa",
@@ -2328,7 +3760,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.83"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "piegeage",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la dissimulation."
   },
   {
     "id": "inhamex",
@@ -2355,7 +3793,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.84"
-    }
+    },
+    "associatedSkills": [
+      "intimidation",
+      "commandement",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la droiture et la colère contre les envahisseurs."
   },
   {
     "id": "potec",
@@ -2382,7 +3826,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.85"
-    }
+    },
+    "associatedSkills": [
+      "calme",
+      "priere",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la protection contre le surnaturel."
   },
   {
     "id": "quatl",
@@ -2409,7 +3859,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.86"
-    }
+    },
+    "associatedSkills": [
+      "recherche",
+      "savoir",
+      "intuition"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’obscur, dont on ne sait rien que son nom sur les plaques."
   },
   {
     "id": "quetli",
@@ -2436,7 +3892,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.87"
-    }
+    },
+    "associatedSkills": [
+      "orientation",
+      "commandement",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la voie que ce dieu guerrier trace vers le but."
   },
   {
     "id": "rigg",
@@ -2463,7 +3925,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.88"
-    }
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "corps-a-corps",
+      "projectiles"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la bannie, mère des Amazones."
   },
   {
     "id": "tlanxa",
@@ -2490,7 +3958,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.89"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "corps-a-corps",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la tactique et la stratégie."
   },
   {
     "id": "tzcalli",
@@ -2517,7 +3991,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.90"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intimidation",
+      "charme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le pouvoir d’influer sur les événements."
   },
   {
     "id": "tzcatli",
@@ -2544,7 +4024,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.91"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la force de l’attaque et la férocité."
   },
   {
     "id": "uxmac",
@@ -2571,7 +4057,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.92"
-    }
+    },
+    "associatedSkills": [
+      "langue",
+      "athletisme",
+      "representation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le messager des Anciens."
   },
   {
     "id": "xapati",
@@ -2598,7 +4090,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.93"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intuition",
+      "calme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le rétablissement de l’ordre."
   },
   {
     "id": "xhotl",
@@ -2625,7 +4123,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.94"
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "perception",
+      "commandement"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le destin qui choisit ses élus."
   },
   {
     "id": "xholanka",
@@ -2652,7 +4156,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.95"
-    }
+    },
+    "associatedSkills": [
+      "orientation",
+      "survie-en-exterieur",
+      "perception"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’égaré, parti au commencement du temps."
   },
   {
     "id": "xokha",
@@ -2679,7 +4189,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.96"
-    }
+    },
+    "associatedSkills": [
+      "resistance",
+      "metier",
+      "calme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la pierre et le devoir."
   },
   {
     "id": "xoloc",
@@ -2706,7 +4222,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.97"
-    }
+    },
+    "associatedSkills": [
+      "projectiles",
+      "perception",
+      "metier"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la précision."
   },
   {
     "id": "yuxa",
@@ -2733,7 +4255,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.98"
-    }
+    },
+    "associatedSkills": [
+      "langue",
+      "charme",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le langage et la parole."
   },
   {
     "id": "gazul",
@@ -2762,7 +4290,13 @@
       "book": "guide-des-nains",
       "page": 140,
       "note": "DPG 39 l.115-137"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intuition",
+      "priere"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du passage des défunts et de la garde de leurs tombes (DPG 39 l.125-137)."
   },
   {
     "id": "smednir",
@@ -2791,7 +4325,13 @@
       "book": "guide-des-nains",
       "page": 140,
       "note": "DPG 39 l.139-161"
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "evaluation",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la fonte, de la forge et de l’orfèvrerie (DPG 39 l.147-161)."
   },
   {
     "id": "thungni",
@@ -2820,7 +4360,13 @@
       "book": "guide-des-nains",
       "page": 141,
       "note": "DPG 39 l.163-185"
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "savoir",
+      "signes-secrets"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la forge des runes et de ses secrets (DPG 39 l.169-171)."
   },
   {
     "id": "morgrim",
@@ -2849,6 +4395,593 @@
       "book": "guide-des-nains",
       "page": 141,
       "note": "DPG 39 l.187-211"
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "savoir",
+      "evaluation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’ingénierie (DPG 39 l.197)."
+  },
+  {
+    "id": "bylorak",
+    "type": "gods",
+    "label": "Bylorak",
+    "grantGroups": [
+      "religion"
+    ],
+    "title": "Dieu des marais",
+    "blessings": [
+      "benediction-de-convalescence",
+      "benediction-de-protection",
+      "benediction-de-sagesse",
+      "benediction-de-souffle",
+      "benediction-de-tenacite",
+      "benediction-de-vigueur"
+    ],
+    "miracles": [],
+    "descRef": {
+      "book": "sylvania",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "god-of-marshes-o-blessed-be",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2dd7df30bb0b900d"
+        }
+      ]
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 26,
+      "note": "SYL 11 l.13-19 ; SYL 46 l.11"
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "guerison",
+      "orientation"
+    ],
+    "serviteur": {
+      "id": "anguille-du-reik"
+    },
+    "penitences": [
+      {
+        "id": "mort-vivant",
+        "label": "Détruire un mort-vivant",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "mort-vivant"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit du repos des morts que ses fidèles lui demandent."
+      }
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des marais, et du secours qu’y cherchent les malades et les endeuillés (SYL 11 l.13-19). Serviteur divin : l’anguille, son emblème (LDB 40 l.96)."
+  },
+  {
+    "id": "vaul",
+    "type": "gods",
+    "label": "Vaul",
+    "title": "L’Artisan",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vaul-the-maker",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cb0aa57074daf04b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 93,
+      "note": "HEPG 44 l.55-57"
+    },
+    "associatedSkills": [
+      "metier",
+      "resistance",
+      "evaluation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la forge, des artisans et de l’endurance à la douleur (HEPG 44 l.55)."
+  },
+  {
+    "id": "lileath",
+    "type": "gods",
+    "label": "Lileath",
+    "title": "La Vierge",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lileath-the-maiden",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8eff51940a538511"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 94,
+      "note": "HEPG 44 l.77"
+    },
+    "associatedSkills": [
+      "focalisation",
+      "intuition",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des mages, des devins et des érudits qu’elle protège (HEPG 44 l.77)."
+  },
+  {
+    "id": "loec",
+    "type": "gods",
+    "label": "Loec",
+    "title": "Le Danseur des Ombres",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loec-the-shadow-dancer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e79e4a6f02de783"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 94,
+      "note": "HEPG 44 l.81"
+    },
+    "associatedSkills": [
+      "representation",
+      "divertissement",
+      "discretion"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des danses, des ruses et des ombres (HEPG 44 l.81)."
+  },
+  {
+    "id": "ereth-khial",
+    "type": "gods",
+    "label": "Ereth Khial",
+    "title": "La Reine Pâle",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ereth-khial-the-pale-queen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a7253f9b2a2e1aee"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 95,
+      "note": "HEPG 44 l.109-111"
+    },
+    "associatedSkills": [
+      "commandement",
+      "intimidation",
+      "charme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’enfer qu’elle gouverne et de l’armée des morts qu’elle lève (HEPG 44 l.109)."
+  },
+  {
+    "id": "anath-raema",
+    "type": "gods",
+    "label": "Anath Raema",
+    "title": "Déesse de la chasse sauvage",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anath-raema-the-savage-huntress",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a165a113eb234e92"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.115"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 46,
+        "note": "TOS 15 l.137-141",
+        "quote": "Anath Raema is the sister of Khaine"
+      }
+    ],
+    "associatedSkills": [
+      "pistage",
+      "projectiles",
+      "intimidation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la chasse sauvage (HEPG 44 l.115)."
+  },
+  {
+    "id": "hekarti",
+    "type": "gods",
+    "label": "Hekarti",
+    "title": "La Maîtresse de la Magie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hekarti-mistress-of-magic",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "15eaef7f52035e6c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.123"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 55,
+        "note": "TOS 17 l.301-305",
+        "quote": "Hekarti is the goddess of Conjurations"
+      }
+    ],
+    "associatedSkills": [
+      "focalisation",
+      "langue",
+      "savoir"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la conjuration et de la Magie noire (HEPG 44 l.123)."
+  },
+  {
+    "id": "ladrielle",
+    "type": "gods",
+    "label": "Ladrielle",
+    "title": "La Dame des Brumes",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ladrielle-lady-of-mists",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9257c4b740858994"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.133"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 94,
+        "note": "TOS 34 l.85-87",
+        "quote": "Ladrielle is the protectress"
+      }
+    ],
+    "associatedSkills": [
+      "discretion",
+      "orientation",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de ce qui est caché ou perdu et des voyageurs (HEPG 44 l.133)."
+  },
+  {
+    "id": "drakira",
+    "type": "gods",
+    "label": "Drakira",
+    "title": "La Reine de la Vengeance",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drakira-queen-of-vengeance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "56dcb75db9c40194"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.137-139"
+    },
+    "associatedSkills": [
+      "intuition",
+      "intimidation",
+      "calme"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la vengeance patiente (HEPG 44 l.137)."
+  },
+  {
+    "id": "nethu",
+    "type": "gods",
+    "label": "Nethu",
+    "title": "Le Gardien de la Dernière Porte",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nethu-keeper-of-the-last-door",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bbc51ed4eb1d097d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.147"
+    },
+    "associatedSkills": [
+      "perception",
+      "calme",
+      "intuition"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la garde de la dernière porte (HEPG 44 l.147)."
+  },
+  {
+    "id": "eldrazor",
+    "type": "gods",
+    "label": "Eldrazor",
+    "title": "Le Seigneur des Lames",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eldrazor-lord-of-blades",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d26f67005e258d83"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.151"
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "esquive",
+      "intimidation"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’art de la guerre et des duels (HEPG 44 l.151)."
+  },
+  {
+    "id": "ellinill",
+    "type": "gods",
+    "label": "Ellinill",
+    "title": "Le Seigneur de la Destruction",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ellinill-lord-of-destruction",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3ea8c2b7895844bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.155-159"
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "commandement"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la destruction et de ses fils (HEPG 44 l.155-157)."
+  },
+  {
+    "id": "estreuth",
+    "type": "gods",
+    "label": "Estreuth",
+    "title": "Le Héraut de la Famine et de la Sécheresse",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "estreuth-the-herald-of-famine-and-drought",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7a005c65351f2aca"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.163"
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "resistance",
+      "discretion"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la famine, de la sécheresse et de sa fuite (HEPG 44 l.163)."
+  },
+  {
+    "id": "addaioth",
+    "type": "gods",
+    "label": "Addaioth",
+    "title": "Le Porteur du Courroux et du Feu",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "addaioth-bringer-of-wrath-and-fire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "54b5344ed8273bdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.167"
+    },
+    "associatedSkills": [
+      "metier",
+      "intimidation",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du feu, de la fureur et de la forge (HEPG 44 l.167)."
+  },
+  {
+    "id": "hukon",
+    "type": "gods",
+    "label": "Hukon",
+    "title": "Le Fracasseur",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hukon-the-sunderer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e6fae8b4fc714f5d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.171"
+    },
+    "associatedSkills": [
+      "athletisme",
+      "corps-a-corps",
+      "resistance"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la force et des séismes (HEPG 44 l.171)."
+  },
+  {
+    "id": "amecs",
+    "type": "gods",
+    "label": "Amecs",
+    "title": "Protecteur de la prospérité",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-elf-characters",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ed61f3d2d9521b49"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 56,
+      "note": "HEPG 23 l.15"
+    },
+    "associatedSkills": [
+      "marchandage",
+      "evaluation",
+      "voile"
+    ],
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la prospérité des Elfes marins (HEPG 23 l.15)."
   }
 ]

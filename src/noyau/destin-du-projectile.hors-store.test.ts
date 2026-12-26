@@ -23,6 +23,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { findSpellById, type SpellData } from '../data';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 11 ne sauve jamais. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-destin');
@@ -75,7 +76,7 @@ function combat(coeur: Coeur, cibles: Combatant[]): { banc: Banc; mage: Combatan
 /** Le Projectile `spell` de `mage` lancé par `applyCast` sur `cibles`, la première en ancre. */
 function lancer(banc: Banc, mage: Combatant, cibles: Combatant[], spell: SpellData = PROJECTILE): void {
   const mres = evaluateMissile(mage, cibles[0], spell, INCANTATION, undefined, 0, banc.getState().catalogue);
-  applyCast(banc.getState, banc.setState, mage, cibles, spell, mres, true);
+  applyCast(banc.getState, banc.setState, PASSE, mage, cibles, spell, mres, true);
 }
 
 const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;

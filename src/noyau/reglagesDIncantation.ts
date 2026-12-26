@@ -12,6 +12,8 @@ import type { PendingCast, SortJoue } from './pendings';
 import { effectiveSpellOf, surincantationFermee } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
+import { choixDuLancement } from '../engine/spellRange';
+import { optionsAdmises } from './combat/flowEval';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -36,9 +38,9 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 const SUR_SOI = { kind: 'self' } as const;
 
-/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
+/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
+  ...spell, inscription: uid, effects: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
@@ -95,6 +97,15 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
   return filtreDuChoix ?? cible.affects;
 }
 
+/** Les options du `choix` de lancement (`choixDuLancement`) du sort en attente, jugées sur le lanceur et sa cible, vides quand il n'en a pas.
+ *  VDM 09 l.311 */
+export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
+  const pc = s.pendingCast;
+  const cat = catalogueDu(s);
+  const choix = choixDuLancement(sortARegler(pc, cat)?.effects);
+  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
+}
+
 /** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */
 const CAPS_DE_POUSSEE = ['loin', ...DIR8_ORDER] as const;
 export type CapDePoussee = (typeof CAPS_DE_POUSSEE)[number];
@@ -129,7 +140,7 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
   const sort = sortARegler(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || pc.result.dispelled || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
-  const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
+  const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime, cat);
   if (!charge) return undefined;
   const issue = issueDuJetDIncantation(sort, pc.result, undefined, cat).id;
   if (!(issue === 'sousLeNi' || (issue === 'echec' && getTestPolicy(cat).verdict === 'dr'))) return undefined;
@@ -182,7 +193,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
     // VDM 09 l.311
-    effetAuChoix: () => sort.effects?.kind === 'choix',
+    effetAuChoix: () => optionsDuSortEnAttente(s).length > 1,
     // VDM 06 l.427
     directionDePoussee: () => capsDePousseeEnAttente(s).length > 0,
     // LDB 40 l.42

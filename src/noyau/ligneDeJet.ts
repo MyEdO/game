@@ -20,7 +20,10 @@ import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
 import { precipitationTestMods } from '../engine/seaWeather';
+import { weatherTestMods } from '../engine/weatherTestMod';
+import type { Weather } from '../engine/travelStages';
 import {
+  effectiveSkillCharKey,
   rawCombatTestBase,
   testValue,
   testValueSplit,
@@ -57,6 +60,8 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
+import { difficulteEnversLesFideles } from '../engine/magic';
+import { t as tr } from '../i18n';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -143,6 +148,9 @@ interface RollLineBase {
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
   pont?: string;
+  /** Le temps que subit le lieu du Test (`meteoDuLieu`) : le monteur en tire la ligne « Météo : … » d'un Test physique
+   *  (`weatherTestMods`). EDOC 08 l.82 ; Lustria 83 l.56 */
+  temps?: Weather;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le
    *  monteur (`rollStep`) rend alors la ligne RÉSOLUE — `ECHEC_SANS_JET`, aucun dé — avec ce refus. */
   refus?: RefusNonTentable;
@@ -332,8 +340,11 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
  * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */
-export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  const t = spec.test ?? {};
+export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
+  const t = declaree.test ?? {};
+  // LDB 40 l.86, l.88
+  const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t, cat);
+  const spec = imposee ? { ...declaree, difficulty: imposee.difficulty } : declaree;
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
   if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
@@ -361,11 +372,16 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     if (import.meta.env?.DEV) throw new Error(msg);
   }
   // Canal COMBAT : la valeur dérive du moteur, qui lit déjà `Combatant.envPrecipitation` (`engine/combat.ts`).
+  if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');
   if (spec.combat && spec.pont) throw new Error('rollLine : `pont` sur un canal de combat — le moteur de combat lit `Combatant.envPrecipitation`, la ligne serait comptée deux fois.');
   const crans = spec.actor
     ? cransPassifs(spec.actor, { skill: t.skill?.id, characteristic: t.characteristic, sense: t.sense, contexte: t.contexte, psych: t.psych }, spec.difficulty, cat)
     : [];
-  const surLaCible = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat), ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
+  const circonstances = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat),
+    ...weatherTestMods(spec.temps, spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, cat),
+    ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
+  const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
+  const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
   // Mode plafonné (`LDB 14 l.91-96`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
   // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).
@@ -375,15 +391,16 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   // CRB 024 l.58-63 ; CRB 028 l.220
-  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...t, skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)];
+  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...t, skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)].filter((l) => !imposee || l.dr < 0);
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
-  const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
+  const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense, cat) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {
     base: split.base - fusedSum,
     ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
+    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].filter((s) => !imposee || s.sens === 'desavantage')
+      .reduce(avecSource, imposee ? cible : cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

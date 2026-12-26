@@ -14,6 +14,13 @@
 - [Compétences Avancées — liste complète](#compétences-avancées--liste-complète)
 - [Table des Compétences — Caractéristique et type](#table-des-compétences--caractéristique-et-type)
 - [Spécialisations — inventaire complet par Compétence](#spécialisations--inventaire-complet-par-compétence)
+- [Convaincre, mentir, intimider — usages des Compétences sociales](#convaincre-mentir-intimider--usages-des-compétences-sociales)
+- [Se cacher et voler — Discrétion, Crochetage, Escamotage, Signes secrets](#se-cacher-et-voler--discrétion-crochetage-escamotage-signes-secrets)
+- [Se cacher et voler — les outils du voleur (Deft Steps, Light Fingers)](#se-cacher-et-voler--les-outils-du-voleur-deft-steps-light-fingers)
+- [Poser et désarmer un piège — Piégeage](#poser-et-désarmer-un-piège--piégeage)
+- [Enquêter et se renseigner — Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Langue](#enquêter-et-se-renseigner--perception-intuition-pistage-ragot-recherche-savoir-langue)
+- [Boire — Résistance à l'alcool et ivresse](#boire--résistance-à-lalcool-et-ivresse)
+- [Parier et tricher — Pari et Escamotage](#parier-et-tricher--pari-et-escamotage)
 - [Règle optionnelle — Caractéristique alternative](#règle-optionnelle--caractéristique-alternative)
 - [Extension ogre — Langue (Magick) sur Endurance](#extension-ogre--langue-magick-sur-endurance)
 - [Règle optionnelle — Filature (Discrétion + Perception)](#règle-optionnelle--filature-discrétion--perception)
@@ -35,6 +42,14 @@
 
 ## Mécanique fondamentale — niveau de Compétence
 
+### Règle
+
+#### Compétences › Ta valeur
+
+**Ta Caractéristique, plus tes Augmentations.** Avec 41 en Sociabilité et 5 Augmentations en Charme, tu as 46 en Charme. (LDB 09 l.17-19)
+
+### Preuves
+
 Le niveau de Compétence d'un personnage est la **somme de la Caractéristique associée + les
 Augmentations** dans cette Compétence inscrites sur la Feuille de Personnage.
 
@@ -51,6 +66,15 @@ Augmentations** dans cette Compétence inscrites sur la Feuille de Personnage.
 ---
 
 ## Compétences de Base vs Avancées
+
+### Règle
+
+#### Compétences › Sans Augmentation
+
+- **Compétence de Base** : tu peux toujours l'essayer, avec ta seule Caractéristique. (LDB 09 l.25)
+- **Compétence Avancée** : impossible sans au moins une Augmentation. (LDB 09 l.30)
+
+### Preuves
 
 ### Compétences de Base
 
@@ -76,6 +100,18 @@ Nécessitent un entraînement. **Impossible de tenter le Test sans au moins une 
 ---
 
 ## Compétences Groupées et Spécialisations
+
+### Règle
+
+#### Compétences › Les Spécialisations
+
+**Chaque Spécialisation est une Compétence à part**, avec ses propres Augmentations. Bien chanter ne fait pas de toi un bon acteur. (LDB 09 l.44-46)
+
+- **« Au choix »** : prends un exemple du livre, ou invente la tienne avec le MJ. (LDB 09 l.40)
+- **Spectacle** : ce que tout le monde peut tenter est un Divertissement. Un numéro physique est une Représentation. Un instrument relève de Musicien. (LDB 09 l.279-285)
+- **Voile** : dès que tu as une Spécialisation, les autres deviennent de Base pour toi. (LDB 09 l.571)
+
+### Preuves
 
 Une Compétence Groupée regroupe plusieurs **Spécialisations** sous une même rubrique. Chaque
 Spécialisation est traitée comme une **Compétence distincte** (Augmentations indépendantes, Tests
@@ -191,6 +227,34 @@ Soin aux animaux, Voile**
 
 ## Spécialisations — inventaire complet par Compétence
 
+### Règle
+
+#### Compétences › Les langues
+
+| Langue | Qui la parle |
+|---|---|
+| Reikspiel | L'Empire, et Marienburg |
+| Classique | Les savants, et la plupart des livres anciens |
+| Bataille | Les soldats et les mercenaires |
+| Voleurs | Les gens des rues. Elle change d'un royaume à l'autre |
+| Magick | Les sorciers, pour leurs sorts. On ne discute pas avec |
+| Khazalid | Les nains, et le culte de Sigmar |
+| Elthárin | Les elfes. Très difficile à apprendre pour les autres |
+| Halfling | Le Moot |
+| Wastelander | Les campagnes du Wasteland, à l'ouest du Reikland |
+| Bretonnien | La Bretonnie |
+| Tiléen | La Tilée |
+| Estalien | L'Estalie |
+| Norse | La Norsca. Courant au Nordland, en Ostland et à Kislev |
+| Gospodarin | Kislev |
+| Albionais | Albion |
+| Grumbarth | Les ogres |
+| Queekique | Les skavens et leurs esclaves |
+
+(LDB 09 l.325-341)
+
+### Preuves
+
 ### Art (Dex) — Base, Groupée
 **LDB :** Cartographie, Gravure, Mosaïque, Peinture, Sculpture, Tatouage, Tissage
 (LDB 09 l.72)
@@ -244,7 +308,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.370)
-**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.469)
+**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.471)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
@@ -256,7 +320,7 @@ Catapulte = groupe Catapulte exclusif.
 ### Représentation (Ag) — Avancée, Groupée
 **LDB :** Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries
 (LDB 09 l.465)
-**AA :** Représentation (Parade) — défilé militaire (AA 2 l.469)
+**AA :** Représentation (Parade) — défilé militaire (AA 2 l.471)
 
 ### Savoir (Int) — Avancée, Groupée
 **LDB :** Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie
@@ -266,15 +330,15 @@ Géographie, Guerre, Herbes (cité LDB 09 l.565), Ingénierie, Loi, Magie, Nécr
 Remèdes, Théologie
 **ADE II :** Savoir (Magie) pour fabriquer des objets magiques (ADE II 4 l.94, l.98, l.104)
 **LDB (au choix d'une Carrière) :** « Savoir (Magie) ou tout autre exemple similaire » (LDB 08 l.140), après Géographie et Folklore
-**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.358, l.401,
+**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.360, l.403,
 l.460, l.495)
 **Campagne :** Savoir (Ostland), profils des Ostlanders impériaux (EERC 052 l.19 ; EERC 053 l.17 ; EERC 054 l.15)
 
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.504)
-**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.266) ;
-Signes secrets (Soleil flamboyant) (AA 3 l.344) ; Signes secrets (Chevaliers Panthères) (AA 3 l.426)
+**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.268) ;
+Signes secrets (Soleil flamboyant) (AA 3 l.346) ; Signes secrets (Chevaliers Panthères) (AA 3 l.428)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 
@@ -286,7 +350,331 @@ personnage (LDB 09 l.571).
 
 ---
 
+## Convaincre, mentir, intimider — usages des Compétences sociales
+
+**Sources RAW** : `LDB 09 l.81-108`, `LDB 09 l.120-134`, `LDB 09 l.192-198`, `LDB 09 l.271-294`, `LDB 09 l.304-308`, `LDB 09 l.537-548`
+
+### Règle
+
+#### Convaincre › Charmer
+
+**Test de Charme opposé au Calme.** Réussi, tu fais changer d'attitude autant de personnes que ton Bonus de Sociabilité + tes DR, en commençant par la plus faible en Force Mentale. (LDB 09 l.101)
+
+- **Elle t'aime déjà bien** : le Test n'est pas opposé. (LDB 09 l.101)
+- **Résister** au Charme ou à l'Intimidation, c'est le rôle du Calme. (LDB 09 l.83)
+
+#### Convaincre › Intimider
+
+**Test d'Intimidation opposé au Calme.** Réussi, tu intimides autant de cibles que ton Bonus de Force + tes DR. Chacune recule et se tait, ou choisit de se battre. (LDB 09 l.273)
+
+**Une autre Caractéristique** remplace la Force : la Force Mentale pour un Répurgateur, l'Intelligence pour un savant devant un étudiant. (LDB 09 l.294) <!-- option: Intimider avec une autre Caractéristique -->
+
+#### Convaincre › Donner un ordre
+
+**Test de Commandement.** Réussi, tu commandes autant de personnes que ton Bonus de Sociabilité + tes DR. (LDB 09 l.124)
+
+- **Tes subordonnés** obéissent : le Test n'est pas opposé. (LDB 09 l.124)
+- **Sans hiérarchie, ou pour un ordre très dur** : opposé à leur Calme. (LDB 09 l.124)
+
+#### Convaincre › Mentir et cacher ses intentions
+
+**L'autre fait un Test d'Intuition**, opposé à ton Calme ou à ton Divertissement (Interprétation). (LDB 09 l.306)
+
+#### Convaincre › Acheter quelqu'un
+
+1. **Test de Subornation.** Réussi, tu sais si cette personne accepte un pot-de-vin. (LDB 09 l.541)
+2. **Le MJ fixe un prix en secret** : ce qu'elle gagne avec son Statut, plus si elle est honnête ou si elle risque gros. (LDB 09 l.541)
+3. **Propose un chiffre au MJ.** Il répond plus, moins ou pareil. Chaque DR te donne un essai de plus. (LDB 09 l.541-544)
+4. **Offre l'argent.** (LDB 09 l.544)
+
+**Pendant un combat**, ce Test est Difficile (−20), et il faut parler la même langue. (LDB 09 l.548)
+
+#### En public › Parler à une foule
+
+**Un seul Test de Charme** pour autant de personnes que ton Bonus de Sociabilité + tes DR, les plus faibles en Force Mentale d'abord. (LDB 09 l.91)
+
+- **Foule déchaînée ou hostile** : Test opposé à sa Force Mentale moyenne, 35 en général. (LDB 09 l.91)
+- **Échec Stupéfiant** : elle se retourne contre toi. (LDB 09 l.93)
+- **Les Talents *Orateur* et *Grand orateur*** touchent bien plus de monde. (LDB 09 l.93)
+
+#### En public › Donner un spectacle
+
+**Chanter, raconter, jouer la comédie** : Test de Divertissement. **Danser, jongler, cracher du feu** : Représentation. **Jouer d'un instrument** : Musicien. (LDB 09 l.194, LDB 09 l.277-283)
+
+Réussi, tu amuses ceux qui te voient et t'entendent. Tes DR disent à quel point. (LDB 09 l.194, LDB 09 l.368, LDB 09 l.461)
+
+#### En public › Mendier
+
+**Test de Charme, par heure.** Ton discours et ton allure en changent la Difficulté. (LDB 09 l.97)
+
+- **Réussi** : ton Bonus de Sociabilité × tes DR en sous, ou 1 sou à +0 DR. (LDB 09 l.97)
+- **À −6 DR** : des ennuis avec la garde ou avec les autres mendiants. (LDB 09 l.97)
+- **Vu par tes pairs**, tu risques de perdre ton Statut, sauf si tu es déjà Mendiant. (LDB 09 l.99)
+
+### Preuves
+
+Le texte de Calme, Charme, Commandement, Divertissement, Intimidation, Intuition, Subornation, Représentation et Musicien est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Se cacher et voler — Discrétion, Crochetage, Escamotage, Signes secrets
+
+**Sources RAW** : `LDB 09 l.162-184`, `LDB 09 l.227-233`, `LDB 09 l.497-504`
+
+### Règle
+
+#### Se cacher › Passer sans être vu
+
+**Test de Discrétion opposé à la Perception.** Prends la Spécialisation du lieu : Rurale, Souterrains ou Urbaine. (LDB 09 l.180, LDB 09 l.184)
+
+- **Le noir, le chemin et ta tenue** changent la Difficulté. (LDB 09 l.180)
+- **À −4 DR ou pire** : tu attires tout de suite leur attention. (LDB 09 l.180)
+
+#### Entrer › Crocheter une serrure
+
+**Test de Crochetage**, un par Round. Cumule les DR qu'il faut : (LDB 09 l.164, LDB 09 l.168)
+
+| Serrure | Difficulté | DR |
+|---|---|---|
+| Loquet | Accessible (+20) | 0 |
+| Porte classique | Intermédiaire (+0) | 2 |
+| Porte sécurisée | Complexe (−10) | 2 |
+| Coffre au trésor | Difficile (−20) | 5 |
+| Porte blindée | Très Difficile (−30) | 10 |
+
+(LDB 09 l.170-176)
+
+- **Sans vrais outils**, avec une épingle ou un clou : −10. (LDB 09 l.168)
+- **Sans la Compétence**, sur une serrure simple : un seul essai, Test de Dextérité Très Difficile (−30). (LDB 09 l.168)
+- **Une serrure rouillée** peut prendre plus d'un Round par Test. (LDB 09 l.168)
+
+#### Voler › Faire les poches
+
+**Test d'Escamotage opposé à la Perception.** Réussi, tu as l'objet. De justesse, ta victime se méfie. (LDB 09 l.229)
+
+#### Voler › Laisser un signe secret
+
+**Aucun Test** pour lire les signes de ton groupe, si tu as Signes secrets. Un message fait trois mots au plus. (LDB 09 l.502)
+
+**Test de Signes secrets** si le signe est abîmé, ou si tu es pressé. (LDB 09 l.502)
+
+### Preuves
+
+Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Se cacher et voler — les outils du voleur (Deft Steps, Light Fingers)
+
+**Sources RAW** : `DSLF 030 l.3-86`
+
+### Règle
+
+#### Entrer › Le matériel du voleur
+
+| Objet | Ce qu'il fait | Prix | Enc | Disponibilité |
+|---|---|---|---|---|
+| Sac de suie | Couvert de suie, dans le noir : −1 DR à la Perception de ceux qui te cherchent des yeux | = | = | = |
+| Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste | 6 sous | 0 | Limitée |
+| 12 chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris | 2 pistoles | 0 | Rare |
+| 2 crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger | 1 CO | 1 | Exotique |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | 2 CO | 1 | Exotique |
+| Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe | 1 CO | 0 | Exotique |
+| Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR | = | = | = |
+| Coupe-verre | *Couper une vitre* | = | = | = |
+| Mummit d'acier | *Pousser un verrou* | = | = | = |
+
+(DSLF 030 l.17-26, DSLF 030 l.28-86)
+
+Les outils de voleur ordinaires n'en contiennent aucun. En acheter au marché peut paraître louche. (DSLF 030 l.11-13)
+
+#### Entrer › Couper une vitre
+
+**Avec un coupe-verre** : Test d'Art (Gravure) Accessible (+20). (DSLF 030 l.52)
+
+| DR | Résultat |
+|---|---|
+| +1 ou plus | Un trou net |
+| +0 | Un trou, mais on entend le verre se briser |
+| −0 | Un trou, et 3 Dégâts à ta main |
+| −1 ou moins | La vitre éclate, et 3 Dégâts à ta main |
+
+(DSLF 030 l.56-60)
+
+#### Entrer › Pousser un verrou
+
+**Avec un mummit d'acier**, sur une porte fermée à clé ou au verrou, pas au cadenas : Test d'Escamotage Difficile (−20). (DSLF 030 l.74)
+
+| DR | Résultat |
+|---|---|
+| +1 ou plus | Ouvert, sans trace |
+| +0 | Ouvert, mais la serrure est cassée |
+| −0 | Rien |
+| −1 ou moins | Rien, et on t'entend dans les pièces voisines |
+
+(DSLF 030 l.78-82)
+
+### Preuves
+
+Le chapitre « Tools of the Trade » donne les outils que la trousse du voleur ne contient pas : `DSLF 030 l.11-13` (à acheter à part, prix indicatif, achat suspect sur un marché), `l.15-26` (prix), `l.28-86` (effets). Leur entrée vit dans `src/data/trappings.json`.
+
+---
+
+## Poser et désarmer un piège — Piégeage
+
+**Sources RAW** : `LDB 09 l.403-407`, `LDB 09 l.399`, `LDB 09 l.237`
+
+### Règle
+
+#### Pièges › Poser ou désarmer un piège
+
+**Aucun Test** si tu as Piégeage et le temps. (LDB 09 l.405)
+
+**Test de Piégeage Accessible (+20)** si tu es pressé. Un piège complexe demande un Test étendu, sur plusieurs Rounds. (LDB 09 l.405-407)
+
+#### Pièges › Le repérer
+
+**Test de Perception**, plus ou moins facile selon sa cachette. (LDB 09 l.399)
+
+#### Pièges › L'éviter
+
+**Test d'Esquive** contre un piège qui te surprend. (LDB 09 l.237)
+
+### Preuves
+
+Le texte de Piégeage, Perception et Esquive est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Enquêter et se renseigner — Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Langue
+
+**Sources RAW** : `LDB 09 l.296-316`, `LDB 09 l.397-413`, `LDB 09 l.430-456`, `LDB 09 l.489-495`
+
+### Règle
+
+#### Chercher › Remarquer un détail
+
+**Test de Perception** pour voir, entendre ou sentir quelque chose de caché. Le MJ fixe la Difficulté. (LDB 09 l.399)
+
+**Test d'Intuition** pour sentir que quelque chose cloche : quelqu'un cache-t-il quelque chose, y croit-il, que pense-t-on du noble du coin ? (LDB 09 l.306)
+
+#### Chercher › Suivre une piste
+
+**Des pas dans la neige** : un Test de Perception suffit. (LDB 09 l.411)
+
+**Une piste difficile** : Test étendu de Pistage. Une trace fraîche ou une terre humide aident, la pierre gêne. (LDB 09 l.411-413)
+
+- **Il cache ses traces** : son Pistage est opposé au tien. (LDB 09 l.411)
+- **Il fuit devant toi** : le MJ peut passer aux règles de poursuite. (LDB 09 l.413)
+
+#### Se renseigner › Écouter les ragots
+
+**Test de Ragot.** Réussi, tu apprends une chose utile. Chaque DR t'en donne une de plus, ou répand ta rumeur auprès d'autant de personnes que ton Bonus de Sociabilité. (LDB 09 l.432)
+
+#### Se renseigner › Fouiller une bibliothèque
+
+**Il faut savoir lire**, avec le Talent *Lire/Écrire*. (LDB 09 l.446)
+
+- **Une information simple**, dans une bibliothèque bien rangée : aucun Test si tu as Recherche et le temps. (LDB 09 l.448)
+- **Une information rare, ou si tu es pressé** : Test étendu de Recherche. Plus le sujet est obscur, plus il faut de DR. (LDB 09 l.448)
+- **Chaque Test** prend 5 minutes dans une petite bibliothèque, une heure ou plus dans une grande. (LDB 09 l.456)
+
+#### Savoir › Se souvenir
+
+**Aucun Test** pour ce qu'on sait d'habitude sur un sujet, si tu as ce Savoir. (LDB 09 l.491)
+
+**Test de Savoir** pour un détail peu connu. Tes DR disent combien tu t'en rappelles. (LDB 09 l.491)
+
+**Un Métier** sert aussi de Savoir sur ta profession. Le MJ peut alors prendre l'Intelligence. (LDB 09 l.358)
+
+#### Savoir › Parler une langue
+
+**Tout le monde parle le reikspiel**, et sa langue maternelle. (LDB 09 l.296, LDB 09 l.312)
+
+- **Une langue apprise** : tu te fais comprendre sans Test. (LDB 09 l.298)
+- **Test de Langue** pour une idée difficile, un dialecte ou un mot rare. (LDB 09 l.298)
+
+### Preuves
+
+Le texte de Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Métier et Langue est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Boire — Résistance à l'alcool et ivresse
+
+**Sources RAW** : `LDB 09 l.471-487`
+
+### Règle
+
+#### Boire › Tenir l'alcool
+
+**Après chaque verre**, Test de Résistance à l'alcool. La Difficulté dépend de la boisson. (LDB 09 l.475)
+
+- **Chaque Test raté** : −10 en Capacité de Combat, Capacité de Tir, Agilité, Dextérité et Intelligence, jusqu'à −30. (LDB 09 l.475)
+- **Autant de Tests ratés que ton Bonus d'Endurance** : tu es Ivre. (LDB 09 l.475)
+
+#### Boire › Ivre
+
+| 1d10 | Ce qui t'arrive |
+|---|---|
+| 1–2 | Bravoure : +20 en Calme |
+| 3–4 | Meilleur ami : tu oublies tes Préjugés et tes Animosités |
+| 5–6 | La pièce tourne : un Mouvement ou une Action à ton Tour, pas les deux |
+| 7–8 | Tu veux te battre : Animosité envers tout le monde |
+| 9–10 | Trou noir : tu te réveilles le lendemain. Test de Résistance à l'alcool, ou l'État Empoisonné |
+
+(LDB 09 l.477-483)
+
+#### Boire › Dessoûler
+
+1. **Une heure sans boire**, puis un Test de Résistance à l'alcool Intermédiaire (+0). (LDB 09 l.485)
+2. **L'ivresse et ses pénalités** partent après 10 heures, moins tes DR. (LDB 09 l.485)
+3. **Refais ce Test** : gueule de bois, soit 1 État Exténué que rien n'enlève pendant 5 heures, moins tes DR. (LDB 09 l.485)
+
+**1 point de Détermination** te fait oublier les pénalités jusqu'à la fin du prochain Round. (LDB 09 l.487)
+
+### Preuves
+
+Le texte de Résistance à l'alcool est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Parier et tricher — Pari et Escamotage
+
+**Sources RAW** : `LDB 09 l.231`, `LDB 09 l.385-395`
+
+### Règle
+
+#### Parier › Jouer une partie
+
+**Chacun fait un Test de Pari.** Le plus de DR gagne. À égalité, les autres sortent et ceux qui restent recommencent. (LDB 09 l.389)
+
+**Vous jouez à un vrai jeu** de cartes ou de dés. Un Test de Pari réussi te laisse tirer une carte ou relancer un dé, et chaque DR une fois de plus. (LDB 09 l.395) <!-- option: Jouer pour de vrai -->
+
+#### Parier › Tricher
+
+**Avant chaque manche, Test d'Escamotage**, opposé à la Perception des autres s'ils se méfient. (LDB 09 l.229-231)
+
+- **Réussi** : tu peux inverser les dés de ton Test de Pari si cela le fait réussir. (LDB 09 l.231)
+- **Raté** : on t'a sans doute vu. (LDB 09 l.231)
+
+### Preuves
+
+Le texte de Pari et Escamotage est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
 ## Descriptions individuelles des Compétences
+
+### Règle
+
+#### Compétences › Créer une œuvre d'art
+
+**Test d'Art. Tes DR donnent la qualité de l'œuvre.** Une grande œuvre demande un Test étendu : 10 DR pour le portrait d'un noble, avec un Test par semaine. (LDB 09 l.68-70)
+
+**Sans tes outils**, tes Tests ont un malus. (LDB 09 l.68)
+
+### Preuves
 
 ### Art (Dex) — Base, Groupée
 LDB 09 l.65-72
@@ -454,8 +842,8 @@ pour la défense ou l'attaque contre cette cible (avec accord MJ).
 ### Emprise sur les animaux (Fm) — Base
 LDB 09 l.214-219
 
-Se lier d'amitié, calmer ou asservir les animaux. Test réussi = influencer Bonus de Fm + DR animaux
-(les plus faibles Force Mentale en premier). Naturellement dociles : incontesté. Sinon : opposé à
+Se lier d'amitié, calmer ou asservir les animaux. Test réussi = influencer Bonus de Fm + DR animaux.
+Naturellement dociles : incontesté. Sinon : opposé à
 Force Mentale de la cible.
 
 **En combat :** sur succès, aucune cible affectée ne vous attaque ce Round, +1 Avantage. Peut se
@@ -591,7 +979,7 @@ Aisance avec les langues. Tous les personnages parlent le reikspiel (et leur lan
 différente) sans Test. Si Compétence possédée : se faire comprendre ou comprendre des concepts
 simples sans Test (LDB 09 l.298) ; Test requis pour un concept particulièrement difficile, un
 dialecte ou un vocabulaire obscur. Sans la Compétence, aucun Test : Compétence Avancée (LDB 09 l.30).
-Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.650).
+Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.651).
 
 **Langue (Magick) :** sert à lancer des sorts ; peut nécessiter un Test avec conséquences en cas
 d'échec (voir [Magie](magie.md)).
@@ -599,7 +987,7 @@ d'échec (voir [Magie](magie.md)).
 **Langue (Bataille) :** ordres et gestes simples utilisables en combat sans pénalité pour celui qui
 la possède ; coordination d'attaques et stratégie inaccessibles à ceux qui ne la possèdent pas.
 
-**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.650 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
+**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
 
 ---
 
@@ -952,6 +1340,14 @@ pour ce personnage.
 
 ## Règle optionnelle — Caractéristique alternative
 
+### Règle
+
+#### Compétences › Une autre Caractéristique
+
+**Métier** : si le MJ est d'accord, ton Intelligence remplace ta Dextérité quand il s'agit de savoir, pas de fabriquer. (LDB 09 l.358)
+
+### Preuves
+
 **LDB 09 l.293-294 :** Pour Intimidation, le MJ peut autoriser une Caractéristique différente de F :
 - Fm (ex. Répurgateur intimidant par sa foi)
 - Int (ex. universitaire impressionnant un étudiant par ses connaissances)
@@ -970,6 +1366,14 @@ l'Intelligence. (Voir section dédiée.)
 
 ## Extension ogre — Langue (Magick) sur Endurance
 
+### Règle
+
+#### Lancer › Langue (Magick)
+
+**Son Endurance remplace l'Intelligence** pour Langue (Magick). (ADE II 02 l.771)
+
+### Preuves
+
 Les lanceurs de sorts ogres peuvent apprendre Langue (Magick) si disponible dans leur Carrière.
 Cependant, la magie ogre est instinctive. **Les lanceurs ogres utilisent l'Endurance (E) au lieu de
 l'Intelligence (Int) pour leur Compétence Langue (Magick).**
@@ -986,6 +1390,22 @@ l'Intelligence (Int) pour leur Compétence Langue (Magick).**
 
 ## Règle optionnelle — Filature (Discrétion + Perception)
 
+### Règle
+
+#### Se cacher › Suivre quelqu'un <!-- option: Filature -->
+
+Un seul jet, comparé à ta Perception et à ta Discrétion. S'il brouille ses traces, il est opposé à sa Discrétion : (LDB 09 l.188)
+
+| Perception | Discrétion | Résultat |
+|---|---|---|
+| réussie | réussie | Tu le suis |
+| réussie | ratée | Tu le suis, mais il t'a vu |
+| ratée | réussie | Tu le perds, sans être vu |
+
+(LDB 09 l.188-190)
+
+### Preuves
+
 Suivre quelqu'un discrètement = **Test Combiné Perception + Discrétion** (LDB 09 l.188-190). Si la
 cible cherche activement à brouiller les pistes : opposé à Discrétion de la cible.
 
@@ -999,6 +1419,41 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 ---
 
 ## Applications en combat — résumé par Compétence
+
+### Règle
+
+#### Tes Compétences › Convaincre ou faire peur
+
+**Charme** : Test opposé au Calme. Réussi, tes cibles ne t'attaquent pas de ce Round, et tu gagnes 1 Avantage. Tu peux recommencer à chaque Round, jusqu'à ce que tu rates. Pour te défendre, il ne touche que ton adversaire. Le MJ doit être d'accord. (LDB 09 l.103-108)
+
+**Intimidation** : ceux que tu intimides ont Peur de toi. Tu peux alors te défendre contre eux avec Intimidation, et le MJ peut te laisser les « attaquer » d'un ordre : lâche ton arme, va-t'en. Un Test raté, et ils n'ont plus peur. (LDB 09 l.287)
+
+#### Tes Compétences › Avec un animal
+
+- **Emprise sur les animaux** : Test opposé à la Force Mentale. Réussi, autant d'animaux que ton Bonus de Force Mentale + tes DR ne t'attaquent pas de ce Round, et tu gagnes 1 Avantage. Des animaux dociles ne résistent pas. (LDB 09 l.217-219)
+- **Dressage** : Test opposé à la Force Mentale d'un animal que tu sais dresser. Réussi, il a Peur de toi jusqu'à la fin de ton prochain Tour, et tu peux te défendre contre lui avec Dressage. (LDB 09 l.204-207)
+- **Soin aux animaux** : réussi, toi et ceux que tu préviens avez +10 pour toucher cet animal, ou son cavalier, jusqu'à la fin de ton prochain Tour. (LDB 09 l.531)
+
+#### Tes Compétences › Gagner un Avantage
+
+**1 Avantage par Test réussi**, tant que rien ne t'interrompt : (LDB 09 l.308)
+
+| Compétence | Quand | Au plus |
+|---|---|---|
+| Intuition | Tu observes l'ennemi | Bonus d'Intelligence |
+| Survie en extérieur | Dans la nature | Bonus d'Intelligence |
+| Savoir | Il va avec le lieu ou l'ennemi, et le MJ est d'accord | Bonus d'Intelligence |
+| Prière | Tu te recueilles, et le MJ est d'accord | Bonus de Sociabilité |
+
+(LDB 09 l.308, LDB 09 l.419, LDB 09 l.493, LDB 09 l.556)
+
+#### Tes Compétences › Langue, Acrobaties et Prière
+
+- **Langue (Bataille)** : sans elle, on ne discute pas de tactique en plein combat. (LDB 09 l.316) <!-- option: Langue (Bataille) -->
+- **Représentation (Acrobaties)** peut remplacer l'Esquive, si le MJ est d'accord. (LDB 09 l.463)
+- **Prière** peut remplacer l'Intimidation, si l'ennemi connaît ton dieu et ta langue, et si le MJ est d'accord. (LDB 09 l.421)
+
+### Preuves
 
 | Compétence | Usage combat | Détail |
 |---|---|---|
@@ -1031,6 +1486,43 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 ## Extension (PDT) — Hypnotisme (Int, Avancée)
 
+### Règle
+
+#### Hypnotiser › Mettre en transe
+
+1. **Garde son attention une minute**, d'une voix douce et monotone. (PDT 12 l.15)
+2. **Test d'Hypnotisme.** S'il refuse, il résiste avec un Test de Force Mentale. (PDT 12 l.15)
+
+- **En transe**, il n'entend que toi, dit la vérité et peut retrouver un souvenir perdu. (PDT 12 l.13)
+- **Volontaire** : il y reste jusqu'à la fin de la séance. (PDT 12 l.17)
+- **Forcé** : à chaque Round, Test de Calme opposé à ton Hypnotisme pour en sortir. De justesse, il en sort avec 1 État Sonné. (PDT 12 l.17)
+
+#### Hypnotiser › Interroger
+
+**Il répond à ta première question.** Pour chaque question de plus, un Test d'Hypnotisme, à −5 de plus à chaque fois. (PDT 12 l.21)
+
+| Test | Résultat |
+|---|---|
+| Réussi | Il répond la vérité |
+| Raté de justesse | Il se tait, mais reste en transe |
+| Raté | Il se réveille |
+| Échec Impressionnant | Il se réveille, avec 1 État Sonné |
+| Échec Stupéfiant | Il se réveille, avec 2 États Sonné |
+
+(PDT 12 l.23)
+
+#### Hypnotiser › Suggérer
+
+**Test d'Hypnotisme opposé à sa Force Mentale.** Réussi, il s'y tient jusqu'à ce que ce soit fait, ou jusqu'à ce qu'une autre séance l'efface. (PDT 12 l.27-29)
+
+**Il connaît ta suggestion et la veut**, pour oublier un cauchemar par exemple : +30. (PDT 12 l.27)
+
+#### Hypnotiser › Qui peut l'apprendre
+
+**Si le MJ le veut** : Médecin, Prêtre d'un dieu de guérison ou de vérité, Érudit, Sorcier Gris ou de Lumière, Espion, Sorcier de village, Mystique, Saltimbanque, Charlatan. (PDT 12 l.33-43)
+
+### Preuves
+
 **Hypnotisme (Int) — Avancée.** Compétence de supplément (*Le Pouvoir derrière le Trône*, Annexe III), utilisée par certains Saltimbanques et Mystiques (parfois à visée médicale). Permet de mettre un Personnage en **transe** : tant qu'elle dure, la cible n'a conscience que de la voix de l'hypnotiseur, répond honnêtement, peut retrouver des souvenirs réprimés (traumatisme) ou effacés (sort), et reçoit des **suggestions inconscientes** exécutées jusqu'à la fin de la séance.
 
 **Mise en transe** : l'attention du sujet doit rester focalisée sur l'hypnotiseur **≥ 1 minute** (voix douce et monotone, pendule facultatif). Sujet **coopératif** → Test d'Hypnotisme **simple** ; sujet récalcitrant → il peut **résister par un Test de Force Mentale**. Sur réussite, le sujet entre en transe :
@@ -1060,6 +1552,50 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 ---
 
 ## Augure (Int) — Compétence Avancée (VDM)
+
+### Règle
+
+#### Prédire l'avenir › Le Test d'Augure
+
+**Augure est une Compétence Avancée d'Intelligence.** Un seul Test par jour. Pour quelqu'un d'autre, il est Complexe (−10). (VDM 03 l.466-476)
+
+**Le MJ te dit ce que tu vois.** Raté, il te trompe souvent. S'il préfère, sers-toi des symboles : (VDM 03 l.478-480)
+
+| DR | Symboles |
+|---|---|
+| +6 ou plus | Choisis-en 2 |
+| +4 à +5 | Tires-en 2 |
+| +2 à +3 | Choisis-en 1 |
+| +0 à +1 | Tires-en 1 |
+| −0 à −1 | Aucun |
+| −2 à −3 | Tires-en 1, inversé |
+| −4 à −5 | Tires-en 2, inversés |
+| −6 ou moins | Tires-en 3, inversés |
+
+(VDM 03 l.490-497)
+
+#### Prédire l'avenir › Les symboles
+
+- **À l'endroit** : +1 DR, ou −1 DR si tu préfères, à ton premier Test du genre indiqué. (VDM 03 l.483)
+- **Inversé** : −1 DR à ton premier Test du genre indiqué. Le MJ le note sans le dire. (VDM 03 l.485)
+- **Plusieurs Compétences** : l'effet joue une fois pour chacune. (VDM 03 l.485)
+- **Deux fois le même symbole** : le second jet est perdu. (VDM 03 l.480)
+
+Table : effectTables/vdm-symboles-augure
+
+#### Prédire l'avenir › Qui peut l'apprendre
+
+**Humains et elfes seulement**, au premier niveau de ces Carrières : (VDM 03 l.519)
+
+- **Mystique.** (VDM 03 l.519)
+- **Nonne** de Sigmar ou de Morr. (VDM 03 l.519)
+- **Prêtre et prêtre guerrier** de Morr. (VDM 03 l.519)
+
+**Un démoniste** peut l'apprendre aussi. Mais chaque fois qu'il tire Le Démon, il subit une influence corruptrice Modérée. (VDM 03 l.521)
+
+**Jamais avec la Psychométrie** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+### Preuves
 
 **Augure (Int) — Avancée.** Compétence introduite par *Les Vents de Magie* : la **capacité de glaner des informations sur le futur**. Le supplément ajoute deux Compétences d'Arcane, Augure et Psychométrie.
 
@@ -1142,6 +1678,14 @@ Accès démoniaque, avec risque de Corruption :
 
 ## Le Thaumodivinator (VDM)
 
+### Règle
+
+#### Prédire l'avenir › La machine d'Altdorf
+
+**Le Thaumodivinator.** Mets une pistole, puis fais un Test d'Intelligence Complexe (−10) au lieu d'Augure. Il devient Accessible (+20) si tu sais lire. (VDM 03 l.531)
+
+### Preuves
+
 Appareil en cuivre d'Altdorf (disques et anneaux symboliques) construit par l'Ordre Doré et rempli d'amulettes divinatoires par l'Ordre Céleste, qui **révèle des symboles de futur contre une pistole**.
 
 > « Le Thaumodivinator est un mécanisme inventé par un conclave de sorciers pour révéler le futur. »
@@ -1161,6 +1705,25 @@ On applique ensuite les Tableaux d'Augure et des Symboles pour déterminer les e
 ---
 
 ## Sorts prémonitoires — Surincantation d'Augure (VDM)
+
+### Règle
+
+#### Prédire l'avenir › Avec un sort
+
+**Les Sorts *Ironie du Destin*, *Maudit* et *Signes d'Amul*** : dépense les DR en trop de ton Test d'Incantation pour des symboles. (VDM 03 l.535-537)
+
+| DR dépensés | Symboles |
+|---|---|
+| 1 ou 2 | Tires-en 1 |
+| 3 ou 5 | Choisis-en 1 |
+| 8 ou 13 | Tires-en 2 |
+| 21 ou plus | Choisis-en 2 |
+
+(VDM 03 l.545-551)
+
+**Incantation Imparfaite** : le MJ peut aussi donner un symbole inversé à la cible. (VDM 03 l.539)
+
+### Preuves
 
 Certains Sorts Célestes (LDB) offrent des visions du futur :
 
@@ -1196,6 +1759,28 @@ Contrepartie en cas d'Incantation Imparfaite :
 ---
 
 ## L'Augure et les stupéfiants (VDM)
+
+### Règle
+
+#### Prédire l'avenir › Avec une drogue
+
+**La liqueur de rêve**, interdite dans l'Empire : (VDM 03 l.571)
+
+1. **Test de Résistance à l'alcool Intermédiaire (+0).** Réussi, rien. Raté, tu es ivre et tu as des visions. (VDM 03 l.565-566)
+2. **Avec les visions**, tu as *Sixième sens*, *Perception de la magie* et +2 DR en Intuition. Choisis : 1 point de Chance pour cette séance, ou un Test d'Augure avec ton Intelligence. (VDM 03 l.567-568)
+3. **Dans tous les cas**, tu subis une influence corruptrice Modérée. Et fais un Test de Calme Accessible (+20) : raté, tu entends l'appel. (VDM 03 l.569)
+
+**L'appel** : tu peux l'entendre autant de fois que ton Bonus de Force Mentale. Une fois de plus, et tu dépenses 1 point de Destin, ou ton Personnage part à jamais. (VDM 03 l.569)
+
+**La mystracine**, tant que tu la mâches et 1d10 × 10 minutes après : (VDM 03 l.577)
+
+- **+10** aux Tests d'Endurance et de Force Mentale. (VDM 03 l.575)
+- **−10** aux Tests d'Agilité, d'Initiative et d'Intelligence. (VDM 03 l.575)
+- **Une vision** : Test d'Intelligence Difficile (−20) au lieu d'Augure. (VDM 03 l.579)
+
+**Une autre drogue** : un Test d'Intelligence, Difficile (−20) au moins, avec d'autres effets. (VDM 03 l.583)
+
+### Preuves
 
 Certaines herbes et concoctions déclenchent des visions, y compris pour un personnage sans la Compétence Augure — mais les prophéties d'un profane sont peu fiables.
 
@@ -1245,6 +1830,39 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 ## Psychométrie (Int) — Compétence Avancée (VDM)
 
+### Règle
+
+#### Lire le passé › Le Test de Psychométrie
+
+**Psychométrie est une Compétence Avancée d'Intelligence.** Touche un objet ou une personne, ou tiens-toi sur les lieux. Tu vois ce qui vient d'arriver, ou ce que la personne ne dit pas : (VDM 03 l.587)
+
+| DR | Tu apprends |
+|---|---|
+| +6 ou plus | 3 choses au moins, dont une très utile |
+| +4 à +5 | 2 choses |
+| +2 à +3 | 1 chose |
+| +0 à +1 | 1 chose, en image |
+| −0 à −1 | Rien |
+| −2 à −3 | 1 chose un peu fausse |
+| −4 à −5 | Des images fausses et troublantes |
+| −6 ou moins | Un cauchemar, et 1 point de Corruption |
+
+(VDM 03 l.616-623)
+
+**À chaque fois**, Test de Résistance Accessible (+20), ou 1 État Exténué. (VDM 03 l.594)
+
+**Une chose**, c'est un objet, une heure, un nombre de personnes, un visage, un souci, un mensonge, une odeur. (VDM 03 l.592)
+
+#### Lire le passé › Qui a le don
+
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+
+**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+
+### Preuves
+
 **Psychométrie (Int) — Avancée.** Capacité innée rare (des « devins ») de lire le passé au contact d'un lieu, d'un objet ou d'une personne.
 
 > « La Psychométrie est une capacité innée difficile à maîtriser et possédée par un faible nombre d'humains, appelés devins. Nombre d'entre eux souffrent d'une profonde angoisse à cause de leurs dons. À l'aide de cette Compétence Avancée, un Personnage peut recevoir des visions et sensations relatives à un évènement récent ou des pensées non exprimées par une autre personne. La Compétence est basée sur l'Intelligence et pour l'utiliser un devin doit soit se trouver dans un endroit lié à un évènement, soit toucher un objet associé à un évènement ou une personne dont il cherche à lire les pensées. »
@@ -1267,6 +1885,8 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence. »
 > — VDM 03 l.611
 
+**Lecture du jeu**, maison et révisable (MyEdO/game#7842). Le livre ne chiffre pas l'échange : 5 points, le palier haut d'une Compétence d'espèce (LDB 05 l.484). « Devrait entamer » se joue comme une obligation. Une Carrière prise à la place de l'une des huit compte pour elle : les Sorciers des Vents, le Prêtre de Myrmidia, les Carrières de la 5e. Qui a entamé l'une d'elles peut acheter la Compétence plus tard, sans l'avoir prise à la création.
+
 ### Tableau du résultat de Psychométrie
 
 | DR / Résultat | Général | Exemple de cambriolage |
@@ -1287,6 +1907,89 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 ---
 
 ## Alchimie ordinaire — Métier (Alchimiste) (VDM)
+
+### Règle
+
+#### L'atelier › Ce qu'il te faut
+
+**Métier (Alchimiste)**, et un laboratoire ou le Talent *Concocter*. (VDM 03 l.638)
+
+#### L'atelier › Fabriquer
+
+| Pour faire | Métier (Alchimiste) | Temps |
+|---|---|---|
+| Un métal, du soufre, un gaz | Accessible (+20) | selon le tableau |
+| Savon, encre, teinture, poudre | Intermédiaire (+0) | selon le tableau |
+| Un aimant | Accessible (+20) | 1 jour |
+| Une boussole | Intermédiaire (+0) | 2 jours |
+| Un miroir, une loupe | Accessible (+20) | 1 jour |
+| Un périscope, un télescope | Intermédiaire (+0) | 1 semaine |
+
+(VDM 03 l.663-681)
+
+- **Chaque DR** te donne 5 % de produit en plus, 20 % au mieux, pour le même prix. (VDM 03 l.663, VDM 03 l.669)
+- **Maladresse** : lance 1d10, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.640)
+
+#### L'atelier › Les prix
+
+**Pour une unité** : (VDM 03 l.690)
+
+| Produit | À la fois | Il te coûte | Il se vend |
+|---|---|---|---|
+| Argent, un demi-kilo | 1 | 10 pistoles | 1 CO |
+| Vessie de gaz | 12 | 14 pistoles | 1 CO 6 pistoles |
+| Tonnelet de poudre noire | 1 | 4 pistoles | 8 pistoles |
+| Tonnelet de poudre améliorée | 1 | 4 pistoles | 2 CO |
+| Savon | 24 | 4 sous | 8 sous |
+| Teinture verte ou jaune | 120 | 3 sous | 1 pistole |
+| Teinture rouge ou bleue | 60 | 6 sous | 2 pistoles 6 sous |
+| Teinture pourpre | 12 | 2 CO | 10 CO |
+| Acide | 12 | 6 sous | 1 pistole 3 sous |
+| Aimant | 1 | 1 pistole | 3 pistoles |
+| Boussole | 1 | 4 pistoles | 1 CO |
+| Prisme | 1 | 4 pistoles | 1 CO |
+| Miroir à main | 1 | 5 pistoles | 1 CO 1 pistole 6 sous |
+| Bésicles | 1 | 6 pistoles 6 sous | 3 CO |
+| Périscope | 1 | 15 pistoles | 3 CO |
+| Télescope | 1 | 1 CO | 5 CO |
+
+(VDM 03 l.691-706)
+
+#### L'atelier › Le temps et la vente
+
+**Trouver un acheteur : un Test de Ragot par jour**, dans une grande ville. L'argent se vend partout. (VDM 03 l.685)
+
+| Produit | Temps | Ragot |
+|---|---|---|
+| Argent | 1 semaine | Facile (+40) |
+| Poudre noire | 3 jours | Intermédiaire (+0) |
+| Poudre améliorée | 5 jours | Complexe (−10) |
+| Savon, teinture verte ou jaune | 1 semaine | Complexe (−10) |
+| Acide | 2 jours | Complexe (−10) |
+| Teinture rouge ou bleue | 1 semaine | Difficile (−20) |
+| Aimant | 1 jour | Difficile (−20) |
+| Boussole, miroir | 3 jours | Difficile (−20) |
+| Vessie de gaz, prisme | 2 jours | Très Difficile (−30) |
+| Bésicles, périscope | 1 semaine | Très Difficile (−30) |
+| Télescope | 2 semaines | Très Difficile (−30) |
+| Teinture pourpre | 1 mois | Très Difficile (−30) |
+
+(VDM 03 l.691-706)
+
+**La boussole et le télescope** : le livre donne 2 jours et 1 semaine dans son texte, 3 jours et 2 semaines dans son tableau. (VDM 03 l.677-681, VDM 03 l.701, VDM 03 l.706)
+
+#### L'atelier › À chacun son Métier
+
+| Métier | Il fait |
+|---|---|
+| Alchimiste | Des métaux, des gaz, des mélanges |
+| Apothicaire | Des médicaments et des stimulants |
+| Herboriste | Des préparations de plantes |
+| Empoisonneur | Des poisons |
+
+(VDM 03 l.646-652)
+
+### Preuves
 
 VDM détaille l'usage de **Métier (Alchimiste) (Dex)** pour l'alchimie. Le Collège Doré distingue Basse et Haute Alchimie :
 
@@ -1366,6 +2069,14 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 
 ## Le laboratoire alchimique portatif (VDM)
 
+### Règle
+
+#### L'atelier › Le laboratoire portatif
+
+**Une grande malle de voyage, à 12 CO** : mortier, creusets, petite forge, verrerie, tiroirs d'ingrédients. (VDM 03 l.659)
+
+### Preuves
+
 > « Ouverte, cette grande malle de voyage révèle les outils du métier d'alchimiste : un mortier et un pilon, des creusets, une petite forge, des outils d'artisan pour le travail du métal, de la verrerie pour raffiner et manipuler des liquides, et de nombreux tiroirs contenant des ingrédients. Ce nécessaire coûte 12 CO. »
 > — VDM 03 l.659
 
@@ -1376,6 +2087,21 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 ---
 
 ## Produits alchimiques — effets en jeu (VDM)
+
+### Règle
+
+#### L'atelier › Ce que font les produits
+
+- **Acide** : jeté, il agit comme une bombe incendiaire, sans feu. (VDM 03 l.673)
+- **Bésicles** : +20 en Langue pour lire une écriture minuscule, et +20 en Perception pour chercher un détail comme une porte secrète. (VDM 03 l.726)
+- **Boussole** : +2 DR en Orientation. (VDM 03 l.722)
+- **Périscope** : tu regardes 1 mètre au-dessus de ta tête. (VDM 03 l.728)
+- **Poudre améliorée** : Recharge −1, avec 1 au minimum. Un raté d'allumage s'annule avec un Test de Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0). (VDM 03 l.718-719)
+- **Teinture** : une fiole colore une tenue. (VDM 03 l.724)
+- **Télescope** : +20 en Perception pour voir au loin. (VDM 03 l.732)
+- **Vessie de gaz** : elle flotte, et porte 30 grammes. (VDM 03 l.712)
+
+### Preuves
 
 Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 
@@ -1414,6 +2140,44 @@ Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 ---
 
 ## Haute Alchimie (VDM)
+
+### Règle
+
+#### La Haute Alchimie › La pratiquer
+
+**Il te faut la *Seconde vue*.** (VDM 03 l.736)
+
+1. **Fabrique toi-même le produit ordinaire.** (VDM 03 l.738)
+2. **Fais un Test étendu de Métier (Alchimiste)**, jusqu'à 20 DR. (VDM 03 l.738, VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+
+- **Maladresse** : lance 1d10 + 3, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.740)
+- **Le vendre** : jusqu'à 100 fois le prix des matériaux. En vendre beaucoup mène au bûcher. (VDM 03 l.742-746)
+
+#### La Haute Alchimie › Les créations
+
+| Création | Produit de départ | Matériaux | Test étendu |
+|---|---|---|---|
+| Al-kahest, 1 fiole | Acide | 10 pistoles 6 sous | Difficile (−20) |
+| Poudre de Leonardo | Tonnelet de poudre noire | 3 pistoles | Complexe (−10) |
+| Boussole météorique | Boussole | 10 pistoles | Complexe (−10) |
+| Prisme de pouvoir | Prisme | 8 pistoles | Difficile (−20) |
+
+(VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+
+- **Al-kahest** : perce une porte d'acier de 30 centimètres ou un mur de pierre de 1,80 mètre, assez pour ramper. Jeté, il compte comme une bombe incendiaire : 5 + DR États *En flammes* par cible. (VDM 03 l.752)
+- **Poudre de Leonardo** : de quoi faire une bombe ou 12 tirs. Dégâts +2, même pour un Incident de tir. Elle explose au contact de l'air. (VDM 03 l.757-759)
+- **Boussole météorique** : +2 DR en Orientation pour trouver un lieu ou un phénomène magique. À moins de 8 km, elle montre la plus forte source de chaque sorte. (VDM 03 l.763-767)
+
+#### La Haute Alchimie › Le prisme de pouvoir
+
+**Place-le là où un vent peut passer pour t'atteindre.** Puis, un Test étendu de Savoir (Magie) : (VDM 03 l.775)
+
+- **Prendre un seul vent à de la magie noire**, sans te corrompre. Complexe (−10), 5 DR. Seulement si les autres vents manquent, et reste à bonne distance. (VDM 03 l.777-779, VDM 03 l.783)
+- **Changer un vent en un autre.** Très Difficile (−30), 20 DR. (VDM 03 l.785-787)
+
+**Avec de la malepierre**, il marche aussi. Mais assez près pour en tirer des DR, tu te corromps quand même. (VDM 03 l.781)
+
+### Preuves
 
 Prolongement de l'alchimie ordinaire en manipulant *Chamon* ; **réservé aux porteurs du Talent Seconde vue** ; création d'artefacts magiques par Test étendu.
 

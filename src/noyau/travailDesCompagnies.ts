@@ -15,14 +15,13 @@ import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { Cloture } from './pendings';
 import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
-import { lieuDuGroupe, type MapPlace } from './worldMap';
-import { estUneAgglomeration } from '../engine/croissances';
+import { estHabite, lieuDuGroupe, type MapPlace } from './worldMap';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
 import { contexteDuJet } from '../engine/tests';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
-import { cloturer, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { prendreLeGain } from './gainDesRevenus';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -41,20 +40,19 @@ function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefD
   return effectifDeLaCompagnie(s, id).filter((h) => !h.dead).every((h) => couvreSaNote(s, h, fromBrass(noteDuJour(h, ref, s))));
 }
 
-/** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il a une Taille
- *  (`estUneAgglomeration`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
+/** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il est habité
+ *  (`estHabite`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
  *  LDB 08 l.107 ; MyEdO/game#6083, MyEdO/game#6112 */
 export function nourrieAuLieu(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: MapPlace): boolean {
   const ref = logementDuLieu(s, lieu, id);
-  return ref !== undefined && (estUneAgglomeration(lieu) || noteCouverte(s, id, ref));
+  return ref !== undefined && (estHabite(s.worldMap, lieu, s.catalogue) || noteCouverte(s, id, ref));
 }
 
-/** La compagnie `id` de `s`, posée dans une agglomération (`estUneAgglomeration`), est-elle sans le sou : un membre vivant
- *  ne couvre pas un jour de sa note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Hors d'une agglomération,
- *  jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
+/** La compagnie `id` de `s`, posée à un lieu habité (`estHabite`), est-elle sans le sou : un membre vivant
+ *  ne couvre pas un jour de sa note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Ailleurs, jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = lieuDuGroupe(s, id);
-  const ref = lieu && estUneAgglomeration(lieu) ? logementDuLieu(s, lieu, id) : undefined;
+  const ref = lieu && estHabite(s.worldMap, lieu, s.catalogue) ? logementDuLieu(s, lieu, id) : undefined;
   return ref !== undefined && !noteCouverte(s, id, ref);
 }
 
@@ -112,8 +110,9 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
   });
-  const resolues = openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
-  cloturer(get, set, etapes.length > 0 && !resolues && !get().partyWiped ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
+  const avant = comptePorteursDeSuite(get());
+  openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
 }
 
 /** La paie de la compagnie au travail `id` après les Tests d'une semaine : sa semaine due suivante

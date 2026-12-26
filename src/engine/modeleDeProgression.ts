@@ -90,7 +90,7 @@ export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues:
 
 export interface ModeleDeProgression {
   especes: EspecesDuModele;
-  /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.108 ; CRB 102 l.19 */
+  /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.109 ; CRB 102 l.19 */
   clauseDuCinq: boolean;
   /** Points ajoutés à la valeur par Augmentation. */
   pas: number;
@@ -135,7 +135,7 @@ export interface ModeleDeProgression {
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
     especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 05 l.337
-    clauseDuCinq: true, // LDB 77 l.108
+    clauseDuCinq: true, // LDB 77 l.109
     pas: 1, // LDB 07 l.47
     coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.105
     porteeDesTalents: 'niveau', // LDB 07 l.103

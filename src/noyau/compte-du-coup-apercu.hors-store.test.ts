@@ -31,6 +31,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,7 +81,7 @@ function apercuPuisApplication(jet: Jet, lieu: HitLocation) {
   const touche = { woundsLost: res.woundsLost ?? 0, location: res.location };
   let appliquee = res;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'melee' && p.to === cible.id) appliquee = p.result; });
-  applyAttackResult(banc.getState, banc.setState, H, cible, epee, res);
+  applyAttackResult(banc.getState, banc.setState, H, cible, epee, res, { suite: { passe: PASSE } });
   draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation(lieu, cible.bodyShape) : 1), (etape) => {
     if (!etape.options?.some((o) => o.key === 'subir')) return undefined;
     offertes.push(etape.id);
@@ -227,8 +228,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const [H, A] = b.combatants.filter((c) => c.kind === 'heros');
   const [e1, e2] = b.combatants.filter((c) => c.kind === 'ennemi');
   for (const c of [A, e1, e2]) c.wounds = blessuresDeBase(20, 20, c);
-  e1.important = cas === 'tas';
-  e2.important = false;
+  e2.important = true;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
   b.combatants.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
   H.pos = { x: 10, y: 10 };
@@ -239,7 +239,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const tirer = () => resolveAttack(banc.getState, H, cible, arc, () => 44, undefined, false, dansLeTas)!;
   H.characteristics['capacite-de-tir'] += (dansLeTas ? 90 : 30) - tirer().res.attackerDetail!.target;
   const { res: jet, defenseEnv } = tirer();
-  banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas } });
+  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas } });
   const fenetre = fenetreDAttaque(banc.getState());
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);
@@ -282,22 +282,19 @@ describe("aperçu au jet = application : la touche déviée se compte sur celui 
   beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it.each([
-    { cas: 'tas', genre: null, attendu: { blessures: 9, perdues: 9, critiques: 0 } },
-    { cas: 'melee', genre: 'critique', attendu: { blessures: 4, perdues: 5, critiques: 1 } },
+    { cas: 'tas', genre: null, attendu: { blessures: 9, perdues: 13, critiques: 1 } },
+    { cas: 'melee', genre: 'degats', attendu: { blessures: 4, perdues: 4, critiques: 0 } },
   ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu }) => {
     const { fenetre, etapes, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
     expect(etapes.filter((k) => k === 'victimeDuTir'), 'un dé entre deux éligibles, aucun pour un seul').toHaveLength(cas === 'tas' ? 1 : 0);
-    expect(res).toMatchObject({ attackerRoll: 44, critical: true });
+    expect(res, 'le double d’un Test raté n’est pas un Coup Critique').toMatchObject({ attackerRoll: 44, critical: cas === 'tas' });
     expect(applique).toEqual(attendu);
     expect(surLaCibleVisee).toEqual({ blessures: 0, critiques: 0 });
     expect(ligneAppliquee).toBeTruthy();
     expect(fenetre?.issue?.genre ?? null).toBe(genre);
-    // LDB 18 l.53 : le Coup Critique attend sa nouvelle Localisation.
-    if (cas === 'tas') expect(fenetre?.attente).toMatch(/^Le tir touche au hasard : .+, .+\.$/);
-    else {
-      const ligne = fenetre?.issue && redigerLEntree(fenetre.issue.coup);
-      expect(ligne).toContain(t('touche.nouvelleLocalisationATirer'));
-      expect(ligneAppliquee).toContain(t('touche.nouvelleLocalisation', { lieu: locationLabel(hitLocationByShape(1, 'humanoide'), 'humanoide') }));
-    }
+    if (cas === 'tas') {
+      expect(fenetre?.attente).toMatch(/^Le tir touche au hasard : .+, .+\.$/);
+      expect(ligneAppliquee).toContain(t('touche.nouvelleLocalisation', { lieu: locationLabel(hitLocationByShape(1, 'humanoide'), 'humanoide') })); // LDB 18 l.53
+    } else expect(ligneAppliquee).toBe(fenetre?.issue && redigerLEntree(fenetre.issue.coup));
   });
 });

@@ -284,6 +284,8 @@ Aucune autre créature au monde ne suscite autant de légendes et de spéculatio
 
 Bien qu'il soit rarement aperçu, les rumeurs affirment qu'il parcourt les mers du monde. Sa morphologie ressemble à celle des séduisantes sirènes qui sont parfois vues en train de sillonner les eaux entre les îles de la mer Tiléenne. Au-dessus de la ceinture, il a la forme physique d'un homme à la carrure puissante et au visage beau, mais féroce. Ses cheveux forment une épaisse crinière et il arbore une grosse barbe broussailleuse. Sous le nombril et à partir des hanches, il est doté d'une queue de poisson. Il est aussi véritablement titanesque : même les immenses géants broyeurs d'os semblent petits à côté du formidable Triton.
 
+Même s'il est indéniablement monstrueux, certains signes indiquent que Triton est davantage qu'une simple bête. Il porte des accessoires : une couronne à pics et un immense trident capable de transpercer la coque des navires les plus vastes. Ces deux objets sont fabriqués dans un métal étrange, dur comme le fer et incorruptible comme l'or. L'origine de ces artefacts est un mystère, car aucune forge ordinaire ne serait assez grande pour les avoir produits.
+
 Triton maîtrise plusieurs pouvoirs mystiques : il peut contrôler les éléments et dompter les monstres des profondeurs. Ses capacités ont des points communs avec la pratique de la magie des mers et les miracles accomplis par les prêtres de Manann. Mais malgré ces preuves d'intelligence complexe, personne ne l'a jamais vu communiquer avec les marins. Il émet des sons incompréhensibles quand il lance ses sorts, et s'il parle une langue, ni les elfes, ni les sorciers ne la connaissent.
 
 Une faction au sein des Maîtres du Savoir de Saphery affirme que Triton vivait dans l'océan avant l'Avènement du Chaos et qu'il a appris à leurs ancêtres comment naviguer et s'orienter. Ces elfes disent qu'il était autrefois plus petit, mais communicatif et coopératif. Quand le Chaos est entré dans le monde, il a altéré Triton, augmentant énormément sa taille et sa force, mais le privant de la capacité ou de la volonté de parler.
@@ -413,7 +415,7 @@ Avec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manqu
 <span id="page-156-0" data-folio="153"></span>
 | LA BELLE FREGAR                   |    |                |     |        |   |        |                    |                                                           |  |  |
 |-----------------------------------|----|----------------|-----|--------|---|--------|--------------------|-----------------------------------------------------------|--|--|
-| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Cont<br>enanc<br>e | Traits et<br>Améliorations                                |  |  |
+| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Contenance | Traits et<br>Améliorations                                |  |  |
 | Belle Fregar                      | 30 | 6 (10)         | –   | 45     |   | 85 150 | 700                | Bélier, Propulsion à vapeur, Renforcé,<br>Robuste, Solide |  |  |
 
 La *Belle Fregar* est équipée de huit canons Moyens sur le pont, quatre tournés à bâbord et quatre à tribord. Deux pierriers sont montés à la proue et tournés vers l'avant, et deux sont montés à la poupe et tournés vers l'arrière.
@@ -518,7 +520,7 @@ Vrisk occupe le huitième siège du conseil des Treize. C'est une position humbl
 |--|--|-------------------------------|
 |  |  |                               |
 
-| Nom du navire                | Équipage | Roue à aubes M (É) | Man | Taille | E  | B   | Cont<br>enanc<br>e | Traits et<br>Améliorations |
+| Nom du navire                | Équipage | Roue à aubes M (É) | Man | Taille | E  | B   | Contenance | Traits et<br>Améliorations |
 |------------------------------|----------|--------------------|-----|--------|----|-----|--------------------|----------------------------|
 | Crocs de Port de<br>l'Échine | 75       | 5 (25)             | –   | 60     | 55 | 200 | 1 000              | –                          |
 

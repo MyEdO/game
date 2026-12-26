@@ -28,7 +28,7 @@ const GOBELIN_PAR_LA_HERSE := "personnage-7"
 ## La case de `grimpant` dont le pas de l'actif fait sortir l'ennemi de la vue.
 const CASE_DU_PAS := Vector3i(5, 0, 0)
 ## La case de `opera-plan` où le pas du groupe le mène.
-const CASE_DU_GROUPE := Vector3i(28, 24, 0)
+const CASE_DU_GROUPE := Vector3i(28, 23, 0)
 const VISUEL := "etincelles"
 var _fautes: Array[String] = []
 ## Chaque panne et chaque refus signalés par le pont.
@@ -291,7 +291,7 @@ func _clore(combat: Node) -> void:
 ## Chaque fenêtre ouverte passée par le geste en focus de son pied.
 func _passer_les_fenetres(combat: Node) -> void:
 	while combat.get("_vue").projection.get("fenetre") != null:
-		_jouer(combat, combat.get("_vue").zones["fenetre.gestes"].filter(func(g: Dictionary) -> bool: return g.focus)[0].jeu)
+		_jouer(combat, PontEspion.geste_au_focus(combat.get("_vue")).jeu)
 
 
 ## L'intention `jeu` jouée comme un geste du joueur (`combat.gd`, `_jouer`).

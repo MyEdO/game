@@ -12,7 +12,7 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
-import type { DefenseMode } from '../engine/combat';
+import type { ModeDeDefenseArmee } from '../engine/combat';
 import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
@@ -26,9 +26,11 @@ import type {
   IdDActeDeSoin,
   IdDeChanson,
   IdDeChoixDeCibles,
+  IdDOptionDuSort,
   IdDeCombattant,
+  IdDeDefenseSubstituee,
   IdDeFormeConjuree,
-  IdDeHeros,
+  IdDeHerosPlace,
   IdDeRangee,
   IdDObjet,
   IdDOptionDeSurincantation,
@@ -38,7 +40,13 @@ import type {
 } from './designations';
 import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
-import { feinteDuCoupEnAttente, tourbillonOffert } from './combatFlow';
+import {
+  feinteDuCoupEnAttente,
+  localisationAuPalierEnAttente,
+  manoeuvreOfferte,
+  tourbillonOffert,
+  tirImposeEnAttente,
+} from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
@@ -65,16 +73,22 @@ export interface ReglagesDuJet {
     retenirSesCoups: boolean;
     /** CRB 021 l.262 */
     feinte: boolean;
+    /** DPG 34 l.437 */
+    imposerLeDe: boolean;
     /** ADE II 02 l.720 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
     empoigner: boolean;
     /** DPG 21 l.203 */
     tourbillon: boolean;
+    /** AA 12 l.9, l.28 */
+    manoeuvre: boolean;
+    /** AA 12 l.13 */
+    localisationAuPalier: HitLocation;
   };
   defense: {
-    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.207, l.287 ; CRB 036 l.187 */
-    reaction: DefenseMode | 'renoncement';
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
+    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */
@@ -92,7 +106,7 @@ export interface ReglagesDuJet {
     /** VDM 09 l.346-354 */
     choixDeCibles: IdDeChoixDeCibles;
     /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
-    effetAuChoix: boolean;
+    effetAuChoix: IdDOptionDuSort;
     /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
     directionDePoussee: IdDeCapDePoussee;
     /** Le lanceur et ceux qui l'assistent (`CascadeStep.candidats`). ADE3 71 l.11 ; LDB 12 l.187-200 */
@@ -152,7 +166,7 @@ export interface ReglagesDuJet {
     /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
     fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
-    soigneur: IdDeHeros;
+    soigneur: IdDeHerosPlace;
   };
   corruption: {
     /** LDB 19 l.29 */
@@ -175,6 +189,8 @@ export interface ReglagesDuJet {
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
+    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
+    distance: number;
   };
   enfoncerLaPorte: {
     /** EDO 11 l.93 ; `null` : à mains nues. */
@@ -256,7 +272,7 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) } },
+  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
@@ -294,7 +310,7 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
-  manoeuvreDuNavire: { virage: horsDuJet },
+  manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 

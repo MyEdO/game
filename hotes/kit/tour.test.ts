@@ -48,6 +48,19 @@ describe('la fenêtre de combat du kit', () => {
     expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
   });
 
+  it('l’état de l’objectif se lit à côté du round, et rien sans objectif (MyEdO/game#5215)', () => {
+    const round: Ligne = { ...ligne('tour', 'Round 3'), tour: { round: 3, tour: 1, tours: 4 } };
+    const page = (lignes: Ligne[]) => poser(tourDeCombat({ 'combat.tour': lignes }, dessins));
+    expect(page([round, ligne('objectif', 'Le puits : 1 des vôtres, 0 des leurs.')]).querySelector('#objectif')?.textContent).toBe('Le puits : 1 des vôtres, 0 des leurs.');
+    expect(page([round]).querySelector('#objectif')).toBeNull();
+  });
+
+  it('l’aperçu de la cible dit ce que l’attaque coûterait à la foi de l’attaquant (LDB 40 l.31)', () => {
+    const cible = (elements: Element[]) => poser(tourDeCombat({ 'combat.apercu': [{ ...ligne('apercu', 'Orc'), page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: 'Orc', elements } }] }, dessins)).querySelector('#apercu-cible')!.textContent;
+    expect(cible([ligne('infraction', 'Trahit Ranald : 3 Péché', 'alerte')])).toContain('Trahit Ranald : 3 Péché');
+    expect(cible([])).not.toContain('Trahit');
+  });
+
   it('un nom composé compte entier au corps d’un rang de l’ordre, qui n’a que deux lignes (MyEdO/game#7160)', () => {
     const gitz: Entite = { type: 'entite', id: 'gitz', nom: 'Gitz Ventre-Creux', ton: 'echec', elements: [] };
     const page = poser(tourDeCombat({ ...zones, 'combat.ordre': [gitz] }, dessins));
@@ -60,18 +73,20 @@ describe('la fenêtre de combat du kit', () => {
     const garniture = {
       type: 'entite', id: 'rapide/1', nom: 'Emplacement 2', ton: 'neutre', elements: [
         ligne('rapide/1/occupant', 'Sa fiche'), { ...geste, id: 'rapide/1/vider', libelle: 'Vider la case', jeu: garnir(0) },
-        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', jeu: garnir(2) }]),
+        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', refus: 'l’Action est prise', jeu: garnir(2) }]),
       ],
     } satisfies Entite;
     const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.rapides': [plein, ligne('rapide/1', 'Libre')] }, dessins, { garniture }));
     expect([...page.querySelectorAll<HTMLElement>('#rapides [data-menu]')].map((c) => c.dataset.menu)).toEqual(['rapide/0', 'rapide/1']);
     const libre = page.querySelector<HTMLButtonElement>('#rapides [data-a="garnir"]')!;
-    expect([libre.dataset.id, libre.disabled]).toEqual(['rapide/1', false]);
+    expect([libre.dataset.id, libre.disabled, libre.getAttribute('aria-label'), libre.parentElement!.textContent], 'sans mot').toEqual(['rapide/1', false, 'Case 2, libre', '2']);
     expect([...page.querySelectorAll('#liste .rub')].map((r) => r.textContent)).toEqual(['Emplacement 2', 'Lancer ce sort']);
     expect(page.querySelector('#liste .glose')?.textContent).toBe('Sa fiche');
     expect([...page.querySelectorAll('#liste [data-jeu]')].map((b) => [b.textContent, b.classList.contains('armee'), jeuDuClic(b)])).toEqual([
       ['Vider la case', false, garnir(0)], ['Alerte', true, garnir(1)], ['Choc', false, garnir(2)],
     ]);
+    const refusee = [...page.querySelectorAll<HTMLButtonElement>('#liste [data-jeu]')][2];
+    expect([refusee.disabled, refusee.classList.contains('fermee'), refusee.dataset.bulle], 'refusé à cet instant, il se range').toEqual([false, true, 'l’Action est prise\nDéjà en 3']);
     expect(page.querySelector('#liste [data-a="garnir"]')?.getAttribute('data-id'), 'la croix le referme').toBe('rapide/1');
   });
 
@@ -113,6 +128,13 @@ describe('la fenêtre de combat du kit', () => {
         offres.filter((o) => o.place === onglet).map((o, k) => [o.id, `${pas[0] * (k % pas[2])}px`, `${pas[1] * Math.floor(k / pas[2])}px`]));
       expect(places).toHaveLength(n);
     }
+  });
+
+  it('sous un jet, les réglages sans place se replient dans un menu ; un choix sans dé les garde à la vue', () => {
+    const page = poser(monterLeGabarit('fenetreDeCombat', zones, dessins));
+    expect([...page.querySelectorAll('.menu-de-gestes [data-id="regler"], .menu-de-gestes [data-id="confirmer"]')].map((e) => e.getAttribute('data-id'))).toEqual(['regler']);
+    const sansDe = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [] }, dessins));
+    expect([!!sansDe.querySelector('.menu-de-gestes'), !!sansDe.querySelector('[data-id="regler"]')]).toEqual([false, true]);
   });
 
   it('le tour et la fenêtre posent le même chrome du combat (`chromeDuCombat`) : le round, l’ordre et le journal de leurs zones', () => {
@@ -303,7 +325,7 @@ describe('les variantes du jet de combat', () => {
   });
 
   describe('la Défense avant le dé', () => {
-    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'social']]);
+    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'substituee:intimidation']]);
     reaction.valeurs.forEach((b, k) => { b.detail = ['≤ 41', '≤ 34', '≤ 38'][k]; });
     const attaque: Jet = { ...jet, id: 'attaque', combattant: 'kurt', qui: 'Kurt', resultat: '24' };
     const corps = [ligne('arme', 'Hache'), ligne('cible', 'Cible : Mira'), ligne('sorte', 'Test opposé'), avant, attaque];
@@ -654,6 +676,17 @@ describe('la fenêtre place par place', () => {
     expect(fuir.querySelector('.c')?.textContent).toBe('Athlétisme · ≤ 40');
     expect(jeuDuClic(fuir as HTMLElement)).toEqual({ type: 'fenetreChoisir', args: ['debutDuRound', 'viser', 'fuir'] });
     expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
+  });
+
+  it('un détail plus long que sa carte prend la place large, ses voisines avec lui ; un détail court garde la sienne', () => {
+    const poses = (detail: string) => {
+      const c = choix('decider', '', [['oui', detail], ['non', 'Rien.']].map(([id, dit]) => ({ ...bouton(id, id, { type: 'fenetreChoisir', args: ['decider', id] }), detail: dit })));
+      const page = fenetre({ ...zones, 'fenetre.corps': [mira([])], 'fenetre.reglages': [c] });
+      return [...page.querySelectorAll<HTMLElement>('.place:has(.carte)')].map((p) => [p.dataset.place, p.querySelectorAll('.carte').length, p.querySelector('.c')!.textContent]);
+    };
+    expect(poses('Court.')).toEqual([['fenetre/carte-1', 1, 'Court.'], ['fenetre/carte-2', 1, 'Rien.']]);
+    const long = 'Un détail qui ne tient pas. '.repeat(8).trim();
+    expect(poses(long)).toEqual([['fenetre/large', 2, long]]);
   });
 
   it('écrit ce que le choix du héros coûte en étiquette, sous ce qu’il tient', () => {

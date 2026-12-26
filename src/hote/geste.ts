@@ -10,10 +10,11 @@ import {
   DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, cleDuGeste, argsAvecIntentionLocale, etatDeLaBarre, fenetreDuJeu, nomEnVue, porteurParId,
   quiTientLaMain, siegeDe, type Intention, type Jeu, type Offre, type Partie, type ResultatDeLAppel,
 } from '../noyau/index';
+import { garanti } from '../lib/garanti';
 import { estObjet } from '../lib/objet.mjs';
 import { lireALaForme, signature, type Designes, type Forme, type ParametreDeVerbe } from './formes';
 import { ErreurDeGeste, valider } from './partie';
-import { offresDeLaBarreOuverte } from './projection';
+import { offresDuTour } from './projection';
 import { t } from '../i18n';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 
@@ -117,12 +118,14 @@ export function gesteDuVerbe(etat: Jeu, v: { type: unknown; args?: unknown; sieg
   return { ...geste, args: argumentsDuVerbe(etat, geste.type, geste.args, parametresDeLAppel(geste.type, geste.args, parametres)) };
 }
 
-/** Les offres de l'actif (`offresDeLActif`), ou l'erreur de règle qui dit pourquoi la barre n'est pas ouverte
+/** Les offres de l'actif (`offresDuTour`), ou l'erreur de règle qui dit pourquoi la barre n'est pas ouverte
  *  (`etatDeLaBarre`, le verdict que lit aussi la console). */
 export function offresDeLaBarre(etat: Jeu & { readonly catalogue?: Catalogue }, pistes: PistesDeLecture): Offre[] {
+  const offres = offresDuTour(etat);
+  if (offres) return offres;
   const barre = etatDeLaBarre(etat);
-  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, catalogueDu(etat)), pistes: pistes.vue }));
-  return offresDeLaBarreOuverte(etat, barre);
+  const raison = barre.forme === 'ouverte' ? undefined : barre.raison;
+  throw new ErreurDeGeste('regle', t('hote.refus.aucuneOffre', { raison: humanizeRefus(garanti(raison, barre.forme, 'raison de la barre sans offre'), catalogueDu(etat)), pistes: pistes.vue }));
 }
 
 /** L'intention d'un geste, son verbe contrôlé contre `VERBES` (`gesteDuVerbe`). Un verbe joué au nom d'un siège joint le
@@ -153,6 +156,19 @@ export function jouerLAppel(partie: Partie, appel: { type: unknown; args?: unkno
   return resultat;
 }
 
+/** Joue sur `partie` l'intention `action(...args)` reçue du siège distant `siege`, ses arguments lus à la forme du verbe
+ *  (`gesteDuVerbe`) avant tout effet ; rend le texte du refus qui lui revient, sans dire ce que l'état désigne. */
+export function jouerLIntentionRecue(partie: Pick<Partie, 'etat' | 'envoyer'>, action: string, args: unknown[], siege: number): string | undefined {
+  let geste: Geste;
+  try {
+    geste = gesteDuVerbe(partie.etat(), { type: action, args, siege }, SANS_PISTE);
+  } catch (erreur) {
+    if (erreur instanceof ErreurDeGeste) return t('refus.jetFerme.horsSiege');
+    throw erreur;
+  }
+  return humanizeRefus(partie.envoyer(geste as Intention).refus ?? null, partie.etat().catalogue) ?? undefined;
+}
+
 /** Envoie l'intention à la partie. L'issue de la partie fait foi : `hors-allowlist` est une erreur de validation,
  *  `refusee` une erreur de permission, un refus de règle du siège une erreur de règle ; un verbe qui lève est une erreur de validation. */
 export function envoyerLIntention(partie: Partie, intention: Intention): ResultatDeLAppel {
@@ -161,7 +177,7 @@ export function envoyerLIntention(partie: Partie, intention: Intention): Resulta
   try {
     resultat = partie.envoyer(intention);
   } catch (erreur) {
-    throw new ErreurDeGeste('validation', `${intention.type} a levé : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+    throw new ErreurDeGeste('validation', `${intention.type} a levé : ${erreur instanceof Error ? erreur.message : String(erreur)}`, { cause: erreur });
   }
   if (resultat.issue === 'hors-allowlist') throw new ErreurDeGeste('validation', `${intention.type} hors de l’allowlist d’un siège`);
   if (resultat.issue === 'refusee') throw new ErreurDeGeste('permission', `${intention.type} refusée au siège ${intention.siege === undefined ? '—' : String(intention.siege)} : ${laMain(avant)}`);

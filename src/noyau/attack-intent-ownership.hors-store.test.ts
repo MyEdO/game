@@ -25,6 +25,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -106,7 +107,7 @@ describe('#1013 — fenêtre de DÉFENSE ouverte : les verbes `attack*` n’appa
 
   it('sonde A bis — défense RÉACTIVE (`maybeOpenDefense`) : même verdict', () => {
     const { enemy, hero } = setup();
-    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(modalOwnerOf(g())).toBe(hero.id);
     for (const i of ATTACK_VERBS) expect(seats(i), i).toEqual([false, false, false]);
   });

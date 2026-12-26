@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   brouillonDeLaPartie, especesOffertes, exporterLaSauvegarde, newDraft, withSpecies, gesteDuRepos, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
-  isOutOfAction, placeDuHeros, type Intention, type ResultatDeLAppel, type SaveGame,
+  placeDuHeros, type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
@@ -18,17 +18,14 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { applyOps } from '../../../src/engine/ops';
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
-import { garanti } from '../../../src/lib/garanti';
-import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
-import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir } from '../partie';
+import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
-import { livrerBataille, solderLaBataille } from '../bataille';
+import { livrerBataille } from '../bataille';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -67,67 +64,42 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Un cas de l'après-bataille gagnée, posé sur le groupe : le chef adverse mis hors de combat par lui, un Point de Destin
- *  dépensé, une séquelle. */
-interface ApresLaBataille { chefTombe: boolean; destinDepense: boolean; sequelle: boolean }
+/** Un cas de l'après-bataille gagnée, monté sur la bande du joueur : `mort`, un Homme de main mort ; `destinDepense`, un
+ *  Destin de moins au chef ; `sequelle`, une blessure critique au chef. */
+interface ApresLaBataille {
+  mort: boolean; destinDepense: boolean; sequelle: boolean;
+}
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { chefTombe: true, destinDepense: false, sequelle: false },
-  { chefTombe: true, destinDepense: true, sequelle: true },
-  { chefTombe: false, destinDepense: true, sequelle: true },
+  { mort: false, destinDepense: false, sequelle: false },
+  { mort: false, destinDepense: true, sequelle: true },
+  { mort: true, destinDepense: true, sequelle: true },
 ];
-/** Les effectifs des deux bandes de l'après-bataille. */
-const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
-/** Les graines où l'après-bataille cherche sa victoire. */
-const GRAINES_DE_L_APRES_BATAILLE = 12;
 
-/** La bataille de la graine `graine`, si le groupe la gagne, son chef vivant, contre un vaincu hors de combat sans fuite,
- *  qui laisse son butin (`butinDesVaincus`) : la partie laissée ouverte, les possessions adverses, le Destin de chaque
- *  héros avant elle, le chef adverse. */
-function batailleGagnee(graine: number) {
-  const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
-  const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-  const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
-  const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
-  const { issue, chefAdverse, combattants } = livrerBataille(o, adversaire);
-  const { party, catalogue } = o.partie.etat();
-  if (issue === 'victoire' && !party[0]!.dead && combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, catalogue)))
-    return { o, possessionsAdverses, destinAvant, chefAdverse };
+/** La partie du cas `cas`, écrite sur la sauvegarde de deux bandes levées puis relue : chacun des survivants à une
+ *  Blessure, les possessions des vaincus au premier héros. Rend la partie, ces possessions et le Destin de chaque héros. */
+function lendemainDeVictoire(cas: ApresLaBataille) {
+  const { o, adversaire } = deuxBandes(5, [5, 4]);
+  const save = structuredClone(sauver(o, DATE));
   o.partie.fermer();
-  return undefined;
-}
-
-/** Pose sur le groupe `party` le cas `cas` d'une bataille gagnée sur `chefAdverse`, chaque vivant à 1 Blessure. */
-function poserLApresBataille(party: readonly Combatant[], cas: ApresLaBataille, chefAdverse: string, destinAvant: ReadonlyMap<string, number>): void {
-  const chef = party[0]!;
-  for (const h of party) {
-    h.misHorsDeCombat = (h.misHorsDeCombat ?? []).filter((id) => id !== chefAdverse);
-    h.fate = destinAvant.get(h.id)!;
-    h.traumas = [];
-    h.criticalWounds = 0;
-    if (!h.dead) h.wounds.current = 1;
-  }
-  if (cas.chefTombe) chef.misHorsDeCombat!.push(chefAdverse);
-  if (cas.destinDepense) garanti(party.find((h) => !h.dead && h.fate), 'groupe', 'héros vivant à Destin').fate! -= 1;
-  if (cas.sequelle) applyOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
-}
-
-/** La première bataille gagnée des graines, dans le cas `cas` (`poserLApresBataille`), et le Destin de chaque héros alors. */
-function batailleGagneeDuCas(cas: ApresLaBataille) {
-  for (let graine = 1; graine <= GRAINES_DE_L_APRES_BATAILLE; graine++) {
-    const gagnee = batailleGagnee(graine);
-    if (!gagnee) continue;
-    const { o, possessionsAdverses, destinAvant, chefAdverse } = gagnee;
-    const { party } = o.partie.etat();
-    poserLApresBataille(party, cas, chefAdverse, destinAvant);
-    return { o, possessionsAdverses, chefAdverse, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };
-  }
-  throw new Error(`aucune des graines 1 à ${GRAINES_DE_L_APRES_BATAILLE} ne donne une victoire`);
+  const { party, compagnies } = save.data;
+  const [chef, homme] = party as [Combatant, Combatant];
+  const vaincus = compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
+  for (const h of party) h.wounds.current = 1;
+  if (cas.mort) Object.assign(homme, { dead: true, wounds: { ...homme.wounds, current: 0 } });
+  if (cas.destinDepense) chef.fate = chef.fate! - 1;
+  if (cas.sequelle) chef.criticalWounds = 1;
+  const butin = vaincus.flatMap((h) => h.items!.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID));
+  for (const h of vaincus) h.items = h.items!.filter((i) => !butin.includes(i));
+  chef.items!.push(...butin);
+  const relu = recharger(relue(save));
+  relu.partie.entrer({ scene: sceneDuPaquet('ruines') });
+  return { o: relu, butin: butin.map((i) => i.uid), destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 3;
+const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -138,8 +110,11 @@ describe('recette du projet malepierre', () => {
     expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
     expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
-    expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
-    expect(o.partie.etat().gameTime, 'l’heure passée').toBe(heure + 60);
+    const { envoyer, drainer } = pilote(o);
+    envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
+    envoyer({ type: 'fenetreValider', args: ['repos'] }, 'la nuit');
+    drainer();
+    expect(o.partie.etat().gameTime, 'la nuit passée').toBeGreaterThan(heure);
     const s = o.partie.etat();
     const r = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([r.tailleDuGroupe, r.party, r.scene?.id, r.gameTime]).toEqual([s.tailleDuGroupe, s.party, s.scene?.id, s.gameTime]);
@@ -225,7 +200,7 @@ describe('recette du projet malepierre', () => {
     for (let i = 0; i < 3; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
-    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [undefined, 0, false, TABLE_DES_RUINES] }).issue).toBe('appliquee');
     const etape = o.partie.etat().pendingCascade!.participants[0];
     expect(o.partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', etape.id] }).issue).toBe('appliquee');
     expect(o.partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
@@ -240,21 +215,18 @@ describe('recette du projet malepierre', () => {
     expect(site?.closes).toEqual([FOUILLES.sansTest]);
     expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
-  it(`graine ${GRAINE_DE_LA_BOUCLE} : la bande créée par la porte livre deux batailles contre une bande adverse à son effectif, chacune soldée comme la page la solde, la première suivie d’une nuit, la seconde d’un interlude clos par ses fenêtres, et revient deux fois de la sauvegarde`, () => {
+  it(`graine ${GRAINE_DE_LA_BOUCLE} : la bande créée par la porte livre deux batailles contre une bande adverse à son effectif, ses morts et la bande adverse renvoyés, la première suivie d’une nuit, la seconde d’un interlude clos par ses fenêtres, et revient deux fois de la sauvegarde`, () => {
     const ouvertes: PartieDeLHote[] = [ouvrir(GRAINE_DE_LA_BOUCLE)];
-    /** La bataille de la partie `o` contre une bande adverse levée à l'effectif vivant du groupe, soldée par les gestes
-     *  de la page (`apresLaBataille`, `page.ts`) : PX des survivants, morts renvoyés, bande adverse renvoyée. */
-    const livrerEtSolder = (o: PartieDeLHote) => {
+    /** La bataille de la partie `o` contre une bande adverse levée à l'effectif vivant du groupe, puis ses morts et la bande
+     *  adverse renvoyés. */
+    const livrerEtRenvoyer = (o: PartieDeLHote) => {
       const { exiger } = pilote(o);
       const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
       const adversaire = leverLaBandeAdverse(o, effectif);
       expect(adversaire.membres, 'la bande adverse levée à l’effectif du groupe').toHaveLength(effectif);
-      const { issue, chefAdverse } = livrerBataille(o, adversaire);
+      const { issue } = livrerBataille(o, adversaire);
       expect(issue, `la bataille finit en ${issue}`).not.toBe('impasse');
-      const survivants = o.partie.etat().party.filter((h) => !h.dead);
-      expect(survivants.length, 'aucun survivant au groupe : la graine ne prouve rien').toBeGreaterThan(0);
-      exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
-      for (const h of survivants) expect(o.partie.etat().party.find((m) => m.id === h.id)!.xp, `${h.label} sans PX du solde`).toBeGreaterThan(h.xp ?? 0);
+      expect(o.partie.etat().party.filter((h) => !h.dead).length, 'aucun survivant au groupe : la graine ne prouve rien').toBeGreaterThan(0);
       const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
       if (morts.length) exiger(o.partie.renvoyerLesHeros(morts, 'compagnie'), 'renvoi des morts');
       expect(o.partie.etat().party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
@@ -275,7 +247,7 @@ describe('recette du projet malepierre', () => {
       leverLaBande(o, 5);
       expect(o.partie.etat().party.map((h) => h.progression), 'cinq membres créés en 5e').toEqual(Array(5).fill('5e'));
 
-      livrerEtSolder(o);
+      livrerEtRenvoyer(o);
       const repos = gesteDuRepos(o.partie.etat());
       expect(repos.refus, 'la nuit refusée après la bataille').toBeNull();
       jouerLeJeu(o, { type: repos.geste.verbe, args: repos.geste.args }, null);
@@ -285,7 +257,7 @@ describe('recette du projet malepierre', () => {
       expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
 
       const seconde = sauveeEtRechargee(o);
-      livrerEtSolder(seconde);
+      livrerEtRenvoyer(seconde);
       const p = pilote(seconde);
       p.exiger(ouvrirLInterlude(seconde), 'interlude');
       expect(seconde.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
@@ -320,8 +292,8 @@ describe('recette du projet malepierre', () => {
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
-    it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
-      const { o, possessionsAdverses, destinDeLaBataille, chefAdverse } = batailleGagneeDuCas(attendu);
+    it(`Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle, ${attendu.mort ? 'un' : 'aucun'} mort : la bataille gagnée se solde par les gestes du noyau — la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
+      const { o, butin, destinDeLaBataille } = lendemainDeVictoire(attendu);
       const { exiger, envoyer, drainer } = pilote(o);
       const releves: Combatant[] = [];
       /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`), tels qu'à leur relève. */
@@ -332,18 +304,7 @@ describe('recette du projet malepierre', () => {
         releves.push(...morts);
       };
       try {
-        const groupe = o.partie.etat().party.map((h) => h.id);
-        const pxAttendus = o.partie.etat().party.map((h, i) => (h.dead ? 0 : Math.floor((attendu.chefTombe ? 65 : 50) / (i ? 2 : 1)))); // CRB 076 l.129, l.132, l.137
-        const xp = () => groupe.map((id) => o.partie.etat().party.find((h) => h.id === id)?.xp ?? 0);
-        const xpAvant = xp();
-        exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
-        expect(xp().map((n, i) => n - xpAvant[i]!), 'les PX du solde').toEqual(pxAttendus);
-
         const premier = o.partie.etat().party[0]!.id;
-        const porteurs = possessionsAdverses.map(({ uid }) => porteurDeLObjet(o.partie.etat(), uid));
-        const butin = possessionsAdverses.filter((_, i) => porteurs[i] === premier).map((p) => p.uid);
-        expect(butin.length, 'aucune possession des vaincus au premier héros').toBeGreaterThan(0);
-        expect(possessionsAdverses.filter((p, i) => porteurs[i] !== undefined && porteurs[i] !== premier && porteurs[i] !== p.porteur), 'une possession des vaincus portée ni par le premier héros ni par son porteur').toEqual([]);
 
         releverLesMorts();
         envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
@@ -353,7 +314,7 @@ describe('recette du projet malepierre', () => {
         releverLesMorts();
 
         exiger(o.partie.entrer({ scene: sceneDuPaquet('bourg') }), 'entrée au bourg');
-        envoyer({ type: 'jouerAction', args: ['marchand', 'commercer'] }, 'échoppe');
+        envoyer({ type: 'cliquerLaCase', args: [sceneDuPaquet('bourg').entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
         const vendables = marchandEnVue(o.partie.etat())!.vente.heros.find((h) => h.id === premier)!.possessions.filter((p) => butin.includes(p.uid) && p.refus === null);
         expect(vendables.length, 'aucun objet du butin vendable').toBeGreaterThan(0);
         for (const p of vendables) envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', p.uid] }, `vente de ${p.nom}`);

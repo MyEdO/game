@@ -4,8 +4,8 @@ import { champDuSol, type SolTrace } from './champDuSol';
 const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
 const NUS = { ville: 'pave', cour: 'terre', campagne: 'herbe' };
 /** Le champ lu au point (`x`, `z`) : distance au mur, usure, terrain. */
-function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = []) {
-  const c = champDuSol(contours, sols, NUS);
+function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = [], eau?: ReturnType<typeof rectangle>) {
+  const c = champDuSol(contours, sols, NUS, eau);
   return (x: number, z: number) => {
     const [i, j] = [x - c.x, z - c.z].map((v) => Math.floor(v / c.largeurM * c.cote)), k = j * c.cote + i;
     return { mur: c.distances[k], bord: c.bords[k], usure: c.usures[k], terrain: c.terrains[c.rangs[k]] };
@@ -21,6 +21,16 @@ describe('champDuSol', () => {
   it('étend le terrain de la ville aux abords des murs, la campagne au-delà', () => {
     const lire = champ([rectangle(0, 0, 10, 10)]);
     expect([[-5, 5], [22, 5], [-20, 5]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
+  });
+
+  it('garde le terrain de la ville au milieu d’une place, à plus de treize mètres de ses murs', () => {
+    const lire = champ([rectangle(0, 0, 60, 5), rectangle(0, 5, 5, 55), rectangle(55, 5, 60, 55), rectangle(0, 55, 25, 60), rectangle(35, 55, 60, 60)]);
+    expect([[30, 30], [30, 57], [30, 80]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
+  });
+
+  it('garde le terrain de la ville au quai que l’eau ferme, la campagne sur l’autre rive', () => {
+    const lire = champ([rectangle(0, 0, 60, 5), rectangle(0, 5, 5, 40), rectangle(55, 5, 60, 40)], [], rectangle(-40, 40, 100, 50));
+    expect([[30, 30], [30, 70], [-25, 20]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'herbe', 'herbe']);
   });
 
   it('laisse à la terre du lieu une cour close et le passage étroit qui y mène, pas une rue ni une cour ouverte', () => {

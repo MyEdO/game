@@ -7,7 +7,14 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.testkit';
-import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, poseLeMaximum, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  jouerLaMaladresse,
+  tirerLesLocalisations,
+  poseLeMaximum,
+  poseSurDeNonTombe,
+} from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyEffects, rendreALEquipage } from './combatEffects';
@@ -36,7 +43,9 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
 import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { coupApplique, type AttackResult } from '../engine/combat';
+import { combatSubstitute } from '../engine/skillCombatApps';
 import type { Combatant } from '../engine/types';
+import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { CampaignVessel } from './etat';
@@ -49,6 +58,7 @@ import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { membreDuBord } from './shipCrew';
+import { sourceDeLaGraine } from './rollSeam';
 import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
@@ -90,6 +100,13 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(etape.meta).toMatchObject({ differeLaSuite: true, attaquesSubies: [op] });
     expect(banc.getState().serieSubie).toBeNull();
     expect(banc.getState().party[0]).toBe(H);
+  });
+
+  it('hors bataille, le Charme ne remplace pas la Parade (LDB 09 l.103-105)', () => {
+    const { banc, H } = serieOuverte();
+    const s = banc.getState();
+    expect(combatSubstitute(porteurParId(s, H.id)!, s.serieSubie!.assaillant, 'defense', s.catalogue), 'prémisse : l’assaillant y est sensible').toContainEqual({ skillId: 'charme', gate: 'sensible' });
+    expect(fenetreDeDefense(s)!.substituees).toEqual([]);
   });
 
   it('pose `serieSubie` au dé tombé : l’assaillant né du statbloc, `restantes` = le d10 posé, le héros sous sa forme de rencontre', () => {
@@ -376,7 +393,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.pendingDefense).toBeNull();
   });
 
-  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.672)', () => {
+  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.673)', () => {
     const { banc, H } = horsBataille(testScene());
     const g = banc.getState;
     banc.setState({ party: [{ ...H, wounds: blessuresPosees(H, 20) }] });
@@ -831,7 +848,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('la sauvegarde est refusée pendant la série', () => {
     const { banc } = serieOuverte();
-    expect(refusDeSauvegarde(banc.getState(), 0)).toBe('combat');
+    expect(refusDeSauvegarde(banc.getState())).toBe('combat');
   });
 
   it('héros qui ne peut pas se défendre (Inconscient, mort-auto) : aucune fenêtre, le coup résolu hors bataille : LDB 16 l.113', () => {
@@ -857,6 +874,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
   }));
+  const voiles = (c: Combatant) => c.skills.filter((x) => x.id === 'voile').map((x) => x.spec);
   const auHasard = (o: typeof op): Effect => ({ type: 'ops', on: 'membreAuHasard', ops: [o] });
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
   const touches = Array.from({ length: 20 }, (_, i) => [5, 99][i % 2]);
@@ -899,6 +917,33 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(s.party).toEqual([H]);
     expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
+  });
+
+  it('dés fixés éteints : les dés du membre tombent sans fenêtre, et le font naître comme sa graine (#7589)', () => {
+    const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 1);
+    expect(voiles(membre())).toEqual(voiles(membreDuBord({ roleId: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine, banc.getState().catalogue)));
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'tirages' ? [[e.ailleurs, e.entrees.length]] : [])).slice(-1)).toEqual([[true, 1]]);
+  });
+
+  it('allumés : son dé attend entre le nombre et la série, et la face posée est celle du membre (#7589)', () => {
+    const { banc, H } = horsBataille(testScene());
+    const avant = desFixes();
+    setDesFixes(true);
+    try {
+      banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'timonier', count: 15 }], uid: 'navire-1' } });
+      applyEffects(banc.getState, banc.setState, [auHasard(op)]);
+      avanceEtapeCascade(banc.getState, poseLeMaximum);
+      let membre: Combatant | undefined;
+      banc.subscribe((e) => { membre ??= e.serieSubie?.membre && structuredClone(e.serieSubie.membre.combattant); });
+      avanceEtapeCascade(banc.getState, () => 1);
+      const de = banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor];
+      expect([de.kind, de.actorId, banc.getState().serieSubie]).toEqual(['naissance', undefined, null]);
+      const face = de.de!.forcedRoll === 1 ? 2 : 1;
+      avanceEtapeCascade(banc.getState, () => face);
+      const ne = garanti(membre, 'membre', 'membre de la série');
+      expect(voiles(ne)).not.toEqual(voiles(membreDuBord({ roleId: 'timonier', registre: 'crew' }, ne.id, sourceDeLaGraine, banc.getState().catalogue)));
+      expect(banc.getState().party[0].id).toBe(H.id);
+    } finally { setDesFixes(avant); }
   });
 
   it('chaque personne à bord pèse une part égale du tirage, un héros comme un inscrit ; parmi les inscrits, un rôle pèse son compte (MDG 15 l.145, l.149 ; MDG 14 l.293-302)', () => {
@@ -973,7 +1018,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(s)!.coque;
     expect(faitsDe(s.journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage'), 'I-L3.4 : la mort du membre une fois, l’effectif du bord une fois').toEqual([
       expect.objectContaining({ genre: 'mort', cible: membre().id }),
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-37)
     ]);
   });
 
@@ -982,7 +1027,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'navigateur', count: 15 }] } });
     const cat = banc.getState().catalogue;
     const poste = { roleId: 'navigateur', registre: 'crew' } as const;
-    const membre = membreDuBord(poste, 'membre-du-banc', cat);
+    const membre = membreDuBord(poste, 'membre-du-banc', sourceDeLaGraine, cat);
     applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
     applyZeroWounds(membre, null, [], cat);
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });
@@ -992,7 +1037,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-37)
     ]);
     expect(membre.dead).toBe(true);
   });

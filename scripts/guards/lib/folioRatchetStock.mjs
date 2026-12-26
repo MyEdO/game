@@ -113,7 +113,6 @@ export const FOLIO_RATCHET = new Set([
   'traits.json:salive-anticoagulante', // p.89 -> 90
   // trappings.json
   'trappings.json:arme-simple', // p.294 -> 296
-  'trappings.json:bombe-incendiaire-mortier', // p.106 -> 101
   'trappings.json:boussole', // p.127 -> 126
   'trappings.json:canon-crache-plomb', // p.29 -> 30
   'trappings.json:epee-de-cour', // p.90 -> 93

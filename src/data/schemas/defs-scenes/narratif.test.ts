@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { narratifSchema } from './narratif';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { mesureDuParse } from '../grammaire/ref';
+import { versDisque } from '../grammaire/prose';
 import { idsDeLaSousListe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { RACINE_D_APPARENCE } from '../grammaire/sousListes';
@@ -26,7 +27,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
     expect(parserSousCatalogue(narratifSchema, vide, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source/ambiance optionnels)', () => {
+  it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source optionnels)', () => {
     const r = parserSousCatalogue(narratifSchema, {
       ...vide,
       ouverture: {
@@ -35,7 +36,6 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
         sousTitre: { texte: 'Tome 1' },
         chapitre: 'Chapitre 1',
         source: { book: 'ennemi-dans-l-ombre', page: 12, note: 'EDO 01 l.5' },
-        ambiance: 'veillee',
       },
     }, catalogueDuProcessus());
     expect(r.success).toBe(true);
@@ -54,10 +54,6 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
     const vide2 = parserSousCatalogue(narratifSchema, { ...vide, ouverture: { titre: 'x', pitch: '' } }, catalogueDuProcessus());
     expect(vide2.success).toBe(false);
     expect(JSON.stringify(vide2.error?.issues)).toContain('pitch');
-  });
-
-  it('une ambiance hors des deux strates connues est refusée', () => {
-    expect(parserSousCatalogue(narratifSchema, { ...vide, ouverture: { ...ouverture, ambiance: 'aurore' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une clôture `flag` parse ; un kind INCONNU et un kind non évaluable hors combat sont refusés', () => {
@@ -193,7 +189,7 @@ describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)',
   });
 
   it('une armure sans `shape` est refusée : l’affinage du catalogue suit l’embarquement', () => {
-    const armure = sans(['shape', 'variants'], { ...findTrappingById('calotte-de-cuir')!, id: 'calotte-de-campagne', label: 'Calotte de campagne' });
+    const armure = sans(['shape', 'variants'], { ...versDisque(findTrappingById('calotte-de-cuir')!), id: 'calotte-de-campagne', label: 'Calotte de campagne' });
     expect(chemins(armure)).toEqual(['objets.0.shape']);
   });
 

@@ -9,7 +9,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
-import { draineEtapes } from '../cascade.testkit';
+import { draineEtapes, naitreDOffice } from '../cascade.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
@@ -23,6 +23,7 @@ import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
+import { PASSE } from '../laissezPasser.testkit';
 import { ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
@@ -55,6 +56,7 @@ describe('La phase d’Initiative s’ouvre avant le premier tour (CRB 033 l.29 
     banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 6, y: 10 } })] });
     g().lancerLaScene(testScene());
     g().lancerLeCombat('enc-mutants');
+    naitreDOffice(g);
     const b = g().battle!;
     const etapes = g().pendingCascade!.participants;
     expect({ ordre: b.order, pause: g().pendingRoundStart, porteurs: etapes.map((e) => [e.kind, e.actorId]) })
@@ -199,7 +201,7 @@ describe('Riposte : toute défense de mêlée gagnée frappe, sans déclaration 
       defenderDetail: { target: 50, roll: 25, dr: 2 } as never,
     };
     const avant = attaquant.wounds.current;
-    applyAttackResult(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], esquiveGagnee);
+    applyAttackResult(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], esquiveGagnee, { suite: { passe: PASSE } });
     expect(g().battle!.combatants.find((c) => c.id === 'attaquant')!.wounds.current).toBeLessThan(avant);
   });
 });

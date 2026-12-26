@@ -5,6 +5,7 @@ import {
   dotationsDeCarriere,
   HAMEAU,
   idDObjet,
+  auxDesDuPlan,
   ilManqueUnDe,
   LOGEMENT_DU_RELAIS,
   lireLaRecrue,
@@ -85,28 +86,33 @@ function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
   return { espece, identite };
 }
 
-/** Le brouillon, les dés de sa bourse tombés au Statut du niveau de la recrue (`tirerLaBourse`), et les dotations choisies
- *  entrent dans la compagnie, par la même création du noyau. */
+/** Le brouillon, les dés de sa bourse tombés au Statut du niveau de la recrue (`tirerLaBourse`), ceux de son plan de carrière
+ *  (`auxDesDuPlan`), et les dotations choisies entrent dans la compagnie, par la même création du noyau. */
 function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): Heros {
-  const { espece, identite } = identiteDeLaRecrue(e, p);
-  const graine = prendreUneGraine(e);
-  const cree = brouillonDeLaRecrue(e.session.partie, graine, p.id, espece, identite, estUtile);
-  const brouillon = ilManqueUnDe(cree, p.niveau, e.etat.catalogue) ? e.session.partie.leverLeTirage(cree, tirerLaBourse(p.niveau)) : cree;
-  const apercu = lireLaRecrue(brouillon, graine, p.id);
-  const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
-  const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
-  for (const id of munitions) if (!apercu.items?.some((i) => i.trappingId === id) && !dotations.some((d) => d.ref.id === id)) {
-    const connu = idDObjet(id);
-    if (!connu) throw new Error(`Munition inconnue pour la recrue ${p.id} : ${id}.`);
-    dotations.push({ ref: { id: connu } });
-  }
-  dotations.push(...remiseDuPlanALaRecrue(apercu, dotations, graine));
-  const initialisation: InitialisationDuRecrute = {
-    dotations,
-    designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1).map(({ niveau, ...ref }) => ({ niveau, ref })),
-  };
-  const id = e.etat.forgerUnId('hero');
-  const retour = e.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ id, brouillon, niveau: p.niveau, initialisation, plan: p.id }, compagnie] });
+  const { partie } = e.session;
+  const engage = partie.leverUneRecrue(() => {
+    const { espece, identite } = identiteDeLaRecrue(e, p);
+    const graine = prendreUneGraine(e);
+    const cree = brouillonDeLaRecrue(partie, graine, p.id, espece, identite, estUtile);
+    const brouillon = ilManqueUnDe(cree, p.niveau, e.etat.catalogue) ? partie.leverLeTirage(cree, tirerLaBourse(p.niveau)) : cree;
+    const apercu = lireLaRecrue(brouillon, graine, p.id);
+    const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
+    const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
+    for (const id of munitions) if (!apercu.items?.some((i) => i.trappingId === id) && !dotations.some((d) => d.ref.id === id)) {
+      const connu = idDObjet(id);
+      if (!connu) throw new Error(`Munition inconnue pour la recrue ${p.id} : ${id}.`);
+      dotations.push({ ref: { id: connu } });
+    }
+    dotations.push(...remiseDuPlanALaRecrue(apercu, dotations, graine));
+    const initialisation: InitialisationDuRecrute = {
+      dotations,
+      designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1).map(({ niveau, ...ref }) => ({ niveau, ref })),
+    };
+    const id = e.etat.forgerUnId('hero');
+    return auxDesDuPlan({ id, brouillon, niveau: p.niveau, initialisation, plan: p.id }, id, partie.leverLeTirage, e.etat.catalogue);
+  });
+  const { id } = engage;
+  const retour = e.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [engage, compagnie] });
   if (retour.refus) throw new Error(humanizeRefus(retour.refus, e.etat.catalogue));
   const h = e.heros(id);
   if (!h) throw new Error(`La compagnie ne tient pas la recrue ${p.id}.`);
@@ -115,7 +121,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
 }
 
 /** Ajoute un profil à la compagnie du banc d'équilibrage. */
-export const recrue = (e: PartieDuRoguelite, p: Profil): Heros => placerUneRecrue(e, p);
+export const recrue = (e: PartieDuRoguelite, p: Profil): Heros => placerUneRecrue(e, p, e.etat.compagnieDuGroupe);
 
 /** Les candidats du relais, tirés en privilégiant les rôles encore absents des candidats. */
 export function renouvelerLesCandidats(e: PartieDuRoguelite): void {

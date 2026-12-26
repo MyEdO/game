@@ -9,26 +9,34 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
-import { issuePreferee, oppositionA, poidsDuSiege, voixParIssue } from '../engine/gouvernement';
+import { issuePreferee, oppositionA, poidsDuSiege, STATUT_D_UN_CONSEILLER, voixParIssue } from '../engine/gouvernement';
 import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
+import { integriteDe } from '../engine/persuasion';
 import { statutTenu } from '../engine/social';
+import { refusDuPrix } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { gagesDeLaVille, humeurNotee } from './affairesDeVille';
 import { seatOwns } from './sieges';
 import {
+  dispenseAuConseil,
   etapeDeLaVoix,
   FACONS_DE_PESER,
+  oppositionAuConseil,
   placesLibres,
+  prixDeLaVoix,
   refusDeBriguer,
+  refusDeParler,
   refusDePeser,
   refusDeProposer,
   refusDeVoter,
-  STATUT_D_UN_CONSEILLER,
   TENTATIVES_AVANT_L_HOSTILITE,
 } from './siegerEnVille';
 import {
@@ -40,8 +48,8 @@ import {
   cleDElection,
   gouvernementEnPlace,
   gouvernementJoue,
+  impotLeve,
   ouvriersDe,
-  recettes,
   siegeDuHeros,
   siegesTenus,
   tenueParLaPartie,
@@ -97,7 +105,7 @@ function lue({ s, place, g, joue, miens, electeurs }: AuConseil, cle: string, d:
 /** Les voix du conseil sur la délibération `d`, celles à gagner d'abord, vers quoi elles penchent, et ce que le groupe obtiendrait de celle qu'il regarde. EERC 100 l.63 */
 function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string, compose: CompositionAuConseil) {
   const { s, place, g, joue, miens } = conseil;
-  const { tentatives = {} } = villeDe(s, place.id, g);
+  const { tentatives = {}, percees = {} } = villeDe(s, place.id, g);
   const nomDeLIssue = (id: string | undefined) => d.issues.find((i) => i.id === id)?.label ?? null;
   const aGagner = (x: { siege: boolean; acquise: boolean; hostile: boolean }) => x.siege && !x.acquise && !x.hostile;
   const tous = [
@@ -105,22 +113,31 @@ function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string,
     ...joue.sieges.map((x) => ({ id: x.id, label: x.label, corps: x.corps, penche: d.positions[x.id], poids: poidsDuSiege(x), veto: x.veto === true })),
   ].map(({ label, penche, ...x }) => ({
     ...x, nom: label, siege: g.sieges.find((y) => y.id === x.id)?.label !== undefined || x.id === SEIGNEUR, penche: nomDeLIssue(penche), acquise: penche === pour,
-    lassitude: tentatives[x.id] ?? 0, hostile: (tentatives[x.id] ?? 0) >= TENTATIVES_AVANT_L_HOSTILITE,
+    integrite: percees[x.id] ? dataLabel(integriteDe(percees[x.id].integrite, catalogueDu(s)).label) : null, lassitude: tentatives[x.id] ?? 0, hostile: (tentatives[x.id] ?? 0) >= TENTATIVES_AVANT_L_HOSTILITE,
   })).sort((a, b) => Number(aGagner(b)) - Number(aGagner(a)));
   const vue = tous.find((x) => x.id === compose.voix) ?? tous[0];
+  const essai = <P extends Parameters<typeof etapeDeLaVoix>[4]>(p: P, jouer: (heros: string) => GesteFermable) => {
+    const [mieux] = miens.map((h) => {
+      const contre = oppositionAuConseil(s, place.id, g, h, p), etape = etapeDeLaVoix(s, place.id, g, h, p);
+      const du = p.facon === 'subornation' ? prixDeLaVoix(s, { lieu: place.id, g, heros: h, ...p }) : null;
+      const bourse = p.facon === 'subornation' ? toBrass(bourseOf(h)) : null;
+      const sansTest = du !== null || dispenseAuConseil(s, h, p.facon) !== undefined;
+      return { h, etape, contre, prix: du && toBrass(du.montant), sansTest, merite: [sansTest ? Infinity : etape.target! - (contre?.valeur ?? 0), Number(!du || refusDuPrix(s, du) === null), du ? -toBrass(du.montant) : 0, bourse ?? 0] };
+    }).sort((a, b) => a.merite.reduce((ecart, n, i) => ecart || (n === b.merite[i] ? 0 : b.merite[i] - n), 0));
+    return mieux ? [{
+      facon: p.facon, heros: nomDe(mieux.h), chance: mieux.etape.target!, prix: mieux.prix, sansTest: mieux.sansTest, test: mieux.etape.rollLabel ?? '', difficulte: mieux.etape.difficulty!,
+      contre: mieux.contre && { valeur: mieux.contre.valeur, test: testSkillLabel(mieux.contre.test, catalogueDu(s)) ?? '' }, ...jouer(mieux.h.id),
+    }] : [];
+  };
   return {
     tous, vue,
-    peser: vue === undefined ? [] : FACONS_DE_PESER.flatMap((facon) => {
-      const [mieux] = miens.map((h) => ({ h, etape: etapeDeLaVoix(s, place.id, g, h, { deliberation: cle, voix: vue.id, issue: pour, facon }) })).sort((a, b) => b.etape.target! - a.etape.target!);
-      return mieux ? [{
-        facon, heros: nomDe(mieux.h), chance: mieux.etape.target!, test: mieux.etape.rollLabel ?? '', difficulte: mieux.etape.difficulty!,
-        ...geste('peserSurUneVoix', [s.compagnieDuGroupe, mieux.h.id, cle, vue.id, pour, facon], refusDePeser(s, s.compagnieDuGroupe, mieux.h.id, cle, vue.id, pour)),
-      }] : [];
-    }),
+    peser: vue === undefined ? [] : FACONS_DE_PESER.flatMap((facon) => essai({ deliberation: cle, voix: vue.id, issue: pour, facon },
+      (id) => geste('peserSurUneVoix', [s.compagnieDuGroupe, id, cle, vue.id, pour, facon], refusDePeser(s, s.compagnieDuGroupe, id, cle, vue.id, pour, facon)))),
+    parler: essai({ deliberation: cle, voix: null, issue: pour, facon: 'discours' }, (id) => geste('parlerAuConseil', [s.compagnieDuGroupe, id, cle, pour], refusDeParler(s, s.compagnieDuGroupe, id, cle, pour)))[0] ?? null,
   };
 }
 
-/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 04 l.303 */
+/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 04 l.327 */
 function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: CompositionAuConseil) {
   const { scrutins = {} } = villeDe(s, place.id, g);
   const nom = (id: string) => siens.find((h) => h.id === id);
@@ -152,7 +169,7 @@ function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];
   return {
-    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: recettes(s, g, impot), gages: gagesDeLaVille(s, place, g) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, g, rues) },
+    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, g, impot), gages: gagesDeLaVille(s, place, g) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, g, rues) },
     guet: { hommes: nombreDHommes(place.effectif, 'guet'), complet: place.guet?.complet ?? null },
     humeurs: jaugesDuPorteur('lieu', cat).map((j) => {
       const { score } = etatDeLaJauge(s.postesDesLieux[place.id]?.jauges, j);

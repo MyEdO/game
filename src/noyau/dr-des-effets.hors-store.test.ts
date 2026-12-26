@@ -36,7 +36,7 @@ type Coeur = '4e' | '5e';
 type Issue = { success: boolean; sl: number };
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const TALENT_AU_DR: Talent = {
-  id: 'au-dr', type: 'talents', label: 'au-dr', source: { book: 'livre-de-base', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'escalade' } }] },
+  id: 'au-dr', type: 'talents', label: 'au-dr', source: { book: 'livre-de-base', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'escalade' }, donne: 'drParNiveau' }] },
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
@@ -377,7 +377,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
   });
 
   it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 12 l.829)', () => {
-    const dague = { ...MELEE, uid: 'dague', trappingId: 'dague-voleuse-de-chance' };
+    const dague = { ...MELEE, uid: 'dague', subType: 'base', trappingId: 'dague-voleuse-de-chance' };
     const arme = (passive: unknown): Combatant => porteur(0, {
       weapons: [MELEE, dague],
       items: [{ uid: 'dague', label: 'Dague', trappingId: 'dague-voleuse-de-chance', kind: 'melee', enc: 0, equipped: true, qualities: [], passive }] as never,

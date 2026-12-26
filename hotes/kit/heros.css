@@ -41,6 +41,13 @@
 .panneau-de-pieces .page-de-fiche>.defile{flex:1;padding-right:6px}
 .panneau-de-pieces .colonne-du-volet>.chose-ouverte{flex:1;min-height:0}
 .panneau-de-pieces .colonne-du-volet>.tenue+.chose-ouverte{margin-top:12px}
+/* les emplacements rapides, au pied de toute page */
+.panneau-de-pieces .raccourcis{flex:none;margin-top:8px;padding-top:7px;border-top:1px solid var(--filet-encre)}
+.panneau-de-pieces .raccourcis>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:10px}
+.panneau-de-pieces .raccourcis .case-r{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.panneau-de-pieces .raccourcis .case-r .plaque{flex:none;width:48px;height:36px;position:relative}
+.panneau-de-pieces .raccourcis .case-r .numero{position:absolute;left:-9px;top:-9px}
+.panneau-de-pieces .raccourcis .case-r>span{font-size:12.5px;color:var(--encre);max-width:calc(100% - 4px);min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.3px}
 /* les possessions : l'armure, dessous la liste */
 .panneau-de-pieces .inventaire{flex:1;min-height:0;display:flex;flex-direction:column}
 .panneau-de-pieces .inventaire>.liste{flex:1;padding-right:6px}
@@ -59,6 +66,14 @@
 .panneau-de-pieces .armure .couche.large{grid-column:span 3}
 .panneau-de-pieces .armure .couche.choisie{background:var(--choisi);box-shadow:inset 0 0 0 2px var(--laiton)}
 .panneau-de-pieces .armure .pa{text-align:center;padding:0;min-width:0}
+.panneau-de-pieces .defile.parcours{flex:1;min-height:0;columns:2;column-gap:36px;padding-right:6px}
+.panneau-de-pieces .page-de-fiche>.defile.parcours{columns:1}
+.part-du-parcours{break-inside:avoid;padding-bottom:22px}
+.part-du-parcours>.nom-propre{margin:2px 0 4px}
+.part-du-parcours .passage{margin:8px 0}
+.gestes-du-parcours{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}
+.gestes-du-parcours .glose{display:block;margin-top:3px}
+.part-du-parcours summary{margin-top:10px;cursor:pointer}
 .panneau-de-pieces .chose-ouverte{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
 .panneau-de-pieces .chose-ouverte .deux{column-gap:8px}
 .panneau-de-pieces .chose-ouverte .ligne-de-liste>.plaque{flex:none;width:76px}
@@ -117,6 +132,7 @@
   .place-cadre>.cadre.identite-du-heros>.fond>.place:not([data-place$="/portrait"],[data-place$="/reserves"]){grid-column:1 / -1}
   .place-cadre>.cadre.identite-du-heros>.fond>.place:is([data-place$="/portrait"],[data-place$="/reserves"]){height:168px !important}
   .identite-du-heros .en-reserve{grid-template-columns:repeat(2,66px)}
+  .panneau-de-pieces .defile.parcours{columns:1}
   .panneau-de-pieces .page-a-volet{grid-template-columns:minmax(0,1fr);gap:14px 0}
   .panneau-de-pieces .termes.termes .ligne-de-liste.ligne-de-liste{flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
   .panneau-de-pieces .termes .ligne-de-liste>.n{flex:1 0 auto;max-width:100%}
@@ -126,4 +142,6 @@
   .panneau-de-pieces .attaques .mesures{flex-wrap:wrap;row-gap:4px}
   .panneau-de-pieces .attaques .atouts{flex-wrap:wrap;height:auto}
   .panneau-de-pieces .chose-ouverte .sous-titre{white-space:normal}
+  .panneau-de-pieces .raccourcis .case-r .plaque{width:44px}
+  .panneau-de-pieces .raccourcis .case-r>span{max-width:100%;font-size:11px;line-height:12px;letter-spacing:0;white-space:normal;hyphens:auto;text-align:center}
 }

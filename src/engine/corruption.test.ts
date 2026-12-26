@@ -133,6 +133,9 @@ describe('corruptionGain : la table de la règle, aux deux cœurs (LDB 19 l.35, 
   it('un échec ignore son DR', () => {
     expect(corruptionGain('majeure', false, 4, auCoeur('5e'))).toBe(3);
   });
+  it('les Points que la source ajoute ne se prennent qu’à l’échec (Salzenmund 24 l.28)', () => {
+    expect([false, true].map((reussi) => corruptionGain('moderee', reussi, 0, auCoeur('4e'), 1))).toEqual([3, 1]);
+  });
 });
 
 describe('seuil & limites (l.80/95)', () => {
@@ -173,7 +176,7 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
     expect(mutationKindFor('ogres', 10, cat)).toBe('physique');
     expect(mutationKindFor('ogres', 11, cat)).toBe('mentale');
   });
-  it('Gnome : comme les humains (NADJ 15 l.173)', () => {
+  it('Gnome : comme les humains (NADJ 15 l.174)', () => {
     expect(mutationKindFor('gnomes', 50, cat)).toBe('physique');
     expect(mutationKindFor('gnomes', 51, cat)).toBe('mentale');
   });

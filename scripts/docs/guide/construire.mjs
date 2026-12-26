@@ -1,0 +1,27 @@
+// Guide des règles pour humains : une page HTML construite depuis l'Atlas.
+//   npm run guide:construire [-- <dossier>] → dist/guide-des-regles/ : la page, seule nécessaire à la lecture ; `version.json`, que compare une page
+//   gardée hors ligne ; `hors-ligne.js`, qui l'ouvre sans réseau
+import { createHash } from 'node:crypto'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
+import { CHARTE } from './charte.mjs'
+import { compendiumParEdition } from './compendium.mjs'
+import { composerLeGuide } from './composer.mjs'
+import { pageDuGuide } from './page.mjs'
+import MOTS from './mots-de-joueur.json' with { type: 'json' }
+import SYNONYMES from './synonymes.json' with { type: 'json' }
+
+const DOSSIER = process.argv[2] ?? 'dist/guide-des-regles'
+const CIBLE = `${DOSSIER}/index.html`
+const SQUELETTE = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace('/* __CHARTE__ */', () => CHARTE)
+
+const { chapitres, listes } = composerLeGuide(await compendiumParEdition(), LECTEUR_DU_DISQUE)
+const page = (jour, version) => pageDuGuide(SQUELETTE, { chapitres, listes, motsDeJoueur: MOTS, synonymes: SYNONYMES, jour, version })
+const jour = new Date().toISOString().slice(0, 10)
+const version = createHash('sha256').update(page('', '')).digest('hex').slice(0, 12) // le contenu seul : une page refaite à l'identique n'est pas neuve
+mkdirSync(DOSSIER, { recursive: true })
+writeFileSync(CIBLE, page(jour, version))
+writeFileSync(`${DOSSIER}/version.json`, JSON.stringify({ version, jour }))
+copyFileSync(new URL('./hors-ligne.js', import.meta.url), `${DOSSIER}/hors-ligne.js`)
+console.log(`${CIBLE} : ${chapitres.reduce((n, [, sujets]) => n + sujets.length, 0)} sujets, ${listes.reduce((n, [, , fiches]) => n + fiches.length, 0)} fiches`)
+process.exit(0) // le chargeur de Vite garde le processus ouvert

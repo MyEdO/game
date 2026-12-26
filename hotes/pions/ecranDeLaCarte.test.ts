@@ -8,12 +8,13 @@ import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
   titre: { nom: 'Le Pays', sous, marque: 'Tour 1', icone: { trace: '' } },
   monde: MONDE, motifs: MOTIFS,
-  rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, attrs: 'data-revoir="0"', geste: 'Revoir' }],
+  rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, revoir: { attrs: 'data-revoir="0"', geste: 'Revoir' } }],
   panneaux: [{ id: 'chronique', nom: 'Chronique', icone: { trace: '' }, contenu: '<p class="contenu-du-projet">Tour 1</p>' }],
   appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: { trace: '' }, fermee: false },
   avertissement: null,
@@ -23,7 +24,7 @@ const modele = (sous: string): EcranDeLaCarte => ({
 let sous = 'Premier jour';
 const racine = document.createElement('main');
 document.body.replaceChildren(racine);
-const ecran = ouvrirLEcranDeLaCarte(racine, () => modele(sous));
+const ecran = ouvrirLEcranDeLaCarte(racine, () => modele(sous), VIE_DE_LA_PAGE);
 const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
 const cliquer = (sel: string) => racine.querySelector<Element>(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 /** Le ruban du panneau ouvert, `null` sans panneau. */
@@ -148,7 +149,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
       lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, embleme: EMBLEME_DE_FIXTURE } : l)),
       compagnies: MONDE.compagnies.map((c) => (c.id === 'lanciers' ? { ...c, faction: { ...c.faction!, embleme: EMBLEME_DE_FIXTURE } } : c)),
     };
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }), VIE_DE_LA_PAGE);
     autre.querySelector('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const cadres = [...autre.querySelectorAll('.carte-du-monde symbol > svg, .pion-de-compagnie svg.embleme > svg')].map((e) => e.getAttribute('viewBox'));
     expect([autre.querySelectorAll('.plan-de-la-carte > svg').length, cadres]).toEqual([2, ['0 0 10 10', '0 0 10 10']]);
@@ -161,7 +162,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     const entrer = { verbe: 'changerDeCadre' as const, args: ['cite'] };
     const sortir = { verbe: 'changerDeCadre' as const, args: [null] };
     const monde = { ...MONDE, ville: { id: regionDeTest('tour'), nom: 'La Tour', sortie: sortir }, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, ville: entrer } : l)) };
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }), VIE_DE_LA_PAGE);
     autre.querySelector('.lieux .lieu[data-lieu="cite"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-jeu]')].map((g) => [g.dataset.lieu, JSON.parse(g.dataset.jeu!)]);
     const sortie = autre.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]')!;
@@ -173,7 +174,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('une sortie se choisit au lieu où elle mène : sa sortie de mer comme celle de sa piste ouvre son panneau, qui compte les routes des deux (#7300)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }), VIE_DE_LA_PAGE);
     autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect([
       [...autre.querySelectorAll<SVGGElement>('.lieux .lieu.choisi')].map((g) => g.dataset.lieu),
@@ -185,7 +186,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('le survol d’une sortie dit les compagnies du lieu où elle mène, comme la fiche que son clic ouvre (#7300)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }), VIE_DE_LA_PAGE);
     const apercu = (id: string) => JSON.parse(autre.querySelector<SVGGElement>(`.lieux .lieu[data-lieu="${id}"]`)!.getAttribute('data-apercu')!).texte;
     const survols = [apercu('port'), apercu('port/mer')];
     autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -197,7 +198,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('la mini-carte dessine chaque route par sa trace, ses sommets du milieu compris (#7300)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }), VIE_DE_LA_PAGE);
     const routes = [...autre.querySelectorAll('svg.mini-carte-du-monde .routes polyline')].map((p) => p.getAttribute('points'));
     expect(routes).toContain('70,38.4 90,44.8 95,32');
     autre.remove();
@@ -214,7 +215,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
       { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const }, aGauche: true as const },
       { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
     ];
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), panneaux }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), panneaux }), VIE_DE_LA_PAGE);
     const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
     const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const visibles = (sel: string) => [...autre.querySelectorAll<HTMLElement>(`${sel} [data-resultats] > :not([hidden]) [data-domaine]`)].map((b) => b.dataset.domaine);
@@ -248,7 +249,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
       { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const, joueur: true }, aGauche: true as const },
       { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
     ];
-    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES, panneaux }));
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES, panneaux }), VIE_DE_LA_PAGE);
     const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
     const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect([...autre.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-domaine]')].map((b) => b.dataset.domaine)).toEqual(['bourg']);

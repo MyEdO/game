@@ -74,13 +74,17 @@ import {
   quantityStep,
   rollStep,
   composeRollLabel,
+  surfaceDuChoix,
   surfaceOf,
   effectiveTarget,
+  libelleDuTeste,
   tableStep,
   dieStep,
   displayStep,
+  sourceDeLaGraine,
   asTest,
 } from './rollSeam';
+import { secondeLecture } from './testCombine';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
@@ -217,7 +221,7 @@ export function tavernNpcOffers(
   return (scene?.entities ?? [])
     .filter((e) => e.kind === 'personnage' && e.tavernGame)
     .flatMap((e) => {
-      const fiche = sceneNpc(scene, e.id, presetDe, resolveTrapping, cat);
+      const fiche = sceneNpc(scene, e.id, presetDe, sourceDeLaGraine, resolveTrapping, cat);
       return fiche ? [{
         id: e.id,
         label: nomDe(fiche),
@@ -563,13 +567,8 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
-  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
-  return {
-    label: testSkillLabel(test, cat) ?? game.label,
-    teste: test,
-    base,
-    ...effectiveTarget(acteur, test, difficulty, base, cat),
-    difficulty,
+  return acteur ? secondeLecture(acteur, test, difficulty, cat) : {
+    label: libelleDuTeste(test, cat), teste: test, base: nue, ...effectiveTarget(undefined, test, difficulty, nue, cat), difficulty,
   };
 }
 
@@ -682,7 +681,7 @@ function tavernOptionRound(get: Get, seq: SequenceState<TavernPayload>, game: Ta
   const p = seq.chargeUtile;
   const porteurs = [p.challengerId, ...(p.opponentId ? [p.opponentId] : [])]
     .map((id) => actorIn(get(), id))
-    .filter((h): h is Combatant => !!h && !cadenceAuto() && jetSurfaced(get(), h));
+    .filter((h): h is Combatant => !!h && surfaceDuChoix(get, h.id));
   if (!porteurs.length) return undefined;
   const steps = porteurs.map((h) => choiceStep({
     id: `${TAVERN_CHOICE_KIND}-${seq.manche}-${h.id}`,
@@ -983,7 +982,7 @@ function tavernTeamRound(get: Get, seq: SequenceState<TavernPayload>): SequenceR
   const ph = sequencePhaseOf(seq.parametres, seq.manche);
   const titre = t('tavern.miTempsTitre', { jeu: game.label, phase: ph.phase, n: ph.roundInPhase, total: ph.rounds });
   const aChoisir = (game.options?.length ?? 0) > 1
-    ? equipiers(get).filter((h) => !cadenceAuto() && jetSurfaced(get(), h))
+    ? equipiers(get).filter((h) => surfaceDuChoix(get, h.id))
     : [];
   if (!aChoisir.length) {
     const monte = equipeBande(get, { ...seq, chargeUtile: { ...p, choices: {} } });
@@ -1328,7 +1327,7 @@ const potRemet = (get: Get, net: Record<string, number>, joueur: TavernSeat, du:
 /** Appende à la fenêtre l'étape « remettre ou abandonner » du joueur qu'un siège tient et dont la bourse suit. */
 function offrirLePli(get: Get, set: Set, manche: number, net: Record<string, number>, joueur: TavernSeat, du: number): void {
   const hero = joueur.hero ? actorIn(get(), joueur.id) : undefined;
-  if (!hero || cadenceAuto() || !jetSurfaced(get(), hero) || !potSolvable(get, net, joueur, du)) return;
+  if (!hero || !surfaceDuChoix(get, hero.id) || !potSolvable(get, net, joueur, du)) return;
   const etape = choiceStep({
     id: `${TAVERN_FOLD_KIND}-${manche}-${hero.id}`,
     kind: TAVERN_FOLD_KIND,
@@ -1392,7 +1391,7 @@ function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: stri
     const camp = porteur.id === chargeUtile.challengerId ? CAMP_PLAYER : CAMP_OPPONENT;
     if (!jets?.[camp].isDouble) continue;
     const gagne = issueDeLaManche(game, seq, jets).gagnant === camp;
-    const etape = !cadenceAuto() && jetSurfaced(get(), porteur) ? choiceStep({
+    const etape = surfaceDuChoix(get, porteur.id) ? choiceStep({
       id: `${TAVERN_REROLL_KIND}-${step.id}-${porteur.id}`,
       kind: TAVERN_REROLL_KIND,
       label: t('tavern.relanceChoix', { who: nomDe(porteur) }),
@@ -1516,7 +1515,7 @@ function potOuvreManche(get: Get, seq: SequenceState<TavernPayload>, game: Taver
   const title = t('tavern.potMancheTitre', { jeu: game.label, n: manche });
   // La CIBLE n'existe que si la séquence en déclare la plage : sans elle, aucun nombre n'est annoncé.
   const plage = regles.targetRange;
-  if (plage && hero && !cadenceAuto() && jetSurfaced(get(), hero)) {
+  if (plage && hero && surfaceDuChoix(get, hero.id)) {
     const cibles: number[] = [];
     for (let n = plage.min; n <= plage.max; n++) cibles.push(n);
     const etape = choiceStep({
@@ -2238,7 +2237,7 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
     const lignes = v.rows ?? [];
     if (!lignes.length) return undefined;
     const id = `${TAVERN_AIM_KIND}-${seq.manche}`;
-    if (heros && surface) {
+    if (heros && surfaceDuChoix(get, heros.id)) {
       const etape = choiceStep({
         id, kind: TAVERN_AIM_KIND, icon: 'navigation/des',
         label: t('tavern.volleyViseChoix', { who: lanceur.label }),
@@ -2412,7 +2411,7 @@ function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame
   if (!challenger || !sides.length) return undefined;
   const id = `${TAVERN_SIDE_KIND}-${seq.manche}`;
   const titre = t('tavern.sideTitre', { jeu: game.label });
-  if (!cadenceAuto() && jetSurfaced(get(), challenger)) {
+  if (surfaceDuChoix(get, challenger.id)) {
     const etape = choiceStep({
       id, kind: TAVERN_SIDE_KIND, icon: 'navigation/des',
       label: t('tavern.sideChoix', { who: nomDe(challenger) }),
@@ -2594,7 +2593,7 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
   const steps = CAMPS_DE_TAVERNE.flatMap((camp) => {
     const acteur = combinedActor(get, seq.chargeUtile, camp);
     const marques = seq.cumuls[camp] ?? 0;
-    if (!acteur || marques <= 0 || !surfaceOf(get, acteur.id)) return [];
+    if (!acteur || marques <= 0 || !surfaceDuChoix(get, acteur.id)) return [];
     const etape = choiceStep({
       id: `${TAVERN_ERASE_KIND}-${seq.manche}-${camp}`,
       kind: TAVERN_ERASE_KIND,
@@ -2873,7 +2872,7 @@ export const TABLES = {
       if (!lu || !jet) return {};
       const heros = actorIn(get(), jet.id);
       const qui = heros ? nomDe(heros) : jet.label ?? jet.id;
-      const tranche = heros && !cadenceAuto() && jetSurfaced(get(), heros);
+      const tranche = heros && surfaceDuChoix(get, heros.id);
       const id = `${TAVERN_GAIN_KIND}-${seq.manche}`;
       const libre = lu.outcome.libre;
       if (libre && tranche) {

@@ -10,6 +10,8 @@ import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencont
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
 import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
+import { regleDElanJoue } from '../engine/elan';
+import { gardesDesCommandements } from '../engine/magic';
 import {
   DISTANCES_DE_DEPART,
   poursuivisRejoints,
@@ -24,8 +26,9 @@ import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant, tientSonCamp } from './combatFlow';
+import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant } from './combatFlow';
 import { bus, EVT } from './bus';
+import { agressionDe, choixAverti, consentir, franchirLaConscience, refuseParSonDieu } from './infraction';
 import { entiteDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { confierLaSuite } from './combatEffects';
 import { sortirDeLHote } from './cascade';
@@ -38,6 +41,7 @@ import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/foo
 import { distanceDeCombat } from './monde/lineOfSight';
 import { tileFromKey, tileKey, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
+import { tientSonCamp } from './objectifDeBataille';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
 import { regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
@@ -98,8 +102,8 @@ export function poursuivreLesFuyards(get: Get, set: Set, camp: 'groupe' | 'hosti
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['poursuivreLesFuyards', 'frapperLesFuyards'] as const;
 
-/** Le titre des choix de la poursuite : le nom de sa règle. */
-const titreDeLaPoursuite = (cat: Catalogue) => dataLabel(garanti(entreeDe('regles', 'poursuite', cat), 'poursuite', 'règle de la poursuite').label);
+/** Le titre d'un choix de fuite ou de poursuite : le nom de sa règle. */
+const titreDeLaRegle = (id: 'fuite' | 'poursuite', cat: Catalogue) => dataLabel(garanti(entreeDe('regles', id, cat), id, 'règle du choix').label);
 
 /** Offre au siège qui tient un poursuivant de courir après les adversaires en fuite, ou de les laisser partir, par
  *  défaut ; `false` quand la poursuite n'a pas ses coureurs, ou qu'aucun siège ne la tient. Valeur maison, #511.
@@ -109,7 +113,7 @@ export function offrirLaPoursuite(get: Get, set: Set): boolean {
   const meneur = coureursDuCombat(s, 'hostile')?.poursuivants.find((c) => jetSurfaced(s, c));
   if (!meneur) return false;
   openSequence(get, set, {
-    title: titreDeLaPoursuite(s.catalogue), icon: 'voyage/a-pied', purpose: 'combat',
+    title: titreDeLaRegle('poursuite', s.catalogue), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
       id: idDansLaSequence(get, 'poursuivre-les-fuyards', 'combat'), kind: 'poursuivreLesFuyards', icon: 'voyage/a-pied', label: t('step.poursuite.fuyards'), actorId: meneur.id,
       options: [
@@ -122,48 +126,83 @@ export function offrirLaPoursuite(get: Get, set: Set): boolean {
   return true;
 }
 
-/** Offre au siège de `foe`, que le dernier de son camp `mover` fuit, de renoncer à son coup pour le poursuivre de plus
- *  près, quand cette Fuite lui permet de quitter le plateau à ce Tour et que la poursuite se joue à sa Distance ; `false` sinon.
- *  AA 10 l.434 */
-export function offrirDeRenoncerAuCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boolean {
-  const s = get();
+/** Le dernier de son camp `mover` quitterait-il le plateau à ce Tour en fuyant `foe`, que son adversaire peut alors poursuivre
+ *  de plus près s'il renonce à son coup ? AA 10 l.434 */
+function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: Combatant): boolean {
   const { battle, scene, catalogue: cat } = s;
-  if (!battle || !jetSurfaced(s, foe) || s.massBattle || !plateauAQuitter(scene) || tableDesObstacles(cat)
+  if (!battle || s.massBattle || !plateauAQuitter(scene) || tableDesObstacles(cat)
     || battle.combatants.some((c) => c.id !== mover.id && tientSonCamp(s, c, campOf(mover), cat))) return false;
   const corps = mountOf(battle, mover) ?? mover;
   const reste = movementRemaining(battle, mover, echelleDe(scene));
-  if (![...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, { ...corps, pos: tileFromKey(k) }, cat))) return false;
+  return [...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, { ...corps, pos: tileFromKey(k) }, cat));
+}
+
+/** Tranche le coup dans le dos que `foe` porterait à `mover` qui le fuit : le siège de `foe` choisit de le porter ou d'y
+ *  renoncer ; la machine le porte, sauf si son dieu ou sa Conscience la retient. `true` quand la Fuite reprend par
+ *  `jouerLaFuite`. LDB 15 l.63 ; LDB 40 l.25-31 ; LDB 41 l.76 */
+export function trancherLeCoupDeLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant): boolean {
+  const { catalogue: cat, pendingDisengage } = get();
+  if (offrirLeCoup(get, set, mover, foe)) return true;
+  if (!pendingDisengage || !regleDElanJoue('fuiteDuLDB', cat)) return false;
+  const faits = [agressionDe(mover)];
+  const retenue = refuseParSonDieu(get, set, foe, faits);
+  if (retenue || gardesDesCommandements(foe).length) {
+    sortirDeLHote(get, set, { pendingDisengage: null }, () => jouerLaFuite(get, set, { verbe: 'jouerLaFuite', moverId: mover.id, foeId: foe.id, issue: retenue ? 'laisser' : 'frapper' }));
+    return true;
+  }
+  set({ pendingDisengage: { ...pendingDisengage, coup: garanti(franchirLaConscience(get, set, foe, faits), foe.id, 'laissez-passer du coup dans le dos') } });
+  return false;
+}
+
+/** Offre au siège de `foe` de frapper `mover` qui le fuit, de le laisser filer, ou de le poursuivre de plus près
+ *  (`peutQuitterLePlateau`) ; `false` sans siège, ou sans rien à choisir. LDB 15 l.63 ; AA 10 l.434 */
+function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boolean {
+  const s = get();
+  const { catalogue: cat } = s;
+  const poursuivable = peutQuitterLePlateau(s, mover, foe);
+  const gratuite = regleDElanJoue('fuiteDuLDB', cat);
+  if (!jetSurfaced(s, foe) || !(gratuite || poursuivable)) return false;
+  const regle = poursuivable ? 'poursuite' : 'fuite';
   const avance = (sansCoup: boolean) => (regleDeLaCourse(cat)
     ? t(sansCoup ? 'opt.poursuite.avanceTestee' : 'opt.poursuite.avanceDuCoup', { dr: DR_DU_COUP_RECU })
     : t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup }) }));
-  sortirDeLHote(get, set, { pendingDisengage: null }, () => openSequence(get, set, {
-    title: titreDeLaPoursuite(cat), icon: 'voyage/a-pied', purpose: 'combat',
+  const { options, defaultChoice } = choixAverti(s, foe, {
+    options: [
+      { key: 'frapper', label: t('opt.poursuite.frapper'), ...(poursuivable ? { detail: avance(false) } : {}) },
+      ...(gratuite ? [{ key: 'laisser', label: t('opt.poursuite.laisserFiler') }] : []),
+      ...(poursuivable ? [{ key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: avance(true) }] : []),
+    ],
+    defaultChoice: 'frapper',
+  }, ['frapper'], [agressionDe(mover)], gratuite ? 'laisser' : 'poursuivre', cat);
+  sortirDeLHote(get, set, { pendingDisengage: null }, () => void openSequence(get, set, {
+    title: titreDeLaRegle(regle, cat), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
-      id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t('step.poursuite.coup', { nom: nomDe(mover) }), actorId: foe.id,
-      options: [
-        { key: 'frapper', label: t('opt.poursuite.frapper'), detail: avance(false) },
-        { key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: avance(true) },
-      ],
-      defaultChoice: 'frapper', stakeRule: { category: 'regles', id: 'poursuite' }, meta: { choiceTargetId: mover.id },
+      id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t(poursuivable ? 'step.poursuite.coup' : 'step.fuite.coup', { nom: nomDe(mover) }), actorId: foe.id,
+      options, defaultChoice, stakeRule: { category: 'regles', id: regle }, meta: { choiceTargetId: mover.id },
     }), 'frapper-le-fuyard', 'choix du coup')],
   }));
   return true;
 }
 
-/** Joue la Fuite de `moverId` devant `foeId` au choix de celui-ci : le coup dans le dos (`desengagement.fuir`), ou la
- *  Fuite sans lui et son avance moindre. AA 10 l.434 */
-function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cloture, { verbe: 'jouerLaFuite' }>): void {
-  const { battle } = get();
+/** Joue la Fuite de `moverId` devant `foeId` selon ce que celui-ci fait de son coup : porté dans le dos
+ *  (`desengagement.fuir`), sa Conscience franchie, ou non, l'avance moindre s'il poursuit. LDB 15 l.63 ; LDB 41 l.76 ; AA 10 l.434 */
+function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Cloture, { verbe: 'jouerLaFuite' }>): void {
+  const { battle, gameTime, catalogue: cat } = get();
   const mover = garanti(inBattleId(battle, moverId), moverId, 'fuyard');
   const foe = garanti(inBattleId(battle, foeId), foeId, 'adversaire de la Fuite');
-  if (!frappe) {
+  if (issue !== 'frapper') {
     fuirDevant(get, set, mover, foe, (suite) => suite());
     journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
-    completeFlee(get, set, moverId, foeId, 0, true);
+    completeFlee(get, set, moverId, foeId, 0, issue === 'poursuivre');
     return;
   }
-  set({ pendingDisengage: { moverId, foeId, canSacrifice: false, coupChoisi: true, phase: 'choix', atk: null, def: null, result: null } });
-  const hote = hostStep(get, { id: 'disengage', kind: 'desengagement', jet: 'desengagement', actorId: moverId });
+  const faits = [agressionDe(mover)];
+  consentir(foe, faits, gameTime, cat);
+  const coup = franchirLaConscience(get, set, foe, faits, { reprise: { mode: 'fuite', fuyardId: moverId } });
+  if (coup === 'attend') return;
+  if (coup === 'perdu') return jouerLaFuite(get, set, { verbe: 'jouerLaFuite', moverId, foeId, issue: 'laisser' });
+  set({ pendingDisengage: { moverId, foeId, canSacrifice: false, coup, phase: 'choix', atk: null, def: null, result: null } });
+  const hote = hostStep(get, { id: idDansLaSequence(get, 'disengage', 'combat'), kind: 'desengagement', jet: 'desengagement', actorId: moverId });
   if (hote) openSequence(get, set, { title: t('step.seDesengager'), icon: 'action/se-desengager', purpose: 'combat', steps: [hote] });
   get().jetRegler('desengagement', 'fuir', true);
 }
@@ -173,7 +212,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cl
 function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
   const corps = mountOf(battle, c) ?? c;
   const place = (): Pt | undefined => {
-    if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, (o) => o !== c && o !== corps, cat), cat)[0];
+    if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, corps.altitude, (o) => o !== c && o !== corps, cat), cat)[0];
     const prises = occupied(scene, battle, corps.id, cat);
     const libre = footprintTiles(centre, footprintN(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
     return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
@@ -300,7 +339,7 @@ export const TABLES = {
     },
     frapperLesFuyards: (_get, set, step) => {
       const moverId = garanti(step.meta?.choiceTargetId, step.id, 'fuyard du choix');
-      confierLaSuite(set, [{ verbe: 'jouerLaFuite', moverId, foeId: garanti(step.actorId, step.id, 'adversaire du choix'), frappe: step.chosen !== 'poursuivre' }]);
+      confierLaSuite(set, [{ verbe: 'jouerLaFuite', moverId, foeId: garanti(step.actorId, step.id, 'adversaire du choix'), issue: step.chosen === 'poursuivre' || step.chosen === 'laisser' ? step.chosen : 'frapper' }]);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: { poursuivreLesFuyards: (get, set) => { poursuivreLesFuyards(get, set, 'hostile'); }, jouerLaFuite, reprendreLeCombat: (get, set, { verdict }) => reprendreLeCombat(get, set, verdict) },

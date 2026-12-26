@@ -1,9 +1,23 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { CritDoc, CritEntry, CritEscalation } from '../data/schemas/catalogue/criticals';
-import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriticalEscalation,
-  recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
-  traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, surgeryTraumas, plaieDAmputation, echeanceTombee } from './trauma';
+import {
+  receiveMedicalAid,
+  tickTraumaEscalation,
+  tickTraumaRecovery,
+  stampCriticalEscalation,
+  recoverableTraumas,
+  hasRecoverableTrauma,
+  hasLimbAwaitingAid,
+  recoverDisabledLimb,
+  cannotWieldTwoHanded,
+  echelleDeMouvement,
+  reinjuryBleed,
+  removeSurgicalTrauma,
+  surgeryTraumas,
+  plaieDAmputation,
+  echeanceTombee,
+} from './trauma';
 import { resolveCritique } from './critical';
 import { lancerDuTableau } from './critical.testkit';
 import { hasCondition, releaseConditionLocks, tickDurations, poserLEtat, retirerLEtat } from './conditions';
@@ -251,7 +265,7 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
     const arm = C({ traumas: [{ uid: 't2', label: 'x', location: 'brasD', awaitingMedicalAid: true, drCible: 6, ops: [{ op: 'maxWeaponHands', hands: 1 }] }] });
     expect(cannotWieldTwoHanded(arm, cat)).toBe(true);
     const leg = C({ traumas: [{ uid: 't3', label: 'x', location: 'jambeD', awaitingMedicalAid: true, drCible: 6, ops: [{ op: 'moveScale', num: 1, den: 2 }] }] });
-    expect(traumaMovementHalved(leg, cat)).toBe(true);
+    expect(echelleDeMouvement(leg, cat).reduit).toBe(0.5);
   });
 
   it('récupération BLOQUÉE tant que l’Aide Médicale n’est pas reçue, puis débloquée (LDB 18 l.120/179)', () => {

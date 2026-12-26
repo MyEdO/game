@@ -1,7 +1,7 @@
 /**
  * LES OPS DU MONDE DE LA TENUE (MyEdO/game#5473, #5474, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4, § 3.6) :
  * ce que `changerDeTenant`, `presenceDeFaction`, `poserAttitude` et `changerDeFaction` écrivent dans l'état
- * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.attitudes`, la faction d'une compagnie dans `Jeu.compagnies`,
+ * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.ententes`, la faction d'une compagnie dans `Jeu.compagnies`,
  * celle du groupe par défaut, #5753), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du
  * monde (`noyau/opsDuMonde.ts`). Les biens d'un héros (`poserLesBiensDuHeros`, MyEdO/game#5484) passent par la même
  * écriture de `Jeu.tenants` (`avecLeTenant`) ; son Entreprise de départ (`poserLEntrepriseDeDepart`, MyEdO/game#5481) se
@@ -17,17 +17,18 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
+import { ententePosee } from '../engine/entente';
+import { refusDeLaBande, tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
-import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
+import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
 import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
-type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
-type EcritDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes' | 'compagnies'>;
+type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'etats' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
+type EcritDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'compagnies'>;
 type Presences = readonly Id<'faction'>[];
 
 /** Le porteur `p` dont les présences deviennent `ecrire(les siennes)`, retirées si vides. */
@@ -46,14 +47,15 @@ const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): R
   (entreeDe('factions', id, catalogueDu(s)) ? null : { motif: 'factionInconnue', id });
 
 /** Les tenants `tenants` où le nœud `ref` est tenu par `tenant` (`null` : personne) : l'unique écriture de `Jeu.tenants`. */
-const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
+export const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
 
 /** Le tenant que pose `o` sur l'état `s` ; `null` : il retire le tenant ; `undefined` : la désignation ne résout pas. */
-const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
+const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnies' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
   (o.tenant === null ? null : tenantDesigne(o.tenant, s));
 
 /** Le refus pur de l'op de la tenue `o` sur l'état `s` : un nœud absent de la carte de l'état, une faction inconnue du
- *  catalogue de la partie, un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
+ *  catalogue de la partie ou qui n'admet pas les membres de la compagnie qui s'y rallie (`refusDeLaBande`,
+ *  MyEdO/game#5215), un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
 export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuRefus | null {
   switch (o.op) {
     case 'changerDeTenant': {
@@ -63,14 +65,15 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuR
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);
     case 'poserAttitude': return refusDeLaFaction(s, o.faction.id) ?? refusDeLaFaction(s, o.relation.faction.id);
-    case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null : refusDeLaFaction(s, o.faction.id));
+    case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null
+      : refusDeLaFaction(s, o.faction.id) ?? refusDeLaBande(o.faction.id, effectifDeLaCompagnie(s, compagnieDeLOp(o, s)), catalogueDu(s)));
   }
 }
 
 /** L'état où l'op de la tenue `o` s'est jouée ; une op refusée (`refusDeLOpDeLaTenue`) le laisse tel quel. PUR. */
 export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTenue {
-  const { worldMap, tenants, attitudes, compagnies } = s;
-  const tel: EcritDeLaTenue = { worldMap, tenants, attitudes, compagnies };
+  const { worldMap, tenants, ententes, compagnies } = s;
+  const tel: EcritDeLaTenue = { worldMap, tenants, ententes, compagnies };
   if (refusDeLOpDeLaTenue(o, s) !== null) return tel;
   switch (o.op) {
     case 'changerDeTenant':
@@ -83,7 +86,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
       }) };
     }
     case 'poserAttitude':
-      return { ...tel, attitudes: { ...attitudes, [o.faction.id]: { ...attitudes[o.faction.id], [o.relation.faction.id]: o.relation.attitude } } };
+      return { ...tel, ententes: { ...ententes, [o.faction.id]: { ...ententes[o.faction.id], [o.relation.faction.id]: ententePosee(o.relation.attitude, s.gameTime, catalogueDu(s)) } } };
     case 'changerDeFaction': {
       const faction = o.faction;
       return { ...tel, compagnies: avecLaCompagnie(compagnies, compagnieDeLOp(o, s), ({ faction: _faction, ...sans }) => (faction === null ? sans : { ...sans, faction: faction.id })) };

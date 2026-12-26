@@ -1,4 +1,4 @@
-// Malepierre sur le thème gestion du kit commun. MyEdO/game#5236
+// Malepierre sur le thème campagne du kit commun. MyEdO/game#5236
 // Usage : npm run malepierre:construire
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,6 @@ if (import.meta.main) {
     facade: 'partie.ts',
     entree: 'page.ts',
     titre: 'Malepierre',
-    theme: 'gestion',
+    theme: 'campagne',
   });
 }

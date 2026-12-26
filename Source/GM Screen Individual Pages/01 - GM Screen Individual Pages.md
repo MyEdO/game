@@ -1,5 +1,3 @@
-# GM Screen Individual Pages
-
 *Pages PDF 1-8*
 
 ## **Dwarf Forenames**
@@ -37,9 +35,33 @@ Basic Skills may be attempted even if you do not have any Advances in that Skill
 Advanced Skills may only be attempted if you have taken at least one Advance in that Skill. 
 
 ## **Character Trait, Motivation & Quirk Table**
-**Roll Trait Motivation Ambition Quirk** 01–04 Arrogant Authority To avoid an obligation A late bloomer of magical talent 05–08 Bawdy Change To be immortalised 09–12 Brash Charity To become someone else Chronically unlucky 13–16 Calculating Control To convince someone to take the fall 17–20 Cavalier Envy To cure themselves or a loved one Erring on the side of heresy 21–24 Charming Fame To do the work of the Gods Extremely religious 25–28 Cold Freedom To earn affection Gifted with recent good luck 29–32 Confident Glory To earn recognition Gossipy and overly informed 33–36 Crude Gluttony To explore a mystery Has a hidden talent 37–40 Dishonest Happiness To gain a promotion Has a terrible short-term memory 41–44 Fierce Infamy To help a family member or friend Hides a minor mutation 45–48 Gloomy Justice To hide from a shameful past Holds to revolutionary ideals 49–52 Gracious Knowledge To improve themselves 53–56 Gregarious Love To kill a hated enemy Needlessly superstitious 57–60 Honest Obligation To locate something lost Not who they say they are 61–64 Indignant Pleasure To make enough money for... On the run from a darker past 65–68 Naïve Power To make it through just one more day 69–72 Obsessive Recognition To prove a point Recently retired from adventuring 73–76 Quiet Respect To prove their worth 77–80 Reserved Revenge To reclaim what was taken Scandalous reputation 81–84 Rude Ruin To regain honour Speaks prayers to Darker powers 85–88 Shrewd Servitude To restore the family name Spotless reputation 89–92 Vain Survival To spread suffering Surprisingly literate / illiterate 93–96 Worrisome Unity To steal something of value Utterly and desperately broke 97–00 Zealous Wealth To uncover a conspiracy Well known in their community 
-
-A late bloomer of magical talent Addicted to illicit substances or acts Chronically unlucky Deeply in debt to the wrong people Erring on the side of heresy Extremely religious Gifted with recent good luck Gossipy and overly informed Has a hidden talent Has a terrible short-term memory Hides a minor mutation Holds to revolutionary ideals Looking for investors for a new scheme Needlessly superstitious Not who they say they are On the run from a darker past Outcast from their friends and family Recently retired from adventuring Repeats themselves again and again Scandalous reputation Speaks prayers to Darker powers Spotless reputation Surprisingly literate / illiterate Utterly and desperately broke Well known in their community 
+| Roll | Trait | Motivation | Ambition | Quirk |
+|---|---|---|---|---|
+| 01–04 | Arrogant | Authority | To avoid an obligation | A late bloomer of magical talent |
+| 05–08 | Bawdy | Change | To be immortalised | Addicted to illicit substances or acts |
+| 09–12 | Brash | Charity | To become someone else | Chronically unlucky |
+| 13–16 | Calculating | Control | To convince someone to take the fall | Deeply in debt to the wrong people |
+| 17–20 | Cavalier | Envy | To cure themselves or a loved one | Erring on the side of heresy |
+| 21–24 | Charming | Fame | To do the work of the Gods | Extremely religious |
+| 25–28 | Cold | Freedom | To earn affection | Gifted with recent good luck |
+| 29–32 | Confident | Glory | To earn recognition | Gossipy and overly informed |
+| 33–36 | Crude | Gluttony | To explore a mystery | Has a hidden talent |
+| 37–40 | Dishonest | Happiness | To gain a promotion | Has a terrible short-term memory |
+| 41–44 | Fierce | Infamy | To help a family member or friend | Hides a minor mutation |
+| 45–48 | Gloomy | Justice | To hide from a shameful past | Holds to revolutionary ideals |
+| 49–52 | Gracious | Knowledge | To improve themselves | Looking for investors for a new scheme |
+| 53–56 | Gregarious | Love | To kill a hated enemy | Needlessly superstitious |
+| 57–60 | Honest | Obligation | To locate something lost | Not who they say they are |
+| 61–64 | Indignant | Pleasure | To make enough money for... | On the run from a darker past |
+| 65–68 | Naïve | Power | To make it through just one more day | Outcast from their friends and family |
+| 69–72 | Obsessive | Recognition | To prove a point | Recently retired from adventuring |
+| 73–76 | Quiet | Respect | To prove their worth | Repeats themselves again and again |
+| 77–80 | Reserved | Revenge | To reclaim what was taken | Scandalous reputation |
+| 81–84 | Rude | Ruin | To regain honour | Speaks prayers to Darker powers |
+| 85–88 | Shrewd | Servitude | To restore the family name | Spotless reputation |
+| 89–92 | Vain | Survival | To spread suffering | Surprisingly literate / illiterate |
+| 93–96 | Worrisome | Unity | To steal something of value | Utterly and desperately broke |
+| 97–00 | Zealous | Wealth | To uncover a conspiracy | Well known in their community |
 
 ## **Difficulty (P. 153)**
 ## **Advantage (P. 164)**
@@ -173,52 +195,79 @@ Room, common  10d
 Room, private 10/–
 Healing Draught 10/–
 
-**AwArding Xpby**
+**Awarding XP by Performance (p. 264)**
 
-**perfOrmAnCe (p. 264)**
-
-End of...
-
-Poor
-
-Good
-
-Great
-
-Session
-
-Adventure
-
-Campaign
-
-|---|---|---|---|---|
-||End of...|Poor|Good|Great|
-||Session|75|100|150|
-||Adventure|100|150|200|
-||Campaign|125|200|250|
+| End of... | Poor | Good | Great |
+|---|---|---|---|
+| Session | 75 | 100 | 150 |
+| Adventure | 100 | 150 | 200 |
+| Campaign | 125 | 200 | 250 |
 
 ## **Completing a Career (P. 48)**
 You must have the number of Advances listed below in all your Career level’s Characteristics and in eight of your available Skills. You must also have at least 1 Talent from your current Career level. Previous Skills and Talents you have gained count towards this. 
 
-|1|2|3|4|
+| Career level | Advances |
+|---|---|
+| 1 | 5 |
+| 2 | 10 |
+| 3 | 15 |
+| 4 | 20 |
+
+**Gaining XP from Ambitions (p. 41)** 
+
+- **Short-term Ambitions:** +50 XP 
+
+- **Long-term Ambitions:** +500 XP, and/or retire the Character. Next Character gains half the retired Character’s total XP. 
+
+**Movement (p. 164)**
+
+- **Walk:** 2 × Movement 
+
+- **Run:** 4 × Movement 
+
+- **Sprint:** 4 × Movement + **Average (+20) Athletics** Test SL 
+
+**Travel (p. 262)**
+
+| Transport | Move | Cost | Distance |
 |---|---|---|---|
-|5|10|15|20|
+| Coach | 6 | – | – |
+| Coach, _Inside_ | – | 2d | per mile |
+| Coach, _Outside_ | – | 1d | per mile |
+| Barge | 8 | – | – |
+| Barge, _Cabin_ | – | 5d | per mile |
+| Barge, _Deck_ | – | 2d | per mile |
+| Cab | 6 | 3d | per district |
+| Ferry | 4 | 1d | per 20 yards |
 
-**gAining Xp frOm AmbiTiOns (p. 41)** 
-
-**Short-term Ambitions:** +50 XP retire the Character. Next Character gains – **Long-term Ambitions:** +500 XP, and/or half the retired Character’s total XP. 
+Move = miles per hour. Travel 6 hours before Endurance Test is required. 
 
 ## **Advancement Costs (P. 47)**
-|retire the Character. Next Character gains<br>half the retired Character’s total XP.<br>**mOvemenT (p. 164)**<br>0<br>**Walk:**2 × Movement<br>0<br>**Run:**4 × Movement<br>0<br>**Sprint:**4 × Movement +**Average**<br>**(+20) Athletics**Test SL<br>**Travel (p. 262)**<br>**Transport**<br>**Move**<br>**Cost**<br>**Distance**<br>Coach<br>6<br>–<br>–<br>_Inside_<br>–<br>2d<br>per mile<br>_Outside_<br>–<br>1d<br>per mile<br>Barge<br>8<br>–<br>–<br>_Cabin_<br>–<br>5d<br>per mile<br>_Deck_<br>–<br>2d<br>per mile<br>Cab<br>6<br>3d<br>per district<br>Ferry<br>4<br>1d<br>per 20 yards<br>Move = miles per hour. Travel 6 hours before<br>Endurance Test is required.<br>–|Advances|Characteristics|Characteristics|Skills|
-|---|---|---|---|---|
-||0  to  5<br>6  to  10<br>11  to  15<br>16  to  20<br>21  to  25<br>26 to 30<br>31  to  35<br>36 to 40<br>41 to 45<br>46 to 50<br>51 to 55<br>56 to 60<br>61 to 65<br>66 to 70<br>70+|25<br>30<br>40<br>50<br>70<br>90<br>120<br>150<br>190<br>230<br>280<br>330<br>390<br>450<br>520||10<br>15<br>20<br>30<br>40<br>60<br>80<br>110<br>140<br>180<br>220<br>270<br>320<br>380<br>440|
-||Improvement||XP Cost||
-||+1 Talent||100 +100 per<br>times alreadytaken||
-||Exit Completed Career||100||
-||Exit Incomplete Career||200||
-||<br><br>**COndiTiOns (p. 167)**<br>Ablaze, Bleeding, Blinded, Broken, Deafened,<br>Entangled, Fatigued, Poisoned, Prone,<br>Sd Sd d U||||
+| Advances | Characteristics | Skills |
+|---|---|---|
+| 0 to 5 | 25 | 10 |
+| 6 to 10 | 30 | 15 |
+| 11 to 15 | 40 | 20 |
+| 16 to 20 | 50 | 30 |
+| 21 to 25 | 70 | 40 |
+| 26 to 30 | 90 | 60 |
+| 31 to 35 | 120 | 80 |
+| 36 to 40 | 150 | 110 |
+| 41 to 45 | 190 | 140 |
+| 46 to 50 | 230 | 180 |
+| 51 to 55 | 280 | 220 |
+| 56 to 60 | 330 | 270 |
+| 61 to 65 | 390 | 320 |
+| 66 to 70 | 450 | 380 |
+| 70+ | 520 | 440 |
 
-Ablaze, Bleeding, Blinded, Broken, Deafened, Entangled, Fatigued, Poisoned, Prone, Stunned, Surprised, and Unconscious. 
+| Improvement | XP Cost |
+|---|---|
+| +1 Talent | 100 +100 per times already taken |
+| Exit Completed Career | 100 |
+| Exit Incomplete Career | 200 |
+
+**Conditions (p. 167)** Ablaze, Bleeding, Blinded, Broken, Deafened, Entangled, Fatigued, Poisoned, Prone, Stunned, Surprised, and Unconscious. 
 
 ## **Common Conditions (P. 167)**
 **Bleeding:** Lose 1 Wound at the end of every Round per _Bleeding_ Condition you have, ignoring all modifiers. One _Bleeding_ Condition can be removed with a successful **Dramatic Heal** Test. Each **SL** removes an additional _Bleeding_ Condition. When you remove all _Bleeding_ Conditions, gain a _Fatigued_ Condition. 
@@ -282,5 +331,20 @@ If perceived as aggressive, the creature causes Fear (1 step) or Terror (2 steps
 
 **If smaller than average:** +10 to hit. –2 SL per step to parry. 
 
-||**Armour**<br>**Price**<br>**Enc**<br>**Availability**<br>**Penalty**<br>**Locations**<br>**APs**<br>**Qualities and Flaws**<br>LeatherJack<br>12/–<br>1<br>Common<br>–<br>Arms,Body<br>1<br>–<br>LeatherJerkin<br>10/–<br>1<br>Common<br>–<br>Body<br>1<br>–<br>Leather Leggings<br>14/–<br>1<br>Common<br>–<br>Legs<br>1<br>–<br>Leather Skullcap<br>8/–<br>0<br>Common<br>–<br>Head<br>1<br>Partial<br>B. L. Breastplate<br>18/–<br>2<br>Scarce<br>–<br>Body<br>2<br>Weakpoints<br>Mail Chausses<br>2GC<br>3<br>Scarce<br>–<br>Legs<br>2<br>Flexible<br>Mail Coat<br>3GC<br>3<br>Common<br>–<br>Arms,Body<br>2<br>Flexible<br>Mail Coif<br>1GC<br>2<br>Scarce<br>–10 Perception<br>Head<br>2<br>Flexible,Partial<br>Mail Shirt<br>2GC<br>2<br>Scarce<br>–<br>Body<br>2<br>Flexible<br>Breastplate<br>10GC<br>3<br>Scarce<br>–<br>Body<br>2<br>Impenetrable,Weakpoints<br>Open Helm<br>2GC<br>1<br>Common –10 Perception<br>Head<br>2<br>Partial<br>Bracers<br>8GC<br>3<br>Rare<br>–<br>Arms,Body<br>2<br>Impenetrable,Weakpoints<br>Plate Leggings<br>10GC<br>3<br>Rare<br>–10 Stealth<br>Legs<br>2<br>Impenetrable,Weakpoints<br>Helm<br>3GC<br>2<br>Rare<br>–20 Perception<br>Head<br>2<br>Impenetrable, Weakpoints<br>**ArmOur (p. 300)**|
-|---|---|
+## **Armour (P. 300)**
+| Armour | Price | Enc | Availability | Penalty | Locations | APs | Qualities and Flaws |
+|---|---|---|---|---|---|---|---|
+| Leather Jack | 12/– | 1 | Common | – | Arms, Body | 1 | – |
+| Leather Jerkin | 10/– | 1 | Common | – | Body | 1 | – |
+| Leather Leggings | 14/– | 1 | Common | – | Legs | 1 | – |
+| Leather Skullcap | 8/– | 0 | Common | – | Head | 1 | Partial |
+| B. L. Breastplate | 18/– | 2 | Scarce | – | Body | 2 | Weakpoints |
+| Mail Chausses | 2GC | 3 | Scarce | – | Legs | 2 | Flexible |
+| Mail Coat | 3GC | 3 | Common | – | Arms, Body | 2 | Flexible |
+| Mail Coif | 1GC | 2 | Scarce | –10 Perception | Head | 2 | Flexible, Partial |
+| Mail Shirt | 2GC | 2 | Scarce | – | Body | 2 | Flexible |
+| Breastplate | 10GC | 3 | Scarce | – | Body | 2 | Impenetrable, Weakpoints |
+| Open Helm | 2GC | 1 | Common | –10 Perception | Head | 2 | Partial |
+| Bracers | 8GC | 3 | Rare | – | Arms, Body | 2 | Impenetrable, Weakpoints |
+| Plate Leggings | 10GC | 3 | Rare | –10 Stealth | Legs | 2 | Impenetrable, Weakpoints |
+| Helm | 3GC | 2 | Rare | –20 Perception | Head | 2 | Impenetrable, Weakpoints |

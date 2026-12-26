@@ -42,7 +42,7 @@ describe('acheterLeSort', () => {
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
     // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
-    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.718).
+    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.719).
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     w.xp = 60;
@@ -66,7 +66,29 @@ describe('acheterLeSort', () => {
     expect(banc.getState().party[0].xp).toBe(0);
   });
 
-  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.704-708)', () => {
+  it('Béni de la Vieille Foi acheté : aucune Bénédiction d’office, six au choix à 0 PX, une septième avec Invocation (ADE3 53 l.13-15)', () => {
+    const p = herosDeScenario(idsDeTest, 'pretre');
+    p.careerSlotChoices = {};
+    p.talents = [];
+    p.spells = [];
+    p.xp = 200;
+    banc.setState({ party: [p] as Combatant[] });
+    const culte = 'vieille-foi';
+    const prieres = entreeDe('gods', culte, banc.getState().catalogue)!.blessings;
+    const etat = () => { const h = banc.getState().party[0]; return [h.xp, h.spells]; };
+    const acheter = (ids: readonly string[]) => ids.forEach((id) => banc.getState().acheterLeSort(p.id, id));
+    banc.getState().acheterLeTalent(p.id, { id: 'beni', spec: culte });
+    expect(etat()).toEqual([100, []]);
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(faitDAcquis(p, { quoi: 'talent', talent: { id: 'beni', spec: culte }, sortsOfferts: 6 }, false));
+    acheter(prieres.slice(0, 7));
+    expect(etat()).toEqual([100, prieres.slice(0, 6)]);
+    banc.setState({ party: [{ ...banc.getState().party[0], careerLevel: 2 }] });
+    banc.getState().acheterLeTalent(p.id, { id: 'invocation', spec: culte });
+    acheter(prieres.slice(6, 8));
+    expect(etat()).toEqual([0, prieres.slice(0, 7)]);
+  });
+
+  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.705-709)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     w.xp = 200;
@@ -81,7 +103,7 @@ describe('acheterLeSort', () => {
     expect([after.xp, prises(), after.corruption]).toEqual([100, 2, 2]);
   });
 
-  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.704)', () => {
+  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.705)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     const cat = banc.getState().catalogue;
     expect(talentMaxById(w, 'magie-du-chaos', 'tzeentch', cat)).toBe(entreeDe('gods', 'tzeentch', cat)!.chaosSpells!.length);
@@ -186,7 +208,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 });
 
 describe('lecture au grimoire — NI doublé dans le flux', () => {
-  const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never;
+  const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: ['arme-aethyrique', 'rituel-reduit-de-test', 'rituel-sans-ni-de-test'], enc: 1, qualities: [] } as never;
 
   const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
     id, type: 'spells', label: `Rituel ${id}`, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
@@ -227,14 +249,15 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
-  it('un Rituel sans NI imprimé se refuse au grimoire en le disant, à l’Incantation comme à la Focalisation', () => {
+  it('un Rituel sans NI imprimé se refuse, lu au grimoire ou connu, en le disant, à l’Incantation comme à la Focalisation', () => {
     banc.recomposer(avecDesRituels());
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
     w.items = [...(w.items ?? []), GRIMOIRE];
-    for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
-      banc.setState({ party: [w] as Combatant[], refus: null });
+    const appris = w.spells ?? [];
+    for (const spells of [appris, [...appris, RITUEL_SANS_NI.id]]) for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
+      banc.setState({ party: [{ ...w, spells }] as Combatant[], refus: null });
       banc.getState()[verbe](w.id, RITUEL_SANS_NI.id);
       expect([banc.getState().pendingCast, banc.getState().pendingCascade]).toEqual([null, null]);
       expect(banc.getState().refus?.raison, verbe).toEqual({ motif: 'rituelNoFormula', sort: { id: RITUEL_SANS_NI.id } });
@@ -255,8 +278,9 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
+    w.items!.find((i) => i.capabilities?.isGrimoire)!.sortsEcrits = ['arme-aethyrique'];
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
-    expect(banc.getState().pendingCast?.support).toEqual({ uid: carriedGrimoire(w)!.uid, grimoire: true });
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: carriedGrimoire(w, 'arme-aethyrique')!.uid, grimoire: true });
   });
 });

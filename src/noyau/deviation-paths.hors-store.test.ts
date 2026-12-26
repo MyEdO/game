@@ -34,6 +34,7 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,7 +80,7 @@ const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id
 function castMissile(caster: Combatant, target: Combatant, spell: never, opts: { critical: boolean; sl?: number; extraTargets?: Combatant[]; aTirer?: boolean }): void {
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(opts.sl ?? 2), isCritical: opts.critical, isFumble: false };
   const mres = evaluateMissile(caster, target, spell, cr);
-  applyCast(banc.getState, banc.setState, caster, [target, ...(opts.extraTargets ?? [])], spell, mres, true, opts.critical ? 'critique' : undefined);
+  applyCast(banc.getState, banc.setState, PASSE, caster, [target, ...(opts.extraTargets ?? [])], spell, mres, true, opts.critical ? 'critique' : undefined);
   if (!opts.aTirer) tirerLesLocalisations(banc.getState);
 }
 
@@ -397,7 +398,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
     const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     // UNE étape porte le tirage de sévérité ET les voies — jamais deux fenêtres pour le même coup.
     expect(devSteps()).toHaveLength(1);
@@ -411,7 +412,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
     const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
-    applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes());
+    applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const hh = live('h1');
@@ -423,7 +424,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
     const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
-    applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes());
+    applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false);
     expect(live('h1').criticalWounds ?? 0).toBe(1);
@@ -561,7 +562,7 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
     const h = mk('heros', 'h1', { aiControlled: true, armour: uniformArmour(3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, gourdin,
-      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
     expect(armourSum(live('h1')), 'l’automate a dévié').toBe(17);
     const reveles = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.reveal?.title === tr('cf.titreDuCritiqueDevie'));
     expect(reveles).toHaveLength(1);

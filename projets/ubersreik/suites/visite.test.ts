@@ -150,6 +150,12 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.marcher()).toBe(true);
   });
 
+  it('l’habitant posté à l’étage se tient sur son plancher, au-dessus de la rue', async () => {
+    const v = await val(habitant({ x: -16, z: 137.5, lacet: 0, poste: true, solM: 3.4 }), 'place');
+    await installer(v);
+    expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
+  });
+
   it('l’habitant qui s’installe après l’arrivée laisse sa place au visiteur', async () => {
     // Sans visiteur, le premier arrêt libre autour de cette étape est à 1,9 m, au cap 0,43 rad.
     const etape = { x: PLACE.x - 1.9 * Math.sin(0.43), z: PLACE.z + 1.9 * Math.cos(0.43) };
@@ -178,9 +184,10 @@ type Emprise = { id: string; contour: { x: number; y: number }[] };
 
 type Adresses = typeof adresses;
 /** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
-const PAR_VISITE = Math.ceil(adresses.length / 4);
+const VISITES = 4;
+const PAR_VISITE = Math.ceil(adresses.length / VISITES);
 const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
-const visitees = [0, 1, 2, 3].map((i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
+const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
 
 /** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier : tout ce
  *  qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
@@ -200,9 +207,10 @@ function bordsDesArrivees(siennes: Adresses) {
 }
 
 describe('Ubersreik', () => {
-  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
+  /** La visite des abords de `siennes`, depuis l'accueil aux Marchands. */
+  const visiterLesAbords = (siennes: Adresses) => {
     const releve = (f: string) => [`ville/releve/${f}`, lire(`projets/ubersreik/releve/${f}`)] as const;
-    const v = await visiter({
+    return visiter({
       'ville/ville.json': bordsDesArrivees(siennes),
       'ville/adresses.json': JSON.stringify(siennes),
       'ville/panoramas.json': lire('projets/ubersreik/panoramas.json'),
@@ -213,6 +221,10 @@ describe('Ubersreik', () => {
       'modeles/listage.json': LISTAGE,
       'modeles/barque.glb?v=0': barque(),
     }, 'rue-du-48', 'face-48');
+  };
+
+  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
+    const v = await visiterLesAbords(siennes);
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
     const figees = siennes.filter(({ id }) => {
@@ -221,6 +233,19 @@ describe('Ubersreik', () => {
     });
     expect(figees.map(({ id }) => id)).toEqual([]);
     expect(vi.mocked(console.warn).mock.calls.flat().filter((avis) => String(avis).startsWith('Arrivée sans point libre'))).toEqual([]);
+  }, 180_000);
+
+  it('au pied de la Tour de Magnus, l’ascenseur se prend dès l’arrivée et mène à son troisième étage (MyEdO/game#7264)', async () => {
+    const v = await visiterLesAbords(adresses.filter(({ id }) => id === 'tour-de-magnus'));
+    const bouton = () => [...document.querySelectorAll('button')].find((b) => !b.hidden && /ascenseur/.test(b.textContent!));
+    v.rejoindre('tour-de-magnus');
+    const rue = v.position.y;
+    expect(bouton()?.textContent).toBe('E · Monter par l’ascenseur');
+    bouton()!.click();
+    v.passer(300);
+    expect(v.position.y - rue).toBeCloseTo(15, 1);
+    expect(v.marcher()).toBe(true);
+    expect(bouton()?.textContent).toBe('E · Descendre par l’ascenseur');
   }, 180_000);
 
   it('l’arrivée déclarée d’un quartier prime sur ses adresses ; les autres quartiers gardent la leur', () => {

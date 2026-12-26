@@ -1,8 +1,7 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
-import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
+import { CONTREMARCHE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
-import { CONTREMARCHE_M } from '../volume/pente';
 import { emprisesDuBati, planAuNiveau, type Emprise3 } from './angles';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './charniere';
 import type { AtelierDeBati } from './atelier';
@@ -163,6 +162,9 @@ function implantation(plan: Emprise3, aveugles: readonly number[], portes: reado
     const sens = p.emprise === plan.id ? 1 : -1;
     return { a: { x: p.x, y: p.z }, b: { x: p.x - sens * p.nx * 0.9, y: p.z - sens * p.nz * 0.9 } };
   });
+  const milieu = { x: contour.reduce((s, p) => s + p.x, 0) / contour.length, y: contour.reduce((s, p) => s + p.y, 0) / contour.length };
+  /** Où mène le premier palier : devant une porte ou, dans une tour où l'on n'entre que par la ronde, au milieu de la salle. */
+  const arrivees = passages.length ? passages.map(({ b }) => b) : [milieu];
   const battants = portes.filter((p) => p.emprise === plan.id).flatMap(vantauxDePorte).map((p) => {
     const [a, b] = battantDePorte(p, 1).map(({ x, z }) => ({ x, y: z }));
     return { a, b, debattement: p.seuil?.deuxVantaux ? distanceAuDebattement(p) : undefined };
@@ -219,7 +221,7 @@ function implantation(plan: Emprise3, aveugles: readonly number[], portes: reado
     }
     emplacements.sort((a, b) => b.note - a.note);
     for (const { centre, rayon } of emplacements) {
-      for (const { b } of passages) {
+      for (const b of arrivees) {
         const angle = Math.atan2(b.y - centre.y, b.x - centre.x);
         const recul = rayon + SORTIE_DU_PALIER_M + 0.04;
         const sortie = { x: centre.x + recul * Math.cos(angle), y: centre.y + recul * Math.sin(angle) };

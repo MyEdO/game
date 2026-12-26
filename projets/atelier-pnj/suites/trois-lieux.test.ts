@@ -63,7 +63,7 @@ describe('le thème', () => {
     expect(pose()).toBe('sombre');
     expect(menu().open, 'un pas laisse le menu ouvert').toBe(true);
     const relue = recharger();
-    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'bois']);
+    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'nuit']);
   });
 });
 
@@ -146,6 +146,39 @@ describe('neuf, puis gardé', () => {
   });
 });
 
+describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
+  const retour = async () => {
+    const venu = new Promise((oui) => addEventListener('popstate', oui, { once: true }));
+    history.back();
+    await venu;
+  };
+
+  it('quitte les réglages, puis les rencontres, sans quitter la page', async () => {
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
+    const chezLesPersonnages = () => !!$(racine, '.mes-personnages');
+    ouvrir(racine);
+    presser(racine, 'lieu', 'rencontres');
+    expect(chezLesPersonnages()).toBe(false);
+    await retour();
+    expect([chezLesPersonnages(), nomDeLaFiche(racine)]).toEqual([true, 'Tenu 0']);
+    presser(racine, 'modifier');
+    expect(ongletOuvert(racine)).toBe('identite');
+    await retour();
+    expect([$(racine, '[data-a="terminer"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
+  });
+
+  it('ferme le dialogue ouvert et reste où il était', async () => {
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
+    ouvrir(racine);
+    presser(racine, 'modifier');
+    presser(racine, 'terminer');
+    presser(racine, 'troupe');
+    expect($(racine, '[data-a="garderLaTroupe"]')).not.toBeNull();
+    await retour();
+    expect([$(racine, '[data-a="garderLaTroupe"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
+  });
+});
+
 describe('la liste et sa sélection', () => {
   it('se parcourt au clavier : Entrée ouvre la ligne', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
@@ -162,6 +195,15 @@ describe('la liste et sa sélection', () => {
     const racine = pageSansPersonnage(document_);
     presser(racine, 'tri', 'nom');
     expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['7', '6', '5', '4', '3', '2', '1', '0']);
+  });
+
+  it('la recherche passe les mots de liaison et l’ordre des mots (MyEdO/game#7800)', () => {
+    const [sergent, ...autres] = tenus(8);
+    const racine = pageSansPersonnage(ecrireLeDocument([{ entite: { ...sergent.entite, label: 'Sergent du guet, Garde de nuit' } }, ...autres], []));
+    const champ = $(racine, '[data-a="recherche"]') as HTMLInputElement;
+    champ.value = 'garde de l’ sergent';
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['0']);
   });
 
   it('« Choisir » montre les cases ; imprimer, exporter et supprimer ne touchent que les choisis', async () => {

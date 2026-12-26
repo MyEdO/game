@@ -28,6 +28,7 @@ import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/sch
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
+import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS } from '../../data/schemas/grammaire/sourcesDeSpecs';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -141,10 +142,10 @@ function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): R
   return [{ category: categorie, id: entree.id, label }];
 }
 
-/** États INFLIGÉS — ops `condition` des effets (Sort = Flow ; Trait/Qualité/Talent/Domaine =
+/** États INFLIGÉS — ops `condition` des effets, et arrivée d'une invocation (Sort = Flow ; Trait/Qualité/Talent/Domaine =
  *  TriggeredEffect[].flow). On réutilise le walker `spellEffectOps` (zéro parsing maison). */
 const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
-  spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
+  spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : o.op === 'summon' ? o.etats ?? [] : []));
 /** Ceux des options de Surincantation, prix compris. LDB 47 l.17 */
 const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
   (groupes ?? []).flatMap(({ prix, options }) => [
@@ -159,8 +160,8 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   const reverse = new Map<string, Referrer[]>();
   const equipements = equipementsAuCatalogue(cat);
   const vuesDEquipement = new Map<string, readonly EntreeNommee[]>(Object.entries(equipements));
-  const inverser = (type: TypeEntite, id: string, by: Referrer, detail?: string): void => {
-    const categorie = categorieParType.get(type);
+  const inverser = (type: TypeEntite, id: string, by: Referrer, detail?: string): void => inverserVers(categorieParType.get(type), id, by, detail);
+  const inverserVers = (categorie: string | undefined, id: string, by: Referrer, detail?: string): void => {
     if (!categorie) return;
     const cle = rkey(categorie, id);
     const referants = reverse.get(cle) ?? [];
@@ -176,6 +177,17 @@ const graph = memoDuCodex((bibliotheque, cat) => {
       for (const by of referantsDe(categorie, entrees[rang], cat))
         for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
     });
+  }
+
+  for (const niveau of collectionDuCatalogue('careerLevels', cat)) {
+    for (const ref of niveau.talents.flatMap((x) => ('of' in x ? x.of : [x]))) {
+      if (!('id' in ref)) continue;
+      const source = entreeDe('talents', ref.id, cat)?.specsSource;
+      if (!source || !resoutEnEntree(source) || !sourceAuCatalogue(source)) continue;
+      const categorie = categorieDeLEspace(baseDe(lireCleDEspace(SOURCES_DE_SPECS[source].univers)));
+      const nommees = [...(ref.spec ? [ref.spec] : []), ...(Array.isArray(ref.choix) ? ref.choix : [])];
+      for (const by of referantsDe('careerLevels', niveau, cat)) for (const id of nommees) inverserVers(categorie, id, by, by.detail);
+    }
   }
 
   for (const s of collectionDuCatalogue('species', cat)) {

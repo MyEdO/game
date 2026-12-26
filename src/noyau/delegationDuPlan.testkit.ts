@@ -96,7 +96,7 @@ export interface BancDuPlan {
  *  groupe passe au Hameau si `groupeAilleurs` ; l'échoppe est d'une sorte sans offre de boutique si `sansBoutique`. */
 export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean, sansBoutique = false): BancDuPlan {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const g = banc.getState;
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(sansBoutique), projet: null });
   g().recruterLeHeros(engage('a1'));

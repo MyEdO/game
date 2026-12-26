@@ -1,7 +1,7 @@
 /**
  * #7465 — l'équipement du familier créé : ses Possessions de départ (son armure, sa dague, son grimoire, et jusqu'à deux
  * armes choisies) naissent dans son sac, leur seule maison ; il les tient en combat, à sa Force tirée, et ce qu'il y perd,
- * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche et son bât. VDM 13 l.495-505
+ * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche, et son bât hors de la rencontre. VDM 13 l.495-505
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -9,19 +9,23 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { resolveMelee } from '../engine/combat';
 import { resolveCritique } from '../engine/critical';
-import { deFixe, deMax, deMin, desDuTest, desDe } from '../engine/dice.testkit';
-import type { RNG } from '../engine/dice';
+import {
+  deFixe,
+  desDe,
+} from '../engine/dice.testkit';
+import { neAuxFaces } from './naissances.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armuresSousLesRegles, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
 import { AUCUNE_ARME, choixParDefaut, choixProposes, emplacementDeNaissance, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
-import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
 import { applyCriticalToTarget, finalizeBattle } from './combatFlow';
 import { ecrireLesPorteurs } from './monde/carrier';
@@ -41,9 +45,9 @@ const GROUPES = ['base', 'deux-mains', 'fleau', 'escrime', 'parade'];
 const beteDe = (id: string, plus: Partial<Bete> = {}): Bete =>
   ({ uid: 'pos-7', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus }) as Bete;
 const objet = (id: string, uid = `sac-${id}`): ItemInstance => garanti(itemFromTrappingById(id, () => uid, undefined, undefined, cat), id, 'objet');
-const nee = (id: string, armes: string[] | undefined, rng: RNG = desDuTest): Bete =>
-  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...(armes ? { armes } : {}) }, rng, cat, FEU);
-const projete = (p: Bete) => projeterLaBete(p, undefined, cat);
+const nee = (id: string, armes: string[] | undefined, des = sourceDeLaGraine): Bete =>
+  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...(armes ? { armes } : {}) }, des, cat, FEU);
+const projete = (p: PossessionVivante) => projeterLaBete(p, undefined, cat);
 const sac = (p: Bete) => p.items.map((i) => i.trappingId);
 /** Les armes du sac de `p`, dans l'ordre. */
 const armesDuSac = (p: Bete) => p.items.filter((i) => i.kind === 'melee').map((i) => i.trappingId);
@@ -57,6 +61,7 @@ function ouvrir(): Banc {
   const maitre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1 });
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [maitre] } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState({ possessions: [] });
   applyLeafOps(banc.getState, banc.setState, maitre, { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: COMBAT }, domaine: { id: 'feu' }, traits: [] } }] },
     { idNeuf: idsDeTest, auteurId: maitre.id });
@@ -132,8 +137,8 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     if (!armes.length) expect(c.weapons.map((w) => w.label)).toEqual(['Mains nues']);
   });
 
-  it.each([['à la Force la plus basse', deMin], ['à la plus haute', deMax]])('le coup joué porte ses Dégâts, %s', (_cas, rng) => {
-    const c = projete(nee(COMBAT, ['fleau'], rng));
+  it.each([['à la Force la plus basse', () => 1], ['à la plus haute', (sides: number) => sides]])('le coup joué porte ses Dégâts, %s', (_cas, face) => {
+    const c = projete(neAuxFaces(face, (des) => nee(COMBAT, ['fleau'], des)));
     const [arme] = c.weapons;
     expect(arme).toMatchObject({ trappingId: 'fleau', damage: { plusBF: true, flat: 5 } });
     const cible = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cible', seed: 1 });
@@ -143,8 +148,8 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
   });
 
   it.each([['familier-de-sorts', ['dague', 'grimoire']], ['familier-de-pouvoir', ['dague']]])('%s : ce que donne sa fiche naît dans son sac, sa dague à sa Force tirée (l.497-499)', (id, attendus) => {
-    for (const rng of [deMin, deMax]) {
-      const p = nee(id, undefined, rng);
+    for (const face of [() => 1, (sides: number) => sides]) {
+      const p = neAuxFaces(face, (des) => nee(id, undefined, des));
       const c = projete(p);
       expect([sac(p).sort(), portes(c), enPanoplie(c)]).toEqual([attendus, attendus, ['dague']]);
       expect(p.items.every((i) => i.possessionDeDepart)).toBe(true);
@@ -319,9 +324,9 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
 });
 
 describe('une bête ordinaire porte son sac en charge', () => {
-  const BAT = [{ ...objet('epee-batarde'), equipped: true }, objet('dague'), { ...objet('plastron'), equipped: true }];
+  const BAT = [objet('epee-batarde'), objet('dague'), { ...objet('plastron'), equipped: false }];
   const animal = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
-  const lie = (items: ItemInstance[]) => naitreEnPersonnage(beteDe(animal.id, { items }), choixParDefaut(entreeDe('species', animal.especeDeNaissance!.id, cat)!, cat), deFixe(5), cat);
+  const lie = (items: ItemInstance[]) => neAuxFaces(() => 5, (des) => naitreEnPersonnage(beteDe(animal.id, { items }), choixParDefaut(entreeDe('species', animal.especeDeNaissance!.id, cat)!, cat), des, cat));
 
   it.each<[string, (items: ItemInstance[]) => Bete]>([
     ['un cheval', (items) => beteDe('cheval-de-monte', { items })],

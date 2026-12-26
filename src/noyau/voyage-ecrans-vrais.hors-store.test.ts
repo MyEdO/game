@@ -14,7 +14,7 @@ import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason, weatherVisibiliteM } from '../engine/travelStages';
 import { t } from '../i18n';
 import { expositionDeLaNuit, modificateursDeVisibiliteDuTir } from './combatFlow';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
@@ -207,8 +207,8 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     get().fenetreFermer('recitDeVoyage');
     draineCascade(get);
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
-    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
+    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', subi: 'pluie-diluvienne', visibiliteM: weatherVisibiliteM('pluie-diluvienne', get().catalogue), visibilite: 'brouillard' });
+    expect(modificateursDeVisibiliteDuTir(get, get().battle!.combatants[0], 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
   });
 
   it('Étapes éteintes : le jour n’a pas de temps, l’embuscade se joue sous celui de la scène', () => {

@@ -17,6 +17,7 @@ import { avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
 import { applyAttackResult, etatDeTourNeuf } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene, type Scene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
 const livre = {
@@ -53,7 +54,7 @@ function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = fal
   });
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? d10 : max === 100 ? d100 : min))));
   const [tireur, cible] = banc.getState().battle!.combatants;
-  applyAttackResult(banc.getState, banc.setState, tireur, cible, weaponWithAmmo(tireur.weapons[0], fleches(...ids), cat), res, tirImmobile ? { suite: { tirImmobile: true } } : {});
+  applyAttackResult(banc.getState, banc.setState, tireur, cible, weaponWithAmmo(tireur.weapons[0], fleches(...ids), cat), res, { suite: { passe: PASSE, ...(tirImmobile ? { tirImmobile } : {}) } });
   return banc;
 }
 const de = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;

@@ -204,7 +204,7 @@ function partie(z: Zones, tenue: TenueDeLaNuit, avis: string, d: DessinsDeLHote)
     corps: `${avis}${bilan ? glose({ texte: esc(bilan.texte) }) : ''}${regle ? `<p>${esc(regle.texte)}</p>` : ''}
     ${f?.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}${autres}${aLaTable && filet() + aLaTable}
     ${objet && objet.libelle ? `<div class="au-jeu rubrique">${auxSeparateurs(objet.libelle)}</div>` : ''}${reglages.map(saisie).join('')}`,
-    ...(mise ? { pied: `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` } : {}),
+    pied: mise ? `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` : '',
     ...(f ? { geste: plaqueDuFormulaire(f, { armee: true, icone: d.icone('navigation/des') }) } : {}),
   });
   const contenu = f
@@ -227,7 +227,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
   return `<div class="nuit" data-salle="${aTable ? 'table' : 'nuit'}">${ecran({
     nom: nomme, classe: NUIT.classe, decor: decor || d.paysage(couches),
     cadres: [
-      cartoucheAuTitre({ icone: d.icone(couches.includes('halte-feu') ? 'temps/nuit' : 'repos/lit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
+      cartoucheAuTitre({ icone: d.icone(couches.includes('halte-toit') ? 'repos/lit' : 'temps/nuit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
         sous: [date, ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),

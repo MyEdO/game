@@ -166,6 +166,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
+    case 'dissipeParForceMentale': return { op: 'dissipeParForceMentale' };
+    case 'dissipationSansPortee': return { op: 'dissipationSansPortee' };
+    case 'imposeLeDe': return { op: 'imposeLeDe', de: 1, test: 'dissipation' };
+    case 'maladresseEvitable': return { op: 'maladresseEvitable' };
     case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusMeters: 10 };
     case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
@@ -180,6 +184,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'retirerLIvresse': return { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domaine: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };
+    case 'penitenceAchevee': return { op: 'penitenceAchevee' };
+    case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
     case 'corruptionExposure': return { op: 'corruptionExposure', level: 'mineure' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -200,6 +207,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
     case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
+    case 'avancerLOuvrage': return { op: 'avancerLOuvrage', dr: 1 };
     case 'commanderUnOuvrage': return {
       op: 'commanderUnOuvrage', facteurDeDelai: 1, qualites: [{ id: '' }],
       artisans: { savant: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 }, artisan: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 } },
@@ -223,6 +231,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'revelerLeDefaut': return { op: 'revelerLeDefaut', issue: 'dissipee' };
+    case 'scheduleRespawn': return { op: 'scheduleRespawn', creature: { id: '' }, delayDays: 1 };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
@@ -237,6 +247,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, sorts: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
+    case 'paliersDeCharge': return { op: 'paliersDeCharge', mod: 1 };
     case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
@@ -277,9 +288,13 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'muerLaMaladie': return { op: 'muerLaMaladie', disease: { id: '' }, into: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
+    case 'manoeuvreOfferte': return { op: 'manoeuvreOfferte', manoeuvre: { id: '' }, flow: noeudTestNeuf() };
+    case 'prolongerLEffet': return { op: 'prolongerLEffet', origine: { id: '' }, heures: 1 };
+    case 'gardeDesCommandements': return { op: 'gardeDesCommandements', flow: noeudTestNeuf() };
     case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
@@ -310,9 +325,14 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weatherWard': return { op: 'weatherWard' };
     case 'assiseFerme': return { op: 'assiseFerme' };
     case 'deathWard': return { op: 'deathWard' };
+    case 'auCavalier': return { op: 'auCavalier', flow: { kind: 'sequence', etapes: [] } };
+    case 'desarconner': return { op: 'desarconner' };
+    case 'critiqueFatal': return { op: 'critiqueFatal' };
+    case 'soulever': return { op: 'soulever', metres: 2 };
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };
+    case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
     case 'damageWornGear': return { op: 'damageWornGear' };
     case 'reduceToZero': return { op: 'reduceToZero' };
     case 'banish': return { op: 'banish' };
@@ -335,12 +355,22 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'lifeSteal': return { op: 'lifeSteal', num: 1, den: 2, round: 'floor' };
     case 'light': return { op: 'light', radiusM: 10 };
     case 'visionNocturne': return { op: 'visionNocturne', porteeM: 20, extensionM: 20 };
+    case 'percerLesVapeurs': return { op: 'percerLesVapeurs' };
+    case 'visionLointaine': return { op: 'visionLointaine', porteeM: 2400 };
+    case 'traverserLesObstacles': return { op: 'traverserLesObstacles' };
+    case 'ralentitLAssaut': return { op: 'ralentitLAssaut', metres: 4 };
+    case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
+    case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
+    case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
+    case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domaine: { id: '' } };
     case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };
     case 'skillDRBonus': return { op: 'skillDRBonus', skill: { id: '' }, bonus: 1 };
     case 'charDRBonus': return { op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 };
     case 'crewTestMod': return { op: 'crewTestMod', mod: 10 };
     case 'fall': return { op: 'fall', hauteur: { table: { id: '' } } };
     case 'moveScale': return { op: 'moveScale', num: 1, den: 2 };
+    case 'fuiteDeCargaison': return { op: 'fuiteDeCargaison', encParRound: 1 };
+    case 'plafondDeVol': return { op: 'plafondDeVol', num: 1, den: 4 };
     case 'moveMod': return { op: 'moveMod', mod: -1 };
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
@@ -357,14 +387,16 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
+    case 'retraitDiffere': return { op: 'retraitDiffere', etat: { id: '' } };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
-    case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
+    case 'detourneDeLAuteur': return { op: 'detourneDeLAuteur' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'refusDeServir': return { op: 'refusDeServir', postes: ['milice'] };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
+    case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
     case 'disarm': return { op: 'disarm' };
     case 'handGate': return { op: 'handGate' };
     case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };
@@ -374,11 +406,14 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
     case 'parerLesTirs': return { op: 'parerLesTirs' };
-    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2, envers: { id: '' } };
+    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2 };
+    case 'confereDesQualites': return { op: 'confereDesQualites', qualites: [{ id: '' }] };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
     case 'rollThreshold': return { op: 'rollThreshold', sides: 10, thresholds: [] };
     case 'rollTable': return { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] };
+    // L'op nomme la maladie qu'elle contracte.
+    case 'contractDisease': return { op: 'contractDisease', disease: { id: '' } };
     case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
     case 'narrative': return { op: 'narrative', text: '' };
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
@@ -415,6 +450,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
+    case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };

@@ -1,4 +1,4 @@
-/** ZI 13 l.276-316, l.388-405 */
+/** ZI 13 l.275-316, l.389-406 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
@@ -25,9 +25,9 @@ const doc = document(
     provenanceDesSeuils: provenanceDeValeurSchema,
     /** ZI 13 l.304-310 */
     quantiteParTaille: z.record(harvestSizeSchema, z.number().int().positive()),
-    /** ZI 13 l.402-405 */
+    /** ZI 13 l.403-406 */
     facteurParConservation: z.record(conservationSchema, z.number().positive()),
-    /** ZI 13 l.400 */
+    /** ZI 13 l.401 */
     raretesVendables: z.partialRecord(conservationSchema, z.array(harvestRaritySchema).min(1)),
     /** ZI 13 l.316 */
     tests: z.array(testDeRecolteSchema).min(1),

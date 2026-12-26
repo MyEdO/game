@@ -31,13 +31,14 @@ import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
 const FAVEUR = {
   id: 'faveur-de-test', type: 'maneuvers', label: 'faveur-de-test', kind: 'technique', activation: 'free', coutEnAvantage: 0, ciblage: 'soi', rendu: null, source: SOURCE,
   ouverte: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 2 },
-  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'choix', invite: 'Payer', cout: { en: 'fortune', points: 1 }, oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } } }],
+  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', cout: { en: 'fortune', points: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } }, { id: 'non', label: 'Non' }] } }],
 };
 poserLeDataset('maneuvers', (livre) => [...livre, FAVEUR] as never);
 poserLeDataset('traits', (livre) => [...livre, { id: FAVEUR.id, type: 'traits', label: FAVEUR.id, grantsManeuvers: [{ id: FAVEUR.id }], source: SOURCE }] as never);
@@ -156,7 +157,7 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
       const e = reluDans(g, E);
       e.wounds = { ...e.wounds, current: 1 };
       if (voie === 'd’un sort') {
-        applyCast(g, banc.setState, h, [e], PROJECTILE, evaluateMissile(h, e, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat()), true);
+        applyCast(g, banc.setState, PASSE, h, [e], PROJECTILE, evaluateMissile(h, e, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat()), true);
       } else {
         donnerUnTourNeuf(banc, 'H');
         h.engagedWith = []; e.engagedWith = [];
@@ -231,7 +232,7 @@ describe('ce que donne chaque Don', () => {
     });
     it('un second cri n’éprouve plus E, qui a déjà affronté le crieur', () => {
       crier(1);
-      jouerLaManoeuvre(g, banc.setState, reluDans(g, H), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, H));
+      jouerLaManoeuvre(g, banc.setState, PASSE, reluDans(g, H), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, H));
       jouerLEtape(99, 'oui');
       expect(brises()).toEqual([]);
     });
@@ -240,7 +241,7 @@ describe('ce que donne chaque Don', () => {
       const F = de('F', 'heros', 6, 6);
       F.engagedWith = ['E']; E.engagedWith = ['H', 'F']; E.fortune = 1;
       banc.setState({ party: [H, F], battle: { ...g().battle!, combatants: [H, E, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
-      jouerLaManoeuvre(g, banc.setState, reluDans(g, E), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, E));
+      jouerLaManoeuvre(g, banc.setState, PASSE, reluDans(g, E), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, E));
       expect([reluDans(g, E).fortune, g().pendingCascade!.participants.map((s) => s.kind)]).toEqual([0, ['psychologieDeCombat', 'psychologieDeCombat']]);
       finir(99);
       expect([brises().sort(), psy('H'), psy('F')]).toEqual([['F', 'H'], [['peur', 'E']], [['peur', 'E']]]);

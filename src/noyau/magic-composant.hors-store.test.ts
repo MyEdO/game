@@ -12,6 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { applyCast, applyFocusInterruption, applyMiscast, useSpellComponent } from './combatFlow';
 import { refusDeDesignation } from './partyFlow';
+import { gestesDeLObjet } from './gestesDeLObjet';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -30,6 +31,8 @@ import { entreeDEtapeDuSort, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => {
@@ -89,7 +92,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     const hero = mage();
     hero.items = [...(hero.items ?? []), lie('armure-aethyrique')];
     banc.setState({ party: [hero] });
-    applyCast(banc.getState, banc.setState, hero, [hero], findSpellById('armure-aethyrique')!, reussite, false);
+    applyCast(banc.getState, banc.setState, PASSE, hero, [hero], findSpellById('armure-aethyrique')!, reussite, false);
     expect(composants(hero)).toEqual([]);
   });
 
@@ -112,7 +115,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   });
 
   it('tout lanceur : une créature du bestiaire consume son composant lié', () => {
-    const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', { x: 0, y: 0 });
+    const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
     orc.items = [...(orc.items ?? []), lie(SPELL)];
     expect(useSpellComponent(orc, SPELL, [], banc.getState().catalogue)).toBe(true);
     expect(composants(orc)).toEqual([]);
@@ -184,8 +187,18 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     expect(composants(h).every((it) => !it.sortLie)).toBe(true);
     banc.setState({ party: [h] });
     const uid = composants(h)[0].uid;
-    banc.getState().designerLeComposant(uid, 'envol');
+    banc.getState().designerLObjet(uid, 'envol');
     expect(composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie).toBe('envol');
+  });
+
+  it('la fiche offre chacun de ses Sorts qui prennent un composant, et plus rien une fois lié (LDB 46 l.113)', () => {
+    const h = { ...erina(), spells: ['envol', 'lumiere', 'chute'] };
+    banc.setState({ party: [h] });
+    const uid = composants(h)[0].uid;
+    const lier = () => gestesDeLObjet(banc.getState(), h.id, uid)!.lier;
+    expect(lier()?.choix.map((c) => [c.libelle, c.geste])).toEqual(['envol', 'chute'].map((id) => [findSpellById(id)!.label, { verbe: 'designerLObjet', args: [uid, id] }]));
+    banc.getState().designerLObjet(uid, 'chute');
+    expect([composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie, lier()]).toEqual(['chute', null]);
   });
 
   it('refus : Sort introuvable, Sort inconnu, Sort sans composant, objet déjà lié', () => {
@@ -197,7 +210,7 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     a.sortLie = 'envol';
     expect(refusDeDesignation(h, a.uid, 'chute')).toEqual({ motif: 'componentAlreadyBound', objet: dataLabel(a.label), sort: { id: 'envol' } });
     banc.setState({ party: [h] });
-    banc.getState().designerLeComposant(a.uid, 'chute');
+    banc.getState().designerLObjet(a.uid, 'chute');
     expect(banc.getState().refus?.raison, 'le geste dit le refus de son verdict')
       .toEqual({ motif: 'componentAlreadyBound', objet: 'Composant d’incantation', sort: { id: 'envol' } });
   });
@@ -216,7 +229,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
 
   it('Boucher ogre (Niveau 3) : ses 10 composants de dotation liés en cycle', () => {
     const parcours = { carrieres: { 'boucher-ogre': 3 }, talentsDeCarriere: { 'boucher-ogre': [{ id: 'magie-des-arcanes', spec: 'gueule' }] } };
-    const c = spawnEnemy({ ref: 'ogre', parcours }, 'e1', { x: 0, y: 0 }, { spells: ['goutemort', 'bouf-crane', 'trollboyaux'] });
+    const c = spawnEnemy({ ref: 'ogre', parcours }, 'e1', { x: 0, y: 0 }, sourceDeLaGraine, { spells: ['goutemort', 'bouf-crane', 'trollboyaux'] });
     const sorts = sortsAComposant(c);
     expect(sorts.length, `sorts connus : ${c.spells?.join(', ')}`).toBeGreaterThan(0);
     expect(composants(c).map((it) => it.sortLie)).toEqual(Array.from({ length: 10 }, (_, i) => sorts[i % sorts.length]));
@@ -252,7 +265,7 @@ describe('lanceur ogre sans ingrédient (ADE II 02 l.769)', () => {
   }
   const perte = (c: Combatant, spellId: string): number => {
     const avant = c.wounds.current;
-    applyCast(banc.getState, banc.setState, c, [c], findSpellById(spellId)!, reussite, false);
+    applyCast(banc.getState, banc.setState, PASSE, c, [c], findSpellById(spellId)!, reussite, false);
     return avant - c.wounds.current;
   };
 

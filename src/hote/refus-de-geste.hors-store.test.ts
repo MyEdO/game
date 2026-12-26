@@ -3,7 +3,7 @@
  * l'hôte le lève en erreur de règle (`jouerLAppel`), et le geste refusé d'un combattant que le siège ne contrôle pas
  * n'est pas dit. #6719
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -25,7 +25,7 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
-import { jouerLAppel } from './geste';
+import { envoyerLIntention, jouerLAppel } from './geste';
 import type { RaisonDuRefus } from '../engine/journal';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -38,6 +38,14 @@ const porteur = () => combattantDeTest({
   items: [objet({ uid: 'sac', label: 'Sac', enc: 1, container: { capacity: 1 } } as Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>), objet({ uid: 'enclume', label: 'Enclume', enc: 5 })],
 });
 const TROP_GRAND: RaisonDuRefus = { motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) };
+
+it('un verbe qui lève : l’erreur de validation garde l’erreur d’origine, donc l’endroit du plantage (MyEdO/game#7024)', () => {
+  const origine = new Error('étape en double');
+  const partie = creerPartie(etatInitialDuJeu(), ENTREES);
+  onTestFinished(() => partie.fermer());
+  const joue = () => envoyerLIntention({ ...partie, envoyer: () => { throw origine; } }, { type: 'jetValider', args: ['cascade'] } as Intention);
+  expect(joue).toThrow(expect.objectContaining({ categorie: 'validation', cause: origine }));
+});
 
 describe('hors combat, le refus d’un geste local se dit à l’écran, hors du journal', () => {
   it('ranger un objet trop grand dans un contenant : journal et compte inchangés, le refus posé', () => {

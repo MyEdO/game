@@ -9,6 +9,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { draineCascade } from './cascade.testkit';
 import {
   BOURSE, MERCENAIRE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, ops, participant, pratiquer, tirerSansEffet,
+  faireConnaitreUnLieu,
 } from './interlude.testkit';
 import { applyEffects } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
@@ -39,7 +40,7 @@ describe('l’offre d’un mercenaire de scène', () => {
     tirerSansEffet(banc.getState);
     expect([participant(banc, 'a').modificateurs, participant(banc, 'b').modificateurs?.length]).toEqual([undefined, 1]);
     const { left } = participant(banc, 'b');
-    pratiquer(banc.getState, 'b', ACTIVITE);
+    pratiquer(banc.getState, 'b', ACTIVITE, { cible: faireConnaitreUnLieu(banc) });
     expect(banc.getState().pendingTest).toMatchObject({ actorId: 'b', mods: [{ label: MERCENAIRE, value: 20 }] });
     expect([left - participant(banc, 'b').left, participant(banc, 'b').modificateurs]).toEqual([1, []]);
   });
@@ -81,7 +82,7 @@ describe('la file à l’ouverture de l’interlude', () => {
       { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: drapeau('jete'), echec: drapeau('jete') },
       drapeau('apres-le-test'),
     ] };
-    const choix: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Suivre l’espion', oui: drapeau('suivi'), non: drapeau('renonce') }, drapeau('apres-le-choix')] };
+    const choix: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Suivre l’espion', options: [{ id: 'oui', label: 'Oui', flow: drapeau('suivi') }, { id: 'non', label: 'Non', flow: drapeau('renonce') }] }, drapeau('apres-le-choix')] };
     const banc = auMercenaire(differe(aide));
     jouer(banc, differe(test), 'a');
     jouer(banc, differe(test), 'b');

@@ -22,7 +22,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #25 — MUNITIONS PAR POSTE (MDG 12 l.410-424 « Munitions pour pièces d'artillerie ») : le poste porte
+ * #25 — MUNITIONS PAR POSTE (MDG 12 l.412-426 « Munitions pour pièces d'artillerie ») : le poste porte
  * son STOCK (`ShipPoste.ammo`) et sa SÉLECTION persistante (`ShipPoste.ammoUid`) ; le pool du chef =
  * stock du poste ∪ sa besace (`compatibleAmmo`, source unique), consommé au tir (`consumeAmmo`).
  * + INCIDENT D'ARME D'ÉQUIPE (ch.12 l.464) : « Si une arme dotée du Défaut Arme d'équipe subit un
@@ -51,7 +51,7 @@ const foeHull = (): Combatant =>
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [], armour: { corps: 0 }, crewIds: [] })) as unknown as Combatant;
 
-describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
+describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
   it('compatibleAmmo du chef = stock du POSTE (en tête) ∪ sa besace ; selectedAmmo suit poste.ammoUid', () => {
     const boulet = ammoItem('boulet', 'boulet-et-poudre', 'Boulet et poudre', 5);
     const mitraille = ammoItem('mitraille', 'mitraille-et-poudre', 'Mitraille et poudre', 3);
@@ -116,7 +116,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
   /**
    * BORDÉE MANQUÉE (#1019) — le Test d'équipage de Tir de batterie TIENT LIEU du jet de touche de chaque
    * pièce (MDG 14 l.128) : raté (total < 1 DR, l.13), la bordée n'inflige RIEN. Mais les pièces ONT fait
-   * feu : elles se déchargent (LDB 62 l.333) et brûlent leur munition (MDG 12 l.410-424). Contrat d'ÉTAT —
+   * feu : elles se déchargent (LDB 62 l.333) et brûlent leur munition (MDG 12 l.412-426). Contrat d'ÉTAT —
    * la poudre d'une bordée manquée n'est pas gratuite (une fusion des deux boucles la rendrait gratuite).
    */
   it('Test d’équipage RATÉ : 0 Dégât, mais la pièce est DÉCHARGÉE, la munition CONSOMMÉE, et le journal dit que la bordée MANQUE', () => {
@@ -149,7 +149,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
 
 /**
  * La munition se fixe au CHARGEMENT — VERSANT PIÈCE : le coup d'une pièce porte SA
- * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 12 l.462 /
+ * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 12 l.464 /
  * LDB 62 l.335) ; en changer sur une pièce chargée la DÉCHARGE. Aucune munition n'est détruite hors tir.
  */
 describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
@@ -259,7 +259,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   });
 });
 
-describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les servants affectés', () => {
+describe('Incident de tir d’une Arme d’équipe (MDG 12 l.466) — tous les servants affectés', () => {
   it('applyOups misfire sur le chef d’une pièce Arme d’équipe → l’AIDE encaisse aussi', () => {
     const poste = mkPoste([]);
     const chef = mkCrew('chef');

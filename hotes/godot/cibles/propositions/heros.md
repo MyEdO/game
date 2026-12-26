@@ -119,8 +119,8 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
-  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:672-675`),
-  les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.714 ; 3 est un
+  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortChoisi(id)`, `vueDeLaCreation.ts:960`),
+  les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.715 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
@@ -181,7 +181,7 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   survol : « Arme à deux mains — pas de seconde main. » (texte du noyau), « Dernière panoplie — un héros en garde
   toujours une. » (`src/noyau/partyFlow.ts:264-309` ; LDB 14 l.138). Listes « Porté », « En vrac et rangé ».
 - `fiche-possessions-composant` : un composant « À lier » ouvre les Sorts connus ; en presser un le lie
-  (`designerLeComposant(uid, spellId)`, `partyFlow.ts:580-647` ; LDB 46 l.107-113).
+  (`designerLObjet(uid, spellId)`, `partyFlow.ts:580-647` ; LDB 46 l.107-113).
 - `fiche-possessions-prothese` (Berta) : la Fausse jambe et ses paliers d'entraînement avec leur prix en PX
   (`entrainerLaProthese(uid)`, `partyFlow.ts:718-745` ; LDB 73 l.19, l.23 ; paliers `src/data/trappings.json`,
   `prosthesisTraining`).
@@ -192,6 +192,13 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
 - À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr.ts`
   `refus.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
+
+## fiche-raccourcis
+Validé par Clément le 2026-12-25 (https://github.com/MyEdO/game/issues/7779#issuecomment-8058524288).
+- Les six emplacements rapides du héros (`fiche.rapides`) tiennent au pied de la colonne de gauche de tout onglet : les
+  cases de la barre du combat, le numéro au coin, le nom dessous, rien sous une libre.
+- Presser une case l'ouvre au volet (« Raccourci N », ce qu'elle porte) avec ce qu'elle peut porter, l'occupant coché, ce
+  qu'une autre case porte déjà dit au bout de sa ligne, et « Vider la case » en bas. État `fiche-raccourci-ouvert`.
 
 ## fiche-augmentations
 Proposition du 2026-12-16 (#7066), à valider sur carte : les Augmentations dans la fiche et le détail de toute chose

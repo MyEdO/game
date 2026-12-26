@@ -11,9 +11,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
 import { refusDeTransfererLeReserviste, renvoyerLesHeros, type OptionsDeRecrutement } from './partyFlow';
-import { engage } from './creation/engagement.testkit';
+import { engage, metierDeLEngage } from './creation/engagement.testkit';
 import { candidatsOfferts, carriereDeLEngagement, placesOffertes } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';
+import { gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { bourseDeLaCompagnie, creditBourse, drainGroup, orDeLaPartie } from './bourseFlow';
 import * as bourseFlow from './bourseFlow';
@@ -23,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
 import { CONSCIENCE_PROFESSIONNELLE, gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
-import { bourseOf } from '../engine/bourse';
+import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -35,9 +36,14 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { draineCascade, jouerLInitiative } from './cascade.testkit';
+import {
+  draineCascade,
+  naitreDOffice,
+  jouerLInitiative,
+} from './cascade.testkit';
 import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
+import { runDailyUpkeep } from './upkeep';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -120,7 +126,7 @@ describe('l’embauche à gages', () => {
  *  `options`. Rend l'issue, le refus annoncé avant l'envoi (`refusDeTransfererLeReserviste`), l'état d'après et les
  *  bourses d'avant. */
 function transfert(options?: OptionsDeRecrutement, vider = false) {
-  const { banc, bande, candidats } = partie({ etat: { tientUneReserve: true } });
+  const { banc, bande, candidats } = partie({ etat: {} });
   for (const id of ['b1', 'b2']) {
     banc.getState().recruterLeHeros(engage(id));
     enrichir(banc, id);
@@ -196,6 +202,20 @@ describe('la semaine des gages', () => {
     expect(dernier(faitsDeGages(banc))).toEqual(expect.objectContaining({ cible: 'm', valeur: 0, depart: 'impaye' }));
   });
 
+  it.each(['payé', 'impayé'])('le salarié %s d’une autre compagnie n’est pas à la fenêtre d’entretien du groupe, qui ne dit que le sien (MyEdO/game#5325)', (sort) => {
+    const { banc, candidats } = partie();
+    avecMercenaire(banc, ['b1'], 'g');
+    banc.getState().recruterLeHeros(engage('c1'), candidats);
+    enrichir(banc, 'c1');
+    banc.getState().recruterLeHeros(engage('m'), candidats, { aGages: true });
+    if (sort === 'impayé') setBourseBrass(heros(banc, 'c1'), 0, banc.getState().forgerUnId, banc.getState().catalogue);
+    const captees = capterLesEntrees(banc);
+    banc.setState({ gameTime: joursParSemaine() * MINUTES_PER_DAY });
+    const vues = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree);
+    expect(faitsDe(captees).filter((f) => f.genre === 'gages').map((f) => f.cible)).toEqual(['g', 'm']);
+    expect(faitsDe(vues).filter((f) => f.genre === 'gages' || f.genre === 'argent').map((f) => f.cible)).toEqual(['b1', 'g', 'g']);
+  });
+
   it('une promotion : la solde suit le Statut du moment', () => {
     const { banc } = partie();
     avecMercenaire(banc, ['b1']);
@@ -223,6 +243,22 @@ describe('la semaine des gages', () => {
     expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(avant.bande);
     expect(bourse(banc, 'c1')).toBe(avant.c1 - hebdo(banc, 'm'));
     expect(effectifDeLaCompagnie(banc.getState(), candidats).map((h) => h.id)).toEqual(['c1', 'm']);
+    expect(faitsDeGages(banc).length, 'dits au journal').toBe(2);
+    expect(JSON.stringify(banc.getState().pendingCascade), 'l’entretien du groupe ne montre pas les gages d’une autre').not.toContain('"gages"');
+  });
+
+  it('aux gages promis par une affiche : la semaine d’avance puis chaque semaine au plus haut des deux', () => {
+    const { banc } = partie();
+    banc.getState().recruterLeHeros(engage('b1'));
+    enrichir(banc, 'b1');
+    const promis = 10 * toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m')))));
+    const avant = bourse(banc, 'b1');
+    banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true, promis });
+    expect(avant - bourse(banc, 'b1')).toBe(promis);
+    semaines(banc, 2);
+    expect(avant - bourse(banc, 'b1')).toBe(3 * promis);
+    banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true, promis: 1 });
+    expect(avant - bourse(banc, 'b1')).toBe(3 * promis + hebdo(banc, 'n'));
   });
 
   it('`gages-taux-pct` à 50 : la moitié du barème', () => {
@@ -235,7 +271,7 @@ describe('la semaine des gages', () => {
 
 /** Le groupe `a1` et `a2`, riches, `a2` mis en réserve ; les Candidats avec `c1`, riche si `cotise`. */
 function reserviste(cotise = true, entrees: EntreesDuBanc = {}) {
-  const { banc, bande, candidats } = partie({ ...entrees, etat: { tientUneReserve: true } });
+  const { banc, bande, candidats } = partie({ ...entrees });
   for (const id of ['a1', 'a2']) {
     banc.getState().recruterLeHeros(engage(id));
     enrichir(banc, id);
@@ -348,7 +384,9 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     banc.getState().creerLaCompagnie('Pilotée');
     const ia = dernier(banc.getState().compagnies)!.id;
     banc.getState().recruterLeHeros(engage('i1'), ia);
-    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === ia ? { ...c, pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } } : c)) }));
+    const ici = { lieu: lieuDeTest('halte') };
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => ({ ...c, position: ici, ...(c.id === ia && { pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } }) })) }));
+    poserLAffiche(banc.setState, { compagnie: ia, lieu: ici.lieu, poste: { carriere: metierDeLEngage() }, gages: gagesOffertsAuPoste({ carriere: metierDeLEngage() }, banc.getState().catalogue)[0] });
     const tenue = { motif: 'tenueParLIA', compagnie: 'Pilotée' };
     const p = creerPartie(banc.getState(), ENTREES);
     try {
@@ -374,7 +412,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
 
 describe('le navire paie son équipage par la même primitive', () => {
   it('la solde de l’équipage passe par `payerLesGages`', () => {
-    const banc = ouvrirLeBanc({ cadence: 'rapide', etat: { gameTime: 0, lastUpkeepDay: 0 } });
+    const banc = ouvrirLeBanc({ cadence: 'auto', etat: { gameTime: 0, lastUpkeepDay: 0 } });
     banc.getState().recruterLeHeros(engage('b1'));
     enrichir(banc, 'b1');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
@@ -396,6 +434,7 @@ function rencontre(dangereuse: boolean, avant: (banc: Banc) => void = () => {}) 
   const scene = testScene();
   if (dangereuse) scene.encounters[0]!.dangereuse = true;
   banc.getState().lancerLaScene(scene);
+  naitreDOffice(banc.getState);
   avecMercenaire(banc, ['b1']);
   avant(banc);
   banc.getState().lancerLeCombat('enc-mutants');
@@ -590,7 +629,7 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
 
 /** Une bande de l'IA menée par `chef`, sa recrue `m` tirée d'office au d100 `d100`. */
 function bandeDeLIA(d100: number) {
-  const { banc, bande } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { effectif: 2, recrues: [], periode: 1_000_000, recompense: { bareme: 'seance/bonne' } } } } });
+  const { banc, bande } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true, etat: { profilsDeCompagnie: { pillards: { effectif: 2, recrues: [], periode: 1_000_000, recompense: { bareme: 'seance/bonne' } } } } });
   banc.getState().creerLaCompagnie('Pillards', 'pillards');
   const pillards = dernier(banc.getState().compagnies)!.id;
   lesDesA(1, d100, () => { for (const id of ['chef', 'm']) banc.getState().recruterLeHeros(engage(id), pillards); });
@@ -629,6 +668,11 @@ describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-47
 
   it('le membre attaché à sa région laisse la bande prendre la route sans lui', () => {
     const { banc, pillards } = bandeDeLIA(26);
+    const { reglageDuTour } = banc.getState();
+    banc.setState({ reglageDuTour: { ...reglageDuTour!, trajets: 'locaux' } });
+    laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
+    expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id), 'sur la carte d’une seule région, il suit').toEqual(['chef', 'm']);
+    banc.setState({ reglageDuTour });
     laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
     expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id)).toEqual(['chef']);
   });
@@ -641,6 +685,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   const enRencontre = (d100: number, employeur = true) => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
     if (!employeur) banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b1') }));
     banc.getState().lancerLeCombat('enc-mutants');
@@ -661,6 +706,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   it('deux tire-au-flanc : un ordre à chacun', () => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, 73, () => { avecMercenaire(banc, ['b1']); banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true }); });
     banc.getState().lancerLeCombat('enc-mutants');
     jouerLInitiative(banc.getState);

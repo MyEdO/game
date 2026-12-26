@@ -3,6 +3,7 @@
  *  maître, ses PX s'y dépensent et s'y reçoivent ; elle joue son tour à la rencontre d'un quartier. #7465 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cliquer, PLAQUE_DE_LA_FENETRE } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -12,6 +13,7 @@ import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/b
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';
 import { contenu } from '../contenu';
+import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 
 const SECTIONS = '[data-piece="sections-du-heros"]';
@@ -27,14 +29,14 @@ function partieDuSorcier() {
   const campagne: PartieDeCampagne = { ...partie, ouvrir: (...entrees) => (o = partie.ouvrir(...entrees)) };
   const section = document.createElement('section');
   document.body.append(section);
-  joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
+  joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
   const $ = (sel: string) => section.querySelector<HTMLElement>(sel);
   const clic = (sel: string) => {
     expect($(sel), sel).toBeTruthy();
     cliquer($(sel)!);
     expect($('.refus[role="alert"]')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  clic('[data-jeu*="recruterLeHeros"]:enabled');
+  recruterUnPretire(section);
   const etat = () => o.partie.etat();
   const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, etat().catalogue), 'humains-reiklander'), 'sorcier'), 'presentation', etat().catalogue);
   etat().recruterLeHeros({ brouillon, id: MAITRE });

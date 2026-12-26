@@ -67,7 +67,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
       mort: juger({ dead: true }),
       damne: juger({ damned: true }),
       sansTour: juger(inconscient, null),
-      enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, fait: 0 }] }),
+      enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, minute: 0, fait: 0 }] }),
     }).toEqual({ sauveParLeDestin: false, aZero: false, aZeroAffameDebout: false, aZeroAffame: true, mort: true, damne: true, sansTour: true, enVisite: true });
   });
 
@@ -94,13 +94,13 @@ describe('checkPartyWiped — invariant global hors combat', () => {
 
   it('un damné quitte le groupe, son bien au doyen ; il ne se réengage plus (LDB 19 l.89)', () => {
     const damne = hero({ id: 'h2', label: 'Bruno', damned: true, outOfRencontre: true });
-    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2', location: { kind: 'avec-son-proprietaire' }, items: [] }] as never });
+    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2', nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-son-proprietaire' }, items: [] }] as never });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['h1']);
     expect(s.possessions.map((p) => p.ownerId)).toEqual(['h1']);
     expect(s.succession.retires).toEqual({ h2: { sortie: 'damne' } });
-    expect(refusDEntree(s, 'h2')).toEqual({ motif: 'herosDamne' });
+    expect(refusDEntree(s, 'h2', undefined)).toEqual({ motif: 'herosDamne' });
   });
 
   it('une séquence ouverte retient le départ du damné jusqu’à sa clôture', () => {

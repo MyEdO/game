@@ -17,6 +17,7 @@ import { nomDe } from '../engine/nom';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { voileDuLieu } from './meteoDuLieu';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -179,7 +180,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(E2, 'la rencontre fournit un second ennemi').toBeTruthy();
     expect(effectivelyHostile(E2, E)).toBe(false);
     expect(effectivelyHostile(heroes[0], E)).toBe(true);
-    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0], banc.getState().catalogue).map((c) => c.id);
+    const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), E, heroes[0], banc.getState().catalogue).map((c) => c.id);
     expect(ids, 'un lanceur du même camp que le lanceur n’est pas candidat').not.toContain(E2.id);
     expect(ids).toContain(heroes[0].id);
   });
@@ -222,7 +223,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     banc.getState().ensemencerLeTirage(9);
     const { heroes, E } = setup();
     const [h1, h2] = heroes;
-    castSpell(banc.getState, banc.setState, E, h1, 'carreau'); // lanceur IA : jet figé, « Valider » à la table
+    castSpell(banc.getState, banc.setState, E, h1, 'carreau', null); // lanceur IA : jet figé, « Valider » à la table
     expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
     banc.getState().jetValider('incantation');
     const cur = () => banc.getState().battle!.combatants;
@@ -251,7 +252,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
       banc.getState().ensemencerLeTirage(seed);
       banc.setState({ pendingCast: null, pendingCascade: null });
       for (const c of banc.getState().battle!.combatants) c.dispelledThisRound = undefined;
-      castSpell(banc.getState, banc.setState, E, h1, 'carreau'); // lanceur IA : jet figé + aiguillage
+      castSpell(banc.getState, banc.setState, E, h1, 'carreau', null); // lanceur IA : jet figé + aiguillage
       const pc = banc.getState().pendingCast;
       if (pc?.result?.isCritical) { critique = true; ecrit = pc.critChoice; }
     }
@@ -264,7 +265,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const { heroes, E } = setup();
     const [H] = heroes;
     H.characteristics.intelligence = 99; // le dé 33 PASSE et fait un double (Critique) ; 99 serait un échec (LDB 12 l.25-28)
-    castSpell(banc.getState, banc.setState, H, E, 'flechette');
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 33);
     const pc = banc.getState().pendingCast!;
@@ -284,7 +285,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const { heroes, E } = setup();
     const [H] = heroes;
     H.characteristics.intelligence = 99;
-    castSpell(banc.getState, banc.setState, H, E, 'flechette');
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 23);
     expect(banc.getState().pendingCast!.result).toMatchObject({ roll: 23, isCritical: false });
@@ -299,7 +300,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [H] = heroes;
     H.characteristics.intelligence = 99;
     H.resilience = 1;
-    castSpell(banc.getState, banc.setState, H, E, 'flechette');
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
     banc.getState().jetForcerLaReussite('incantation'); // avant le jet : le geste lance puis force (`auJetDu`)
     const pc = banc.getState().pendingCast!;
     expect(pc.forcee, 'la réussite est achetée par la Résilience').toBe(true);
@@ -324,7 +325,7 @@ describe('#1031 — renoncer à une incantation LANCÉE est refusé', () => {
   it('PRÉ-JET : jetAnnuler@incantation passe', () => {
     const { heroes, E } = setup();
     const [H] = heroes;
-    castSpell(banc.getState, banc.setState, H, E, 'flechette'); // pas de jet : pendingCast.result null
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null); // pas de jet : pendingCast.result null
     banc.getState().jetAnnuler('incantation');
     expect(banc.getState().pendingCast).toBeNull();
   });

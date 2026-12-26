@@ -786,7 +786,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'tavernGames.json · source',
     'trappings.json · accord',
     'trappings.json · source',
-    // #677 — `reseau-routier` naît adopté : ses 15 entrées portent toutes leur folio EDOC, `source`
+    // #677 — `reseau-routier` naît adopté : ses 17 entrées portent toutes leur folio, `source`
     // est donc exigible dès la création. `desc` ne l'est pas (les 6 compagnies de la liste l.27-34
     // n'ont que leur nom au Source — aucune prose à recopier, aucune à inventer).
     'reseau-routier.json · source',
@@ -798,7 +798,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
     'especesCrb.json · source',
     // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
-    // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.303, MSRC 07 l.94), `desc` est donc exigible
+    // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.305, MSRC 07 l.94), `desc` est donc exigible
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
     'stations.json · desc',
@@ -821,6 +821,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'tables-de-coque.json · source',
     // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
     'miscast.json · source',
+    // accords entre factions, MyEdO/game#7712
+    'accords.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

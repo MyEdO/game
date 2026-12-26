@@ -480,18 +480,17 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['coeur', 'rounds', 'stakeForm', 'when'],
+  ActivityDef: ['coeur', 'rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
   EtatData: ['severity'],
-  GodData: ['grantGroups'],
   LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix'],
   ManeuverDef: ['stakeForm'],
   MaterialEntry: [
-    'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
+    'E', 'O', 'S', 'built', 'foot', 'metalness', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
   ],
   PlanDEspece: ['omis'],
   PsychologyData: ['stakeForm'],
@@ -504,7 +503,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
-  TrappingData: ['container', 'service'],
+  TrappingData: ['container'],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };
 
@@ -513,7 +512,6 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
  *  rapport (`CLES_ENVELOPPE`). */
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
-  'ActivityDef.when': 'lu sous la vue structurelle `Pick<Offre, \'when\' | \'refus\'>` par `refusDAcces` (`src/engine/flowCore.ts`)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
   'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
@@ -527,14 +525,12 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
   'MaterialEntry.metalness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
-  'MaterialEntry.opacity': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
   'TerrainDef.bordDuMonde': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
   'TerrainDef.coqueDeNavire': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
-  'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',

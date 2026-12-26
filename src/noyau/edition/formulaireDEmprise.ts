@@ -2,12 +2,17 @@
  * LE FORMULAIRE D'UNE EMPRISE tiré de son schéma (`empriseSchema`), hors de toute session d'édition : ce que l'Atelier
  * des villes règle d'une emprise, sur le patron du formulaire de l'atelier du Compendium (`formulaireDeLAtelier`). Il
  * offre l'identifiant, le libellé, la graine et les ajouts ; d'une maison marchande, ses valeurs
- * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes ;
- * d'un monument, sa masse, ses teintes et ses volumes.
+ * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { ajoutDEmpriseSchema, champsDesValeursDeCloture, champsDesValeursDeMaison, empriseSchema, formeDEmprise } from '../../data/schemas/grammaire/bati';
-import { champsDesValeursDeMonument } from '../../data/schemas/grammaire/monument';
+import {
+  ajoutDEmpriseSchema,
+  champsDesValeursDeCloture,
+  champsDesValeursDeMaison,
+  empriseSchema,
+  formeDEmprise,
+} from '../../data/schemas/grammaire/bati';
+import { encombrementDHabillage, estHabillageDeMur, seRecouvrent } from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { ModeleDeTrace } from '../monde/bati/tracerEmprise';
 import type { Emprise } from '../monde/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -34,7 +39,6 @@ const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 const CHAMPS_DU_BATISSEUR: Partial<Record<NonNullable<Emprise['batisseur']>['type'], readonly string[]>> = {
   maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles'],
   cloture: Object.keys(champsDesValeursDeCloture),
-  monument: Object.keys(champsDesValeursDeMonument),
 };
 
 /** La forme du formulaire de l'emprise `e` : ses champs communs, puis ceux de son bâtisseur (`CHAMPS_DU_BATISSEUR`). */
@@ -44,15 +48,31 @@ function formeDe(e: Emprise): FormeDuFormulaire {
   return { noeud: empriseSchema, champs, retraits: [] };
 }
 
-/** L'ajout neuf `a` posé comme l'emprise `e` pose ses ajouts (`empriseSchema`) : une maison marchande, au repère de son
- *  premier côté qui n'est pas aveugle, ni déjà garni de parties du chantier pour des parties du chantier, réduites aux
- *  parties absentes de l'emprise. */
-function poseeSur(e: Emprise, a: Ajout): Ajout {
-  if (e.batisseur?.type !== 'maisonMarchande') return a;
-  if (a.type !== 'partiesDuChantier') return { ...a, cote: e.contour.findIndex((_, rang) => !e.cotesAveugles?.includes(rang)) };
-  const chantiers = (e.ajouts ?? []).filter((x) => x.type === a.type);
-  const cote = e.contour.findIndex((_, rang) => !e.cotesAveugles?.includes(rang) && !chantiers.some((x) => x.cote === rang));
-  return { ...a, cote, parties: a.parties.filter((partie) => !chantiers.some((x) => x.parties.includes(partie))) };
+/** Le pas des places essayées le long d'un mur (m). */
+const PAS_DE_POSE_M = 0.25;
+
+/** L'ajout neuf `a` posé comme l'emprise `e` pose ses ajouts (`empriseSchema`), sur une scène de `metresPerTile` mètres par
+ *  case : une maison marchande, au repère de son premier côté qui n'est pas aveugle ; un habillage, à la place libre la
+ *  plus proche du milieu d'un côté ; des parties du chantier, d'un côté qui n'en porte pas, réduites aux absentes. */
+function poseeSur(e: Emprise, a: Ajout, metresPerTile: number): Ajout {
+  const bati = e.batisseur;
+  if (bati?.type !== 'maisonMarchande') return a;
+  const cotes = e.contour.flatMap((_, rang) => e.cotesAveugles?.includes(rang) ? [] : [rang]);
+  if (a.type === 'partiesDuChantier') {
+    const chantiers = (e.ajouts ?? []).filter((x) => x.type === a.type);
+    const cote = cotes.find((rang) => !chantiers.some((x) => x.cote === rang)) ?? -1;
+    return { ...a, cote, parties: a.parties.filter((partie) => !chantiers.some((x) => x.parties.includes(partie))) };
+  }
+  if (!estHabillageDeMur(a)) return { ...a, cote: cotes[0] };
+  const poses = (e.ajouts ?? []).filter(estHabillageDeMur), { demi } = encombrementDHabillage(a, bati);
+  for (const cote of cotes) {
+    const p = e.contour[cote], q = e.contour[(cote + 1) % e.contour.length], bout = Math.hypot(q.x - p.x, q.y - p.y) * metresPerTile / 2 - demi;
+    for (let k = 0; k * PAS_DE_POSE_M <= Math.max(0, bout); k++) for (const x of k ? [k * PAS_DE_POSE_M, -k * PAS_DE_POSE_M] : [0]) {
+      const posee = { ...a, cote, x };
+      if (!poses.some((b) => seRecouvrent(posee, b, bati))) return posee;
+    }
+  }
+  return { ...a, cote: cotes[0] };
 }
 
 /** Le refus que la règle de l'emprise `e` (`empriseSchema`) oppose à l'ajout neuf `a`, jugé avec les ajouts de `e` du même
@@ -65,11 +85,11 @@ function refusDeLaPose(e: Emprise, a: Ajout, cat: Catalogue): string | null {
 
 /** Les choix que le contexte de l'emprise `e` pose : au rang qui suit son dernier ajout, chaque variante d'ajout, à sa
  *  valeur neuve (`variantesAChoisir`) posée comme l'emprise pose ses ajouts (`poseeSur`), avec le refus de sa règle
- *  (`refusDeLaPose`), sous le catalogue `cat` ; ceux du schéma ailleurs. */
-const choixDe = (e: Emprise, cat: Catalogue): ChoixDuFormulaire => (chemin) =>
+ *  (`refusDeLaPose`), sous le catalogue `cat`, sur une scène de `metresPerTile` mètres par case ; ceux du schéma ailleurs. */
+const choixDe = (e: Emprise, cat: Catalogue, metresPerTile: number): ChoixDuFormulaire => (chemin) =>
   chemin.length === 2 && chemin[0] === 'ajouts' && chemin[1] === (e.ajouts?.length ?? 0)
     ? variantesAChoisir(ajoutDEmpriseSchema, undefined, cat)!.map(({ valeur, libelle }) => {
-      const posee = poseeSur(e, valeur as Ajout);
+      const posee = poseeSur(e, valeur as Ajout, metresPerTile);
       return { valeur: posee, libelle, refus: refusDeLaPose(e, posee, cat) };
     })
     : undefined;
@@ -81,9 +101,9 @@ export const libellesDesAjouts = (cat: Catalogue): ReadonlyMap<string, string> =
 /** Ce dont un hôte tire les éléments du formulaire de l'emprise `e` (`elementsDuFormulaireTire`), sous le catalogue
  *  `cat` : ses champs décrits (`champsDuFormulaire`), sa donnée, le retrait de chaque champ, ses retraits déclarés, et
  *  les chemins des champs qu'il offre, hors desquels rien ne s'écrit. */
-export function formulaireDEmprise(e: Emprise, cat: Catalogue) {
+export function formulaireDEmprise(e: Emprise, cat: Catalogue, metresPerTile: number) {
   const forme = formeDe(e);
-  const choix = choixDe(e, cat);
+  const choix = choixDe(e, cat, metresPerTile);
   return {
     champs: champsDuFormulaire(forme, e, choix, SANS_SOURCE, cat), donnee: e, retire: retraitAuFormulaire(forme, e, choix, cat),
     retraits: forme.retraits, offerts: forme.champs,
@@ -92,13 +112,13 @@ export function formulaireDEmprise(e: Emprise, cat: Catalogue) {
 
 /** L'emprise `e` où `valeur` s'écrit au chemin `chemin` de son formulaire (`ecritureAuFormulaire`), sous le catalogue
  *  `cat`, ou son refus ; `valeur` absente retire le champ. */
-export const ecritureDEmprise = (e: Emprise, chemin: readonly Segment[], valeur: unknown, cat: Catalogue): EcritureDeValeur<Emprise> =>
-  ecritureAuFormulaire(formeDe(e), e, chemin, valeur, choixDe(e, cat), SANS_SOURCE, cat);
+export const ecritureDEmprise = (e: Emprise, chemin: readonly Segment[], valeur: unknown, cat: Catalogue, metresPerTile: number): EcritureDeValeur<Emprise> =>
+  ecritureAuFormulaire(formeDe(e), e, chemin, valeur, choixDe(e, cat, metresPerTile), SANS_SOURCE, cat);
 
 /** L'emprise `e` où l'élément de liste au chemin `chemin` de son formulaire passe avant le précédent
  *  (`monteeAuFormulaire`), sous le catalogue `cat`, ou son refus. */
-export const monteeDEmprise = (e: Emprise, chemin: readonly Segment[], cat: Catalogue): EcritureDeValeur<Emprise> =>
-  monteeAuFormulaire(formeDe(e), e, chemin, choixDe(e, cat), SANS_SOURCE, cat);
+export const monteeDEmprise = (e: Emprise, chemin: readonly Segment[], cat: Catalogue, metresPerTile: number): EcritureDeValeur<Emprise> =>
+  monteeAuFormulaire(formeDe(e), e, chemin, choixDe(e, cat, metresPerTile), SANS_SOURCE, cat);
 
 /** La maison NEUVE, modèle des nouveaux murs d'une ville sans maison modèle (`ModeleDeTrace`) : le style et le bâtisseur
  *  d'une emprise, chacun valeur neuve de son schéma (`valeurNeuveDe`), lus sous le catalogue `cat`. Le bâtisseur neuf

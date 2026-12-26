@@ -1,0 +1,48 @@
+/** Ce que gênent les décors d'un bâtiment, une porte qui s'ouvre, un conduit ou une fenêtre, et leurs foyers sans conduit. PUR.
+ *  MyEdO/game#7260 */
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
+import { dansLeContour, seCoupent } from '../../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
+import { t } from '../../../i18n';
+import { battantDePorte, vantauxDePorte } from '../bati/charniere';
+import type { Conduit } from '../bati/cheminees';
+import type { PorteDuBati } from '../bati/portesDuBati';
+import { boucheLaVitre, DEVANT_M, type Vitre } from '../bati/vitres';
+import { EYE_H } from '../relief';
+import { reperesDuReleve } from '../reperesDuReleve';
+import type { Scene } from '../scene';
+import { decorsDuBati, ecransDesDecors, obstaclesDesDecors } from '../volume/passagesDuCorps';
+
+type CorpsDeMeuble = ReturnType<typeof obstaclesDesDecors>[number];
+type Plein = Omit<CorpsDeMeuble, 'decor'>;
+
+/** Les poses d'un battant, du fermé au presque ouvert. */
+const POSES_D_UN_BATTANT = 19;
+
+const cotesDe = ({ contour }: Plein) => contour.map((a, i) => ({ a, b: contour[(i + 1) % contour.length] }));
+const seTouchent = (p: Plein, q: Plein) => p.haut > q.bas + 0.05 && p.bas < q.haut - 0.05
+  && (cotesDe(p).some((s) => cotesDe(q).some((u) => seCoupent(s.a, s.b, u.a, u.b))) || dansLeContour(p.contour[0], q.contour) || dansLeContour(q.contour[0], p.contour));
+
+/** Ce que balaient les battants des `portes`. */
+const debattements = (portes: readonly PorteDuBati[]) => portes.filter((p) => !p.leveeM).flatMap((p) => vantauxDePorte(p).flatMap((v) => (
+  Array.from({ length: POSES_D_UN_BATTANT }, (_, i): Plein => (
+    { bas: p.baseM ?? 0, haut: (p.baseM ?? 0) + p.hauteur, contour: battantDePorte(v, i / (POSES_D_UN_BATTANT + 1)).map(({ x, z }) => ({ x, y: z })) })))));
+
+/** Les signalements des décors de `scene` parmi les `portes`, les `conduits` et les `vitres` de son bâti ; `nom` dit un décor par son id. */
+export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, conduits, vitres }: {
+  portes: readonly PorteDuBati[]; conduits: readonly Conduit[]; vitres: ReadonlyMap<string, readonly Vitre[]>;
+}, nom: (decor: string) => string): { decor: string; dit: string }[] {
+  const { enReleve } = reperesDuReleve(scene);
+  const touches = <T>(corps: readonly CorpsDeMeuble[], index: ReturnType<typeof indexDeBoites<T>>, touche: (o: T, m: CorpsDeMeuble) => boolean) => [...new Set(corps.filter((m) => {
+    const { x0, y0, x1, y1 } = boiteDe(m.contour);
+    return index({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => touche(o, m));
+  }).map((m) => m.decor))];
+  const genants = touches(obstaclesDesDecors(scene, cat, EYE_H), indexDeBoites([...conduits, ...debattements(portes)].map((o) => [boiteDe(o.contour), o] as const), 1), seTouchent);
+  const bouchent = touches(ecransDesDecors(scene, cat), indexDeBoites([...vitres.values()].flat().map((v) => [boiteDe([v.a, v.b], DEVANT_M), v] as const), 1), boucheLaVitre);
+  const froids = decorsDuBati(scene, cat).foyers.filter((f) => {
+    const { x0, y0, x1, y1 } = boiteDe(f.map(enReleve)), centre = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    return !conduits.some((c) => Math.abs(c.bas - f.solM - f.sommetM) < 1e-6 && dansLeContour(centre, c.contour));
+  }).map((f) => f.decor);
+  return ([['bati.signalement.meuble-genant', genants], ['bati.signalement.fenetre-bouchee', bouchent], ['bati.signalement.foyer-sans-conduit', froids]] as const)
+    .flatMap(([cle, ids]) => ids.map((id) => ({ decor: id, dit: t(cle, { meuble: nom(id) }) })));
+}

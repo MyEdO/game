@@ -1,6 +1,6 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
- * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
+ * banc) : les hooks `onGainCondition` et `onEtatPsychologique` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
  * (#5474), le lecteur de l'élan en selle (#6388), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
@@ -9,32 +9,53 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import {
+  poserLaReactionPsychologique,
+  setConditionGainedHook,
+  finDEffet,
+  removeActiveEffects,
+  setWoundsLostHook,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLeLecteurDElanEnSelle } from '../engine/elan';
+import { poserLeLecteurDElanEnSelle, poserLeLecteurDElanGarde } from '../engine/elan';
+import { avantagesGardes } from '../engine/combatFeatures/dispatch';
+import { campOf } from '../engine/relations';
+import { alliesAuContactParmi } from './combat/surnombre';
 import { elanEnSelle } from './mount';
 import {
   avecSource,
+  deModifie,
   poserLaLectureDuPorteur,
   poserLObservateurDesJets,
   poserLeModulateurDesJets,
   type JetDeTest,
   type Cible,
   type ModulateurDesJets,
+  type OrigineDuJet,
 } from '../engine/tests';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur } from './monde/combatants';
+import {
+  ecrireActeur,
+  inBattleId,
+  porteurParId,
+} from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { batailleEntreJoueurs } from './sieges';
+import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
+import {
+  handleConditionGained,
+  jouerLEtatPsychologique,
+  handleWoundsLost,
+} from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
@@ -50,20 +71,36 @@ export interface Branchement {
 
 let branche: Branchement | null = null;
 
-/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. */
+/** Les Avantages que `c` garde de ceux que `auteur`, un ennemi, lui fait perdre au contact d'un allié actif du même rang
+ *  (`avantagesGardes`). LDB 10 l.279 */
+function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get>, c: Combatant, auteur: string): number {
+  const ennemi = inBattleId(battle, auteur);
+  if (!battle || !ennemi || campOf(ennemi) === campOf(c)) return 0;
+  const gardes = avantagesGardes(c, cat);
+  return gardes && alliesAuContactParmi(scene, battle.combatants, c, cat).some((a) => avantagesGardes(a, cat)) ? gardes : 0;
+}
+
+/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. Chaque nom se dit tel que le groupe le connaît (`nomEnVue`) ; dans la
+ *  bataille de plusieurs joueurs, tel qu'il est, que chaque siège reçoit par ses yeux (`partieVueDuSiege`, MyEdO/game#6358). */
 export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   if (branche) throw new Error('[noyau] jeu déjà branché : `debrancherLeJeu` avant une seconde pose');
   branche = b;
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
-  setWoundsLostHook((c, perdues) => {
+  poserLaReactionPsychologique((c, type) => jouerLEtatPsychologique(get, set, c, type));
+  setWoundsLostHook((c, perdues, types) => {
     interrompreParUnePerte(get, set, c);
-    handleWoundsLost(get, set, c, perdues);
+    handleWoundsLost(get, set, c, perdues, types);
   });
-  poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeur((id) => {
+    const s = get();
+    const c = s.net.mode === 'hote' && batailleEntreJoueurs(s) ? inBattleId(s.battle, id) : undefined;
+    return c ? nomObserve(c) : nomEnVue(s, id);
+  });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
+  poserLeLecteurDElanGarde((c, auteur) => avantagesGardesAuRang(get(), c, auteur));
   poserLeLecteurDElanEnSelle((c) => (c.mountId || c.riderId ? elanEnSelle(get().battle, c, get().catalogue) : undefined));
   poserLObservateurDesJets((jet, r, origine) => {
     if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
@@ -71,36 +108,45 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
     bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
-  poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
+  poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
  *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
- *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+ *  ne tient y engage ses usages de séance (`usageDeLIA`). Un Test forcé sans dé (`forcee`) ne prend que ses effets d'un seul
+ *  Test. CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: Cible, { relance, forcee }: OrigineDuJet): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
+  if (!relance && jet.porteur !== null) quitterLesEntames(get, set, jet.porteur);
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
+  if (forcee) {
+    if (c) entamer(get, set, c, apportsDuPorteur(s, { ...jet, teste }, c, cible).prochains);
+    return undefined;
+  }
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
-  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
-  const { cible: cibleM, q, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
+  const { cible: cibleM, q, dr, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
+  if (c && !relance) entamer(get, set, c, prochains);
+  if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };
+  const roll = deModifie(lance, de);
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
-  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
-  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) {
+  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
+  if (!m) return cibleM === cible && roll === lance ? undefined : { roll, dr: 0, solde: 0, ...changee };
+  for (const porteurDuJeton of new Set(m.consommes.map(({ porteur }) => porteur))) {
+    const { id, activeEffects } = porteurDuJeton;
+    const siens = new Set(m.consommes.filter(({ porteur }) => porteur === porteurDuJeton).map(({ effet }) => (activeEffects ?? []).indexOf(effet)));
     let dit: Applique = [];
-    set(ecrireActeur(get(), c.id, (x) => {
+    set(ecrireActeur(get(), id, (x) => {
       const porteur = structuredClone(x);
       const effets = porteur.activeEffects ?? [];
       const portes: Applique = [];
-      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
+      const echus = removeActiveEffects(porteur, (e) => siens.has(effets.indexOf(e)), portes, s.catalogue);
       dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
       return porteur;
     }));
@@ -109,16 +155,34 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
 }
 
+/** Réécrit les effets actifs du porteur `id`, chacun par `f` à son rang. */
+const reecrireLesEffets = (get: Get, set: Set, id: string, f: (e: ActiveEffect, i: number) => ActiveEffect[]): void =>
+  set(ecrireActeur(get(), id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).flatMap(f) })));
+
+/** Au Test neuf du porteur `id`, les effets qu'un Test d'avant a entamés le quittent. VDM 05 l.435, l.486 */
+function quitterLesEntames(get: Get, set: Set, id: string): void {
+  if (porteurParId(get(), id)?.activeEffects?.some((e) => e.reverseToken?.entame)) reecrireLesEffets(get, set, id, (e) => (e.reverseToken?.entame ? [] : [e]));
+}
+
+/** Les effets que le Test du porteur `c` prend, `pris`, s'entament : son DR et ses relances les lisent (`lireLePorteur`).
+ *  VDM 05 l.435, l.486 */
+function entamer(get: Get, set: Set, c: Combatant, pris: readonly ActiveEffect[]): void {
+  const rangs = new Set(pris.map((e) => (c.activeEffects ?? []).indexOf(e)));
+  if (pris.length) reecrireLesEffets(get, set, c.id, (e, i) => [rangs.has(i) && e.reverseToken ? { ...e, reverseToken: { ...e.reverseToken, entame: true } } : e]);
+}
+
 /** Retire ce que `brancherLeJeu` a posé. */
 export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  poserLaReactionPsychologique(undefined);
   setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLeLecteurDElanEnSelle(undefined);
+  poserLeLecteurDElanGarde(undefined);
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);

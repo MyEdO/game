@@ -58,21 +58,23 @@ import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { trouveDans } from '../engine/milieux';
+import { saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
-  marqueDeLaSorte,
-  marquesActives,
-  tenuALOeuvre,
+  estUneAgglomeration,
   niveauEnVue,
   richesseEcrite,
   tailleEcrite,
   type VueDuRavitaillement,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
 } from '../engine/croissances';
-import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
@@ -83,7 +85,8 @@ export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
 
-export interface CaleSecheFluviale {
+/** Qui répare une coque au lieu, et ce qu'il fournit au groupe qui la répare. MSRC 7 l.109-111 */
+export interface InstallationsDuLieu {
   constructeur?: ChampsDAmarrage['constructeurDeBateaux'];
   materiauxPourLeGroupe?: ChampsDAmarrage['materiauxCaleSeche'];
 }
@@ -120,6 +123,8 @@ export interface MapPlace extends ChampsDAmarrage {
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
+  /** Le droit que la ville lève à ses portes (`peagesDuTrajet`). EDOC 05 l.240 */
+  octroi?: z.output<typeof mapPlaceSchema>['octroi'];
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
    *  gardent leur propre champ riche (`port`/`market`) et `placeServices` les compose avec ceux-ci en
@@ -449,9 +454,24 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
+/** Le lieu `place` atteint-il sous `ctx`, à sa Taille en jeu, la colonne `seuil` (`colonneDeLaTaille`) ? LDB 59 l.25-34 */
+export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Settlement, cat: Catalogue): boolean {
+  const taille = tailleDuLieu(place, ctx);
+  const rang = (colonne: Settlement) => settlementSchema.options.indexOf(colonne);
+  return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
+}
+
+/** Le lieu `place` est-il sous `ctx` au moins une ville, et commerce-t-il ? EDOC 07 l.355 */
+export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
+  commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
+
 /** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
- *  paliers atteints de sa croissance. SEUL lecteur de la Richesse jouée d'un lieu. */
-export const richesseDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+ *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
+export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
+  const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+  const perdue = ctx.monde?.pays(place.id).richesse ?? 0;
+  return enPaix === undefined || perdue === 0 ? enPaix : Math.max(Math.min(enPaix, 1), enPaix - perdue);
+}
 
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
  *  `taille` du lieu où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute
@@ -612,14 +632,43 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
   return lignee(carte, region).some((r) => r.nouveauMonde);
 }
 
-/** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
+/** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
-export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
-  const id = lignee(carte, regionDe(carte, { route })).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
+export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
-    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), route, 'profil de voyage par défaut')
+    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')
     : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
 }
+
+/** Le profil de voyage de la route `route` (`profilDeVoyageOu`). */
+export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
+  profilDeVoyageOu(carte, { route }, cat);
+
+/** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
+ *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
+  const milieux = milieuxDe(worldMap, regionDe(worldMap, { route }));
+  return saisonDuProfil(gameTime, profilDeVoyageDeLaRoute(worldMap, route, cat), (m) => trouveDans(milieux, [m], cat), cat);
+}
+
+/** Le profil de voyage où se tient la compagnie `compagnie` : en route, ou à un lieu à explorer (`MapPlace.site`) ; aucun
+ *  ailleurs. Lustria 83 l.66 ; LSS 36 l.9 */
+export function profilDeVoyageIci(
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+): EntreeDuDataset<'profilsDeVoyage'> | undefined {
+  const ou = ouSeTient(s, compagnie);
+  if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return undefined;
+  return profilDeVoyageOu(s.worldMap, ou, cat);
+}
+
+/** La route `route` se marche-t-elle sans Étape (`MapRoute.etapes` à 0) : ni Météo, ni Activité, ni Rencontre d'Étape. */
+export const routeSansEtape = (carte: WorldMap | null | undefined, route: string): boolean =>
+  carte?.routes.find((r) => r.id === route)?.etapes === 0;
+
+/** L'Étape du trajet sur la route `route` résume-t-elle ses journées (`journeesResumees`) ? Lustria 83 l.17 */
+export const etapeResumee = (carte: WorldMap | null | undefined, route: string, cat: Catalogue): boolean =>
+  !routeSansEtape(carte, route) && !!profilDeVoyageDeLaRoute(carte, route, cat).journeesResumees;
 
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
@@ -645,8 +694,13 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
   return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
 }
 
+/** Le lieu `lieu` de la carte `carte` est-il habité : une agglomération (`estUneAgglomeration`), ou un quartier de ville
+ *  (`enVille`). LDB 57 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
+export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
+  estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
+
 /** MSRC 7 l.109-111 */
-export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
+export function caleSecheDuLieu(lieu: MapPlace | undefined): InstallationsDuLieu | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;
   return { constructeur: lieu.constructeurDeBateaux, materiauxPourLeGroupe: lieu.materiauxCaleSeche };
 }
@@ -671,6 +725,9 @@ export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel,
  *  panneau dédié ; `autre` = service de catalogue générique (temple/forgeron/guilde…). */
 export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
 
+/** Une offre d'un service résolu, que le seul héros `preneur` prend quand il est dit. */
+export type OffreOfferte = OffreDEtablissement & { preneur?: string };
+
 /** Le tronc d'un service résolu (`ResolvedPlaceService`). `port` et `market` pointent la donnée d'auteur du nœud ; le
  *  profil que le moteur en reçoit se compose en jeu (`portDuLieu`, `marcheDuLieu`). */
 interface ServiceResolu {
@@ -694,7 +751,7 @@ interface ServiceResolu {
   merchantArchetype?: string;
   /** Ce que le service offre au groupe : les offres de son type (catalogue `lieux-services.json`) puis les siennes, la
    *  sienne remplaçant celle du type sous le même id (`offresDuService`). */
-  offres: readonly OffreDEtablissement[];
+  offres: readonly OffreOfferte[];
   /** L'accès réservé de l'établissement déclaré (`PlaceService`), référencé ; absent : toujours ouvert. */
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
@@ -758,11 +815,14 @@ export function sceneAubergeOffer(scene?: Scene): ReturnType<typeof reposDeLaSce
  *  `lieux-services.json` de `IdsParEspace`. */
 export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge' } as const satisfies Record<string, IdsParEspace['lieux-services.json']>;
 
+/** Les offres que décline une offre `parCible` (`offresParCible`, `noyau/cibleDesignee.ts`). */
+type DeclinaisonParCible = (offre: OffreDEtablissement) => OffreOfferte[];
+
 /** Les offres d'un service : celles de son type `duType`, puis les siennes `siennes`, la sienne remplaçant celle du type
- *  sous le même id. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
-function offresDuService(duType: readonly OffreDEtablissement[] = [], siennes: readonly OffreDEtablissement[] = []): OffreDEtablissement[] {
+ *  sous le même id, chacune à `parCible` déclinée par `parCible`, sans lui passée. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+function offresDuService(parCible: DeclinaisonParCible | undefined, duType: readonly OffreDEtablissement[] = [], siennes: readonly OffreDEtablissement[] = []): OffreOfferte[] {
   const ids = new Set(siennes.map((o) => o.id));
-  return [...duType.filter((o) => !ids.has(o.id)), ...siennes];
+  return [...duType.filter((o) => !ids.has(o.id)), ...siennes].flatMap((o) => (o.parCible ? parCible?.(o) ?? [] : [o]));
 }
 
 /** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
@@ -814,18 +874,19 @@ export const OFFRE_QUI_MET_AU_TRAVAIL = 'mettre-au-travail';
  * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port, marché, offre de repos) ; il n'en est jamais
  * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
- * `vue.affiches` : les primes du lieu, offertes par ses établissements qui les affichent (`offresDesMandats`).
+ * `vue.affiches` : les primes du lieu, offertes par ses établissements qui les affichent (`offresDesMandats`) ;
+ * `vue.parCible` : ce qui décline leurs offres à `parCible`.
  */
-export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> & { affiches?: () => readonly OffreDEtablissement[] } = {}): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> & { affiches?: () => readonly OffreDEtablissement[]; parCible?: DeclinaisonParCible } = {}): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   if (place.market) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
+    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   for (const s of place.services ?? []) {
     const entree = entreeDeLaCollection(defs, s.kind.id, cat);
@@ -841,7 +902,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
+      offres: [...offresDuService(vue.parCible, def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -858,7 +919,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     if (repos) {
       const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');
       const rest: ReposDeLEtablissement = { ...repos, couchages: repos.couchages ?? def.couchages ?? [] };
-      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
+      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
     }
   }
   return out;
@@ -913,8 +974,9 @@ export function routesEtat(
 /** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
  *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
- *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée. `ctx` absent : aucune
- *  évaluation, tous les lieux sont rendus. EDOC 08 l.163 ; MyEdO/game#7023 */
+ *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée ; ou qu'une rumeur le lui fait
+ *  connaître (`ConditionCtx.compagnie.lieuxDits`). `ctx` absent : aucune évaluation, tous les lieux sont rendus.
+ *  EDOC 08 l.163 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
@@ -922,7 +984,7 @@ export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
     regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
   }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>
-    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p),
+    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p) || ctx.compagnie?.lieuxDits.includes(p.id),
   );
 }
 

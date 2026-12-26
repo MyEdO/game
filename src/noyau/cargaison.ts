@@ -31,7 +31,7 @@ import {
   vendreALaHalle,
   type LandOffer,
 } from './landMarketFlow';
-import { bulkCarriers, primaryCargoCarrier } from './carriers';
+import { bulkCarriers, primaryCargoCarrier, vueDuMarche } from './carriers';
 import { prixDeCargaisonLocale } from './negoceDeCargaison';
 import { partialSurchargePct } from '../engine/landCargo';
 import { buySellerDR } from '../engine/seaVoyage';
@@ -47,7 +47,7 @@ import { garanti } from '../lib/garanti';
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
- *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.70-75), le refus, les DR que le vendeur ajoute à son
+ *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.72-77), le refus, les DR que le vendeur ajoute à son
  *  Marchandage (MDG 15 l.335-341). */
 export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 
@@ -110,7 +110,7 @@ const PORT: FormuleDeMarche = {
 };
 const HALLE: FormuleDeMarche = {
   offres: (s) => s.landMarket?.offers ?? [],
-  porteurs: bulkCarriers,
+  porteurs: (s, cat) => bulkCarriers(vueDuMarche(s), cat),
   devis: (s, porteurId, offreId, enc, cat) => {
     const d = devisDAchatDeCargaison(s, porteurId, offreId, enc, cat);
     return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false,
@@ -141,7 +141,7 @@ export const offresDeCargaison = (s: Pick<Jeu, 'port' | 'landMarket'>): readonly
 /** Les porteurs qui chargent un achat au marché `formule`, le porteur de défaut d'abord (`primaryCargoCarrier`). */
 export function porteursDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const chargeurs = formule.porteurs(s, cat);
-  const defaut = primaryCargoCarrier(s, cat);
+  const defaut = primaryCargoCarrier(vueDuMarche(s), cat);
   return [...chargeurs.filter((c) => c.id === defaut?.id), ...chargeurs.filter((c) => c.id !== defaut?.id)];
 }
 

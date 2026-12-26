@@ -126,6 +126,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   metiers: 'specSrc.metier',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
+  runes: 'specSrc.rune',
+  runesMajeures: 'specSrc.runeMajeure',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
@@ -166,7 +168,9 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
+    const indice = 'value' in t && typeof t.value === 'number' ? t.value : 0;
     for (const brut of def?.passive ?? []) {
+      if ('indiceMin' in brut && indice < (brut.indiceMin ?? 0)) continue;
       const op = selonLArg(brut, t, cat);
       if (op) out.push({ op, kind: 'intrinseque', src });
     }
@@ -411,11 +415,6 @@ export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = ca
   return traitCapability(traits, 'coldBlooded', cat);
 }
 
-/** Les États dont un Trait du porteur diffère le premier retrait après chaque gain (`premierRetraitDiffere`). CRB 115 l.62 */
-export function retraitsDifferes(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (c.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.premierRetraitDiffere ?? []);
-}
-
 /** Stupide (LDB 85 l.335). */
 export function isStupid(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'stupid', cat);
@@ -480,7 +479,7 @@ export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue 
   return traitCapability(traits, 'climbFullSpeed', cat);
 }
 
-/** Rampant (MSRC 15 l.171) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
+/** Rampant (MSRC 15 l.182) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
  *  en GameOp → drapeau `capabilities.noRun`, interrogé par `runMultiplier` et `refusSansCourse` (noyau). */
 export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);

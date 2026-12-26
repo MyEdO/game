@@ -6,7 +6,8 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { talentDamageReduction } from './combatFeatures/dispatch';
+import { isPrayerFamily } from './combatFeatures/types';
+import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -30,16 +31,38 @@ export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: C
   ];
 }
 
-/** Ce que `c` retranche des Dégâts de toute attaque subie : Robuste et ses atténuations de mode `degats`. LDB 10 l.1043 ;
- *  ADE II 04 l.483 */
-export const reductionDesDegats = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
-  attenuationsSubies(c, 'degats', cat).reduce((s, { op }) => s + op.amount, talentDamageReduction(c, cat));
+/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, et s'il vient de loin ou d'un Sort (hors Prière). */
+export interface SourceDeDegats { types: readonly string[]; distanceOuSort: boolean }
+
+/** Le Sort `sort` est-il un Sort, non une Prière ? DPG 34 l.149 */
+export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean => {
+  const fiche = entreeDe('spells', sort, cat);
+  return !!fiche && !isPrayerFamily(fiche.family);
+};
+
+/** Ces atténuations de mode `degats` jouent contre `source` ; `designees` : les seules qui visent un Type ou une provenance. */
+const contre = (c: Combatant, source: SourceDeDegats, designees: boolean, cat: Catalogue): Attenuation<'degats'>[] =>
+  attenuationsSubies(c, 'degats', cat).filter(({ op }) => (!op.contre || source.distanceOuSort) && (!op.typeDeDegats || source.types.includes(op.typeDeDegats.id))
+    && (!designees || !!op.contre || !!op.typeDeDegats));
+
+/** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
+ *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1043 ;
+ *  ADE II 04 l.483 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
+export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
+  const jouent = contre(c, source, horsAttaque, cat);
+  const reste = jouent.reduce((n, { op }) => n - op.amount, degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
+  return { degats: reste, sansBlessure: reste <= 0 && jouent.some(({ op }) => op.coupNulSansBlessure) };
+}
 
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
- *  l'auteur, arrondies au supérieur. ADE II 04 l.468 */
-export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, blessures: number, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!auteur || auteur.id === c.id) return blessures;
+ *  l'auteur, arrondies au supérieur, puis bornées à son plafond ; un Miracle `sort` qui blesse en inflige
+ *  `blessuresDeMiracle` de plus. ADE II 04 l.468 ; DPG 34 l.173 ; CRB 021 l.316 */
+export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, nues: number, cat: Catalogue = catalogueDuProcessus(), sort?: string): number {
+  const plafond = Math.min(...attenuationsSubies(c, 'plafond', cat).map(({ op }) => op.blessures));
+  if (!auteur || auteur.id === c.id) return Math.min(plafond, nues);
+  const deMiracle = nues > 0 && entreeDe('spells', sort, cat)?.family === 'invocation';
+  const blessures = deMiracle ? featuresOf(auteur, cat).reduce((n, { def, ctx }) => n + (def.blessuresDeMiracle ?? 0) * ctx.level, nues) : nues;
   const par = attenuationsSubies(c, 'diviser', cat)
     .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);
-  return Math.ceil(blessures / par);
+  return Math.min(plafond, Math.ceil(blessures / par));
 }

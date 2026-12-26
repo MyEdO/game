@@ -1,6 +1,6 @@
 /**
  * GOUVERNER UNE VILLE EN ZONES (MyEdO/game#7769) : les services, les textes et les gestes que `zonesDeLaVille` donne au gabarit `commerce`,
- * au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 04 l.303 ; EDOC 05 l.238-240
+ * au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 04 l.327 ; EDOC 05 l.238-240
  */
 import { describe, expect, it } from 'vitest';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
@@ -51,11 +51,11 @@ describe('la ville à gouverner en zones', () => {
     expect(dits(service(zones({ caisse: 0 }), 'affaires').page!.elements)).toContain('Rien à trancher en ce moment.');
   });
 
-  it('les voix : la décision, ce qu’il en faut, ou le seigneur qui décide ; deux façons de peser', () => {
+  it('les voix : la décision, ce qu’il en faut, ou le seigneur qui décide ; les façons de peser', () => {
     const tete = (g: Gouvernement) => dit(service(zones(ELU, { service: 'voix', sujet: { choisi: 'affaire/regler-le-guet', voie: 'moins-d-hommes' } }, { g }), 'voix').elements[0]);
     expect(tete(CONSEIL)).toBe('Moins d’hommes au Guet : Le Guet, Voix pour 3 / 4, Il en faut 3');
     expect(tete({ ...CONSEIL, seigneur: { label: 'Le Baronnet' } })).toContain('Décide Le Baronnet');
-    expect(voies(service(zones(ELU, { service: 'voix' }), 'voix')).map((b) => b.libelle)).toEqual(['Convaincre', 'Faire pression']);
+    expect(voies(service(zones(ELU, { service: 'voix' }), 'voix')).map((b) => b.libelle)).toEqual(['Convaincre', 'Faire pression', 'Soudoyer', 'Mentir', 'Parler à tout le conseil']);
   });
 
   it('les charges : le siège tenu, l’exigence, et qui se présente ; en élection, ses voix pour et contre', () => {

@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType,
 import { aireOrientee, coupeSelonLEcart, resteSansConvexes, type SommetAAttributs } from '../../src/geometry/contour';
 import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
 import type { AltitudeDeLaScene, SolBati } from '../../src/noyau/index';
+import { sommetAPlat } from './monde';
 
 /** Le côté (m) d'une cellule d'index. */
 const CELLULE_M = 8;
@@ -19,8 +20,9 @@ const part = (p: Polygone, ecart: (s: SommetAAttributs) => number): readonly [Po
   return [garde, reste];
 };
 const etendue = (p: Polygone, axe: 0 | 1) => {
-  const v = p.map((s) => s[axe]);
-  return [Math.min(...v), Math.max(...v)] as const;
+  let debut = Infinity, fin = -Infinity;
+  for (const s of p) { debut = Math.min(debut, s[axe]); fin = Math.max(fin, s[axe]); }
+  return [debut, fin] as const;
 };
 /** Le polygone CONVEXE `p` en tranches d'un mètre le long de `axe`, chacune avec son rang. */
 function* tranches(p: Polygone, axe: 0 | 1): Generator<readonly [rang: number, tranche: Polygone]> {
@@ -89,10 +91,12 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     .map((sols) => indexDeBoites(triangles(sols).map((t) => [boiteDe(t.convexe), t] as const), CELLULE_M));
 
   const positions: number[] = [], normales: number[] = [], attributs = noms.map((): number[] => []);
-  const tailles = noms.map((nom) => source.getAttribute(nom).itemSize);
+  const lus = noms.map((nom) => source.getAttribute(nom)), tailles = lus.map((a) => a.itemSize);
   const emettre = (p: Polygone, y: number, pose: (s: SommetAAttributs) => Pose) => {
-    for (let k = 2; k < p.length; k++) for (const s of [p[0], p[k - 1], p[k]]) {
-      const [h, nx, ny, nz] = pose(s);
+    if (p.length < 3) return;
+    const poses = p.map(pose);
+    for (let k = 2; k < p.length; k++) for (const n of [0, k - 1, k]) {
+      const s = p[n], [h, nx, ny, nz] = poses[n];
       positions.push(s[0], y + h, s[1]);
       normales.push(nx, ny, nz);
       let rang = 2;
@@ -104,7 +108,7 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     const a = noeud(i, j), b = axe ? noeud(i, j + 1) : noeud(i + 1, j), c = noeud(i + 1, j + 1);
     const pose = (s: SommetAAttributs): Pose => {
       const u = axe ? s[1] - j : s[0] - i, v = axe ? s[0] - i : s[1] - j;
-      return [0, 1, 2, 3].map((k) => a[k] + u * (b[k] - a[k]) + v * (c[k] - b[k])) as unknown as Pose;
+      return [a[0] + u * (b[0] - a[0]) + v * (c[0] - b[0]), a[1] + u * (b[1] - a[1]) + v * (c[1] - b[1]), a[2] + u * (b[2] - a[2]) + v * (c[2] - b[2]), a[3] + u * (b[3] - a[3]) + v * (c[3] - b[3])];
     };
     const [x0, x1] = etendue(p, 0), [z0, z1] = etendue(p, 1);
     let restes = [p];
@@ -127,10 +131,7 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
   };
 
   const groupes: { start: number; count: number; materialIndex?: number }[] = [];
-  const sommet = (i: number) => [position.getX(i), position.getZ(i), ...noms.flatMap((nom) => {
-    const a = source.getAttribute(nom);
-    return Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k));
-  })];
+  const sommet = (i: number) => sommetAPlat(position, lus, i);
   for (const { start, count, materialIndex } of source.groups.length ? source.groups : [{ start: 0, count: position.count, materialIndex: 0 }]) {
     const debut = positions.length / 3;
     for (let i = start; i < start + count; i += 3) {

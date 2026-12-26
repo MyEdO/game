@@ -10,6 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { careers, carrieresAleatoires } from './index';
 import { tableDeCarrieres } from './schemas/defs/carrieres-aleatoires';
+import { bibliothequeDe, collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 type Colonne = (typeof carrieresAleatoires)[number];
 type Carriere = (typeof careers)[number];
@@ -46,8 +48,9 @@ const DOCUMENTS = carrieresAleatoires;
 const CARRIERES = careers;
 
 describe('portions du Tableau des Classes et Carrières aléatoires — remplacement d’une Classe (MDG 09 l.9)', () => {
-  it('chaque portion est d’une Classe, et remplace une étendue d’une seule autre Classe', () => {
-    expect(ecartsDeSens(DOCUMENTS, CARRIERES)).toEqual([]);
+  it.each(['4e', '5e'] as const)('sous le cœur %s, chaque portion est d’une Classe, et remplace une étendue d’une seule autre Classe', (coeur) => {
+    const documents = collectionDuCatalogue('carrieresAleatoires', composer(bibliothequeDe(catalogueDuBanc()), { regles: {}, coeur }));
+    expect(ecartsDeSens(documents, CARRIERES)).toEqual([]);
   });
 
   it('nomme une portion à deux Classes', () => {
@@ -99,9 +102,10 @@ const LIVRE: readonly [ref: string, carriere: string, bornes: Record<string, str
   ['NADJ 14 l.106', 'juriste', { gnome: '46-46' }],
   ['NADJ 14 l.107', 'erudit', { gnome: '47-48' }],
   ['NADJ 14 l.125', 'mineur', { gnome: '89-96' }],
+  ['NADJ 14 l.126', 'villageois', { gnome: '97-100' }],
 ];
 
-describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 09 l.13-98 ; NADJ 14 l.81-125)', () => {
+describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 09 l.13-98 ; NADJ 14 l.81-126)', () => {
   it.each(LIVRE)('%s — %s', (_ref, carriere, bornes) => {
     for (const [colonne, attendu] of Object.entries(bornes)) {
       const rangee = DOCUMENTS.find((d) => d.id === colonne)!.entries.find((r) => r.id === carriere);

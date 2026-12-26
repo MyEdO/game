@@ -5,7 +5,7 @@
  * teinte) résolvent le porteur ICI plutôt que de dupliquer la recherche party/possessions à chaque site.
  */
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types';
-import { tientSonSac, type Possession } from '../../engine/possession';
+import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, type Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
 import {
@@ -28,7 +28,8 @@ import {
   inBattleId,
   fichesDeLaCourse,
 } from './combatants';
-import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
+import { crewPosteOf } from './shipPostes';
+import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros, possessionLaOuEstLeGroupe } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { tableTotale } from '../../lib/tableTotale';
 
@@ -52,6 +53,39 @@ export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undef
   const porte = (items: readonly { uid: string }[] | undefined) => (items ?? []).some((i) => i.uid === uid);
   return [...(s.battle?.combatants ?? []), ...herosPlaces(s)].find((c) => porte(c.items))?.id
     ?? s.possessions.find((p) => porte(p.items))?.uid;
+}
+
+/** Les exemplaires de `h`, en propre : ce que porte son sac, et chacun de ses engins de siège présent là où est sa compagnie
+ *  (`possessionLaOuEstLeGroupe`). Lecture UNIQUE de ce qu'un ouvrage (réparation, gravure) peut viser. DPG 33 l.7 ;
+ *  MyEdO/game#7464 */
+export function exemplairesDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, h: Combatant): ItemInstance[] {
+  const place = placeDuHeros(s, h.id);
+  const compagnie = place && compagnieDeLaPlace(s, place);
+  const engins = compagnie === undefined ? [] : s.possessions.flatMap((p) =>
+    (p.nature === 'engin' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p, compagnie) ? [p.exemplaire] : []));
+  return [...(h.items ?? []), ...engins];
+}
+
+/** Le patch d'état où `ouvrer` a travaillé l'exemplaire `uid` du héros `heroId` (`exemplairesDuHeros`) : l'engin dans sa
+ *  possession, l'objet dans le sac, ses armes re-dérivées. MyEdO/game#7464 */
+export function ecrireLExemplaire(s: Pick<Jeu, 'party' | 'battle' | 'compagnies' | 'detenus' | 'possessions'>, heroId: string, uid: string, ouvrer: (it: ItemInstance) => void, cat: Catalogue) {
+  const travaille = (it: ItemInstance): ItemInstance => { const ouvre = structuredClone(it); ouvrer(ouvre); return ouvre; };
+  if (s.possessions.some((p) => p.nature === 'engin' && p.exemplaire.uid === uid)) {
+    return { possessions: s.possessions.map((p) => (p.nature === 'engin' && p.exemplaire.uid === uid ? { ...p, exemplaire: travaille(p.exemplaire) } : p)) };
+  }
+  return ecrireActeur(s, heroId, (h) => {
+    const c: Combatant = { ...structuredClone(h), items: h.items?.map((it) => (it.uid === uid ? travaille(it) : structuredClone(it))) };
+    recomputeLoadout(c, cat);
+    return c;
+  });
+}
+
+/** L'id de qui se sert de l'objet `uid` : son porteur (`porteurDeLObjet`), ou le combattant du Tour en cours quand il en sert la
+ *  pièce (`crewPosteOf`). DPG 34 l.431 */
+export function utilisateurDeLObjet(s: EtatDesPorteurs, uid: string): string | undefined {
+  const actif = s.battle?.order[s.battle.turn];
+  return porteurDeLObjet(s, uid)
+    ?? (actif !== undefined && crewPosteOf(actif, s.battle!.combatants)?.poste.item.uid === uid ? actif : undefined);
 }
 
 type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>;
@@ -115,24 +149,30 @@ function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], ca
 /** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), par
  *  `objetsEcrits` : une possession dans `possessions` ; un combattant par `ecrireActeur`, ses
  *  armes re-dérivées (`recomputeLoadout`) et la dotation de carrière de chaque objet reçu cochée
- *  (`cocherLesDotationsRecues`) ; une bête qui tient son sac (`tientSonSac`), jusqu'au report (`apresLeReport`), dans sa
- *  copie de la file, dont sa possession reprend les objets. #7465 */
+ *  (`cocherLesDotationsRecues`) ; une bête ou un serviteur de la file, jusqu'au report (`apresLeReport`), sur ce que lui rend sa copie
+ *  (`ecrireLeCorpsDeLaBete`) : sa copie n'y prend que ce qu'elle a sur elle (`objetsSurElle`), sa possession le tout et ses
+ *  sets d'armes. #6267 #7465 */
 export function ecrireLesPorteurs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>,
   ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
   cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> {
   const possessionDe = (id: string) => s.possessions.find((p) => p.uid === id);
-  const acteurs = Object.keys(ecritures).filter((id) => {
-    const p = possessionDe(id);
-    return !p || (tientSonSac(p, cat) && !apresLeReport(s) && inBattleId(s.battle, id));
-  });
+  const engagees = new Map(s.possessions.flatMap((p) => {
+    const copie = estVivante(p) && p.uid in ecritures && !apresLeReport(s) ? inBattleId(s.battle, p.uid) : undefined;
+    if (!estVivante(p) || !copie) return [];
+    const rendue = ecrireLeCorpsDeLaBete(p, copie, cat);
+    return [[p.uid, { ...rendue, items: objetsEcrits(rendue.items, ecritures[p.uid](structuredClone(rendue.items)), cat) }] as const];
+  }));
+  const acteurs = Object.keys(ecritures).filter((id) => !possessionDe(id) || engagees.has(id));
   const patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> = acteurs.length
     ? ecrireActeur(s, acteurs, (h) => {
       const c: Combatant = structuredClone(h);
       const avant = new Set((c.items ?? []).map((i) => i.uid));
-      const ecrits = ecritures[h.id](c.items ?? []);
-      c.items = objetsEcrits(h.items ?? [], ecrits, cat);
+      const bete = engagees.get(h.id);
+      const ecrits = bete ? structuredClone(objetsSurElle(bete, cat)) : ecritures[h.id](c.items ?? []);
+      if (bete && !ecrits.length && !avant.size) return h;
+      c.items = bete ? ecrits : objetsEcrits(h.items ?? [], ecrits, cat);
       recomputeLoadout(c, cat);
       cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)), cat);
       return c;
@@ -143,8 +183,10 @@ export function ecrireLesPorteurs(
     ...patch,
     possessions: s.possessions.map((p) => {
       if (!(p.uid in ecritures)) return p;
-      const copie = acteurs.includes(p.uid) ? inBattleId(patch.battle!, p.uid) : undefined;
-      return { ...structuredClone(p), items: copie ? structuredClone(copie.items ?? []) : objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) };
+      const bete = engagees.get(p.uid);
+      if (!bete || !estVivante(p)) return { ...structuredClone(p), items: objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) };
+      const { items, corps } = ecrireLeCorpsDeLaBete(bete, inBattleId(patch.battle!, p.uid)!, cat);
+      return { ...structuredClone(p), items, ...(corps?.loadouts ? { corps: { ...structuredClone(p.corps), loadouts: corps.loadouts, activeLoadoutId: corps.activeLoadoutId } } : {}) };
     }),
   };
 }

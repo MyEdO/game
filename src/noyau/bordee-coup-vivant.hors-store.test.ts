@@ -8,6 +8,7 @@ import { resolveVolley } from '../engine/volley';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ function bordee(cible: Combatant, graine: number): string[] {
     party: [artilleur('g1'), artilleur('g2')], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never,
   });
   const tirs = resolveVolley(ship, ship.postes!, 3, true, [artilleur('g1'), artilleur('g2')]);
-  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });
+  jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });
   draineCascade(banc.getState, 200, (e) => (e.kind === 'deDePiece' ? DE_DE_PIECE : undefined));
   return banc.getState().battle!.log.map((l) => texteRedige(l.entree)).filter((l) => l.includes(' touche Pirate'));
 }

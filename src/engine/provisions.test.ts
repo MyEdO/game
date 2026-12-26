@@ -6,13 +6,14 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import {
-  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest,
+  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, livreDe, type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
 import {
   dailyFoodUpkeep,
+  fourrageDeLEtape,
   rationsDuSac,
   rationsDeLaCale,
   isStarving,
@@ -24,9 +25,16 @@ import {
   thirstCharPenalties,
   feedFromMeal,
   lotPerime,
+  joursALaTable,
   mangerLaCale,
+  manquesDeVivres,
   vivrePerissable,
   donnerLesRations,
+  joursDeVivres,
+  entamerLesVivresAssures,
+  etapesAssurees,
+  noterLeRepas,
+  lassitudeDuJour,
 } from './provisions';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
@@ -68,7 +76,7 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
       vivre(SOUPE, 'Soupe du banc', { isRations: true, scurvyGuard: true }),
       vivre(BISCUITS, 'Biscuits du banc', { isRations: !biscuitsPerissables }),
     ],
-    'traits.json': [{ id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
+    'traits.json': [{ id: 'sans-faim', type: 'traits', label: 'Sans faim du banc', passive: [{ op: 'noHunger' }], source }, { id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
     'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
     'etats.json': [
       {
@@ -132,6 +140,29 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   });
 });
 
+describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
+  const [riche, pauvre] = [() => ({ ...hero({ rations: 5 }), id: 'riche' }), () => ({ ...hero(), id: 'pauvre' })];
+
+  it('le sac trop plein sert les autres d’abord : le manque ne compte que ce que nul ne porte', () => {
+    const table = [riche(), pauvre()];
+    expect([...manquesDeVivres(table, 2, catalogue)]).toEqual([]);
+    expect([...manquesDeVivres(table, 4, catalogue)].map(([h, n]) => [h.id, n])).toEqual([['pauvre', 3]]);
+    expect(joursALaTable(table, catalogue)).toBe(2);
+    expect(joursALaTable(table, catalogue, new Set(['riche'])), 'le riche nourri sans ration, son sac reste à la table').toBe(5);
+  });
+
+  it('un paquet de rations compte chacune de ses unités, et se mange unité par unité', () => {
+    const h = { ...hero(), items: [{ ...ration('paquet'), qty: 3 }] };
+    expect([rationCount(h), joursALaTable([h], catalogue)]).toEqual([3, 3]);
+    jourDeVivres(h, rationsDuSac(h), 30, makeRNG(1), catalogue);
+    expect(rationCount(h)).toBe(2);
+  });
+
+  it('nul vivant qui ait faim : la table tient sans fin', () => {
+    expect([joursALaTable([], catalogue), joursALaTable([{ ...pauvre(), dead: true }], catalogue)]).toEqual([Infinity, Infinity]);
+  });
+});
+
 describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () => {
   it('le corpus livré donne à la ration le libellé du livre (LDB 66 l.20)', () => {
     const stock = itemFromTrappingById(RATION, idsDeTest, undefined, undefined, catalogueDu({}));
@@ -145,6 +176,13 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(r.rationConsumed).toBe(true);
     expect(rationCount(c)).toBe(1);
     expect(isStarving(c)).toBe(false);
+  });
+
+  it('le fourrage de l’Étape nourrit chaque jour : ses rations d’abord, jamais celles du départ (Lustria 83 l.76)', () => {
+    const c = hero({ rations: 2 });
+    const [depart, fourrage] = c.items!.filter((i) => i.trappingId === RATION).map((i) => i.uid);
+    for (let jour = 0; jour < 3; jour++) expect(jourDeVivres(c, fourrageDeLEtape(c, [fourrage], catalogueDuProcessus()), 30, makeRNG(1), catalogue).ate).toBe(true);
+    expect(c.items!.map((i) => i.uid)).toEqual([depart]);
   });
 
   it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.751)', () => {
@@ -176,6 +214,16 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(r.rationConsumed).toBe(false); // rien à consommer (sustentation magique)
     expect(r.damage).toBe(0);
     expect(isStarving(c)).toBe(false); // compteurs de faim purgés
+  });
+
+  it('un porteur dont le passif d’un Trait porte `noHunger` ne connaît ni la Faim ni la Soif, et ses vivres ne s’entament pas (LDB 85 l.241 ; CRB 115 l.358)', () => {
+    const c = hero({ rations: 1, traits: [{ id: 'sans-faim' }] });
+    c.hunger = { days: 3, tests: 2, failures: 1 };
+    c.thirst = { days: 1, tests: 1, failures: 1 };
+    expect(joursDeVivres(c, catalogue)).toBe(Infinity);
+    expect(jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue)).toMatchObject({ ate: true, rationConsumed: false, damage: 0 });
+    expect(jourDEau(c, false, 30, fixed(95), catalogue)).toMatchObject({ drank: true, damage: 0 });
+    expect([rationCount(c), isDeprived(c)]).toEqual([1, false]);
   });
 
   it('sans nourriture : Test de Résistance tous les 2 jours seulement', () => {
@@ -607,6 +655,12 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(rationCount(ogre)).toBe(2);
   });
 
+  it('mangerLaCale dit le dernier jour à jeun quand aucune bouche ne mange, pas quand une seule mange (MDG 14 l.171, l.179)', () => {
+    const cale = lotsDeCale({ [FRAIS]: 4 }, 0);
+    expect(mangerLaCale(cale, 3, 2, 0, catalogue)).toMatchObject({ aJeun: false, manque: 2 });
+    expect(mangerLaCale(cale, 3, 3, 0, catalogue)).toMatchObject({ aJeun: true, manque: 5 });
+  });
+
   it('mangerLaCale rend le repas de chaque jour : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court', () => {
     const cale = lotsDeCale({ [FRAIS]: 4, [SOUPE]: 5, [BISCUITS]: 2 }, 0);
     expect(mangerLaCale(cale, 3, 4, 0, catalogue).repas).toEqual([FRAIS, undefined, SOUPE, undefined]);
@@ -630,5 +684,54 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, b)).toMatchObject({ repas: [undefined], manque: 1 });
     expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
+  });
+});
+
+describe('les vivres assurés d’une expédition (Lustria 88 l.62-68)', () => {
+  const assures = (id: string, etapes?: number): Combatant =>
+    ({ ...hero(), id, activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: { ...(etapes && { etapes }) } }] });
+
+  it('chaque porteur couvre les siennes, un mort aucune ; sans nombre d’Étapes, toutes', () => {
+    expect(etapesAssurees([assures('a', 3), assures('b', 3), { ...assures('c', 3), dead: true }])).toBe(6);
+    expect(etapesAssurees([assures('a', 3), assures('b')])).toBe(Infinity);
+    expect(etapesAssurees([hero()])).toBe(0);
+  });
+
+  it('chaque Étape en entame une, porteur après porteur, et le dernier effet part avec elle', () => {
+    const groupe = [assures('a', 1), assures('b', 2)];
+    const restes = [0, 1, 2, 3].map(() => {
+      entamerLesVivresAssures(groupe, [], catalogueDuProcessus());
+      return [etapesAssurees(groupe), groupe.map((h) => h.activeEffects!.length)];
+    });
+    expect(restes).toEqual([[2, [0, 1]], [1, [0, 1]], [0, [0, 0]], [0, [0, 0]]]);
+  });
+
+  it('sans nombre d’Étapes, aucune ne les entame', () => {
+    const groupe = [assures('a'), assures('b', 2)];
+    entamerLesVivresAssures(groupe, [], catalogueDuProcessus());
+    expect(groupe.map((h) => h.activeEffects![0].vivresAssures)).toEqual([{}, { etapes: 2 }]);
+  });
+});
+
+describe('la lassitude d’un vivre mangé seul (SYL 16 l.72)', () => {
+  const LASSITUDE = { apresJours: 3, chance: 20, maladie: { id: 'courante-galopante' as const } };
+  const cat = catalogueDeTest({ ...livreDe(catalogue), 'trappings.json': catalogue['trappings.json'].map((v) => (v.id === BISCUITS ? { ...v, lassitude: LASSITUDE } : v)) });
+  /** La lassitude de chacun des jours que nourrissent `repas`. */
+  const jourParJour = (repas: readonly Parameters<typeof noterLeRepas>[1][]) => {
+    const c = hero();
+    return repas.map((r) => { noterLeRepas(c, r, cat); return lassitudeDuJour(c, cat) !== undefined; });
+  };
+
+  it('menace au premier jour de trop, une fois', () => {
+    expect(jourParJour(Array(6).fill(BISCUITS))).toEqual([false, false, false, true, false, false]);
+  });
+
+  it('un autre repas remet le compte à zéro', () => {
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, FRAIS, BISCUITS, BISCUITS])).not.toContain(true);
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, 'repas', BISCUITS])).not.toContain(true);
+  });
+
+  it('un vivre sans lassitude ne menace jamais', () => {
+    expect(jourParJour(Array(6).fill(FRAIS))).not.toContain(true);
   });
 });

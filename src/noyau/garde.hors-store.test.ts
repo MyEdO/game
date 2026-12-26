@@ -21,7 +21,22 @@ import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { gardeDuLieu, refusDAffecter, type Affectation } from './garde';
-import { RESUMEES, SOLDAT, auLieu, faits, gardes, garnison, guet, noms, partie, sousLesFactionsDeTest, tenantEn, tour, veille } from '../bancDeLaGarde.testkit';
+import {
+  RESUMEES,
+  SOLDAT,
+  auLieu,
+  donnerLAssaut,
+  faits,
+  gardes,
+  garnison,
+  guet,
+  noms,
+  partie,
+  sousLesFactionsDeTest,
+  tenantEn,
+  tour,
+  veille,
+} from '../bancDeLaGarde.testkit';
 import { A, B, CONQUERANTS, D, E, LIEUX, REGLAGE, RECRUTEURS, jeu, jouerLesOps, ordonnerAuSiege, poser, poserSous } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();
@@ -83,7 +98,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
         precedent?.(jet, resultat, origine);
       });
       try {
-        tour(o, poserSous(o, 'Ligue', noms(12, 'l'), D, LIGUE, undefined));
+        (enceintes.length ? donnerLAssaut : tour)(o, poserSous(o, 'Ligue', noms(12, 'l'), D, LIGUE, undefined));
         expect(gardes(o), 'la garde est rentrée').toEqual([]);
         expect(faits(o, 'issue')).toHaveLength(1);
         const lue = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-23T00:00:00.000Z')), null);
@@ -156,7 +171,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       recus.push(auSiege(o, 'resoudreLeTour'));
       const ouverte = jouerLesGestesAttendus(o, recus, {}, () => null);
       expect(ouverte, 'la bataille tient la main').toEqual({ fenetre: 'batailleDeMasse' });
-      expect([s().tourDeCampagne!.rencontres.length, affaireEnAttente(s()), refusDeSauvegarde(s(), 0)]).toEqual([1, undefined, 'combat']);
+      expect([s().tourDeCampagne!.rencontres.length, affaireEnAttente(s()), refusDeSauvegarde(s())]).toEqual([1, undefined, 'combat']);
       const quitter = auSiege(o, 'fenetreFermer', ['batailleDeMasse']);
       expect(s().massBattle, 'elle ne se quitte qu’à son issue').not.toBeNull();
       expect(s().scene!.encounters.map((e) => [e.id, e.members?.length]), 'autant de soldats que de héros').toEqual([[expect.any(String), 2]]);
@@ -195,6 +210,19 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       expect(faits(o, 'levee').length, 'elle lève').toBeGreaterThan(0);
       expect(auLieu(o, A) + mobilises, 'nul homme ne naît ni ne se perd').toBe(5);
       expect(auLieu(o, A), 'il en reste au lieu').toBeGreaterThan(0);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('les renforts d’une même période prennent chacun leur homme à la garnison de leur lieu', () => {
+    const recruteurs = { ...RECRUTEURS, effectif: 3, renforts: 3, periode: MINUTES_PER_DAY, recrues: [...RECRUTEURS.recrues, ...RECRUTEURS.recrues] };
+    const o = partie({ [A]: garnison(5) }, { sous: { ...RESUMEES, profilsDeCompagnie: { ...RESUMEES.profilsDeCompagnie, recruteurs } } as never });
+    try {
+      const id = poserSous(o, 'Guilde', [], A, GUILDE, 'recruteurs');
+      o.partie.etat().avancerLeTemps(2 * recruteurs.periode);
+      expect(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map((m) => m.homme !== undefined)).toEqual([true, true, true]);
+      expect(auLieu(o, A)).toBe(2);
     } finally {
       o.partie.fermer();
     }

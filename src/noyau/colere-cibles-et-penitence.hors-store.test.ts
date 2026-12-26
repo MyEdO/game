@@ -193,10 +193,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     expect(gate(H, 'mouvement').ok).toBe(true);
     expect(gate(H, 'usage-objet').ok, 'Action gratuite, LDB 13 l.106').toBe(true);
 
-    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique');
+    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'priereImposee', qui: 'Prêtre', source: 'Effet' });
-    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON);
+    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON, null);
     expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
   });
 
@@ -216,7 +216,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     const proie = { ...structuredClone(E), kind: 'heros' as const, pos: { x: 2, y: 1 } };
     const sortDe = (id: string): CastableSpell => {
       const data = findSpellById(id)!;
-      return { id, data, cn: data.cn ?? 0, range: null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
+      return { id, data, range: null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
     };
     const base = { enemy: pretreIA, heroes: [proie], scene: emptyScene('scene-test', 8, 8), env: { blocked: new Set<string>() }, movement: 4 };
     const libre = chooseEnemyAction({ ...base, enemy: { ...pretreIA, activeEffects: [] }, manoeuvresSurSoiOffertes: [], spells: [] });

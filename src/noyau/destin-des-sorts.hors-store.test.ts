@@ -24,6 +24,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Domaine de fixture dont le rider aveugle toute victime d'un de ses Sorts. LDB 48 */
 const DOMAINE = idDeFixture('domain', 'domaine-du-destin');
@@ -91,7 +92,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
   it('H1 nie : ni Dégâts ni État ; H2 garde : Dégâts et État', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
-    applyCast(g, banc.setState, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT, INCANTATION, false);
+    applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT, INCANTATION, false);
     expect(g().pendingFateSave, 'la fenêtre de H1 tient la main').toMatchObject({ heroId: 'h1', source: 'avantLesDegats', suite: { mode: 'sort' } });
     expect(g().fateSaveQueue.map((p) => p.heroId), 'celle de H2 attend son rang').toEqual(['h2']);
     expect([etat(banc, 'h1'), etat(banc, 'h2')].map((e) => e.blessures), 'rien d’écrit avant les choix').toEqual([12, 12]);
@@ -108,7 +109,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
   it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.103', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
-    applyCast(g, banc.setState, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_OPPOSE, INCANTATION, false, undefined,
+    applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_OPPOSE, INCANTATION, false, undefined,
       { opposedOutcome: { h1: { resisted: false, margin: 2 }, h2: { resisted: true, margin: 0 } } });
     expect([g().pendingFateSave?.heroId, g().fateSaveQueue]).toEqual(['h1', []]);
     g().fenetreChoisir('destin', 'issue', 'eviter');
@@ -117,7 +118,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
 
   it('une cible immunisée au Domaine du sort n’a pas de fenêtre : VDM 13 l.24', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3, { traits: [{ id: IMMUNISE }] as Combatant['traits'] })]);
-    applyCast(banc.getState, banc.setState, mage, [vivant(banc, 'h1')], SORT_DU_DOMAINE, INCANTATION, false);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [vivant(banc, 'h1')], SORT_DU_DOMAINE, INCANTATION, false);
     expect(banc.getState().pendingFateSave).toBeNull();
     expect(etat(banc, 'h1')).toEqual({ blessures: 12, destin: 1, aveugle: false });
   });
@@ -125,7 +126,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
   it('le rider de Domaine ne frappe pas la cible niée, il frappe celle qui garde : LDB 48', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
-    applyCast(g, banc.setState, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_DU_DOMAINE, INCANTATION, false);
+    applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_DU_DOMAINE, INCANTATION, false);
     g().fenetreChoisir('destin', 'issue', 'eviter');
     g().fenetreChoisir('destin', 'issue', 'accepter');
     expect([etat(banc, 'h1'), etat(banc, 'h2')]).toEqual([{ blessures: 12, destin: 0, aveugle: false }, { blessures: 8, destin: 1, aveugle: true }]);
@@ -135,7 +136,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     const { banc, mage } = combat('5e', [heros('h1', 3, { wounds: { max: 12, current: 3 } as Combatant['wounds'] })]);
     setCadence('auto');
     try {
-      applyCast(banc.getState, banc.setState, mage, [vivant(banc, 'h1')], SORT, INCANTATION, false);
+      applyCast(banc.getState, banc.setState, PASSE, mage, [vivant(banc, 'h1')], SORT, INCANTATION, false);
       expect(banc.getState().pendingFateSave, 'chemin : la fenêtre ouverte').toMatchObject({ heroId: 'h1', suite: { mode: 'sort' } });
       banc.getState().reprendreLaCadence();
       banc.jusquA((s) => !s.pendingFateSave);
@@ -148,7 +149,7 @@ describe('cœur 5e : manœuvre de zone, une fenêtre par cible touchée : CRB 02
   it('Souffle sur deux héros : H1 nie, H2 garde', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 4)]);
     const g = banc.getState;
-    resolveManeuver(g, banc.setState, mage, SOUFFLE, 4, null, 0, vivant(banc, 'h1'));
+    resolveManeuver(g, banc.setState, PASSE, mage, SOUFFLE, 4, null, 0, vivant(banc, 'h1'));
     expect([g().pendingFateSave?.heroId, g().pendingFateSave?.source, g().fateSaveQueue.map((p) => p.heroId)]).toEqual(['h1', 'avantLesDegats', ['h2']]);
     g().fenetreChoisir('destin', 'issue', 'eviter');
     g().fenetreChoisir('destin', 'issue', 'accepter');
@@ -159,8 +160,8 @@ describe('cœur 5e : manœuvre de zone, une fenêtre par cible touchée : CRB 02
 describe('cœur 4e : LDB 17 l.29-32', () => {
   it('aucune fenêtre avant les effets d’un sort ni d’une manœuvre', () => {
     const { banc, mage } = combat('4e', [heros('h1', 3), heros('h2', 8)]);
-    applyCast(banc.getState, banc.setState, mage, [vivant(banc, 'h1')], SORT, INCANTATION, false);
-    resolveManeuver(banc.getState, banc.setState, mage, SOUFFLE, 4, null, 0, vivant(banc, 'h2'));
+    applyCast(banc.getState, banc.setState, PASSE, mage, [vivant(banc, 'h1')], SORT, INCANTATION, false);
+    resolveManeuver(banc.getState, banc.setState, PASSE, mage, SOUFFLE, 4, null, 0, vivant(banc, 'h2'));
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([etat(banc, 'h1'), etat(banc, 'h2').blessures]).toEqual([{ blessures: 8, destin: 1, aveugle: true }, 8]);
   });
@@ -169,7 +170,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     const { banc, mage } = combat('4e', [heros('h1', 3, { traits: [{ id: SAUVEGARDE, value: 1 }] as Combatant['traits'] })]);
     const cible = vivant(banc, 'h1');
     const mres = evaluateMissile(mage, cible, PROJECTILE_DU_DOMAINE, INCANTATION, undefined, 0, banc.getState().catalogue);
-    applyCast(banc.getState, banc.setState, mage, [cible], PROJECTILE_DU_DOMAINE, mres, true);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], PROJECTILE_DU_DOMAINE, mres, true);
     expect(draineCascade(banc.getState), 'chemin : le dé de sauvegarde tombe').toEqual(['sauvegarde']);
     expect(etat(banc, 'h1')).toEqual({ blessures: 12, destin: 1, aveugle: false });
   });

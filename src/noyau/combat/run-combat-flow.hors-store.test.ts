@@ -204,7 +204,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 
     // `jetValider('incantation')` valide l'hôte d'incantation par la sortie d'hôte (`sortirDeLHote`) : le curseur passe à
     // l'étape appendue, que la cascade JOUE. On reproduit ce seul pas d'orchestration (le test bypass `jetValider('incantation')`).
-    expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par CastModal, hors test)
+    expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par la fenêtre d'incantation, hors test)
     banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // = jetValider('incantation') : curseur sur l'étape appendue
 
     // Validation : la branche succès (−5) PUIS la continuation after (−7) s'appliquent.

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type CastableSpell } from './ai';
 import { emptyScene, Scene } from './scene';
 import { Combatant } from '../../engine/types';
-import type { SpellData } from '../../data';
+import { doctrines, type SpellData } from '../../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -14,7 +14,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
-  return { id: over.id ?? 'carreau', data, cn: 0, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
+  return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none', active: false };
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
@@ -67,6 +67,7 @@ describe('IA — une arme sans fourchette de portée ne vise que jusqu’à sa P
   const groupe = (id: string, champs: object = {}) => ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'distance', source: SOURCE, ...champs }) as const;
   const catalogue = catalogueDeTest({
     ...LIVRE_D_AMBIANCE,
+    'doctrines.json': doctrines,
     'reglesOptionnelles.json': REGLES_DU_COMBAT,
     'etats.json': ETATS_DU_COMBAT,
     'regles.json': [{ id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',

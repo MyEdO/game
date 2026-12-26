@@ -9,11 +9,12 @@ import { costPerEnc, harvestYield, rareteDeLaPiece } from '../engine/harvest';
 import { formatMoney } from '../engine/money';
 import { harvestProfileFor } from './recolteDeLaCreature';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { valeurDuCombattant } from './valeurDuCombattant';
 
 const cat = catalogueDuProcessus();
 const de = (id: string) => entreeDe('creatures', id, cat)!;
-const valeurDe = (id: string) => valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, undefined, cat), cat)!;
+const valeurDe = (id: string) => valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat), cat)!;
 
 describe('la récolte imprimée au livre', () => {
   // ZI 13 l.337
@@ -30,7 +31,7 @@ describe('la récolte imprimée au livre', () => {
     expect(imprimees.map((c) => harvestProfileFor(c.id, cat))).toEqual(imprimees.map((c) => ({ rarity: c.harvest!.rarity, danger: c.harvest!.danger })));
   });
 
-  // ZI 13 l.400
+  // ZI 13 l.401
   it('les pièces pourries d’un monstre Exotique gardent leur valeur, celles d’un Rare la perdent', () => {
     expect(formatMoney(harvestYield(harvestProfileFor('troll-des-rivieres', cat)!, 'grande', 0, 'pourri').total)).toBe('0 sc');
     expect(harvestYield(harvestProfileFor('dragon-de-la-foret', cat)!, 'enorme', 0, 'pourri').total.gold).toBeGreaterThan(0);

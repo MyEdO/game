@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hash32, hash32AuMillieme } from './hash';
+import { hash32, hash32AuMillieme, seedStream, tirerAuPoids } from './hash';
 
 describe('hash32AuMillieme (#3948)', () => {
   const base = [0.5, -1.25, 3, 0.001, 42.125];
@@ -31,5 +31,17 @@ describe('hash32AuMillieme (#3948)', () => {
   it('hache des octets comme des nombres', () => {
     expect(hash32AuMillieme(Uint8Array.from([0, 255, 0]))).toBe(hash32AuMillieme([0, 255, 0]));
     expect(hash32AuMillieme(Uint8Array.from([0, 255, 0]))).not.toBe(hash32AuMillieme(Uint8Array.from([0, 0, 255])));
+  });
+});
+
+describe('tirerAuPoids (MyEdO/game#5215)', () => {
+  const liste = [{ id: 'leger', poids: 1 }, { id: 'lourd', poids: 3 }];
+
+  it('chacun sur sa part du nombre tiré, un seul nombre par tirage', () => {
+    expect([0, 0.24, 0.25, 0.99].map((n) => tirerAuPoids(liste, () => n).id)).toEqual(['leger', 'leger', 'lourd', 'lourd']);
+    const [flux, temoin] = [seedStream(7), seedStream(7)];
+    tirerAuPoids(liste, flux);
+    temoin();
+    expect(flux()).toBe(temoin());
   });
 });

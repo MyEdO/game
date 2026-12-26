@@ -89,10 +89,12 @@
 //   compte une Activité de moins.
 // - `ouvrage` (`--scenario entre-deux-aventures`) : les dés d'Événement tombent ; dans l'onglet du forgeron,
 //   « Artisanat » choisi dans la liste de l'Activité, puis le deuxième ouvrage ouvert et l'Atout « Solide » dans les leurs,
-//   « Entreprendre » l'engage : l'ouvrage ne s'offre plus, l'Artisanat en cours se poursuit.
+//   « Entreprendre » l'engage : l'ouvrage ne s'offre plus, l'Artisanat en cours se poursuit ; dans l'onglet du graveur,
+//   « Graver une rune » montre ses objets et ses runes, la fermée avec sa raison, puis engage la gravure (#7464).
 // - `bataille` (`--scenario bataille-de-masse`) : l'interlude clos, la bataille montre ses armées et les Scènes du
-//   Round ; « Résoudre » ouvre le jet de la première Scène à postes, lancé à l'Entrée puis appliqué : la Scène se
-//   ferme ; le Test spectaculaire ouvre l'entre-deux-Rounds, « Round suivant » le Round 2.
+//   Round ; un héros posté à la première Scène à postes, « Résoudre » en ouvre le Test
+//   opposé, chaque jet lancé à l'Entrée puis validé : la Scène se ferme ; le Test spectaculaire ouvre
+//   l'entre-deux-Rounds, « Round suivant » le Round 2.
 // - `fiche` : la fenêtre du round à l'Entrée, puis le statbloc du premier héros ouvert par le bouton de son rang, la puce d'un de
 //   ses Talents pressée à son onglet ouvre son volet, dont le bouton ouvre le Compendium sur son entrée, l'atelier caché, et « Fermer » le cache sur la
 //   fiche ; puis le statbloc d'un ennemi de l'ordre du tour, donc en vue, dont la case montre le monde (`auMonde`), ouvert au clic droit sur elle, et la fiche fermée par son bouton « Fermer ».
@@ -465,15 +467,15 @@ const herosAFiche = (v) => [
   ...(v.projection.combat?.voisins.liste ?? []).filter((c) => c.camp === 'heros').map((c) => rangDe(v, c.id)),
 ].filter((carte) => carte && ficheDuHeros(carte))
 /** Le bouton `quoi` amené à l'écran dans une liste qui défile : la molette tournée d'un cran sur le premier bouton
- *  publié que retient `voisin`, un bouton de la même liste, attendu ailleurs à l'écran publié ou hors de lui, jusqu'à
+ *  publié que retient `voisin`, un bouton de la même liste, dans le sens `sens`, attendu ailleurs à l'écran publié ou hors de lui, jusqu'à
  *  ce que `quoi` paraisse. */
-async function amenerDansLaListe(quoi, voisin, liste) {
+async function amenerDansLaListe(quoi, voisin, liste, sens = 1) {
   for (let n = 0; n < CRANS; n++) {
     const { boutons } = await ecran()
     if (trouver(boutons, quoi)) return
     const ancre = boutons.find(voisin)
     assert.ok(ancre, `${liste} se montre ; boutons : ${boutons.map((x) => x.element ?? x.texte).join(' | ')}`)
-    await molette(session, { surface: 'canvas', x: ancre.x, y: ancre.y }, CRAN_DE_MOLETTE)
+    await molette(session, { surface: 'canvas', x: ancre.x, y: ancre.y }, sens * CRAN_DE_MOLETTE)
     const [, defile] = await attendreALEcran((e) => {
       const a = trouver(e.boutons, { element: ancre.element })
       return !a || a.x !== ancre.x || a.y !== ancre.y
@@ -1896,16 +1898,34 @@ async function parcoursRepit() {
   await capturer('3328-m1-3-repit-apres')
 }
 
+/** L'écart de deux rangées d'un choix en boutons, et le délai où la bulle du survol paraît. */
+const RANGEE_DE_VALEURS = 37
+const BULLE_MS = 1500
+/** Les dés d'Événement à l'Entrée, tout choix qu'ils ouvrent refusé, jusqu'à l'interlude. */
+async function entrerDansLInterlude() {
+  for (let v = await vue(), pas = 0; v.disposition !== 'interlude'; v = await vue(), pas++) {
+    assert.ok(pas < 12, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
+    if (zone(v, 'fenetre.gestes').some((b) => b.type === 'bouton' && b.focus)) {
+      await marquer()
+      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      await nouvelEcran()
+    } else {
+      await cliquerBouton('Non')
+      await attendreLaVue("v.zones['fenetre.gestes'].some((b) => b.type === 'bouton' && b.focus)")
+    }
+  }
+}
+
 async function parcoursOuvrage() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
-  for (let v = await vue(), pas = 0; v.disposition !== 'interlude'; v = await vue(), pas++) {
-    assert.ok(pas < 8, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
-    await marquer()
-    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-    await nouvelEcran()
-  }
+  await entrerDansLInterlude()
   await capturer('3328-o1-1-forgeron')
+  /** « Entreprendre » amené à l'écran dans l'onglet qui défile, puis cliqué. */
+  const entreprendre = async () => {
+    await amenerDansLaListe('Entreprendre', (b) => b.choix, "l'onglet du héros")
+    await cliquerBouton('Entreprendre')
+  }
   /** Les éléments de l'onglet du forgeron. */
   const durin = async () => zone(await vue(), 'fenetre.corps').find((e) => e.id === 'repit/durin').elements
   await choisirDansLaListe(undefined, 'Artisanat')
@@ -1913,46 +1933,74 @@ async function parcoursOuvrage() {
   const ouvrage = (await durin()).find((x) => x.id === 'ouvrage').valeurs.filter((v) => !v.refus)[1].libelle
   await choisirDansLaListe(undefined, ouvrage)
   await choisirDansLaListe(undefined, 'Solide')
-  await cliquerAmene('Entreprendre', 1)
+  await entreprendre()
   await attendreLaVue("!v.zones['fenetre.corps'].find((e) => e.id === 'repit/durin').elements.some((x) => x.id === 'ouvrage')")
   noter(`ouvrage engagé : ${ouvrage} ; l'Artisanat se poursuit : ${(await durin()).find((x) => x.id === 'pratiquer').refus ?? 'ouvert'}`)
   await capturer('3328-o1-3-ouvrage-engage')
+
+  /** Les éléments de l'onglet du graveur. */
+  const snorri = async () => zone(await vue(), 'fenetre.corps').find((e) => e.id === 'repit/snorri').elements
+  /** Le bouton fermé à `rangs` rangées du bouton ouvert `voisin`, survolé et capturé sous `nom`, sa raison en bulle. */
+  const montrerLaRaison = async (voisin, rangs, nom) => {
+    const { x, y } = trouver((await ecran()).boutons, voisin)
+    await geste(session, { surface: 'canvas', x, y: y + rangs * RANGEE_DE_VALEURS }, { qui: `le bouton fermé près de ${voisin}` }, (p, emettre) => emettre('souris', { type: 'mouseMoved', x: p.x, y: p.y }))
+    await sleep(BULLE_MS)
+    await capturer(nom)
+  }
+  const onglet = { onglet: zone(await vue(), 'fenetre.corps').find((e) => e.id === 'repit/snorri').nom }
+  await amenerDansLaListe(onglet, (b) => b.choix, "l'onglet du héros", -1)
+  await cliquerBouton(onglet)
+  await choisirDansLaListe(undefined, 'Graver une rune')
+  const fermee = async (axe, libelle) => (await snorri()).find((x) => x.id === axe).valeurs.find((v) => v.libelle === libelle).refus
+  assert.match(await fermee('objet', 'Hache naine'), /plus de 3 runes/, "l'objet plein dit sa raison")
+  await montrerLaRaison('Marteau nain', 1, '7464-1-objets')
+  await cliquerBouton('Marteau nain')
+  await attendreLaVue("v.zones['fenetre.corps'].find((e) => e.id === 'repit/snorri').elements.some((x) => x.id === 'ajouterLaQualite')")
+  const runes = (await snorri()).find((x) => x.id === 'ajouterLaQualite')
+  noter(`${runes.libelle} : ${runes.valeurs.map((v) => `${v.libelle}${v.refus ? ` (${v.refus})` : ''}`).join(' ; ')}`)
+  assert.match(await fermee('ajouterLaQualite', 'Rune de Pierre'), /ni sa forme ni sa matière/, 'la rune fermée dit sa raison')
+  await montrerLaRaison('Rune maîtresse de Bris', runes.valeurs.findIndex((v) => v.refus) - runes.valeurs.findIndex((v) => !v.refus), '7464-2-runes')
+  await cliquerBouton('Rune maîtresse de Bris')
+  await capturer('7464-3-composition')
+  await entreprendre()
+  await attendreLaVue("!v.zones['fenetre.corps'].find((e) => e.id === 'repit/snorri').elements.some((x) => x.id === 'ajouterLaQualite')")
+  noter(`gravure engagée : ${JSON.stringify((await snorri()).find((x) => x.id === 'chantier'))}`)
+  await capturer('7464-4-gravure-engagee')
 }
 
 async function parcoursBataille() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
-  for (let v = await vue(), pas = 0; v.disposition !== 'interlude'; v = await vue(), pas++) {
-    assert.ok(pas < 12, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
-    await marquer()
-    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-    await nouvelEcran()
-  }
+  await entrerDansLInterlude()
   await cliquerBouton('Clore l’interlude')
   await attendreLaVue("v.disposition === 'batailleDeMasse'")
   /** L'élément `id` du corps de la fenêtre. */
   const element = (v, id) => zone(v, 'fenetre.corps').find((e) => e.id === id)
+  /** Les Tests de `jeteurs`, dans l'ordre, lancés à l'Entrée puis validés. */
+  const jouerLesJets = async (...jeteurs) => {
+    for (const jeteur of jeteurs) {
+      assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test ${jeteur} tient la main`)
+      await marquer()
+      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      await nouvelEcran()
+      await cliquerBouton({ element: 'bouton/jetValider@cascade' })
+    }
+  }
   let v = await vue()
   noter(`bataille : ${element(v, 'bataille/round').texte} ; ${zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('scene/')).map((e) => e.nom).join(', ')}`)
   await capturer('3328-n1-1-bataille')
   const [scene] = zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('scene/') && e.elements.some((x) => x.id === 'postes'))
+  await cliquerBouton(scene.elements.find((x) => x.id === 'postes').valeurs[0].libelle)
+  await attendreLaVue(`!v.zones['fenetre.corps'].find((e) => e.id === '${scene.id}').elements.find((x) => x.id === 'engager').refus`)
   await cliquerBouton('Résoudre')
-  await attendreLaVue("v.disposition === 'activite'")
-  await marquer()
-  await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-  await nouvelEcran()
-  await cliquerBouton('Appliquer')
+  await attendreLaVue("v.disposition !== 'batailleDeMasse'")
+  await capturer('3328-n1-1b-scene')
+  await jouerLesJets('du héros posté', 'de l’armée ennemie')
   await attendreLaVue("v.disposition === 'batailleDeMasse'")
   v = await vue()
   assert.equal(element(v, scene.id).elements.find((x) => x.id === 'engager').refus, 'Cette Scène est déjà résolue.', `${scene.nom} se ferme`)
   await cliquerBouton('Test spectaculaire de Puissance')
-  for (const armee of ['alliée', 'ennemie']) {
-    assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test de Puissance de l’armée ${armee} tient la main`)
-    await marquer()
-    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-    await nouvelEcran()
-    await cliquerBouton('Appliquer')
-  }
+  await jouerLesJets('de l’armée alliée', 'de l’armée ennemie')
   await attendreLaVue("v.zones['fenetre.corps'].some((e) => e.libelle === 'Round suivant')")
   await capturer('3328-n1-2-entre-deux-rounds')
   await cliquerBouton('Round suivant')
@@ -2047,12 +2095,13 @@ async function ouvrirAuGroupe() {
   await waitFor(session, '!!globalThis.wfrpEcran?.cases && wfrpEcran.boutons.some((b) => b.element?.startsWith("bouton/recruter/"))', { timeoutMs: 120000, evaluerMs: FIL_DE_LA_PAGE_MS })
   return vue()
 }
-/** Le pré-tiré de rang `rang` de la zone `groupe.pretires` recruté à son bouton ; la vue d'après, son héros au groupe. */
+/** Le pré-tiré de rang `rang` de la zone `groupe.pretires` recruté à son bouton, les dés de sa bourse de départ joués ; la
+ *  vue d'après, son héros au groupe. */
 async function recruterLePretire(rang) {
   const v = await vue()
   const carte = zone(v, 'groupe.pretires')[rang]
   await cliquerBouton(bouton(boutonDeLEntite(v, 'groupe.pretires', carte.id, 'recruter')))
-  const apres = await vue()
+  const apres = await fermerLesFenetres()
   assert.equal(zone(apres, 'groupe.heros').at(-1).nom, carte.nom, `${carte.nom} recruté entre au groupe`)
   assert.ok(boutonDeLEntite(apres, 'groupe.pretires', carte.id, 'recruter').refus, `${carte.nom} au groupe ne se recrute plus`)
   return apres

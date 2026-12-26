@@ -54,6 +54,15 @@
     "verrou": "roll-seam-exclusivity-guard.test.ts"
   },
   {
+    "id": "sourceDeDes",
+    "type": "primitives.manifest",
+    "label": "SourceDeDes : sourceDeLaGraine/sourceAuxFaces/sourceSansDe",
+    "fichier": "src/noyau/rollSeam.ts",
+    "concept": "la source marquée des dés d'une fiche de PNJ : par clé de flux, chaque jet est un `DiceSpec` entier et son libellé, rendu à sa face naturelle ; la face est celle de la graine, celle tombée sous sa clé (avec la liste des jets demandés), ou un refus nommé (`DeSansPorte`)",
+    "perimetre": "`spawnEnemy`, `ficheDEntite`, `nomDEntite` et les fonctions du moteur qui tirent une fiche (`randomizeChars`, `sortsDuPnj`, `porterAuParcours`, `argentDuPnj`, `tirerLesDetails`, `generateName`)",
+    "verrou": "source-de-des.test.ts, murs/marques"
+  },
+  {
     "id": "echecSansJet",
     "type": "primitives.manifest",
     "label": "ECHEC_SANS_JET/estJete",
@@ -245,9 +254,9 @@
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
+    "label": "herosPlaces/placeDuHeros/placeDuPorteur/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie, et celle d'une bête possédée, la place de son maître ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
     "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
@@ -346,7 +355,7 @@
     "type": "primitives.manifest",
     "label": "sourcesEnVue/sourcesPsyEnVue/etiquetteDeScene/etiquettesDesObjetsPortes/sourcePsyAuCombat",
     "fichier": "src/noyau/monde/porteurs.ts",
-    "concept": "les combattants en Ligne de Vue d'un porteur (zones de fumée opaques comprises), parcourus paresseusement : chaque lecteur dit par `retenu`, jugé avant la Ligne de Vue, ceux qui comptent ; `sourcesPsyEnVue` les enveloppe en sources psychologiques et y joint l'étiquette de la scène (`etiquetteDeScene`, ses `Scene.groups`, en vue partout dans la scène, #3045) et les étiquettes des objets portés ou tenus en vue (groupes de leur fiche de possession, `etiquettesDesObjetsPortes`) ; `sourcePsyAuCombat` résout le nom de la source sur le roster et l’ancre de position des approches, y compris pour une possession qui a quitté la vue",
+    "concept": "les combattants en Ligne de Vue d'un porteur (zones de fumée opaques comprises), parcourus paresseusement : chaque lecteur dit par `retenu`, jugé avant la Ligne de Vue, ceux qui comptent ; `sourcesPsyEnVue` les enveloppe en sources psychologiques et y joint l'étiquette de la scène (`etiquetteDeScene`, ses `Scene.groups`, en vue partout dans la scène, #3045) et les étiquettes des objets portés ou tenus en vue (groupes de leur fiche de possession, `etiquettesDesObjetsPortes`) ; `sourcePsyAuCombat` résout le nom de la source, combattant ou possession du roster, Sort d’une étiquette de Sort sans ancre, et l’ancre de position des approches, y compris pour une possession qui a quitté la vue",
     "perimetre": "toute collecte des combattants vus d'un porteur : Tests de Psychologie (Peur, Terreur, Traits ciblés, héros et IA), fin d'une affliction ciblée (`cibleEnVue`), Condition `foeInLoS`, cible imposée de Frénésie (`frenzyTarget`) ; la visée de tir, qui juge la case visée d'une structure, n'en est pas",
     "verrou": "src/noyau/monde/porteurs.test.ts"
   },
@@ -616,7 +625,7 @@
     "type": "primitives.manifest",
     "label": "traitsDuPorteur/resoudreTrait",
     "fichier": "src/engine/statEntry.ts",
-    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
+    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, la source de dés d'une fiche de PNJ (`SourceDeDes`), ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
     "perimetre": "`traitsDuPorteur` : spawn d'une créature ou d'un statbloc (Traits, optionnels), invocation (`summon.addTraits`), rendu d'exploration d'une entité, Trait racial à la création de héros, Structure, et par `traitsOctroyes` les ops `grantTrait` (dont la Forme bestiale, `polymorph.ts`) et `domeWard`, et le passif `grantTrait` d'une mutation ; `resoudreTrait`, sur une pose littérale : Traits appris d'un statbloc, outil de développement",
     "verrou": "src/engine/statEntry.test.ts"
   },
@@ -641,9 +650,9 @@
   {
     "id": "paDuTrait",
     "type": "primitives.manifest",
-    "label": "armureDuTrait/sourceDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
+    "label": "estUnTraitDArmure/sourcesDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
     "fichier": "src/engine/armourBypass.ts",
-    "concept": "les PA de l’Armure de Trait à une Localisation sont l’Indice net de l’usure portée par l’instance ; le lecteur donne aussi la matière et la nature portée, le total physique les ajoute aux autres PA, et l’usure suit la même instance",
+    "concept": "les PA des Traits Armure à une Localisation, une couche par matière, la plus haute, à l’Indice net de l’usure de son instance ; chaque source donne sa matière et sa nature portée, le total physique les somme aux autres PA, et l’usure frappe la couche extérieure avant la peau",
     "perimetre": "mitigation, contournement selon la matière, Déviation et autres dégâts d’armure, pénalité d’incantation, IA, fiche de combattant et armure de statbloc dessinée",
     "verrou": "src/engine/armourBypass.test.ts, src/noyau/self-maneuver-transform.hors-store.test.ts"
   },
@@ -760,7 +769,7 @@
     "type": "primitives.manifest",
     "label": "executerFlow/HoteDeFlow",
     "fichier": "src/engine/flowCore.ts",
-    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `seq` et `if` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test et le choix, vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
+    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `sequence` et `si` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test, le choix et la répartition (jouée au seul lancer d'un sort, `runCombatFlow`), vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
     "perimetre": "`runFlow` (scène), `runCombatFlow` (combat), `runPureFlowLines` (effet déclenché pur), le consommable bu hors combat (`consumableFlow.ts`)",
     "verrou": "src/marcheurs-de-flow-guard.test.ts"
   },
@@ -817,6 +826,15 @@
     "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+  },
+  {
+    "id": "paresseux",
+    "type": "primitives.manifest",
+    "label": "paresseux/champParesseux",
+    "fichier": "src/lib/paresseux.ts",
+    "concept": "une valeur CONSTRUITE au premier accès, puis figée : `champParesseux` en pose le champ sur un objet, `paresseux` en fait une table entière depuis ses fabriques ; copiée à plat, elle est lue",
+    "perimetre": "toute vue bâtie souvent dont peu de champs se lisent (`src/engine/actorView.ts`, `src/noyau/monde/advancement.ts`, `src/noyau/rollFlowSpecs.ts`)",
+    "verrou": "src/lib/paresseux.test.ts"
   },
   {
     "id": "catalogue",
@@ -1327,7 +1345,7 @@
     "type": "primitives.manifest",
     "label": "PorteeDeComposition/porteeDeComposition/porteeDuCombattant/formeDuCombattant/paletteDesCouleurs/porteesDesObjets/porteesDeLaTenue/tenueDeLaCarriere/teinteDeLObjet/piecesDeLObjet",
     "fichier": "src/noyau/apparence/composition.ts",
-    "concept": "ce que porte un corps, sans élément 3D : têtes, pièces et objets en `Portee` (clé de garde-robe ou d'apparence, une apparence variante avec sa `racine`, point, ce qui l'apporte, la teinte de l'objet qui l'apporte), le rapport des objets ni tenus ni rangés, l'emblème, les facteurs du gabarit et le corps habillé (`sex`, `build`, `palette`, `formesDeTete`), la palette résolue une seule fois au noyau, sous le catalogue reçu (`paletteDesCouleurs` : couleurs de la race de rendu, puis de la tenue, puis de la créature ou de la composition, puis de l'auteur, chacune en `#rrggbb`), que l'hôte lit sans relire le nuancier ; deux producteurs, une composition de preset (`porteeDeComposition`) et un combattant (`porteeDuCombattant`, `src/noyau/apparence/combattant.ts` : armes, objets, armure équipée ou de statbloc déclarée portée triée par couche, tenue de sa carrière et de son culte et sa coiffure, formes de la tête de ses Mutations lues au catalogue par id ; la forme de son corps, `formeDuCombattant` : échelle d'art et corps dessiné de la garde-robe lus du plan de bestiaire de son espèce, #5410, #6433), un seul assembleur d'objet (`porteesDesObjets`), une seule réponse aux pièces d'un objet (`piecesDeLObjet`, `src/data/schemas/catalogue/garde-robe.ts` sous un `Catalogue`, que `src/data/index.ts` lit sous `catalogueDuProcessus()` : l'ensemble de son trapping, sinon les pièces d'armure qui couvrent ses localisations), lue aussi par le refus de doublon des presets, une seule teinte d'objet (`teinteDeLObjet`) et un seul chemin de tenue (`porteesDeLaTenue`) ; l'hôte la résout en éléments de sa base",
+    "concept": "ce que porte un corps, sans élément 3D : têtes, pièces et objets en `Portee` (clé de garde-robe ou d'apparence, une apparence variante avec sa `racine`, point, ce qui l'apporte, la teinte de l'objet qui l'apporte), le rapport des objets ni tenus ni rangés, l'emblème, les facteurs du gabarit et le corps habillé (`sex`, `build`, `palette`, `formesDeTete`), la palette résolue une seule fois au noyau, sous le catalogue reçu (`paletteDesCouleurs` : couleurs de la race de rendu, puis de la tenue, puis de la créature ou de la composition, puis de l'auteur, chacune en `#rrggbb`), que l'hôte lit sans relire le nuancier ; deux producteurs, une composition de preset (`porteeDeComposition`) et un combattant (`porteeDuCombattant`, `src/noyau/apparence/combattant.ts` : armes, objets, armure équipée ou de statbloc déclarée portée triée par couche, tenue que fixe son engagement, sinon celle de sa faction, sinon de sa carrière et de son culte, et sa coiffure, formes de la tête de ses Mutations lues au catalogue par id ; la forme de son corps, `formeDuCombattant` : échelle d'art et corps dessiné de la garde-robe lus du plan de bestiaire de son espèce, #5410, #6433), un seul assembleur d'objet (`porteesDesObjets`), une seule réponse aux pièces d'un objet (`piecesDeLObjet`, `src/data/schemas/catalogue/garde-robe.ts` sous un `Catalogue`, que `src/data/index.ts` lit sous `catalogueDuProcessus()` : l'ensemble de son trapping, sinon les pièces d'armure qui couvrent ses localisations), lue aussi par le refus de doublon des presets, une seule teinte d'objet (`teinteDeLObjet`) et un seul chemin de tenue (`porteesDeLaTenue`) ; l'hôte la résout en éléments de sa base",
     "perimetre": "toute chose portée par un personnage dessiné sur une base modulaire (atelier, combat, projection)",
     "verrou": "src/noyau/apparence/composition.test.ts, src/noyau/apparence/combattant.test.ts, src/hote/projection.hors-store.test.ts"
   },
@@ -1480,7 +1498,7 @@
     "type": "primitives.manifest",
     "label": "MaximumDesBlessures/effectiveMaxWounds/blessuresPosees/blessuresReconciliees",
     "fichier": "src/engine/characteristics.ts",
-    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`)",
+    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`) ; toute perte de Points s’écrit par `oterLesBlessures` (`engine/conditions.ts`), qui relève celles du feu (`wounds.deFeu`, lues bornées par `blessuresDeFeu`) selon les Types de ses Dégâts (`typesDeDegats.ts`)",
     "perimetre": "constructeurs de combattants, coutures du moteur, transition de l’état (`noyau/transitionDuJeu.ts`), fixtures de test",
     "verrou": "src/engine/blessures-coutures.test.ts ; murs/marques (src/noyau/built-brand-lint.test.ts)"
   },

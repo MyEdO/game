@@ -1,6 +1,6 @@
 /**
  * Gouverner une ville (#7769) : qui tranche à Diesdorf, un conseil qui vote (EERC 100 l.63 ; EERC 102) ; à Middenheim, un Graf
- * sous influence (PDT 05 l.122-140) ; un siège à prendre à Kemperbad (MSR 04 l.303) ; ce que la ville a et doit (EDOC 05 l.238-240 ;
+ * sous influence (PDT 05 l.125-143) ; un siège à prendre à Kemperbad (MSR 04 l.327) ; ce que la ville a et doit (EDOC 05 l.238-240 ;
  * EERC 108).
  */
 import type { Bouton, Entite, Jeu } from '../../../../../../src/hote/elements.ts';
@@ -55,6 +55,9 @@ export default {
       choix('voies', 'Peser sur cette voix', [
         voie('charme', 'Convaincre', 'journal/dialogue', 'Charme · Accessible (+20)', '40 %', true),
         voie('intimider', 'Faire pression', 'melee/poing', 'Intimidation · Accessible (+20) · peut le rendre hostile', '58 %'),
+        voie('soudoyer', 'Soudoyer', 'scenario/tresor', 'Subornation · Intermédiaire (+0) · il dit son prix', '38 %'),
+        voie('mentir', 'Mentir', 'objet/masque', 'Charme contre Intuition', '30 contre 45'),
+        voie('discours', 'Parler à tout le conseil', 'action/commander', 'Charme contre Force Mentale', '40 contre 35'),
       ]),
     ]), { choisi: 'voix/champion', pied: 'Vous n’avez pas de charge à la cour.' }),
     siege('charge-a-prendre', 'Kemperbad', 'Ville libre · Conseil des treize', 'charges', [

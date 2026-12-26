@@ -7,13 +7,17 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { carnetEnVue } from '../../../src/noyau/campagne';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
+import { leGroupeALaTour, rechargerAvec } from './skeggi.testkit';
 
 const CARTE = paquetDuJeu(contenu.campagnes[0]).worldMap!;
 const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id).map((p) => p.id).sort();
+/** Les sites de l'arrière-pays que seule une rumeur fait connaître. MyEdO/game#7128 */
+const CACHES = CARTE.places.filter((p) => p.site && p.when).map((p) => p.id);
 const DU_MONDE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null).map((p) => p.id).sort();
 const PISTE = CARTE.routes.find((r) => r.id === 'piste-playa-cast-away')!;
 const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
@@ -49,6 +53,19 @@ describe('la carte de Skeggi et Pahuax', () => {
     } finally { x.partie.fermer(); }
   });
 
+  it('les ruines cachées n’entrent à la carte et au carnet du groupe que par une rumeur ; une compagnie l’apprend à une auberge (MyEdO/game#7128)', () => {
+    const x = leGroupeALaTour();
+    const vus = (y: typeof x) => planDepuis(y.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, null).lieux.map((l) => l.id).filter((id) => CACHES.some((c) => c === id));
+    expect(CACHES).toHaveLength(2);
+    expect(vus(x)).toEqual([]);
+    expect(CARTE.places.flatMap((p) => p.services ?? []).filter((v) => v.kind.id === 'auberge')).not.toEqual([]);
+    const informe = rechargerAvec(x, (data) => ({ ...data, rumeurs: [...data.rumeurs, { genre: 'site' as const, porteur: data.compagnieDuGroupe!, jour: 0, lieu: CACHES[0] }] }));
+    try {
+      expect(vus(informe)).toEqual([CACHES[0]]);
+      expect(carnetEnVue(informe.partie.etat()).rumeurs).toMatchObject([{ genre: 'site', sujet: { site: { id: CACHES[0] } } }]);
+    } finally { informe.partie.fermer(); }
+  });
+
   it('la page s’ouvre sur le plan de Skeggi, chaque lieu de la ville à sa marque ; « Sortir de Skeggi » rend l’arrière-pays, le symbole de Skeggi rouvre son plan', () => {
     const page = document.createElement('main');
     page.dataset.theme = 'campagne';
@@ -56,11 +73,11 @@ describe('la carte de Skeggi et Pahuax', () => {
     const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))].sort();
     const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
     try {
-      demarrer(page, stockageEnMemoire());
+      demarrer(page, stockageEnMemoire(), () => 1);
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       expect([lieux(), sortie()?.ariaLabel], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       sortie()!.click();
-      expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE, VILLE.id].sort(), null]);
+      expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE.filter((id) => !CACHES.some((c) => c === id)), VILLE.id].sort(), null]);
       page.querySelector(`.lieu[data-lieu="${VILLE.id}"][data-jeu] .prise`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       expect([lieux(), sortie()?.ariaLabel], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
     } finally {

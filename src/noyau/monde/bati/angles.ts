@@ -10,7 +10,7 @@ import { normaleDeNewell } from '../../../geometry/planDePan';
 import type { Scene } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 import type { FaceDeBati, PieceDeBati, PointDeBati, UvDeBati } from './atelier';
-import { contourAuRepere, lotDe, type NiveauDeFacade, type Plan } from './lot';
+import { lotDe, type NiveauDeFacade, type Plan } from './lot';
 
 /** Un plan `[nx, ny, nz, d]` : le demi-espace gardé `n·p ≤ d`. */
 export type PlanDeCoupe = [number, number, number, number];
@@ -62,19 +62,26 @@ export function boite(faces: readonly (readonly V3[])[]): Boite {
 export const appui = (v: readonly V3[], d: readonly number[]) => v.reduce((m, q) => Math.max(m, scal(d, q)), -Infinity);
 
 /** Un convexe : ses sommets, les normales de ses faces, les directions de ses arêtes, sa boîte. */
-export interface Convexe extends Boite { v: V3[]; axes: V3[]; aretes: V3[] }
+export interface Convexe extends Boite { readonly v: V3[]; readonly axes: V3[]; readonly aretes: V3[] }
 
 const ajouterDirection = (l: V3[], d: V3 | null) => {
   if (d && !l.some((q) => Math.abs(Math.abs(scal(q, d)) - 1) < 1e-9)) l.push(d);
 };
+/** Le convexe des `faces`, qui ne changent plus : sa boîte d'abord, qui suffit à séparer la plupart des paires (`disjointe`), le
+ *  reste à sa première lecture. */
 function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
+  let lu: Pick<Convexe, 'v' | 'axes' | 'aretes'> | undefined;
+  const lire = () => lu ??= sommetsEtDirections(faces);
+  return { ...boite(faces), get v() { return lire().v; }, get axes() { return lire().axes; }, get aretes() { return lire().aretes; } };
+}
+function sommetsEtDirections(faces: readonly (readonly V3[])[]): Pick<Convexe, 'v' | 'axes' | 'aretes'> {
   const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
     for (const p of f) if (!v.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) v.push(p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
     f.forEach((p, i) => ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], p))));
   }
-  return { v, axes, aretes, ...boite(faces) };
+  return { v, axes, aretes };
 }
 /** Les segments convexes d'un `hoop` (vingt, de six faces), ou la pièce elle-même. */
 const morceauxConvexes = (p: PieceDeBati): PieceDeBati[] =>
@@ -397,19 +404,19 @@ export function appliquer(p: PieceDeBati, ops: readonly OpDAngle[]): { fragments
 
 // ———— la règle
 
-/** Les emprises `maisonMarchande` et `monument` de `scene` : anneau au repère du relevé, sens, égouts. */
+/** Les emprises `maisonMarchande` de `scene` : anneau au repère du relevé, sens, égouts. */
 export function emprisesDuBati(scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>): Map<string, Emprise3> {
   const emprises = new Map<string, Emprise3>();
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
-    if (!e.repere || (b?.type !== 'maisonMarchande' && b?.type !== 'monument')) continue;
+    if (!e.repere || b?.type !== 'maisonMarchande') continue;
     // l'anneau au repère de l'emprise, celui que lisent ses bâtisseurs : son contour, ou le rectangle de `house`
     const { x, z, a, w, d } = e.repere, ca = Math.cos(a), sa = Math.sin(a);
-    const lot = b.type === 'maisonMarchande' ? lotDe(e, scene) : undefined;
-    const local: Plan[] = lot?.ring ?? (b.type === 'monument' ? contourAuRepere(e, scene) : undefined) ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+    const { ring, niveaux: siens } = lotDe(e, scene);
+    const local: Plan[] = ring ?? [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
     const auMonde = ([u, v]: Plan): Plan => [x + ca * u - sa * v, z + sa * u + ca * v];
     const anneau = local.map(auMonde);
-    const niveaux = lot?.niveaux?.map((niveau) => ({ ...niveau, anneau: niveau.anneau.map(auMonde) }));
+    const niveaux = siens?.map((niveau) => ({ ...niveau, anneau: niveau.anneau.map(auMonde) }));
     const s = anneau.reduce((t, [x0, z0], i) => t + x0 * anneau[(i + 1) % anneau.length][1] - anneau[(i + 1) % anneau.length][0] * z0, 0);
     emprises.set(e.id, { id: e.id, anneau, sens: s > 0 ? 1 : -1, h: b.h, ...(niveaux && { niveaux }) });
   }

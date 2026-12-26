@@ -7,7 +7,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { arcaneDomainsOf, prixDuSort, talentOuvre, verdictApprentissage } from '../engine/grimoire';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -82,7 +82,7 @@ describe('la naissance (VDM 13 l.284)', () => {
 
   it('l’animal lié n’en a pas davantage', () => {
     const nue: Bete = { uid: 'chat', nature: 'bete', ownerId: 'x', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chat-doue' } };
-    const nee = naitreEnPersonnage(nue, choixProposes(nue, g().catalogue), desDuTest, g().catalogue);
+    const nee = naitreEnPersonnage(nue, choixProposes(nue, g().catalogue), sourceDeLaGraine, g().catalogue);
     expect(nee.corps!.spells).toEqual([]);
   });
 });
@@ -239,7 +239,7 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
     party: g().party.map((h) => ({ ...h, corruption: 2 })),
     possessions: [{ ...p, corps: { ...p.corps, spells: ['restauration'], talents: [...p.corps!.talents!, { talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } }],
   });
-  castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration');
+  castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration', null);
   expect(g().refus).toBeNull();
   imposerLesD100(11, 40, 40, 40);
   g().jetLancer('incantation');
@@ -305,7 +305,7 @@ it('le groupe reste le groupe ; des PX du groupe, la bête n’a que la moitié 
 it('la potion qu’un familier créé tient en son sac ne le soigne pas : son usage est refusé, elle y reste (VDM 13 l.548)', () => {
   const { bete } = sorcier(ARMURE);
   const potion = collectionDuCatalogue('trappings', g().catalogue).find((t) => t.id === 'potion-de-guerison')!;
-  banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0 } as never] }] });
+  banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0, qualities: [] } as never] }] });
   g().utiliserLObjet('fiole');
   expect(g().refus?.raison).toMatchObject({ motif: 'consommableSansObjet' });
   expect([bete, possession().items]).toHaveLength(2);

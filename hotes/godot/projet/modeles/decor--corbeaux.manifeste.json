@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "corbeaux"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "plume",
+      "palette": "corps",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "corne",
+      "palette": "accent",
+      "matiere": "prop--corne"
+    },
+    {
+      "nom": "os",
+      "palette": "corps",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "0b767f1209d6b2465a263671dc3c146ab4ff665e9bbbf69fb7a8bef5cdcb46fc",
+    "octets": 32532
+  }
+}

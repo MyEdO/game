@@ -47,6 +47,7 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE } from '../../../src/data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../../src/data/schemas/grammaire/vocabulaires';
 import type { Fragment } from '../../../src/data/schemas/source/decoupe';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 interface Edition {
   vue: { zones: ZonesDeLEditeur; couche: number };
@@ -574,6 +575,48 @@ describe('l’éditeur de carte par le pont, la rencontre (#3606 M4c)', () => {
     const supprimer = boutonDe(renommee, 'rencontre/supprimer');
     expect([supprimer.refus?.includes('« enc-bois »'), supprimer.refus?.includes('« route-a-c »')]).toEqual([true, true]);
     expect(erreurDe(appel('editer', supprimer.jeu))).toEqual(expect.objectContaining({ categorie: 'regle', message: supprimer.refus }));
+  });
+
+  /** La rencontre `enc` d'une scène à deux zones, choisie : les gestes de son objectif, et l'objectif enregistré. */
+  function objectifOuvert() {
+    const zone = (id: string, x: number) => ({ id, label: id, area: { kind: 'rect', x, y: 1, w: 1, h: 1 } });
+    const scene = { ...emptyScene('buts', 6, 6), encounters: [{ id: 'enc' }], effectZones: [zone('puits', 1), zone('porche', 3)] };
+    const { appel } = table();
+    let e = editionDe(appel('editer', { ouvrir: paquetDeTest.id, projet: JSON.stringify({ ...paquetDeTest, scenes: [scene, ...paquetDeTest.scenes] }) }));
+    const presser = (b: Bouton) => { e = editionDe(appel('editer', b.jeu)); };
+    const options = (champ: string) => valeursDeLInspecteur(e, `valeur/victoryCondition/${champ}`);
+    const choisir = (champ: string, libelle: string) => presser(options(champ).find((b) => b.libelle === libelle)!);
+    const saisir = (champ: string, valeur: number) => {
+      const [porteur, chemin] = (inspecte(e, `valeur/victoryCondition/${champ}`) as Formulaire).champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined));
+      e = editionDe(appel('editer', { type: 'valeur', args: [porteur, chemin, valeur] }));
+    };
+    const objectif = () => (JSON.parse(editionDe(appel('editer', boutonDe(e, 'enregistrer').jeu)).depot!.texte) as { scenes: Scene[] }).scenes[0].encounters[0].victoryCondition;
+
+    presser(boutonDe(e, 'logique/rencontre/enc'));
+    return { presser, options, choisir, saisir, objectif, dansLInspecteur: (champ: string) => boutonDe(e, `valeur/victoryCondition/${champ}`) };
+  }
+
+  it('chaque arrivée d’un objectif se saisit, son camp compris (MyEdO/game#5215)', () => {
+    const { presser, options, choisir, saisir, objectif, dansLInspecteur } = objectifOuvert();
+    choisir('type', 'Atteindre une zone');
+    for (let n = 0; n < 2; n++) presser(dansLInspecteur('arrivees/ajouter'));
+    choisir('arrivees/1/camp', 'ennemis');
+    saisir('arrivees/1/rect/x', 4);
+    saisir('arrivees/1/nombre', 2);
+    presser(options('arrivees/1/avecLObjet').find((b) => b.id.endsWith('/true'))!);
+    expect(objectif()).toEqual({ type: 'reachZone', arrivees: [
+      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, nombre: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, nombre: 2, avecLObjet: true },
+    ] });
+  });
+
+  it('les zones de la scène à tenir, le Round et le camp d’une égalité se saisissent (MyEdO/game#5215)', () => {
+    const { choisir, saisir, objectif } = objectifOuvert();
+    choisir('type', 'Tenir des zones');
+    choisir('zones/ajouter', 'porche');
+    choisir('zones/ajouter', 'puits');
+    saisir('auRound', 6);
+    choisir('egalite', 'ennemis');
+    expect(objectif()).toEqual({ type: 'tenirLesZones', zones: ['porche', 'puits'], auRound: 6, egalite: 'ennemis' });
   });
 
   it('la cible d’un objectif « seuil de dommage » se choisit parmi les membres ; la monture chevauchée, parmi les seules montures', () => {
@@ -1310,9 +1353,9 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     for (const edition of [{ geste: 'relancer', etape: 'niveau' }, { geste: 'tirer', generateur: 'absent' }]) expect(erreurDe(appel('editer', { edition })).categorie, JSON.stringify(edition)).toBe('validation');
 
     const tire = presser(pose, 'tirage/tirer/pnj-de-l-empire');
-    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe']);
+    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe', 'Trait de caractère', 'Motivation', 'Ambition', 'Manie']);
     const relance = presser(tire, 'tirage/etape/niveau/relancer');
-    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true]);
+    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true, true, true, true, true]);
     const fige = presser(relance, 'tirage/figer');
     expect(etapes(fige)).toEqual([]);
     expect(erreurDe(appel('editer', { edition: { geste: 'relancer', etape: 'niveau' } })).categorie).toBe('validation');
@@ -2301,7 +2344,7 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
   const scene = {
     ...emptyScene('retrait', 6, 6),
     dialogues: [{ id: 'dlg-flux', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choices: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] }],
-    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre') }],
+    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre', sourceDeLaGraine) }],
     effectZones: [{ id: 'z-porte', label: 'Pont-levis', area: { kind: 'rect', x: 3, y: 1, w: 1, h: 1 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'flag', expr: 'pont_baisse' } } }],
   };
   const projet = { ...servi, scenes: [scene, ...servi.scenes] };
@@ -2377,9 +2420,9 @@ describe('l’éditeur de carte par le pont, le narratif (#3606 M6)', () => {
     const z = narratif.vue.zones;
     expect([boutonDe(narratif, 'document/narratif').presse, boutonDe(narratif, 'annuler').refus !== null]).toEqual([true, true]);
     expect([z['editeur.scenes'], z['editeur.outils'], z['editeur.options'], z['editeur.couches'], z['editeur.carte']]).toEqual([[], [], [], [], []]);
-    expect(z['editeur.logique'].filter((el) => el.type === 'ligne').map((el) => el.id)).toEqual(['logique/affaires', 'logique/indices', 'logique/presetsPnj', 'logique/documents', 'logique/etats', 'logique/ambitions', 'logique/clotures', 'logique/objets', 'logique/ecart']);
+    expect(z['editeur.logique'].filter((el) => el.type === 'ligne').map((el) => el.id)).toEqual(['logique/affaires', 'logique/indices', 'logique/presetsPnj', 'logique/documents', 'logique/etats', 'logique/ambitions', 'logique/origines', 'logique/clotures', 'logique/objets', 'logique/ecart']);
     expect(z['editeur.logique'].filter((el): el is Ligne => el.type === 'ligne' && el.texte.startsWith('ecran.')), 'chaque registre a son texte').toEqual([]);
-    expect([...new Set(z['editeur.inspecteur'].map((el) => el.id.split('/').slice(0, 2).join('/')))]).toEqual(['valeur/ouverture']);
+    expect([...new Set(z['editeur.inspecteur'].map((el) => el.id.split('/').slice(0, 2).join('/')))]).toEqual(['valeur/ouverture', 'valeur/recits']);
     const scene = presser(boutonDe(narratif, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, scene.vue.zones['editeur.titre']]).toEqual([true, ouverte.vue.zones['editeur.titre']]);
   });

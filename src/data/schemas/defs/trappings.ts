@@ -9,6 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
  */
 import { z } from 'zod';
 import { avantagesDuModeleSchema } from '../grammaire/casque';
+import { lassitudeDuVivreSchema } from '../grammaire/maladie';
 import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
@@ -37,8 +38,8 @@ import {
   type PreparationId,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import {
-  ARG_TEMPLATE,
   flowHasFreeAttack,
   flowHasTest,
   litLArgumentDeLInstance,
@@ -55,6 +56,7 @@ import {
   triggeredEffectSchema,
   preparationDObjetSchema,
   ecritureDeSortSchema,
+  refractionDObjetSchema,
   lectureDeSortSchema,
 } from '../grammaire/mecanique';
 import {
@@ -66,6 +68,7 @@ import {
   weaponSchema,
   type QualiteDObjetRef,
   gibierSchema,
+  valeurDeReventeSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -75,14 +78,18 @@ import {
   dansLaSousListe,
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
-import { fabricationSchema } from '../grammaire/fabrication';
+import {
+  clienteleSchema,
+  fabricationSchema,
+  modDOuvrageSchema,
+} from '../grammaire/fabrication';
+import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
 
-
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'capabilities', 'effects'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -174,12 +181,14 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
+  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
+  /** AA 08 l.67-77 ; Lustria 38 l.13 */
+  qualitesAuChoix: z.array(idDe('quality')).min(1).optional(),
   /** DPG 25 l.56, l.63 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
@@ -201,12 +210,14 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: { label: 'Portée', hint: 'Mètres fixes, ou Bonus de Force × multiplicateur (armes de jet)' },
   damage: { label: 'Dégâts' },
   qualities: { label: 'Qualités' },
+  qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
   removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
 type QualitesDuProfil = {
   qualities: readonly QualiteDObjetRef[];
   qualitesAuChoix?: readonly string[];
+  degatsSansAtout?: number;
 };
 
 type EntreeDePossessionAAffiner = QualitesDuProfil & {
@@ -231,6 +242,23 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
+/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
+export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix, degatsSansAtout }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
+  const imprimees = new Set<string>(qualities.map((q) => q.id));
+  const vues = new Set<string>();
+  if (degatsSansAtout === undefined ? qualitesAuChoix?.length === 1 : !qualitesAuChoix)
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : un choix veut deux Atouts, ou un Atout et les Dégâts du coup sans lui` });
+  for (const [i, choix] of (qualitesAuChoix ?? []).entries()) {
+    if (!imprimees.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
+    }
+    if (vues.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
+    }
+    vues.add(choix);
+  }
+}
+
 function affinerLesQualites(
   { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
@@ -249,22 +277,11 @@ function affinerLesQualites(
     if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
   });
   if (qualitesAuChoix === undefined) return;
-  const cheminDuChoix = [...chemin, 'qualitesAuChoix'];
   const charge: readonly string[] = chargeParDiscriminant[categorie];
   if (chemin.length && !charge.includes('qualitesAuChoix')) {
-    ctx.addIssue({ code: 'custom', path: cheminDuChoix, message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
   }
-  const imprimees = new Set<string>(qualities.map((q) => q.id));
-  const vues = new Set<string>();
-  for (const [i, choix] of qualitesAuChoix.entries()) {
-    if (!imprimees.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
-    }
-    if (vues.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
-    }
-    vues.add(choix);
-  }
+  affinerLesAtoutsAuChoix(id, { qualities, qualitesAuChoix }, ctx, chemin);
 }
 
 const doc = document(
@@ -273,8 +290,6 @@ const doc = document(
   {
     ...profilDArmeDeCatalogueSchema.shape,
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** AA 08 l.67-77 */
-    qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
     /** ADE I 08 l.80 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 08 l.99 */
@@ -291,7 +306,7 @@ const doc = document(
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.135 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
+    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
@@ -338,6 +353,12 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** HEPG 09 l.152 */
+    doses: z.number().int().min(2).optional(),
+    /** ZI 13 l.588 */
+    dosesParUsage: z.number().int().min(2).optional(),
+    /** TOS 21 l.23 */
+    permanentAuNiemeUsage: z.number().int().min(1).optional(),
     /** DPG 26 l.31 */
     payeDuMouvement: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
@@ -360,6 +381,8 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
+    /** SYL 16 l.72 */
+    lassitude: lassitudeDuVivreSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
@@ -370,8 +393,12 @@ const doc = document(
     avantagesDuModele: avantagesDuModeleSchema.optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
+    /** HEPG 09 l.17-21 */
+    horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
-    valeurDeRevente: z.literal(true).optional(),
+    valeurDeRevente: valeurDeReventeSchema.optional(),
+    /** VDM 03 l.683-707 */
+    clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
     /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */
@@ -386,13 +413,18 @@ const doc = document(
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
+    /** VDM 03 l.777-789 */
+    refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
+    /** DPG 26 l.43 */
+    modsDOuvrage: z.array(modDOuvrageSchema).optional(),
     fabrication: fabricationSchema.optional(),
+    /** EER 014 l.79 */
+    extinction: extinctionSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
-    qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
     atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
@@ -467,6 +499,9 @@ const doc = document(
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
+    dosesParUsage: { label: 'Doses par usage', hint: 'Les doses que prend l’usage par défaut ; une par défaut' },
+    permanentAuNiemeUsage: { label: 'Permanent au n-ième usage', hint: 'À partir de cet usage par le même personnage, les effets de l’usage par défaut ne passent plus' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
@@ -491,12 +526,15 @@ const doc = document(
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
     aliment: { label: 'Aliment vendu au marché' },
+    lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
+    clientele: { label: 'Clientèle', hint: 'À qui l’artisan le vend à son prix, une fois l’acheteur trouvé' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
@@ -506,8 +544,11 @@ const doc = document(
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
+    refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
+    extinction: { label: 'Éteint un feu de coque', hint: 'Le Test qui l’emploie à bord, ce qu’il ôte à l’intensité et ses usages, comptés sur réussite' },
+    modsDOuvrage: { label: 'Modificateurs des ouvrages', hint: 'Ce que l’objet, au sac de l’artisan ou posé dans la scène, ajoute aux Tests étendus de ses ouvrages ; le meilleur seul compte' },
     fabrication: { label: 'Fabrication', hint: 'Ce que l’objet demande à qui le fait : composant essentiel, Métiers, DR, objet ordinaire' },
     remplace: {
       label: 'Types d’armure remplacés',
@@ -556,7 +597,7 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
-          if (e.lecture && ('sort' in e.lecture && e.lecture.sort ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+          if (e.lecture && ('famille' in e.lecture || ('sort' in e.lecture && e.lecture.sort) ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });

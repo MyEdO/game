@@ -33,7 +33,7 @@ const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: [BLESSE] };
+const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);
@@ -52,7 +52,7 @@ function ouvrirLeCombat(resistance: Partial<Combatant> = {}) {
     combatants: [lanceur, cible, voisin], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: {} }) });
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: { 'resistance-a-la-magie-dissipe': false } }) });
   banc.setState({ mode: 'battle', scene: { ...emptyScene('au-round'), metresPerTile: 2 }, battle, party: [lanceur], net: { ...banc.getState().net, gmSeat: 0 } });
   return banc;
 }
@@ -100,7 +100,8 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
 
   it.each([
     ['le Trait de l’ancre ne réduit que pour elle (LDB 85 l.302)', { traits: [{ id: 'resistance-a-la-magie', value: 2 }] }, DR - 2, DR],
-    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] }, DR - 2, DR - 2],
+    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.156
+    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
   ])('zone ancrée sur un résistant : %s', (_nom, resistance, pourLAncre, pourLeVoisin) => {
     for (const [id, dr] of [['cible', pourLAncre], ['voisin', pourLeVoisin]] as const) {
       const banc = ouvrirLeCombat(resistance as Partial<Combatant>);

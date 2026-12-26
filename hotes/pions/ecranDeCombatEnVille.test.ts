@@ -8,9 +8,11 @@ import { dansLeContour, espaceDeLaScene } from '../../src/noyau/index';
 import type { ImmersionMontee } from '../immersion/immersion';
 import { TRAINEES } from '../kit/effets';
 import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat, pionsDu } from './ecranDeCombat';
+import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
 import { partieDuScenario } from './partie.testkit';
+import { VIE_DE_LA_PAGE } from './page';
 
 /** Le champ de l'écran, en pixels. */
 const CHAMP = 600;
@@ -50,19 +52,13 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
   });
 
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
-  const ouvrir = (pas: Pas[]) => ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {} });
+  const ouvrir = (pas: Pas[]) => ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas }, suite: '', fin: () => {}, gloser: () => {} });
   const dresser = async (pas: Pas[]) => {
     ouvrir(pas);
     await vi.waitFor(() => expect(ecran.querySelector('.avis-du-sol')).toBeNull(), { timeout: 60_000, interval: 5 });
     return montees[0];
   };
-  /** Où le champ montre le pied du pion `id`. */
-  const auChamp = (id: string) => {
-    const [champ, cadre] = ['.champ-de-bataille', '.plateau-cadre'].map((s) => ecran.querySelector<HTMLElement>(s)!);
-    const k = Number(cadre.style.getPropertyValue('--k'));
-    const [, x, y] = /translate\((\S+)px, (\S+)px\)/.exec(cadre.querySelector<HTMLElement>('.plateau')!.style.transform)!.map(Number);
-    return [(Number(pion(id).dataset.px) + x) * k - champ.scrollLeft, (Number(pion(id).dataset.py) + y) * k - champ.scrollTop];
-  };
+  const auChamp = (id: string) => piedAuChamp(ecran, id);
   /** Où la caméra `camera` dessine la place du pion `id`, à sa cote. */
   const aLaCamera = ({ camera }: ImmersionMontee, id: string) => {
     const [x, y, z] = PLACES[id];

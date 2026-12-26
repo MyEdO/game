@@ -15,8 +15,9 @@ import { TIME_COST } from '../engine/timeCost';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { instantDuRound, roundDuTestDeSortie } from './sortieDeLEtat';
+import { instantDuRound, roundOuvertAuxSoins } from './sortieDeLEtat';
 import { refusDUsageSur, type EtatDeConsommation } from './verdictDeConsommation';
+import { aupresDe, type EtatDesPlaces } from './compagnies';
 import type { Jeu } from './etat';
 import type { PendingHeal } from './pendings';
 
@@ -58,10 +59,16 @@ export function remedesPour(s: EtatDeConsommation, porteurs: readonly Combatant[
   });
 }
 
+/** Ceux qui soignent le patient `id` à l'infirmerie : au soin d'un Round ou d'office (`MedicState.soigneursDuRound`,
+ *  `MedicState.retenus`), ceux qui sont auprès de lui (`aupresDe`) ; sinon le groupe, un membre en réserve compris parmi ses
+ *  patients. MyEdO/game#5251 ; MyEdO/game#7854 */
+export const auChevetDe = (s: EtatDesPlaces & Partial<Pick<Jeu, 'medic'>>, id: string): Combatant[] =>
+  (s.medic?.soigneursDuRound || s.medic?.retenus ? aupresDe(s, id) : s.party);
+
 /** Ceux dont les objets sont à portée du soin de `patient` : en combat, le soigneur et le patient au contact ; à
- *  l'infirmerie, le groupe et le patient. LDB 15 l.12 */
-export const porteursDuSoin = (s: Pick<Jeu, 'battle' | 'party'>, soigneur: Combatant | null, patient: Combatant): Combatant[] => {
-  const autres = (s.battle ? [soigneur] : s.party).filter((c): c is Combatant => !!c && c.id !== patient.id);
+ *  l'infirmerie, le patient et ceux qui le soignent (`auChevetDe`). LDB 15 l.12 */
+export const porteursDuSoin = (s: Pick<Jeu, 'battle'> & Partial<Pick<Jeu, 'medic'>> & EtatDesPlaces, soigneur: Combatant | null, patient: Combatant): Combatant[] => {
+  const autres = (s.battle ? [soigneur] : auChevetDe(s, patient.id)).filter((c): c is Combatant => !!c && c.id !== patient.id);
   return [...autres, patient];
 };
 
@@ -72,12 +79,12 @@ export function refusDAdministrer(s: EtatDeConsommation, soigneur: Combatant | n
   return refus.includes(null) ? null : refus.find((r) => r!.motif !== 'testHorsDuRemede' && r!.motif !== 'remedeSansTest')!;
 }
 
-/** Le Round où se joue un soin : celui du combat ; hors de lui, celui de l'horloge, ou celui que l'infirmerie d'un Test de
- *  sortie tient en suspens (`instantDuRound`). */
+/** Le Round où se joue un soin : celui du combat ; hors de lui, celui de l'horloge, ou celui que l'infirmerie d'un Round
+ *  écoulé tient en suspens (`roundOuvertAuxSoins`, `instantDuRound`). */
 function roundDuSoin(s: Pick<Jeu, 'battle' | 'gameTime'> & Partial<Pick<Jeu, 'medic' | 'suspendedCascades'>>): number {
   if (s.battle) return s.battle.round;
-  const reprise = s.medic?.soigneursDuRound ? roundDuTestDeSortie(s.suspendedCascades?.[s.suspendedCascades.length - 1]) : null;
-  return (reprise ? instantDuRound(reprise) : s.gameTime) / TIME_COST.combatRound;
+  const ouvert = s.medic?.soigneursDuRound ? roundOuvertAuxSoins(s.suspendedCascades?.[s.suspendedCascades.length - 1]) : null;
+  return (ouvert ? instantDuRound(ouvert.reprise) : s.gameTime) / TIME_COST.combatRound;
 }
 
 /** Le Round du traitement que le soin `ph` joue, sur ceux que dure le remède engagé : la suite de celui que `soigneur` a

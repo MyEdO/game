@@ -2,14 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
-import { installCost, rigDuNavire } from '../engine/shipBuild';
+import { installCost, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
+import { effectiveMaxWounds } from '../engine/characteristics';
 import { critiquesDeLaTable } from './schemas/catalogue/shipCriticals';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { joursDeMer, mDeCroisiere, refusDAppareiller } from '../noyau/seaVoyageFlow';
 
-/** MDG 12 l.86-103 */
+/** MDG 12 l.88-105 */
 const EXEMPLES_DE_BATEAUX = [
   'coracle', 'barque-fluviale', 'esquif', 'barge-fluviale', 'grande-barge', 'bateau-de-patrouille', 'knarr', 'langskip', 'cogue',
   'caraque', 'galere-de-guerre', 'loup-imperial', 'croiseur', 'galion-bretonnien', 'caravelle-tileenne',
@@ -18,7 +20,7 @@ const EXEMPLES_DE_BATEAUX = [
 const ships = vehicles.filter((v) => v.ship && EXEMPLES_DE_BATEAUX.includes(v.id));
 
 describe('Navires MDG (ch.12) — profils en donnée', () => {
-  it('table EXEMPLES DE BATEAUX complète (MDG 12 l.86-103), chaque navire avec coque (E/B) + facette ship complète', () => {
+  it('table EXEMPLES DE BATEAUX complète (MDG 12 l.88-105), chaque navire avec coque (E/B) + facette ship complète', () => {
     expect(EXEMPLES_DE_BATEAUX.filter((id) => !ships.some((s) => s.id === id)), 'navire de la table absent').toEqual([]);
     for (const s of ships) {
       expect(s.hull?.char.endurance).toBeGreaterThan(0);
@@ -29,7 +31,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     }
   });
 
-  // MDG 12 l.87, l.89
+  // MDG 12 l.89, l.91
   it.each([
     ['barque-fluviale', { crew: 2, manoeuvre: 2 }],
     ['barge-fluviale', { crew: 4, manoeuvre: 0 }],
@@ -37,7 +39,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(findVehicleById(id)?.ship).toMatchObject(profil);
   });
 
-  // MSRC 07 l.174-178 ; MDG 12 l.87-91
+  // MSRC 07 l.174-178 ; MDG 12 l.89-93
   it.each([
     ['barque-fluviale', 10, 5, 4, 25],
     ['esquif', 15, 10, 6, 35],
@@ -75,7 +77,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(ships.find((s) => s.id === 'croiseur')!.hull!.char.B).toBe(275);
   });
 
-  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.103)', () => {
+  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.105)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
     expect(bt.purchase!.price.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
@@ -97,13 +99,38 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   const cat = catalogueDuProcessus();
   const tables = collectionDuCatalogue('tablesDeCoque', cat);
   /** Les localisations que `table` tire. */
-  const tirees = ({ tirage }: (typeof tables)[number]): string[] => (tirage
-    ? [...new Set(tirage.selon === 'aucun' ? tirage.entries.map((r) => r.localisation.id) : tirage.entries.flatMap((r) => [r.avirons.id, r.voile.id, r.mixte.id]))]
-    : []);
+  const tirees = ({ tirage }: (typeof tables)[number]): string[] =>
+    [...new Set((tirage?.entries ?? []).flatMap(({ min: _min, max: _max, ...lieux }) => Object.values(lieux).map((lieu) => lieu.id)))];
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200)', () => {
-    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', undefined]]);
+  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58)', () => {
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', 'dirigeable']]);
+  });
+
+  it('la table du dirigeable, verbatim ; celle d’un appareil sans enveloppe lit la Coque à la place du Ballon (EER 014 l.53-62)', () => {
+    const lue = (id: string) => {
+      const { tirage, critiqueAZero } = garanti(entreeDe('tablesDeCoque', id, cat), id, 'table de coque');
+      return [critiqueAZero, tirage?.selon === 'cote' && tirage.entries.map((r) => [r.min, r.max, r.avant.id, r.cote.id, r.arriere.id])];
+    };
+    const imprimee = [
+      [1, 50, 'coque', 'ballon', 'moteur'],
+      [51, 60, 'pont', 'pont', 'pont'],
+      [61, 70, 'moteur', 'moteur', 'coque'],
+      [71, 100, 'ballon', 'coque', 'ballon'],
+    ];
+    expect(lue('dirigeable')).toEqual(['toutCoup', imprimee]);
+    expect(lue('gyrocoptere')).toEqual(['toutCoup', imprimee.map((r) => r.map((v) => (v === 'ballon' ? 'coque' : v)))]);
+  });
+
+  it('chaque aéronef lit sa table, sans gréement ; en l’air, une barge et une diligence gardent la leur (DPG 28 l.27 ; DPG 29 l.29-36)', () => {
+    const aeronefs = vehicles.filter((v) => v.voies.some(({ voie }) => voie.id === 'aerien'));
+    expect(aeronefs.map((v) => [v.id, rigDuNavire(v, cat), tableDeLaCoque(vehicleCombatant(v)!, cat)?.id])).toEqual([
+      ['gyrocoptere', null, 'gyrocoptere'], ['gyrobombardier', null, 'gyrocoptere'],
+      ...['gyrocoptere-au-canon-a-soufre', 'gyrocoptere-sans-canon', 'gyrocoptere-rapide', 'gyrocoptere-de-bat', 'gyrocoptere-de-bat-arme', 'gyrobombardier-de-ravitaillement'].map((id) => [id, null, 'gyrocoptere']), ['ballon-de-guerre', null, 'dirigeable'],
+      ['dirigeable-petit', null, 'dirigeable'], ['dirigeable-moyen', null, 'dirigeable'], ['dirigeable-grand', null, 'dirigeable'],
+    ]);
+    const enLAir = (id: string) => tableDeLaCoque(vehicleCombatant(garanti(findVehicleById(id), id, 'véhicule'), undefined, 'aerien')!, cat)?.id;
+    expect([enLAir('barge-fluviale'), enLAir('diligence')]).toEqual(['navire-fluvial', 'vehicule-a-quatre-roues']);
   });
 
   it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
@@ -120,11 +147,34 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
 
   it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
-      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque']]);
+      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
   });
 });
 
-describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
+describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
+  it('seules les tables de bateau portent la comparaison des Tailles (MDG 13 l.603-637)', () => {
+    const cat = catalogueDuProcessus();
+    expect(collectionDuCatalogue('tablesDeCoque', cat).filter((t) => t.comparaisonDesTailles).map((t) => t.id)).toEqual(['navire', 'navire-fluvial']);
+    const lues = vehicles.filter((v) => v.hull).map((v) => [v.voies[0].voie.id, tableDeLaCoque(vehicleCombatant(v)!, cat)?.comparaisonDesTailles ?? false]);
+    expect([...new Set(lues.map((l) => l.join(' ')))].sort()).toEqual(['aerien false', 'fluvial true', 'maritime true', 'terrestre false']);
+  });
+
+  it('les aéronefs seuls ont une Taille, sur leur combattant aussi, sans toucher à leurs Blessures', () => {
+    const tailles = vehicles.flatMap((v) => (v.hull?.size ? [[v.id, vehicleCombatant(v)!.size]] : []));
+    expect(Object.fromEntries(tailles)).toEqual({
+      gyrocoptere: 'enorme', gyrobombardier: 'enorme', 'gyrocoptere-au-canon-a-soufre': 'enorme', 'gyrocoptere-sans-canon': 'enorme', 'gyrocoptere-rapide': 'enorme',
+      'gyrocoptere-de-bat': 'enorme', 'gyrocoptere-de-bat-arme': 'enorme', 'gyrobombardier-de-ravitaillement': 'enorme', 'ballon-de-guerre': 'enorme',
+      'dirigeable-petit': 'monstrueuse', 'dirigeable-moyen': 'monstrueuse', 'dirigeable-grand': 'monstrueuse',
+    });
+    for (const v of vehicles.filter((w) => w.hull)) {
+      const c = vehicleCombatant(v)!;
+      expect(c.size, v.id).toBe(v.hull!.size);
+      expect([c.wounds.current, c.wounds.max, effectiveMaxWounds(c)], v.id).toEqual(Array(3).fill(v.hull!.char.B));
+    }
+  });
+});
+
+describe('Tarifs de pose des améliorations (MDG 12 l.197-366)', () => {
   it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
     const ancre = findNavalTrait('ancre')!.install!;
     expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
@@ -132,7 +182,7 @@ describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
   });
 
   it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
-    // Bélier (MDG 12 l.221) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
+    // Bélier (MDG 12 l.223) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
     const belier = findNavalTrait('belier')!.install!;
     expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
     expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)
@@ -152,5 +202,28 @@ describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
   it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
     const emb = findNavalTrait('embarcation-de-bord')!.install!;
     expect(installCost(emb, 35).gold).toBeNull();
+  });
+});
+
+describe('Navires des Hauts elfes (HEPG 11 l.37-44 ; HEPG 13 l.11-15)', () => {
+  it.each([
+    // [navire, équipage, M, hommes à la voile, Manœuvre, longueur, Endurance, Blessures, contenance, jours pour 1 000 milles]
+    ['navire-dragon', 80, 12, 30, 2, 55, 75, 260, 600, 5],
+    ['navire-aigle', 45, 12, 15, 2, 45, 75, 175, 350, 5],
+    ['navire-epervier', 20, 10, 10, 3, 35, 65, 110, 100, 6],
+    ['faucon-sanglant', 18, 11, 8, 3, 30, 60, 90, 75, 6],
+    ['navire-faucon', 15, 9, 8, 2, 25, 55, 80, 50, 7],
+    ['albatros', 75, 10, 30, 1, 50, 65, 200, 700, 6],
+    ['aigle-royal', 20, 8, 10, 1, 40, 65, 150, 450, 7],
+    ['torda', 4, 6, 2, 1, 20, 40, 65, 50, 10],
+  ] as const)('%s : profil imprimé, appareille et tient sa vitesse', (id, crew, m, voiliers, manoeuvre, lengthM, endurance, B, capacity, jours) => {
+    const navire = findVehicleById(id)!;
+    expect(navire.ship).toMatchObject({ crew, manoeuvre, lengthM, capacity });
+    expect(navire.hull!.char).toEqual({ endurance, B });
+    expect(navire.propulsions).toEqual([expect.objectContaining({ m, crew: voiliers })]);
+    const enRoute = { vehicleId: id };
+    expect(refusDAppareiller(enRoute, capacity)).toBeNull();
+    expect(mDeCroisiere(enRoute)).toBe(m);
+    expect(joursDeMer(1000, mDeCroisiere(enRoute))).toBe(jours);
   });
 });

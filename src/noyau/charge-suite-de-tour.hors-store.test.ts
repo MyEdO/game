@@ -18,6 +18,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { seedBattleRng } from './battleRng';
 import { startCascade } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -26,11 +27,13 @@ import { spawnEnemy } from './monde/spawn';
 import { setCadence } from '../engine/cadence';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
+import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { sourceDeLaGraine } from './rollSeam';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
@@ -343,7 +346,7 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
 
 /** Un lanceur ennemi (Langue (Magick)) qui connaît `sort`, face aux héros MANUELS `heros`. */
 function lanceur(banc: Banc, seed: number, sort: string, heros: Combatant[]): void {
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 1, y: 1 }, undefined, banc.getState().catalogue);
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 1, y: 1 }, sourceDeLaGraine, undefined, banc.getState().catalogue);
   e.characteristics.intelligence = 60;
   e.characteristics['force-mentale'] = 60;
   e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
@@ -755,6 +758,21 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     g().fenetreChoisir('destin', 'issue', 'eviter');
     banc.reprendreTout();
     expect(b().turn, 'le tour reste au joueur').toBe(0);
+  });
+
+  it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 07 l.117', () => {
+    banc = ouvrirLeBanc({ cadence: 'auto' });
+    const h = {
+      ...mk('h', 'heros', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,
+      loadouts: [{ id: 'lo', main: 'sw' }], activeLoadoutId: 'lo', handGates: ['main'] as never, conditions: [{ id: 'hemorragique', value: 1 }],
+    };
+    poser(banc, 1, [h, mk('e', 'ennemi', { x: 0, y: 0 })]);
+    deDeCombat(99);
+    maybeRunEnemyTurn(g, banc.setState);
+    tantQue(auPremierTour);
+    expect(issuesDesTestsDe('dexterite', b().log.map((l) => l.entree)), 'chemin : le Test de la main est raté').toContain(false);
+    expect(b().log.some((l) => l.kind === 'charge' && l.actorId === 'h'), 'chemin : le héros a chargé').toBe(true);
+    expect(auPremierTour(), 'le tour du chargeur finit').toBe(false);
   });
 
   it('quarantaine : `declarerLaCharge` est le seul appelant de `subirLaCharge`', () => {

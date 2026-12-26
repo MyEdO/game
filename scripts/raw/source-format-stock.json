@@ -33,7 +33,7 @@
       "fichier": "Source/WH - V4 - Aux Armes/04 - LES CHIENS DE GUERRE.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 10,
+      "nombre": 9,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -51,7 +51,7 @@
       "fichier": "Source/WH - V4 - Aux Armes/06 - LE CULTE DE MYRMIDIA.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 19,
+      "nombre": 18,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -132,7 +132,7 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/02 - La Bretonnie et le Wasteland.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 10,
+      "nombre": 9,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -375,7 +375,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 34,
+      "nombre": 32,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -438,7 +438,7 @@
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/01 - Chapitre 1 - On recherche - aventuriers courageux.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 13,
+      "nombre": 12,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -663,7 +663,7 @@
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/14 - CHAPITRE 12 - Naufrageurs, contrebandiers et pirates.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 6,
+      "nombre": 5,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -690,7 +690,7 @@
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/17 - CHAPITRE 15 - La Couronne Rouge Guide du Meneur de Jeu.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 8,
+      "nombre": 7,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1491,7 +1491,7 @@
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/02 - Les ogres.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 5,
+      "nombre": 2,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1510,24 +1510,6 @@
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/62 - Les armes.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 3,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/63 - Armures.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 2,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },

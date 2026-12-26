@@ -17,7 +17,7 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { ACTIVITIES } from '../data';
 import { collectionDuCatalogue, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { talentMaxReached } from '../engine/acquisitionTalents';
+import { refusDeLaPrise } from '../engine/acquisitionTalents';
 import { catalogueSpecs } from '../data/schemas/catalogue/ids';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { garanti } from '../lib/garanti';
@@ -40,7 +40,7 @@ const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => 
   return a;
 };
 const ACHETER = entree('giveTrapping', (a) => 'foisSonPrix' in (objetAComposer(a) ?? {}));
-const VENDRE = entree('ecouler');
+const VENDRE = entree('ecouler', (a) => !JSON.stringify(a.flow).includes('clientele'));
 const MISER = entree('dette');
 const RUMEUR = entree('statusMod', (a) => JSON.stringify(a.flow).includes('aComposer'));
 const EMPRUNTER = entree('identiteDEmprunt');
@@ -230,7 +230,7 @@ describe('l’identité d’emprunt', () => {
     const [une, autre] = catalogueSpecs('talent', TALENT, CATALOGUE);
     const h = { ...de(ouvert()), talents: [{ talentId: TALENT, spec: une, times: 1 }] };
     h.characteristics = { ...h.characteristics, intelligence: 45 };
-    expect([talentMaxReached(h, TALENT, une, CATALOGUE), talentMaxReached(h, TALENT, autre, CATALOGUE)]).toEqual([true, false]);
+    expect([(refusDeLaPrise(h, { id: TALENT, spec: une }, CATALOGUE)?.motif ?? null), (refusDeLaPrise(h, { id: TALENT, spec: autre }, CATALOGUE)?.motif ?? null)]).toEqual(['talentMax', null]);
     const portant = collectionDuCatalogue('careerLevels', CATALOGUE).flatMap((n) => n.talents).filter((x) => 'id' in x && x.id === TALENT);
     expect(portant.length).toBeGreaterThan(0);
     expect(portant.every((x) => 'choix' in x && x.choix === 'toutes')).toBe(true);

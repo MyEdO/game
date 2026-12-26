@@ -7,10 +7,11 @@
  */
 import {
   ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
-  type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector3, WebGLRenderer,
+  type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { boiteDe } from '../../src/geometry/indexDeBoites';
+import { paresseux } from '../../src/lib/paresseux';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
   altitudeDeLaScene,
@@ -18,7 +19,7 @@ import {
   aretesDeLaScene,
   carreDeLaDistanceAuSegment,
   cleDInstance,
-  contourDuNiveau,
+  contourAuNiveau,
   couronnesDuMonde,
   currentSeason,
   dansLeContour,
@@ -43,6 +44,8 @@ import {
   sceneDuVolume as sceneSansLeBati,
   sceneMetresPerTile,
   sceneSun,
+  sourceDuBati,
+  sourcesPoseesDeLaScene,
   toitsDuMonde,
   volumeDuMonde,
   type AreteDessinee,
@@ -54,13 +57,15 @@ import {
   type Pt,
   type ReleveServi,
   type RoleDAnimation,
+  type SourceDeLumiere,
   angleDuDecor,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
 import { atmosphere, type InstantDuCiel } from './atmosphere';
-import { batiEnFond, filsDuBati } from './batiEnFond';
+import { batiEnFond } from './batiEnFond';
 import { dessinerAutour } from './autourDeLOeil';
+import { lecteurDeDessins } from './dessins';
 import { fumees } from './fumees';
 import type { EauDuReleve } from './eau';
 import { piloterLePanorama, type Panorama } from './panorama';
@@ -74,7 +79,7 @@ import { respiration } from './respiration';
 import { installerLesHabitants, type PresenceAuPoste, type ServiceDeVisite } from './habitants';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
-import { armerLesBarques, suivreLesBarques } from './passeurs';
+import { armerLesAscenseurs, armerLesBarques, suivreLesNavettes } from './passeurs';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
@@ -83,6 +88,8 @@ import { suivreLaPortee, suivreLesDecors } from './portee';
 import { lens } from './optique';
 import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
+import { allumerLesFeux, selonSesFlammes } from './feux';
+import { brulerLesFoyers, foyersDuModele, foyersPoses, type FoyerPose } from './flammes';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
 
 export { respiration } from './respiration';
@@ -153,6 +160,9 @@ const TRANCHE = 0xb9a888;
 /** Ce que la tranche des murs cède (m) à la coupe pour rester en vue. */
 const SOUS_LA_COUPE_M = 0.01;
 
+/** Les quartiers dont le dessin se lit à la fois : le réseau de l'un pendant que l'autre se déplie. */
+const LECTURES = 6;
+
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
 
@@ -207,19 +217,20 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const lire = texturesServies(chargeur, servis.textures);
   const releve = ville?.base ?? servis.releve;
   const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
-  /** Le bâti de la scène : relevé, il est tout entier là sans son dessin, qui se fait autour de l'œil ; sinon il se calcule. */
+  /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.json`, ville?.signal) : undefined;
-    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), autour: true };
-    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), autour: false };
+    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
+    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }
-  const rez = (scene3d.emprises ?? []).map(({ contour, batisseur: b }) =>
-    b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour);
+  const rez = (scene3d.emprises ?? []).map((e) => contourAuNiveau(e, 0, mpc));
 
   const cadres = rez.map((contour) => {
     const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
     return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
   });
+  /** Le point `p` de la scène, en cases, est-il dans une maison ? */
+  const sousUnToit = (p: Pt) => cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
 
   const milieu = {
     atmosphere: atmosphere(),
@@ -231,16 +242,16 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
-  const [{ batiment, autour }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
+  const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, (p) => rez.some((c) => dansLeContour(p, c))),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, sousUnToit),
     releve && !reglages.apercu ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
     ville && chargerLaFlotte(ville, cat, servis),
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
   await respirer();
-  const { lots, cheminees, portes, escaliers, conduits, plans } = batiment;
+  const { lots, cheminees, feux: feuxDuBati, portes, escaliers, conduits, plans } = batiment;
   deposerLeBati(scene3d, cat, batiment);
   const altitude = altitudeDeLaScene(scene3d, portes);
   let jouee = scene3d, espace = espaceDeLaScene(jouee, cat);
@@ -270,8 +281,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
   // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
   tranche.renderOrder = 1;
-  const passeurs = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
-  if (passeurs) ensemble.add(passeurs.flotte);
+  const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
+  if (barques) ensemble.add(barques.flotte);
   if (flotte) {
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
@@ -292,7 +303,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const auReleve = (contour: readonly { x: number; z: number }[]) => contour.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }));
     const solDeVille = sceneDuVolume.layers[0].tiles[0];
     const traces = (scene3d.sols ?? []).map((s) => ({ ...s, terrain: s.terrain.id, contour: auReleve(s.contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))) }));
-    const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id });
+    const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id },
+      eau && [...eau.fleuve.map(({ x, nord }) => ({ x, z: nord })), ...eau.fleuve.map(({ x, sud }) => ({ x, z: sud })).reverse()]);
     const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
       const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, servis.fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
       const [image, normales] = await Promise.all([albedo ? lire(albedo, true) : null, bosse ? lire(bosse, false) : null]);
@@ -307,7 +319,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
   }
   await respirer();
-  const volume = volumeDuMonde(sceneDuVolume, decorsServis, cat);
+  // Un décor servi se dessine par son modèle : le volume n'en modèle pas les faces.
+  const volume = volumeDuMonde({ ...sceneDuVolume, entities: sceneDuVolume.entities.filter((e) => e.kind !== 'prop' || !e.decor || !decorsServis.has(e.decor.id)) }, decorsServis, cat);
   await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
@@ -336,14 +349,33 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ensemble.add(groupe);
     const montrer = (oui: boolean) => {
       groupe.visible = oui;
-      if (oui) return void portees.add(accorder);
-      portees.delete(accorder);
-      groupe.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+      if (oui) portees.add(accorder);
+      else portees.delete(accorder);
     };
-    return { groupe, montrer, oublier() { montrer(false); ensemble.remove(groupe); } };
+    return {
+      groupe, montrer,
+      oublier() {
+        montrer(false);
+        ensemble.remove(groupe);
+        groupe.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+      },
+    };
   }
   (await dessinerLesLots(altitude ? [...lots, ...lotsDuTerrain(altitude, origine)] : lots)).montrer(true);
+  const ascenseurs = await armerLesAscenseurs(plans, origine, (emprise) => altitude?.deLEmprise(emprise) ?? 0, async (desLots) => {
+    const corps = new Group();
+    for (const lot of desLots) corps.add(await maillageDuLot(lot, matiere));
+    return corps;
+  });
+  ensemble.add(ascenseurs.equipages);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
+  const feuxDesRues = feuxDuBati.map(({ foyer: [x, y, z], ton }) => ({ ton, foyer: [x - origine.x, y, z - origine.z] as const }));
+  const foyers: FoyerPose[] = [
+    ...decors.flatMap((g) => (g.luminaire ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true) : [])),
+    ...feuxDesRues.map(({ ton, foyer: [x, y, z] }): FoyerPose => ({ place: new Vector3(x, y + altitudeA(x, z, y), z), abrite: false, ...(ton === 'flamme' ? { genre: 'feu', largeurM: 0.5 } : { genre: 'lampe', largeurM: 0.3 }) })),
+  ];
+  const tampon = new Vector2();
+  const flammes = foyers.length ? brulerLesFoyers(scene, foyers) : undefined;
 
   ville?.signal.throwIfAborted();
   const toile = racine.ownerDocument.createElement('canvas');
@@ -354,6 +386,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let derniere: number | undefined;
   let ciel: ReturnType<typeof eclairer> | undefined;
   let averses: ReturnType<typeof precipitations> | undefined;
+  let feux: ReturnType<typeof allumerLesFeux> | undefined;
   let survol: {
     pilote: ReturnType<typeof piloterLePanorama>;
     position: Vector3; rotation: Euler; fov: number; near: number;
@@ -363,7 +396,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let oeil: ReturnType<typeof menerLOeil> | null = null;
   let etages: ReturnType<typeof suivreLesEscaliers> | undefined;
   let battants: Awaited<ReturnType<typeof poserLesPortes>> = null;
-  let barques: ReturnType<typeof suivreLesBarques> | undefined;
+  let navettes: ReturnType<typeof suivreLesNavettes> | undefined;
   let oeilDuVisiteurM = plateau.oeilM;
   const visible = () => !demonte && racine.isConnected && racine.clientWidth > 0 && racine.clientHeight > 0;
   const taille = new ResizeObserver(ajuster);
@@ -377,6 +410,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     rendu.setAnimationLoop(null);
     survol?.pilote.demonter();
     averses?.demonter();
+    feux?.demonter();
+    flammes?.demonter();
     ciel?.demonter();
     flotte?.traverse((o) => {
       if (!(o instanceof InstancedMesh)) return;
@@ -387,7 +422,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     taille.disconnect();
     oeil?.demonter();
     battants?.demonter();
-    barques?.demonter();
+    navettes?.demonter();
     indications.remove();
     rendu.dispose();
     rendu.forceContextLoss();
@@ -424,6 +459,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       const instant = instantDuCiel();
       ciel.actualiser(camera, instant);
       averses?.actualiser(camera, instant);
+      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, sousUnToit({ x: camera.position.x / mpc, y: camera.position.z / mpc }), Math.max(0, milieu.atmosphere.night.value - 0.16));
     }
     peindre();
   }
@@ -440,21 +476,22 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', demonter, { once: true });
     racine.append(toile, indications);
-    if (autour) {
-      const fils = filsDuBati(vie.signal), portesDe = new Map<string, PorteDuBati[]>();
-      vie.signal.addEventListener('abort', () => fils.fermer());
+    if (dessins) {
+      const lire = lecteurDeDessins(vie.signal), portesDe = new Map<string, PorteDuBati[]>();
       for (const p of portes) {
         const siennes = portesDe.get(p.emprise);
         if (siennes) siennes.push(p);
         else portesDe.set(p.emprise, [p]);
       }
+      const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
+      const lireLe = (rang: number, vue: 'ebauche' | 'detail') => lire(`${releve}/dessins/${dessins[rang][vue]}`);
       quartiers = dessinerAutour('y' in reglages.depart ? enReleve(reglages.depart) : { x: reglages.depart.x, y: reglages.depart.z }, {
-        boites: morceaux.map(([{ emprises = [] }, , , voisines]) => boiteDe(emprises.filter((e) => !voisines?.has(e.id)).flatMap((e) => e.contour.map(enReleve)))),
-        travaux: fils.nombre,
-        ebaucher: async (i) => dessinerLesLots(await fils.ebaucher(morceaux[i], (morceaux[i][0].emprises ?? []).flatMap((e) => portesDe.get(e.id) ?? []))),
+        boites: siennesDe.map((siennes) => boiteDe(siennes.flatMap((e) => e.contour.map(enReleve)))),
+        travaux: LECTURES,
+        ebaucher: async (i) => dessinerLesLots((await lireLe(i, 'ebauche')).lots),
         async detailler(i) {
-          const bati = await fils.batir(morceaux[i]), dessin = await dessinerLesLots(bati.lots);
-          const effacer = await battants?.monter(bati.portes, dessin.groupe);
+          const { lots, vantaux } = await lireLe(i, 'detail'), ouvrages = new Map(vantaux), dessin = await dessinerLesLots(lots);
+          const effacer = await battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })), dessin.groupe);
           return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
         },
         changer() {
@@ -472,6 +509,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     else {
       ciel = eclairer(scene, rendu, milieu.atmosphere, panorama, origine, eau, soleilA);
       averses = precipitations(scene, rendu, ensemble, milieu.atmosphere);
+      const feuDe = ({ x, y, hM, couleur, energie, rayonCases }: SourceDeLumiere, abrite: boolean) => {
+        const sol = paresseux({ cote: () => espace.solSous({ x, y }, hM) ?? 0 });
+        return selonSesFlammes({ place: new Vector3(x * mpc, hM + altitudeA(x * mpc, y * mpc, hM), y * mpc), couleur, energie, porteeM: rayonCases * mpc, abrite, solM: () => sol.cote }, foyers);
+      };
+      feux = allumerLesFeux(scene, [
+        ...feuxDesRues.map((f) => feuDe(sourceDuBati(f, mpc, cat), false)),
+        ...sourcesPoseesDeLaScene(scene3d, cat).map((s) => feuDe(s, sousUnToit(s))),
+      ]);
       for (const m of refletantes) m.envMap = ciel.reflets;
     }
     const enCases = (x: number, z: number) => enScene({ x, y: z });
@@ -480,9 +525,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
       const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
       if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
-      if (locale !== null || !ville || z !== 0) return locale;
-      const niveau = marche(oeilM).auRez.sol({ x, y }, depuis);
-      return niveau === null ? null : niveau + oeilM;
+      if (!ville || z !== 0 || (locale !== null && !depuis)) return locale;
+      const pas = marche(oeilM), niveau = depuis ? pas.sol({ x, y }, depuis) : pas.auRez.sol({ x, y });
+      return niveau === null ? locale : niveau + oeilM;
     };
     /** Aucun battant en mouvement ne balaie-t-il ce point ? */
     const battantsLibres = (p: VueDeLOeil['case']) => battants?.passageLibre(p.x * mpc, p.y * mpc) ?? true;
@@ -496,7 +541,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       oeil?.suspendre(!!survol || discussions > 0);
     };
     let t = 0;
-    barques = passeurs && suivreLesBarques(racine, camera, passeurs.barques, (x, z) => auSol(x / mpc, z / mpc, 0, 0) ?? plateau.oeilM);
+    navettes = suivreLesNavettes(racine, camera, [...barques?.navettes ?? [], ...ascenseurs.navettes], ({ x, y, z }) => auSol(x / mpc, z / mpc, 0, y) ?? y + plateau.oeilM, plateau.oeilM);
     const image = (maintenant: number) => {
       if (!visible()) { derniere = undefined; return; }
       const dt = derniere === undefined ? 0 : Math.min(0.1, (maintenant - derniere) / 1000);
@@ -507,17 +552,18 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         survol.pilote.avancer(dt);
         survol.pilote.cadrer();
       }
-      if (!survol && barques?.avancer(dt)) rendu.shadowMap.needsUpdate = true;
+      if (!survol && navettes?.avancer(dt)) rendu.shadowMap.needsUpdate = true;
       const mouvement = oeil?.avancer(dt), rotation = battants?.avancer(dt);
       habitants?.avancer(dt);
       if (rotation) rendu.shadowMap.needsUpdate = true;
       if (!survol && (mouvement || rotation)) {
         etages?.indiquer();
         battants?.indiquer(etages?.auRez());
-        barques?.indiquer(etages?.auRez());
+        navettes?.indiquer(etages?.auRez());
       }
-      if (!aDessiner && !mouvement && !rotation && !fumer && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
+      if (!aDessiner && !mouvement && !rotation && !fumer && !flammes && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
       fumer?.(t, camera.position.x, camera.position.z);
+      flammes?.animer(t, milieu.atmosphere.night.value, rendu.getDrawingBufferSize(tampon).y);
       dessiner();
     };
     function survoler(vue: Panorama | null) {
@@ -535,7 +581,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           habitants?.suspendre(true);
           indications.hidden = true;
           battants?.indiquer(false);
-          barques?.indiquer(false);
+          navettes?.indiquer(false);
         }
         survol.pilote.cadrer();
       } else {
@@ -601,7 +647,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       camera.fov = vue.champDeg ?? CHAMP_DE_L_OEIL;
       camera.updateProjectionMatrix();
       oeil?.demonter();
-      barques?.debarquer();
+      navettes?.debarquer();
       const batiLibre = avecBattants(oeilM > plateau.oeilM ? () => true
         : z ? passageDeLOeil(scene3d, cat, z, oeilM, [], () => false) : (...trajet) => marche(oeilM).auRez.passe(...trajet));
       const libre: Passage = !z && oeilM <= plateau.oeilM
@@ -612,9 +658,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         ? suivreLesEscaliers(indications, camera, scene3d, mpc, oeilM, escaliers, libre, conduits) : undefined;
       const interieur = plans.length && !z && oeilM <= plateau.oeilM ? marcheDansLesBatiments(oeilM) : undefined;
       oeil = menerLOeil(camera, toile, mpc, z, (x, y, niveau) => hauteur(x, y, niveau, camera.position.y - oeilM), libre,
-        (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!barques?.actionner())), etages, interieur, barques?.aBord);
+        (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!navettes?.actionner())), etages, interieur, navettes?.aBord);
       oeil.suspendre(discussions > 0);
       battants?.indiquer();
+      navettes?.indiquer(!z);
       derniere = undefined;
       aDessiner = true;
       rendu.shadowMap.needsUpdate = true;
@@ -682,8 +729,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       scene.add(foule);
       const enVille = (p: { x: number; z: number }) => ({ ...enCases(p.x, p.z), z: 0 });
       /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
-      function vueDegagee(de: { x: number; z: number }, vers: { x: number; z: number }, hauteurM: number) {
-        const cote = (p: { x: number; z: number }) => (hauteur(p.x, p.z) ?? 0) + hauteurM;
+      function vueDegagee(de: { x: number; z: number; solM?: number }, vers: { x: number; z: number; solM?: number }, hauteurM: number) {
+        const cote = (p: { x: number; z: number; solM?: number }) => (hauteur(p.x, p.z, p.solM) ?? 0) + hauteurM;
         return !espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
@@ -694,7 +741,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           return horsDuVisiteur(x, z) && acces.every(({ de, vers }) => carreDeLaDistanceAuSegment(point, de, vers) >= 0.95 ** 2)
             && libreDansLaRue(x, z) && (battants?.horsDebattement(x, z) ?? true);
         },
-        sol: (x, z) => hauteur(x, z) ?? 0, altitude: (x, z) => altitude?.a(x, z) ?? 0,
+        sol: (x, z, depuis) => hauteur(x, z, depuis) ?? 0, altitude: (x, z) => altitude?.a(x, z) ?? 0,
         passe: (de, vers) => marche().trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(enVille(vers)),
         *chemin(de, vers) {
           const budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;
@@ -831,6 +878,8 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
   return { refletantes, instances };
 }
 
+/** La matière des mèches qui brûlent dans les modèles, et la couleur de leur flamme (`flambeau`, `chapelles-nefs.js`). */
+const MATIERE_DE_FLAMME = 'flamme', COULEUR_DE_FLAMME = 0xffd27a;
 /** La rugosité sous laquelle une matière est un miroir. */
 const MIROIR = 0.3;
 
@@ -871,8 +920,10 @@ async function peindre({ racine, surfaces, arete, palette, caches, luminaire, ab
         refletantes.push(peinte);
       }
       if (emissifs.has(m)) {
-        peinte.emissive.copy(peinte.color);
-        peinte.emissiveMap = peinte.map;
+        const flamme = luminaire && base.name === MATIERE_DE_FLAMME;
+        if (flamme) peinte.color.set(0);
+        peinte.emissive.set(flamme ? COULEUR_DE_FLAMME : peinte.color);
+        peinte.emissiveMap = flamme ? null : peinte.map;
         peinte.emissiveIntensity = luminaire ? ENERGIE_EN_THREE : 0;
       }
       return peinte;

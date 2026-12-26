@@ -1,4 +1,4 @@
-import type { QualityInstance } from '../../../engine/types';
+import type { ObjetOuvre, QualityInstance } from '../../../engine/types';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parLibelle } from '../../../lib/ordre.mjs';
 import { idDe, type Id } from '../grammaire/ref';
@@ -42,22 +42,44 @@ export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
   defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
 }));
 
-/** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`. ADE II 04 l.25-36 */
+/** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines
+ *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.9 */
 export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
-    .filter((q) => estQualiteMagique(q) && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
+    .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 13 l.763-773, l.808-818 */
+/** Les matières d'ouvrage du catalogue. ZI 13 l.764-774, l.809-819 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** Les matières que peut recevoir l'objet `t`. ZI 13 l.763-773, l.808-818 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.764-774 ; DPG 33 l.31, 34 l.7 */
+const repondAuFiltreDObjet = (
+  t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
+  filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
+): boolean => {
+  const groupe = groupeDeLArme(t, cat);
+  return (!filtre.groupes || filtre.groupes.some((g) => g === groupe)) && (filtre.matiere === undefined || filtre.matiere === t.matiere);
+};
+
+type SupportsRuniques = NonNullable<EntreeDuDataset<'artefacts'>['runique']>['supports'];
+
+/** L'objet `id` du catalogue est-il un support de la forme de rune `genre`, un support voisin, ou aucun des deux ?
+ *  DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
+export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Catalogue): 'support' | 'voisin' | undefined {
+  const runique = entreeDe('artefacts', genre, cat)?.runique;
+  const t = objet.type === 'trapping' ? entreeDe('trappings', objet.id, cat) : undefined;
+  const admet = (s: SupportsRuniques | undefined): boolean => !!s && (objet.type === 'engin'
+    ? !!s.engins?.some((id) => id === objet.id)
+    : !!s.objets?.some((id) => id === objet.id) || (!!t && !!s.groupes && repondAuFiltreDObjet(t, s, cat)));
+  return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
+}
+
+/** Les matières que peut recevoir l'objet `t`. ZI 13 l.764-774, l.809-819 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
-    const groupe = groupeDeLArme(t, cat);
-    return !!m && (m.type === undefined || m.type === t.categorie) && (!m.groupes || m.groupes.some((g) => g === groupe)) && (m.matiere === undefined || m.matiere === t.matiere);
+    return !!m && (m.type === undefined || m.type === t.categorie) && repondAuFiltreDObjet(t, m, cat);
   }) : []);
 
 /** LDB 60 l.11, l.26 */
@@ -76,18 +98,22 @@ export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): Qu
   [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat));
 
 /** Les Qualités `base` d'un objet quand il reçoit `q` : une Qualité à Indice qui se répète monte celle qu'il porte déjà au même
- *  argument, sans échéance l'une et l'autre ; toute autre s'ajoute. LDB 60 l.30-32 */
+ *  argument, ni l'une ni l'autre à échéance ou majorée ; toute autre s'ajoute. LDB 60 l.30-32 */
 export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
   const fiche = entreeDe('qualities', q.id, cat);
-  const monte = (x: QualityInstance): boolean => x.id === q.id && x.arg === q.arg && x.jusquA === undefined;
-  if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || !base.some(monte)) return [...base, q];
+  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined;
+  if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || q.majoration !== undefined || !base.some(monte)) return [...base, q];
   const rang = base.findIndex(monte);
-  return base.map((x, i) => (i === rang ? { id: x.id, ...(x.arg === undefined ? {} : { arg: x.arg }), value: (x.value ?? 1) + (q.value ?? 1) } : x));
+  return base.map((x, i) => (i === rang && monte(x) ? { ...x, value: (x.value ?? 1) + (q.value ?? 1) } : x));
 }
 
 /** AA 10 l.136 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
+
+/** L'objet du catalogue dont `w` est l'exemplaire, un engin par son Groupe de siège ; absent, un objet hors catalogue. DPG 33 l.29 */
+export const objetOuvre = (w: { trappingId?: string; subType?: string | null }, cat: Catalogue): ObjetOuvre | undefined =>
+  (w.trappingId === undefined ? undefined : { type: groupeDeSiege(w.subType, cat) ? 'engin' : 'trapping', id: w.trappingId });
 
 /** LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): MatiereDArmure | undefined {
@@ -136,6 +162,17 @@ export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly S
   }
   return strates;
 }
+
+/** Les matières qu'une armure d'une pièce de matière `matiere` contient sous la sienne (`remplace`) : le cuir sous la maille
+ *  et la plate au cœur 5e, aucune au cœur 4e. CRB 087 l.89 ; LDB 63 l.97 */
+export const matieresDoublees = (matiere: MatiereDArmure, cat: Catalogue): ReadonlySet<MatiereDArmure> => new Set(bandes(cat)
+  .filter((b) => matiereDuGroupe(b.subType?.id, cat) === matiere)
+  .flatMap((b) => (b.remplace as readonly string[]).flatMap((t) => matiereDuGroupe(t, cat) ?? []))
+  .filter((m) => m !== matiere));
+
+/** La couche la plus extérieure des types d'armure de matière `matiere`, 0 sans type. LDB 63 l.60, l.74 */
+export const coucheDeLaMatiere = (matiere: MatiereDArmure, cat: Catalogue): number =>
+  Math.max(0, ...collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === matiere ? [g.couche] : [])));
 
 /** Les armures d'une pièce actives qui peuvent absorber l'objet `trappingId`, de la plus courte `remplace` à la plus
  *  longue : pour une pièce, celles qui remplacent son type ; pour une armure d'une pièce, elle-même et celles qui
@@ -189,7 +226,7 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.862 ; VDM 12 l.3 ; ADE II 04 l.490 */
+/** ZI 13 l.863 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))

@@ -18,7 +18,10 @@ import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { prayerForActionBy } from '../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
+import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { isFrenzied } from '../engine/psychology';
+import { spendableAdvantage } from './combat/advantagePool';
 import {
   isControlledMount,
   mountMovement,
@@ -98,6 +101,25 @@ export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
 }
 
+/** Un Test de magie est clos ce Tour : l'actif a incanté en Action gratuite ; `spell`, une Prière, reste ouvert.
+ *  CRB 021 l.728 */
+export function refusDeMagieDuTour(battle: Pick<BattleState, 'magieDuTour'>, spell?: SpellLike): RaisonDuRefus | null {
+  return battle.magieDuTour === 'libre' && !(spell && castInfoIsPrayer(spell)) ? { motif: 'magieDuTourClose' } : null;
+}
+
+/** `spell` est-il de ceux que `c` incante en Action gratuite : ni Prière ni Rituel, d'un NI au plus celui de sa capacité ?
+ *  CRB 021 l.728 */
+export const sIncanteEnActionGratuite = (c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): boolean =>
+  !castInfoIsPrayer(spell) && !spell.isRitual && (spell.cn ?? 0) <= niDIncantationLibre(c, cat) && niDIncantationLibre(c, cat) > 0;
+
+/** Verdict UNIQUE de l'incantation de `spell` par `c` en Action gratuite : l'offre, le geste et l'IA. CRB 021 l.728 */
+export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): RaisonDuRefus | null {
+  if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
+  if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
+  if (isFrenzied(c)) return { motif: 'frenzyOnly' };
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
+}
+
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */
 export function refusCoque(c: Combatant): RaisonDuRefus | null {
   return isVehicle(c) ? { motif: 'hullHasNoBody' } : null;
@@ -153,7 +175,7 @@ export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>):
 
 /** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
 export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
+  return (isVehicle(c) ? null : refusSansMouvement(scene, battle, c, cat)) ?? refusMouvementEntame(battle);
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */
@@ -161,7 +183,7 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
 }
 
-/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.171), ou celui de la monture que son
+/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.182), ou celui de la monture que son
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;

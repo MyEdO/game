@@ -3,7 +3,7 @@
  * embarque, le véhicule remisé qu'on abandonne (`../../voyage.md`, sections `dossier-*`), en zones de l'hôte : l'entité
  * `dossier/<uid>` de `fiche.objet` (`dossierDeLaFiche`, `src/hote/fiche.ts`), le groupe au bandeau. Registre et gestes :
  * `GesteDePossession` (`src/noyau/possessionsFlow.ts`) ; charge et place à bord : `possessionCapacity`, `canEmbark`,
- * `embarkedEnc`, `refusDEmbarquer` (`src/engine/possession.ts`), MDG 12 l.25-33 ; transfert de vrac : `planDeTransfert`
+ * `embarkedEnc`, `refusDEmbarquer` (`src/engine/possession.ts`), MDG 12 l.27-35 ; transfert de vrac : `planDeTransfert`
  * (`src/noyau/carriers.ts`). Cogue : `src/data/vehicles.json`, `src/data/naval-traits.json` (MDG 12),
  * Moral MDG 14 l.133-143 ; mule : `src/data/creatures.json` (EDOC 07), traits LDB 23 ; charrette :
  * `src/data/vehicles.json` (LDB 70). Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ;
@@ -54,7 +54,7 @@ const dossier = (uid: string, nom: string, o: { infos: Element[]; compteurs: Puc
  *  pressé ; `survol` : l'élément survolé. */
 const etat = (nom: string, d: Entite, pressee?: string, survol?: string): EtatDuKit<'fiche'> => ({
   nom, gabarit: 'fiche', kit: 'fiche', ...(pressee ? { tenue: { pressee } } : {}), ...(survol ? { survol } : {}),
-  zones: { 'fiche.porteur': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.objet': [d], 'fiche.gestes': [], 'fiche.source': [], 'groupe.heros': groupeAuBandeau() },
+  zones: { 'fiche.porteur': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.objet': [d], 'fiche.gestes': [], 'fiche.source': [], 'fiche.rapides': [], 'groupe.heros': groupeAuBandeau() },
 });
 
 /** La Sterne, son volet `ouvert` et ce qu'il montre. */

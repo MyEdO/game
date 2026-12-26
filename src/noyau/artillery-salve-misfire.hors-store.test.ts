@@ -20,7 +20,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // #450 — branchement de la Table AA « Incidents de Tir d'Artillerie par Salve » (AA 10 l.270-277) :
 // une arme dotée de l'Atout *Salve* (id `salve`) qui subit un Incident de tir (`applyOups`,
 // cas `misfire`) tire EN PLUS sur ce tableau d10 dédié — AA 10 l.264. DISTINCT de l'Incident de tir
-// GÉNÉRIQUE d'Arme d'équipe (MDG 12 l.464) déjà résolu par le même appelant.
+// GÉNÉRIQUE d'Arme d'équipe (MDG 12 l.466) déjà résolu par le même appelant.
 //
 // Le d10 de cette table PASSE PAR LA PORTE (#1508 T3b-4) : `applyOups` n'applique rien tant qu'il
 // n'est pas tombé (elle rend `MAIN_RENDUE`), et c'est le JOUEUR qui le pose — d'où `poserLesDes`.
@@ -105,21 +105,21 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(rangee).toMatchObject({ sorte: 'donnee', cible: { category: 'oups' }, detail: { nature: 'maladresse', jet: 44 } });
     expect(incident).toEqual({
       sorte: 'coup', rattache: true, deFixe: true, issue: { id: 'touche', attaquant: nomDe(chef), cible: nomDe(chef), forme: undefined, mitigation: { pa: 'touches', be: 'deduit' }, surSoi: true },
-      chiffres: { lieu: 'brasD', relance: false, critique: false, degats: 16, blessures: 13 },
+      chiffres: { lieu: 'brasD', relance: false, critique: false, degats: 16 },
     });
     expect(salve).toEqual({ sorte: 'donnee', cible: { category: 'artilleryMisfire', id: 'bras-principal' }, detail: { nature: 'prose' }, rattache: true, deFixe: true });
     expect(touche).toMatchObject({ sorte: 'coup', issue: { surSoi: true }, chiffres: { lieu: 'brasD' } });
   });
 
   it('arme à Salve ET Arme d’équipe : le second servant (aide) encaisse aussi la Table par Salve', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     const issue = applyOups(get, set, chef, { ...salveGun, chambered: 0 }, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } });
     expect(issue).toBe(MAIN_RENDUE);
     expect(aide.wounds.current, 'l’équipage n’encaisse rien avant le dé').toBe(20);
     poserLesDes(2);
-    // Générique d'équipe (MDG 12 l.464) ET Table par Salve (AA) frappent tous deux l'aide au moins une fois.
+    // Générique d'équipe (MDG 12 l.466) ET Table par Salve (AA) frappent tous deux l'aide au moins une fois.
     expect(aide.wounds.current).toBeLessThan(20);
   });
 
@@ -157,7 +157,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   const poserEnSuite = (...des: number[]): void => { for (const de of des) avanceEtapeCascade(banc.getState, () => de); };
 
   it('rangée 5-7 (AA 10 l.275) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     applyOups(get, set, chef, { ...salveGun, chambered: 5 }, EXPLOSION_44);
@@ -172,7 +172,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   });
 
   it('rangée 8-9 (AA 10 l.276) : une Localisation par servant et par charge restante', () => {
-    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
     applyOups(get, set, chef, { ...salveGun, chambered: 2 }, EXPLOSION_44);

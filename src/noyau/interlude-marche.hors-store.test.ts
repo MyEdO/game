@@ -19,10 +19,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
-import { draineCascade, poseSansEffet } from './cascade.testkit';
+import { draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { interludeEnVue } from './interludeEnVue';
+import { echoppesDInterlude } from './interludeFlow';
 import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, sansRabaisDIntermede, type DemandeDeTroc } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -80,6 +81,16 @@ function titulaire(partie: Partie) {
 const droit = (partie: Partie) => effetActif(titulaire(partie), EFFET_DU_RABAIS_D_INTERMEDE);
 
 describe('rabais personnel du marché d’intermède', () => {
+  it('un groupe sans vivant engagé n’a aucune échoppe où acheter', () => {
+    const { partie } = preparerLaPartie();
+    try {
+      const forge = (party: EtatDeJeu['party']) => echoppesDInterlude({ ...partie.etat(), party }).find((e) => e.id === FORGE.id)?.refus;
+      expect([forge(partie.etat().party), forge([])]).toEqual([null, { motif: 'groupeVide' }]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('reprend le choix et le droit depuis une save, puis débite le devis du payeur désigné', () => {
     const { partie: premiere, entrees } = preparerLaPartie();
     let partie = premiere;
@@ -370,6 +381,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(ICI_INCONNU);
+      naitreDOffice(() => partie.etat());
       expect(partie.etat()).toMatchObject({ scene: { id: ICI_INCONNU }, lieuOuvert: false });
       expect(positionDuGroupe(partie.etat())).toEqual({ lieu: LIEU });
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
@@ -391,6 +403,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(ICI_INCONNU);
+      naitreDOffice(() => partie.etat());
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
       partie = reprendreAuLieu(partie, ICI_INCONNU, (etat) => ({ merchant: { ...etat.merchant!, cart: [{ id: ALIMENT, qty: 1 }] } }));
       const devisIndeterminable = { motif: 'prixDesAlimentsRegionInconnue' };
@@ -421,6 +434,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(lieu);
+      naitreDOffice(() => partie.etat());
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(lieu), 'commercer'] });
       const objet = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false });
       const nourriture = objet(ALIMENT);
@@ -533,6 +547,20 @@ describe('conditions du marché pour la prochaine aventure', () => {
       expect(toBrass(bourseOf(partie.etat().party.find((h) => h.id === PAYEUR)!))).toBe(0);
       expect(partie.etat().merchant?.pendingDistribution).toHaveLength(1);
       expect(droit(partie)).toBeUndefined();
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it.each([[LIEU, true], [AUTRE_BOURG, false]])('au lieu %s, les marchands de la scène du bourg s’offrent à l’interlude : %s', (lieu, offerts) => {
+    const partie = monterLeMarche('5e', [FORGE], undefined, false, lieu);
+    try {
+      partie.etat().ouvrirLInterlude(1);
+      draineCascade(partie.etat, 200, poseSansEffet);
+      expect(partie.etat().interlude?.phase).toBe('achats');
+      const achats = interludeEnVue(partie.etat())!.achats!.map((a) => a.id);
+      expect(achats, 'la forge du lieu').toContainEqual(expect.stringMatching(/^(?!scene\/)/));
+      expect([PREMIER, SECOND].map((id) => achats.includes(`scene/${id}`))).toEqual([offerts, offerts]);
     } finally {
       partie.fermer();
     }

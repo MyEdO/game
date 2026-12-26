@@ -32,7 +32,7 @@
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -54,7 +54,7 @@ const tables = memoParIdentite((seaNavigation: FicheDeNavigation) => ({
   drDeltas: tableOuverte(seaNavigation.poursuite.drDeltas),
 }));
 
-/** MDG 13 l.639-651 ; MDG 15 l.306 ; MDG 12 l.295 */
+/** MDG 13 l.639-651 ; MDG 15 l.306 ; MDG 12 l.297 */
 export const reparationMaritime = (cat: Catalogue): FicheDeNavigation['reparation'] => navigationMaritime(cat).reparation;
 
 /** Bonus de Savoir (Océans) aux Tests de NAVIGATION en mer (MDG 13 l.20) : « le premier chiffre de leur score
@@ -141,6 +141,29 @@ export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: C
   return { outcome: row.outcome, desc: garanti(row.desc, row.outcome, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
+/** Une zone de mer de la fiche de navigation. SWC 02 l.35-67 */
+export type ZoneDeMer = FicheDeNavigation['zones'][number];
+
+/** La zone de mer `id`. SWC 02 l.35-67 */
+export const zoneDeMer = (id: string, cat: Catalogue): ZoneDeMer =>
+  garanti(entreeDeLaCollection(navigationMaritime(cat).zones, id, cat), id, 'zone de mer');
+
+/** La zone que passe une traversée de `milles` entre deux ports, un seul derrière elle, et ses bornes en milles depuis le
+ *  départ. SWC 02 l.37-43 */
+export function zoneDeLaTraversee(depart: string | undefined, arrivee: string | undefined, milles: number, cat: Catalogue): { id: string; de: number; a: number } | undefined {
+  const derriere = (zone: ZoneDeMer, port: string | undefined) => zone.ports.some((p) => p === port);
+  const zone = navigationMaritime(cat).zones.find((z) => derriere(z, depart) !== derriere(z, arrivee));
+  if (!zone) return undefined;
+  const largeur = Math.min(zone.largeur, milles);
+  return derriere(zone, arrivee) ? { id: zone.id, de: milles - largeur, a: milles } : { id: zone.id, de: 0, a: largeur };
+}
+
+const reperesOuverts = memoParIdentite((zone: ZoneDeMer) => tableOuverte(zone.reperes));
+
+/** Le Repère de la `zone` au DR `sl` d'un Test, un échec à 0 DR lu avec les échecs. SWC 02 l.63-67 */
+export const repereDeLaZone = (zone: ZoneDeMer, { success, sl }: { success: boolean; sl: number }): ZoneDeMer['reperes'][number] =>
+  findTableEntry(reperesOuverts(zone), sl === 0 && !success ? -1 : sl);
+
 /** Le dé du tableau CHANGEMENT DE CAP, lu à l'appel. */
 export const deDuChangementDeCap = (cat: Catalogue = catalogueDuProcessus()): DeDeTable =>
   deDeLaTableTiree(navigationMaritime(cat).orientation.changementDeCap);
@@ -195,16 +218,13 @@ export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProces
   return penalites.find((r) => r.m === m)?.dr ?? (m >= 4 ? 0 : penalites[penalites.length - 1].dr);
 }
 
-/** Mètres par Round d'un point de Mouvement d'un navire. MDG 13 l.49 */
-export const METRES_PAR_POINT_DE_MOUVEMENT = 2;
-
 /** Distance parcourue ce Round de Poursuite (tableau MDG 13 l.378-397) : mètres normaux du résultat du Test
- *  (Progression du navire × 2 m/M/Round, cf. VITESSES DE MOUVEMENT MDG 13 l.47-60) ÷ 10 arrondi à l'inférieur,
+ *  (Progression du navire × `metresParPoint` de sa voie, cf. VITESSES DE MOUVEMENT MDG 13 l.47-60) ÷ 10 arrondi à l'inférieur,
  *  min 1, puis +1 (DR ≥ 4) / −1 (DR −1 à −3) / −2 (DR ≤ −4). Peut être négatif après malus (le bateau
  *  perd du terrain). PUR. */
-export function pursuitDistanceGain(baseM: number, dr: number, cat: Catalogue = catalogueDuProcessus()): number {
+export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
   const seaNavigation = navigationMaritime(cat);
-  const metres = progressionMovement(baseM, dr) * METRES_PAR_POINT_DE_MOUVEMENT;
+  const metres = progressionMovement(baseM, dr) * metresParPoint;
   const base = Math.max(1, Math.floor(metres / seaNavigation.poursuite.distanceUnitM));
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
 }

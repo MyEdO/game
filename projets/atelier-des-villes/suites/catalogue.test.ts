@@ -2,7 +2,10 @@
 /** Le catalogue en images de l'Atelier des villes : les choix du bâtiment, ceux de l'ajout ouvert en tête, et la valeur posée d'un clic. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
+import { elementsDuTrace } from '../../../hotes/pions/formulaireDuTrace';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { encombrementDHabillage, estHabillageDeMur, seRecouvrent } from '../../../src/data/schemas/grammaire/encombrementDesAjouts';
+import type { Emprise } from '../../../src/noyau/monde/scene';
 import { formulaire, trace } from '../atelier';
 
 const catalogue = catalogueDuProcessus(), repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: 2 };
@@ -16,9 +19,10 @@ function monte(vignetteDuTrace: typeof trace.vignetteDuTrace) {
   document.body.innerHTML = '<main></main>';
   let vu: Etat['secteurs'] = [{ id: 'bourg', emprises: [logis], decors: [] }];
   monterAtelierEmprises(chercher('main'), {
-    trace: { ...trace, vignetteDuTrace }, formulaire, catalogue, secteurs: vu, modeleInitial: formulaire.empriseNeuve(catalogue), repere, selection: 'logis',
+    trace: { ...trace, vignetteDuTrace }, formulaire, catalogue, secteurs: vu, modeleInitial: formulaire.empriseNeuve(catalogue), repere, selection: 'logis', dossierEnseignes: 'enseignes',
     fond: { centre: { x: 12, y: 12 }, largeur: 20, url: undefined, matrice: undefined, fortifications: undefined },
     ecriture: { ouvrir() {}, suivre() {}, envoyer() {}, geste: (suite) => { vu = suite as Etat['secteurs']; } }, voir3d() {},
+    ouvrage: () => ({ nom: 'essai', contenu: '' }),
   });
   return { emprise: () => vu[0].emprises[0] };
 }
@@ -64,6 +68,22 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     [...document.querySelectorAll<HTMLElement>('.ae-images button')].find((b) => b.textContent!.includes('cage'))!.click();
     expect(atelier.emprise().ajouts).toEqual([{ ...lanterne, modele: 'cage' }]);
   });
+  it('donne à une enseigne suspendue la hauteur que veut son image', () => {
+    monte(() => new Uint8ClampedArray());
+    chercher('[data-outil="enseigne"]').click();
+    const saisir = (s: string, valeur: string) => { const champ = chercher<HTMLInputElement>(s); champ.value = valeur; champ.dispatchEvent(new Event(champ.matches('select') ? 'change' : 'input')); };
+    const hauteur = chercher<HTMLInputElement>('[data-hauteur-enseigne]');
+    saisir('[data-type-enseigne]', 'enseigneSuspendue');
+    saisir('[data-image-enseigne]', 'enseigne25.webp');
+    const image = chercher<HTMLImageElement>('[data-miniature-enseigne] img');
+    Object.defineProperties(image, { naturalWidth: { value: 512 }, naturalHeight: { value: 468 } });
+    image.dispatchEvent(new Event('load'));
+    expect([hauteur.valueAsNumber, hauteur.readOnly]).toEqual([1.097, true]);
+    saisir('[data-largeur-enseigne]', '2');
+    expect(hauteur.valueAsNumber).toBe(1.828);
+    saisir('[data-type-enseigne]', 'enseignePeinte');
+    expect(hauteur.readOnly).toBe(false);
+  });
   it('éteint une valeur refusée en disant pourquoi, et se ferme à Échap', async () => {
     monte((e) => { if ((e.batisseur as { faitage?: string }).faitage === 'piques') throw new Error('Trop haut.'); return new Uint8ClampedArray(); });
     chercher('[data-catalogue]').click();
@@ -73,4 +93,25 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     refusee.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(document.querySelector('.ae-catalogue')).toBeNull();
   });
+});
+
+it('un habillage neuf se pose au-dessus du sol, à une place libre du mur, et la règle l’admet', () => {
+  const large = [{ x: 10, y: 10 }, { x: 40, y: 10 }, { x: 40, y: 25 }, { x: 10, y: 25 }], AJOUTER = 'valeur/ajouts/ajouter/';
+  let e: Emprise = trace.creerEmprise('logis', large, repere, formulaire.empriseNeuve(catalogue));
+  const neufs = () => elementsDuTrace(e.id, formulaire.formulaireDEmprise(e, catalogue, 2), () => ['valeur/ajouts/ajouter']).flatMap((el) =>
+    el.type === 'choix' || el.type === 'liste' ? el.valeurs : el.type === 'bouton' ? [el] : []).filter((b) => b.id.startsWith(AJOUTER));
+  const poses = neufs().map(({ libelle }) => {
+    const { jeu, refus } = neufs().find((b) => b.libelle === libelle)!;
+    if (!('args' in jeu)) throw new Error(`${libelle} : aucun geste d’édition`);
+    const [, chemin, neuf] = jeu.args as [string, (string | number)[], NonNullable<Emprise['ajouts']>[number]];
+    expect([libelle, refus ?? '']).toEqual([libelle, '']);
+    const { batisseur, ajouts = [] } = e;
+    if (batisseur?.type !== 'maisonMarchande' || !estHabillageDeMur(neuf)) return undefined;
+    expect([libelle, encombrementDHabillage(neuf, batisseur).bas >= 0, ajouts.filter((b) => estHabillageDeMur(b) && seRecouvrent(neuf, b, batisseur))]).toEqual([libelle, true, []]);
+    const ecrite = formulaire.ecritureDEmprise(e, chemin, neuf, catalogue, 2);
+    if (!ecrite.ok) throw new Error(`${libelle} : ${JSON.stringify(ecrite)}`);
+    e = ecrite.valeur;
+    return neuf.type;
+  });
+  expect(poses.filter(Boolean).length).toBeGreaterThan(10);
 });

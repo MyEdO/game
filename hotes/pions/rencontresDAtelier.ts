@@ -25,7 +25,8 @@ export interface RencontreOuverte {
   offre: ListeDAtelier;
   /** Ce que le dernier tirage a tiré, tant qu'il se retire. */
   tirage?: string;
-  mesure?: { enCours: boolean; joues: number; combats: number; lecture?: { libelle: string; phrase: string } };
+  /** Ses combats d'essai ; `bande`, le rang de la bande tirée qu'ils corrigent. */
+  mesure?: { enCours: boolean; joues: number; combats: number; bande?: number; lecture?: { libelle: string; phrase: string } };
   bilan?: BilanDeLaRencontre;
   adversairesALaMain: boolean;
 }
@@ -69,8 +70,8 @@ const dernierCombat = ({ issue, camps }: BilanDeLaRencontre): string =>
 
 /** La mesure, et le geste qui la joue ou l'arrête ; le bilan du dernier combat. */
 function combats({ mesure, bilan, refus, adversairesALaMain }: RencontreOuverte): string {
-  const { enCours = false, joues = 0, combats: n = 0, lecture } = mesure ?? {};
-  const nom = [enCours ? `Combat ${joues + 1} sur ${n}` : '', lecture ? `<b>${esc(lecture.libelle)}</b>` : ''].filter(Boolean).join(separateur()) || 'Difficulté';
+  const { enCours = false, joues = 0, combats: n = 0, bande, lecture } = mesure ?? {};
+  const nom = [enCours ? `${bande ? `Bande ${bande}, combat` : 'Combat'} ${Math.min(joues + 1, n)} sur ${n}` : '', lecture ? `<b>${esc(lecture.libelle)}</b>` : ''].filter(Boolean).join(separateur()) || 'Difficulté';
   return `<section class="bloc">${filet()}${coche('Jouer aussi les adversaires', 'data-a="adversairesALaMain"', adversairesALaMain)}${ligneDeListe({
     nom, precision: esc(lecture?.phrase ?? (enCours ? 'Les deux camps se battent seuls.' : '« Mesurer » l’estime en combats d’essai.')), attrs: 'role="status"',
     fin: enCours ? plaque('Arrêter', 'data-a="arreterLaMesure"', petite) : plaque('Mesurer', 'data-a="mesurerLaRencontre"', { ...petite, fermee: !!refus, titre: esc(refus ?? '') }),
@@ -108,7 +109,8 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
     case 'tirage': return {
       titre: 'Tirer des adversaires au hasard', fermer,
       corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${rubrique({ texte: 'Danger' })}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>Valeur visée : <b>${
-        d.vise}</b>, soit ${d.part} de ce que valent ${d.allies ? `vos alliés (${d.allies})` : 'quatre personnages joueurs neufs, faute d’allié'}.</p>`,
+        d.vise}</b>, soit ${d.part} de ce que valent ${d.allies ? `vos alliés (${d.allies})` : 'quatre personnages joueurs neufs'}. ${
+        d.allies ? 'Des combats d’essai corrigent ensuite la bande jusqu’au danger demandé.' : 'Ajoutez d’abord vos alliés pour que des combats d’essai vérifient le danger.'}</p>`,
       pied: plaque('Annuler', fermer) + plaque('Tirer', 'data-a="tirerLaBande"', { armee: true }),
     };
     case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: plaque('Terrain vide', 'data-a="terrainVide"') };

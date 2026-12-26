@@ -1,6 +1,6 @@
 /**
  * Grants de POSSESSION portés par des dotations (Classe/Carrière) — #617/#618 SOCLE POSSESSIONS.
- * `buildInventory` (engine/items.ts) ignore les dotations de possession (`{id, type}`) d'un `TrappingRef`
+ * `inventaireDesDotations` (engine/items.ts) ignore les dotations de possession (`{id, type}`) d'un `TrappingRef`
  * (pas des objets de sac) : ce module les MATÉRIALISE en `PossessionInput[]`, même shape que l'Effet
  * `givePossession` (noyau/combatEffects.ts) — bête, véhicule ou engin de siège `avec-son-proprietaire`, `count` respecté.
  */

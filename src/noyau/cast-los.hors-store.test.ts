@@ -19,6 +19,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
+import { SANS_VOILE } from './monde/lineOfSight';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,8 +47,8 @@ function setup() {
   w.pos = { x: 2, y: 0 };
   w.characteristics['force-mentale'] = 40; // Carreau (FM mètres) → 20 cases : tout le plateau est À PORTÉE
   const cat = banc.getState().catalogue;
-  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 }, undefined, cat);
-  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, undefined, cat);
+  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 }, sourceDeLaGraine, undefined, cat);
+  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, sourceDeLaGraine, undefined, cat);
   const battle = {
     combatants: [w, seen, hidden], order: [w.id, 'e-vu', 'e-cache'], baseOrder: [w.id, 'e-vu', 'e-cache'],
     turn: 0, round: 1, action: 'incantation', selectedSpellId: 'carreau', reachable: new Map(),
@@ -63,7 +65,7 @@ beforeEach(() => {
 describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
   it('cible derrière un mur → refus dit à l’écran (ni au feed ni au journal), pas de modale', () => {
     const { w, hidden } = setup();
-    castSpell(banc.getState, banc.setState, w, hidden, 'carreau');
+    castSpell(banc.getState, banc.setState, w, hidden, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
     expect(castTargetBlock(banc.getState, w, entreeDe('spells', 'carreau', banc.getState().catalogue)!, hidden))
@@ -72,7 +74,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
 
   it('ligne dégagée (brèche) → la modale s’ouvre', () => {
     const { w, seen } = setup();
-    castSpell(banc.getState, banc.setState, w, seen, 'carreau');
+    castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
     expect(banc.getState().pendingCast?.targetId).toBe('e-vu');
   });
 
@@ -89,7 +91,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
       banc.setState({ pendingCast: null, pendingCascade: null });
       const { w, seen } = setup();
       w.spells = [...(w.spells ?? []), id];
-      castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id);
+      castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id, null);
       return banc.getState().pendingCast?.spellId ?? null;
     };
 
@@ -104,14 +106,14 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     ally.pos = { x: 16, y: 4 }; // derrière le mur
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, ally] } });
-    castSpell(banc.getState, banc.setState, w, ally, 'carreau');
+    castSpell(banc.getState, banc.setState, w, ally, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
   });
 
   it('sur SOI-MÊME : jamais bloqué par la LdV', () => {
     const { w } = setup();
-    castSpell(banc.getState, banc.setState, w, w, 'carreau');
+    castSpell(banc.getState, banc.setState, w, w, 'carreau', null);
     expect(banc.getState().pendingCast?.targetId).toBe(w.id);
   });
 });
@@ -120,7 +122,7 @@ describe('castSpell — Portée (LDB 47) : refus VISIBLE en combat (B4)', () => 
   it('cible hors de portée → refus dit à l’écran, pas de modale', () => {
     const { w, seen } = setup();
     w.characteristics['force-mentale'] = 2; // Carreau = FM/2 → 1 case ; e-vu est à 14 cases (LdV dégagée en y=0)
-    castSpell(banc.getState, banc.setState, w, seen, 'carreau');
+    castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sortHorsDePortee', sort: { id: 'carreau' }, portee: 1 });
   });
@@ -152,7 +154,7 @@ describe('Surincantation « +Cible » — candidats filtrés par LdV (sight four
     const spell = entreeDe('spells', 'carreau', banc.getState().catalogue)!;
     const sansSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, undefined, banc.getState().catalogue).map((c) => c.id);
     expect(sansSight).toContain('e-cache');
-    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, { scene: banc.getState().scene! as never, smoke: [] }, banc.getState().catalogue).map((c) => c.id);
+    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, { scene: banc.getState().scene! as never, voile: SANS_VOILE }, banc.getState().catalogue).map((c) => c.id);
     expect(avecSight).not.toContain('e-cache');
   });
 });

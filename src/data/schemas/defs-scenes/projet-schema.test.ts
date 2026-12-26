@@ -257,6 +257,16 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
   });
 
+  it('un consommable référence un objet de campagne sous toute option d’un `choix`, que son buveur tranche', () => {
+    const don = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'giveTrapping', objet: { id } }] } });
+    const refusDe = (flows: unknown[]) => {
+      const consumable = { kind: 'choix', invite: 'Boire ?', options: flows.map((flow, i) => ({ id: `o${i}`, label: `Option ${i}`, flow })) };
+      const r = parserSousCatalogue(projetSchema, projet({ narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT), { ...objetDeCampagne({}, CAT), id: 'potion-de-sonde', consumable }] } }), catalogueDuProcessus());
+      return (r.error?.issues ?? []).map((i) => i.path.join('.'));
+    };
+    expect(refusDe([don(DU_CATALOGUE), don(objet.id), don(DU_CATALOGUE)])).toEqual([]);
+  });
+
   const mesureDeLOp = (doc: unknown) => {
     const { reperes, ops } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc));
     return {
@@ -922,6 +932,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
@@ -938,6 +949,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
@@ -946,7 +958,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
   });
 
   it('(b ter) un preset sans base ni profil → rouge nommé (contrat de `presetPnjSchema`)', () => {
-    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], clotures: [] };
+    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], origines: [], clotures: [] };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « le-borgne » :: ni base ni profil (au moins l\'un des deux est requis).',
     ]);
@@ -969,6 +981,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(parserSousCatalogue(projetSchema, projet({ scenes, narratif }), catalogueDuProcessus()).success).toBe(true);

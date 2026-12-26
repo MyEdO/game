@@ -10,8 +10,10 @@ import {
   articleDuCatalogue,
   DISPONIBILITES,
   gabaritDObjet,
+  leDieuReprouveLePort,
   objetsEnRayon,
   porterAuNiveau,
+  priestCult,
   prixDAchat,
   protection,
   toBrass,
@@ -21,6 +23,7 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from '../noyau';
+import { sourceDeLaGraine } from '../noyau';
 
 /** Les Disponibilités qu'ouvre chaque palier de la forge et de l'hospice (arbitrage du 2026-11-23, MyEdO/game#4947). */
 const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
@@ -57,6 +60,30 @@ describe('la sélection de la forge', () => {
       ['arbalete', 'arc', 'arc-long', 'arme-simple', 'arquebus-a-repetition', 'arquebuse', 'bouclier', 'pique-d-armes', 'pistolet', 'pistolet-a-repetition'],
       ['arbalete', 'arc', 'arc-long', 'arme-simple', 'arquebus-a-repetition', 'arquebuse', 'bouclier', 'long-fusil-d-hochland', 'pique-d-armes', 'pistolet', 'pistolet-a-repetition'],
     ]);
+  });
+});
+
+describe('la forge et le dieu du héros (LDB 40 l.25-31)', () => {
+  it('elle ne vend à la nonne de Shallya aucune arme', () => {
+    const e = auHameau(3, 3);
+    const h = recrue(e, profilDe('nonne'));
+    expect(armesEnVente(e, h)).toEqual([]);
+    expect(acheterUneArme(e, h.c.id, 'arme-simple')).toBe('La forge ne la lui vend pas.');
+    expect(armesEnVente(e, { c: { ...h.c, talents: [] } }).map((a) => a.id)).toContain('arme-simple');
+  });
+
+  it.each(['4e', '5e'] as const)('sous la %s, aucun prêtre-guerrier n’entre avec une arme que son dieu réprouve, aucune nonne n’en tient, et aucune fenêtre ne reste ouverte', (coeur) => {
+    const cultes = new Set<string | undefined>();
+    for (let graine = 0; graine < 8; graine++) for (const id of ['nonne', 'pretre-guerrier']) {
+      const e = auHameau(graine, 0, 0, coeur);
+      const { c } = recrue(e, profilDe(id));
+      const mains = (c.loadouts ?? []).flatMap((l) => [l.main, l.secondaire]);
+      cultes.add(priestCult(c));
+      expect((c.items ?? []).filter((i) => i.kind !== 'ammo' && (id === 'pretre-guerrier' || mains.includes(i.uid)) && leDieuReprouveLePort(c, i, e.etat.catalogue)).map((i) => i.trappingId), `${id} ${graine}`).toEqual([]);
+      expect(e.etat.pendingCascade, `${id} ${graine}`).toBeNull();
+      if (id === 'pretre-guerrier') expect(mains.some(Boolean), `${id} ${graine} désarmé`).toBe(true);
+    }
+    expect([...cultes]).toEqual(expect.arrayContaining(['shallya', 'ulric']));
   });
 });
 
@@ -172,7 +199,7 @@ describe('armures de la forge', () => {
     const e = auHameau(11, 2);
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe(id));
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine));
     h.c.xp = 1000;
     const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();

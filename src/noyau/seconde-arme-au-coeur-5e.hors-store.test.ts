@@ -22,6 +22,7 @@ import { bus, EVT, type ChargeDAttaque } from './bus';
 import { applyAttackResult, buildAiInput } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 167 } as const;
 const PARADE = 'parade-de-fixture';
@@ -39,7 +40,7 @@ const FIXTURES = {
     { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE,
       effects: [{ trigger: 'onHit', on: 'soi', attackType: 'melee', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
-        alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } },
+        alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } }, { id: 'non', label: 'Non' }] },
       } }] },
   ],
 } satisfies Parameters<typeof catalogueAvec>[0];
@@ -265,7 +266,7 @@ describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
   it('le héros en Auto-combat frappe sans fenêtre', () => {
     duel(heros({ aiControlled: true }), ennemi());
     const { a, d } = { a: vif('h'), d: vif('f') };
-    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { gratuitesALaTouche: true } });
+    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
     expect([pa(), coups.map((c) => c.uid)]).toEqual([null, ['m', 'o']]);
   });
 });
@@ -276,7 +277,7 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
 
   it('l’IA prend l’offre quand elle peut la payer', () => {
     const { a, d } = duel(machine([arme('m', 'main'), arme('o', 'secondaire')]), cible());
-    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { gratuitesALaTouche: true } });
+    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
     expect(vif('e').freeAttacksThisTurn?.momentum).toBe(1);
     expect(coups.map((c) => c.uid)).toEqual(['m', 'o']);
   });
@@ -288,7 +289,7 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
     const e = combattant('e', 'ennemi', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], talents: talents.map((t) => ({ talentId: idDeFixture('talent', t), times: 1 })) });
     const { a, d } = duel(e, combattant('c', 'heros', 1, { weapons: [arme('epee', 'main')] }));
     banc.setState({ party: [d], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
-    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { gratuitesALaTouche: true } });
+    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
     for (let k = 0; k < 20 && banc.getState().pendingDefense; k++) {
       const g = banc.getState();
       if (!g.pendingDefense!.result) { g.jetLancer('defense'); g.jetImposerLeResultat('defense', 97); }
@@ -300,7 +301,7 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
   it('l’arme qui tire au contact, dans la main secondaire, frappe (CRB 036 l.209)', () => {
     const pistolet = arme('p', 'secondaire', { type: 'distance', range: 20, qualities: [{ id: TIR_AU_CONTACT }] });
     const { a, d } = duel(machine([arme('m', 'main'), pistolet]), cible());
-    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { gratuitesALaTouche: true } });
+    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
     expect(coups.map((c) => [c.uid, c.kind])).toEqual([['m', 'melee'], ['p', 'distance']]);
   });
 });

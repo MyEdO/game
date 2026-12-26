@@ -1,6 +1,7 @@
 import { libelleOuAbsence, rangeesNommees } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { talentAcquisitions } from '../engine/acquisitionTalents';
+import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { catalogueDu } from '../engine/catalogueDu';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
@@ -16,21 +17,25 @@ import type { PlayerText } from '../i18n/playerText';
 import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
 import { compagnieDeLaPlace, herosPlaces, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
+import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { recapDe } from './recapLine';
 import { choiceStep } from './rollSeam';
-import { joueurDe, ouvrirLeDroit } from './succession';
+import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 
 type Prophetie = { nature: 'convenue'; texte: string } | Extract<Destinee, { nature: 'table' }>;
 
-/** CRB 021 l.203 ; CRB 004 l.21 */
+/** Le Talent qui a prédit la mort (`talent`), et la part des PX du défunt quand c'est elle qu'il laisse (`px`), sinon un
+ *  Point de Destin. LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
 export interface DossierDeDestinee {
   nom: PlayerText;
+  talent: { id: string };
+  px?: number;
   prophetie: Prophetie;
   cause: CauseDuDeces;
   allies: string[];
@@ -44,8 +49,8 @@ function prophetieEnVigueur(p: Destinee | undefined): Prophetie | undefined {
   return undefined;
 }
 
-function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof compagnieDeLaPlace>, places: Combatant[]): string[] {
-  return places.flatMap((h) => {
+function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof compagnieDeLaPlace>): string[] {
+  return herosPlaces(s).flatMap((h) => {
     if (h.id === defunt.id || !estPersonnageJoueur(h)) return [];
     const effectif = porteurParId(s, h.id) ?? h;
     if (effectif.dead || campOf(effectif) !== campOf(defunt)) return [];
@@ -57,29 +62,37 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
   const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
-    const defunt = porteurParId(s, h.id) ?? h;
+    const defunt = enJeu.find((c) => c.id === h.id) ?? h;
     return defunt.dead && defunt.deces ? [defunt] : [];
   });
 }
 
-/** CRB 021 l.203 ; CRB 004 l.21 */
-export function nouveauxDossiersDeDestinee(s: Jeu): Record<string, DossierDeDestinee> {
+/** Ce qui dit qu'un défunt peut avoir paru (`defuntsDesJoueurs`) : un combattant muté EN PLACE est publié par le champ qui
+ *  le porte (`touchActors`). */
+export const ENTREES_DES_DOSSIERS = ['net', 'party', 'compagnies', 'detenus', 'battle', 'massBattle', 'possessions', 'serieSubie', 'sequence', 'pnjsHeberges', 'dossiersDeDestinee', 'catalogue'] as const satisfies readonly (keyof (Jeu & CatalogueDeLaPartie))[];
+
+/** LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
+export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>): Record<string, DossierDeDestinee> {
   if (s.net.mode === 'invite') return {};
-  const places = herosPlaces(s);
+  const cat = catalogueDu(s);
   const nouveautes: [string, DossierDeDestinee][] = [];
   for (const defunt of defuntsDesJoueurs(s)) {
-    if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id) || !talentAcquisitions(defunt, 'destinee-5e')) continue;
-    const prophetie = prophetieEnVigueur(defunt.destinee);
-    const place = placeDuHeros(s, defunt.id);
-    if (!prophetie || !place) continue;
+    if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id)) continue;
+    const talent = talentDeDestinee(defunt, cat);
+    const prophetie = talent && prophetieEnVigueur(destineeDe(defunt, cat));
+    const place = prophetie && placeDuHeros(s, defunt.id);
+    if (!place) continue;
     const participantId = joueurDe(s.succession, defunt.id);
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
+      talent: { id: talent.talentId },
+      ...(talent.succession === 'px' ? { px: partDuSuccesseur(defunt) } : {}),
       prophetie,
       cause: structuredClone(defunt.deces),
-      allies: alliesDuDefunt(s, defunt, compagnieDeLaPlace(s, place), places),
+      allies: talent.chanceDesAllies ? alliesDuDefunt(s, defunt, compagnieDeLaPlace(s, place)) : [],
       ...(participantId === undefined ? {} : { participantId }),
       issue: 'attente',
     }]);
@@ -87,14 +100,15 @@ export function nouveauxDossiersDeDestinee(s: Jeu): Record<string, DossierDeDest
   return Object.fromEntries(nouveautes);
 }
 
-const talentDestinee = { category: 'talents', id: 'destinee-5e' };
+const talentDuDossier = ({ talent: { id } }: DossierDeDestinee) => ({ category: 'talents', id });
 
-function entreeDeLaCause(s: Jeu, cause: CauseDuDeces) {
+function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
+  const { cause } = d;
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
   const entite = entiteDeLaCause(cause);
   const source = entite && { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id };
-  return entreeDeDonnee(talentDestinee, { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
+  return entreeDeDonnee(talentDuDossier(d), { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 
 export const GENRES_D_ETAPE = ['choixDeDestinee'] as const;
@@ -117,8 +131,8 @@ export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Reco
         { key: 'ecartee', label: t('instructionDestinee.ecartee') },
       ],
       outcome: recapDe([
-        entreeDeDonnee(talentDestinee, { nature: 'prophetieDeDestinee', prediction }),
-        entreeDeLaCause(s, d.cause),
+        entreeDeDonnee(talentDuDossier(d), { nature: 'prophetieDeDestinee', prediction }),
+        entreeDeLaCause(s, d),
       ]),
       meta: { defuntId, differeLaSuite: true },
     }), purposeDeLaCascadeEnCours);
@@ -145,6 +159,7 @@ function instruire(get: Get, set: Set, step: CascadeStep): void {
   const dossiersDeDestinee: Jeu['dossiersDeDestinee'] = { ...s.dossiersDeDestinee, [id]: { ...d, issue: choix } };
   const effets = choix === 'conforme' ? effetsDeLaConcordance(s, d, id, s.catalogue) : {};
   set({ ...effets, dossiersDeDestinee });
+  if (choix === 'conforme' && d.px !== undefined) transmettre(get, set, { id, nom: d.nom }, 'mort', d.px);
 }
 
 function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string, cat: Catalogue) {
@@ -154,7 +169,7 @@ function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string, c
     if (h && !h.dead && !reserveEstFermee(h, 'fortune', cat)) plafonds.set(allieId, fortuneMax(h));
   }
   const acteurs = plafonds.size ? ecrireActeur(s, [...plafonds.keys()], (h) => ({ ...h, fortune: plafonds.get(h.id) })) : {};
-  return { ...acteurs, succession: ouvrirLeDroit(s.succession, defuntId, { don: 'destin' }) };
+  return { ...acteurs, ...(d.px === undefined ? { succession: ouvrirLeDroit(s.succession, defuntId, { don: 'destin' }) } : {}) };
 }
 
 export const TABLES = {

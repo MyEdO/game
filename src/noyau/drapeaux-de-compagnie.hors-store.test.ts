@@ -3,7 +3,8 @@
  * drapeaux de cette compagnie, ceux de la partie pour la compagnie du groupe ; l'Effet `setFlag` d'un porteur pose le
  * drapeau à la compagnie de sa place (`Compagnie.flags`), à la partie pour le groupe ou sans porteur ; une route à `when`
  * drapeau ne s'ouvre au tour de campagne qu'à la compagnie qui le porte ; la sauvegarde garde les drapeaux d'une
- * compagnie et refuse leur forme fausse. L'Effet d'un tel porteur sur son héros le trouve à sa place (`membreParId`,
+ * compagnie et refuse leur forme fausse ; jouer une autre compagnie (`jouerLaCompagnie`) laisse à chacune ses drapeaux
+ * (MyEdO/game#7122). L'Effet d'un tel porteur sur son héros le trouve à sa place (`membreParId`,
  * MyEdO/game#7060).
  */
 import { describe, expect, it } from 'vitest';
@@ -13,10 +14,12 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, placeDuHeros } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
 import { runFlow } from './combatEffects';
+import { jouerLaCompagnie } from './partyFlow';
 import { evalCondition } from '../engine/flowCore';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { premierTour, ordresDuSiege } from './tourDeCampagne';
 import { worldSeat } from './sieges';
+import { cleActionJouee } from './monde/usable';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { IdDeCompagnie } from './designations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -34,7 +37,7 @@ const CARTE: WorldMap = {
 /** Un banc à réserve, ses deux compagnies (`deuxCompagnies`), le héros `b1` engagé au groupe, `c1` recruté dans celle
  *  des candidats. */
 function bancADeuxCompagnies(): { banc: Banc; bande: IdDeCompagnie; candidats: IdDeCompagnie } {
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc();
   const compagnies = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
   banc.getState().recruterLeHeros(engage('c1'), compagnies.candidats);
@@ -95,6 +98,34 @@ describe('les drapeaux d’une compagnie', () => {
     expect(banc.getState().refus?.raison, 'la route ouverte à la compagnie juge son trajet').toEqual({ motif: 'modeNonDesservi' });
     poserLeDrapeau(banc, SECRET);
     expect(routes()).toEqual({ [bande]: ['route-secrete'], [candidats]: ['route-secrete'] });
+  });
+
+  /** MUTATION : `flags` omis du `set` de `jouerLaCompagnie` (`noyau/partyFlow.ts`) — rouge. */
+  it('jouer une autre compagnie, puis revenir : chacune lit ses drapeaux, chacun à un seul endroit (#7122)', () => {
+    const { banc, bande, candidats } = bancADeuxCompagnies();
+    poserLeDrapeau(banc, 'savoir-de-a', 'b1');
+    poserLeDrapeau(banc, 'savoir-de-b', 'c1');
+    const lus = () => [bande, candidats].map((c) => ['savoir-de-a', 'savoir-de-b'].map((flag) => lit(banc, flag, c)));
+    const ranges = () => [banc.getState().flags, ...[bande, candidats].map((c) => compagnieParId(banc.getState(), c)?.flags)];
+    const A_ET_B = [[true, false], [false, true]];
+    expect(lus()).toEqual(A_ET_B);
+    jouerLaCompagnie(banc.getState, banc.setState, candidats);
+    expect(lus(), 'B jouée').toEqual(A_ET_B);
+    expect(ranges()).toEqual([{ 'savoir-de-b': true }, { 'savoir-de-a': true }, undefined]);
+    jouerLaCompagnie(banc.getState, banc.setState, bande);
+    expect(lus(), 'A rejouée').toEqual(A_ET_B);
+    expect(ranges()).toEqual([{ 'savoir-de-a': true }, undefined, { 'savoir-de-b': true }]);
+  });
+
+  /** MUTATION : `marquesDuMonde` omis de `drapeauxALaBascule` (`noyau/compagnies.ts`) — rouge. */
+  it('jouer une autre compagnie : une action du monde déjà jouée le reste pour elle (MyEdO/game#5325)', () => {
+    const { banc, bande, candidats } = bancADeuxCompagnies();
+    const jouee = cleActionJouee('coffre', 'fouiller');
+    poserLeDrapeau(banc, jouee, 'b1');
+    poserLeDrapeau(banc, 'savoir-de-a', 'b1');
+    jouerLaCompagnie(banc.getState, banc.setState, candidats);
+    expect(banc.getState().flags).toEqual({ [jouee]: true });
+    expect(compagnieParId(banc.getState(), bande)?.flags).toEqual({ [jouee]: true, 'savoir-de-a': true });
   });
 
   it('la sauvegarde garde les drapeaux d’une compagnie et refuse leur forme fausse', () => {

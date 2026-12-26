@@ -1,12 +1,16 @@
 /** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 07 l.109-111 */
 import { describe, expect, it } from 'vitest';
+import { findSiegeEngineById } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cargoTotalEnc } from '../engine/cargo';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import type { ShipPoste } from '../engine/types';
+import { postesDeLaCoque } from '../engine/vehicle';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { PREPARER, preparerAQuai, zonesDuCommerce } from '../hote/commerce';
 import { avitaillement } from '../hote/escale';
@@ -19,9 +23,10 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
 import { bulkCarriers, encEmbarquable } from './carriers';
 import { avecLaPosition } from './compagnies';
+import { avitaillementEnVue } from './escaleEnVue';
+import { prendreLesPieces, rendreLesPieces } from './monde/coqueDeCampagne';
 import { emptyScene } from './monde/scene';
 import { avitaillerLeNavire, devisDAvitaillement, refusDeGesteAQuai } from './portFlow';
-import { purgeSurAvanceDHorloge } from './upkeep';
 import { quaiDuGroupe } from './worldMap';
 
 const source = { book: 'empire-en-ruine', page: 38 };
@@ -33,7 +38,7 @@ const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
 
 const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
-  hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' },
+  hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' }, ...(voie === 'aerien' ? { plafond: 800 } : {}),
   ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
   propulsions: cargaisons.length
     ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
@@ -93,7 +98,7 @@ describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
     setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
-    purgeSurAvanceDHorloge(getState, setState, MINUTES_PER_DAY);
+    getState().avancerLHorloge(MINUTES_PER_DAY);
     expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
   });
 });
@@ -130,6 +135,92 @@ describe('le carburant s’embarque à l’escale', () => {
       { motif: 'avitaillementVide' }, { motif: 'avitaillementVide' }, { motif: 'gesteMaritimeIndisponible' },
       { motif: 'pasAQuai' }, { motif: 'sansCommerce', qui: fixtureText('Clairière') },
     ]);
+  });
+});
+
+describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79)', () => {
+  const BIDON = 'bidon-d-eau-pressurise' as Id<'trapping'>;
+  const BACHE = 'bache-humide' as Id<'trapping'>;
+  /** Le ballon posé, deux bidons vides et une bâche entamée. */
+  const use = (options?: Parameters<typeof pose>[1]) => {
+    const banc = pose('ballon-de-guerre', options);
+    banc.setState({ vessel: { ...banc.getState().vessel!, materielUse: { [BIDON]: 2, [BACHE]: 2 } } });
+    return banc;
+  };
+
+  it('chaque pièce rend ses usages, au prix du catalogue, sans toucher aux vivres', () => {
+    const { getState, setState } = use();
+    const avant = toBrass(partyMoneyTotal(getState));
+    expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ categorie: 'trappings', id: BIDON, max: 2, prix: fromBrass(240) }, { categorie: 'trappings', id: BACHE, max: 1, prix: fromBrass(192) }]);
+    expect(avitaillerLeNavire(getState, setState, { [BIDON]: 1, [BACHE]: 1 }, 0)).not.toEqual([]);
+    expect([getState().vessel!.materielUse, getState().vessel!.provisions, avant - toBrass(partyMoneyTotal(getState))]).toEqual([expect.objectContaining({ [BIDON]: 1, [BACHE]: 0 }), undefined, 432]);
+  });
+
+  describe('l’armement du navire (MDG 12 l.412-426)', () => {
+    const BOULET = 'boulet-et-poudre' as Id<'trapping'>;
+    const [BRISEUR, ORGUE] = ['canon-briseur', 'canon-orgue-nain'] as Id<'engin'>[];
+    /** Le navire `vehicleId` après une bataille de sa coque, où `bataille` a joué de ses pièces de série. */
+    const arme = (vehicleId: string, bataille: (postes: ShipPoste[]) => void) => {
+      const banc = pose(vehicleId);
+      const { vessel, catalogue } = banc.getState();
+      const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vehicleId, catalogue))!;
+      const coque = combattantDeTest({ id: 'coque' });
+      prendreLesPieces(coque, vessel!, serie, catalogue);
+      bataille(coque.postes!);
+      banc.setState({ vessel: { ...vessel!, pieces: rendreLesPieces(coque, vessel!, serie, catalogue) } });
+      creditBourse(banc.getState, banc.setState, 'pilote', { gold: 300, silver: 0, brass: 0 });
+      const avant = toBrass(partyMoneyTotal(banc.getState));
+      /** Les pièces à bord à la bataille suivante : l'engin, son bord, son coffre. */
+      const aBord = () => {
+        prendreLesPieces(coque, banc.getState().vessel!, serie, catalogue);
+        return coque.postes!.map(({ item, side, ammo }) => [item.trappingId, side, ammo?.map((m) => m.qty)]);
+      };
+      return { ...banc, aBord, depense: () => avant - toBrass(partyMoneyTotal(banc.getState)) };
+    };
+
+    it('les munitions tirées se rachètent, au prix du catalogue ; les coffres pleins n’en prennent pas', () => {
+      const { getState, setState, depense, aBord } = arme('dirigeable-petit', ([a, b]) => { a.ammo![0].qty = 9; b.ammo![0].qty = 8; });
+      expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ categorie: 'trappings', id: BOULET, max: 3, prix: fromBrass(96) }]);
+      avitaillerLeNavire(getState, setState, { [BOULET]: 2 }, 0);
+      expect([aBord(), depense()]).toEqual([[[BRISEUR, 'proue', [10]], [BRISEUR, 'proue', [9]]], 192]);
+      expect(devisDAvitaillement(getState(), { [BOULET]: 2 }, 0).refus).toMatchObject({ motif: 'vivreHorsVente' });
+    });
+
+    it('la pièce perdue se rachète et reprend son bord, à son rang', () => {
+      const { getState, setState, depense, aBord } = arme('dirigeable-grand', ([a]) => { a.item.destroyed = true; });
+      const prix = findSiegeEngineById(ORGUE)!.price;
+      expect(aBord()).toEqual([[ORGUE, 'tribord', undefined]]);
+      expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ categorie: 'siegeEngines', id: ORGUE, max: 1, prix }]);
+      expect(avitaillementEnVue(getState(), getState().vessel!).materiel.map((m) => m.nom)).toEqual([findSiegeEngineById(ORGUE)!.label]);
+      avitaillerLeNavire(getState, setState, { [ORGUE]: 1 }, 0);
+      expect([aBord().map((p) => p.slice(0, 2)), depense()]).toEqual([[[ORGUE, 'babord'], [ORGUE, 'tribord']], toBrass(prix)]);
+      expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([]);
+    });
+
+    it('elle revient neuve, coffre vide ; ses munitions s’achètent avec elle, ou plus tard', () => {
+      const perdue = () => arme('dirigeable-petit', ([, b]) => { b.item.qualities.push({ id: 'precise' }); b.item.destroyed = true; });
+      const { getState, setState, aBord } = perdue();
+      const enVente = (quantites: object) => devisDAvitaillement(getState(), quantites, 0).materiel.map(({ id, max }) => [id, max]);
+      expect([enVente({}), enVente({ [BRISEUR]: 1 })]).toEqual([[[BRISEUR, 1]], [[BRISEUR, 1], [BOULET, 10]]]);
+      avitaillerLeNavire(getState, setState, { [BRISEUR]: 1, [BOULET]: 4 }, 0);
+      expect(aBord()).toEqual([[BRISEUR, 'proue', [10]], [BRISEUR, 'proue', [4]]]);
+      expect(getState().vessel!.pieces![1].item.qualities).toEqual(getState().vessel!.pieces![0].item.qualities);
+      const vide = perdue();
+      avitaillerLeNavire(vide.getState, vide.setState, { [BRISEUR]: 1 }, 0);
+      expect([vide.aBord()[1], devisDAvitaillement(vide.getState(), {}, 0).materiel.map(({ id, max }) => [id, max])]).toEqual([[BRISEUR, 'proue', []], [[BOULET, 10]]]);
+    });
+  });
+
+  it('refusé au-delà de ce qui manque, et là où nul ne commerce', () => {
+    const refus = (banc: Banc, n: number) => devisDAvitaillement(banc.getState(), { [BIDON]: n }, 0).refus;
+    expect([refus(use(), 2), refus(use(), 3), refus(use({ croissance: true }), 1)])
+      .toEqual([null, { motif: 'vivreHorsVente', vivre: { id: BIDON } }, { motif: 'sansCommerce', qui: fixtureText('Clairière') }]);
+  });
+
+  it('à l’écran, chaque pièce usée a sa saisie, bornée à ce qui manque', () => {
+    const [groupe] = avitaillement(use().getState());
+    const f = groupe.elements.find((e): e is Formulaire => e.type === 'formulaire')!;
+    expect(f.champs[0]).toMatchObject({ nom: 'quantites', champs: [{ nom: BIDON, max: 2 }, { nom: BACHE, max: 1 }] });
   });
 });
 

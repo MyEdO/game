@@ -17,6 +17,7 @@ import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCat
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
@@ -197,6 +198,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
+    case 'rangeesDeSite': return rangeeDeSite(id, cat);
     case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
     case 'imparfaiteRows': {
       const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
@@ -288,13 +290,15 @@ export function libelleDuParmi(pick: number, options: PlayerText[]): PlayerText 
 export type AdvancementRef = Avancement<'skill'> | Avancement<'talent'>;
 
 export function advancementLabel(category: string, a: AdvancementRef, cat: Catalogue): PlayerText {
-  if ('id' in a) return refLabel(category, a, undefined, cat);
+  if ('id' in a) return 'formes' in a && a.formes
+    ? t('ref.auChoix', { base: refLabel(category, { id: a.id }, undefined, cat), mot: listeEt(a.formes.map((f) => refLabel('artefacts', { id: f }, undefined, cat))) })
+    : refLabel(category, a, undefined, cat);
   if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x, cat)));
   return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
 }
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
-const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix' } as const satisfies Record<ClasseDeQualite, MsgKey>;
+const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix' } as const satisfies Record<ClasseDeQualite, MsgKey>;
 /** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
 function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
   switch (ref.type) {
@@ -309,7 +313,10 @@ function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): Playe
 /** LDB 08 l.1130 */
 export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
-  if ('lot' in ref) return dataLabel(listeEt(ref.lot.map((objet) => trappingRefLabel(objet, cat))));
+  if ('lot' in ref) {
+    const base = dataLabel(listeEt(ref.lot.map((objet) => trappingRefLabel(objet, cat))));
+    return 'qualityChoice' in ref ? t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base }) : base;
+  }
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
     ? (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))

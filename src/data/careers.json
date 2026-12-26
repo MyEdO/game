@@ -1817,22 +1817,32 @@
     "suiteDesRevenus": {
       "kind": "choix",
       "invite": "Tenter aussi un coup sur les routes ? Un jet sur la table du hors-la-loi en dira la suite, bonne ou mauvaise.",
-      "oui": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "tirageCommun",
-              "table": {
-                "id": "complications-des-revenus-de-hors-la-loi"
-              },
-              "cible": "heros"
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "complications-des-revenus-de-hors-la-loi"
+                  },
+                  "cible": "heros"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "id": "non",
+          "label": "Non"
         }
-      }
+      ]
     }
   },
   {
@@ -1906,10 +1916,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -2194,10 +2204,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -2221,10 +2231,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -2262,10 +2272,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "tarifs",
+          "sec": "cavalier-leger-elfe-sylvain-haut-elfe-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 4,
+          "b0": 0,
+          "b1": 3,
           "sum": "366ddcd8080b902d"
         }
       ]
@@ -2422,10 +2432,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "les-reliques-sacrees",
+          "sec": "pretre-de-myrmidia-humains",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "9fc64fa7908ed752"
         }
       ]
@@ -2495,24 +2505,24 @@
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
+          "b0": 2,
+          "b1": 2,
           "sum": "9896ed23c9640420"
         },
         {
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 4,
+          "b1": 6,
           "sum": "91fc9b39469c2b48"
         },
         {
           "kind": "blocs",
           "sec": "frontieres-genantes",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 3,
+          "b1": 3,
           "sum": "46adf03144367bd2"
         }
       ]
@@ -4258,10 +4268,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "baron-du-crime-argent-5",
+          "sec": "receleur-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 0,
+          "b1": 6,
           "sum": "49439835adce85d6"
         }
       ]
@@ -4269,7 +4279,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3264"
+      "note": "LDB 08 l.3265"
     },
     "alsoIn": [
       {
@@ -4442,10 +4452,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prophete-bronze-4",
+          "sec": "sorcier-de-village-humain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 10,
+          "b0": 0,
+          "b1": 5,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -4453,7 +4463,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3743"
+      "note": "LDB 08 l.3744"
     },
     "alsoIn": [
       {
@@ -4916,6 +4926,19 @@
         "quote": "Mystic"
       }
     ],
+    "talentBorne": {
+      "talent": {
+        "id": "magie-des-arcanes",
+        "spec": "cieux"
+      },
+      "sorts": [
+        "ironie-du-destin",
+        "maudit",
+        "le-premier-signe-d-amul",
+        "le-second-signe-d-amul",
+        "le-troisieme-signe-d-amul"
+      ]
+    },
     "coeur": "5e"
   },
   {
@@ -5062,22 +5085,32 @@
     "suiteDesRevenus": {
       "kind": "choix",
       "invite": "Tenter aussi un coup sur les routes ? Un jet sur la table du hors-la-loi en dira la suite, bonne ou mauvaise.",
-      "oui": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "tirageCommun",
-              "table": {
-                "id": "complications-des-revenus-de-hors-la-loi"
-              },
-              "cible": "heros"
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "complications-des-revenus-de-hors-la-loi"
+                  },
+                  "cible": "heros"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "id": "non",
+          "label": "Non"
         }
-      }
+      ]
     }
   },
   {
@@ -6120,10 +6153,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sage-de-village-bronze-5",
+          "sec": "villageois-halfling-humain-nain",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 11,
+          "b0": 0,
+          "b1": 6,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -6131,7 +6164,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3804"
+      "note": "LDB 08 l.3806"
     },
     "alsoIn": [
       {
@@ -7195,10 +7228,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "nouveau-talent-corruption-choisie",
+          "sec": "guerrier-de-tzeentch-humain",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 5,
+          "b0": 0,
+          "b1": 4,
           "sum": "8b96597c44a2738b"
         }
       ]
@@ -7206,9 +7239,153 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 17 l.320"
+      "note": "MSRC 17 l.321"
     },
-    "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 17 l.310-321) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+  },
+  {
+    "id": "forgeron-des-runes",
+    "type": "careers",
+    "label": "Forgeron des runes",
+    "labelF": "Forgeronne des runes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runelord-gold-4",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "7b67a94a306a69f7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.741"
+    }
+  },
+  {
+    "id": "pretre-du-destin",
+    "type": "careers",
+    "label": "Prêtre du Destin",
+    "labelF": "Prêtresse du Destin",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.371"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doom-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b60b413f88901b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gate-sealer-silver-4",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 7,
+          "sum": "b42bfc4a6caebd95"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pretre-de-la-forge",
+    "type": "careers",
+    "label": "Prêtre de la Forge",
+    "labelF": "Prêtresse de la Forge",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.426"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forge-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "ca72ef21e3d030aa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pretre-du-foyer",
+    "type": "careers",
+    "label": "Prêtre du Foyer",
+    "labelF": "Prêtresse du Foyer",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.478"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hearth-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "35ca1ac0b6130b8f"
+        }
+      ]
+    }
   },
   {
     "id": "familier-de-pouvoir",
@@ -7525,6 +7702,213 @@
       "book": "guide-des-nains",
       "page": 78,
       "note": "DPG 20 l.783"
+    }
+  },
+  {
+    "id": "contrebandier-terrestre",
+    "type": "careers",
+    "label": "Contrebandier terrestre",
+    "labelF": "Contrebandière terrestre",
+    "class": {
+      "id": "riverains"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "contrebandier"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-halfling-high-elf-human",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "604fc1ad1ac80ece"
+        }
+      ]
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.7-9"
+    },
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
+    "enGeole": true
+  },
+  {
+    "id": "garde-maritime",
+    "type": "careers",
+    "label": "Garde maritime",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a90837a06b05284b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.3"
+    }
+  },
+  {
+    "id": "maitre-des-epees",
+    "type": "careers",
+    "label": "Maître des épées",
+    "labelF": "Maîtresse des épées",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f2557447cbf2cf8e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.3"
+    }
+  },
+  {
+    "id": "guerrier-fantome",
+    "type": "careers",
+    "label": "Guerrier fantôme",
+    "labelF": "Guerrière fantôme",
+    "class": {
+      "id": "itinerants"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b893969ddb6951cc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.3"
+    }
+  },
+  {
+    "id": "marchand-aventurier",
+    "type": "careers",
+    "label": "Marchand aventurier",
+    "labelF": "Marchande aventurière",
+    "class": {
+      "id": "citadins"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f8781187fa8be0d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.3"
+    }
+  },
+  {
+    "id": "esthete",
+    "type": "careers",
+    "label": "Esthète",
+    "class": {
+      "id": "courtisans"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f9b6e116b0674531"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.3"
     }
   }
 ]

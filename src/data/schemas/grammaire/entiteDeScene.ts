@@ -4,7 +4,7 @@
  * d'une ville (`grammaire/ville.ts`).
  */
 import { z } from 'zod';
-import { estIdDEtiquetteDObjet } from '../../../lib/entityId';
+import { estIdDEtiquetteDObjet, sortDeLEtiquette } from '../../../lib/entityId';
 import { listeCle } from './collection-cle';
 import { nommerChamps, type MetaDesChamps } from './meta';
 import { ref } from './ref';
@@ -20,7 +20,7 @@ export const kindDEntite = (kind: z.infer<typeof entityKindSchema>) => z.literal
 
 /** Les champs de PLACE d'une entité : son id, sa case, sa couche d'empilement et son cap. */
 export const PLACE_D_ENTITE = {
-  id: z.string().refine((id) => !estIdDEtiquetteDObjet(id), 'Identifiant réservé aux sources de Psychologie des objets.'),
+  id: z.string().refine((id) => !estIdDEtiquetteDObjet(id) && sortDeLEtiquette(id) === undefined, 'Identifiant réservé aux sources de Psychologie des objets et des Sorts.'),
   pos: cell2Schema,
   /** Couche d'empilement (cf. `layers`) : 0/absent = couche de base. */
   z: z.number().optional(),
@@ -49,3 +49,4 @@ export const META_DE_POSE = {
  *  POSE, sans ce qu'une entité de scène tient de la scène qui la porte (inventaire, rôle au combat…). */
 export const decorsPosesSchema = listeCle(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR }),
   { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE }), 'id');
+export type DecorPose = z.output<typeof decorsPosesSchema>[number];

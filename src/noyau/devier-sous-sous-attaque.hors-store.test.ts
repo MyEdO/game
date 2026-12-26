@@ -23,6 +23,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +75,7 @@ const totalPA = (c: Combatant): number => Object.values(c.armour).reduce((n, pa)
 const bordee = (cible: Combatant, tirs: JetDePiece[], gmSeat?: number): boolean => {
   seedBattleRng(424242);
   poser([mk('heros', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
-  return jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, issue: { success: jet.success, sl: jet.sl }, de: jet.roll })) });
+  return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, issue: { success: jet.success, sl: jet.sl }, de: jet.roll })) });
 };
 const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemi', 'brute', { armour: { ...PA3 }, ...p });
 const LIEU: HitLocation = 'brasD';
@@ -167,7 +169,7 @@ const critiqueALEquipage = (auteur: Combatant, nav: Combatant, weapon: string, c
 /** Le Critique de coque à l'Équipage, porté par un coup de hache sur le navire du marin. */
 function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant } {
   const att = mk('ennemi', 'att', { pos: { x: 8, y: 5 } });
-  const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
+  const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   nav.crewIds = [marin.id];
   poser([att, nav, marin]);
   seedBattleRng(1);
@@ -233,7 +235,7 @@ const piecesParLieu = (): ItemInstance[] =>
 /** Le Critique de coque à l'Équipage, porté par un Projectile magique Coup Critique (LDB 46 l.30) sur la coque. */
 function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLocation | undefined } {
   const mage = mk('ennemi', 'mage', { pos: { x: 8, y: 5 } });
-  const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
+  const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   nav.crewIds = [marin.id];
   poser([mage, nav, marin]);
   const sort = findSpellById('carreau')!;

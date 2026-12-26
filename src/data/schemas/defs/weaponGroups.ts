@@ -8,14 +8,15 @@ import { document } from '../grammaire/document';
 import { coucheDArmureSchema, enumNomme, essaiDArmureSchema, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
-import { reparationDArmureSchema } from '../grammaire/reparation';
+import { reparationParUnHerosSchema } from '../grammaire/reparation';
+import { metiersSchema } from '../grammaire/outillage';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
 import { entreeDe } from '../catalogue/catalogue';
 import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis', 'reparation'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -63,8 +64,8 @@ const doc = document(
     variantesPieces: variantesPiecesSchema.optional(),
     /** LDB 63 l.92 ; CRB 087 l.85 */
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
-    /** LDB 63 l.66 ; ADE3 24 l.11-24 */
-    reparation: reparationDArmureSchema.optional(),
+    /** LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.21 */
+    reparation: reparationParUnHerosSchema.optional(),
     /** ADE3 22 l.11-19 */
     essayage: ref('table', undefined, 'tiree').optional(),
     /** #3771 */
@@ -93,6 +94,8 @@ const doc = document(
     couvertSansSpecialisation: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
+    /** LDB 23 l.76 */
+    metiers: metiersSchema.optional(),
   },
   {
     kind: {
@@ -113,7 +116,7 @@ const doc = document(
     dessousAdmis: { label: 'Couches admises dessous (armure)', hint: 'Seules couches qui se portent sous une pièce du type, sauf capacité « Se porte par-dessus » ; vide : toute couche inférieure' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
-    penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Pénalités que donne le port de toute pièce du type, en plus de celles de la pièce' },
+    penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Comptées une fois quel que soit le nombre de pièces du type, en plus de celles de chaque pièce' },
     reparation: { label: 'Réparation par un héros (armure)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une pièce du type ; vide : aucun héros ne la répare' },
     essayage: { label: 'Table d’essayage (armure)', hint: 'Table que tire un héros qui essaie une pièce du type faite pour un autre ; vide : toute pièce va à tout porteur' },
     variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },
@@ -130,6 +133,7 @@ const doc = document(
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
     couvertSansSpecialisation: { label: 'Couvert sans Spécialisation', hint: 'Une Compétence de combat imprimée sans Spécialisation vaut pour les armes du Groupe' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
+    metiers: { label: 'Métiers', hint: 'Les Métiers qui fabriquent les objets du Groupe, sauf ceux d’une préparation, que nomme sa forme ; vide : tous' },
   },
   {
     codex: { keys: ['weaponGroups'] },

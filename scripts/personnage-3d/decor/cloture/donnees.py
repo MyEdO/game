@@ -1,6 +1,6 @@
-"""Données des clôtures (#4335) : un GLB par décor `barriere`, `cloture`, `palissade`, `balustrade-bois` et
-`bastingage` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`).
-Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
+"""Données des clôtures (#4335) : un GLB par décor `barriere`, `cloture`, `palissade`, `balustrade-bois`,
+`bastingage` et `grille-de-jardin` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`).
+La grille de jardin suit le dessin `svg` de sa fiche ; pour les autres, aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
 dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut).
 
 - `barriere` : deux poteaux carrés à chanfreins arrêtés, la tête en pointe de diamant ; les deux lisses de la recette,
@@ -18,6 +18,8 @@ dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la re
 - `bastingage` : une serre moulurée au pied, la lisse de pavois arrondie en tête ; les trois jambettes de la recette,
   à chanfreins arrêtés ; le bordé de la recette, en virures inégales prises entre les jambettes, une gournable par
   virure sur chaque face de chaque jambette ; le jour de la recette sous la lisse.
+- `grille-de-jardin` : un muret bas de pierres d'appui ; deux lisses de fer plat, la haute rompue à la brèche ; les
+  barreaux de la recette à fer de lance, l'un tordu, celui de la brèche rompu et courbé.
 
 Matières : celles des recettes. La clôture, dont la recette est toute de `bois-chene`, prend `fer-noirci` pour ses
 clous ; les pieux de la palissade gardent `bois-mort`, dont la texture est une écorce, et leur pointe taillée prend
@@ -31,11 +33,13 @@ MATERIAUX = {
     "palissade": {**BOIS, "ecorce": ("bois", "bois-mort")},
     "balustrade-bois": BOIS,
     "bastingage": {**BOIS, "vieux": ("bois", "bois-mort")},
+    "grille-de-jardin": {"pierre": ("corps", "pierre-atre"), "fer": ("metal", "fer-noirci")},
 }
 
-BUDGET_TRIANGLES = {"barriere": 1000, "cloture": 900, "palissade": 1200, "balustrade-bois": 2500, "bastingage": 1100}
+BUDGET_TRIANGLES = {"barriere": 1000, "cloture": 900, "palissade": 1200, "balustrade-bois": 2500, "bastingage": 1100,
+                    "grille-de-jardin": 1700}
 
-ANGLE_LISSE = {"bois": 40, "clous": 30, "pieux": 35}
+ANGLE_LISSE = {"bois": 40, "clous": 30, "pieux": 35, "pierre": 30, "fer": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
 arêtes, une pièce tournée et un pieu sont ronds."""
 
@@ -153,4 +157,24 @@ BASTINGAGE = {
                             (0.88, 1.0, 1.0, 0.30), (0.92, 1.0, 1.0, 0.08), (1.0, 1.0, 1.0, 0.08))},
     "virures": {"nombre": 4, "ecart": 0.14, "epaisseur": (0.78, 0.98), "jour": 0.006, "chanfrein": 0.22},
     "gournable": {"rayon": 0.26, "deport": 0.40},
+}
+
+# Grille de jardin : rangs du muret, des lisses (la basse puis la haute) et des barreaux dans la recette.
+# Muret : ses `pierres`, l'`ecart` de leurs joints, leur demi-`joint` (part de sa hauteur), leur profil `appui`
+# (`geometrie.profilee`), section de l'`ame` qui bouche les joints (part de la leur).
+# `fer_plat` : profil d'une lisse ; `scelle` : ce dont un barreau entre dans le muret (part de la hauteur de celui-ci).
+# `lance` : hauteur du fer de lance (part de celle de sa primitive) ; `fer_de_lance` : ses sections (part de sa hauteur,
+# demi-largeur et demi-épaisseur en rayons du barreau).
+# `tordus` : par rang, les points de l'axe d'un barreau sans lance (écart en long, part de la longueur du muret, en
+# travers, part de sa largeur, part de sa hauteur) ; `bout`, ceux du bout plié de la lisse haute, depuis sa cassure (en
+# hauteur, parts de celle du muret).
+GRILLE = {
+    "muret": 0, "lisses": (1, 2), "barreaux": (3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+    "pierres": 3, "ecart": 0.12, "joint": 0.04, "ame": 0.88,
+    "appui": ((0.0, 1.0, 1.0, 0.05), (0.62, 1.0, 1.0, 0.05), (0.72, 1.0, 0.92, 0.05), (1.0, 0.99, 0.72, 0.05)),
+    "fer_plat": ((0.0, 1.0, 1.0, 0.2), (1.0, 1.0, 1.0, 0.2)), "scelle": 0.4,
+    "lance": 0.2,
+    "fer_de_lance": ((0.0, 1.0, 1.0), (0.08, 1.8, 1.6), (0.18, 1.0, 0.9), (0.42, 2.3, 1.0), (1.0, 0.15, 0.15)),
+    "tordus": {8: ((0, 0, 0), (0, 0, 0.35), (0.035, 0.2, 0.6), (0.01, 0.42, 0.78)), 10: ((0, 0, 0), (0, 0, 0.5), (-0.04, 0.25, 0.85), (-0.085, 0.38, 0.75))},
+    "bout": ((-0.03, 0.0, 0.0), (0.02, 0.0, -0.08), (0.06, 0.12, -0.8), (0.055, 0.22, -1.7)),
 }

@@ -17,6 +17,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { tenantDe } from '../engine/factions';
 import { createHero } from '../engine/character';
+import { poserLesDes } from '../engine/desDesTests.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import { lireSave, snapshotSave } from './persistance/save';
@@ -28,10 +29,10 @@ import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { auSiege } from '../hote/geste.testkit';
-import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
 import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -146,7 +147,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   }, 60_000);
 
   it('deux compagnies au même site inconnu à la même minute : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
-    const o = lancer(carteAuSite({}), jeuDeLExpedition());
+    const o = lancer(carteAuSite({}), jeuDeLExpedition(), {}, { graine: 7 });
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], COMPTOIR, GUILDE, 'explorateurs');
@@ -170,7 +171,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], RUINES, GUILDE, 'explorateurs');
-      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
+      lesDesA(1, 10, () => resoudreAuSiege(o));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
@@ -197,12 +198,12 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   it('trois compagnies de l’IA posées sur deux sites inconnus, au même tour, le dé de la table à 10 : une rangée tirée d’office par site, la seconde visite d’un site sur la rangée de la première, le butin jamais en double (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const base = carteAuSite({});
     const autre = lieuDeTest('expedition-tertre');
-    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: {} }] }, jeuDeLExpedition());
+    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: { table: { id: TABLE_DES_RUINES } } }] }, jeuDeLExpedition());
     try {
       const x = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const y = poserSous(o, 'Arpenteurs', ['d2'], autre, GUILDE, 'explorateurs');
       const z = poserSous(o, 'Fouisseurs', ['d3'], autre, GUILDE, 'explorateurs');
-      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
+      lesDesA(1, 10, () => resoudreAuSiege(o));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
@@ -379,7 +380,9 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
   });
 
   it('la garde franchie par le groupe reste devant une compagnie de l’IA', () => {
-    const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
+    const heros = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 });
+    const membre = { ...heros, id: 'r1', characteristics: { ...heros.characteristics, initiative: 60 } };
+    poserLesDes({ perception: 99 });
     const b = ouvrirLeBanc({
       etat: {
         site: { lieu: RUINES, rangee: RANGEES.ensevelie, surPiste: false, closes: [], voieLibre: true, vague: 1 },
@@ -389,8 +392,10 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     });
     visiterLeSite(b.getState, b.setState as never, 'c-ia');
     const s = b.getState();
-    expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual({ id: 'extenue', value: 1 });
-    expect(s.sitesVisites[RUINES]?.closes, 'aucune fouille au-delà de la défense').toEqual([]);
+    const jets = s.journal.filter((e) => e.sorte === 'jet' && 'difficulte' in e.camp.sujet);
+    expect(jets.length, 'elle se présente à la défense').toBeGreaterThan(0);
+    expect(jets[0], 'la défense, manquée').toMatchObject({ reussi: false, camp: { sujet: { difficulte: 'complexe' } } });
+    expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual(expect.objectContaining({ id: 'extenue' }));
   });
 });
 

@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
-import { deMax } from '../engine/dice.testkit';
+import { neAuxFaces } from './naissances.testkit';
 import { attacherLaMutation } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -42,6 +42,7 @@ import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testki
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { applyEffects } from './combatEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -303,7 +304,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     const posDuGroupe = structuredClone(g().party.find((h) => h.id === T!.id)!.pos);
     imposerLesD100(1, 50, 1, 100); // le Critique de la perte, son Test, puis la Localisation et le Critique de l'incantation
-    applyCast(g, banc.setState, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+    applyCast(g, banc.setState, PASSE, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
     draineCascade(g);
     expect(g().pendingFateSave, 'chemin : la mort de l’allié suspendue au Destin').toMatchObject({ heroId: T!.id, source: 'hit' });
     expect(isOutOfAction(actorIn(g(), E.id)!), 'chemin : le dernier ennemi hors de combat').toBe(true);
@@ -376,15 +377,15 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
   const naitre = (maitre: Combatant, location: Possession['location'], resilience: number, auxLimites: boolean): Bete => {
     const cat = g().catalogue;
     const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
-    const nee = naitreEnPersonnage(
+    const nee = neAuxFaces((sides) => sides, (des) => naitreEnPersonnage(
       { uid: 'pos-a', nature: 'bete', ownerId: maitre.id, items: [], ref: { id: fiche.id }, learnedTraits: ['dresse-dompte', 'dresse-magie', lienDeCorruption()], location },
-      choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), deMax, cat);
+      choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), des, cat));
     const c = projeterLaBete(nee, undefined, cat);
     if (auxLimites) for (const [table, porte, limite] of [['physique', 'phys', 'limitePhys'], ['mentale', 'ment', 'limiteMent']] as const) {
       const sansPassif = mutationTableRows(table, cat).map((r) => mutationById(r.id, cat)!).filter((m) => !m.passive?.length);
       while (limitesDeMutation(c, cat)[porte] < limitesDeMutation(c, cat)[limite]) attacherLaMutation(c, sansPassif[0], [], [], cat);
     }
-    return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat);
+    return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat) as Bete;
   };
   const possession = () => g().possessions.find((p) => p.uid === 'pos-a') as Bete;
   const vue = () => { const c = porteurParId(g(), 'pos-a')!; return { mutations: c.mutations ?? [], resilience: c.resilience, corruption: c.corruption }; };
@@ -495,7 +496,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
 
   it('au chaud avec le groupe, la bête comme le héros quitte le péril de l’Exposition (CRB 037 l.57-59)', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => naitre(maitre, SITUATIONS.engagée, 0, false) });
-    const peril = () => ({ label: 'Froid', bonus: 0, duration: { scale: 'clock' as const, until: g().gameTime + 60 }, perilDExposition: true as const });
+    const peril = () => ({ label: 'Froid', bonus: 0, duration: { scale: 'clock' as const, until: g().gameTime + 60 }, perilDExposition: 'froid' as const });
     for (const id of [H[0].id, 'pos-a']) inBattleId(g().battle, id)!.activeEffects = [peril()];
     checkBattleOver(g, banc.setState);
     g().fenetreFermer('victoire');

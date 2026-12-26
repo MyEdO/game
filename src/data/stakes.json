@@ -258,7 +258,8 @@
       "id": "symptomes-des-maladies",
       "type": "regle"
     },
-    "form": "descripteur"
+    "form": "descripteur",
+    "entryCategory": "symptoms"
   },
   {
     "id": "localisation-de-maladie",
@@ -320,7 +321,8 @@
           "note": "CRB 039 l.181"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-persistance",
@@ -337,7 +339,8 @@
     "rule": {
       "id": "symptomes-des-maladies",
       "type": "regle"
-    }
+    },
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-fin-de-duree",
@@ -402,7 +405,8 @@
           "note": "CRB 039 l.197"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "protection-du-soignant",
@@ -440,16 +444,30 @@
     "type": "stakes",
     "label": "Contagion",
     "cascade": "nuit",
-    "template": "Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie dont vous êtes porteur et doit effectuer un Test pour en éviter la Contraction une fois par heure entamée d'exposition.",
-    "form": "verbatim",
+    "template": "Échec : la maladie est contractée — incubation, puis ses symptômes. Réussite : aucune infection.",
+    "form": "descripteur",
     "source": {
       "book": "livre-de-base",
-      "page": 189,
-      "note": "LDB 20 l.206"
+      "page": 186,
+      "note": "LDB 20 l.11"
+    },
+    "entryCategory": "maladies"
+  },
+  {
+    "id": "risque-de-maladie",
+    "type": "stakes",
+    "label": "Risque de maladie",
+    "cascade": "nuit",
+    "template": "Au pourcentage annoncé ou moins, le Personnage contracte la maladie. Au-dessus, il n’a rien.",
+    "form": "descripteur",
+    "source": {
+      "book": "sylvania",
+      "page": 32,
+      "note": "SYL 16 l.72"
     },
     "rule": {
-      "id": "touxEternuements",
-      "type": "symptome"
+      "id": "symptomes-des-maladies",
+      "type": "regle"
     }
   },
   {
@@ -514,6 +532,23 @@
         }
       }
     ]
+  },
+  {
+    "id": "fureur-rituelle",
+    "type": "stakes",
+    "label": "Fureur de Khaine",
+    "cascade": "flux",
+    "template": "Raté : la Haine du Groupe adverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-de-khaine",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
   },
   {
     "id": "animal-neglige",
@@ -693,6 +728,40 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "MSRC 7 l.136"
+    }
+  },
+  {
+    "id": "fleuve-ecluse",
+    "type": "stakes",
+    "label": "Manœuvre d’écluse",
+    "cascade": "voyage",
+    "template": "Échec : la coque heurte l’écluse, et la porte abîmée se répare aux frais du groupe.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-85"
+    },
+    "rule": {
+      "id": "navigation-ecluse",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "fleuve-ecluse-travaux",
+    "type": "stakes",
+    "label": "Travaux de la porte de l’écluse",
+    "cascade": "voyage",
+    "template": "Réussite : la porte regagne {blessures} Blessures. Réussite ou échec : {heures} heures de travail, et le charpentier continue jusqu’à la porte remise en état.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.73"
+    },
+    "rule": {
+      "id": "navigation-ecluse",
+      "type": "regle"
     }
   },
   {
@@ -1049,6 +1118,40 @@
       "book": "mer-des-griffes",
       "page": 123,
       "note": "MDG 14 l.88"
+    }
+  },
+  {
+    "id": "equipage-zone-de-mer",
+    "type": "stakes",
+    "label": "Traversée de la zone",
+    "cascade": "voyage",
+    "template": "Le total de DR se lit à la table de la zone : arrivée hâtée, passage tenu, attente avant un nouveau Test, sortie loin de la route, ou retour au point d’entrée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-orientation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.49-67"
+    }
+  },
+  {
+    "id": "mer-zone-prealable",
+    "type": "stakes",
+    "label": "Lecture de la zone",
+    "cascade": "voyage",
+    "template": "Réussi : +{dr} DR au Test de la zone aujourd’hui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "savoir",
+      "type": "skill"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43, l.54"
     }
   },
   {
@@ -1851,6 +1954,23 @@
     }
   },
   {
+    "id": "etape-monture-nerveuse",
+    "type": "stakes",
+    "label": "Tonnerre — retenir sa bête",
+    "cascade": "voyage",
+    "template": "Réussi : la bête au Trait Nerveux tient bon. Échec : elle s’enfuit ; un volontaire la retrouve contre un État Exténué, sinon elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.56"
+    }
+  },
+  {
     "id": "etape-orientation",
     "type": "stakes",
     "label": "Orientation avant le départ",
@@ -2259,6 +2379,36 @@
     }
   },
   {
+    "id": "conscience-test",
+    "type": "stakes",
+    "label": "Bénédiction de Conscience",
+    "cascade": "flux",
+    "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, il n’a pas lieu et son auteur perd son Action.",
+    "form": "descripteur",
+    "rule": {
+      "id": "benediction-de-conscience",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 221,
+      "note": "LDB 41 l.76"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussi : le geste qui trahit le commandement a lieu, et le Test vaut pour lui seul. Raté : couvert de honte, son auteur ne l’accomplit pas.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 221,
+          "note": "CRB 066 l.77"
+        }
+      }
+    ]
+  },
+  {
     "id": "main-ensanglantee-test",
     "type": "stakes",
     "label": "Main ensanglantée",
@@ -2306,7 +2456,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.313-352"
+      "note": "Panne de Vapeur, MDG 12 l.315-354"
     }
   },
   {
@@ -2323,7 +2473,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.329-348"
+      "note": "Panne de Vapeur, MDG 12 l.331-350"
     }
   },
   {
@@ -2340,7 +2490,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.334-342"
+      "note": "Panne de Vapeur, MDG 12 l.336-344"
     }
   },
   {
@@ -2391,7 +2541,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.324-349"
+      "note": "Panne de Vapeur, MDG 12 l.326-351"
     }
   },
   {
@@ -2535,7 +2685,7 @@
     "type": "stakes",
     "label": "Tenir l’air",
     "cascade": "voyage",
-    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "template": "Échec ou DR négatif : l’appareil subit un Critique et perd de l’altitude.",
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
@@ -2850,6 +3000,23 @@
     }
   },
   {
+    "id": "reparation-d-arme",
+    "type": "stakes",
+    "label": "Réparation d’une arme",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR répare un point de Dégâts de l’arme. Les heures passées comptent, même sans réparation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-arme-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.17"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -2864,7 +3031,22 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.17-24"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Réparation d’une armure",
+        "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR rend 1 PA à l’armure. Les heures passées comptent, même sans PA.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "perception-detecter",
@@ -3065,7 +3247,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 90,
-      "note": "MSRC 15 l.149-159"
+      "note": "MSRC 15 l.160-170"
     }
   },
   {
@@ -3114,6 +3296,40 @@
       "book": "livre-de-base",
       "page": 182,
       "note": "LDB 19 l.27-29"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption",
+    "type": "stakes",
+    "label": "Parade d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s).",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption-aggravee",
+    "type": "stakes",
+    "label": "Parade risquée d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s), et autant de plus que de DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
     }
   },
   {
@@ -3281,6 +3497,23 @@
     }
   },
   {
+    "id": "vol-en-bataille",
+    "type": "stakes",
+    "label": "Décollage ou atterrissage en combat",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil prend l’air, ou se pose. Échec ou DR négatif : il reste où il est.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "esquive-du-jet",
     "type": "stakes",
     "label": "Esquive d’un jet",
@@ -3312,6 +3545,23 @@
       "book": "mer-des-griffes",
       "page": 104,
       "note": "MDG 13 l.68-75, l.115-119"
+    }
+  },
+  {
+    "id": "pointe-de-vitesse",
+    "type": "stakes",
+    "label": "Pointe de vitesse",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil avance de toute la distance choisie. Raté : il avance au plus de son Mouvement ordinaire ; raté de loin, il perd aussi de l’altitude, et s’écrase s’il vole trop bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
     }
   },
   {
@@ -3589,6 +3839,159 @@
     }
   },
   {
+    "id": "feu-a-bord",
+    "type": "stakes",
+    "label": "Feu à bord",
+    "cascade": "combat",
+    "template": "Un d10 par foyer à chaque Round : le feu faiblit, tient, forcit, ou gagne une autre partie du véhicule.",
+    "form": "descripteur",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.590-601 ; EER 014 l.68-77"
+    }
+  },
+  {
+    "id": "extinction-du-feu",
+    "type": "stakes",
+    "label": "Éteindre le feu à bord",
+    "cascade": "combat",
+    "template": "Réussi : le feu perd de son intensité. Raté : il brûle toujours, et le matériel n’est pas usé.",
+    "form": "descripteur",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79, l.105"
+    }
+  },
+  {
+    "id": "reparation-de-coque",
+    "type": "stakes",
+    "label": "Réparer un Critique",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est réparé, un lot de matériaux est usé. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.115"
+    }
+  },
+  {
+    "id": "reparation-de-fortune",
+    "type": "stakes",
+    "label": "Réparation de fortune",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.25"
+    }
+  },
+  {
+    "id": "critique-rafistole",
+    "type": "stakes",
+    "label": "Rafistoler un Critique",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.25"
+    }
+  },
+  {
+    "id": "appareil-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un appareil par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune, et les Critiques réparés. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "appareil-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un appareil par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, et les Critiques réparés. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "appareil-reparation-permanente",
+    "type": "stakes",
+    "label": "Réparation des Critiques d’un appareil",
+    "cascade": "voyage",
+    "template": "Réussite : les Critiques sont réparés pour de bon. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "souffle-a-bord",
+    "type": "stakes",
+    "label": "Éviter l’explosion à bord",
+    "cascade": "combat",
+    "template": "Réussi : l’explosion ne te touche pas. Raté : tu en subis les Dégâts et les effets.",
+    "form": "descripteur",
+    "rule": {
+      "id": "a-explosion",
+      "type": "quality"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.85-93"
+    }
+  },
+  {
     "id": "maladresse",
     "type": "stakes",
     "label": "Maladresse",
@@ -3751,6 +4154,20 @@
       "book": "livre-de-base",
       "page": 307,
       "note": "LDB 71 l.35"
+    }
+  },
+  {
+    "id": "vdm-mouvement-du-vortex",
+    "type": "stakes",
+    "label": "Mouvement du vortex",
+    "cascade": "combat",
+    "template": "Test réussi : le vortex part dans la direction choisie. Sinon, un d10 au Tableau de mouvements donne sa direction ; il touche tout sur son chemin.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 20,
+      "note": "VDM 02 l.78-97"
     }
   },
   {
@@ -4340,7 +4757,7 @@
     "type": "stakes",
     "label": "Facteur environnemental",
     "cascade": "combat",
-    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "template": "Le facteur qui pèse sur la bataille, jusqu’à ce qu’on y mette fin.",
     "form": "descripteur",
     "rule": {
       "id": "facteurs-environnementaux",
@@ -4350,6 +4767,34 @@
       "book": "archives-de-l-empire-2",
       "page": 90,
       "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
+    "id": "bataille-fin-de-round",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Test de chaque Personnage à la fin du Round de bataille, sous le facteur qui pèse. Réussi : il n’en subit rien.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.315-316"
+    }
+  },
+  {
+    "id": "bataille-troupe",
+    "type": "stakes",
+    "label": "Les troupes alliées",
+    "cascade": "combat",
+    "template": "Test des troupes alliées à la fin du Round de bataille, sous le facteur qui pèse. Réussi : elles tiennent bon.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.316"
     }
   },
   {
@@ -4776,6 +5221,34 @@
     }
   },
   {
+    "id": "piege-a-reperer",
+    "type": "stakes",
+    "label": "Piège — le repérer",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage voit le piège avant de le déclencher. Échec : le piège se déclenche.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    }
+  },
+  {
+    "id": "piege-a-eviter",
+    "type": "stakes",
+    "label": "Piège — lui échapper",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage échappe au piège déclenché. Échec : le piège le prend.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    }
+  },
+  {
     "id": "mendier-ennuis",
     "type": "stakes",
     "label": "Ennuis du mendiant",
@@ -4846,6 +5319,23 @@
       "book": "lords-of-stone-and-steel",
       "page": 59,
       "note": "LSS 38 l.86-118"
+    }
+  },
+  {
+    "id": "combat-ecrasement",
+    "type": "stakes",
+    "label": "Sauter de l’appareil qui s’écrase",
+    "cascade": "combat",
+    "template": "Réussi : au sol, à côté de l’épave. Raté : une chute de {chute} mètres, ou un Point de Destin pour finir dans les branches sans se blesser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ecrase",
+      "type": "etat"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109"
     }
   },
   {
@@ -5129,6 +5619,125 @@
       "book": "reikland-miscellanea",
       "page": 130,
       "note": "RM 48 l.433"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-terre-corrompue",
+    "type": "stakes",
+    "label": "Terre corrompue — résister à la malepierre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage emporte la malepierre sans dommage. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.71"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-observateur",
+    "type": "stakes",
+    "label": "Observateur — surprendre le rôdeur",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.143"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-le-gibet",
+    "type": "stakes",
+    "label": "La victime du gibet — la morsure",
+    "cascade": "voyage",
+    "template": "Réussi : la morsure reste sans suite. Échec : la plaie s’infecte, une Blessure purulente.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-esprits-maudits",
+    "type": "stakes",
+    "label": "Esprits maudits — surveiller son paquetage",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.39"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-tapis-de-tritons",
+    "type": "stakes",
+    "label": "Créatures des marais — passer sans les toucher",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage traverse sans frôler les tritons. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.41"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-ils-voient",
+    "type": "stakes",
+    "label": "Ils voient — soutenir le regard",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage détourne les yeux à temps. Échec : il subit une exposition mineure à la Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.42"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-lumiere-des-profondeurs",
+    "type": "stakes",
+    "label": "Lumière des profondeurs — rester à bord",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage repousse les mains spectrales. Échec : elles l’entraînent par-dessus bord.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.145"
     }
   }
 ]

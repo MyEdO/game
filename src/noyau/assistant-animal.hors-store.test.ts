@@ -10,7 +10,6 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { createHero } from '../engine/character';
 import { COND, poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -29,7 +28,7 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { imposerLesD100 } from './battleRng.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
-import { openPartyTest, participantsDuJet } from './rollSeam';
+import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';
@@ -58,7 +57,7 @@ const familier = (ownerId: string, uid: string): Bete => {
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance?.id === espece)!;
   const lien = collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.lienDeVie)!.id;
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien] };
-  const nee = naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', espece, cat())!, cat()), desDuTest, cat()) as Bete;
+  const nee = naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', espece, cat())!, cat()), sourceDeLaGraine, cat()) as Bete;
   return { ...nee, corps: { ...nee.corps, xp: 1000 } } as Bete;
 };
 /** Le maître, un autre héros qui ne sait rien de plus, et les familiers `uids`, qui achètent le Talent. */
@@ -297,7 +296,7 @@ describe('le Contre-sort', () => {
     Object.assign(ennemi, { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }], spells: ['carreau'], pos: { ...lu(maitre.id).pos!, y: lu(maitre.id).pos!.y + 2 } });
     ennemi.characteristics.intelligence = 40;
     imposerLesD100(31);
-    castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau');
+    castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau', null);
     if (!g().pendingCast!.result) g().jetLancer('incantation');
     if (etape().jet === 'incantation') g().jetValider('incantation');
   };
@@ -359,7 +358,7 @@ describe('le Contre-sort', () => {
 
 describe('l’Incantation', () => {
   const incanter = (maitre: Combatant, sort = SORT) => {
-    castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort);
+    castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort, null);
     expect(g().refus?.raison).toBeUndefined();
     const { ligne, ...fenetre } = fenetreDIncantation(g())!;
     return { ...fenetre, ligne: ligne! };

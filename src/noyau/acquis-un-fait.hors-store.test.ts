@@ -23,7 +23,7 @@ const SORT = 'sort-du-banc';
 const PROTHESE = 'prothese-du-banc';
 
 const CATALOGUE = catalogueDeTest({
-  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane', prixDesSorts: { base: 100, bandeDe: 'intelligence' } } }],
+  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } } } }],
   'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: PROTHESE, type: 'trappings', label: 'Prothèse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
@@ -38,14 +38,14 @@ const prothese = (over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemF
 
 describe('l’achat d’un Sort (LDB 46 l.14-20)', () => {
   /** MUTATION : `depenserPx` n'émet plus son fait `px` (`partyFlow.ts`) — rouge. */
-  it('C12 — `acheterLeSort(S)`, 100 PX : `[E(px −100), E(acquis sort)]`', () => {
+  it('C12 — `acheterLeSort(S)`, 100 PX : `[E(px −100, sous le Sort), E(acquis sort)]`', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
     const h = heros({ talents: [{ talentId: TALENT_ARCANE, times: 1 }] });
     banc.setState({ party: [h], battle: null });
     const entrees = capterLesEntrees(banc);
     banc.getState().acheterLeSort(h.id, SORT);
     expect([banc.getState().party[0].xp, entrees]).toEqual([200, [
-      entreeDeFait(h, { genre: 'px', ...H, valeur: -100 }),
+      entreeDeFait(h, { genre: 'px', ...H, valeur: -100 }, { entite: { kind: 'sort', id: SORT } }),
       entreeDeFait(h, { genre: 'acquis', ...H, valeur: 1, acquis: { quoi: 'sort', sort: { id: SORT } } }),
     ]]);
   });

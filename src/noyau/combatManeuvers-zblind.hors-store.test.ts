@@ -18,6 +18,7 @@ import { souffleDuType } from '../engine/creatureAttacks';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
@@ -52,20 +53,20 @@ describe('resolveManeuver — zone (Souffle Fumée, z-blindness #798)', () => {
     const target = mk('tgt', 'ennemi', 5, 5, 1); // centre = chosenTarget, étage 1
     const { get, set } = mountBattle([attacker, target]);
     const cat = get().catalogue;
-    resolveManeuver(get, set, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
+    resolveManeuver(get, set, PASSE, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
     const zones = get().battle!.zones!;
     const zone = zones[zones.length - 1];
     expect(zone.tiles.length).toBeGreaterThan(0);
     expect(zone.tiles.some((t: Pt) => t.x === 5 && t.y === 5 && (t.z ?? 0) === 1)).toBe(true);
-    expect(zoneCovers(zone, { x: 5, y: 5, z: 0 })).toBe(false); // étage 0 : PAS couvert
-    expect(zoneCovers(zone, { x: 5, y: 5, z: 1 })).toBe(true); // étage 1 (celui du centre) : couvert
+    expect(zoneCovers(zone, { pos: { x: 5, y: 5, z: 0 } })).toBe(false); // étage 0 : PAS couvert
+    expect(zoneCovers(zone, { pos: { x: 5, y: 5, z: 1 } })).toBe(true); // étage 1 (celui du centre) : couvert
   });
   it('BE 0 : la Fumée dure 0 Round — aucune zone posée (LDB 85 l.329, #1817)', () => {
     const attacker = { ...mk('atk', 'heros', 3, 5, 0), characteristics: { ...mk('x', 'heros', 0, 0, 0).characteristics, endurance: 9 } } as Combatant;
     const target = mk('tgt', 'ennemi', 5, 5, 0);
     const { get, set } = mountBattle([attacker, target]);
     const cat = get().catalogue;
-    resolveManeuver(get, set, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
+    resolveManeuver(get, set, PASSE, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
     expect(get().battle!.zones).toEqual([]);
   });
 });

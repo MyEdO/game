@@ -21,6 +21,7 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
+import { PASSE } from './laissezPasser.testkit';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Trait = NonNullable<LivreDeTest['traits.json']>[number];
@@ -50,7 +51,7 @@ const GOULU = trait('goulu-de-test', { effects: [{ trigger: 'onKill', on: 'soi',
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } },
 } }] });
 const etreint = (grapple: boolean) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' }, value: 1, ...(grapple ? { grapple: true } : {}), escapeStrength: { charOf: 'force' } }] } });
-const SERRANT = trait('serrant-de-test', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'choix', invite: 'Entamer une Empoignade', oui: etreint(true), non: etreint(false) } }] });
+const SERRANT = trait('serrant-de-test', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'choix', invite: 'Entamer une Empoignade', options: [{ id: 'oui', label: 'Oui', flow: etreint(true) }, { id: 'non', label: 'Non', flow: etreint(false) }] } }] });
 
 const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
 const CAT4 = catalogueDeTest({
@@ -154,7 +155,7 @@ it('le critique d’une manœuvre va à la Localisation qu’elle nomme, au corp
 it('le Momentum que la manœuvre dépense ne vaut plus Avantage à son Test, celui d’un geste gratuit oui (CRB 115 l.58 ; CRB 037 l.13)', () => {
   poser(combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(1), traits: [{ id: 'glace-trait' }] }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 } }));
   const solde = (avantage: number) => {
-    const etape = garanti(etapeDeManoeuvre(banc.getState, vif('h'), { attaque: GLACE.id, cible: 'e', avantage }), 'glace', 'étape') as CascadeTestStep;
+    const etape = garanti(etapeDeManoeuvre(banc.getState, vif('h'), { passe: PASSE, attaque: GLACE.id, cible: 'e', avantage }), 'glace', 'étape') as CascadeTestStep;
     return soldeAttendu(g(), { ...jetDeLEtape(etape), teste: etape.teste as TestDesigne }, cibleDuTest(etape.target ?? 0, 'intermediaire'));
   };
   expect([solde(1), solde(0)]).toEqual([0, 1]);

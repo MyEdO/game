@@ -38,10 +38,12 @@ import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
 import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
+import { cannotDefend } from '../../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -70,6 +72,8 @@ function setBattle(combatants: Combatant[]): void {
 }
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
+/** La Parade manquée, jouée au jet, du défenseur que la machine tient. LDB 14 l.13 */
+const PARADE_MANQUEE = { defenderRoll: 35, defenderDetail: { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' } } as Partial<AttackResult>;
 const touche = (): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
@@ -77,7 +81,7 @@ const touche = (): AttackResult => ({
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 /** L'étape COURANTE de la séquence en vol (celle que la fenêtre servirait). */
 const etapeCourante = (): CascadeStep | undefined => {
@@ -143,7 +147,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
 
   it('un TIR du dehors SUSPEND le coup : étape de dé NON résolue, portant son seuil, et rien n’a bougé', () => {
     const { cible, archer } = monteDome();
-    const suspendu = applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    const suspendu = applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     expect(suspendu, 'la résolution est suspendue tant que le dé n’est pas tombé').toBe(MAIN_RENDUE);
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
@@ -157,7 +161,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
 
   it('dé POSÉ à 6 (= Indice) : « le coup est ignoré » — aucune Blessure, le dé et le coup le disent', () => {
     const { cible, archer } = monteDome();
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     poser(6);
     expect(cible.wounds.current, 'LDB 85 l.278 : « supérieur ou égal » sauve').toBe(30);
     expect(lignesLues()).toEqual(expect.arrayContaining(['6 ≥ Protection (6+) du Dôme', expect.stringMatching(/, mais la sauvegarde ignore le coup\. \(dé fixé\)$/)]));
@@ -165,7 +169,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
 
   it('dé POSÉ à 5 (< Indice) : le coup s’applique, et la RATÉE se lit aussi', () => {
     const { cible, archer } = monteDome();
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     poser(5);
     expect(cible.wounds.current, 'la sauvegarde a manqué : les Blessures tombent').toBeLessThan(30);
     expect(lignesLues()).toContain('5 < Protection (6+) du Dôme');
@@ -176,7 +180,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     const cible = mk('heros', 'couvert', { pos: { x: 6, y: 5 }, traits: [{ id: 'demoniaque', value: 8 }] as never });
     const archer = mk('ennemi', 'archer', { pos: { x: 20, y: 5 } });
     setBattle([gardien, cible, archer]);
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     expect(sauvegardesOuvertes().length, 'un seul dé ouvert à la fois : aucune grappe mintée d’avance').toBe(1);
     poser(3); // Démoniaque (8+) raté → le Trait du Dôme reste à jouer
     expect(sauvegardesOuvertes().length, 'le dé suivant ne s’ouvre qu’APRÈS l’échec du précédent').toBe(1);
@@ -195,7 +199,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     // Le coup repasse par le registre à chaque ré-entrée (Déviation Critique) : sans la décision portée
     // par la touche, un second dé s'ouvrirait — et le porteur sauverait deux fois du même coup.
     const { cible, archer } = monteDome();
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, { ...touche(), woundsLost: 40, damage: 40 });
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, { ...touche(), woundsLost: 40, damage: 40 }, { suite: { passe: PASSE } });
     poser(1); // raté : le coup s'applique, dépassement → fenêtre de Critique
     expect(sauvegardesOuvertes().length, 'aucune 2ᵉ sauvegarde pour le même coup').toBe(0);
   });
@@ -207,7 +211,7 @@ describe('aucune scission par KIND de porteur (canon : la porte pousse pour tous
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }] as never });
     setBattle([hero, demon]);
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, demon, epee, touche());
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, demon, epee, touche(), { suite: { passe: PASSE } });
     expect(suspendu, 'le coup est suspendu pour un porteur ENNEMI aussi').toBe(MAIN_RENDUE);
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
@@ -227,7 +231,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
     const demon = mk('heros', 'demon', { pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }] as never });
     setBattle([serpent, demon]);
     const crocs = { label: 'Crocs', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    applyAttackResult(banc.getState, banc.setState, serpent, demon, crocs, touche());
+    applyAttackResult(banc.getState, banc.setState, serpent, demon, crocs, touche(), { suite: { passe: PASSE } });
     poser(de);
     return demon;
   };
@@ -246,7 +250,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
     const cible = mk('heros', 'cible', { pos: { x: 1, y: 0 } });
     setBattle([serpent, cible]);
     const crocs = { label: 'Crocs', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    applyAttackResult(banc.getState, banc.setState, serpent, cible, crocs, { ...touche(), woundsLost: 0, damage: 0, sansPrise });
+    applyAttackResult(banc.getState, banc.setState, serpent, cible, crocs, { ...touche(), woundsLost: 0, damage: 0, sansPrise }, { suite: { passe: PASSE } });
     expect(empetre(banc.getState().battle!.combatants.find((c) => c.id === cible.id)!)).toBeDefined();
   });
 });
@@ -258,7 +262,7 @@ describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }] as never, armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } });
     setBattle([heros, demon]);
     const hache = { label: 'Grande hache', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'taille' }] } as unknown as Weapon;
-    applyAttackResult(banc.getState, banc.setState, heros, demon, hache, touche());
+    applyAttackResult(banc.getState, banc.setState, heros, demon, hache, touche(), { suite: { passe: PASSE } });
     poser(de);
     return banc.getState().battle!.combatants.find((c) => c.id === demon.id)!;
   };
@@ -284,7 +288,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     setBattle([gardien, cible, mage]);
     const spell = missileSpell();
     const cast: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
     expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
@@ -302,7 +306,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     const pretre = mk('heros', 'pretre', { pos: { x: 4, y: 5 } });
     const cible = mk('heros', 'couvert', {
       pos: { x: 6, y: 5 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
     });
     const archer = mk('ennemi', 'archer', { pos: { x: 20, y: 5 } });
     setBattle([gardien, pretre, cible, archer]);
@@ -311,7 +315,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
 
   it('MARTYR (ordre 40) ne prend RIEN avant le dé, et ne le prend QU’UNE fois', () => {
     const { pretre, cible, archer } = monteMartyr();
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     expect(pretre.wounds.current, 'la chaîne s’arrête sur la déclaration du dé : le prêtre n’a encore rien encaissé').toBe(30);
     poser(1); // sauvegarde RATÉE : le coup s’applique, et le Martyr joue — une seule fois
     expect(pretre.wounds.current, 'le Martyr encaisse UNE fois (il en prenait deux : avant le dé, puis à la ré-entrée)').toBe(29);
@@ -320,7 +324,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
 
   it('MARTYR ne joue pas du tout quand la sauvegarde RÉUSSIT : il n’y a plus de Blessure à encaisser', () => {
     const { pretre, cible, archer } = monteMartyr();
-    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
+    applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche(), { suite: { passe: PASSE } });
     poser(6);
     expect(pretre.wounds.current, 'le coup est ignoré (LDB 85 l.278) : rien à encaisser pour personne').toBe(30);
     expect(cible.wounds.current).toBe(30);
@@ -334,7 +338,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     const baton = { label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
     const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], modeDeTouche: 'repousse' } as never);
     setBattle([gardien, cible, brute]);
-    applyAttackResult(banc.getState, banc.setState, brute, cible, baton, touche());
+    applyAttackResult(banc.getState, banc.setState, brute, cible, baton, touche(), { suite: { passe: PASSE } });
     expect(brute.modeDeTouche, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe('repousse');
     expect(cible.pos, 'personne n’a reculé avant le dé').toEqual({ x: 6, y: 5 });
     poser(8); // Démoniaque (8+) : le coup est ignoré — la chaîne rejoue ENTIÈREMENT, une seule fois
@@ -458,7 +462,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
 
     // 1) La SAUVEGARDE s'ouvre la première, avant toute mutation.
     const suspendu = applyAttackResult(banc.getState, banc.setState, brute, porteur, gourdin, depassement,
-      { suite: { deferAttackerAdvantage: true } });
+      { suite: { passe: PASSE, deferAttackerAdvantage: true } });
     expect(suspendu, 'la sauvegarde suspend AVANT toute mutation').toBe(MAIN_RENDUE);
     expect(etapeCourante()!.kind).toBe('sauvegarde');
     expect(etapesDeviation(), 'aucune fenêtre de Critique avant le dé').toHaveLength(0);
@@ -469,13 +473,13 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     const dev = etapesDeviation();
     expect(dev, 'UNE fenêtre de Déviation, ouverte APRÈS la sauvegarde').toHaveLength(1);
     expect(dev[0].kind).toBe('deviation');
-    expect(dev[0].critSeverity, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toMatchObject({ suite: { deferAttackerAdvantage: true } });
+    expect(dev[0].critSeverity, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toMatchObject({ suite: { passe: PASSE, deferAttackerAdvantage: true } });
 
     // 3) Le joueur joue la fenêtre : d100 de sévérité DANS l'étape (patron `tireLaSeverite`, `deviation-paths.hors-store.test.ts`),
     //    puis « Dévier » — et la reprise finale honore toujours la suite.
     banc.getState().jetLancer('cascadeTirage', dev[0].id);
     const apres = etapesDeviation()[0];
-    expect(apres.deviation?.mode === 'melee' ? apres.deviation.suite : undefined, 'le PLI post-dé reconduit la suite dans la `PendingDeviation`').toEqual({ deferAttackerAdvantage: true });
+    expect(apres.deviation?.mode === 'melee' ? apres.deviation.suite : undefined, 'le PLI post-dé reconduit la suite dans la `PendingDeviation`').toEqual({ passe: PASSE, deferAttackerAdvantage: true });
     resolveDeviation(banc.getState, banc.setState, apres.id, apres.deviation!, true);
     expect(brute.advantage, 'Avantage DIFFÉRÉ (LDB 10 l.767-773) : la reprise d’après-Déviation ne le crédite pas').toBe(0);
     expect(etapesDeviation(), 'une seule fenêtre de Critique pour ce coup').toHaveLength(1);
@@ -573,7 +577,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
     setBattle([heros, demon]);
-    const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
+    const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never });
     banc.getState().jetValider('attaque');
     sauvegardeEnCours(demon);
@@ -596,7 +600,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const demon = mk('ennemi', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
-    const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
+    const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never });
     banc.getState().jetValider('attaque');
     expect(etapeCourante()?.kind).toBe('sauvegarde');
@@ -618,6 +622,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     setBattle([heros, cible, voisin]);
     const premiere = {
       ...touche(), critical: critique, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 },
+      ...(cannotDefend(cible, banc.getState().catalogue) ? {} : PARADE_MANQUEE), // LDB 16 l.135
       ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 07 l.25
     } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never });
@@ -680,7 +685,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
     const temoin = mk('heros', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([heros, e1, e2, temoin]);
-    const coup = { ...touche(), cleave: true, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
+    const coup = { ...touche(), cleave: true, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: e1.id, location: 'corps', dualMode: true, result: coup } as never });
     banc.getState().jetValider('attaque');
     expect(banc.getState().pendingDualStrike, 'la 2ᵉ frappe est celle de la machine (`aiDriven`) : aucune fenêtre').toBeNull();

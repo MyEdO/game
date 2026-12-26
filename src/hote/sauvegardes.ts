@@ -36,7 +36,10 @@ export type SaveSlot = 1 | 2 | 3;
 export const SAVE_SLOTS: readonly SaveSlot[] = [1, 2, 3];
 /** Emplacement AUTO (écrit par l'auto-save aux checkpoints ; chargeable, jamais écrit à la main). */
 export const AUTO_SLOT = 'auto' as const;
-export type AnySlot = SaveSlot | typeof AUTO_SLOT;
+/** L'emplacement de la dernière halte : la partie telle qu'elle y arrivait, que l'emplacement AUTO reprend une fois le groupe
+ *  péri. MyEdO/game#7827 */
+export const HALTE_SLOT = 'halte' as const;
+export type AnySlot = SaveSlot | typeof AUTO_SLOT | typeof HALTE_SLOT;
 
 /** Le jeu qui écrit et lit ses sauvegardes, que pose l'hôte de son projet : son `id`, que portent ses clés de stockage,
  *  et le format du contenu de son projet (`lireSave`). Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
@@ -55,7 +58,7 @@ const cleDuTemoin = (jeu: JeuQuiSauvegarde): string => `wfrp4.save.${jeu.id}.tem
 /** Une sauvegarde retirée du stockage : son emplacement et la cause du retrait. */
 export type RetraitDeSave = { slot: AnySlot; cause: ObsoleteCause };
 
-const estEmplacement = (v: unknown): v is AnySlot => v === AUTO_SLOT || SAVE_SLOTS.includes(v as SaveSlot);
+const estEmplacement = (v: unknown): v is AnySlot => v === AUTO_SLOT || v === HALTE_SLOT || SAVE_SLOTS.includes(v as SaveSlot);
 const estCause = (v: unknown): v is ObsoleteCause => (CAUSES_DE_REFUS_DE_SAVE as readonly unknown[]).includes(v);
 
 /** Le témoin des saves retirées, dans l'ordre des lectures : un emplacement n'y figure qu'une fois. */
@@ -95,6 +98,12 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   return null;
 }
 
+/** La partie `save` reçue d'un autre joueur du jeu `jeu`, à la forme et sous la composition du jeu ; `null` : illisible. */
+export function relireLaPartie(save: SaveGame, jeu: JeuQuiRelitSesSauvegardes): SaveGame | null {
+  const lue = lireSave(JSON.stringify(save), jeu.formatDuContenu, composerLeJeu(jeu.composition));
+  return typeof lue === 'string' ? null : lue;
+}
+
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
  *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
 export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)
@@ -106,7 +115,7 @@ export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauveg
 }
 
 /** Le nom, dans un message, d'un emplacement de sauvegarde. */
-export const nomDEmplacement = (slot: AnySlot): string => (slot === AUTO_SLOT ? t('saveload.slot.auto.nom') : t('saveload.slot.label', { n: slot }));
+export const nomDEmplacement = (slot: AnySlot): string => (slot === AUTO_SLOT ? t('saveload.slot.auto.nom') : slot === HALTE_SLOT ? t('saveload.slot.halte.nom') : t('saveload.slot.label', { n: slot }));
 
 /** Le message d'une sauvegarde refusée, par raison. */
 export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', aneanti: 'store.saveAneanti', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
@@ -145,7 +154,7 @@ const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string |
 
 /** L'hôte peut-il écrire la partie `etat` maintenant ? Sa sauvegarde automatique se tait tant que le noyau refuse
  *  (`refusDeSauvegarde`) et reprend au geste suivant. */
-export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat, etat.net.mySeat) === null;
+export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat) === null;
 
 /** Une ligne d'alerte par sauvegarde du jeu `jeu` retirée de `stockage` depuis la dernière prise. */
 export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): Ligne[] =>
@@ -154,7 +163,7 @@ export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
   const catalogue = composerLeJeu(jeu.composition);
-  const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
+  const refus = etat ? refusDeSauvegarde(etat) : null;
   const lues = [AUTO_SLOT, ...SAVE_SLOTS].map((slot) => ({ slot, save: lireLaSauvegarde(stockage, jeu, slot) }));
   const recente = lues.reduce<string | null>((max, { save }) => (save && (max === null || save.savedAt > max) ? save.savedAt : max), null);
   const emplacements = lues.map(({ slot, save }): Entite => {

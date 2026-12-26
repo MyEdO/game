@@ -6,9 +6,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { attackModifiers } from '../engine/combat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { applyContraction, contractionDue, tickDisease } from '../engine/disease';
+import { applyContraction, contractionDue } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, tickDisease } from '../engine/maladie.testkit';
 import { incidentDeTir } from '../engine/oups';
 import { drFixe } from '../engine/tests.testkit';
 import type { CastResult } from '../engine/magic';
@@ -19,6 +19,8 @@ import { applyCast, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { draineEtapes } from './cascade.testkit';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { spawnEnemy } from './monde/spawn';
+import { PASSE } from './laissezPasser.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuProcessus();
 const SCENE = { id: 's', label: 'Karak', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('sol') }], entities: [], dialogues: [], triggers: [] } as never;
@@ -39,7 +41,7 @@ function combat(bete: Combatant): Combatant {
   get().ensemencerLeTirage(3);
   return relu(bete.id);
 }
-const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }), { kind: 'ennemi' as const });
+const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { kind: 'ennemi' as const });
 const frapper = (bete: Combatant, cle: string) => {
   appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, margin: 12, indice: 2 });
   draineEtapes(get, 10);
@@ -67,7 +69,7 @@ describe('Rituel « Éveiller l’idole » (LSS 55 l.29-43)', () => {
   it.each([['eveiller-l-idole', 100, 'grande'], ['eveiller-l-idole-enorme', 200, 'enorme'], ['eveiller-l-idole-monstrueuse', 400, 'monstrueuse']])('%s, NI %i : une Idole %s, dans le camp du chaman', (id, cn, taille) => {
     const chaman = combat(combattantDeTest({ id: 'chaman', kind: 'ennemi', pos: { x: 1, y: 1 } }));
     const rituel = entreeDe('spells', id, CAT)!;
-    applyCast(get, banc.setState, chaman, [chaman], rituel, REUSSI, false, undefined, {});
+    applyCast(get, banc.setState, PASSE, chaman, [chaman], rituel, REUSSI, false, undefined, {});
     const idoles = get().battle!.combatants.filter((c) => c.id !== 'chaman' && c.id !== 'h');
     expect([rituel.cn, idoles.map((i) => [i.size, i.characteristics.force, i.kind])]).toEqual([cn, [[taille, 70, 'ennemi']]]);
   });
@@ -76,7 +78,7 @@ describe('Rituel « Éveiller l’idole » (LSS 55 l.29-43)', () => {
     /** L'Idole après la mort du chaman, au tirage de graine `graine`, et la rangée tirée. */
     const mort = (graine: number) => {
       const chaman = combat(combattantDeTest({ id: 'chaman', kind: 'ennemi', pos: { x: 1, y: 1 }, characteristics: { intelligence: 42, 'force-mentale': 61 } }));
-      applyCast(get, banc.setState, chaman, [chaman], entreeDe('spells', 'eveiller-l-idole', CAT)!, REUSSI, false, undefined, {});
+      applyCast(get, banc.setState, PASSE, chaman, [chaman], entreeDe('spells', 'eveiller-l-idole', CAT)!, REUSSI, false, undefined, {});
       const { id } = get().battle!.combatants.find((c) => c.summon?.byId === 'chaman')!;
       get().ensemencerLeTirage(graine);
       relu('chaman').dead = true;

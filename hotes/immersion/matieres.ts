@@ -129,6 +129,7 @@ const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; ima
   stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
+  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' },
   oak: { profondeur: 0.09, patine: 'bois' }, door: { profondeur: 0.11, patine: 'bois' }, ash: { profondeur: 0.84, patine: 'bois' }, worn: { profondeur: 0.8, patine: 'bois' },
 };
 
@@ -165,6 +166,8 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
       return Object.assign(lierre(), { name: nom });
     case 'lattice':
       return lattice();
+    case 'vitrail':
+      return vitrail();
   }
   const texturee = PATINES[nom];
   if (!texturee) return null;
@@ -304,6 +307,49 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
         );
     }
   };
+}
+
+/** Le verre peint d'un vitrail, tracé dans ses UV en largeurs de baie : une lancette au-dessus de zéro, ses médaillons dorés sous une
+ *  bordure rouge et bleue ; une rose au-dessous, le marteau de Sigmar entre huit pétales. */
+function vitrail(): MeshStandardMaterial {
+  const verre = new MeshStandardMaterial({ name: 'vitrail', roughness: 0.2, metalness: 0, side: DoubleSide, transparent: true, depthWrite: false });
+  verre.forceSinglePass = true;
+  verre.onBeforeCompile = (s) => {
+    s.vertexShader = 'varying vec2 vitre;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vitre=uv;');
+    s.fragmentShader = 'varying vec2 vitre;\n' + s.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec3 rouge=vec3(.62,.035,.03),bleu=vec3(.03,.13,.6),dore=vec3(.95,.58,.1),vert=vec3(.05,.36,.16),laiteux=vec3(.93,.86,.66),teinte;
+      float plomb,ep=.018;
+      if (vitre.y<0.) {
+        vec2 q=vec2(vitre.x,vitre.y+1.)*2.;
+        float r=length(q),a=atan(q.y,q.x)/6.2831853+.5,petale=fract(a*8.),bille=fract(a*16.+.5);
+        bool marteau=(abs(q.x)<.045&&q.y>-.24&&q.y<.2)||(abs(q.x)<.17&&abs(q.y-.13)<.075);
+        teinte=r<.32?(marteau?dore:bleu):r<.78?mix(rouge,laiteux,step(.5,fract(a*4.))):mix(dore,vert,step(.5,fract(a*8.+.25)));
+        plomb=min(min(abs(r-.32),abs(r-.78)),r>.78?min(bille,1.-bille)*r*.39:r>.32?min(petale,1.-petale)*r*.78:1.);
+        ep=.03;
+      } else {
+        float bord=.5-abs(vitre.x),rang=vitre.y*5.,m=mod(vitre.y,.82)-.46;
+        vec2 q=vec2(vitre.x,m);
+        float r=length(q);
+        if (bord<.13) { teinte=mix(rouge,bleu,step(.5,fract(rang*.5))); plomb=min(abs(bord-.13),min(fract(rang),1.-fract(rang))*.2); }
+        else if (r<.3) {
+          float flamme=length(vec2(q.x*1.5,q.y+.06)-vec2(.05*sin(q.y*18.),0.));
+          teinte=r>.235?dore:flamme<.13?laiteux:bleu;
+          plomb=min(min(abs(r-.3),abs(r-.235)),abs(flamme-.13));
+        } else {
+          vec2 d=vec2(q.x+q.y,q.x-q.y)*4.5,c=abs(fract(d)-.5);
+          teinte=mix(vert,laiteux,step(.5,fract(dot(floor(d),vec2(.5)))));
+          plomb=min((.5-max(c.x,c.y))*.157,min(r-.3,bord-.13));
+        }
+      }
+      float aa=max(.004,fwidth(plomb)),trait=1.-smoothstep(ep*.5-aa,ep*.5+aa,plomb);
+      trait*=1.-smoothstep(.02,.08,fwidth(vitre.x));
+      diffuseColor.rgb=mix(teinte,vec3(.02,.018,.016),trait);
+      diffuseColor.a=mix(.78,1.,trait);`,
+    ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.22;');
+  };
+  return verre;
 }
 
 /** Verre au plomb des croisées. Les losanges sont tracés dans les UV de la vitre. */

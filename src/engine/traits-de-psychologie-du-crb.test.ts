@@ -25,6 +25,7 @@ import { evalCondition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant } from './types';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -53,7 +54,7 @@ const TRAITS = [
   trait('effraye', { psychType: 'phobie', psychIndice: 0 }, { psychType: 'phobie' }, { specsSource: 'ciblesPsy' }),
   trait('belliqueux', { psychImmuneIfAhead: true }, { psychImmuneAvecElan: ['peur'] }),
   trait('fabrique', { mindless: true, psychImmune: true }, { mindless: true, substitueLaCaracteristique: { de: 'force-mentale', par: 'endurance' } }),
-  { ...trait('a-sang-froid', { coldBlooded: true }, { premierRetraitDiffere: ['surpris'] }), variants: [{ ...V5E, capabilities: { premierRetraitDiffere: ['surpris'] }, passive: [{ op: 'testMod', amount: 1, unite: 'avantage', skills: [{ id: 'calme' }] }] }] },
+  { ...trait('a-sang-froid', { coldBlooded: true }, {}), variants: [{ ...V5E, capabilities: {}, passive: [{ op: 'retraitDiffere', etat: { id: 'surpris' } }, { op: 'testMod', amount: 1, unite: 'avantage', skills: [{ id: 'calme' }] }] }] },
   trait('insensible', { painless: true }, { painless: true }),
 ];
 
@@ -80,7 +81,7 @@ const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'S
 
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {

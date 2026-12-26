@@ -32,14 +32,14 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lireSave, snapshotSave } from './persistance/save';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import type { GameOp } from '../engine/ops';
-import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
-import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
+import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
+import { ALEAS_DE_FIXTURE, COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
 
 poserLaTableDesSites(true);
-poserLeDataset('citesTemples', (livre) => rangeesDeFixture(livre.map((r) => (r.id === RANGEES.profanee ? { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) } : r))));
+poserLesRangees((livre) => livre.map((r) => (r.id === RANGEES.profanee ? { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) } : r)));
 /** La poursuite de l'or s'arrête au territoire, la stèle se relève. Lustria 85 l.27, l.33, l.51 */
 poserLeDataset('activities', (livre) => livre.map((a) => {
   if ((a.id as string) === FOUILLES.poursuite) return { ...a, poursuite: { ...a.poursuite!, territoire: true } };
@@ -56,7 +56,7 @@ const BATAILLE = {
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
   mightModifiers: [], warMachines: [], structures: [], travaux: [],
-  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
+  hazards: ALEAS_DE_FIXTURE,
 };
 const FACTIONS = [...LIVRE_DES_FACTIONS['factions.json'], { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 } }];
 
@@ -249,7 +249,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: r }, vers: { lieu: { id: RUINES } } } as GameOp);
       resoudreLeTour(o);
       const [rencontre] = leFait(o, 'rencontre');
-      const camps = rencontre?.genre === 'rencontre' ? rencontre.camps.map((camp) => camp.map(({ id }) => compagnieParId(o.partie.etat(), id)?.label ?? id)) : [];
+      const camps = rencontre?.genre === 'rencontre' ? rencontre.camps.map((camp) => camp.map(({ nom }) => nom)) : [];
       expect([rencontre && 'lieu' in rencontre && rencontre.lieu.id, camps], 'la ligue trouve les receleurs aux ruines ; les défricheurs, sans membre, hors de lice').toEqual([RUINES, [['Vengeurs', 'Vengeurs 2'], ['Receleurs']]]);
     } finally {
       o.partie.fermer();
@@ -422,6 +422,27 @@ describe('les griefs (MyEdO/game#6501)', () => {
       expect(new Set(leves.map(([genre]) => genre)), 'prémisse : une levée et une réponse').toEqual(new Set(['levee', 'reponse']));
       const riche = (id: string) => toBrass(bourseDeLaCompagnie(s, id)) >= toBrass(RICHESSE);
       expect(leves.map(([genre, id]) => [genre, riche(id), compagnieParId(s, id)?.richesseVersee])).toEqual(leves.map(([genre]) => [genre, genre === 'levee', true]));
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse en route (MyEdO/game#7770)', () => {
+    const gardes: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
+    const jeuDeLaLigue = {
+      ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, gardes },
+      reglageDuTour: { ...REGLAGE, levees: { [LIGUE]: { profil: 'gardes', label: 'Gardes', rythme: 1, plafond: 10 } } },
+    } as JeuOuvert;
+    const carte: WorldMap = { ...CARTE_AU_CAMP, places: CARTE_AU_CAMP.places.map((p) => (p.id === CAMP ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) };
+    const o = lancer({}, carte, jeuDeLaLigue);
+    try {
+      poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      const parTour = [1, 2, 3].map(() => {
+        const deja = levees(o).length;
+        resoudreLeTour(o);
+        return levees(o).slice(deja).map((l) => l && l[0]);
+      });
+      expect(parTour, 'chaque tour, l’objet du grief de ses levées, sans objet pour l’ordinaire').toEqual([[undefined], [OBJETS.stele, OBJETS.plaque], [undefined]]);
     } finally {
       o.partie.fermer();
     }
