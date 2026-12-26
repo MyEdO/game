@@ -1,6 +1,6 @@
 /**
  * LA COUPE ET LES FLANCS D'UNE FIGURINE (MyEdO/game#6485) : la coupe d'une pièce de la garde-robe au corps d'une allure,
- * et les flancs du tronc d'un corps de race, au repère de la figurine tournée vers la droite. Structures du domaine
+ * la place d'un emblème sur un écu et les flancs du tronc d'un corps de race, au repère de la figurine tournée vers la droite. Structures du domaine
  * (`structureDuDomaine`) : `garde-robe.json` seul les compose.
  */
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { enumNomme, plageSchema, pointDuPlanSchema } from './valeurs';
 
-const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce et les flancs d’un corps de race, que seul `garde-robe.json` compose', ticket: 6485 } as const;
+const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce, les flancs d’un corps de race et la place d’un emblème sur un écu, que seul `garde-robe.json` compose', ticket: 6485 } as const;
 
 /** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
 export const LIBELLES_DU_TRONC = { dos: 'Dos', torse: 'Torse', jambes: 'Jambes', epaules: 'Épaules' } as const;
@@ -43,3 +43,9 @@ export const flancsSchema = structureDuDomaine(nommerChamps(z.strictObject({ tor
   torse: { label: 'Torse', hint: 'L’arrière puis l’avant du torse, entre l’épaule et la hanche' },
   jambes: { label: 'Jambes', hint: 'L’arrière puis l’avant des cuisses, sous la hanche' },
 }), DE_LA_GARDE_ROBE);
+
+/** Le carré d'un emblème sur un écu de 100 de large sur 116 de haut. MyEdO/game#5215 */
+export const surLEcuSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ x: z.number(), y: z.number(), cote: z.number().positive() }),
+  { x: { label: 'gauche' }, y: { label: 'haut' }, cote: { label: 'côté' } },
+), DE_LA_GARDE_ROBE);

@@ -24,6 +24,7 @@ import {
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { rangeesDesSites } from '../../data/schemas/catalogue/sites';
 import { rangeesDeCritiqueDeCoque, type CrewTarget, type ShipCritEntry } from '../../data/schemas/catalogue/shipCriticals';
 import { competencesLuesSous, poolDeSpecs, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import { groupeDeRemedeDe, libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../engine/remedesDuCommerce';
@@ -141,8 +142,6 @@ import * as critiquesDeStructure from '../../data/schemas/defs/structure-critica
 import * as pannesDeVapeur from '../../data/schemas/defs/steam-breakdown';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../../data/schemas/rangees';
 import * as accidents from '../../data/schemas/defs/driving-mishap';
-import { file as fichierSites } from '../../data/schemas/defs/sites';
-import type * as sites from '../../data/schemas/defs/sites';
 import * as dispersion from '../../data/schemas/defs/dispersion';
 import * as capricieux from '../../data/schemas/defs/tableau-capricieux';
 import * as reactionAuStatut from '../../data/schemas/defs/reaction-au-statut';
@@ -1595,7 +1594,7 @@ export function optionBody(o: { label: string; desc?: string }): string {
 
 /** La fiche d'une table tirée dont chaque rangée désigne une entrée de `category` à sa fourchette, au dé que porte `porteurDuDe`. */
 function ficheDeTableDeRefs(
-  t: EntreeDuDataset<'talentsAleatoires' | 'carrieresAleatoires' | 'especesAleatoires' | 'cargaisonsAleatoires' | 'mutationNature' | 'imparfaites'>,
+  t: EntreeDuDataset<'talentsAleatoires' | 'carrieresAleatoires' | 'especesAleatoires' | 'cargaisonsAleatoires' | 'mutationNature' | 'imparfaites' | 'tablesDeSites'>,
   porteurDuDe: PorteurDeDe, category: string, cat: Catalogue,
 ) {
   return depuisEnveloppe(t, {
@@ -1947,17 +1946,18 @@ const CODEX_SPECS = {
       }];
     },
   },
-  citesTemples: {
-    ordre: 'livre', label: 'codex.fiche.citesTemples', group: 'tables', sourceRef: 'Lustria 84',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[fichierSites];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof sites>(tableau);
-      return rangeesDe<typeof sites>(tableau).map((r) => depuisEnveloppe(r, {
-        sub: bandeAuDe(de, r.min, r.max),
-        sections: sections(chips(tr('codex.fiche.fouilles'), r.fouilles.map((id) => idRefRow('activities', id, undefined, undefined, cat)))),
-      }, cat));
-    },
+  tablesDeSites: {
+    label: 'codex.fiche.tablesDeSites', group: 'tables',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat)),
+  },
+  rangeesDeSite: {
+    ordre: 'livre', label: 'codex.fiche.rangeesDeSite', group: 'tables',
+    // Vue en LECTURE des rangées (`rangeesDesSites`), groupée par table. Édition = catégorie « Tables de sites » (source unique).
+    build: (_bibliotheque, cat) => rangeesDesSites(cat).map(({ table, rangee }) => depuisEnveloppe({ ...rangee, source: table.source }, {
+      group: table.label,
+      sub: bandeAuDe(deDeLaTableTiree(table), rangee.min, rangee.max),
+      sections: sections(chips(tr('codex.fiche.fouilles'), rangee.fouilles.map((id) => idRefRow('activities', id, undefined, undefined, cat)))),
+    }, cat)),
   },
   imparfaites: {
     ordre: 'livre', label: 'codex.fiche.imparfaites', group: 'magie',

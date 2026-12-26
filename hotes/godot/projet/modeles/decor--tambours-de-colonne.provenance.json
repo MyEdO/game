@@ -1,0 +1,13 @@
+{
+  "model": "decor--tambours-de-colonne.glb",
+  "model_sha256": "8f7bac83251ecfec5886d6f33cda11b1fe88d6b5f11567f780e2011271013e32",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

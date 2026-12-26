@@ -131,7 +131,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(s().pendingCast?.result).toBeNull();
     expect(intentAllowedFor(s(), 0, 'jetLancer', ['incantation'])).toBe(true);
     expect(intentAllowedFor(s(), 1, 'jetLancer', ['incantation'])).toBe(false);
-    expect(refusDeSauvegarde(s(), 0)).toBeNull();
+    expect(refusDeSauvegarde(s())).toBeNull();
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState(chargerLaSave(lue).etat);
@@ -142,7 +142,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     s().jetValider('incantation');
     expect(critiques()).toBe(CRITIQUES - 1);
     expect(s().pnjsHeberges).toEqual([]);
-    expect(refusDeSauvegarde(s(), 0)).toBeNull();
+    expect(refusDeSauvegarde(s())).toBeNull();
   });
 
   it('Colère qui ouvre un Test : l’hôte vit jusqu’à la dernière étape de la prêtresse, la sauvegarde attend la fin de l’incantation seule (LDB 40 l.46)', () => {
@@ -155,7 +155,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     // La table de la Colère, puis le Test de Résistance qu'elle ouvre : deux étapes de la prêtresse après le jet.
     expect(s().pendingCascade?.participants.filter((st) => st.actorId === 'soeur' && !st.committed).map((st) => st.kind)).toEqual(['tableDIncantationImparfaite']);
     expect(heberge()?.id).toBe('soeur');
-    expect(refusDeSauvegarde(s(), 0), 'l’incantation finie, l’hébergée se sauvegarde avec sa fiche (#5350)').toBeNull();
+    expect(refusDeSauvegarde(s()), 'l’incantation finie, l’hébergée se sauvegarde avec sa fiche (#5350)').toBeNull();
     s().jetLancer('cascade');
     expect(s().pendingCascade?.participants.map((st) => st.kind)).toContain('testDeclenche');
     expect(heberge()?.conditions.map((c) => c.id)).toContain('sonne');
@@ -163,7 +163,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(s().pendingCascade).toBeNull();
     expect(s().journal.map((l) => texteRedige(l)).join('\n')).toContain(COLERE.vision);
     expect(s().pnjsHeberges).toEqual([]);
-    expect(refusDeSauvegarde(s(), 0)).toBeNull();
+    expect(refusDeSauvegarde(s())).toBeNull();
   });
 
   it('renoncer à la Prière libère la prêtresse', () => {

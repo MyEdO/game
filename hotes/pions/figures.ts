@@ -435,14 +435,24 @@ function auDos(g: Gabarit): string {
     ? p('M-13.6,-60L-7,-40L-3,-41.6L-9.6,-61.6Z', '#5a3d2a') + trait('M-12.6,-61l-1.6,-5M-10.6,-61.6l-.6,-5.6', '#e9dcc0', 1.1) : ''));
 }
 
-/** Les armes rangées à la ceinture, chacune accrochée à la hanche du corps de `g` (`accroche`), à son abscisse. */
+/** Ce que chaque dessin d'arme mesure de sa poignée (`POIGNEES`) à son bout. */
+const LONGUEURS: Record<Arme, number> = {
+  epee: 37.6, dague: 18, fleau: 28, fronde: 0, arc: 28, arbalete: 17, massue: 32, pistolet: 6, fusil: 12, fouet: 20,
+  hache: 42.4, marteau: 41, 'grande-epee': 58, lance: 61, hallebarde: 63, baton: 56,
+};
+/** L'échelle d'une arme rangée à la ceinture, où elle pend plus petite que dans la main. */
+const ECHELLE_A_LA_CEINTURE = 0.7;
+
+/** Les armes rangées à la ceinture, chacune accrochée à la hanche du corps de `g` (`accroche`), à son abscisse : la poignée
+ *  à la hanche, le bout en bas, vers l'arrière à gauche, vers l'avant à droite, à une taille où il reste au-dessus du sol. */
 function aLaCeinture(g: Gabarit): string {
   const aLaHanche = (x: number, s: string) => accroche(g, { x, y: ETALON.hanche }, s);
   return g.rangees.filter(({ point }) => A_LA_CEINTURE.has(point)).map(({ arme: dessin, forme, point }, rang) => {
     if (dessin === 'fronde') return aLaHanche(-19.5, `<g transform="translate(-19.5,1.6)">${FRONDE}</g>`);
     if (dessin === 'pistolet') return aLaHanche(-9.6, PISTOLET);
-    const x = (point === 'ceinture_g' || point === 'cuisse_g' ? -1 : 1) * (8 + rang * 4);
-    return aLaHanche(x, `<g transform="translate(${x},-16) scale(.4,-.4)">${arme({ ...g, arme: dessin, forme })}</g>`);
+    const cote = point === 'ceinture_g' || point === 'cuisse_g' ? -1 : 1, x = cote * (8 + rang * 4);
+    const k = n(Math.min(ECHELLE_A_LA_CEINTURE, (-1 - CARRURES[g.corps].hanche) / LONGUEURS[dessin])), [px, py] = POIGNEES[dessin];
+    return aLaHanche(x, `<g transform="translate(${n(x - cote * k * px)},${n(ETALON.hanche + k * py)}) scale(${cote * k},${-k})">${arme({ ...g, arme: dessin, forme })}</g>`);
   }).join('');
 }
 

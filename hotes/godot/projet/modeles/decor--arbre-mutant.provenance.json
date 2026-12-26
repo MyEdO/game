@@ -1,0 +1,13 @@
+{
+  "model": "decor--arbre-mutant.glb",
+  "model_sha256": "98964dc6f3067350e56512deca5b4cf480e1079bae6909018ed2afa19690a4d2",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

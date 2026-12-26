@@ -46,9 +46,9 @@ import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
 import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
-import { campaignStart, dayIndex } from '../engine/clock';
+import { campaignStart, dayIndex, jourDeLaDerniereAube } from '../engine/clock';
 import { t } from '../i18n';
-import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE, type AdversaireDuCombat } from './compagnies';
 import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
@@ -57,6 +57,7 @@ import type * as tavernFlow from './tavernFlow';
 import type {
   ChargeDeChoc,
   PendingVictory,
+  PertesDuMembre,
   PendingLoot,
   PendingTest,
   PendingAttack,
@@ -79,7 +80,6 @@ import type {
   PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
-  PertesDuMembre,
   ScheduledEffect,
   EtatDialogue,
   SauvegardeSuite,
@@ -91,6 +91,7 @@ import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
 import type { Scene, VictoryCondition } from './monde/scene';
+import type { RaisonDeLIssue } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
 import type { HostJet } from './slotsDeJet';
@@ -215,6 +216,29 @@ export interface Amarrage {
   reunies: boolean;
 }
 
+/** La réserve d'un camp, hors du plateau : ses compagnies et les membres qu'elles y tiennent, le Round à partir duquel
+ *  elle entre, son départ, celui de son camp, et le point que vise sa formation. MyEdO/game#5215 */
+export interface ReserveDeScenario {
+  camp: import('./objectifDeBataille').CampDeLaRencontre;
+  compagnies: AdversaireDuCombat[];
+  auRound: number;
+  depart: Pt;
+  cible: Pt;
+}
+
+/** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
+ *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
+ *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée. MyEdO/game#5215 */
+export interface ScenarioEnBataille {
+  label: string;
+  annonce: Record<import('./objectifDeBataille').CampDeLaRencontre, string>;
+  objets: string[];
+  exposition?: import('../engine/corruption').ExposureLevel;
+  exposes: string[];
+  cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
+  reserve?: ReserveDeScenario;
+}
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -303,12 +327,22 @@ export interface BattleState {
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
   over: null | IssueDuGroupe;
-  /** Les pertes du groupe à la défaite ou à la fuite, que son récit dit (`cloreSansHeros`) ; celles de la victoire à
-   *  `PendingVictory.pertes`. MyEdO/game#6891 */
+  /** Les pertes du combat reporté, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
   pertes?: PertesDuMembre[];
+  /** Les pertes des membres d'un joueur au camp adverse (`pertesDuCombat`), comme `pertes`. MyEdO/game#6358 */
+  pertesAdverses?: PertesDuMembre[];
+  /** Chez le joueur battu par un autre joueur (`partieVueDuSiege`) : le porteur au siège de qui l'écran de son issue se ferme,
+   *  et si c'est fait. Absent : le siège du monde le ferme. MyEdO/game#6358 */
+  sortie?: { porteur: string; faite: boolean };
+  /** Les lumières portées par des combattants que le joueur ne voit pas, sans porteur (`partieVueDuSiege`). MyEdO/game#6358 */
+  lumieres?: import('./monde/vision').LightSource[];
+  /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
+  raison?: RaisonDeLIssue;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
+  /** Le scénario de la bataille (`noyau/objetsDuScenario.ts`), quand une rencontre du tour l'a tiré. MyEdO/game#5215 */
+  scenario?: ScenarioEnBataille;
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
@@ -609,7 +643,7 @@ export interface CampaignVessel {
 }
 
 /** État réseau SÉRIALISABLE (dans l'état du jeu). `ownership` : heroId → siège (0 = hôte).
- *  `slots` : siège attribué à chaque emplacement de l'écran d'équipe, par rang (`slots[rang] ?? 0`, 0 = hôte).
+ *  `slots` : siège attribué à chaque emplacement de l'écran d'équipe, par rang (`emplacementsDuGroupe`, l’hôte par défaut).
  *  `rangs` : heroId → emplacement qu'il occupe, lu par `emplacementsDuGroupe` (`sieges.ts`). */
 export interface NetState {
   mode: 'local' | 'hote' | 'invite';
@@ -631,13 +665,10 @@ export interface NetState {
    *  rencontres. `undefined` = IA (défaut, solo ET coop). UNIQUE (zéro ou un siège). Sérialisable (voyage
    *  dans les snapshots coop). Cf. `pilotedByHuman`/`aiDriven`/`controlsCombatant` (netOwnership). */
   gmSeat?: number;
-  /** Le siège qui tient chaque compagnie autre que celle du groupe, posé par `attribuerLaCompagnie` (`sieges.ts`) ; une
-   *  compagnie absente est au siège du monde (`siegeDeLaCompagnie`). MyEdO/game#5221 */
-  siegesDesCompagnies: Partial<Record<IdDeCompagnie, number>>;
 }
 export const initialNet = (): NetState => ({
   mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
-  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {}, siegesDesCompagnies: {},
+  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
 /** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */
@@ -769,6 +800,10 @@ export interface Compagnie {
    *  première semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `quitterLeTravail`.
    *  LDB 08 l.105-112 ; MyEdO/game#5906, MyEdO/game#7147, MyEdO/game#7129 */
   readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
+  /** Absent : aucune vente à cours. Les exemplaires que la compagnie a vendus la semaine `semaine` (`semaineCourante`), par
+   *  marché (`TrappingData.valeurDeRevente`), périmés à la suivante ; posés par la vente (`vendreLeLot`), lus par
+   *  `partDuCours`. MyEdO/game#5215 */
+  readonly ventes?: { readonly semaine: number; readonly nombres: Readonly<Record<string, number>> };
   /** Absent : la compagnie n'est pas vaincue à sa position. Posé par l'après d'une rencontre de lieu à son camp vaincu
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
@@ -813,6 +848,14 @@ export interface Compagnie {
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+  /** Absent : une compagnie comme une autre. Les candidats que l'offre d'un lieu présente au groupe, posés par
+   *  `offrirDesRecrues` : personne ne les mène (`compagnieTenante`), le groupe les engage à gages, et ils quittent la
+   *  partie à la résolution du tour (`renvoyerLesCandidats`). MyEdO/game#5215 */
+  readonly candidats?: true;
+  /** Le participant de la campagne qui tient la compagnie (`participantsDeCampagne`), posé par `attribuerLaCompagnie` ;
+   *  son siège se lit par `siegeDeLaCompagnie`. Absent : elle est au participant local, au siège du monde.
+   *  MyEdO/game#6355 */
+  readonly participant?: IdParticipantDeCampagne;
   /** Absent : `epargneDuGroupe`. L'argent, en sous de cuivre, que la compagnie garde au cas où quand elle s'équipe pour la
    *  route, réglé à la fenêtre du départ. MyEdO/game#5602 */
   readonly epargne?: number;
@@ -820,7 +863,36 @@ export interface Compagnie {
    *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
    *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
+  /** Absente : celle d'une partie neuve, et toujours sur la compagnie du groupe, dont la mémoire est celle de la partie. Reprise
+   *  à sa sortie du groupe comme ses drapeaux (`flags`). MyEdO/game#5325 */
+  readonly memoire?: MemoireDeCompagnie;
+  /** Absente : la compagnie est au monde. Sa bande est chez son joueur (`envoyerLaBande`) : le premier id qu'elle y forge
+   *  (`reserverDesIds`), qui distingue ce départ de tout autre. Retirée à son retour (`rendreLaBande`) ou à la résolution du
+   *  tour. MyEdO/game#5325 */
+  readonly sortie?: number;
+  /** Absent : la compagnie n'a vécu aucun jour hors du monde. La minute où sa partie s'est arrêtée chez son joueur, le dernier
+   *  jour et la dernière aube que l'entretien lui y a comptés, posés à son retour (`rendreLaBande`) : ni les Rounds écoulés
+   *  (`jouerLEntretienDesRoundsEcoules`) ni l'entretien du monde (`runDailyUpkeep`) ne les lui recomptent.
+   *  MyEdO/game#5325 */
+  readonly vecu?: { readonly minute: number; readonly jour: number; readonly aube: number };
+  /** Absent : rien. Ce que la compagnie a décidé de captifs dont les leurs, le gardien ou le lieu se jouent hors de sa partie
+   *  (`seJoueAilleurs`), réglé au monde au départ du tour (`reglerLesCaptifs`). MyEdO/game#5325 */
+  readonly captifsARegler?: readonly CaptifARegler[];
 }
+
+/** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
+ *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */
+export type CaptifARegler =
+  | { readonly captif: string; readonly sort: 'rancon' | 'liberation' | 'justice' }
+  | { readonly captif: string; readonly sort: 'enrolement'; readonly hommes: number; readonly essai: number }
+  | { readonly captif: string; readonly sort: 'echange'; readonly contre: string }
+  | { readonly captif: string; readonly sort: 'rachat'; readonly montant: number; readonly lieu: IdDeLieu }
+  | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
+
+/** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son
+ *  journal et ses repères, ses indices et ses dialogues.
+ *  MyEdO/game#5325 ; MyEdO/game#6357 */
+export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees'>;
 
 /** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
  *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
@@ -863,6 +935,8 @@ export interface EtatDeJeu {
   party: Combatant[];
   /** CRB 021 l.203 */
   participantsDeCampagne: ParticipantDeCampagne[];
+  /** Le nom à la table du participant local ; `null` : la campagne n'a inscrit aucun autre joueur. MyEdO/game#5325 */
+  joueurLocal: string | null;
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
@@ -994,21 +1068,33 @@ export interface EtatDeJeu {
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
   contratsOffertsAuGroupe: { lieu: IdDeLieu; etablissement: string; offre: string }[];
+  /** Les objectifs des offres `exclusif` qu'une autre bande tient au monde d'où vient cette partie (`partieDerivee`), par id :
+   *  l'offre y est tenue (`offreTenue`). Vide au monde, dont la pile (`objectives`) les porte. MyEdO/game#5325 */
+  exclusifsTenus: string[];
+  /** Les personnages nommés du bestiaire (`nommesPlaces`) qu'aucun héros placé ne porte ici et qui ne s'offrent plus : ceux
+   *  d'une autre bande du monde d'où vient cette partie (`partieDerivee`), et les morts d'une compagnie sortie de l'état
+   *  (`retirerLaCompagnie`). MyEdO/game#5325 */
+  personnagesTenus: string[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
-   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finAtteinte`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
-   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` ferme le paquet, plus aucun tour de campagne
+   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finsAtteintes`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
+   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` que ne perd pas une bande parmi d'autres ferme le paquet, plus aucun tour de campagne
    *  ne s'y résout (`refusDeResoudreLeTour`), et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
-  /** La minute de la première relecture vraie de chaque fin de `narratif.clotures` vraie à la dernière, par son id
-   *  (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
-  finsTenues: Record<string, number>;
-  /** L'id de la fin de `narratif.clotures` dont le récap s'est armé, `null` avant elle : elle reste due, sa Condition
-   *  retombée (`clotureDue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
-  finAtteinte: string | null;
+  /** Pour chaque participant à bande (`bandesDesJoueurs`), la minute de la première relecture vraie de chaque fin de
+   *  `narratif.clotures` vraie à la dernière, par son id (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée
+   *  en nouvelle partie. MyEdO/game#7432 ; MyEdO/game#5325 */
+  finsTenues: Record<IdParticipantDeCampagne, Record<string, number>>;
+  /** Pour chaque participant à bande, l'id de sa fin de `narratif.clotures` atteinte, absent avant elle : elle reste due,
+   *  sa Condition retombée (`termeDUneBande`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie.
+   *  MyEdO/game#7432 ; MyEdO/game#5325 */
+  finsAtteintes: Record<IdParticipantDeCampagne, string>;
+  /** Les participants dont la bande a lu le récap de sa victoire, tant qu'une autre bande gagnante n'a pas lu le sien
+   *  (`termeDUneBande`) ; seul écrivain, `fenetreValider('finDeChapitre')`. Vidée en nouvelle partie. MyEdO/game#5325 */
+  victoiresLues: IdParticipantDeCampagne[];
   /** Ouverture cérémonielle EN ATTENTE (#717) — posée par `chargerLeProjet` APRÈS `lancerLaScene` (qui remet
    *  l'état à l'init), tenue par la fenêtre `ouverture` (`modalArbiter.ts`). */
   pendingOuverture: OuvertureBlock | null;
@@ -1404,7 +1490,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     screen: 'menu',
     gameTime: debut,
     lastUpkeepDay: jour,
-    derniereAubeDeLaReserve: jour - 1,
+    derniereAubeDeLaReserve: jourDeLaDerniereAube(debut),
     etatDeContagion: { fenetres: [] },
     travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
     lastNightDay: jour,
@@ -1442,6 +1528,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],
+    joueurLocal: null,
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
@@ -1484,10 +1571,13 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     combatsRapportes: [],
     ambitionsSoldees: [],
     contratsOffertsAuGroupe: [],
+    exclusifsTenus: [],
+    personnagesTenus: [],
     chapitreDepuis: null,
     clotureConsommee: false,
     finsTenues: {},
-    finAtteinte: null,
+    finsAtteintes: {},
+    victoiresLues: [],
     recapAjourne: false,
     clues: {},
     explored: {},

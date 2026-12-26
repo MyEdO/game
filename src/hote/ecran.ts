@@ -15,6 +15,8 @@ import {
   couperLeTrajet,
   ACTIONS,
   CHAR_LABELS,
+  campDuGroupe,
+  campOf,
   fragmentDeRecuperation,
   formatDice,
   CADRE,
@@ -249,6 +251,7 @@ import { listesDeGarnitures, nomDePastille, viderLeRapide } from './rapides';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
+import { ligneDeLObjectif } from './objectif';
 import {
   avecCout,
   CHOIX_EN_BOUTONS,
@@ -340,7 +343,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'fenetre.reglages': (Bouton | Choix | Formulaire)[];
   /** les pas de sa séquence. */
   'fenetre.gestes': (Bouton | Choix | Formulaire)[];
-  /** le round et le tour. */
+  /** le round et le tour, puis l'état de l'objectif de la bataille quand il a un but au sol. */
   'combat.tour': Ligne[];
   /**
    * l'ordre du tour en vue, de haut en bas : la tête de l'ordre du round suivant (`ordreDuRoundSuivant`), un rang
@@ -675,6 +678,12 @@ export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number;
   }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
 }
 
+/** Le porteur `id` est-il du camp du groupe de `etat` (`campDuGroupe`) ? */
+const estDuGroupe = (etat: Jeu, id: string): boolean => {
+  const porteur = porteurParId(etat, id);
+  return !!porteur && campOf(porteur) === campDuGroupe(etat);
+};
+
 /** Ce que la fenêtre de la manœuvre dit d'une pointe de vitesse : son Test, ce qu'elle donne, ce que coûte un échec. DPG 29 l.58 */
 function pointeAnnoncee(id: string, etat: Jeu): Ligne[] {
   const pointe = fenetreDeManoeuvre(etat)?.pointe;
@@ -688,8 +697,8 @@ function pointeAnnoncee(id: string, etat: Jeu): Ligne[] {
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
   const id = `jets/${i}`;
   const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
-  const heros = (l: LigneDeJet) => l.qui !== null && porteurParId(etat, l.qui)?.kind === 'heros';
-  const gauche = duel && heros(j.lignes[0]) && !heros(j.lignes[1]) ? 0 : 1;
+  const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
+  const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
   const jets = j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
@@ -1455,7 +1464,7 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
  *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, une bête suivie de son dressage
  *  à juger ou reconnu (AA 09 l.67) ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, les pareilles en un bouton qui en
- *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
+ *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; le cours du prochain exemplaire vendu ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
 function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
   const m = p.marchand;
   if (!m) return [];
@@ -1486,6 +1495,7 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
       elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercuDuRenvoyable(renvoyable('trappings', o.objet ?? undefined, o.nom, cat), cat) })),
     })),
+    ...m.vente.cours.map((c) => ligne(`cours/${c.marche}`, t('ecran.echoppe.cours', { objet: c.objet, part: c.part }))),
     boutonDeGeste('vendre', t('ecran.echoppe.vendre', { total: formatMoney(m.vente.total) }), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),
   ];
 }
@@ -2389,7 +2399,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
     const x = porteurParId(etat, id);
     if (!x) return [];
     const presse = ouverte?.porteur === id;
-    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : x.kind === 'ennemi' ? 'echec' : 'neutre';
+    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : campOf(x) !== 'neutre' && !estDuGroupe(etat, id) ? 'echec' : 'neutre';
     return [{
       type: 'entite', id: `${famille}/${id}`, ton, nom: garanti(nomEnVue(etat, id), id, 'nom du rang de l’ordre'),
       elements: [
@@ -2408,7 +2418,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
 }
 
 /** Les zones du tour du combat `c` (`null` : hors combat), de son round, de son tour et de son actif seuls : le round
- *  et le tour en ligne, décomposés (`Ligne.tour`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
+ *  et le tour en ligne, décomposés (`Ligne.tour`), l'état de l'objectif (`ligneDeLObjectif`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
  *  rang, et le titre du journal. */
 export function zonesDuTour(
   etat: Jeu & { readonly catalogue?: Catalogue }, c: (Pick<Combat, 'round' | 'tour' | 'tours'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }) | null, ouverte: FicheOuverte | null,
@@ -2417,7 +2427,7 @@ export function zonesDuTour(
     'combat.tour': c ? [{
       ...ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours })),
       tour: { round: c.round, tour: c.tour, tours: c.tours },
-    }] : [],
+    }, ...ligneDeLObjectif(etat)] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
     'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
   };
@@ -2776,12 +2786,12 @@ export interface ZonesDeLaSuite {
 }
 
 /** Le ton d'un événement du journal de combat : le début d'un round en alerte ; un coup grave (Critique, mort) dit le
- *  camp qu'il frappe, un héros en échec, un adversaire en réussite. */
+ *  camp qu'il frappe, celui du groupe en échec, l'autre en réussite. */
 const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
   if (e.kind === 'round') return 'alerte';
   if (toneOf(e.kind) !== 'grave') return 'neutre';
   const frappe = e.targetId ?? e.actorId;
-  return frappe && porteurParId(etat, frappe)?.kind === 'heros' ? 'echec' : 'reussite';
+  return frappe && estDuGroupe(etat, frappe) ? 'echec' : 'reussite';
 };
 
 /** Le fait du tour `fait` se joue-t-il loin du groupe : rien n'y nomme sa compagnie, l'un de ses héros ou son lieu, et ce

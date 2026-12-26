@@ -185,7 +185,14 @@ export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly
 /** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
  *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
  *  `noyau/tourDeCampagne.ts`). MyEdO/game#7672 */
-export interface SuiteDeBataille { retour?: string; morts: readonly string[]; debout: readonly number[]; valeurs: readonly number[] }
+export interface SuiteDeBataille {
+  retour?: string;
+  morts: readonly string[];
+  valeurs: readonly number[];
+  debout: readonly number[];
+  idsDebout: readonly (readonly string[])[];
+  chefs: readonly (readonly string[])[];
+}
 
 /** Ce que l'état de chaque armée ajoute à tous ses Tests de Puissance de la bataille. ADE II 08 l.55-56 */
 export type LignesDesArmees = Readonly<Record<Equipe, readonly ModLine[]>>;

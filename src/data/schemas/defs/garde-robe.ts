@@ -37,7 +37,7 @@
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
  *   « Atelier 3D ») et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
- *   un document SVG complet, couleurs comprises, à `viewBox` carré.
+ *   un document SVG complet, couleurs comprises, à `viewBox` carré ; `surLEcu` : son carré sur l'écu d'une faction (`Blason`).
  *
  * Tout `svg`, et chaque dessin de `dessins`, est un document nu : ni `<metadata>`, ni attribut `id`, ni espace de noms
  * préfixé, au repère de sa nature ou de sa partie (`refusDeSvg`, `grammaire/svg.ts`).
@@ -50,7 +50,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../grammaire/ref';
 import { couleursSchema, enumNomme, hitLocationSchema, pointDuPlanSchema, slotSchema } from '../grammaire/valeurs';
-import { coupeSchema, flancsSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema } from '../grammaire/figurine';
+import { coupeSchema, flancsSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema, surLEcuSchema } from '../grammaire/figurine';
 import { autreAllureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -96,7 +96,7 @@ const chargeParDiscriminant = {
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
-  embleme: ['svg'],
+  embleme: ['svg', 'surLEcu'],
   corps: ['svg', 'pointDeTete', 'sommet'],
   'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes'],
 } as const satisfies Record<Kind, readonly string[]>;
@@ -107,6 +107,7 @@ const requisesParDiscriminant = {
   coiffure: [],
   tenue: [],
   emplacement: [],
+  embleme: ['svg'],
   piece: ['categorie', 'rang'],
   variante: ['piece'],
   'corps-de-race': ['dessins', 'flancs'],
@@ -193,6 +194,7 @@ const doc = document(
     variantesPieces: variantesPiecesSchema.optional(),
     masque: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     svg: z.string().optional(),
+    surLEcu: surLEcuSchema.optional(),
     rase: z.boolean().optional(),
     pointDeTete: pointDuPlanSchema.optional(),
     sommet: z.number().optional(),
@@ -228,6 +230,7 @@ const doc = document(
       label: 'Dessin',
       hint: 'Le dessin vectoriel, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent. Un emblème est carré. Un corps tient dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite ; ses couleurs suivent la palette de la créature. Une tête tient dans un cadre de 40 sur 40, le centre du visage 30 sous le haut du cadre, au milieu de sa largeur ; elle porte les traits de sa race, ses cheveux à la couleur de cheveux du porteur, sans couleur par défaut. Une coiffure prolonge ce cadre de 20 vers le bas, pour la barbe.',
     },
+    surLEcu: { label: 'Sur l’écu', hint: 'Le carré de l’emblème sur un écu de 100 de large sur 116 de haut ; absent, sa place commune' },
     rase: { label: 'Rasée', hint: 'La coiffure rase les cheveux de la tête : ils ne prennent pas la couleur de cheveux du porteur' },
     pointDeTete: { label: 'Point de tête', hint: 'Où se tient la tête du corps dans le cadre de son dessin : à droite du centre en positif, au-dessus de la ligne du sol en négatif' },
     sommet: {

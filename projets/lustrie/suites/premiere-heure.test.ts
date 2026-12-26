@@ -27,7 +27,7 @@ type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
 function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, DEPART, graine);
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
   try {
     j.prendre(id, null);
     return jouer(j, j.o.partie.etat);

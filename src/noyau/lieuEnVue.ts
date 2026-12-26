@@ -116,7 +116,7 @@ function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null
 export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: RecitEnVue) {
   const map = s.worldMap;
   const ici = map && r.issue === 'arrivee' && placeById(map, r.arrivee);
-  if (!map || !ici || ici.site) return null;
+  if (!map || !ici) return null;
   const cat = catalogueDu(s);
   const scene = s.scene?.id === ici.scene.id ? s.scene : sceneDuRegistre(ici.scene.id);
   let enceinte: 'rempart' | 'palissade' | 'aucune' = 'aucune';

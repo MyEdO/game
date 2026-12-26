@@ -154,6 +154,12 @@ export function capturer(get: Get, set: SetFn, id: string, gardien: IdDeCompagni
   return true;
 }
 
+/** Met le détenu `detenu` à la geôle où une affaire l'a mis, avec les effets `termes` de son terme, hors de toute autre place. MyEdO/game#7658 */
+export function mettreAuxFers(get: Get, set: SetFn, detenu: Detenu, termes: readonly ScheduledEffect[]): void {
+  const sans = sansSaPlace(get(), detenu.heros.id);
+  set({ ...sans, detenus: [...sans.detenus, detenu], scheduledEffects: [...sans.scheduledEffects, ...termes] });
+}
+
 /** Écrit le détenu `id` par `changer`. */
 export const ecrireLeDetenu = (set: SetFn, id: string, changer: (d: Detenu) => Detenu): void => set((s) => ({ detenus: s.detenus.map((d) => (d.heros.id === id ? changer(d) : d)) }));
 

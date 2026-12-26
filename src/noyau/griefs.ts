@@ -13,7 +13,9 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { activityById } from '../engine/activities';
+import { catalogueDu } from '../engine/catalogueDu';
 import { tenantDe } from '../engine/factions';
 import { compagnieDeLaPlace, compagnieDeLaPossession, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { dansLaRegion, ouSeTient, regionDe } from './worldMap';
@@ -74,8 +76,8 @@ export function leseDuSite(s: Pick<Jeu, 'worldMap' | 'tenants'>, lieu: IdDeLieu)
 /** Le grief `grief` est-il dans sa portée pour la compagnie `compagnie` : son activité de poursuite ne s'arrête pas au
  *  territoire (`poursuite.territoire`), ou `compagnie` se tient (`ouSeTient`) dans la région du site de la prise
  *  (`regionDe`, `dansLaRegion`). Hors de sa portée, le grief dort pour elle. PUR. Lustria 85 l.27, l.33 ; MyEdO/game#7023 */
-export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, grief: GriefDeLObjet, compagnie: IdDeCompagnie): boolean {
-  if (!activityById(grief.poursuite)?.poursuite?.territoire) return true;
+export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>, grief: GriefDeLObjet, compagnie: IdDeCompagnie): boolean {
+  if (!activityById(grief.poursuite, catalogueDu(s))?.poursuite?.territoire) return true;
   const territoire = grief.site === undefined ? undefined : regionDe(s.worldMap, { lieu: grief.site });
   return territoire !== undefined && dansLaRegion(s.worldMap, territoire.id, regionDe(s.worldMap, ouSeTient(s, compagnie)));
 }

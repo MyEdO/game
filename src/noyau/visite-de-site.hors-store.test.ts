@@ -23,11 +23,11 @@ import { joursParSemaine } from '../engine/clock';
 import { activitesDuSite, siteEnVue, visiterLeSite } from './sites';
 import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
-import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
+import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
 const RUINEE = 'site-fixture-ruinee';
-/** Une rangée non répétable, sans défense, dont la fouille sans Test ne trouve rien : son jour ne la change pas. */
+/** Une rangée non répétable, sans défense, dont la fouille sans Test ni jour ne trouve rien. */
 const VAINE = 'site-fixture-vaine';
 const FOUILLE_VAINE = 'fouille-fixture-vaine';
 /** Les deux vagues de la rangée ruinée et la Difficulté de chacune. */
@@ -47,12 +47,10 @@ poserLaTableDesSites();
 poserLeDataset('activities', (livre) => [...livre, ...VAGUES.map((v, i) => defense(v, i + 1)), {
   id: FOUILLE_VAINE, type: 'activities', label: FOUILLE_VAINE, icon: 'interface/rechercher', contexts: [], source: SOURCE, rule: { id: REGLE_DU_SITE, type: 'regle' },
 } as ActivityDef]);
-poserLeDataset('citesTemples', (rangees) => [
+poserLesRangees((rangees) => [
   ...rangees,
-  ...rangeesDeFixture([
-    rangeeDeFixture(RUINEE, [...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]),
-    { id: VAINE, min: 1, max: 1, label: VAINE, descRef: adresseDeTest(SOURCE.book), fouilles: [FOUILLE_VAINE] },
-  ]),
+  rangeeDeFixture(RUINEE, [...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]),
+  { id: VAINE, min: 1, max: 1, label: VAINE, descRef: adresseDeTest(SOURCE.book), fouilles: [FOUILLE_VAINE] },
 ]);
 
 /** L'Initiative d'un membre qui tente la fouille complexe. */
@@ -175,11 +173,11 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     expect(new Set(apresLaTrouvaille), ordre.join(' | ')).toEqual(new Set(['or 1']));
   });
 
-  it('un jour sans jet finit la visite : la fouille sans Test qui ne trouve rien ne se rejoue pas', () => {
+  it('un jour sans jet finit la visite : la fouille sans Test ni jour qui ne trouve rien est close', () => {
     const b = bancDeLaCompagnie(2, VAINE);
     visiterLeSite(b.getState, b.setState as never, 'c-ia');
     const s = b.getState();
-    expect([s.compagnies[0].pilotage?.expedition?.visitee, s.sitesVisites[RUINES]]).toEqual([true, { lieu: RUINES, rangee: VAINE, surPiste: false, closes: [] }]);
+    expect([s.compagnies[0].pilotage?.expedition?.visitee, s.sitesVisites[RUINES]]).toEqual([true, { lieu: RUINES, rangee: VAINE, surPiste: false, closes: [FOUILLE_VAINE] }]);
   });
 
   it('la visite tient dans la semaine du tour : sous des défenses qui réussissent toujours, elle finit après autant de jours que la semaine (MyEdO/game#7129)', () => {

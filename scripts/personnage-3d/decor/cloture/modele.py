@@ -10,13 +10,13 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (COTES, HAUT, MAT, X, Y, barre, bosselee, cheville, clou, coque, partage, pave, planche,
-                       profilee, rond, tournee)
-from maille import plaque
+from geometrie import (COTES, CYLINDRE, HAUT, MAT, X, Y, apotheme, barre, bosselee, cheville, clou, coque, lisse, partage,
+                       pave, planche, profile, profilee, rond, tournee)
+from maille import plaque, tube
 
-DECORS = ("barriere", "cloture", "palissade", "balustrade-bois", "bastingage")
+DECORS = ("barriere", "cloture", "palissade", "balustrade-bois", "bastingage", "grille-de-jardin")
 NOEUDS = {"cloture": {MAT: (MAT,), "clous": ("fer",)}, "palissade": {"pieux": ("ecorce", MAT), MAT: (MAT,)},
-          "bastingage": {MAT: (MAT, "vieux")}}
+          "bastingage": {MAT: (MAT, "vieux")}, "grille-de-jardin": {"pierre": ("pierre",), "fer": ("fer",)}}
 """Les nœuds d'un décor qui en a d'autres que celui de son bois, et les matériaux de chacun (`MATERIAUX` de
 `donnees.py`)."""
 
@@ -219,8 +219,42 @@ def bastingage(D, G, pieces, a):
                 cheville(m, tete, Y * sy, dx * N["rayon"], a)
 
 
+def grille_de_jardin(D, G, pieces, a):
+    """Une grille de jardin d'après `GRILLE` : muret de pierres d'appui, deux lisses de fer, barreaux à fer de lance,
+    un barreau rompu et l'autre tordu à la brèche de la lisse haute."""
+    K, fer = D["GRILLE"], pieces["fer"]
+    muret = G.primitives[K["muret"]]
+    c, (long, large, haut) = pave(muret)
+    bornes = [c.x + long * (part - 1 / 2) for part in partage(a, K["pierres"], K["ecart"])]
+    for x0, x1 in zip(bornes, bornes[1:]):
+        demi = (x1 - x0) / 2 - haut * K["joint"]
+        profilee(pieces["pierre"], Vector(((x0 + x1) / 2, c.y, c.z - haut / 2)), Vector(((x0 + x1) / 2, c.y, c.z + haut / 2)),
+                 (demi, large / 2), K["appui"], "pierre")
+    profilee(pieces["pierre"], c - X * (long / 2), c + X * (long / 2), (large / 2 * K["ame"], haut / 2 * K["ame"]),
+             ((0.0, 1.0, 1.0, 0.1), (1.0, 1.0, 1.0, 0.1)), "pierre", Y, HAUT)
+    lisses = [pave(G.primitives[rang]) for rang in K["lisses"]]
+    for rang in K["lisses"]:
+        profile(fer, G.primitives[rang], "x", K["fer_plat"], "fer")
+    pied = c.z + haut / 2 - haut * K["scelle"]
+    for rang in K["barreaux"]:
+        primitive = G.primitives[rang]
+        b, _, h = rond(primitive)
+        rayon, tete = apotheme(primitive), b.z + h / 2
+        if rang in K["tordus"]:
+            chemin = lisse([Vector((b.x + long * dx, b.y + large * dy, pied + (tete - pied) * t)) for dx, dy, t in K["tordus"][rang]], 3)
+            tube(fer, chemin, rayon, primitive["sides"], "fer")
+            continue
+        lance = h * K["lance"]
+        tournee(fer, Vector((b.x, b.y, pied)), Vector((b.x, b.y, tete - lance)), X, Y, rayon, CYLINDRE, primitive["sides"], "fer")
+        barre(fer, [(Vector((b.x, b.y, tete - lance * (1 - t))), rayon * large_, rayon * epais, rayon * 0.1)
+                    for t, large_, epais in K["fer_de_lance"]], X, Y, "fer")
+    (haute, (portee, _, _)) = lisses[1]
+    tube(fer, lisse([haute + X * (portee / 2 + long * dx) + Y * (large * dy) + HAUT * (haut * dz) for dx, dy, dz in K["bout"]], 3),
+         lisses[1][1][2] / 2 * 0.8, 5, "fer")
+
+
 BATIR = {"barriere": barriere, "cloture": cloture, "palissade": palissade, "balustrade-bois": balustrade,
-         "bastingage": bastingage}
+         "bastingage": bastingage, "grille-de-jardin": grille_de_jardin}
 
 
 def construire(D, id_):

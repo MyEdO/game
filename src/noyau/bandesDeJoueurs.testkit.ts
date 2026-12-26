@@ -1,0 +1,39 @@
+/** Ce qu'une suite change aux bandes des joueurs d'une partie ouverte, par sa partie branchée. MyEdO/game#5325 */
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { garanti } from '../lib/garanti';
+import { jeuBranche } from './branchement';
+import { runFlow } from './combatEffects';
+import { compagnieParId } from './compagnies';
+import type { Set } from './flowTypes';
+import type { Partie } from './partie';
+import { bandesDesJoueurs } from './sieges';
+
+type EtatLu = Pick<Partie, 'etat'>;
+const TUER: Flow = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] } };
+/** Assez de morts pour épuiser le Destin de chacun. */
+const MORTS = Array.from({ length: 6 }, () => TUER);
+
+/** Branche la partie `partie`, où joue la suite. */
+function brancher({ etat }: EtatLu) {
+  etat().poserLeReseau(etat().net);
+  return garanti(jeuBranche(), 'jeu', 'partie branchée');
+}
+/** Change à la partie `partie` ce que rend `changer`, que son prochain geste relit. */
+export const changer = (partie: EtatLu, patch: Parameters<Set>[0]): void => brancher(partie).set(patch);
+/** Réduit les compagnies de la partie `partie` à celles qui recrutent, celles des factions `factions` et la garde du lieu `garde`,
+ *  la faction `rivale` hors de la carte : chaque semaine y jouerait sinon les batailles de toutes les bandes de l'IA. */
+export const neGarderQue = (partie: EtatLu, { factions, garde, rivale }: { factions: readonly string[]; garde: string; rivale: string }): void => changer(partie, ({ compagnies }) => ({
+  compagnies: compagnies.flatMap((c) => (c.faction === rivale ? [{ ...c, position: null }] : c.candidats || factions.includes(c.faction ?? '') || c.position?.lieu === garde ? [c] : [])),
+}));
+/** Programme, à la bande de joueur de la faction `faction`, chaque Flow de `flows` une heure après le début du prochain tour. */
+export const programmer = (partie: EtatLu, faction: string, ...flows: Flow[]): void => changer(partie, (s) => {
+  const { participant } = garanti(bandesDesJoueurs(s).find((b) => compagnieParId(s, b.compagnie)!.faction === faction), faction, 'bande de joueur');
+  return { scheduledEffects: [...s.scheduledEffects, ...flows.map((flow) => ({ participant, executeAt: s.gameTime + 60, flow }))] };
+});
+/** Tue au prochain tour toute la bande de la faction `faction` (`programmer`). */
+export const aneantir = (partie: EtatLu, faction: string): void => programmer(partie, faction, ...MORTS);
+/** Tue le groupe de la partie `partie`. */
+export function aneantirLeGroupe(partie: EtatLu): void {
+  const { get, set } = brancher(partie);
+  for (const mort of MORTS) runFlow(get, set, mort, 'Mort');
+}

@@ -70,7 +70,7 @@ const siege = (j: JoueurDuSalon | undefined, d: DessinsDeLHote): string => (j
 
 /** Le formulaire `f` d'un feuillet : ses saisies sous `aide`, le nom en cours d'écriture s'il a une valeur (`enSaisie`
  *  des maquettes), puis sa plaque, au pied du feuillet (`auPied`) quand il se joue ; refusé, sa raison sous elle. */
-function feuillet(f: Formulaire, role: 'colonne-gestion' | 'volet-droit', ruban: string, d: DessinsDeLHote, enSaisie: boolean): string {
+function feuillet(f: Formulaire, role: 'colonne-gestion' | 'volet-droit', ruban: string, d: DessinsDeLHote, enSaisie: boolean, aide = MOTS.aideDeLHote): string {
   const champs = f.champs.map((s) => {
     if (s.type !== 'saisieTexte') return '';
     if (s.nom === 'code') return `${saisieALaPlace(s, codeEnCases(esc(s.libelle), s.valeur, CASES_DU_CODE))}<div class="indice">${MOTS.aideDuCode(CASES_DU_CODE)}</div>`;
@@ -78,7 +78,7 @@ function feuillet(f: Formulaire, role: 'colonne-gestion' | 'volet-droit', ruban:
   }).join('');
   const auPied = role === 'colonne-gestion';
   const geste = plaque(esc(f.libelle), 'data-a="formulaire"', { armee: auPied, fermee: f.refus !== null, titre: esc(f.refus ?? ''), ...(auPied ? { icone: d.icone(SALON.titre.icone) } : {}) });
-  const corps = `${auPied ? '' : `<p data-texte="aide">${MOTS.aideDeLHote}</p>`}<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${champs}${auPied ? `<div class="place" ${aLaPlace(role, 'geste', 'salon')}>${geste}</div>` : geste}</form>${
+  const corps = `${auPied ? '' : `<p data-texte="aide">${esc(aide)}</p>`}<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${champs}${auPied ? `<div class="place" ${aLaPlace(role, 'geste', 'salon')}>${geste}</div>` : geste}</form>${
     f.refus !== null ? `<div class="refus">${sceau(d.icone('fichier/enregistrer'), 'menu')}<span>${esc(f.refus)}</span></div>` : ''}`;
   return cadre(corps, { fond: 'parchemin', ruban, classe: 'feuillet-du-salon', attrs: `data-piece="${role}" ${place(CADRES[role])}` });
 }
@@ -114,8 +114,9 @@ function attribution(offres: readonly Choix[], joueurs: readonly JoueurDuSalon[]
 }
 
 /** Le salon sur les zones `salon.*` : hors session, « Rejoindre » et « Héberger » en deux feuillets ; en session ou
- *  pendant une ouverture, l'invitation, et chez l'hôte l'attribution ; `enSaisie`, l'état d'écriture des maquettes. */
-export function salon(z: Partial<ZonesDuSalon>, d: DessinsDeLHote, enSaisie = false): string {
+ *  pendant une ouverture, l'invitation, et chez l'hôte l'attribution ; `enSaisie`, l'état d'écriture des maquettes ; `aide`, ce qu'héberger
+ *  veut dire (absent : composer un groupe commun). */
+export function salon(z: Partial<ZonesDuSalon>, d: DessinsDeLHote, enSaisie = false, aide?: string): string {
   const etat = z['salon.etat'] ?? [], gestes = z['salon.gestes'] ?? [], offres = z['salon.sieges'] ?? [];
   const joueurs = etat.flatMap((l) => (l.joueur ? [l.joueur] : []));
   const partie = etat.find((l) => l.code !== undefined);
@@ -130,7 +131,7 @@ export function salon(z: Partial<ZonesDuSalon>, d: DessinsDeLHote, enSaisie = fa
       cartoucheAuTitre({ icone: d.icone(SALON.titre.icone), nom: titre, sous: esc(partie?.texte ?? MOTS.sansPartie), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
       rejoindre ? feuillet(rejoindre, 'colonne-gestion', MOTS.rejoindre, d, enSaisie) : invitation(z, partie?.code, geste('quitter'), d),
       `<div data-piece="tablee" ${place(CADRES.tablee)}>${tableDuSalon()}${Array.from({ length: SIEGES }, (_, k) => siege(joueurs[k], d)).join('')}<div class="legende rubrique ombre">${partie ? MOTS.monde : MOTS.tablee}</div>${avis}</div>`,
-      heberger ? feuillet(heberger, 'volet-droit', MOTS.heberger, d, enSaisie) : offres.length ? attribution(offres, joueurs, d) : '',
+      heberger ? feuillet(heberger, 'volet-droit', MOTS.heberger, d, enSaisie, aide) : offres.length ? attribution(offres, joueurs, d) : '',
       fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     ].join(''),
   });

@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fissure-de-malepierre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-chaos"
+    },
+    {
+      "nom": "malepierre",
+      "palette": "accent",
+      "matiere": "prop--malepierre"
+    }
+  ],
+  "glb": {
+    "sha256": "be202fb2668a1e2bb16506190804f96c30b7f04a7ef6b23d47b8fd4bdb7a23b7",
+    "octets": 32564
+  }
+}

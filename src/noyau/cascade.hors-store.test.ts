@@ -742,6 +742,10 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     repriseNeutre: () => {},
     repriseCombat: (_get, set) => { set({ battle: batailleDeTest([]) }); },
     repriseConfie: (_get, set) => { confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: 5 }]); },
+    repriseParqueEtConfie: (_get, set) => {
+      set({ suspendedCascades: [{ title: 'Parquée', purpose: 'test', participants: [choix()], cursor: 1, seq: 1, piloteImmediat: {} }] });
+      confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: 5 }]);
+    },
   };
   beforeEach(() => {
     s({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], net: { ...g().net, mode: 'local', ownership: {} } } as never);
@@ -834,6 +838,13 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     advanceCascade(g, s);
     expect(g().pendingCascade!.participants[0].committed, 'prémisse : l’étape qui attendait est validée').toBe(true);
     expect(advanceCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
+  });
+
+  it('la suite confiée sous un pilote immédiat, une séquence parquée par la même application, revient à la séquence parquée, que sa reprise clôt (MyEdO/game#7472)', () => {
+    const closes: unknown[] = [];
+    setClotureDeCascade((done) => closes.push([done?.title, done?.apresSequence]));
+    runCascadeImmediate(g, s, [{ id: 'parque', kind: cleDeFixture('repriseParqueEtConfie'), label: fixtureText('Parque') }], { title: 'Jour', purpose: 'test' });
+    expect(closes).toEqual([['Parquée', [{ verbe: 'avancerHorloge', minutes: 5 }]]]);
   });
 
   it('« Tout résoudre » : la suite confiée pendant la dernière étape revient à la séquence, pas à l’étape déjà jouée qui attendait (MyEdO/game#7781)', () => {
