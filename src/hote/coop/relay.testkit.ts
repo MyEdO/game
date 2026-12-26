@@ -80,3 +80,51 @@ export const instantanesAuSiege1 = (ws: FakeSocket) => ws.sent.flatMap((raw) => 
   const texte = env.data ?? env.z?.slice(2);
   return env.to === 1 && texte && (JSON.parse(texte) as { kind: string }).kind === 'snapshot' ? [texte] : [];
 });
+
+/** Le relay factice : une socket par joueur, routée comme la room (`server/src/room.ts`) ; `recu` : le texte clair de tout ce que
+ *  l'hôte (0) ou un siège a reçu, `lire` rendant celui d'un champ `z`. */
+export function relaisFactice(lire = (z: string): string => z.slice(2)) {
+  let hote: FakeSocket;
+  const sieges = new Map<number, FakeSocket>();
+  const recu: Record<number, string[]> = { 0: [], 1: [], 2: [], 3: [] };
+  return {
+    recu,
+    socketDeLHote: (url: string): FakeSocket => {
+      hote = new FakeSocket(url);
+      hote.onSend = (brut) => {
+        if (brut === 'ping') return hote.receive('pong');
+        const { to, ...env } = JSON.parse(brut) as { to?: number; data?: string; z?: string };
+        const socket = to === undefined ? undefined : sieges.get(to);
+        if (to === undefined || !socket) return;
+        recu[to].push(env.data ?? lire(env.z!));
+        socket.receive(JSON.stringify(env));
+      };
+      return hote;
+    },
+    socketDuSiege: (siege: number) => (url: string): FakeSocket => {
+      const socket = new FakeSocket(url);
+      socket.onSend = (brut) => {
+        if (brut === 'ping') return socket.receive('pong');
+        const env = JSON.parse(brut) as { ctl?: unknown; data?: string; z?: string };
+        if ('ctl' in env) return;
+        recu[0].push(env.data ?? lire(env.z!));
+        hote.receive(JSON.stringify({ ...env, from: siege }));
+      };
+      return socket;
+    },
+    ouvrirLHote: () => hote.open(),
+    asseoir: (siege: number, name: string, evt: 'join' | 'resume' = 'join') => {
+      const socket = FakeSocket.last!;
+      sieges.set(siege, socket);
+      socket.open();
+      hote.receive(JSON.stringify({ evt, seat: siege, name }));
+      socket.receive(JSON.stringify({ evt: 'seated', seat: siege, token: `T${siege}` }));
+    },
+    couper: (siege: number) => {
+      const socket = sieges.get(siege)!;
+      sieges.delete(siege);
+      hote.receive(JSON.stringify({ evt: 'gone', seat: siege }));
+      socket.dropFromServer();
+    },
+  };
+}

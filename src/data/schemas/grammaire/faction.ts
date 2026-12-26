@@ -6,6 +6,8 @@
  * une faction (`compagnieDeDepartSchema`) ; et le tenant JOUÉ, que l'état pose (`Tenant`, `EtatDeJeu.tenants`).
  */
 import { z } from 'zod';
+import { listeCle } from './collection-cle';
+import { troupeDeCreaturesSchema } from './effectif';
 import { nommerChamps } from './meta';
 import { enumNomme, maisonSchema } from './valeurs';
 import { ref, refs } from './ref';
@@ -39,15 +41,26 @@ export const accueilSchema = structureDuDomaine(nommerChamps(
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
 
+/** Ce que l'écran qui offre la compagnie en dit au joueur : son nom sous l'écu, son propos, et son rang parmi celles qu'il
+ *  offre. MyEdO/game#5215 */
+const presentationSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ nomCourt: z.string(), propos: z.string(), rang: z.number().int().positive() }),
+  { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, propos: { label: 'propos', texte: { regime: 'narration' } }, rang: { label: 'rang' } },
+), { raison: 'ce que l’écran du choix dit d’une compagnie de départ : elle seule le déclare', ticket: 5215 });
+
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
- *  rallie et l'Ambition de groupe du narratif qu'elle porte (`ambitionId`) (`poserLesCompagniesDeDepart`,
- *  `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 */
+ *  rallie, l'Ambition de groupe du narratif qu'elle porte (`ambitionId`), sa `presentation`, et, si elle se loue entière, les
+ *  semaines qui restent à son contrat (`franche`), 0 : libre, elle n'a pas de faction, et les `hommes` qu'elle amène, ses
+ *  membres en plus (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 ; MyEdO/game#7860 */
 export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string(),
   profil: z.string(),
-  faction: ref('faction'),
+  faction: ref('faction').optional(),
   ambitionId: z.string().optional(),
-}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
+  presentation: presentationSchema.optional(),
+  franche: z.int().nonnegative().optional(),
+  hommes: listeCle(troupeDeCreaturesSchema, 'id').optional(),
+}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } }, franche: { label: 'semaines de contrat' }, hommes: { label: 'hommes' }, presentation: { label: 'présentation' } }).refine(({ faction, franche }) => (franche === 0) === (faction === undefined), { message: 'une compagnie sans faction est une compagnie franche libre (`franche` : 0)' }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
 
 /** Le tenant JOUÉ d'un lieu ou d'un établissement : une faction, une compagnie, un PNJ ou un héros. */
 export type Tenant =

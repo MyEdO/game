@@ -46,6 +46,7 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
   it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
     document.body.replaceChildren(page);
     pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null, () => 1);
+    expect(page.querySelector('[data-id="salon"]'), 'une campagne au départ fixé se joue seul').toBeNull();
     page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
     page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));

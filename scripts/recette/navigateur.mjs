@@ -58,8 +58,8 @@ export const lancerSousLesPolices = (options = {}) =>
  *  (`{ clé: valeur }`, vide : une partie neuve), prête quand `attendre` paraît ; ses erreurs de page vont dans
  *  `erreurs`, et, si `echecs` est donné, chaque erreur de console, requête échouée et réponse en erreur (statut 400 ou
  *  plus) dans `echecs`. Sous `sortie`, un chemin de `reponses` (`{ '/chemin': corps JSON }`) répond son corps au lieu
- *  du fichier construit. */
-export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {} }, [width, height], entrees, attendre) {
+ *  du fichier construit. `avant(contexte)` prépare le contexte avant que la page s'ouvre. */
+export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {}, avant }, [width, height], entrees, attendre) {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
     deviceScaleFactor: densite,
@@ -73,6 +73,7 @@ export async function pageServie(navigateur, { sortie, origine, erreurs, echecs,
       return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 })
     })
   }
+  await avant?.(contexte)
   const p = await contexte.newPage()
   p.on('pageerror', (e) => erreurs.push(e.message))
   if (echecs) {

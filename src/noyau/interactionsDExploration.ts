@@ -30,7 +30,8 @@ import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, membresDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
 import { membreParId, placeDuHeros } from './compagnies';
 import { actionNommeeAuCatalogue, type Offre, type OffreDEtablissement, type TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -243,7 +244,7 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
   if (offre.prendLeTour) return 0;
   if (!offre.temps) return TIME_COST.search;
   if (!('minutes' in offre.temps)) return 0;
-  const referent = compagnie === undefined ? referentDeScene(s) : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  const referent = compagnie === undefined ? referentDeScene(s) : membresDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   return valeurSansTirage(offre.temps.minutes, garanti(referent, compagnie ?? 'groupe', 'référent du temps de l’offre'), catalogueDu(s));
 }
 
@@ -261,7 +262,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
-    : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
+    : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
@@ -328,9 +329,11 @@ export function offresDExploration(s: JeuDExploration): OffresDExplorationParPor
   }));
 }
 
-/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires. */
+/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires ; aucune quand la scène
+ *  chargée se tient à un autre lieu (`lieuDeLaScene`) que celui du groupe. MyEdO/game#5215 */
 export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libelle: string; actionId: string }[] {
-  if (s.battle || s.mode !== 'exploration' || s.travelPlan) return [];
+  const lieu = lieuDeLaScene(s.worldMap, s.scene?.id);
+  if (s.battle || s.mode !== 'exploration' || s.travelPlan || (lieu && lieu.id !== lieuDuGroupe(s)?.id)) return [];
   return decouverteDesOffres(s).flatMap(({ ent, offres, connu, nom }) => {
     const commerce = connu ? offres.find(estLoffreDeCommerce) : undefined;
     return commerce ? [{ id: ent.id, libelle: nom ?? commerce.label, actionId: commerce.id }] : [];
@@ -364,10 +367,11 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   if (!sc || s.mode !== 'exploration' || s.dialogue) return null;
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
-  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId);
+  const connue = (e: SceneEntity) => entiteConnue(s, e);
+  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
-  const plan = exploreMovePlan(sc, tuile, chemins, cat);
+  const plan = exploreMovePlan(sc, tuile, chemins, connue, cat);
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
@@ -389,7 +393,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
-  if (ent?.kind === 'personnage') {
+  if (ent?.kind === 'personnage' && connue(ent)) {
     if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
     return marcherOu(sansChemin);
   }

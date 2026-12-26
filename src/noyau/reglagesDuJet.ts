@@ -30,7 +30,7 @@ import type {
   IdDeCombattant,
   IdDeDefenseSubstituee,
   IdDeFormeConjuree,
-  IdDeHeros,
+  IdDeHerosPlace,
   IdDeRangee,
   IdDObjet,
   IdDOptionDeSurincantation,
@@ -166,7 +166,7 @@ export interface ReglagesDuJet {
     /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
     fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
-    soigneur: IdDeHeros;
+    soigneur: IdDeHerosPlace;
   };
   corruption: {
     /** LDB 19 l.29 */

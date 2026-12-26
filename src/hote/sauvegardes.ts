@@ -98,6 +98,12 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   return null;
 }
 
+/** La partie `save` reçue d'un autre joueur du jeu `jeu`, à la forme et sous la composition du jeu ; `null` : illisible. */
+export function relireLaPartie(save: SaveGame, jeu: JeuQuiRelitSesSauvegardes): SaveGame | null {
+  const lue = lireSave(JSON.stringify(save), jeu.formatDuContenu, composerLeJeu(jeu.composition));
+  return typeof lue === 'string' ? null : lue;
+}
+
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
  *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
 export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)
@@ -148,7 +154,7 @@ const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string |
 
 /** L'hôte peut-il écrire la partie `etat` maintenant ? Sa sauvegarde automatique se tait tant que le noyau refuse
  *  (`refusDeSauvegarde`) et reprend au geste suivant. */
-export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat, etat.net.mySeat) === null;
+export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat) === null;
 
 /** Une ligne d'alerte par sauvegarde du jeu `jeu` retirée de `stockage` depuis la dernière prise. */
 export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): Ligne[] =>
@@ -157,7 +163,7 @@ export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
   const catalogue = composerLeJeu(jeu.composition);
-  const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
+  const refus = etat ? refusDeSauvegarde(etat) : null;
   const lues = [AUTO_SLOT, ...SAVE_SLOTS].map((slot) => ({ slot, save: lireLaSauvegarde(stockage, jeu, slot) }));
   const recente = lues.reduce<string | null>((max, { save }) => (save && (max === null || save.savedAt > max) ? save.savedAt : max), null);
   const emplacements = lues.map(({ slot, save }): Entite => {

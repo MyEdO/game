@@ -116,7 +116,7 @@ import {
 import { actesDeFoiDe, aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
-import { pushDie, surfaceOf } from './rollSeam';
+import { pushDie, surfaceDuChoix, surfaceOf } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { rollSansPilote } from './testSansFenetre';
 import { battleRng } from './battleRng';
@@ -131,6 +131,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
+import { effetsDesAttributs } from '../engine/domainAttributes';
+import type { SpellData } from '../data';
 import {
   pointDeVueDe,
   tileSeenByFoe,
@@ -872,14 +874,13 @@ export function ciblesDeLEffet(
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
     && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && trigger !== 'onKill')
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
-    // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
+    // SURFACÉ décide (`surfaceDuChoix` — le siège qui le tient, quel qu'il soit, hors cadence Auto ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par
     // `collectRoundEndTestSteps`). IA / cadence auto ne l'exercent JAMAIS — ni décision silencieuse ni
     // jet caché (la sortie rationnelle de l'IA — plus d'ennemi en vue — est déjà l'effet AUTO de
-    // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`) et que celle du Test
-    // (`resolveFlowTest`) : décider, dépenser et rouler appartiennent au MÊME siège. L'offre d'un acte reconnu se prend
+    // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`). L'offre d'un acte reconnu se prend
     // d'office hors combat.
-    && !(eff.optional && !surfaceOf(get, t.id) && !(eff.acte && !inBattleId(get().battle, t.id))));
+    && !(eff.optional && !surfaceDuChoix(get, t.id) && !(eff.acte && !inBattleId(get().battle, t.id))));
   return cibles.length ? lierLesValeurs(actor, eff, cibles, ctx, cat) : aucune;
 }
 
@@ -990,6 +991,12 @@ export function ouvrirLeDeDuCiblage(
   }, ancreDuDeclencheur);
 }
 
+/** Les riders « à la touche » des attributs du lancement sur `cible` (`effetsDesAttributs`), un effet du Sort : joués par
+ *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 ; CRB 074 */
+export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Pick<TriggerCtx, 'drDIncantation' | 'location' | 'sort'>): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, effetsDesAttributs(caster, spell, get().catalogue), 'onHit', { victim: cible, set, ...lancer });
+}
+
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
  *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` si
  *  `brancheDuWalkerDeCombat` l'exige et que le contexte porte `set`. Source UNIQUE : utilisé par
@@ -1080,11 +1087,11 @@ export function exercerSurLaCible(
   if (flowHasTest(eff.flow)) {
     // Test de FIN DE ROUND (`deferInteractiveTest`, posé par le hook `end-of-round` : la cascade n'est
     // pas encore ouverte) : un porteur SURFACÉ (`surfaceOf` — un siège humain QUELCONQUE le tient,
-    // cadence manuelle) est COLLECTÉ par `collectHeroRoundEndUpkeep` (on saute ici) ; personne au
-    // pilotage / cadence auto → résolu INLINE (lignes RENDUES → sinkées dans le journal comme les dégâts).
+    // cadence manuelle) est COLLECTÉ par `collectHeroRoundEndUpkeep` (on saute ici), comme l'offre `optional`, que
+    // `ciblesDeLEffet` n'admet qu'au porteur qui la tranche ; personne au pilotage / cadence auto → résolu INLINE (lignes RENDUES → sinkées dans le journal comme les dégâts).
     // Prédicat MIROIR de celui du collecteur : le décaler d'un côté PERD le Test (ni différé ni collecté)
     // ou le DOUBLE (inline + étape).
-    if (deferInteractiveTest) return surfaceOf(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
+    if (deferInteractiveTest) return eff.optional || surfaceOf(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {

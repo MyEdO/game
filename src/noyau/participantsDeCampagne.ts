@@ -9,7 +9,7 @@ export interface ParticipantDeCampagne {
   nom: string;
 }
 
-const PARTICIPANT_LOCAL: IdParticipantDeCampagne = 0;
+export const PARTICIPANT_LOCAL: IdParticipantDeCampagne = 0;
 
 type CampagneAssise = Pick<Jeu, 'net' | 'participantsDeCampagne'>;
 
@@ -24,6 +24,13 @@ export function participantDuSiege(s: Pick<Jeu, 'net'>, siege: number): IdPartic
   return participant === PARTICIPANT_LOCAL ? undefined : participant;
 }
 
+/** Le siège qui porte le participant `id`, présent ou en reconnexion ; `undefined` : il n'est pas à la table. */
+export function siegeDuParticipant(net: Pick<NetState, 'participantParSiege'>, id: IdParticipantDeCampagne): number | undefined {
+  if (id === PARTICIPANT_LOCAL) return 0;
+  const place = Object.entries(net.participantParSiege).find(([, participant]) => participant === id);
+  return place && Number(place[0]);
+}
+
 export function sansParticipantDuSiege(net: NetState, siege: number): NetState {
   if (net.participantParSiege[siege] === undefined) return net;
   const participantParSiege = { ...net.participantParSiege };
@@ -34,7 +41,7 @@ export function sansParticipantDuSiege(net: NetState, siege: number): NetState {
 export function inscrireLeNouveauParticipant(
   s: CampagneAssise,
   siege: number,
-): { participantId: IdParticipantDeCampagne; patch: CampagneAssise } | undefined {
+): { participantId: IdParticipantDeCampagne; patch: CampagneAssise & Pick<Jeu, 'joueurLocal'> } | undefined {
   const { net } = s;
   if (net.mode !== 'hote' || siege === 0 || net.presence[siege] === 'absent' || participantDuSiege(s, siege) !== undefined) return undefined;
   const nom = net.seatNames[siege];
@@ -44,6 +51,7 @@ export function inscrireLeNouveauParticipant(
     participantId: id,
     patch: {
       participantsDeCampagne: [...s.participantsDeCampagne, { id, nom }],
+      joueurLocal: net.seatNames[0] ?? null,
       net: { ...net, participantParSiege: { ...net.participantParSiege, [siege]: id } },
     },
   };

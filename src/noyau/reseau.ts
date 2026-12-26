@@ -15,6 +15,7 @@ import {
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
+import { bornerLesNouvellesBandes } from './chapitreRecap';
 import type { RaisonDuRefus } from '../engine/journal';
 
 /**
@@ -61,8 +62,11 @@ export function sanitizeIntentArgs(args: unknown[]): unknown[] {
 
 export function creerActionsDuReseau(get: Get, set: Set) {
   let originaux: PatchDeFlux | null = null;
+  /** Pose le réseau `net` et relance la bataille en cours (`reprendreLaCadence`) : qui y mène quoi a pu changer. */
   const poserLeReseau = (net: NetState) => {
-    if (net !== get().net) set({ net });
+    if (net === get().net) return;
+    set({ net });
+    get().reprendreLaCadence();
   };
   /** Pose le réseau `apres(net)`, sauf si `refus` tombe : il se dit alors au siège qui décide (`refuserGesteDuSiege`)
    *  et `net` reste inchangé. */
@@ -90,7 +94,10 @@ export function creerActionsDuReseau(get: Get, set: Set) {
     affecterLeSiegeMJ: (siege) => affecter(refusDuSiegeMJ(get().net, siege), (n) => poserLeSiegeMJ(n, siege)),
     affecterLaCompagnieAuSiege: (compagnie, siege) => {
       const s = get();
-      affecter(refusDAttribuerLaCompagnie(s, compagnie, siege), (net) => attribuerLaCompagnie(net, s, compagnie, siege));
+      const refus = refusDAttribuerLaCompagnie(s, compagnie, siege);
+      if (refus) return refuserGesteDuSiege(get, set, refus);
+      set(attribuerLaCompagnie(s, compagnie, siege));
+      bornerLesNouvellesBandes(set);
     },
     transmettreLesIntentions: (envoyer) => {
       if (originaux) return;

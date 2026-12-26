@@ -26,7 +26,20 @@ function jungle(r: () => number): string {
     + fougere(x - 15 - r() * 6, y - 2, 20) + fougere(x + 14 + r() * 6, y, 18);
 }
 
-/* La végétation semée en zone (forêt, bosquet, jungle), posable aussi seule. */
+/** Un arbre mort, au sol en `(50, 92)` : un tronc nu et tordu, ses branches cassées, sans une feuille, sur sa terre ; sa
+ *  hauteur, son penchant et le port de ses branches tirés par `r`. */
+function arbreMort(r: () => number): string {
+  const x = 46 + r() * 8, y = 92, h = 58 + r() * 18, penche = (r() - 0.5) * 14, sx = x + penche, sy = y - h;
+  const tronc = `M${pt(x, y)}Q${pt(x - penche * 0.6, y - h * 0.5)} ${pt(sx, sy)}`;
+  const branches = [0.38, 0.55, 0.7, 0.86].map((k, i) => {
+    const cote = i % 2 ? 1 : -1, bx = x + penche * k * k - penche * 0.6 * 2 * k * (1 - k), by = y - h * k, l = h * (0.34 - k * 0.16 + r() * 0.08);
+    const ex = bx + cote * l, ey = by - l * (0.5 + r() * 0.5);
+    return `M${pt(bx, by)}Q${pt(bx + cote * l * 0.6, by - l * 0.1)} ${pt(ex, ey)}M${pt(bx + cote * l * 0.55, by - l * 0.22)}L${pt(bx + cote * l * 0.75, by - l * 0.75)}`;
+  }).join('');
+  return ombre(x + 5, y + 1, 16, 4.5, 0.25) + ligne(tronc, 'encre', 8.6) + ligne(branches, 'encre', 5) + ligne(tronc, 'cendre', 4.6) + ligne(branches, 'cendre', 2);
+}
+
+/* La végétation semée en zone (forêt, bosquet, jungle, bois mort), posable aussi seule. */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'vegetation/sapin',
@@ -51,5 +64,13 @@ export const motifs: FamilleDeMotifs = [
     variantes: variantes(121, 4, jungle),
     taille: 0.38,
     fond: 'fill="var(--carte-pin-clair)" fill-opacity="0.85"',
+  },
+  {
+    id: 'vegetation/bois-mort',
+    nature: 'seme',
+    label: 'Bois mort',
+    variantes: variantes(131, 4, arbreMort),
+    taille: 0.3,
+    fond: 'fill="var(--carte-cendre-sombre)" fill-opacity="0.45"',
   },
 ];

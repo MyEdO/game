@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pan-de-mur-gothique"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vitre",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "rouge",
+      "palette": "vet1",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet2",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "lierre",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    }
+  ],
+  "glb": {
+    "sha256": "1891eea7027d47a3eef2dbc4e1b67c81e32988a3cc0bc7fc5ab4f5b39ff725ae",
+    "octets": 277124
+  }
+}

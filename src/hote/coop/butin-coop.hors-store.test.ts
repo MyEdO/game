@@ -1,6 +1,9 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../../engine/items';
 import { avecSequelles, type SequelleNeuve } from '../../engine/trauma';
+import type { ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
@@ -179,6 +182,38 @@ it('l’évaluation de victoire offre la ligne destinée comme les autres ; la f
   banc.getState().fenetreFermer('victoire');
   const objets = (id: string) => banc.getState().party.find((h) => h.id === id)!.items!.map((o) => [o.trappingId, o.identified]);
   expect([objets(hero.id), objets(ally.id)]).toEqual([[['bouclier', undefined]], [['dague', false]]]);
+});
+
+it('en coop, l’objet au sol ramassé en plein combat va au combattant dont c’est le tour ; le siège de l’autre est refusé (MyEdO/game#5215)', async () => {
+  const hote = ouvrirLeBanc({ desFixes: true });
+  const { hero, ally } = poserLeCombat(hote.setState);
+  const lot = (uid: string): ItemInstance => ({ ...itemFromTrappingById('dague', idsDeTest)!, uid });
+  const sol = (id: string) => ({ id, kind: 'prop' as const, decor: { id: 'bourse' }, pos: { x: 6, y: 5 } });
+  hote.setState((s) => ({
+    scene: { ...s.scene!, entities: [...s.scene!.entities, sol('sol-1'), sol('sol-2')] },
+    objetsAuSol: { 'sol-1': [lot('dague-1')], 'sol-2': [lot('dague-2')] },
+  }));
+  const { invite, refusRecus } = await relierLesSalons(hote);
+  hote.getState().affecterLeHerosAuSiege(ally.id, 1);
+  await vi.advanceTimersToNextTimerAsync();
+  const portes = () => [hero.id, ally.id].map((id) => hote.getState().battle!.combatants.find((c) => c.id === id)!.items?.map((i) => i.uid) ?? []);
+  const auSol = () => Object.keys(hote.getState().objetsAuSol);
+
+  invite.getState().ramasserLObjet('sol-1', 'dague-1');
+  invite.getState().ramasserLObjet('sol-1', 'dague-1', ally.id);
+  await vi.advanceTimersByTimeAsync(0);
+  expect([portes(), auSol(), refusRecus.length], 'au tour du héros de l’hôte').toEqual([[[], []], ['sol-1', 'sol-2'], 2]);
+  hote.getState().ramasserLObjet('sol-1', 'dague-1');
+  expect([portes(), auSol()]).toEqual([[['dague-1'], []], ['sol-2']]);
+
+  hote.setState((s) => ({ battle: { ...s.battle!, turn: 1, acted: false } }));
+  await vi.advanceTimersToNextTimerAsync();
+  hote.getState().ramasserLObjet('sol-2', 'dague-2');
+  hote.getState().ramasserLObjet('sol-2', 'dague-2', hero.id);
+  expect([portes(), auSol()], 'au tour du héros de l’invitée').toEqual([[['dague-1'], []], ['sol-2']]);
+  invite.getState().ramasserLObjet('sol-2', 'dague-2');
+  await vi.advanceTimersByTimeAsync(0);
+  expect([portes(), auSol(), refusRecus.length]).toEqual([[['dague-1'], ['dague-2']], [], 2]);
 });
 
 function patient(id: string, localisations: [SequelleNeuve['location'], SequelleNeuve['location']]) {

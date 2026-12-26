@@ -41,6 +41,11 @@ export const FACTIONS_DES_CRANS = [
 export const catalogueDesFactions = (): Catalogue =>
   catalogueDeTest({ ...LIVRE_DES_FACTIONS, 'jauges.json': jauges.filter((j) => j.id === 'entente') });
 
+/** Une faction qui n'admet que des nains, trois membres vivants au plus. MyEdO/game#5215 */
+export const CHAPITRE = factionDeTest('chapitre-de-fixture');
+/** L'entrée du chapitre, à ajouter aux factions de la fixture. MyEdO/game#5215 */
+export const LE_CHAPITRE = { type: 'factions', id: CHAPITRE, label: 'Le chapitre', source: { book: 'livre-de-base', page: 1 }, especes: ['nain'], effectifMax: 3 } as const;
+
 /** La couleur d'affichage de la guilde et de la ligue dans `catalogueDesFactionsEnCouleur`. */
 export const COULEURS_DES_FACTIONS = { [GUILDE]: '#a01010', [LIGUE]: '#1030a0' } as const;
 
@@ -62,3 +67,6 @@ export const bibliothequeAvecLaConfrerie = (): Catalogue => composer({
   'factions.json': [...FACTIONS_DU_BANC, { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 }, grantGroups: [GROUPE_DE_LA_CONFRERIE] }],
   'groups.json': [...groups, { type: 'groups', id: GROUPE_DE_LA_CONFRERIE, label: 'Confrères' }],
 }, { regles: {} });
+
+/** Le catalogue d'une partie de banc (`bibliothequeAvecLesFactions`), le chapitre ajouté à ses factions. */
+export const bibliothequeAvecLeChapitre = (): Catalogue => composer({ ...BIBLIOTHEQUE, 'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], LE_CHAPITRE] }, { regles: {} });

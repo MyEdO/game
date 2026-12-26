@@ -259,7 +259,7 @@ describe.each(['4e', '5e'] as const)('minuit franchi en bataille, en %s', (coeur
     expect(tests(get().deferredUpkeepQueue, 'maladie-fin-de-duree').sort()).toEqual(['d', 'p']);
     expect(get().deferredUpkeepQueue.some((e) => e.kind === 'localisation-de-maladie')).toBe(true);
     lesDesA(5, 1, () => {
-      openCombatEndCascade(get, set);
+      openCombatEndCascade(get, set, 'victoire');
       set({ battle: null });
       draineEtapes(get, 60, () => 1);
     });

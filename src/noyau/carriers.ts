@@ -15,7 +15,7 @@ import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { LivingRef, Possession } from '../engine/possession';
 import { groupMatch, groupesDe, groupsFor } from '../engine/groups';
-import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
+import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -108,7 +108,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
-    if (p.nature === 'bete' || p.nature === 'serviteur') occupants += ownEnc(p, cat);
+    if (estVivante(p)) occupants += ownEnc(p, cat);
     if (p.nature === 'bete') portee += possessionLoadEnc(p, s.possessions, cat);
     else if (p.nature === 'serviteur') portee += cargoTotalEnc(p.cargo ?? []);
     else if (p.nature === 'vehicule' || p.nature === 'engin') portee += possessionTotalEnc(p, s.possessions, cat);

@@ -304,7 +304,7 @@ describe('l’IA devant une place (AA 04 l.319-321)', () => {
     fermer(o, () => {
       const peut = (n: number) => {
         const s = { ...etat(o), ...enTroupe(etat(o), { [ligue]: n - 1 }) } as Jeu;
-        return pourraitAffamer(s, compagnieParId(s, ligue)!, A as never, 10);
+        return pourraitAffamer(s, compagnieParId(s, ligue)!, A as never, 10, 10);
       };
       expect([peut(10), peut(14)]).toEqual([false, true]);
     });

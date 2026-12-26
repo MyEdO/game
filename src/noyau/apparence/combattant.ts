@@ -2,13 +2,14 @@
  * CE QUE PORTE UN COMBATTANT (#2972 J5, #3253, #3456) : un autre producteur des `Portee` d'une composition
  * (`porteeDeComposition`), lu sur son état : sa race de rendu, sa tête, ses armes tenues puis rangées, ses objets
  * équipés qui revêtent des pièces, son armure (`armuresDuCombattant`), chacun par le seul assembleur d'objet
- * (`porteesDesObjets`), la tenue de sa carrière et de son culte, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
+ * (`porteesDesObjets`), sa tenue, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
  * empreinte, son cap, sa palette et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
 import type { Combatant, FireArc, HitLocation, Weapon } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
+import { factionDe } from '../../engine/groups';
 import { priestCult } from '../../engine/magic';
 import { apparencesCandidates, estUneVraieArme, formeResolue } from '../../engine/items';
 import { armourPhysiqueAt, sommeDesPA, sourcesDuTraitA } from '../../engine/armourBypass';
@@ -200,7 +201,8 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 }
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
- *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
+ *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue
+ *  que son engagement a fixée (`Appearance.tenue`), sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
  *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
@@ -219,7 +221,9 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
+  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? tenuesDeLaFaction[c.career ?? '']?.id, cat)
+    ?? tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);

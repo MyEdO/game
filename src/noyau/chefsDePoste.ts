@@ -7,6 +7,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeHerosPlace, IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { groupeVoitLaGarde } from './renseignement';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { paysDuLieu } from './paysDuLieu';
@@ -199,6 +200,6 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
       ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, homme, -recrues));
       releves += recrues;
     }
-    if (releves) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'releve', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, lieu), hommes: releves } });
+    if (releves) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'releve', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, lieu), ...(groupeVoitLaGarde(get(), lieu) ? { hommes: releves } : {}) } });
   }
 }

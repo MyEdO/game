@@ -62,6 +62,15 @@ it('le réserviste, le détenu et le combattant d’une bataille vieillissent au
   expect(enBataille().details?.age).toBe(120);
 });
 
+it('une bande qui a passé le Nouvel An chez son joueur ne vieillit pas une seconde fois au monde, et vieillit au suivant', () => {
+  const { compagnieDuGroupe } = banc.getState();
+  banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, vecu: { minute: VEILLE + 2, jour: 0, aube: 0 } } : c)) }));
+  banc.getState().avancerLHorloge(3);
+  expect(ages()[0]).toBe(119);
+  banc.getState().avancerLHorloge(AN);
+  expect(ages()[0]).toBe(120);
+});
+
 it('la règle désactivée, chacun garde l’âge de sa création', () => {
   const cat = catalogueDuBanc();
   banc.recomposer(catalogueDeTest({ ...livreDe(cat), regles: { ...cat.composition.regles, 'vieillissement-au-nouvel-an': false } }));

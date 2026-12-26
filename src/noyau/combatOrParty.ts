@@ -121,7 +121,7 @@ export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike,
  * frappe) consulte ses `candidates` ; un mode à réticule (attaque/cast/bordée) consulte l'affordance
  * (≠ 'none') ; une pose de zone (commit sans affordance) agit sur la case de tout combattant cliqué.
  * Condition UNIQUE du clic d'un combattant, jouée par `jouerLeClicDuCombattant`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): boolean {
   const battle = get().battle;
@@ -164,7 +164,7 @@ export function cliquerSurLeCombattant(get: Get, id: string, opts?: OptionsDuCli
 /**
  * LE clic d'un combattant — jeton, portrait de frise, structure frappée, occupant d'une case : s'il passe
  * `combatantClickActs`, le joue (`cliquerSurLeCombattant`) et rend `true` ; sinon rien, `false`. L'autorisation COOP
- * (`controlsActive`) reste gardée par l'APPELANT.
+ * (`controlsCombatant`) reste gardée par l'APPELANT.
  */
 export function jouerLeClicDuCombattant(get: Get, id: string, confirm: boolean): boolean {
   return combatantClickActs(get, { id }) && cliquerSurLeCombattant(get, id, { confirm });

@@ -19,6 +19,8 @@ import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';
+import { memoByRef } from './monde/sceneMemo';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { inBattleId } from './monde/combatants';
 import { isIndoor } from './monde/scene';
 import { terrainSousLeCorps } from './monde/spawn';
@@ -117,10 +119,19 @@ function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undef
   return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie.id)).map((m) => m.id), ...eauxDessinees(carte, ou, cat)])];
 }
 
-/** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`).
- *  VDM 12 l.147 ; MSRC 04 l.61 ; LDB 10 l.915 */
-export const milieuxAuSite = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] =>
-  [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
+/** Les milieux retenus par carte (`memoByRef`) et catalogue, chaque site sous sa clé. */
+const milieuxRetenus = memoByRef((_carte: WorldMap) => memoParIdentite((_cat: Catalogue) => new Map<string, readonly string[]>()));
+
+/** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`), lus une
+ *  fois par site. VDM 12 l.147 ; MSRC 04 l.61 ; LDB 10 l.915 */
+export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
+  if (!carte || !ou) return [];
+  const retenus = milieuxRetenus(carte)(cat);
+  const cle = 'lieu' in ou ? `lieu/${ou.lieu}` : `route/${ou.route}`;
+  const milieux = retenus.get(cle) ?? [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
+  retenus.set(cle, milieux);
+  return milieux;
+}
 
 type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
 

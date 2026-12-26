@@ -221,8 +221,8 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
 export interface EcranDeLaCarteOuvert { redessiner(o?: { anime?: boolean }): void }
 
 /** Ouvre l'écran de la carte sous `racine`, écran à surface du kit (`.ecran-a-surface`, `ecran.css`), montrant ce que
- *  rend `modele`, relu à chaque redessin ; `compagnie` : celle que l'écran centre à son ouverture, quand son plan la montre, et choisit, sauf `centree` seulement. */
-export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, compagnie?: string, { centree = false } = {}): EcranDeLaCarteOuvert {
+ *  rend `modele`, relu à chaque redessin, ses écoutes finies avec `vie` ; `compagnie` : celle que l'écran centre à son ouverture, quand son plan la montre, et choisit, sauf `centree` seulement. */
+export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, vie: AbortSignal, compagnie?: string, { centree = false } = {}): EcranDeLaCarteOuvert {
   racine.innerHTML = '<div class="ecran-a-surface ecran-de-la-carte"><div class="surface-de-l-ecran fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
   const fond = racine.querySelector<HTMLElement>('.fond-de-carte')!;
   const hud = racine.querySelector<HTMLElement>('.hud')!;
@@ -543,7 +543,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     filtrer();
     ajusterLaScene(720);
     if (Math.abs(echelleDuFond() - echelle) > 0.02) poserLaCarte();
-  });
+  }, { signal: vie });
 
   /** Glisse chaque pion de son pied `avant` (au repère du cadre) à sa place. */
   const fairePasserLesPions = (avant: ReadonlyMap<string, { x: number; y: number }>) => {

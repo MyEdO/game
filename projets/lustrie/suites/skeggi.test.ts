@@ -52,7 +52,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     expect(sauver(o).coeur).toBe('5e');
     expect(s.tailleDuGroupe).toBe(4);
     expect(positionDuGroupe(s), 'le groupe au départ de la carte (MyEdO/game#7148)').toEqual({ lieu: idDeLieuSchema.parse('playa') });
-    const attendues = s.worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
+    const attendues = s.worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction?.id, position: { lieu: p.id } })));
     const posees = s.compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label: label.replace(/ \d+$/, ''), faction, position }));
     expect(posees).toEqual(attendues);
     expect(new Set(s.compagnies.map((c) => c.label)).size, 'un nom par compagnie (MyEdO/game#7576)').toBe(s.compagnies.length);

@@ -1,6 +1,7 @@
 /**
  * LA PARTIE HORS DE SA SCÈNE (#3009), commune aux hôtes du noyau : tant qu'aucune partie n'est en cours
- * (`partieEnCours`), chaque candidat d'une autre compagnie en entité, avec le bouton qui l'engage à gages, chaque
+ * (`partieEnCours`), chaque faction qu'un joueur mène en entité, avec le bouton qui rouvre la partie neuve pour elle
+ * (`{ faction }`), chaque candidat d'une autre compagnie en entité, avec le bouton qui l'engage à gages, chaque
  * pré-tiré de la donnée en entité, avec le bouton qui le recrute, le cœur de règles à choisir, chaque héros du roster de
  * l'hôte en entité, avec le bouton qui le recrute et celui qui le retire du roster (`{ roster }`), et chaque campagne
  * que le jeu remet à l'affichage (`ContenuDUnJeu`, `contenu.ts`) en entité, avec le bouton qui la lance
@@ -13,21 +14,26 @@ import {
   catalogueDu,
   coeurDeLaPartie,
   compagnieParId,
+  effectifDeLaCompagnie,
+  entreeDe,
   ficheDuCombattant,
   formatMoney,
+  gagesDuGroupe,
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
   memoByRef,
-  meneurDuMonde,
   nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
   placeDuHeros,
   pretiresOfferts,
   refusDeLancer,
+  toBrass,
   type BuiltinCampaign,
   type Catalogue,
-  type Jeu as Partie, humanizeRefus,
+  type Jeu as Partie,
+  humanizeRefus,
+  fromBrass,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -36,12 +42,14 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import {
   avecCout,
+  blasonDeLaFaction,
   bouton,
   choix,
   entite,
   instantDeJeu,
   jauge,
   ligne,
+  portraitDe,
   puce,
   puceDeBourse,
   type Apercu,
@@ -51,6 +59,7 @@ import {
   type Ligne,
   type Portrait,
   type Puce,
+  type ZoneDuKit,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
@@ -64,8 +73,9 @@ import { valider } from './partie';
 export interface ZonesDeLaPartie {
   /**
    * la compagnie du groupe en entité (`compagnieDuGroupe`) : son nom, ce que l'écran fait (« Composer le groupe »),
-   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge dite « 3 sur 4 », et sa bourse
-   * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce.
+   * ses places tenues sur l'effectif de sa faction (`faction.effectifMax`), sinon sur la taille du groupe (`party`,
+   * `tailleDuGroupe`) en jauge dite « 3 sur 4 », sa bourse
+   * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce, et les gages de la semaine de ses membres, s'il en est.
    */
   'groupe.titre': Entite[];
   /**
@@ -74,6 +84,15 @@ export interface ZonesDeLaPartie {
    * est ouvert ou que la compagnie du groupe a un membre (`membresDeLaCompagnieDuGroupe`).
    */
   'groupe.coeur': Choix[];
+  /**
+   * chaque faction à mener en entité : celle d'une compagnie de départ de la carte (`MapPlace.compagnies`) qui déclare ses
+   * espèces (`faction.especes`), au rang de sa présentation (`CompagnieDeDepart.presentation`), qui donne son nom sous
+   * l'écu (`court`) et son texte (`texte`) en lignes, son lieu de départ, les races qu'elle engage et son
+   * effectif en puces, une puce `ennemi/<faction>` par faction de la zone qui lui est hostile ou à qui elle l'est, les
+   * portraits de sa bande (`figuresDeLaFaction`), son écu (`Entite.blason`), et « Fonder cette bande », pressé pour celle de la compagnie du groupe, dont le `jeu`
+   * `{ faction }` rouvre la partie neuve à sa graine pour elle (`factionARouvrir`), refusé comme `groupe.coeur`.
+   */
+  'groupe.factions': ZoneDuKit<Entite[]>;
   /**
    * chaque candidat en entité (`candidatsOfferts`, surface du noyau : un membre de la réserve d'une autre compagnie au
    * lieu de la compagnie du groupe) : son nom, son espèce et sa carrière, son portrait (`Portrait`, le combattant que
@@ -126,13 +145,13 @@ export interface ZonesDeLaPartie {
 
 /** La carte d'un héros que le groupe recrute : son nom, son espèce et sa carrière, puis son portrait, ses puces et ses
  *  boutons. */
-const carte = (id: string, h: { nom: string; espece: string | null; carriere: string | null }, elements: (Portrait | Puce | Bouton)[]): Entite => ({
+export const carte = (id: string, h: { nom: string; espece: string | null; carriere: string | null }, elements: (Portrait | Puce | Bouton)[]): Entite => ({
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
 /** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ses Blessures et ses armes avec la valeur de leur
  *  Test, son profil et ses Talents (`ficheDuCombattant`). */
-function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
+export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
   const f = garanti(ficheDuCombattant(garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat').heros, () => undefined, cat), c.id, 'fiche du candidat');
   const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
   return {
@@ -168,35 +187,70 @@ export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, '
   'partie.menu': [{ ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), ...(instant ? { page: instant } : {}) }],
 });
 
+/** Combien des membres d'une bande l'écran du choix de la faction montre. */
+const FIGURES_DE_LA_FACTION = 8;
+/** Les portraits de la bande que mène la faction `faction` dans la partie `etat`. */
+const figuresDeLaFaction = (etat: Pick<Partie, 'compagnies'> & Parameters<typeof effectifDeLaCompagnie>[0], faction: string) =>
+  etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id)).slice(0, FIGURES_DE_LA_FACTION).map((h) => portraitDe(h.id));
+
+/** Les factions qu'un joueur mène dans la partie neuve `etat`, au rang de leur présentation (`groupe.factions`), leur
+ *  choix refusé par `refus`. MyEdO/game#5215 */
+function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Partie, 'worldMap' | 'compagnieDuGroupe'>, cat: Catalogue, refus: string | null): Entite[] {
+  const departs = (etat.worldMap?.places ?? []).flatMap((lieu) => (lieu.compagnies ?? []).flatMap((c) => {
+    const faction = c.faction && entreeDe('factions', c.faction.id, cat);
+    return faction?.especes ? [{ lieu, faction, especes: faction.especes, presentation: c.presentation }] : [];
+  })).sort((a, b) => (a.presentation?.rang ?? Infinity) - (b.presentation?.rang ?? Infinity));
+  const courante = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
+  const hostile = (de: (typeof departs)[number]['faction'], envers: string) => !!de.relations?.some((r) => r.faction.id === envers && r.attitude === 'hostile');
+  return departs.map(({ lieu, faction, especes, presentation }) => ({
+    ...entite(`faction/${faction.id}`, faction.label, [
+      ligne('court', presentation?.nomCourt ?? faction.label),
+      ...(presentation ? [ligne('texte', presentation.propos)] : []),
+      puce('depart', t('ecran.groupe.factions.depart'), lieu.label),
+      puce('especes', t('ecran.groupe.factions.especes'), especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').groupe).join(', ')),
+      ...(faction.effectifMax === undefined ? [] : [puce('effectif', t('ecran.groupe.factions.effectif'), t('ecran.groupe.factions.effectif.texte', { n: faction.effectifMax }))]),
+      ...departs.filter((d) => hostile(faction, d.faction.id) || hostile(d.faction, faction.id)).map((d) => puce(`ennemi/${d.faction.id}`, t('ecran.groupe.factions.ennemi'), d.faction.label)),
+      ...figuresDeLaFaction(etat, faction.id),
+      bouton(`choisir/${faction.id}`, t('ecran.groupe.factions.choisir'), { faction: faction.id }, faction.id === courante, refus),
+    ]),
+    blason: blasonDeLaFaction(faction, cat),
+  }));
+}
+
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
  *  avant son lancement, son groupe à composer, des candidats à gages, des pré-tirés si le jeu les offre
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime' | 'party' | 'compagnies'> & { readonly catalogue?: Catalogue },
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime' | 'party' | 'compagnies' | 'worldMap'> & { readonly catalogue?: Catalogue },
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
   const { 'partie.gestes': gestes, 'partie.menu': menu } = zonesDuMenuDeLaPartie(
     partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0 ? instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) : undefined);
-  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
+  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.factions': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = humanizeRefus(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
-  const refusDuCoeur = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
+  const refusDeRouvrir = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
     : membresDeLaCompagnieDuGroupe(etat).length > 0 ? t('ecran.groupe.coeur.refus.groupe') : null;
+  const compagnie = garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe');
+  const places = (compagnie.faction && entreeDe('factions', compagnie.faction, catalogueDu(etat))?.effectifMax) ?? etat.tailleDuGroupe;
   return {
     'partie.gestes': gestes,
     'partie.menu': menu,
     'groupe.titre': [{
-      type: 'entite', id: 'compagnie', ton: 'neutre', nom: garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe').label,
-      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe], t('ecran.groupe.places.texte', { courant: etat.party.length, max: etat.tailleDuGroupe })),
-        puceDeBourse(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe))],
+      type: 'entite', id: 'compagnie', ton: 'neutre', nom: compagnie.label,
+      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, places], t('ecran.groupe.places.texte', { courant: etat.party.length, max: places })),
+        puceDeBourse(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)),
+        ...(membresDeLaCompagnieDuGroupe(etat).some((h) => h.gages && !h.dead) ? [puce('gages', t('ecran.groupe.gages'), formatMoney(gagesDuGroupe(etat)))] : [])],
     }],
-    'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDuCoeur)))],
+    'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDeRouvrir)))],
+    'groupe.factions': factionsAMener(etat, catalogueDu(etat), refusDeRouvrir),
     'groupe.candidats': candidatsOfferts(etat).map((c) => ({ ...carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
-      { ...bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, humanizeRefus(c.refus, catalogueDu(etat))), apercu: apercuDuCandidat(c, etat, catalogueDu(etat)) },
+      ...(c.prime ? [puce('prime', t('ecran.groupe.prime'), formatMoney(c.prime))] : []),
+      { ...bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.prime ? fromBrass(toBrass(c.gages) + toBrass(c.prime)) : c.gages }), c.engagement, false, humanizeRefus(c.refus, catalogueDu(etat))), apercu: apercuDuCandidat(c, etat, catalogueDu(etat)) },
     ]), page: herosOuvert(c.id, c) })),
     'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, humanizeRefus(p.refus, catalogueDu(etat)))]), page: herosOuvert(idDuPretire(p.id), p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
@@ -216,9 +270,6 @@ export function zonesDeLaPartie(
   };
 }
 
-/** L'id du meneur du groupe de `etat`. */
-export const idDuMeneur = (etat: Partie): string | undefined => meneurDuMonde(etat)?.id;
-
 /** Le bouton des zones `groupe.roster` et `groupe.import` de `z` qui joue le geste du roster `roster`, égal en
  *  profondeur (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
 export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'groupe.import'>, roster: unknown): Bouton | undefined {
@@ -226,12 +277,25 @@ export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'group
   return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => memeJsonCanonique(b.jeu, joue));
 }
 
-/** Ce que la valeur `coeur` de la zone `groupe.coeur` de la partie neuve `etat` demande : la graine des brouillons à
- *  laquelle la rouvrir sous ce cœur, le refus de la valeur, ou `null` quand la partie l'a déjà ; erreur de validation
+/** Ce que demande le bouton `b` d'une valeur sous laquelle rouvrir la partie neuve `etat` : la graine des brouillons à
+ *  laquelle la rouvrir, son refus, ou `null` quand la partie l'a déjà. */
+const aRouvrir = (etat: Pick<Partie, 'suiteDesBrouillons'>, b: Bouton): { graine: number } | { refus: string } | null =>
+  (b.refus ? { refus: b.refus } : b.presse ? null : { graine: etat.suiteDesBrouillons.graine });
+
+type PartieARouvrir = Parameters<typeof zonesDeLaPartie>[0] & Pick<Partie, 'suiteDesBrouillons'>;
+
+/** Ce que la valeur `coeur` de la zone `groupe.coeur` de la partie neuve `etat` demande (`aRouvrir`) ; erreur de validation
  *  sur une valeur que la zone n'offre pas (la partie en cours ne l'offre plus). L'appelant ferme et rouvre. #7000 */
-export function coeurARouvrir(etat: Parameters<typeof zonesDeLaPartie>[0] & Pick<Partie, 'suiteDesBrouillons'>, coeur: unknown): { graine: number } | { refus: string } | null {
+export function coeurARouvrir(etat: PartieARouvrir, coeur: unknown): ReturnType<typeof aRouvrir> {
   const b = zonesDeLaPartie(etat, null, [])['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === coeur);
   valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
-  if (b!.refus) return { refus: b!.refus };
-  return b!.presse ? null : { graine: etat.suiteDesBrouillons.graine };
+  return aRouvrir(etat, b!);
+}
+
+/** Ce que la faction `faction` de la zone `groupe.factions` de la partie neuve `etat` demande (`aRouvrir`) ; erreur de
+ *  validation sur une faction que la zone n'offre pas. L'appelant ferme et rouvre. MyEdO/game#5215 */
+export function factionARouvrir(etat: PartieARouvrir, faction: unknown): ReturnType<typeof aRouvrir> {
+  const b = zonesDeLaPartie(etat, null, [])['groupe.factions'].flatMap((e) => e.elements).find((x): x is Bouton => x.type === 'bouton' && 'faction' in x.jeu && x.jeu.faction === faction);
+  valider(b, 'faction : faction, une valeur de la zone groupe.factions que l’écran offre');
+  return aRouvrir(etat, b!);
 }

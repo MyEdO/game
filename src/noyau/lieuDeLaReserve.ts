@@ -176,20 +176,23 @@ export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' |
 export const membresNonLoges = (membres: readonly PlaceDuMembre[], auMonde: ReadonlySet<string>): Combatant[] =>
   membres.filter(({ heros, lieu }) => !lieu && !heros.dead && auMonde.has(heros.id)).map(({ heros }) => heros);
 
-/** Une bête entretenue et sa place à une minute : le logement qui la tient, sinon la compagnie avec laquelle elle est. */
+/** Une bête ou un serviteur entretenu et sa place à une minute : le logement qui la tient, sinon la compagnie avec laquelle elle est. */
 export interface PlaceDeLaBete extends PlaceDuMembre, Pick<BeteEntretenue, 'possession'> {
   compagnie: IdDeCompagnie;
-  /** Son lieu loge sous toit (`couchagesSousToit`) : il la soigne à l'écurie. LDB 66 l.14 */
+  /** Son lieu loge sous toit (`couchagesSousToit`), ou son maître dort à l'auberge avec le groupe : elle est soignée à
+   *  l'écurie. LDB 66 l.14 */
   heberge: boolean;
   /** Son propriétaire est logé. */
   maitreLoge: boolean;
 }
 
-/** La place de chaque bête entretenue (`betesEntretenues`) à la borne `minute` (absente : maintenant), les logements lus sur
- *  `reserve` : avec un maître, le logement de celui-ci (`lieuALaBorne`), sinon sa compagnie ; déposée à un lieu, le logement
- *  de ce lieu (`logementDuLieu`), sinon la compagnie de son maître si elle y campe, sinon le lieu. AA 09 l.15 ; #7726 */
+/** La place de chaque bête ou serviteur entretenu (`betesEntretenues`) à la borne `minute` (absente : maintenant), les logements lus sur
+ *  `reserve` : avec un maître, le logement de celui-ci (`lieuALaBorne`), sinon sa compagnie, à l'écurie si ce maître est de ceux
+ *  qui dorment `aLAuberge` ; déposée à un lieu, le logement de ce lieu (`logementDuLieu`), sinon la compagnie de son maître si
+ *  elle y campe, sinon le lieu. AA 09 l.15 ; LDB 66 l.14 ; #7726 */
 export function placesDesBetes(
   s: Jeu & CatalogueDeLaPartie, reserve: readonly MembreDeLaReserve[] = reserveSoumiseALEntretien(s), minute = Infinity,
+  aLAuberge: readonly string[] = [],
 ): PlaceDeLaBete[] {
   const betes = betesEntretenues(s);
   if (!betes.length) return [];
@@ -206,7 +209,7 @@ export function placesDesBetes(
     const commun = { heros, possession, compagnie, maitreLoge: logementDe(possession.ownerId) !== null };
     if (auLieu === undefined) {
       const lieu = logementDe(maitre);
-      return { ...commun, lieu, heberge: !!lieu && loge(compagnie, lieu.noeud) };
+      return { ...commun, lieu, heberge: lieu ? loge(compagnie, lieu.noeud) : aLAuberge.includes(maitre) };
     }
     const place = s.worldMap ? placeById(s.worldMap, auLieu) : undefined;
     const noeud = place ? logementDuLieu(s, place, compagnie) : undefined;
@@ -216,7 +219,7 @@ export function placesDesBetes(
   });
 }
 
-/** Les bêtes suivies hors du groupe (`betesALEntretien`), à leur place présente. */
+/** Les bêtes et serviteurs suivis hors du groupe (`betesALEntretien`), à leur place présente. */
 function betesHorsDuGroupe(s: Jeu & CatalogueDeLaPartie): PlaceDeLaBete[] {
   const duGroupe = new Set(betesALEntretien(s).map((b) => b.id));
   return placesDesBetes(s).filter(({ heros }) => !duGroupe.has(heros.id));
@@ -226,14 +229,14 @@ function betesHorsDuGroupe(s: Jeu & CatalogueDeLaPartie): PlaceDeLaBete[] {
 export const sceneDuGroupeDepuis = (s: Pick<Jeu, 'scene' | 'enSceneDepuis'>, debut: number): string | undefined =>
   (s.enSceneDepuis !== null && s.enSceneDepuis <= debut ? s.scene?.id : undefined);
 
-/** Les membres de la réserve suivie, et les bêtes hors du groupe, logés à la scène où se tient le groupe engagé, à la minute
+/** Les membres de la réserve suivie, et les bêtes et serviteurs hors du groupe, logés à la scène où se tient le groupe engagé, à la minute
  *  courante. MyEdO/game#5315 ; #7726 */
 export function membresALaSceneDuGroupe(s: Jeu & CatalogueDeLaPartie): MembreLoge[] {
   const scene = sceneDuGroupeDepuis(s, s.gameTime);
   return scene === undefined ? [] : membresALaScene([...reserveSoumiseALEntretien(s), ...betesHorsDuGroupe(s)], s.gameTime, scene, s);
 }
 
-/** Les membres de la réserve suivie et les bêtes hors du groupe qui partagent un lieu à la minute courante, par lieu : la
+/** Les membres de la réserve suivie, et les bêtes et serviteurs hors du groupe, qui partagent un lieu à la minute courante, par lieu : la
  *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ;
  *  MyEdO/game#5315 ; #7726 */
 export function membresAuMemeLieu(s: Jeu & CatalogueDeLaPartie): Combatant[][] {

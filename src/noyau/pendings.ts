@@ -62,6 +62,7 @@ import type {
   NouvelleLocalisation,
   RollBreakdown,
   RollMask,
+  IssueDuGroupe,
   AttackOptions,
 } from '../engine/combat';
 import type { ManoeuvreComposee } from '../engine/creatureAttacks';
@@ -102,6 +103,7 @@ import type {
   RegistreDuBord,
   PosteDuBord,
 } from './etat';
+import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
   IdDActivite,
@@ -166,8 +168,10 @@ export interface EvenementDePort { id: string; placeId: IdDeLieu; relache: boole
 /** Entrée de la file d'effets PROGRAMMÉS (runtime, Lot 0), déclenchée quand l'horloge atteint `executeAt`
  *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Trois charges possibles : un
  *  `flow` (minuterie `delayedEffect` : exécuté via runFlow → branches/Test possibles) OU un `respawn`
- *  (reconstitution d'une créature à la mort — résolu par `applySummon`) OU un `evenementDePort`. */
+ *  (reconstitution d'une créature à la mort — résolu par `applySummon`) OU un `evenementDePort`. `participant` : le joueur à qui elle
+ *  est parmi plusieurs bandes, posé par `avecLaMinuterie` ; absent, elle est à toute la partie. MyEdO/game#5325 */
 export interface ScheduledEffect {
+  participant?: IdParticipantDeCampagne;
   executeAt: number;
   flow?: Flow;
   cancelFlag?: string;
@@ -177,6 +181,8 @@ export interface ScheduledEffect {
   /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
   detenu?: string;
 }
+/** Les drapeaux du groupe et la file des minuteries avant une échéance commune à plusieurs bandes. MyEdO/game#5325 */
+export interface AvantLEcheance { flags: Record<string, boolean>; scheduledEffects: ScheduledEffect[] }
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
 export interface PendingVictory {
@@ -197,8 +203,6 @@ export interface PendingVictory {
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
-  /** Les pertes du combat, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
-  pertes: PertesDuMembre[];
 }
 /** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
  *  critique subi (`critEntriesSuffered`), une séquelle de fiche (`traumas.json`). #5742, #7160 */
@@ -474,8 +478,7 @@ export type PendingAttack = {
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
   grapple?: boolean;
-  /** La défense SURFACÉE du défenseur a déjà été jouée (fenêtre `pendingDefense` refermée, `jetValider('defense')`
-   *  résout le coup avec le résultat OPPOSÉ, `combatSlice.resoudreLeCoup`) : l'interposition ne se repose pas. */
+  /** Le défenseur a renoncé à s'opposer à sa fenêtre : l'échange ne porte aucune défense, et aucune n'est plus due. CRB 036 l.187 */
   defended?: boolean;
   /** Le tourbillon, déclaré AVANT le jet : la touche frappe tous les Engagés de l'attaquant, sans Coup Critique, contre des
    *  Points de Chance (`tourbillonOffert`). DPG 21 l.203 */
@@ -795,13 +798,17 @@ export type CoupDeTouche =
 /** La touche que sa cible encaisse sans qu'un jet lui soit propre, calculée contre ELLE : le marin d'un Critique de coque
  *  à l'Équipage, la cible secondaire d'une aire, celle d'un Oups, d'un `weaponHit`, d'une Empoignade ; `attackerId` nul
  *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et la marge que lisent les effets de touche de
- *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. MDG 13 l.584 ; LDB 85 l.360-361 ;
- *  LDB 62 l.254 ; AA 08 l.93 ; LDB 14 l.30, l.34, l.163 ; MDG 12 l.351-354 */
+ *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. `critiqueSansTouche` : le seul Critique qu'elle
+ *  inflige, celui d'un échange perdu ; `avantLeCoup` : l'instantané de sa cible avant l'échange, par sa clé dans
+ *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.584 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
+ *  AA 08 l.93 ; LDB 14 l.3, l.30, l.34, l.163 ; LDB 17 l.32 ; MDG 12 l.351-354 */
 export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
   targetId: string;
   source?: SourceDuFait;
   onHit?: { jet: JetPourToucher; margin?: number };
+  critiqueSansTouche?: CritiqueSansTouche;
+  avantLeCoup?: string;
 };
 
 /** Le coup que sa nouvelle Localisation à tirer suspend, avec les deux camps que sa reprise ré-entre.
@@ -945,6 +952,8 @@ export interface ToucheDeProjectile {
   destin?: AttackResult['destin'];
   /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
   absorption?: AttackResult['absorption'];
+  /** Le Bonus d'Endurance que l'amorti consommé compte une seconde fois, jumeau d'`AttackResult.amorti`. LSS 42 l.65 */
+  amorti?: AttackResult['amorti'];
   /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
    *  CRB 025 l.25 */
   coeur?: Flow;
@@ -973,7 +982,9 @@ export interface ToucheDeProjectile {
  *    l'attaquant, frappe du Maniement de deux armes ;
  *  - `bordee` : les coups RESTANTS d'une bordée (MDG 14 l.128), posés par `jouerLesTirsDeBordee` ;
  *  - `apresCoup` : la frappe passive d'un défenseur (`jouerLaFrappePassive`) rend la main à l'après-coup
- *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71.
+ *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71 ;
+ *  - `defenseVisee` : la défense de la cible visée d'un tir porté sur un autre, `queue` son échange et l'enchaînement
+ *    déclaré, posé par la seule `suiteSurLaVictime`. LDB 14 l.116 ;
  *  - `subie` : les attaques RESTANTES de la série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`),
  *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.145, l.149.
  */
@@ -986,6 +997,7 @@ export type EnchainementDuCoup =
   | { mode: 'tirRapide'; faits: string[] }
   | { mode: 'aucun' }
   | { mode: 'apresCoup'; queue: QueueDuCoup }
+  | { mode: 'defenseVisee'; queue: QueueDuCoup }
   | { mode: 'subie' };
 
 /** Tirs d'une bordée dont le coup reste à faire naître, dans l'ordre des pièces (MDG 14 l.128). `actedAvant` : l'`acted` du
@@ -1084,7 +1096,8 @@ export type SauvegardeSuite =
   }
   | { mode: 'projectile'; touche: ToucheDeProjectile }
   | { mode: 'sort'; sort: SortSurLaCible }
-  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre };
+  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre }
+  | Extract<CoupSuspendu, { mode: 'sansJet' }>;
 
 /**
  * UN SORT NON PROJECTILE SUR UNE CIBLE, en DONNÉE, jumeau de `ToucheDeProjectile` : ce que son application par cible lit
@@ -1129,13 +1142,18 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
- *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
+ *  contre la cible, sa marge, le Sort qu'elle délivre, et la sauvegarde et le Destin de la cible déjà décidés à leur
+ *  fenêtre. LDB 85 l.98 ; LDB 47 l.509 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
   attackerId: string;
   targetId: string;
   def: ManoeuvreComposee;
   indice: number;
   margin?: number;
+  /** Le Sort que la manœuvre délivre, au DR que la cible subit (`drDuSortContre`). LDB 47 l.509 */
+  sort?: IncantationDuProjectile['sort'] & Required<Pick<OpsCtx, 'drDIncantation'>>;
+  /** La sauvegarde de la cible déjà tombée, jumelle d'`AttackResult.sauvegarde`. LDB 85 l.98 */
+  sauvegarde?: AttackResult['sauvegarde'];
   destin?: AttackResult['destin'];
 }
 
@@ -1297,7 +1315,7 @@ export interface PendingDefense {
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
   atk: TestResult; // jet d'attaque figé (rollMeleeAttacker)
   mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'substituee' = une autre Compétence (mêlée)
-  /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
+  /** Arme de parade choisie (uid d'ItemInstance) ; absent = `defaultParryWeapon`. */
   parryWeaponUid?: string;
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
    *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
@@ -1894,6 +1912,9 @@ export type Cloture =
   | { verbe: 'issueChoisie'; actorId: string; de: import('../engine/issueDeSeance').SourceDUsage }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
+  /** Ce qu'une échéance commune a posé, donné aux autres bandes après son Test (`donnerAuxAutresBandes`).
+   *  MyEdO/game#5325 */
+  | { verbe: 'donnerAuxAutresBandes'; avant: AvantLEcheance }
   /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
    *  (`horloge.ts`, `jouerLesEcheances`). */
   | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number; retenues: import('./clockHooks').ExpositionRetenue[] }
@@ -1910,6 +1931,9 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
    *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
+   *  clôture (`tourDeCampagne.ts`). MyEdO/game#5274 */
+  | { verbe: 'reprendreApresLeLieu' }
   /** La suite du tour après ses bras de fer : les rixes qui en restent, sinon sa clôture (`tourDeCampagne.ts`). MyEdO/game#7194 */
   | { verbe: 'cloreApresLesRixes' }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
@@ -1926,6 +1950,10 @@ export type Cloture =
   | { verbe: 'suivreLHumeur' }
   /** Le captif de guerre `captif` livré à la justice, son jugement rendu (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   | { verbe: 'relacherLeCaptif'; captif: string }
+  /** Ce que les compagnies ont décidé de captifs hors de leur partie (`Compagnie.captifsARegler`, `noyau/sortDesCaptifs.ts`). MyEdO/game#5325 */
+  | { verbe: 'reglerLesCaptifs' }
+  /** Le tour, une fois réglé ce que les compagnies ont décidé (`noyau/tourDeCampagne.ts`). MyEdO/game#5325 */
+  | { verbe: 'lancerLeTour' }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout ; `lieu` : la cachette tirée de la première, elle seule.
    *  MyEdO/game#7467 ; #7589 */
@@ -2025,7 +2053,7 @@ export type Cloture =
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; reste: 'horloge' | 'entretien' }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }
@@ -2184,7 +2212,7 @@ export type SujetBande = { route: string; flux: string; suite?: SuiteDeNaissance
 export type SujetFamilier = { naissance: NaissanceEnCours; choix: ChoixDeNaissance; suite?: SuiteDeNaissance };
 /** La suite d'une naissance avant que ses dés ne tombent. #7589 */
 export type SuiteDeNaissance = Cloture extends infer C ? C extends { faces: FacesDeNaissance } ? Omit<C, 'faces'> : never : never;
-/** Ce qui naît : le PNJ `entite` de la scène `sceneId`, la bête possédée `bete`, les individus d'un flux, la bande d'une
+/** Ce qui naît : le PNJ `entite` de la scène `sceneId`, la bête ou le serviteur possédé `bete`, les individus d'un flux, la bande d'une
  *  embuscade, ou une bête en Personnage. #7589 */
 export type SujetDeNaissance = { sceneId: string; entite: string } | { bete: string } | SujetIndividus | SujetBande | SujetFamilier;
 /** Un dé de la naissance d'un sujet, et la face `graine` de sa graine. #7589 */
@@ -2930,7 +2958,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.60), une armée (ADE II 08 l.120), un artisan. */
   porteurDuMonde?: string;
   /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
-   *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */
+   *  (`cascade.franchirLesEtapesSansSiege`). MyEdO/game#7557 */
   couture?: true;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
    *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
@@ -3234,9 +3262,9 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;
   /** Cascade de FIN DE COMBAT (Tests de maladie et `influences-corruptrices` des héros survivants, LDB 18/19/20)
-   *  ouverte AVANT l'écran de victoire : à sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback
-   *  + écran de victoire/défaite) au lieu de reprendre l'IA. */
-  combatEndBoundary?: boolean;
+   *  ouverte AVANT l'écran de fin : à sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback
+   *  + écran de victoire/défaite) au lieu de reprendre l'IA, sur l'issue qu'elle porte. */
+  combatEndBoundary?: IssueDuGroupe;
   /** Cascade de DÉFENSE à une MANŒUVRE de zone IA (Souffle/Vomi/Regard/Étreinte/Langue, LDB 85) : chaque
    *  héros ciblé y jette sa réaction INFLUENÇABLE. À la fermeture, le store REPREND le tour de la créature
    *  `attackerId` (attaques gratuites restantes puis avance) au lieu du `resumeSuspendedAI` générique. */

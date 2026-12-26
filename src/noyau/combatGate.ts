@@ -8,9 +8,11 @@
  * Module FEUILLE : n'importe RIEN de `combatFlow`.
  */
 import type { ArbiterState } from './modalArbiter';
+import { enAttenteDUnRetour } from './sieges';
 
 /**
- * Une modale de combat (ou la pause de Round) bloque-t-elle l'avancée/reprise de l'IA ?
+ * Une modale de combat (ou la pause de Round), ou l'attente du retour d'un joueur (`enAttenteDUnRetour`), bloque-t-elle
+ * l'avancée/reprise de l'IA ?
  * `opts` dit ce que chaque site surveille en propre :
  *  - `cast`       (défaut `true`)  : `resumeSuspendedAI` ne teste PAS `pendingCast`.
  *  - `roundStart` (défaut `false`) : `maybeRunEnemyTurn` teste `pendingRoundStart` ici
@@ -20,7 +22,7 @@ export function combatAdvanceBlocked(
   s: ArbiterState,
   opts?: { cast?: boolean; roundStart?: boolean },
 ): boolean {
-  if (!s.battle || s.battle.over) return true;
+  if (!s.battle || s.battle.over || enAttenteDUnRetour(s)) return true;
   if ((opts?.roundStart ?? false) && s.pendingRoundStart) return true;
   if ((opts?.cast ?? true) && s.pendingCast) return true;
   // NB : la Maladresse et la révélation sont des ÉTAPES de `pendingCascade` (#942 L8), déjà couvertes. Les lister

@@ -236,7 +236,7 @@ describe('le groupe au pas ordinaire', () => {
     banc.setState({ battle: { combatants: copies, order: copies.map((c) => c.id), turn: 0, round: 1, log: [], over: null } as never });
     banc.getState().avancerLeTemps(5);
     expect(banc.getState().deferredUpkeepQueue.flatMap((e) => e.participants?.map((r) => [e.kind, r.id]) ?? [])).toEqual([['contagion', 'sain']]);
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     const { battle } = banc.getState();
     exposes(banc, ECHEC);
     expect(battle!.combatants.map(portees)).toEqual([[TOUX], [TOUX]]);

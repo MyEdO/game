@@ -73,19 +73,26 @@ export function boite(faces: readonly (readonly V3[])[]): Boite {
 export const appui = (v: readonly V3[], d: readonly number[]) => v.reduce((m, q) => Math.max(m, scal(d, q)), -Infinity);
 
 /** Un convexe : ses sommets, les normales de ses faces, les directions de ses arêtes, sa boîte. */
-export interface Convexe extends Boite { v: V3[]; axes: V3[]; aretes: V3[] }
+export interface Convexe extends Boite { readonly v: V3[]; readonly axes: V3[]; readonly aretes: V3[] }
 
 const ajouterDirection = (l: V3[], d: V3 | null) => {
   if (d && !l.some((q) => Math.abs(Math.abs(scal(q, d)) - 1) < 1e-9)) l.push(d);
 };
+/** Le convexe des `faces`, qui ne changent plus : sa boîte d'abord, qui suffit à séparer la plupart des paires (`disjointe`), le
+ *  reste à sa première lecture. */
 function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
+  let lu: Pick<Convexe, 'v' | 'axes' | 'aretes'> | undefined;
+  const lire = () => lu ??= sommetsEtDirections(faces);
+  return { ...boite(faces), get v() { return lire().v; }, get axes() { return lire().axes; }, get aretes() { return lire().aretes; } };
+}
+function sommetsEtDirections(faces: readonly (readonly V3[])[]): Pick<Convexe, 'v' | 'axes' | 'aretes'> {
   const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
     for (const p of f) if (!v.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) v.push(p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
     f.forEach((p, i) => ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], p))));
   }
-  return { v, axes, aretes, ...boite(faces) };
+  return { v, axes, aretes };
 }
 /** Les segments convexes d'un `hoop` (vingt, de six faces), ou la pièce elle-même. */
 const morceauxConvexes = (p: PieceDeBati): PieceDeBati[] =>

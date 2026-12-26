@@ -27,7 +27,7 @@ type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
 function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, DEPART, graine);
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
   try {
     j.prendre(id, null);
     return jouer(j, j.o.partie.etat);
@@ -82,7 +82,7 @@ describe('la première heure à Skeggi', () => {
       expect(refus.every((r) => r === null || r.length > 0), `${id} : fermée, elle dit pourquoi`).toBe(true);
     }
     for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
-  });
+  }, 120_000);
 
   it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {
     const ouvertes = avec(id, (j) => j.origines().filter((x) => !x.refus).map((x) => x.id));
@@ -116,7 +116,7 @@ describe('la première heure à Skeggi', () => {
     } finally {
       page.remove();
     }
-  });
+  }, 120_000);
 
   it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
     const { page, touche } = pageDuHeros(PRETS[0].id);

@@ -9,6 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings';
 import type { IdDeCompagnie } from './designations';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Combatant } from '../engine/types';
 import type { OpDeLaJustice } from '../engine/faitsDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -139,18 +140,24 @@ function detenir(get: Get, set: SetFn, place: PlaceDuHeros, ici: RefDeLieu, pein
   return [entreeDeLaDetention(s, heros, detenu.lieu, peine)];
 }
 
-/** Le héros placé `id` est pris où il se tient (`lieuDeLaPlace`), captif de guerre de la compagnie `gardien`, absente : du lieu ; faux hors de la carte. MyEdO/game#7707 */
-export function capturer(get: Get, set: SetFn, id: string, gardien: IdDeCompagnie | undefined): boolean {
+/** Le héros placé `id` est pris au lieu `ici`, absent : où il se tient (`lieuDeLaPlace`), captif de guerre de la compagnie `gardien`, absente : du lieu ; faux hors de la carte. MyEdO/game#7707 */
+export function capturer(get: Get, set: SetFn, id: string, gardien: IdDeCompagnie | undefined, ici?: IdDeLieu): boolean {
   const s = get();
   const place = garanti(placeDuHeros(s, id), id, 'vaincu pris');
-  const lieu = lieuDeLaPlace(s, place);
-  if (!lieu) return false;
+  const lieu = ici ?? lieuDeLaPlace(s, place)?.lieu;
+  if (lieu === undefined) return false;
   const sans = sansSaPlace(s, id);
   set({ ...sans, detenus: [...sans.detenus, {
-    heros: place.heros, compagnie: compagnieDeLaPlace(s, place), lieu: { lieu: lieu.lieu }, geole: 'poste', gravite: place.heros.casier?.gravite ?? 'mineur', depuis: s.gameTime,
+    heros: place.heros, compagnie: compagnieDeLaPlace(s, place), lieu: { lieu }, geole: 'poste', gravite: place.heros.casier?.gravite ?? 'mineur', depuis: s.gameTime,
     captif: gardien === undefined ? {} : { gardien }, ...hommeDuHeros(s, id),
   }] });
   return true;
+}
+
+/** Met le détenu `detenu` à la geôle où une affaire l'a mis, avec les effets `termes` de son terme, hors de toute autre place. MyEdO/game#7658 */
+export function mettreAuxFers(get: Get, set: SetFn, detenu: Detenu, termes: readonly ScheduledEffect[]): void {
+  const sans = sansSaPlace(get(), detenu.heros.id);
+  set({ ...sans, detenus: [...sans.detenus, detenu], scheduledEffects: [...sans.scheduledEffects, ...termes] });
 }
 
 /** Écrit le détenu `id` par `changer`. */

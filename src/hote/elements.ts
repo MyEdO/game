@@ -12,6 +12,7 @@ import {
   humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
+  entreeDe,
   formatMoney,
   spellMoney,
   gardeRobe,
@@ -222,7 +223,13 @@ export interface Entite {
   /** les Tests que la journée jouera à bord, une puce chacun : ce qu'il décide, qui le tient et sa Compétence, son
    *  dessin ; absent hors d'un navire en route. */
   jouera?: ChampDuKit<Puce[]>;
+  /** l'écu de la faction qu'elle est, ou qu'elle suit. */
+  blason?: ChampDuKit<Blason>;
 }
+
+/** L'écu d'une faction : son `champ` (`#rrggbb`), et son `embleme`, l'id d'un dessin de la garde-robe, au carré `place` de
+ *  l'écu de 100 sur 116 ; chacun absent si elle n'en a pas. MyEdO/game#5215 */
+export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number } }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -258,6 +265,11 @@ export type GesteDuRoster = { recruter: string } | { retirer: string } | { expor
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
 export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
+/** Ce qu'un joueur fait à la table d'une partie en ligne (`table.ts`) : choisir sa faction, ouvrir la fondation des bandes,
+ *  revenir à la partie qu'il joue, retoucher sa bande fondée, entrer dans la cité, revoir la carte ou sa bande une fois ses
+ *  ordres donnés, ou confier la bande d'un siège à l'ordinateur. */
+export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
+
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
@@ -265,11 +277,13 @@ export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'c
  *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
  *  le ferme), l'id du scénario de test à démarrer
  *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
- *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
+ *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), la faction pour
+ *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
- *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), le combat
+ *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
+ *  table d'une partie en ligne et le siège qu'il vise, le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { finDuCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
 
 /**
  * @contrat Vue
@@ -515,6 +529,8 @@ export interface EsquisseDuPlan { outil: 'etendue' | 'trace' | 'region'; motif: 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }
 
+export const portraitDe = (combattant: string): Portrait => ({ type: 'portrait', id: 'portrait', combattant });
+
 /** Une icône : son id au registre des icônes (`src/data/schemas/icons`), dont l'hôte tient le dessin (`dessinDeLIcone`,
  *  `./icones`). */
 export interface Icone { type: 'icone'; id: string; icone: string }
@@ -524,6 +540,16 @@ export interface Icone { type: 'icone'; id: string; icone: string }
 export const motifsDesPlans = () => ({
   ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS, emblemes: Object.fromEntries(gardeRobe.flatMap((e) => (e.kind === 'embleme' ? [[e.id, e.svg]] : []))),
 });
+
+/** L'écu de la faction `f` au catalogue `cat` (`Blason`). MyEdO/game#5215 */
+export function blasonDeLaFaction(f: { champDeLEcu?: string; couleur?: string; embleme?: { id: string } }, cat: Catalogue): Blason {
+  const embleme = f.embleme && entreeDe('gardeRobe', f.embleme.id, cat);
+  const champ = f.champDeLEcu ?? f.couleur;
+  return {
+    ...(champ ? { champ } : {}), ...(embleme ? { embleme: embleme.id } : {}),
+    ...(embleme?.kind === 'embleme' && embleme.surLEcu ? { place: embleme.surLEcu } : {}),
+  };
+}
 
 /** Un fond d'ambiance : son id au registre des fonds (`src/data/schemas/fonds`), dont l'hôte tient le dessin. */
 export interface Fond { type: 'fond'; id: string; fond: string }
@@ -627,11 +653,12 @@ function estPressee(a: ArgumentDuGeste, valeur: unknown): boolean {
 const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(valeur));
 
 /** Les valeurs de l'argument à choisir `a` du geste `g`, chacune un bouton qui joue le geste avec elle, refusée avec
- *  le geste ; son id, la clé du geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
+ *  le geste, le oui d'une bascule détaillé par la note de son réglage ; son id, la clé du
+ *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? null, touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */

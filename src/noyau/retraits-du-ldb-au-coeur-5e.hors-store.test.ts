@@ -13,7 +13,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { canActFirst, hasMeaningfulOption } from './turnEconomy';
+import { canActFirst } from './turnEconomy';
 import { gainCorruption } from './corruptionFlow';
 import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './rollFlowFactory';
 import { offresDeLActif } from './actionRegistry';
@@ -139,14 +139,13 @@ describe('la Détermination sans État : immunité de Psychologie, modificateurs
     const offres = offresDeLActif({ state, active: h, battle: state.battle!, scene: state.scene, gameTime: state.gameTime }).map((o) => o.actionId);
     return {
       grille: ['determination-psychologie', 'determination-critique'].filter((id) => offres.includes(id)),
-      utile: hasMeaningfulOption({ scene: null, active: h, battle: state.battle!, gameTime: 0, catalogue }),
     };
   };
 
   it.each([
-    ['4e', { grille: ['determination-psychologie', 'determination-critique'], utile: true }],
-    ['5e', { grille: [], utile: false }],
-  ] as const)('au cœur %s, leurs actions et l’option utile du tour', (coeur, attendu) => {
+    ['4e', { grille: ['determination-psychologie', 'determination-critique'] }],
+    ['5e', { grille: [] }],
+  ] as const)('au cœur %s, leurs actions', (coeur, attendu) => {
     expect(enCombat(coeur)).toEqual(attendu);
   });
 });

@@ -6,7 +6,7 @@
 // dépôt, dans l'ordre total de `lister.mjs`, le corpus qu'une suite du jeu passe aux mesures à paquets en paramètre
 // (`listerDocuments`, `scripts/docs/lib/structures-scan.mts`), et `listerProjetsLivres` les mêmes relatifs au dossier du
 // corpus. Il passe la porte des projets (`porteDesProjets.mjs`, #5037) sous la passe de tous les projets.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cheminsDuCorpus } from './lister.mjs';
@@ -39,3 +39,11 @@ export const cheminsDesProjetsLivres = (racine = RACINE_DEPOT) => cheminsDuCorpu
  *  @param {string} [racine] racine du dépôt (le dépôt par défaut). @returns {string[]} */
 export const listerProjetsLivres = (racine = RACINE_DEPOT) =>
   cheminsDesProjetsLivres(racine).map((rel) => rel.slice(PROJETS_LIVRES.dossier.length + 1));
+
+/** Le livre sous lequel la porte juge le paquet de chemin `paquet` : `livre` de la composition voisine du paquet
+ *  (`composition.json`), vide sans ce fichier. MyEdO/game#5215
+ *  @param {string} paquet @returns {Readonly<Record<string, readonly unknown[]>>} */
+export function lireLeLivre(paquet) {
+  const fichier = path.join(path.dirname(paquet), 'composition.json');
+  return existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')).livre : {};
+}

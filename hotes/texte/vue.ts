@@ -601,12 +601,12 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
   return refus === null ? [ligne, `  ${appelEcrit('jouer', { gestes: [geste] })}`] : [`${ligne} · refus : ${humanizeRefus(refus)}`];
 }
 
-/** Un trajet, puis ses modes avec le devis, et son guet, chacun avec son geste ou son refus. */
+/** Un trajet, puis ses modes avec le devis, et les ordres qui s'y donnent sans partir, chacun avec son geste ou son refus. */
 function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
     ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.mode.id} · ${libelleDuMode(mode)}`, mode)),
-    ...(trajet.guet ? lignesDuChoix(`guet · ${t('ecran.carte.guet')}`, trajet.guet) : []),
+    ...trajet.ordres.flatMap((o) => lignesDuChoix(`${o.ordre} · ${t(`ecran.carte.${o.ordre}`)}`, o)),
   ];
 }
 

@@ -90,6 +90,8 @@ import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
 import { gardeDite } from './codex/humanize';
 import { enTete, t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { cleDeLaCible } from '../engine/cibleDesignee';
 
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
@@ -186,6 +188,9 @@ export interface FicheDuPorteur {
   /** Les gardes qu'il porte sur les commandements d'un dieu (`gardesDesCommandements`) : l'effet qui la pose, le dieu, le Test
    *  et ce que son échec coûte. LDB 41 l.76 */
   gardes: (Renvoyable & { dieu: string; detail: string })[];
+  /** Ce qu'il porte jusqu'à la fin de l'aventure (`effetsDeLAventure`) : ce qui le lui a donné, la cible contre qui vaut son jeton, et combien de
+   *  fois. LDB 23 l.209, l.218, l.244 ; AA 12 l.9, l.28, l.33 */
+  aventure: (Renvoyable & { cible: PlayerText | null; fois: number })[];
   /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
@@ -385,6 +390,24 @@ function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
   return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
 }
 
+/** Les effets de `c` qui durent l'aventure, un par origine, par nom et par cible du jeton (un effet durable la dit dans son nom) ; `fois`, le nombre d'exemplaires du même effet. */
+function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventure'] {
+  const parOrigine = new Map<string, FicheDuPorteur['aventure'][number]>();
+  const exemplaires = new Map<string, number>();
+  for (const e of c.activeEffects ?? []) {
+    if (e.duration.scale !== 'adventure') continue;
+    const ref = effectRef(e);
+    const cible = e.reverseToken?.cible;
+    const cle = jsonCanonique([ref, e.label, cible && cleDeLaCible(cible.designee)]);
+    const exemplaire = jsonCanonique(e);
+    const fois = (exemplaires.get(exemplaire) ?? 0) + 1;
+    exemplaires.set(exemplaire, fois);
+    const dit = parOrigine.get(cle) ?? { ...renvoyable(ref?.category ?? 'activities', ref?.id, e.label, cat), cible: cible ? dataLabel(cible.nom) : null, fois };
+    parOrigine.set(cle, { ...dit, fois: Math.max(dit.fois, fois) });
+  }
+  return [...parOrigine.values()];
+}
+
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
@@ -420,6 +443,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       const ref = effectRef(effet);
       return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, nom, cat)) };
     }),
+    aventure: effetsDeLAventure(c, cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {
       const { score } = etatDeLaJauge(c.jauges, j);

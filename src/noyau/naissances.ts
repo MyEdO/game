@@ -1,7 +1,7 @@
 /**
  * LES NAISSANCES (#7589) : les dés qu'une fiche demande à sa source (`SourceDeDes`) passent par la porte, un par étape de
  * monde, la face de la graine d'avance. L'entité de scène naît à la première entrée du groupe, et sa fiche se garde si une
- * face la change (`garderLesFichesDesPnj`) ; la bête possédée, à son acquisition, et garde ses faces ; l'individu qu'un flux
+ * face la change (`garderLesFichesDesPnj`) ; la bête ou le serviteur possédé, à son acquisition, et garde ses faces et sa dotation ; l'individu qu'un flux
  * fait naître, juste avant lui, et ses faces vont à la suite du flux ; de même la bande d'une embuscade, à son entrée, et la
  * bête qui naît en Personnage, une fois ses choix faits.
  */
@@ -10,7 +10,6 @@ import type { SourceDeDes } from '../engine/dice';
 import type { Get, Set } from './flowTypes';
 import type {
   CascadeStep,
-  DeDeNaissance,
   PendingCascade,
   Suite,
   SujetDeNaissance,
@@ -27,7 +26,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { nomDe } from '../engine/nom';
-import { possessionLabel, type Possession } from '../engine/possession';
+import { estVivante, possessionLabel } from '../engine/possession';
 import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
 import { desDeLaGrappe, groupeDe, jouerLesClotures } from './combatEffects';
 import { garderLesFichesDesPnj } from './combatPlacement';
@@ -61,8 +60,8 @@ function etapesDesJets(groupe: string, sujet: SujetDeNaissance, faces: ReadonlyM
   }), cle, 'dé de naissance'));
 }
 
-/** La bête possédée `uid`. */
-const beteDe = (get: Get, uid: string) => get().possessions.find((p) => p.uid === uid && p.nature === 'bete') as (Possession & { nature: 'bete' }) | undefined;
+/** La bête ou le serviteur possédé `uid`. */
+const beteDe = (get: Get, uid: string) => get().possessions.filter(estVivante).find((p) => p.uid === uid);
 
 /** Le sujet dont les faces vont à une suite. */
 const aUneSuite = (sujet: SujetDeNaissance): sujet is SujetIndividus | SujetBande | SujetFamilier => 'individus' in sujet || 'flux' in sujet || 'choix' in sujet;
@@ -91,7 +90,7 @@ function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyM
   if ('choix' in sujet) {
     const { naissance: { bete: uid, creation }, choix } = sujet;
     const p = beteDe(get, uid);
-    return p ? etapesDesJets(`personnage-${uid}`, sujet, faces, (des) => naitreEnPersonnage(p, choix, des, catalogue, creation), () => possessionLabel(p, catalogue)) : [];
+    return p?.nature === 'bete' ? etapesDesJets(`personnage-${uid}`, sujet, faces, (des) => naitreEnPersonnage(p, choix, des, catalogue, creation), () => possessionLabel(p, catalogue)) : [];
   }
   if ('bete' in sujet) {
     const p = beteDe(get, sujet.bete);
@@ -121,9 +120,10 @@ export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readon
   if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
 }
 
-/** Tire à son acquisition l'individu de la bête possédée `uid` : ses faces se gardent sur sa possession
- *  (`Possession.faces`). LDB 77 l.109 ; #7589 */
+/** Fait naître à son acquisition l'individu de la bête ou du serviteur possédé `uid` : sa dotation va dans son sac à la graine, puis aux
+ *  faces de ses dés, qui se gardent sur sa possession (`conclure`). LDB 77 l.109 ; #7589 ; #6267 ; #6536 */
 export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
+  conclure(get, set, { bete: uid }, new Map(), false, []);
   const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());
   if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));
 }
@@ -168,13 +168,25 @@ function garderLeNouveauNe(get: Get, set: Set, ent: SceneEntity, faces: Readonly
   garderLesFichesDesPnj(get, set, [garanti(ficheDuNe(get, ent, des), ent.id, 'fiche du nouveau-né')]);
 }
 
-/** Garde ce que les faces `faces` font du sujet de `naissance`, sa grappe tombée : la bête garde ses faces ; un PNJ, sa
+/** Garde ce que les faces `faces` font du sujet de `naissance`, sa grappe tombée : la bête ou le serviteur garde ses faces, et les objets
+ *  et les sets d'armes que sa fiche lui donne remplacent ceux nés avec elle (`possessionDeDepart`) ; un PNJ, sa
  *  fiche si une face y est `posee` ; des individus, d'une bande ou d'une bête en Personnage, elles vont à leur suite, confiée à la séquence avec `reste`. */
-function conclure(get: Get, set: Set, naissance: DeDeNaissance, faces: ReadonlyMap<string, number>, posee: boolean, reste: Suite): void {
+function conclure(get: Get, set: Set, naissance: SujetDeNaissance, faces: ReadonlyMap<string, number>, posee: boolean, reste: Suite): void {
   if ('bete' in naissance) {
-    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === naissance.bete && p.nature === 'bete' ? { ...p, faces: Object.fromEntries(faces) } : p)) }));
+    const { catalogue } = get();
+    set((s) => ({
+      possessions: s.possessions.map((p) => {
+        if (p.uid !== naissance.bete || !estVivante(p)) return p;
+        const { items = [], loadouts, activeLoadoutId } = ficheDeLaBete(p, undefined, sourceAuxFaces(faces).des, catalogue);
+        return {
+          ...p, items: [...p.items.filter((i) => i.possessionDeDepart !== p.uid), ...items],
+          ...(loadouts ? { corps: { ...p.corps, loadouts, activeLoadoutId } } : {}),
+          ...(faces.size ? { faces: Object.fromEntries(faces) } : {}),
+        };
+      }),
+    }));
   } else if (aUneSuite(naissance)) {
-    if (naissance.suite) confierALaSequenceDeLaFenetre(get().pendingCascade, [{ ...naissance.suite, faces: Object.fromEntries(faces) }, ...reste]);
+    if (naissance.suite) confierALaSequenceDeLaFenetre(get(), [{ ...naissance.suite, faces: Object.fromEntries(faces) }, ...reste]);
   } else if (posee) {
     const { scene } = get();
     const ent = scene?.id === naissance.sceneId ? scene.entities.find((e) => e.id === naissance.entite) : undefined;
@@ -201,7 +213,7 @@ export const TABLES = {
         ...x, meta: { ...x.meta, ...(step.meta?.differeLaSuite ? { differeLaSuite: true as const } : {}), ...(suite.length && i === a.length - 1 ? { apresSuite: suite } : {}) },
       })) : undefined;
       const attendues = relues ?? reste.filter(sienne);
-      if (!attendues.length) conclure(get, set, { ...sujet, graine: _graine }, faces, tombees.some((x) => sienne(x) && posee(x)), suite);
+      if (!attendues.length) conclure(get, set, sujet, faces, tombees.some((x) => sienne(x) && posee(x)), suite);
       return {
         ...(relues ? { insert: [...relues, ...reste.filter((x): x is BuiltCascadeStep => !sienne(x))], stopSequence: true as const } : {}),
         ...(suite.length && aUneSuite(sujet) ? { suite: [] } : {}),
