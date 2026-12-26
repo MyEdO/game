@@ -60,6 +60,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     ['onAttackResolved', 'synth-onattackresolved'],
     ['onCastResolved', 'synth-oncastresolved'],
     ['onMiscast', 'synth-onmiscast'],
+    ['onSortSubi', 'synth-onsortsubi'],
     ['onSortDissipe', 'synth-onsortdissipe'],
     ['onSonSortDissipe', 'synth-onsonsortdissipe'],
     ['onRituelRompu', 'synth-onrituelrompu'],

@@ -151,7 +151,7 @@ describe('humanize — registre JOUEUR', () => {
 
   it('humanizeCastBonus : français JOUEUR, sans jargon ni Markdown (contexte plein texte)', () => {
     const feu = domains.find((d) => d.id === 'feu')!;
-    expect(humanizeCastBonus(feu.castBonus!, CAT)).toBe('+10 par cible affectée par En flammes dans un rayon égal à votre Bonus de Force Mentale en mètres');
+    expect(humanizeCastBonus(feu.castBonus!, CAT)).toBe('+10 par cible affectée par En flammes, dans un rayon du Bonus de Force Mentale en mètres');
   });
 });
 

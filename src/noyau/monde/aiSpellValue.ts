@@ -62,7 +62,6 @@ import {
   slBonus,
   type DrsDuCtx,
   valeurAuxDes,
-  valeurSansTirage,
 } from '../../engine/formule';
 import {
   totalDuDe,
@@ -530,7 +529,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
-    case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
+    case 'gainAdvantage': case 'topUpAdvantage': case 'avantageCompte': case 'grantFreeAttack':
       return marginalBuff(subject, op, ctx, cat);
     // MÉTAMORPHOSE — l'attaque de la forme et les Blessures qu'elle ajoute. LDB 48 l.23
     case 'polymorph':
@@ -595,8 +594,8 @@ const chanceEnMelee = (auteur: Combatant, cible: Combatant, cat: Catalogue): num
  *  à l'auteur, approchée (`chanceDeLOppose`). */
 function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   if (ft.opposed) {
-    const { attacker, attackerSkill } = ft.opposed;
-    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat));
+    const { attacker, attackerSkill, valeur } = ft.opposed;
+    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), valeur ?? testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat));
   }
   const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat) + elanDuTestDeCombat(jeteur, ft, cat).reduce((n, l) => n + l.value, 0);
   const accordes = (ft.bonusSL ?? []).filter(({ when }) => !when || evalCondition(when, combatConditionCtx(jeteur, { caster: auteur, catalogue: cat }), cat)).reduce((n, { dr }) => n + dr, 0);
@@ -835,7 +834,7 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
 /** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
 export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
   const referent = caracDuCombattant(lanceur, cat);
-  return Math.floor(valeurSansTirage(n.nombre ?? 0, referent, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+  return Math.floor(formulaExpectation(n.nombre ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
 }
 
 /** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la

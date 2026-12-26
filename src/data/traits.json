@@ -12849,5 +12849,163 @@
         "id": "priere"
       }
     }
+  },
+  {
+    "id": "morsure-du-crane-pourpre",
+    "type": "traits",
+    "label": "Morsure du crâne-pourpre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.288-294"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purple-skullback-spider",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "2dbe337c95c2ad93"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "gobelins-des-forets"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "skill",
+                  "ref": {
+                    "id": "focalisation"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "morsure-du-crane-pourpre",
+                    "durationHours": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    "passive": [
+                      {
+                        "op": "skillMod",
+                        "skill": {
+                          "id": "focalisation"
+                        },
+                        "mod": 0,
+                        "plus": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      },
+                      {
+                        "op": "skillMod",
+                        "skill": {
+                          "id": "langue",
+                          "spec": "magick"
+                        },
+                        "mod": 0,
+                        "plus": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      },
+                      {
+                        "op": "relanceTenue",
+                        "jets": [
+                          "imparfaite"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le chaman des Gobelins des Forêts est celui qui a la Focalisation. Le bonus de 2d10 se tire à part pour chacune des deux Compétences. Il lui suffit d’être blessé, Empoisonné ou non (TT 11 l.292). Lecture révisable.",
+    "rendu": null
   }
 ]

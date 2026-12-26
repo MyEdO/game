@@ -555,7 +555,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import {
   enumNomme,
+  exposureLevelSchema,
   formuleSansTirageSchema,
   maisonSchema,
   spellDurationSchema,
@@ -24,7 +25,7 @@ import {
 } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
-import { ref, refs } from './ref';
+import { idDe, ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
@@ -120,19 +121,28 @@ function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | 
 
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
  *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
- *  niveau, ou d'une option du choix fait au lancement (`choixDuLancement`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+ *  niveau, d'une option du choix fait au lancement (`choixDuLancement`), ou, pour la zone, de chaque branche d'un « si » sur le lanceur
+ *  (`zoneDuSort`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 ; TT 11 l.200 */
 function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
-  const vues = { zone: 0, chain: 0 };
+  const vues: Record<'zone' | 'chain', (readonly (string | number)[])[]> = { zone: [], chain: [] };
+  const estBranche = (cle: string | number | undefined): boolean => cle === 'alors' || cle === 'sinon';
+  const exclusifs = (a: readonly (string | number)[], b: readonly (string | number)[]): boolean => {
+    const i = a.findIndex((cle, k) => cle !== b[k]);
+    return i >= 0 && estBranche(a[i]) && estBranche(b[i]);
+  };
   const nom = { zone: 'la zone', chain: 'le rebond' } as const;
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     const feuille = noeud.effet;
     const sous = sousLeChoixDuLancement(flow, chemin);
-    const premierNiveau = sous.length === 0 || (sous.length === 2 && sous[0] === 'etapes');
     feuille.ops.forEach((o, i) => {
       if (o.op !== 'zone' && o.op !== 'chain') return;
       const path = [...chemin, 'effet', 'ops', i];
-      if (++vues[o.op] > 1) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
+      const niveau = o.op === 'zone' && estBranche(sous[sous.length - 1]) ? sous.slice(0, -1) : sous;
+      const premierNiveau = niveau.length === 0 || (niveau.length === 2 && niveau[0] === 'etapes');
+      const doublon = vues[o.op].some((autre) => !exclusifs(autre, chemin));
+      vues[o.op].push(chemin);
+      if (doublon) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
       if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
       if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
     });
@@ -318,13 +328,15 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
 };
 
 /** Des options de même condition et de même prix. `marge` : les DR du Test au-delà du NI qui les ouvrent, une seule de toutes
- *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts. TOS 28 l.5 */
+ *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts ; `exclusif` : une seule, à la place de
+ *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: conditionSchema.optional(),
   prix: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),
+  exclusif: z.literal(true).optional(),
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
@@ -342,6 +354,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
   siDegats: { label: 'Si le sort inflige des Dégâts' },
+  exclusif: { label: 'À la place de toute autre Surincantation' },
   options: { label: 'Options' },
 });
 
@@ -367,15 +380,18 @@ export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | nu
   }
 }
 
+/** Les groupes d'options d'un porteur qui ignore le sort lancé : un Talent, un Domaine. */
+export const surincantationHorsDuSortSchema = listeSansCle(surincantationSchema.superRefine((groupes, ctx) => {
+  if (groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais à qui ignore le sort lancé.' });
+  if (groupes.some((g) => g.options?.some((o) => o.sort || o.ajoute))) ctx.addIssue({ code: 'custom', message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais à qui ignore le sort lancé.' });
+  // Rien n'y dit ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
+  refuserLesPosesEnTrop(ctx, [], [{ op: 'zone' }, { op: 'chain' }], groupes.flatMap((g) => g.options ?? []));
+}));
+
 /** Les options qu'un Talent ouvre aux Sorts d'un Domaine que lance son porteur. */
 export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   domaine: ref('domain'),
-  groupes: surincantationSchema,
-}).superRefine((v, ctx) => {
-  if (v.groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais au Talent.' });
-  if (v.groupes.some((g) => g.options?.some((o) => o.sort || o.ajoute))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
-  // Le Talent ignore ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
-  refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'zone' }, { op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
+  groupes: surincantationHorsDuSortSchema,
 }), {
   domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
@@ -441,7 +457,62 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
   aggrave: { label: 'Aggrave', hint: 'Une Incantation Imparfaite Mineure déjà due à ce Test devient Majeure, à la place de celle de la rangée' },
 })).min(1));
 
-/** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
+const FOULE_D_UN_DOMAINE = { raison: 'ce qu’un Domaine compte autour du lanceur : seul le def des Domaines le compose', ticket: 7695 };
+
+/** Le compte des pions d'un État. LDB 48 l.203 */
+const compteDUnEtatSchema = structureDuDomaine(nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: 'État', hint: 'Chaque pion porté vaut une unité' } }, { label: 'Un État porté' }), FOULE_D_UN_DOMAINE);
+
+/** Un Groupe compté, et ce qu'il faut de ses membres pour une unité. TT 11 l.22 */
+const groupeCompteSchema = structureDuDomaine(nommerChamps(z.strictObject({ groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE), pour: z.number().int().min(2).optional() }), {
+  groupe: { label: 'Groupe' },
+  pour: { label: 'Membres pour une unité', hint: 'Vide : un seul' },
+}), FOULE_D_UN_DOMAINE);
+
+/** Le Test que nourrit une foule. */
+export const testDeFouleSchema = enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation' });
+
+/** Ce qu'un Domaine compte autour du lanceur, et ce que chaque unité donne à ses Tests de Focalisation et d'Incantation : un
+ *  modificateur ou un DR par unité, ou un Avantage dès la première. `isole` : le DR des deux Tests quand la scène n'a personne
+ *  d'autre de ces Groupes. LDB 48 l.203 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
+export const foulePorteeSchema = nommerChamps(z.strictObject({
+  compte: z.union([
+    compteDUnEtatSchema,
+    structureDuDomaine(nommerChamps(z.strictObject({ groupes: listeSansCle(z.array(groupeCompteSchema).min(1)) }), { groupes: { label: 'Groupes', hint: 'Le lanceur ne se compte pas' } }, { label: 'Des combattants' }), FOULE_D_UN_DOMAINE),
+  ]),
+  rayon: formuleSansTirageSchema,
+  tests: z.array(testDeFouleSchema).min(1).optional(),
+  mod: z.number().optional(),
+  dr: z.number().int().optional(),
+  donne: enumNomme({ avantage: 'Avantage' }).optional(),
+  isole: z.number().int().optional(),
+}).superRefine((v, ctx) => {
+  if ([v.mod, v.dr, v.donne].filter((x) => x !== undefined).length !== 1) ctx.addIssue({ code: 'custom', path: ['mod'], message: 'une unité comptée donne un modificateur, un DR ou un Avantage, exactement l’un des trois.' });
+  if (v.donne !== undefined && v.tests?.join() !== 'focalisation') ctx.addIssue({ code: 'custom', path: ['tests'], message: 'l’Avantage de la foule vaut au seul Test de Focalisation (CRB 070 l.71).' });
+  if (v.isole !== undefined && !('groupes' in v.compte)) ctx.addIssue({ code: 'custom', path: ['isole'], message: 'l’isolement se juge sur des Groupes, jamais sur un État.' });
+}), {
+  compte: { label: 'Ce qui se compte' },
+  rayon: { label: 'rayon (m)' },
+  tests: { label: 'Tests', hint: 'Vide : l’Incantation et la Focalisation' },
+  mod: { label: 'modificateur par unité' },
+  dr: { label: 'DR par unité' },
+  donne: { label: 'don', hint: 'Dès la première unité' },
+  isole: { label: 'DR de l’isolé', hint: 'À la Focalisation et à l’Incantation, quand la scène n’a personne d’autre de ces Groupes' },
+});
+
+/** La table des Imparfaites d'un Domaine, et ce que chaque unité de sa foule ajoute au jet. TT 11 l.23 */
+const imparfaitesDuDomaineSchema = nommerChamps(z.strictObject({
+  table: ref('tableDImparfaite'),
+  foule: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
+}), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } });
+
+/** Ce que risque qui n'est d'aucun des Groupes `sauf`, à un Test manqué sur un Sort de ce Domaine ou un objet de son énergie : une
+ *  Exposition à la Corruption et un tirage sur la table des Imparfaites du Domaine. TT 11 l.114-120 */
+const etrangerAuDomaineSchema = nommerChamps(z.strictObject({
+  sauf: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  exposition: exposureLevelSchema,
+}), { sauf: { label: 'Groupes familiers de cette énergie' }, exposition: { label: 'Exposition à la Corruption' } });
+
+/** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 ; TT 11 l.23 */
 export const contrecoupSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
   toutSortCanalise: z.literal(true).optional(),
@@ -451,6 +522,8 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   composantSansEffet: z.literal(true).optional(),
   corruptionParTirage: z.number().int().min(1).optional(),
   chiffres: chiffresDuTestSchema.optional(),
+  imparfaites: imparfaitesDuDomaineSchema.optional(),
+  etranger: etrangerAuDomaineSchema.optional(),
 }), {
   gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le contrecoup ne joue que si cette règle optionnelle est active' },
   toutSortCanalise: { label: 'Tout Sort canalisé', hint: 'Vaut au lancer de tout Sort que ce Vent canalise ; vide : des seuls Sorts du Domaine' },
@@ -460,4 +533,6 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   composantSansEffet: { label: 'Composant sans effet', hint: 'Le composant n’allège aucune Incantation Imparfaite' },
   corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
   chiffres: { label: 'Chiffres du dé' },
+  imparfaites: { label: 'Table des Imparfaites', hint: 'Tirée à la place de la Mineure et de la Majeure' },
+  etranger: { label: 'Ce que risque un étranger à cette énergie', hint: 'À un Test manqué sur l’un de ses Sorts ou un objet de cette énergie' },
 });

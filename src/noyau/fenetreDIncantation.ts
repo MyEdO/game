@@ -56,7 +56,13 @@ import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
 import type { PendingCast } from './pendings';
-import { nombreDePrises, optionsPrises, prisesAuPlus, type OptionDuLancement } from '../engine/optionsDuLancement';
+import {
+  exclusionRompue,
+  optionsPrises,
+  type OptionDuLancement,
+  nombreDePrises,
+  prisesAuPlus,
+} from '../engine/optionsDuLancement';
 import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -245,7 +251,7 @@ const valeursDeLAxe = (e: NonNullable<ReturnType<typeof etatDeLaSurincantation>>
 
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
  *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, DR hors des crans de l'option,
- *  condition de l'échelle non tenue, budget commun dépassé. LDB 47 l.15-17 */
+ *  condition de l'échelle non tenue, option exclusive prise, budget commun dépassé. LDB 47 l.15-17 ; TT 11 l.124 */
 export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): RaisonDuRefus | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
@@ -255,6 +261,7 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
   if (axe === 'option' && pas > 0 && !cransDOption(e.sort, pas, catalogueDu(s)).includes(pas)) return { motif: 'horsCranDOption' };
   const echelle = axe === 'option' && pas > 0 ? e.groupes.find((g) => g.echelle && !g.ouvert)?.condition : undefined;
   if (echelle) return { motif: 'conditionDOptionNonTenue', condition: echelle };
+  if (exclusionRompue(e.groupes, e.pc.optionsDeSurincantation, pas > 0)) return { motif: 'surincantationExclusive' };
   if (pas > e.oc[axe] && e.drRestants < (pas - e.oc[axe]) * (axe === 'option' ? 1 : e.coutDuPas)) return { motif: 'surincantationEpuisee' };
   return null;
 }
@@ -262,7 +269,7 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
 /** Ce qui refuse de tenir `cles` pour la liste des options de Surincantation prises : jet non lancé, lanceur d'un autre
  *  siège, zone déjà posée, option non offerte ou au-delà de son maximum (`prisesAuPlus`), seconde option ouverte par une marge, marge trop courte, condition
  *  non tenue d'une option qui s'ajoute, seconde zone ou
- *  second rebond, DR que les axes gardés ne laissent pas (`surincantationRejugee`). LDB 47 l.15-17 ; TOS 28 l.5 */
+ *  second rebond, option exclusive avec une autre dépense, DR que les axes gardés ne laissent pas (`surincantationRejugee`). LDB 47 l.15-17 ; TOS 28 l.5 ; TT 11 l.124 */
 export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: readonly string[]): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const e = etatDeLaSurincantation(s, cat);
@@ -279,6 +286,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   const apres = etatDeLaSurincantation(s, cat, surincantationRejugee(s, { ...e.pc, optionsDeSurincantation: prises.map((o) => o.cle) }));
   const pose = optionsEnTrop(prises, apres?.sort.effects);
   if (pose) return { motif: 'poseEnDouble', pose };
+  if (exclusionRompue(e.groupes, cles, Object.values(apres?.oc ?? {}).some(Boolean))) return { motif: 'surincantationExclusive' };
   return apres && apres.drRestants < 0 ? { motif: 'surincantationEpuisee' } : null;
 }
 

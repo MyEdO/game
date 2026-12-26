@@ -455,6 +455,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
     case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
+    case 'relanceTenue': return { op: 'relanceTenue', jets: ['attaque'] };
+    case 'fouleComptee': return { op: 'fouleComptee', isole: true };
     case 'drDeFocalisationDouble': return { op: 'drDeFocalisationDouble', domaines: [''] };
     case 'partagerLesTraitsPsy': return { op: 'partagerLesTraitsPsy' };
     case 'perdreUnAcquis': return { op: 'perdreUnAcquis', parmi: ['talent'], auHasard: true };

@@ -875,9 +875,14 @@ export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): It
 /** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
 export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && estMagique(i, cat));
 
-/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ses objets magiques, sinon ceux qui ont un prix ; sous
+/** Les objets que `c` a sur lui sans les tenir ni les revêtir, sa bourse comprise : ce qu'une main lui prend sans l'ôter. TT 11 l.248 */
+export const objetsDesPoches = (c: Combatant): ItemInstance[] =>
+  (c.items ?? []).filter((i) => !i.destroyed && !i.equipped && !i.conjured && !(c.weapons ?? []).some((w) => w.uid === i.uid));
+
+/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ses objets magiques, sinon ceux qui ont un prix ; sous
  *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 */
-export const objetsAPerdre = (c: Combatant, o: { magiques?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+export const objetsAPerdre = (c: Combatant, o: { magiques?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+  if (o.aLaTire) return objetsDesPoches(c);
   if (o.magiques) return objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat));
   const { valeurMin } = o;
   const aPrix = objetsAPrix(c, cat, o.encMax);
@@ -1500,15 +1505,17 @@ export function unarmedWeapon(resolveTrapping: TrappingResolver | undefined = un
  *  (trait, mutation : `recomputeLoadout`) et Sort (`ops.ts`, effet actif). Les attaques naturelles des
  *  Traits de créature ont leur propre construction (`creatureEquip.weaponFromTrait`, `LDB 85 l.35`). */
 export function armeNaturelleAccordee(
-  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[] },
+  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[]; valeur?: number },
   flat: number,
   extra: Pick<WeaponSpec, 'uid' | 'source'>,
 ): Weapon {
-  return buildWeapon({
+  const arme = buildWeapon({
     label: op.label, attackKind: op.attackKind, subType: op.subType?.id, natural: true,
     damage: { plusBF: op.plusBF !== false, flat, bare: op.bare ? true : undefined },
     qualities: (op.qualities ?? []).map((id) => ({ id })), ...extra,
   });
+  if (op.valeur !== undefined) arme.valeurAuMoins = op.valeur;
+  return arme;
 }
 
 /** La clé d'une INSTANCE de trait : son id, sa provenance (`TraitInstance.src`) et son argument. Deux instances d'un

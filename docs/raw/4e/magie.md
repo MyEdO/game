@@ -51,6 +51,8 @@
 - [Magie Naturelle](#magie-naturelle)
 - [Sorcellerie (domaine hors-Collège)](#sorcellerie-domaine-hors-collège)
 - [Magie skaven (LRCC 23)](#magie-skaven-lrcc-23)
+- [Magie de la Waaagh (TT)](#magie-de-la-waaagh-tt)
+- [Oubli définitif d'un Sort (TT)](#oubli-définitif-dun-sort-tt)
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -1797,6 +1799,78 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 
 ---
 
+## Magie de la Waaagh (TT)
+
+**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.25-57` ; `TT 11 l.61-84` ; `TT 11 l.86-120` ; `TT 11 l.122-268` ; `TT 11 l.272-294` ; `TT 11 l.298-438` ; `TT 11 l.440-444`
+
+Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec ces ajouts, quel que soit le Sort lancé, Magie mineure comprise :
+
+- **Isolé** : sans autre Orc ni Gobelin en vue ni aux alentours, −2 DR à la Focalisation et à l'Incantation (`l.21`).
+- **La foule** : à la Focalisation, +1 DR par Orc, par Hobgobelin et par paire de Gobelins à Force Mentale mètres ou moins (`l.22`).
+- **L'Imparfaite** : toute Imparfaite se tire sur le tableau de la Waaagh, à la place des tableaux Mineur et Majeur, à +2 par Orc, par Hobgobelin et par paire de Gobelins à Bonus de Force Mentale mètres ou moins ; sa dernière rangée court de 111 au-delà (`l.23`, `l.84`).
+- **Petite Waaagh, prendre confiance** : dès qu'une Incantation donne des DR, un Point de Chance s'achète à la place de la Surincantation ; il peut dépasser le maximum et se perd à la fin de la rencontre (`l.124`).
+- **Grande Waaagh** : tout Sort lancé retire l'État *Brisé* aux Orcs, Hobgobelins et Gobelins à Force Mentale mètres ou moins (`l.298`).
+
+> **Verbatim** (TT 11 l.21) : « they suffer –2 SL to any Channelling or Casting Tests. »
+> **Verbatim** (TT 11 l.22) : « the Shaman benefits by +1 SL for every Orc, Hobgoblin, and 2 Goblins within Willpower yards. »
+> **Verbatim** (TT 11 l.23) : « use the Waaagh! Miscast Table on page 96 rather than the Major or Minor Miscast Tables, and add 2 to the result for every Orc, Hobgoblin, and 2 Goblins within Willpower Bonus yards. »
+> **Verbatim** (TT 11 l.124) : « If they generate any SL on their Casting Tests, they may spend it on Overcasting or may use it to buy a single Fortune Point. »
+> **Verbatim** (TT 11 l.298) : « any Orcs, Hobgoblins, or Goblins within Willpower yards lose any *Broken* Conditions. »
+
+**Qui prend quel Domaine** (`l.25-57`) : l'Orc et l'Orc sauvage, la Grande Waaagh ; le Gobelin, le Gobelin de la Nuit et le Gobelin des Forêts, la Petite ; l'Hobgobelin, l'une ou l'autre ; son seigneur Chaman peut connaître les deux, deux Sorts au plus dans l'un (`l.57`). Les deux Domaines sont fermés aux autres peuples (`domains.json`, `onlyGroups`).
+
+**Les objets des Chamans** (`l.86-112`), dans `src/data/trappings.json` :
+
+- **Bâton de cuivre** : tenu, son porteur compte toujours pour isolé, et la foule ne s'ajoute pas à ses Imparfaites (`l.92`).
+- **Pendeloques de chaman** : une Incantation réussie peut se relancer, le second résultat tient (`l.96`).
+- **Effigie de Mork** et **Effigie de Gork** : même relance, l'une à l'Esquive et au Corps à corps qui s'opposent à une attaque, l'autre au Corps à corps qui attaque (`l.100`, `l.104`).
+- **Amulette verte luisante** : Résistance à la Magie 2 ; à chaque Sort qui vise son porteur, 1d100 : au 01, 1d10 Blessures sans Bonus d'Endurance ni Armure, et l'État *À Terre* (`l.108`).
+- **Bâton de chaman** : 1d10 par bâton, autant d'Orcs qui comptent toujours à portée (`l.112`).
+
+**L'étranger** (`l.114-120`) : le mage d'un autre peuple qui étudie un tel objet ou un tel Sort s'expose à la Corruption et au tableau de la Waaagh, dont l'usage est laissé ouvert **[au MJ]**, lu au champ `maison` des deux Domaines.
+
+**Champichaman** (`l.276-280`) : mangé en une Action, il fait compter 2d10 Gobelins de plus à portée pendant 2d10 Rounds, et ce nombre s'ajoute à toute Imparfaite. Le Gobelin de la Nuit sous son effet qui tire « Shroom Spurt » passe un Test de Résistance ou finit en carré de champichamans (`l.66`).
+
+**Araignée crâne-pourpre** (`l.282-294`) : qui perd une Blessure et s'empoisonne à sa morsure passe un Test de Calme Accessible ou gagne 1 point de Corruption. Le Chaman des Gobelins des Forêts y gagne pour 2d10 heures +2d10 en Focalisation et en Langue (Magick), et la relance de ses Imparfaites.
+
+**Idoles de Gork et de Mork** (`l.440-444`) : à Force Mentale mètres ou moins, le Chaman a +1 DR à l'Incantation et à la Focalisation, et +1 DR de plus à tout Sort lancé avec succès du Domaine du dieu, la Grande Waaagh pour Gork, la Petite pour Mork (`src/data/arcane-phenomena.json`).
+
+> **Verbatim** (TT 11 l.92) : « they count as isolated from other Orcs and Goblins »
+> **Verbatim** (TT 11 l.112) : « Roll 1d10 for any given staff. The Shaman always counts as being within Willpower Bonus yards of this many Orcs when Channelling, Casting, or rolling on the Waaagh! Miscast Table. »
+> **Verbatim** (TT 11 l.120) : « Exactly how this risk manifests is left up to the GM »
+> **Verbatim** (TT 11 l.276) : « For the next 2d10 Rounds, they make Channelling Tests and Casting Tests as if there are 2d10 additional Goblins within Willpower Bonus yards. »
+> **Verbatim** (TT 11 l.294) : « the Shaman may also reroll any results they generate on the Waaagh! Miscast Table. »
+> **Verbatim** (TT 11 l.444) : « may benefit from +1 SL to any Casting and Channelling Tests they make. »
+
+**Les Sorts** (`src/data/spells.json`, Domaines `waaagh-mineure` et `waaagh-majeure`) : douze de la Petite Waaagh (`l.126-268`), douze de la Grande (`l.300-438`). La fiche de TT fait foi, celle du guide français passe en source jumelle ; les quatre qu'imprime aussi `EER 079 l.71-129` gardent la fiche d'EER, celle de TT ne valant que sous la règle optionnelle `magie-tt-petite-waaagh`. Ce que le livre laisse ouvert se lit au champ `maison` de chaque Sort :
+
+- **À qui obéit la bête envoûtée** (`l.136`) : au joueur du lanceur, sans changer de camp.
+- **L'Avantage compté « pour tous les Tests de Corps à corps »** (`l.358`, `l.418`, `l.438`) : il s'ajoute au Test sans se gagner ni se perdre ; sous l'Avantage de groupe, il va à la réserve.
+- **« Compte comme ayant Corps à corps 55 »** (`l.382`) : au moins 55.
+- **Le rayon sans largeur** (`l.396-406`) : 1 mètre.
+
+Le livre ne dit pas si le Chaman se compte, ni si l'ennemi compte, ni l'arrondi d'une paire incomplète **[lacune]** : lectures au champ `maison` des Domaines `waaagh-mineure` et `waaagh-majeure`.
+
+**Voir aussi :** [Maladresse d'incantation → Incantation Imparfaite](#maladresse-dincantation--incantation-imparfaite)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiemagie-de-la-waaagh-tt)
+
+---
+
+## Oubli définitif d'un Sort (TT)
+
+**Sources RAW :** `TT 11 l.80`
+
+De 91 à 95 sur le tableau de la Waaagh, le Chaman gagne l'État *Aveuglé* et oublie pour toujours l'un de ses Sorts, tiré au hasard.
+
+> **Verbatim** (TT 11 l.80) : « permanently forgets one of his spells, determined at random. »
+
+**Voir aussi :** [Magie de la Waaagh (TT)](#magie-de-la-waaagh-tt)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagieoubli-definitif-d-un-sort-tt)
+
+---
+
 ## Prêtres elfes et sanctuaires (HEPG)
 
 **Sources RAW :** `HEPG 44 l.195`, `HEPG 44 l.207-228`
@@ -3186,11 +3260,15 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Malepierre | LDB 45 l.113-119 | OK |
 | Sorcellerie (corruption + Hémorragique + Imparfaite systématique) | LDB 49 l.5-7 | OK |
 | Magie Naturelle (composants obligatoires) | LDB 48 l.792-798 | OK |
+| Magie de la Waaagh — foule, isolement, tableau d'Imparfaites | TT 11 l.21-23, l.61-84 | OK — `noyau/fouleDuDomaine.ts` |
+| Magie de la Waaagh — Domaines par peuple, objets des Chamans, champichaman, idoles | TT 11 l.25-57, l.86-120, l.272-294, l.440-444 | OK — `engine/relanceTenue.ts`, `engine/energieEtrangere.ts`, `noyau/magieDuLieu.ts` |
+| Magie de la Waaagh — les Sorts des deux Domaines | TT 11 l.126-268, l.300-438 | OK — `src/data/spells.json` |
 
 ### Tables d100 transcrites
 
 - Tableau des Incantations Imparfaites Mineures (20 entrées, 01–00) — verbatim LDB 46 l.34-55.
 - Tableau des Incantations Imparfaites Majeures (20 entrées, 01–00) — verbatim LDB 46 l.58-80.
+- Tableau des Imparfaites de la Waaagh (22 entrées, 01–111 et plus) → **non transcrit ici**, VO : `TT 11 l.61-84`. Implémenté dans `src/data/miscast.json` (table `miscast-waaagh`).
 - Tableau de la Colère des dieux (LDB 40 l.52-101) → **non transcrit ici** — appartient à `religion.md`, « Table d100 — Colère des dieux (verbatim) ». Implémenté dans `src/data/miscast.json` (table `miscast-colere`).
 
 ### Refs-code couvertes
@@ -3566,27 +3644,9 @@ Max: 4 : `TOS 27 l.31`.
 
 (TT 11 l.63-84)
 
-#### Champignons, araignées et babioles › Se doper
+#### Lancer › Champignons, araignées et babioles
 
-**Champichamans des Gobelins de la nuit** : manger un morceau prend une Action. Pendant 2d10 Rounds, tu focalises et tu lances comme avec 2d10 Gobelins de plus autour de toi. Ajoute aussi ce nombre au dé quand le sort dérape. (TT 11 l.276)
-
-**Morsure de l'araignée à crâne violet** : (TT 11 l.290, TT 11 l.292)
-
-- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. Qu'il soit *Empoisonné* ou non, il gagne 2d10 en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des dérapages. (TT 11 l.292, TT 11 l.294)
-- **Quelqu'un d'autre**, blessé puis *Empoisonné* : Test de Calme Accessible (+20), ou 1 point de Corruption. (TT 11 l.290)
-
-#### Champignons, araignées et babioles › Objets de chaman
-
-| Objet | Effet |
-|---|---|
-| **Bâton de cuivre** | En main, tu comptes comme isolé (−2 DR), et les peaux-vertes proches n'ajoutent rien à la table des dérapages |
-| **Bâton de chaman** | Lance 1d10 pour ce bâton : c'est le nombre d'Orques toujours comptés à tes côtés, pour focaliser, lancer et déraper |
-| **Babioles qui pendouillent** | Relance une Incantation réussie. Le second jet compte |
-| **Effigie de Mork** | Relance un Test d'Esquive ou de Corps à corps pour te défendre. Le second jet compte |
-| **Effigie de Gork** | Relance un Test de Corps à corps pour attaquer. Le second jet compte |
-| **Amulette verte qui brille** | *Résistance à la Magie 2*. À chaque sort qui te vise, 1d100 : sur 01, 1d10 Blessures sans compter Endurance ni armure, et *À Terre* |
-
-(TT 11 l.92, TT 11 l.96, TT 11 l.100, TT 11 l.104, TT 11 l.108, TT 11 l.112)
+**Le champichaman, l'araignée crâne-pourpre et les objets de chaman**, bâtons, pendeloques, effigies et amulette, ont chacun leur fiche. (TT 11 l.92-112, TT 11 l.276-294)
 
 **Un autre mage qui étudie un de ces objets ou apprend un de ces sorts** risque la Corruption et la table des dérapages à chaque erreur. Le MJ en fixe le détail. (TT 11 l.118, TT 11 l.120)
 

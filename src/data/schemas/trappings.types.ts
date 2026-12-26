@@ -181,6 +181,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Seul Groupe de peuple (`groups.json`) à qui une arme au choix de carrière l'offre (`offerteAuPorteur`).
    *  Arbitrage #4110 (2026-11-16) */
   reserveeA?: { id: string };
+  /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
+  energie?: { id: string };
   availability: Availability | 'ND' | null;
   /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue` (les sept longueurs de LDB 62 l.156-164, plus
    *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/trappings.ts`).

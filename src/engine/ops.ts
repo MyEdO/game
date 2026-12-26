@@ -263,6 +263,7 @@ import {
   objetsMagiques,
   objetsADelester,
   prisesEntieres,
+  isolerDuLot,
   retirerLesUnites,
   unitesDeLObjet,
   estLieAUnDomaine,
@@ -1351,7 +1352,7 @@ export interface OpsCtx {
   onReconstitution?: (op: Extract<GameOp, { op: 'scheduleRespawn' }>, tirage: ReconstitutionTiree, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDImparfaite`) : JOUE l'op `incantationImparfaite` sur `cible`. Sans crochet
    *  (moteur pur), l'op reste inerte. ADE II 04 l.162 */
-  onImparfaite?: (op: Extract<GameOp, { op: 'incantationImparfaite' }>, cible: Combatant) => EntreeDuJournal[];
+  onImparfaite?: (op: Extract<GameOp, { op: 'incantationImparfaite' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDeLOups`) : TIRE le Tableau des Oups ! pour `cible`, au d100 `jetDuTest` du
    *  Test manqué. Sans crochet (moteur pur), l'op reste inerte. HEPG 30 l.17 */
   onOups?: (cible: Combatant, jetDuTest: number) => EntreeDuJournal[];
@@ -1782,7 +1783,8 @@ export type RaisonSansObjet =
   | { op: 'damageArmour'; loc?: HitLocation | null }
   | { op: 'augmentWeapon' | 'suspendreLObjet' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Aucun Sort lancé que la cible connaisse, ou dont elle ait le Talent. CRB 070 l.193, l.208 */
-  | { op: 'oublierLeSort' | 'suppressTalents' | 'perdreUnAcquis' }
+  | { op: 'suppressTalents' | 'perdreUnAcquis' }
+  | { op: 'oublierLeSort'; auHasard?: true }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
   /** Le porteur suit déjà la Carrière, ou aucune des listées n'est de son édition. LSS 42 l.122-128 */
@@ -1791,6 +1793,8 @@ export type RaisonSansObjet =
   | { op: 'ouvrirLePassage' }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
+  /** Rien dans les poches (`objetsDesPoches`). TT 11 l.248 */
+  | { op: 'objetPerdu' }
   /** Aucune armure portée où ajouter des PA (`surLArmure`). */
   | { op: 'ap' }
   /** Aucune divinité à qui rattacher l'interdit (#6733) ou la garde. LDB 40 l.64 ; Lustria 86 l.82 ; LDB 41 l.76 */
@@ -2059,7 +2063,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
-    case 'oublierLeSort': return sortOublie(c, o, ctx) || ecritsOublies(c, o, ctx).length ? null : { op: 'oublierLeSort' };
+    case 'oublierLeSort': return sortOublie(c, o, ctx) || ecritsOublies(c, o, ctx).length ? null : { op: 'oublierLeSort', ...(o.auHasard ? { auHasard: o.auHasard } : {}) };
     case 'perdreUnAcquis': return acquisDesigne(o) || o.aDefaut || acquisAPerdre(c, o, cat).length ? null : { op: 'perdreUnAcquis' };
     case 'suppressTalents': return o.talents || talentDuContrecoup(c, ctx, cat) ? null : { op: 'suppressTalents' };
     case 'jauge': {
@@ -2072,11 +2076,20 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
 }
 
 type Oubli = Extract<GameOp, { op: 'oublierLeSort' }>;
-/** Le Sort connu de `c` que `o` lui fait oublier : le sien, sinon celui du contrecoup. CRB 070 l.208 ; EDOC 13 l.416 */
-function sortOublie(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue'>): string | undefined {
+/** Le Sort connu de `c` que `o` lui fait oublier : le sien, l'un des siens au rang que `lire` tire, sinon celui du contrecoup.
+ *  CRB 070 l.208 ; EDOC 13 l.416 ; TT 11 l.80 */
+function sortOublie(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue'>, lire: () => number = () => 1): string | undefined {
+  if (o.auHasard) return c.spells?.[c.spells.length > 1 ? lire() - 1 : 0];
   const sort = o.sort?.id ?? ctx.sortDuContrecoup;
-  return sort !== undefined && c.spells?.includes(sort) ? sort : undefined;
+  return c.spells?.find((id) => id === sort);
 }
+/** Le passif `op` tel que son effet le garde : le dé tombé de `skillMod.plus` s'ajoute à son modificateur. TT 11 l.292 */
+function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue): O {
+  if (op.op !== 'skillMod' || op.plus === undefined) return structuredClone(op);
+  const { plus, ...reste } = op;
+  return { ...reste, mod: op.mod + resolveFormula(plus, c, undefined, undefined, undefined, undefined, undefined, undefined, cat) } as O;
+}
+
 /** Les écrits de `c` où ce Sort est inscrit, quand `o` les efface (`ecrits`). EDOC 13 l.416 */
 function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
   const sort = o.sort?.id ?? ctx.sortDuContrecoup;
@@ -2692,11 +2705,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'objetPerdu': {
         if (o.objet !== undefined) {
-          if (target.items?.some((i) => i.uid === o.objet)) retirerLesUnites(target, { [o.objet]: 1 }, sortie, sourceDuLot(ctx), cat);
+          if (!target.items?.some((i) => i.uid === o.objet)) break;
+          const pris = isolerDuLot(target, o.objet, ctx.idNeuf, cat);
+          retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
+          if (o.aLaTire) {
+            const voleur = garanti(ctx.caster, o.op, 'auteur qui reçoit l’objet');
+            recevoirLObjet(voleur, { ...pris, inside: undefined }, cat);
+            emettre(voleur, faitDePossession(voleur, objetPossede(pris, cat), unitesDeLObjet(pris)));
+          }
           break;
         }
         if (estOpAChoix(o)) {
           const options = objetsAPerdre(target, o, cat).map((i): ChoixDOp => ({ key: i.uid, label: dataLabel(i.label) }));
+          if (o.aLaTire && !options.length) lines.push(entreeSansObjet(target, { op: o.op }));
           if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
           break;
         }
@@ -2858,7 +2879,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.activeEffects.push({
             label: nomDeSource(ctx), bonus: 0,
             duration: { ...duree },
-            grantedTrait: structuredClone(accorde),
+            grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}),
           });
           appliquer({ op: 'grantTrait', trait: { ...chargeDuTrait(inst), id: o.trait.id } }, duree);
         }
@@ -3178,7 +3199,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: duree,
           // `count` (Les dames de L'Anguille, MDG 09 l.244 : « peut ignorer UN État ») → n'ignore que
           // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
-          ...(o.etats ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true }),
+          ...(o.etats ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
         });
         appliquer(o, duree);
         break;
@@ -3746,7 +3767,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onOups && ctx.jetDeLAuteur) lines.push(...ctx.onOups(target, ctx.jetDeLAuteur.roll));
         break;
       case 'incantationImparfaite':
-        if (ctx.onImparfaite) lines.push(...ctx.onImparfaite(o, target));
+        if (ctx.onImparfaite) lines.push(...ctx.onImparfaite(o, target, ctx));
         break;
       case 'empriseDeLOccupant':
       case 'sortDeLOccupant':
@@ -3990,9 +4011,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'detourneDeLAuteur':
       case 'competenceALaPlace':
       case 'drDeFocalisationDouble':
+      case 'relanceTenue':
+      case 'fouleComptee':
+      case 'avantageCompte':
       case 'incomingTestMod':
       case 'incomingAttackMod': {
-        const duree = durationFromCtx(ctx);
+        const duree = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o],
           ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}) }, ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
@@ -4034,13 +4058,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'skillMod': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        const { plus: _plus, ...pose } = passifPose(o, target, cat);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          passive: [o],
+          passive: [pose],
         });
-        appliquer(o, duree);
+        appliquer(pose, duree);
         break;
       }
       case 'deitySkillMod': {
@@ -4122,7 +4147,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
         applyActiveEffect(target, {
           ...(mutation ? { grantedMutation: mutation } : {}),
-          label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.cible ? [o.cible.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}), ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
+          label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.cible ? [o.cible.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
         }, remplaces, cat);
         absorber(remplaces);
@@ -4195,12 +4220,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 070 l.208
       case 'oublierLeSort': {
-        const oublie = sortOublie(target, o, ctx);
+        const oublie = sortOublie(target, o, ctx, () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('sort'));
         const ecrits = ecritsOublies(target, o, ctx);
         if (ecrits.length) retirerLesUnites(target, prisesEntieres(target, ecrits), sortie, sourceDuLot(ctx), cat);
         if (oublie === undefined) break;
         oublierLeSort(target, oublie);
-        appliquer(o);
+        appliquer(o.auHasard ? { op: 'oublierLeSort', sort: { id: oublie as Id<'spell'> } } : o);
         break;
       }
       // CRB 047 l.21

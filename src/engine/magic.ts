@@ -116,7 +116,7 @@ import {
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentWidensCrit, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
-import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, type ContrecoupEnJeu } from './contrecoup';
+import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, regimeDeLImparfaite, type ContrecoupEnJeu } from './contrecoup';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
@@ -235,6 +235,8 @@ export interface SpellLike {
   missile?: boolean;
   damage?: number;
   degatsContre?: readonly { contre: Condition; damage: number }[];
+  /** TT 11 l.346 */
+  localisation?: HitLocation;
   bypass?: ArmourBypass;
   ignoreBE?: boolean;
   severiteDesCritiques?: number;
@@ -630,9 +632,25 @@ function canauxEmployes(c: Combatant, spell: SpellLike, test: 'incantation' | 'f
   });
 }
 
+/** Le Domaine que `c` pratique et qui régit ce qu'il fait de magie hors de tout Domaine. TT 11 l.17-23 */
+const domaineSansSort = (c: Combatant, cat: Catalogue): string | undefined =>
+  domainesPratiques(c, cat).find((d) => entreeDe('domains', d, cat)?.sortsSansDomaine);
+
+/** Le Domaine dont la foule, le contrecoup et les options valent au lancement de `spell` par `c` : celui où il le lance
+ *  (`domaineDuLancement`), sinon, hors Prière, celui qui régit les siens sans Domaine (`domaineSansSort`). TT 11 l.17-23 */
+export function domaineQuiRegit(c: Combatant, spell: SpellLike, cat: Catalogue): string | undefined {
+  return domaineDuLancement(c, spell, cat)
+    ?? (castInfoIsPrayer(spell) ? undefined : domaineSansSort(c, cat));
+}
+
 /** Les contrecoups que court `c` au Test `test` de `spell` (`contrecoupsDuTest`) ; aucun pour une Prière. EDOC 13 l.228-232 */
 export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] =>
-  (castInfoIsPrayer(spell) ? [] : [...contrecoupsDuTest(domaineDuLancement(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat), ...contrecoupDuChaos(spell, cat)]);
+  (castInfoIsPrayer(spell) ? [] : [...contrecoupsDuTest(domaineQuiRegit(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat), ...contrecoupDuChaos(spell, cat)]);
+
+/** Le Domaine dont `c` tire l'Imparfaite née du Sort `sort` qu'il lance, ou d'aucun : le premier de ses contrecoups qui a sa
+ *  table. TT 11 l.23 */
+export const domaineDeLImparfaite = (c: Combatant, sort: SpellLike | undefined, cat: Catalogue): string | undefined =>
+  regimeDeLImparfaite(c, sort ? contrecoupsDuSort(c, sort, 'incantation', cat) : contrecoupsDuTest(domaineSansSort(c, cat), [], 'incantation', cat), false).domaineDesImparfaites;
 
 /** Le Vent du Domaine `spec`, son libellé à défaut. */
 export function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {
@@ -1173,9 +1191,10 @@ export interface CastResult extends CibleMesuree {
   resistance?: number;
 }
 
-/** L'état magique où se joue un Test : celui du lieu, et ce que la cible désignée ôte au Test
- *  d'Incantation (`lignesDeResistance`). VDM 14 l.26 ; CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 */
-export type MagieDuTest = MagicEnvironment & { resistance?: readonly LigneDeDR[] };
+/** L'état magique où se joue un Test : celui du lieu, ce que la cible désignée ôte au Test d'Incantation
+ *  (`lignesDeResistance`), et ce que la foule du Domaine donne au Test ou lui ôte (`apportDeLaFoule`). VDM 14 l.26 ;
+ *  CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 ; TT 11 l.21-22 */
+export type MagieDuTest = MagicEnvironment & { resistance?: readonly LigneDeDR[]; foule?: readonly LigneDeDR[] };
 
 /**
  * NIVEAU D'INCANTATION EFFECTIF d'un Sort au moment de sa résolution — SITE UNIQUE de lecture du NI.
@@ -1422,6 +1441,7 @@ export function lignesDuTestDeMagie(
     ...(spell && !robe && sansLaTenueDuVent(caster, spell, cat) ? [{ label: t('incantation.dr.tenue', { vent: ventDuDomaine(spell.domainId?.id, cat) ?? '' }), dr: drDeTenue('tenue-inappropriee', cat), famille: 'jet' as const, ref: refDeRegle('repousser-les-vents') }] : []),
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
+    ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
     ...circonstances,
   ];
@@ -2008,7 +2028,7 @@ export function evaluateMissile(
   }
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
-  const loc = locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
+  const loc = spell.localisation ?? locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
   const spellDmg = missileDamage(spell, { caster, target, cat });
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.

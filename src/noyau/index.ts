@@ -1010,7 +1010,12 @@ export {
   libelleDeLaFenetre,
   libelleDuJet,
 } from './libelles';
-export { argumentsPosesDuGeste, deCompteParLeGeste, fermeturesDeLaFenetre } from './verbesOuverts';
+export {
+  argumentsPosesDuGeste,
+  fermeturesDeLaFenetre,
+  relanceGratuiteDeLaFenetre,
+  deCompteParLeGeste,
+} from './verbesOuverts';
 export { cleDuGeste, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';

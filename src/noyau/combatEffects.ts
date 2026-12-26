@@ -295,6 +295,7 @@ import {
   opposedAttackerFreeze,
   rollFrozenOpposedAttacker,
   sujetDeLOpposition,
+  ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
   surLeDRDuJeteur,
@@ -1143,7 +1144,7 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
   if (o.op === 'grantPsychTrait' || o.op === 'aura') return { label: t('step.choixDOp.psychologie'), icon: 'mecanique/psychologie' };
   if (o.op === 'meteoImposee') return { label: t(`step.choixDOp.ciel.${o.auChoix[0]}`), icon: 'meteo/pluie' };
   if (o.op === 'perdreUnAcquis') return { label: t('step.choixDOp.acquis'), icon: 'magie/puissance' };
-  if (o.op === 'objetPerdu') return { label: t('step.choixDOp.objetPerdu'), icon: 'objet/divers' };
+  if (o.op === 'objetPerdu') return { label: t(o.aLaTire ? 'step.choixDOp.objetVole' : 'step.choixDOp.objetPerdu'), icon: 'objet/divers' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
@@ -2685,7 +2686,7 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
     ...incomingTestLines(hero, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, get().scene?.environment, cat)];
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat) }, decision.declaree, whenHolds, cat, { surLaCible });
+  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat) }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, surLaCible));
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,

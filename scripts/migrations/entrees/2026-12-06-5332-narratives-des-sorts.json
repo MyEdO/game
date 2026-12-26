@@ -16889,38 +16889,41 @@
     "avant": "d9057a78cf9974db",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "calme"
-              },
-              "difficulty": "intermediaire",
-              "menace": "magie"
+        "kind": "si",
+        "condition": {
+          "kind": "woundsDealt",
+          "op": ">",
+          "value": 0
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
             },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "sonne"
-                    }
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
                   }
-                ]
-              }
+                }
+              ]
             }
           }
-        ]
+        }
       }
     }
   },
@@ -16951,7 +16954,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 1,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "incantation"
                   }
                 }
               ]
@@ -16992,8 +16996,8 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "En cas d’échec, la cible encaisse un Coup Critique à la Tête."
+                      "op": "blessureCritique",
+                      "lieu": "tete"
                     }
                   ]
                 }
@@ -17037,12 +17041,45 @@
                     "id": "resistance"
                   },
                   "bonus": 2
-                },
-                {
-                  "op": "gainAdvantage",
-                  "amount": 1
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "combat-aa-avantage-groupe"
+              },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "gainAdvantage",
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avantageCompte",
+                    "amount": 1,
+                    "attaque": "all"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -17611,7 +17648,7 @@
               "who": "target",
               "what": "group",
               "ref": {
-                "id": "peau-verte"
+                "id": "orcs-et-gobelins"
               }
             }
           ]
@@ -17656,7 +17693,7 @@
               "who": "target",
               "what": "group",
               "ref": {
-                "id": "peau-verte"
+                "id": "orcs-et-gobelins"
               }
             }
           ]

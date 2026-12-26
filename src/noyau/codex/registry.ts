@@ -196,6 +196,7 @@ import {
   libelleDeDifficulte,
   DIFFICULTE_PAR_DEFAUT,
   LOCALISATIONS_DE_COUP,
+  locationLabel,
   type Combatant,
   type CharKey,
   type HitLocation,
@@ -1418,15 +1419,16 @@ function miscastAmountLabel(a: unknown): string {
     if ('sinPoints' in a) return tr('codex.miscast.sinPoints');
     if ('sum' in a) return (a as { sum: unknown[] }).sum.map(miscastAmountLabel).join(' + ');
     if ('dice' in a) return formatDice((a as { dice: DiceSpec }).dice);
+    if ('tire' in a && 'de' in a) return miscastAmountLabel(a.de);
   }
   return String(a);
 }
 
 /** Une op d'une rangée ou de son Test imbriqué ; `formuleEnMots` dit le terme de Péché de celles qu'`humanizeOp` rend. */
 function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
-
   switch (o.op) {
     case 'condition': {
+      if (o.valuePerSL) return { t: 'text', text: humanizeOp(o as GameOp, cat) };
       const { id } = o.id as { id: string };
       const label = refLabelAuCatalogue('etats', { id }, id, cat);
       const value = o.value != null ? miscastAmountLabel(o.value) : null;
@@ -1439,7 +1441,7 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
       // CRB 042 l.41, l.53
       const drapeaux = `${o.jusquAZero ? tr('codex.fiche.jusquAZero') : ''}${o.critiqueAZero ? tr('codex.fiche.critiqueAZero') : ''}`;
-      return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${drapeaux}` };
+      return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${o.localisationAuHasard ? tr('codex.op.blessures.localisationAuHasard') : ''}${drapeaux}` };
     }
     case 'corruption':
       return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat) }) };
@@ -1505,8 +1507,11 @@ function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'
       e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
         { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusMeters as Formula, cat) }) },
         ...(e.autour.onlyGroups?.length ? [{ t: 'kv', k: tr('codex.fiche.groupesConcernes'), v: e.autour.onlyGroups.map((id) => refLabelAuCatalogue('groups', { id }, undefined, cat)).join(', ') } as CodexRow] : []),
+        ...(e.autour.parmi ? [{ t: 'kv', k: tr('codex.fiche.parmi'), v: humanizeCondition(e.autour.parmi, ETATS_DU_CODEX, false, cat) } as CodexRow] : []),
+        ...(e.autour.auLanceur?.length ? [{ t: 'sub', label: tr('codex.fiche.auLanceur') } as CodexRow, ...e.autour.auLanceur.map((op) => miscastOpRow(op, cat))] : []),
         ...(e.autour.siPersonne?.length ? [{ t: 'sub', label: tr('codex.fiche.siPersonneAPortee') } as CodexRow, ...e.autour.siPersonne.map((op) => miscastOpRow(op, cat))] : []),
       ] } : null,
+      e.sortAuHasard ? { title: tr('codex.fiche.sortAuHasard'), layout: 'list', rows: [{ t: 'text', text: tr('codex.fiche.cibleTireeAutour', { m: humanizeFormula(e.sortAuHasard.radiusMeters, cat) }) }] } : null,
       e.duree ? { title: tr('codex.fiche.dureeDesEffets'), layout: 'list', rows: [{ t: 'text', text: dureeDeRangee(e.duree) }] } : null,
       e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map((op) => miscastOpRow(op, cat)) } : null,
       e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map((op) => miscastOpRow(op, cat)) } : null,
@@ -1624,7 +1629,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
     fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
     fact(tr('codex.fiche.degatsContre'), s.degatsContre ? degatsContreDits(s.degatsContre, ETATS_DU_CODEX, cat) : null),
     fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
-    fact(tr('codex.fiche.localisationFrappee'), s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
+    fact(tr('codex.fiche.localisationFrappee'), s.localisation ? locationLabel(s.localisation) : s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
     fact(tr('codex.fiche.objetVise'), s.cibleObjet ? valeurFR('spells.json', 'cibleObjet', s.cibleObjet) : null),
     fact(tr('codex.fiche.contactDuSort'), s.contactALaMain ? tr('codex.fiche.aLaMain') : null),
     fact(tr('codex.fiche.imparfaite'), s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
@@ -2534,7 +2539,12 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.bonusDIncantation'), d.castBonus ? humanizeCastBonus(d.castBonus, cat) : null),
         fact(tr('codex.fiche.postIncantation'), d.casterOps?.length ? tr('codex.fiche.opSAuLanceur', { length: d.casterOps.length }) : null),
       ),
-      sections: sections(effectsSection(d.effects, ETATS_DU_CODEX, tr('codex.fiche.ridersALaTouche'), cat), ...reverseSections('domains', d.id, bibliotheque, cat)),
+      sections: sections(
+        chips(tr('codex.fiche.tableDesImparfaites'), d.contrecoup?.imparfaites ? [idRefRow('imparfaites', d.contrecoup.imparfaites.table.id, undefined, undefined, cat)] : []),
+        effectsSection(d.effects, ETATS_DU_CODEX, tr('codex.fiche.ridersALaTouche'), cat),
+        surincantationSection(d.surincantation, ETATS_DU_CODEX, cat),
+        ...reverseSections('domains', d.id, bibliotheque, cat),
+      ),
     }, cat)),
   },
   spells: {

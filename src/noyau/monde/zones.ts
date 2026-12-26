@@ -129,6 +129,8 @@ export interface Teleportation {
   op: Extract<GameOp, { op: 'teleport' }>;
   label: string;
   source?: EffectSource;
+  /** La case dont se comptent les arrivées, quand ce n'est pas celle du téléporté (`depuisLeLanceur`). TT 11 l.418 */
+  origine?: Pt;
 }
 
 /** Un Sort à impact différé, en donnée : le point visé, la forme de sa Zone et son lancer figé. LDB 48 l.147 ; CRB 071 l.237-239 */

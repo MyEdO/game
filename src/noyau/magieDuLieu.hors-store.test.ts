@@ -4,6 +4,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -85,6 +86,34 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     get().fenetreFermer('ecranDuLieu');
     expect(get().scene?.id).toBe('arrivee');
     expect(magieDuLieu(get(), LANCEUR)).toEqual(etatMagique(1));
+  });
+
+  describe('un phénomène à rayon (TT 11 l.444)', () => {
+    const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, rayon: 6, testMods: [] };
+    const borne: MagicEnvironment = { phenomena: [{ id: PHENOMENE.id, case: { x: 2, y: 2 } }] };
+    const ids = (c = LANCEUR) => (magieDuLieu(get(), c).phenomena ?? []).map((o) => o.id);
+    beforeEach(() => {
+      ouvrir();
+      const livre = livreDe(get().catalogue), fichier = get().catalogue['arcane-phenomena.json'];
+      banc.recomposer(catalogueDeTest({ ...livre, coeur: '4e', 'arcane-phenomena.json': { ...fichier, phenomena: [...fichier.phenomena, PHENOMENE] } as never }));
+    });
+
+    it('ne vaut, en combat, que pour le lanceur à portée de sa case', () => {
+      get().entrerDansLaScene(scene('plaine', borne));
+      const pres = combattantDeTest({ id: 'pres', pos: { x: 4, y: 2 } }), loin = combattantDeTest({ id: 'loin', pos: { x: 9, y: 9 } });
+      banc.setState({ battle: { combatants: [pres, loin], order: ['pres', 'loin'], turn: 0, round: 1, log: [], over: null } as never });
+      expect([ids(pres), ids(loin)]).toEqual([[PHENOMENE.id], []]);
+    });
+
+    it('hors combat, se mesure du groupe ; sans case, il n’est nulle part', () => {
+      get().entrerDansLaScene(scene('plaine', borne));
+      banc.setState({ partyPos: { x: 3, y: 2 } });
+      expect(ids()).toEqual([PHENOMENE.id]);
+      banc.setState({ partyPos: { x: 9, y: 9 } });
+      expect(ids()).toEqual([]);
+      get().entrerDansLaScene(scene('nue', { phenomena: [{ id: PHENOMENE.id }] }));
+      expect(ids()).toEqual([]);
+    });
   });
 
   it('une partie sauvegardée dans la scène la retrouve à la reprise', () => {

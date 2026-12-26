@@ -38,7 +38,7 @@ import {
   spellTargetSchema,
   surincantationSchema,
 } from '../grammaire/sort';
-import { spellDurationSchema } from '../grammaire/valeurs';
+import { hitLocationSchema, spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
@@ -153,6 +153,8 @@ const champs = {
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
   localisationAuChoix: z.literal(true).optional(),
+  /** TT 11 l.346 */
+  localisation: hitLocationSchema.optional(),
   /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
   cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
   impactDiffere: impactDiffereSchema.optional(),
@@ -231,6 +233,7 @@ const doc = document(
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
     voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
+    localisation: { label: 'Localisation touchée', hint: 'Celle que le projectile magique frappe toujours' },
     cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
     imparfaite: { label: 'Sort de son Incantation Imparfaite', hint: 'Joué sur le lanceur à la place d’un tirage sur la table' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
@@ -292,6 +295,8 @@ const doc = document(
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
+        const { localisation, localisationAuChoix } = v as { localisation?: unknown; localisationAuChoix?: true };
+        if (localisation && (!missile || localisationAuChoix)) ctx.addIssue({ code: 'custom', path: ['localisation'], message: 'une Localisation toujours touchée est celle d’un Projectile magique (« missile ») dont le lanceur ne la choisit pas.' });
         if (degatsContre && !missile) ctx.addIssue({ code: 'custom', path: ['degatsContre'], message: 'des Dégâts contre certaines cibles sont ceux d’un Projectile magique (« missile »).' });
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
         // HEPG 42 l.199 : la zone au lanceur se pose à un point

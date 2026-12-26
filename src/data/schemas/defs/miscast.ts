@@ -13,10 +13,12 @@ import { cleDeTableDuDomaineSchema } from './domains';
 import {
   autourDuLanceurSchema,
   dureeDeRangeeSchema,
+  conditionSchema,
   executeesDe,
   opDeContrecoupSchema,
   opsAuPecheSchema,
   refuserLaZoneSansTerme,
+  sortAuHasardSchema,
   portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
@@ -28,14 +30,16 @@ export const famille = 'entite';
 /** Les kinds que nourrit le lecteur du remplacement d'une table d'Imparfaites (`miscastTableId`). */
 const KINDS_DES_IMPARFAITES: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['regle', 'all', 'any', 'not']);
 
-/** Test imbriqué d'une rangée : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
+/** Test imbriqué d'une rangée, dû au seul lanceur qui remplit `gate` (TT 11 l.66) : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
 const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  gate: conditionSchema.optional(),
   test: testFixeSchema,
   onFail: executeesDe(opDeContrecoupSchema),
   onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(opDeContrecoupSchema), remplace: z.literal(true).optional() }), {
     dr: { label: 'DR' }, ops: { label: 'opérations' }, remplace: { label: 'remplace l’échec simple', hint: 'Vide : ses opérations s’y ajoutent' },
   }).optional(),
 }), 'difficulty'), {
+  gate: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
   test: { label: 'Test' },
   onFail: { label: 'échec' },
   onFailHard: { label: 'échec aggravé' },
@@ -53,6 +57,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   test: testImbriqueSchema.optional(),
   duree: dureeDeRangeeSchema.optional(),
   autour: autourDuLanceurSchema.optional(),
+  sortAuHasard: sortAuHasardSchema.optional(),
   relance: relanceSchema.optional(),
   /** La table du Domaine que la rangée tire ; sans elle, sa `relance` se joue. VDM 02 l.238. */
   domainTable: cleDeTableDuDomaineSchema.optional(),
@@ -72,6 +77,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   test: { label: 'Test' },
   duree: { label: 'durée des effets' },
   autour: { label: 'autour du lanceur' },
+  sortAuHasard: { label: 'Sort lancé au hasard', hint: 'Le Sort du contrecoup, sur une cible tirée dans cette aire' },
   relance: { label: 'relance' },
   domainTable: { label: 'table du domaine' },
   maison: { label: 'Arbitrage maison' },
@@ -95,7 +101,7 @@ const doc = document(
     editionExclusive: z.literal(true).optional(),
   },
   {
-    gravite: { label: 'Gravité', hint: 'La gravité dont elle est la table ; vide, elle ne se tire qu’en remplaçant une autre' },
+    gravite: { label: 'Gravité', hint: 'La gravité dont elle est la table ; vide, elle ne se tire qu’en remplaçant une autre, ou par le contrecoup d’un Domaine' },
     remplace: { label: 'Remplace', hint: 'Les tables qu’elle remplace, quand la condition est vraie au tirage' },
     aLaPlaceDe: { label: 'À la place de', hint: 'La table d’une autre édition qu’elle remplace dans la sienne' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source tire cette table' },
@@ -110,9 +116,9 @@ const doc = document(
     rangee,
     deDeTirage: true,
     variantes: ['source', 'desc', 'descRef', 'entries'],
-    // La dernière bande est ouverte où un modificateur porte le jet au-delà du dé. LDB 40 l.89 ; CRB 070 l.63, l.184, l.209
-    affinerEntree: (entree) => couvertureDeclareeDuDe<TableTiree & { gravite?: MiscastSeverity; aLaPlaceDe?: { id: string } }>(
-      file, (table) => table.gravite === 'colere' || table.aLaPlaceDe ? 'ouverte' : 'fermee', 'borne-haute',
+    // La dernière bande est ouverte où un modificateur porte le jet au-delà du dé. LDB 40 l.89 ; CRB 070 l.63, l.184, l.209 ; TT 11 l.23, l.84
+    affinerEntree: (entree) => couvertureDeclareeDuDe<TableTiree & { gravite?: MiscastSeverity; remplace?: object; aLaPlaceDe?: { id: string } }>(
+      file, (table) => table.gravite === 'colere' || table.aLaPlaceDe || (!table.gravite && !table.remplace) ? 'ouverte' : 'fermee', 'borne-haute',
     )(
       // #1695
       entree.superRefine((valeur, ctx) => {
@@ -142,19 +148,18 @@ const doc = document(
         ctx.addIssue({ code: 'custom', message: `${file} : l'id « ${id} » désigne plusieurs rangées, il en faut une seule.` });
       }
       tables.forEach((table, i) => {
-        const refuser = (champ: 'gravite' | 'remplace', message: string) => ctx.addIssue({ code: 'custom', path: [i, champ], message: `${file} › ${table.id} : ${message}` });
-        if (!table.gravite && !table.remplace) refuser('gravite', 'sans gravité ni remplacement, elle ne se tire jamais.');
+        const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [i, 'remplace'], message: `${file} › ${table.id} : ${message}` });
         for (const id of table.remplace?.tables ?? []) {
           const visee = tables.find((t) => t.id === id);
           // VDM 02 l.218-263 ; EERC 021 l.65
-          if (visee?.gravite === 'colere') refuser('remplace', 'la table de la Colère des dieux ne se remplace pas.');
+          if (visee?.gravite === 'colere') refuser('la table de la Colère des dieux ne se remplace pas.');
           for (const autre of tables.slice(i + 1)) {
             if (remplace(autre.id, id) && !remplace(autre.id, table.id) && !remplace(table.id, autre.id)) {
-              refuser('remplace', `« ${autre.id} » remplace aussi « ${id} » : l'une des deux remplace l'autre.`);
+              refuser(`« ${autre.id} » remplace aussi « ${id} » : l'une des deux remplace l'autre.`);
             }
           }
         }
-        if (atteint(table.id, table.id)) refuser('remplace', 'elle se remplace elle-même, de remplacement en remplacement.');
+        if (atteint(table.id, table.id)) refuser('elle se remplace elle-même, de remplacement en remplacement.');
       });
     }),
   },

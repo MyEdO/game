@@ -11,15 +11,20 @@
  *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.368
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
+import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant } from './types';
 import { effetsAgissants } from './suspension';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
-export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
+export function hasActiveFlag(c: { readonly activeEffects?: readonly ActiveEffect[]; readonly pos?: ActiveEffect['surPlace'] }, flag: ActiveFlag): boolean {
   return effetsAgissants(c).some((e) => e[flag]);
 }
+
+/** Les États de `c` qui agissent : aucun quand un effet les lui fait tous ignorer. Ce qu'un État donne, chiffre, blocage ou
+ *  effet, se lit ici. TT 11 l.310 */
+export const etatsQuiAgissent = (c: Combatant): NonNullable<Combatant['conditions']> => (hasActiveFlag(c, 'sansEffetDEtat') ? [] : c.conditions ?? []);
 
 /** Consomme UNE instance du drapeau (retire l'effet porteur) ; retourne son label, ou null. */
 export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null {
@@ -43,6 +48,9 @@ export function relanceGratuite(c: Combatant, competence: string | undefined, ec
     ?? valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
+
+/** La relance `r` vaut-elle pour un jet raté si `echec`, réussi sinon ? */
+export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean): boolean => !!r && (!r.apres || (r.apres === 'echec') === echec);
 
 /** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
 export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>

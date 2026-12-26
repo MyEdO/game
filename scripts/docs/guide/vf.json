@@ -970,7 +970,8 @@
     "runes-des-cadai": "Après un Round et un **Test de Savoir (Magie) Intermédiaire (+0)**, une rune est posée. Tu peux en avoir jusqu'à ton Bonus de Force Mentale. Il te faut *Lire/Écrire*, et de quoi les tracer, ou des pierres gravées.\n\nTant que tu les vois et les gardes à portée de main, chacune sert **une fois**, avec un sort de Haute Magie, à relancer : un Test de Focalisation, d'Incantation ou de Corruption, une Incantation Imparfaite, ou le jet d'épuisement magique. Si tu t'éloignes, il faut les reposer.",
     "chant-des-profondeurs": "**À chaque Round**, chacun à 20 mètres fait un **Test de Calme Complexe (−10)**, ou il est envoûté : Sans défense, il ne peut plus que marcher vers la chanteuse.",
     "simple-chanteuse": "Appelée par *Maîtresse des profondeurs*, elle ne bouge pas et n'attaque pas.",
-    "chanteuse-guidee": "Son lanceur la fait bouger, à Mouvement 6. Elle n'attaque pas."
+    "chanteuse-guidee": "Son lanceur la fait bouger, à Mouvement 6. Elle n'attaque pas.",
+    "morsure-du-crane-pourpre": "- **Qui est blessé, puis *Empoisonné*** : **Test de Calme Accessible (+20)**, ou 1 Point de Corruption.\n- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. *Empoisonné* ou non, il gagne **2d10** en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des Incantations Imparfaites de la Waaagh!."
   },
   "maneuvers": {
     "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round."
@@ -1602,7 +1603,69 @@
     "enclume-du-destin": "**+20** aux Tests étendus de Forgeage de runes faits sur elle, et aux Tests des nains à 2 mètres pour dissiper un sort par *Résistance à la Magie*. Elle seule permet de frapper une rune du Destin. Qui se tient derrière est bien à couvert.\n\nElle ne se vend pas, et ne reçoit elle-même aucune rune. Chaque forteresse, ou presque, garde la sienne.",
     "pierres-gravees-des-runes-des-cadai": "Des pierres semi-précieuses gravées des runes des dieux elfes. Elles servent à poser un cercle de *Runes des Cadai* sans rien tracer.",
     "mineraux-rares": "Ce que trouve *Divination par les pierres*. Avec eux, le Test de Savoir (Magie) pour créer un objet magique passe de Très Difficile (−30) à **Complexe (−10)**.",
-    "minerai-d-ithilmar": "Le métal des Elfes, qu'on ne trouve que sur l'Enclume de Vaul, en Caledor. Il se forge avec *Sagesse de l'acier céleste*."
+    "minerai-d-ithilmar": "Le métal des Elfes, qu'on ne trouve que sur l'Enclume de Vaul, en Caledor. Il se forge avec *Sagesse de l'acier céleste*.",
+    "baton-de-cuivre": [
+      "",
+      "Le cuivre évacue l'énergie en trop. **En main**, tu comptes comme isolé, avec −2 DR en Focalisation et en Incantation, et les peaux-vertes autour de toi n'ajoutent rien à la table des Incantations Imparfaites de la Waaagh!.",
+      null,
+      {
+        "Enc": null,
+        "Dégâts": null,
+        "Allonge": null,
+        "Qualités": null
+      }
+    ],
+    "baton-de-chaman": [
+      "",
+      "Un bâton couvert de trophées et de babioles, qui attire la Waaagh!. **Lance 1d10** pour ce bâton : c'est le nombre d'Orques qui comptent toujours comme proches de toi, pour focaliser, lancer un sort ou tirer une Incantation Imparfaite.",
+      null,
+      {
+        "Enc": null,
+        "Dégâts": null,
+        "Allonge": null,
+        "Qualités": null
+      }
+    ],
+    "pendeloques-de-chaman": [
+      "",
+      "Des os, des dents et des gris-gris. Tu peux relancer un Test d'Incantation **réussi**, pour tenter mieux. Le second jet compte.",
+      null,
+      {
+        "Enc": null
+      }
+    ],
+    "effigie-de-mork": [
+      "",
+      "Faite de bouse d'Orque séchée. Tu peux relancer un Test d'Esquive ou de Corps à corps pour te défendre. Le second jet compte, même pire.",
+      null,
+      {
+        "Enc": null
+      }
+    ],
+    "effigie-de-gork": [
+      "",
+      "Tu peux relancer un Test de Corps à corps pour attaquer. Le second jet compte, même pire.",
+      null,
+      {
+        "Enc": null
+      }
+    ],
+    "amulette-verte-luisante": [
+      "",
+      "Elle te donne *Résistance à la Magie 2*. Mais à chaque sort qui te vise, lance 1d100 : sur **01**, elle éclate, et tu subis 1d10 Blessures, sans compter l'Endurance ni l'armure, et l'État *À Terre*.",
+      null,
+      {
+        "Enc": null
+      }
+    ],
+    "champichaman": [
+      "",
+      "Un champignon poussé sur le corps d'un chaman des Gobelins de la nuit. En manger un morceau prend une Action. Pendant **2d10 Rounds**, tu focalises et tu lances comme avec **2d10 Gobelins** de plus autour de toi. Ajoute aussi ce nombre au jet de tes Incantations Imparfaites.\n\nÀ force d'en manger, on finit soi-même en champichamans.",
+      null,
+      {
+        "Enc": null
+      }
+    ]
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -1766,7 +1829,8 @@
     "drakenhund-de-sylvanie": "",
     "bleme-des-cryptes": "",
     "horreur-des-cryptes": "",
-    "kazgar-rognisson": "Un longue-barbe, gardien de la porte depuis près d'un siècle. Des Gobelins lui ont pris l'œil gauche et le pied droit ; avec une bille de jaspe et une jambe de métal, il a repris son poste dans le mois. De bonne humeur avec les visiteurs, il retient les visages et les noms. Il repère les fauteurs de troubles, les prévient à part, puis les met en cellule s'ils n'écoutent pas."
+    "kazgar-rognisson": "Un longue-barbe, gardien de la porte depuis près d'un siècle. Des Gobelins lui ont pris l'œil gauche et le pied droit ; avec une bille de jaspe et une jambe de métal, il a repris son poste dans le mois. De bonne humeur avec les visiteurs, il retient les visages et les noms. Il repère les fauteurs de troubles, les prévient à part, puis les met en cellule s'ils n'écoutent pas.",
+    "araignee-crane-pourpre": "Une petite araignée dont la morsure donne des visions. Elle rend plus forts les chamans des Gobelins des forêts."
   },
   "effectTableRows": {
     "grand-procession": [
@@ -4201,7 +4265,32 @@
     "spasme-de-mort": "Une force secoue la cible. **Si elle subit des Dégâts**, elle attaque aussitôt tous ceux qui sont à 1 mètre, avec l'arme de sa main principale. Elle frappe à sa Capacité de Combat seule, sans aide d'aucun Trait ni Talent.",
     "sangsue-de-memoire": "Ta main traverse sa tête et vole ses souvenirs. La cible fait un **Test de Calme Complexe (−10)**. Raté, **par DR d'échec**, au hasard : elle perd un Talent, ou une Compétence retombe à sa Caractéristique. Le MJ dit aussi quels pans de sa vie elle oublie.\n\nCe que tu voles s'ajoute à ce que ta Carrière te permet d'acheter à ton niveau. Un PNJ, lui, l'a tout de suite.",
     "murmures-empoisonnes": "Au choix :\n\n- **la cible** gagne un Trait de psychologie ;\n- **tous ceux à ton Bonus de Force Mentale en mètres de la cible** gagnent, tant qu'ils restent près d'elle, un Trait qui la vise, comme *Haine* ou *Peur*.\n\nOn y résiste par un **Test opposé de Calme** contre toi. Ensuite, chacun tente chaque jour, au lever du soleil, un **Test de Calme Complexe (−10)** pour s'en défaire.",
-    "cieux-asservis": "Le ciel t'obéit : chasse les nuages, appelle la grêle ou lève la tempête. Si vous jouez avec la table de la météo marine, choisis le temps et le vent que tu veux."
+    "cieux-asservis": "Le ciel t'obéit : chasse les nuages, appelle la grêle ou lève la tempête. Si vous jouez avec la table de la météo marine, choisis le temps et le vent que tu veux.",
+    "lune-de-malheur": "Une lune affreuse à face de gobelin se lève. Tes ennemis dans la zone gagnent 1 État *Exténué*, et ne peuvent plus dépenser de points de Chance pendant le sort.",
+    "prise-de-tete": "Ton regard fait bouillir la cervelle de la cible. Elle est *À Terre*, et gagne 1 État *Sonné*, plus **1 par DR** de ton Test d'Incantation.\n\nSi elle en a alors plus que son Bonus d'Endurance : **Test de Calme Accessible (+20)**, ou une Blessure Critique à la tête.",
+    "z-oeils-de-mork": "Un rayon jaillit de tes yeux et frappe toute créature vivante sur sa ligne droite. Il abîme aussi les constructions de 65 en Endurance ou moins.",
+    "coup-d-boule": [
+      "",
+      "Tu donnes un coup de tête, et une force verte frappe la cible **à la tête**. Les Dégâts passent à **+6** si elle a le Talent *Harmonisation aethyrique* ou *Seconde vue*.",
+      null,
+      {
+        "Dégâts contre": null,
+        "Localisation frappée": null
+      }
+    ],
+    "soleil-noir": "Un soleil brûlant, avec des défenses et un sale sourire. **À chaque Round**, chaque cible de la zone subit **8 + DR Dégâts**, et fait un **Test de Résistance Intermédiaire (+0)** ou gagne 1 État *En flammes*.",
+    "waaagh": "Tous les Orques, Hobgobelins et Gobelins de la zone, **alliés ou non** :\n\n- gagnent **1 Avantage**, qui ne sert qu'aux Tests de Corps à corps et de Projectiles ;\n- perdent tous leurs États *Brisé* ;\n- ont **+2 DR** en Calme et en Résistance pendant le sort.\n\n**Avec l'Avantage de groupe** : la réserve des peaux-vertes gagne autant d'Avantages qu'il y a de cibles.",
+    "main-de-gork": "Une énorme main verte ramasse **1d10 cibles** et les repose où tu veux, à portée. Elles doivent être à ton Bonus de Force Mentale en mètres les unes des autres. Qui se jette aussitôt au corps à corps gagne **1 Avantage**.\n\n**Avec l'Avantage de groupe** : la réserve des peaux-vertes gagne autant d'Avantages qu'il y a de cibles.",
+    "pied-de-gork": "Un pied gigantesque s'abat. Chacun dans la zone est *À Terre*, et subit **8 Dégâts** à une Localisation au hasard, sans compter les PA. Un **Test d'Esquive Complexe (−10)** réussi les réduit à **4**.",
+    "poings-de-gork": "Tes poings grossissent et deviennent durs comme le fer. Lâche ce que tu tiens : tu ne frappes plus qu'avec eux, comme si tu avais **55 en Corps à corps (Bagarre)**, et ils infligent **+9** Dégâts.",
+    "on-y-va": "Tu brailles, et tes alliés Orques dans la zone ont **2 Avantages de plus** à tous leurs Tests de Corps à corps. Si tu es un Hobgobelin, le sort vaut pour les Hobgobelins à la place.\n\n**Avec l'Avantage de groupe** : la réserve des peaux-vertes gagne autant d'Avantages qu'il y a de cibles.",
+    "dur-comme-l-acier": "La cible *Hait* tous ses ennemis, ignore les effets néfastes de ses États et de ses maladies, et gagne **+2 DR** à tous ses Tests d'Endurance.",
+    "pique-moi-ca": "Deux mains vertes font les poches de la cible, comme si tu avais **55 en Escamotage**. Si elles réussissent, un **Test de Perception Intermédiaire (+0)** lui permet de les voir revenir vers toi avec leur butin.",
+    "mork-te-veut": "Une grande main verte descend du ciel et pince la cible. Elle doit gagner un **Test opposé de Force** contre 80. Raté, elle prend **10 Dégâts** au corps, puis elle est lâchée de **2d10 mètres** de haut.",
+    "demangeaisons": "La cible se gratte partout : **−1 DR** à tous ses Tests, **−2 DR** si elle porte une armure de métal.",
+    "grande-rancune-verte": "La rancune des Gobelins retombe sur la zone. Pendant le sort, tout coup ou tir réussi d'un Gobelin contre un ennemi qui s'y trouve est un **Coup critique**. Si tu es un Hobgobelin, le sort vaut pour les Hobgobelins à la place.",
+    "don-du-dieu-araignee": "Tes alliés gagnent *Venin*, de Difficulté **Intermédiaire (+0)**. S'ils l'ont déjà, elle devient **Complexe (−10)**.",
+    "au-pied": "Un Squig, un loup géant, un Snotling ou une araignée de toute taille t'obéit comme un chien bien dressé."
   },
   "careers": {
     "conseiller-5e": 45,

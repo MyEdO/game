@@ -15,11 +15,11 @@ import { sujetDeLObjet } from './remedesDuCommerce';
  *  prend celui du lancement (`domaine`), sinon le premier de son porteur (VDM 12 l.46). CRB 097 l.37 ; CRB 039 l.207-215 ;
  *  LSS 42 l.50 */
 export function argumentDeLObjet(
-  item: Pick<ItemInstance, 'spec'>, fiche: Pick<TrappingData, 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,
+  item: Pick<ItemInstance, 'spec'> & Partial<Pick<ItemInstance, 'uid'>>, fiche: Pick<TrappingData, 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,
 ): ArgumentDInstance {
   const difficulte = fiche?.specsSource === 'difficulties' ? difficultySchema.safeParse(item.spec).data : sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
   const arg = item.spec ?? (fiche?.specsSource === 'arcaneDomains' && porteur ? domaine ?? domaineDuPorteur(porteur, cat) : undefined);
-  return { ...(arg !== undefined ? { arg } : {}), ...(difficulte ? { difficulte } : {}), ...domaineDesigne(fiche, arg, cat) };
+  return { ...(item.uid !== undefined ? { exemplaire: item.uid } : {}), ...(arg !== undefined ? { arg } : {}), ...(difficulte ? { difficulte } : {}), ...domaineDesigne(fiche, arg, cat) };
 }
 
 const domaineDuPorteur = (c: Combatant, cat: Catalogue): string | undefined =>

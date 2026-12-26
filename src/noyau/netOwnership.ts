@@ -19,18 +19,18 @@ import {
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import {
-  conduitParLeSiegeDuMonde,
-  batailleEntreJoueurs,
-  joueursDeLaRencontre,
-  jetSurfaced,
   nomDuSiege,
   seatOwns,
-  siegeDe,
+  jetSurfaced,
   siegeDeLaCompagnie,
-  siegeDuCombattant,
   siegeDuHeros,
   tenuParUnHumain,
   worldSeat,
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  siegeDe,
+  siegeDuCombattant,
 } from './sieges';
 import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
