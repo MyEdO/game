@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resolveMelee } from './combat';
-import type { RNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp } from './ops';
 import { jeterDOffice, relanceTenueDe } from './relanceTenue';
@@ -18,9 +17,11 @@ const porteur = (id: string, op?: Omit<Relance, 'op'>): Combatant => {
   if (op) applyOps(c, [{ op: 'relanceTenue', ...op }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
   return c;
 };
-const des = (...suite: number[]): RNG => ({ int: () => suite.shift()! });
-const jets = (attaquant: Combatant, defenseur: Combatant, attaqueDOffice: true | undefined, ...suite: number[]) => {
-  const r = resolveMelee(attaquant, defenseur, EPEE, des(...suite, 50, 50, 50), { defense: 'parade', attaqueDOffice }, CAT);
+/** Les jets d'un coup : les dés de l'attaquant, puis ceux du défenseur, chacun son premier et celui de sa relance. */
+const jets = (attaquant: Combatant, defenseur: Combatant, [attaque, relanceDAttaque]: number[], [defense, relanceDeDefense]: number[]) => {
+  const r = resolveMelee(attaquant, defenseur, EPEE, {
+    attaque, defense, ...(relanceDAttaque ? { relanceDAttaque: () => relanceDAttaque } : {}), ...(relanceDeDefense ? { relanceDeDefense: () => relanceDeDefense } : {}),
+  }, { defense: 'parade' }, CAT);
   return [r.attackerRoll, r.defenderDetail?.roll];
 };
 
@@ -33,14 +34,16 @@ describe('la relance gardée', () => {
 
   it('d’office, un échec se relance une fois ; une réussite, ou une relance de réussite, non', () => {
     const c = porteur('c', { jets: ['attaque'] }), auSucces = porteur('s', { jets: ['attaque'], surReussiteSeulement: true });
-    const compte = (qui: Combatant, success: boolean) => { let n = 0; jeterDOffice(qui, 'attaque', undefined, CAT, () => { n++; return { success } as never; }); return n; };
-    expect([compte(c, false), compte(c, true), compte(auSucces, false), compte(porteur('nu'), false)]).toEqual([2, 1, 1, 1]);
+    const lus = (qui: Combatant, success: boolean, relance: (() => number) | undefined) => { const des: number[] = []; jeterDOffice(qui, 'attaque', undefined, CAT, 1, relance, (de) => { des.push(de); return { success } as never; }); return des; };
+    const relance = () => 2;
+    expect([lus(c, false, relance), lus(c, true, relance), lus(auSucces, false, relance), lus(porteur('nu'), false, relance)]).toEqual([[1, 2], [1], [1], [1]]);
+    expect(lus(c, false, undefined), 'la fenêtre qui tient le jet offre la relance').toEqual([1]);
   });
 
   it('au corps à corps : l’attaque que nulle fenêtre ne tient, et la défense que le moteur jette', () => {
     const gork = porteur('gork', { jets: ['attaque'], competences: ['corps-a-corps'] }), mork = porteur('mork', { jets: ['defense'], competences: ['corps-a-corps'] });
-    expect(jets(gork, porteur('d'), true, 95, 5, 30)).toEqual([5, 30]);
-    expect(jets(gork, porteur('d'), undefined, 95, 30)[0]).toBe(95);
-    expect(jets(porteur('a'), mork, undefined, 30, 95, 5)).toEqual([30, 5]);
+    expect(jets(gork, porteur('d'), [95, 5], [30])).toEqual([5, 30]);
+    expect(jets(gork, porteur('d'), [95], [30])[0]).toBe(95);
+    expect(jets(porteur('a'), mork, [30], [95, 5])).toEqual([30, 5]);
   });
 });

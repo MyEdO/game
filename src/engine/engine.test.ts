@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { makeRNG } from './dice';
+import { makeRNG, d100 } from './dice';
 import { combatTestPenalty, cannotDefend, poserLEtat } from './conditions';
 import { incomingAttackLines } from './ops';
 import { parseQualityInstance } from '../data/refFormatLivre';
@@ -51,7 +51,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     def.armour.brasD = 3; // jet 44 → reverseRoll 44 → Bras droit
     const hit = (q: string[]) => {
       const atk = fighter(50, { qualities: q.map((s) => parseQualityInstance(s)!), damage: { plusBF: false, flat: 10 } });
-      return resolveMelee(atk, def, atk.weapons[0], rngOf(44), { defense: 'aucune' });
+      return resolveMelee(atk, def, atk.weapons[0], desDe(rngOf(44)), { defense: 'aucune' });
     };
     expect(hit(['Perforante']).woundsLost! - hit([]).woundsLost!).toBe(1);
   });
@@ -96,7 +96,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
   // cette arme. » Le contrat porte sur le DR DU TEST — l'opposition, l'Avantage et les Dégâts en dérivent.
   const duel = (q: string[], cc: number, defCC: number, roll: number) => {
     const atk = fighter(cc, { qualities: q.map((s) => parseQualityInstance(s)!) });
-    return resolveMelee(atk, fighter(defCC), atk.weapons[0], rngOf(roll), { defense: 'parade' });
+    return resolveMelee(atk, fighter(defCC), atk.weapons[0], desDe(rngOf(roll)), { defense: 'parade' });
   };
   it('Pointue : +1 DR au Test opposé RÉUSSI — CC 50 vs CC 50, jet 44 (témoin Imprécise au même seam)', () => {
     const base = duel([], 50, 50, 44); // DR 1 contre DR 1
@@ -114,18 +114,18 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     const def = fighter(30);
     const hit = (q: string[]) => {
       const atk = fighter(50, { qualities: q.map((s) => parseQualityInstance(s)!) });
-      return resolveMelee(atk, def, atk.weapons[0], rngOf(44), { defense: 'aucune' });
+      return resolveMelee(atk, def, atk.weapons[0], desDe(rngOf(44)), { defense: 'aucune' });
     };
     expect(hit(['Pointue']).netSL - hit([]).netSL).toBe(1);
     expect(hit(['Pointue']).woundsLost! - hit([]).woundsLost!).toBe(1);
   });
   it('Empaleuse : Critique sur un multiple de 10', () => {
     const emp = fighter(60, { qualities: [{ id: 'empaleuse' }] });
-    const r = resolveMelee(emp, fighter(30), emp.weapons[0], rngOf(20), { defense: 'aucune' });
+    const r = resolveMelee(emp, fighter(30), emp.weapons[0], desDe(rngOf(20)), { defense: 'aucune' });
     expect(r.hit).toBe(true);
     expect(r.critical).toBe(true);
     const plain = fighter(60);
-    expect(resolveMelee(plain, fighter(30), plain.weapons[0], rngOf(20), { defense: 'aucune' }).critical).toBe(false);
+    expect(resolveMelee(plain, fighter(30), plain.weapons[0], desDe(rngOf(20)), { defense: 'aucune' }).critical).toBe(false);
   });
   it('Empaleuse : un Test RATÉ sur un multiple de 10, Test opposé gagné, ne génère aucun Critique (LDB 13 l.183)', () => {
     const emp = fighter(30, { qualities: [{ id: 'empaleuse' }] });
@@ -137,8 +137,8 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     const def = fighter(30);
     const plain = fighter(40); // CC 40, jet 45 → échec
     const prec = fighter(40, { qualities: [{ id: 'precise' }] }); // +10 → cible 50, jet 45 → réussite
-    expect(resolveMelee(plain, def, plain.weapons[0], rngOf(45), { defense: 'aucune' }).hit).toBe(false);
-    expect(resolveMelee(prec, def, prec.weapons[0], rngOf(45), { defense: 'aucune' }).hit).toBe(true);
+    expect(resolveMelee(plain, def, plain.weapons[0], desDe(rngOf(45)), { defense: 'aucune' }).hit).toBe(false);
+    expect(resolveMelee(prec, def, prec.weapons[0], desDe(rngOf(45)), { defense: 'aucune' }).hit).toBe(true);
   });
 });
 
@@ -153,27 +153,27 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
   it('resolveMelee ≡ rollMeleeAttacker → rollMeleeDefender → finishMelee (Parade, même seed, même ordre RNG)', () => {
     const a = fighter(55);
     const d = fighter(45);
-    const full = resolveMelee(a, d, a.weapons[0], makeRNG(7), { defense: 'parade' });
+    const full = resolveMelee(a, d, a.weapons[0], desDe(makeRNG(7)), { defense: 'parade' });
     const rng = makeRNG(7);
-    const atk = rollMeleeAttacker(a, d, a.weapons[0], rng);
-    const def = rollMeleeDefender(d, 'parade', rng);
+    const atk = rollMeleeAttacker(a, d, a.weapons[0], d100(rng));
+    const def = rollMeleeDefender(d, 'parade', d100(rng));
     expect(finishMelee(a, d, a.weapons[0], atk, def, 'parade', {})).toEqual(full);
   });
   it('resolveMelee ≡ split (Esquive)', () => {
     const a = fighter(55);
     const d = fighter(45);
-    const full = resolveMelee(a, d, a.weapons[0], makeRNG(11), { defense: 'esquive' });
+    const full = resolveMelee(a, d, a.weapons[0], desDe(makeRNG(11)), { defense: 'esquive' });
     const rng = makeRNG(11);
-    const atk = rollMeleeAttacker(a, d, a.weapons[0], rng);
-    const def = rollMeleeDefender(d, 'esquive', rng);
+    const atk = rollMeleeAttacker(a, d, a.weapons[0], d100(rng));
+    const def = rollMeleeDefender(d, 'esquive', d100(rng));
     expect(finishMelee(a, d, a.weapons[0], atk, def, 'esquive', {})).toEqual(full);
   });
   it('le jet d’attaque est FIGÉ : même atk + def différents → même attackerRoll, defenderRoll différents', () => {
     const a = fighter(55);
     const d = fighter(45);
-    const atk = rollMeleeAttacker(a, d, a.weapons[0], makeRNG(3));
-    const def1 = rollMeleeDefender(d, 'parade', makeRNG(20));
-    const def2 = rollMeleeDefender(d, 'parade', makeRNG(99));
+    const atk = rollMeleeAttacker(a, d, a.weapons[0], d100(makeRNG(3)));
+    const def1 = rollMeleeDefender(d, 'parade', d100(makeRNG(20)));
+    const def2 = rollMeleeDefender(d, 'parade', d100(makeRNG(99)));
     const r1 = finishMelee(a, d, a.weapons[0], atk, def1, 'parade', {});
     const r2 = finishMelee(a, d, a.weapons[0], atk, def2, 'parade', {});
     expect(r1.attackerRoll).toBe(atk.roll);
@@ -215,8 +215,8 @@ describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
     const atk = mk(50);
     const open = mk(40); // Parade = CC 40
     const guard = mk(40, { defensiveStance: true }); // +20 → 60
-    expect(resolveMelee(atk, open, atk.weapons[0], rngOf(40), { defense: 'parade' }).hit).toBe(true);
-    expect(resolveMelee(atk, guard, atk.weapons[0], rngOf(40), { defense: 'parade' }).hit).toBe(false);
+    expect(resolveMelee(atk, open, atk.weapons[0], desDe(rngOf(40)), { defense: 'parade' }).hit).toBe(true);
+    expect(resolveMelee(atk, guard, atk.weapons[0], desDe(rngOf(40)), { defense: 'parade' }).hit).toBe(false);
   });
 });
 
@@ -274,8 +274,8 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   it('1 Avantage (+10) fait toucher là où 0 Avantage échoue (cible nue, même jet)', () => {
     const target = mk(30);
     // CC 40, jet 45 : sans Avantage cible=40 → échec ; +1 Avantage cible=50 → réussite.
-    const a0 = resolveMelee(mk(40, 0), target, mk(40).weapons[0], rngOf(45), { defense: 'aucune' });
-    const a1 = resolveMelee(mk(40, 1), target, mk(40).weapons[0], rngOf(45), { defense: 'aucune' });
+    const a0 = resolveMelee(mk(40, 0), target, mk(40).weapons[0], desDe(rngOf(45)), { defense: 'aucune' });
+    const a1 = resolveMelee(mk(40, 1), target, mk(40).weapons[0], desDe(rngOf(45)), { defense: 'aucune' });
     expect(a0.hit).toBe(false);
     expect(a1.hit).toBe(true);
   });
@@ -306,7 +306,7 @@ import {
 import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { deFixe } from './dice.testkit';
+import { deFixe, desDe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 
 describe('Tests & DR', () => {
@@ -414,7 +414,7 @@ describe('Résolution de mêlée', () => {
     const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
     const a = dummy('Attaquant', { 'capacite-de-combat': 60, force: 40 }, 15, sword);
     const d = dummy('Défenseur', { 'capacite-de-combat': 25, endurance: 30 }, 12, sword);
-    const res = resolveMelee(a, d, sword, rng);
+    const res = resolveMelee(a, d, sword, desDe(rng));
     expect(typeof res.hit).toBe('boolean');
     if (res.hit) {
       expect(res.woundsLost).toBeGreaterThanOrEqual(1);
@@ -497,7 +497,7 @@ describe('Coup Critique au niveau moteur (LDB 18-Traumatisme : double uniquement
     const heavy: Weapon = { label: 'Maillet', type: 'melee', damage: { plusBF: true, flat: 20 }, qualities: [] };
     const a = dummy('Brute', { 'capacite-de-combat': 90, force: 40 }, 20, heavy);
     const d = dummy('Frêle', { 'capacite-de-combat': 20, endurance: 20 }, 3, heavy); // Blessures max 3
-    const res = resolveMelee(a, d, heavy, makeRNG(1), { defense: 'aucune' });
+    const res = resolveMelee(a, d, heavy, desDe(makeRNG(1)), { defense: 'aucune' });
     expect(res.hit).toBe(true);
     expect(res.woundsLost!).toBeGreaterThan(d.wounds.max); // gros coup → overkill géré par le STORE, plus par applyHit
     // `critical` du moteur = uniquement un double réussi (l'arme n'a pas l'Atout Empaleuse).
@@ -568,20 +568,20 @@ describe('Magie — résolution de l’incantation', () => {
     // Valeur 95 → réussite quasi certaine, mais DR max ~9 < NI 20.
     const c = caster({ intelligence: 95 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const spell: SpellLike = { ...ARCANE, cn: 20 };
-    const res = resolveCasting(c, spell, makeRNG(3), undefined, undefined, undefined, undefined, {});
+    const res = resolveCasting(c, spell, d100(makeRNG(3)), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(false);
   });
   it('cohérence : lancé ⇔ réussite et DR ≥ NI', () => {
     const c = caster({ intelligence: 60 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     for (let seed = 0; seed < 20; seed++) {
-      const res = resolveCasting(c, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
+      const res = resolveCasting(c, FLECHETTE, d100(makeRNG(seed)), undefined, undefined, undefined, undefined, {});
       const success = evaluateTest(res.roll, cibleDuTest(res.target)).success;
       expect(res.cast).toBe(success && res.sl >= 0);
     }
   });
   it('une Prière réussie est lancée sans seuil de NI', () => {
     const c = caster({ sociabilite: 99 }, [{ id: 'priere', characteristic: 'sociabilite', advances: 1 }]);
-    const res = resolveCasting(c, PRIERE, makeRNG(2), undefined, undefined, undefined, undefined, {});
+    const res = resolveCasting(c, PRIERE, d100(makeRNG(2)), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(evaluateTest(res.roll, cibleDuTest(res.target)).success);
   });
 });
@@ -591,7 +591,7 @@ describe('Magie — Projectile magique', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 30 }, [], 15);
     const spell: SortNomme = { ...FLECHETTE, id: 'flechette', damage: 4 };
-    const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
+    const res = resolveMagicMissile(c, target, spell, d100(makeRNG(5)), undefined, undefined, undefined, {});
     if (res.hit) {
       expect(res.location).toBe(hitLocation(reverseRoll(res.roll)));
       expect(res.damage).toBe(4 + Math.max(0, res.sl) + 4); // +4 sort, DR, BFM 4
@@ -662,7 +662,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
       bypass: 'all',
       ignoreBE: true,
     };
-    const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
+    const res = resolveMagicMissile(c, target, spell, d100(makeRNG(5)), undefined, undefined, undefined, {});
     if (res.hit) {
       // mitigation BE+PA = 0 → toutes les Blessures passent.
       expect(res.woundsLost).toBe(res.damage);
@@ -708,7 +708,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   });
   it('un Sort est refusé sans la compétence Avancée (pas de repli sur la Caractéristique)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
-    const res = resolveCasting(c, FLECHETTE, makeRNG(1), undefined, undefined, undefined, undefined, {});
+    const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(false);
     expect(issueDuJetDIncantation(FLECHETTE, res)).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
   });
@@ -721,8 +721,8 @@ describe('Magie — compétences Avancées (gating)', () => {
     expect(sommeDesModificateursDR(castTestTalentDR(sans, { skill: { id: 'langue', spec: 'magick' } }, 'reussite'))).toBe(0);
     // même graine = même d100 : sur un jet RÉUSSI, le DR final diffère exactement du niveau du Talent
     for (let seed = 1; seed <= 6; seed++) {
-      const a = resolveCasting(sans, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
-      const b = resolveCasting(avec, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
+      const a = resolveCasting(sans, FLECHETTE, d100(makeRNG(seed)), undefined, undefined, undefined, undefined, {});
+      const b = resolveCasting(avec, FLECHETTE, d100(makeRNG(seed)), undefined, undefined, undefined, undefined, {});
       expect(b.sl).toBe(a.sl + (evaluateTest(a.roll, cibleDuTest(a.target)).success ? 2 : 0));
     }
   });
@@ -764,7 +764,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // statbloc de bestiaire : aucune Compétence
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
-    const res = resolveCasting(c, FLECHETTE, makeRNG(1), undefined, undefined, undefined, undefined, {});
+    const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
     expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).id); // le Test se fait sur Int seule
   });
 });

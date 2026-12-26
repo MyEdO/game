@@ -19,7 +19,8 @@ import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { RepriseDeCasse } from './pendings';
-import { maybeOpenDefense, openAttackCascade, applyAttackResult, jouerLApresCoup, aiCreatureFreeAttacks } from './combatFlow';
+import { openAttackCascade, applyAttackResult, jouerLApresCoup, aiCreatureFreeAttacks } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -30,6 +31,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, jouerLaMaladresse } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -52,7 +54,7 @@ type Charge = 'maladresseHeros' | 'maladresseEnnemiMJ' | 'balayage' | 'reaction'
 
 /** Le `cleave` du jet RÉEL de `resolveMelee` (LDB 85 l.362) — jamais posé à la main. */
 function balaie(attaquant: Combatant, defenseur: Combatant): boolean {
-  const reel = resolveMelee(attaquant, defenseur, attaquant.weapons[0], makeRNG(7));
+  const reel = resolveMelee(attaquant, defenseur, attaquant.weapons[0], desDe(makeRNG(7)));
   expect(reel.hit && reel.cleave, 'le jet RÉEL de `resolveMelee` touche et balaie').toBe(true);
   return !!reel.cleave;
 }
@@ -105,7 +107,7 @@ function monte(charge: Charge, susp: Suspension | null, temoin = false): void {
     ...(charge === 'balayage' ? { cleave: balaie(attaquant, defenseur) } : {}),
   } as unknown as AttackResult;
   const suite = { passe: PASSE, ...(ennemiDefend ? { enchainement: { mode: 'aucun' as const } } : {}) };
-  expect(maybeOpenDefense(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], suite), 'la fenêtre du défenseur s’ouvre').toBe(true);
+  expect(ouvrirLaDefense(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], suite), 'la fenêtre du défenseur s’ouvre').toBe(true);
   g().jetLancer('defense');
   banc.setState({ pendingDefense: {
     ...g().pendingDefense!, result: res, mode: 'parade', parryWeaponUid: parade.uid,
@@ -294,7 +296,7 @@ describe('Piétinement d’un plus grand : le balayage suit, l’Action rendue �
       const e1 = mk('e1', 'ennemi', { x: 0, y: 0 }, [arme('gr', 'Griffe')]);
       const e2 = mk('e2', 'ennemi', { x: 1, y: 1 }, [arme('gr2', 'Griffe')]);
       if (suspendu) e1.traits = [{ id: 'demoniaque', value: 9 }] as never;
-      const pietinement = resolveMelee(h, e1, freeAttackWeapon(attaqueNaturelle([], 'pietinement')!), makeRNG(SEED_PIETINEMENT), { defense: 'parade' });
+      const pietinement = resolveMelee(h, e1, freeAttackWeapon(attaqueNaturelle([], 'pietinement')!), desDe(makeRNG(SEED_PIETINEMENT)), { defense: 'parade' });
       expect(pietinement.hit && pietinement.cleave, 'le Test opposé RÉEL du Piétinement touche et balaie').toBe(true);
       const battle = {
         combatants: [h, e1, e2], order: ['h', 'e1', 'e2'], baseOrder: ['h', 'e1', 'e2'], turn: 0, round: 1, action: null,
@@ -339,7 +341,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
       const e1 = mk('e1', 'ennemi', { x: 0, y: 0 }, [arme('gr', 'Griffe')]);
       e1.traits = [{ id: 'demoniaque', value: 9 }] as never;
       const e2 = mk('e2', 'ennemi', { x: 1, y: 1 }, [arme('gr2', 'Griffe')]);
-      const pietinement = resolveMelee(h, e1, freeAttackWeapon(attaqueNaturelle([], 'pietinement')!), makeRNG(SEED_PIETINEMENT), { defense: 'parade' });
+      const pietinement = resolveMelee(h, e1, freeAttackWeapon(attaqueNaturelle([], 'pietinement')!), desDe(makeRNG(SEED_PIETINEMENT)), { defense: 'parade' });
       expect(pietinement.hit && pietinement.cleave, 'le Test opposé RÉEL du Piétinement touche et balaie').toBe(true);
       const battle = {
         combatants: [h, e1, e2], order: ['h', 'e1', 'e2'], baseOrder: ['h', 'e1', 'e2'], turn: 0, round: 1, action: null,

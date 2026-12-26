@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
 import {
   crewTestSuccess,
   facteursDuConstat,
-  resolveCrewTest,
   payChoices,
   payChoiceCostBrass,
   isFreePayChoice,
@@ -15,11 +13,8 @@ import {
 } from './crewMorale';
 import type { PorteurDeMaladies } from './disease';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { RNG } from './dice';
-import { desEnSuite } from './dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
-const seq = (values: number[]): RNG => desEnSuite(values);
 const source = { book: 'livre-de-moral-du-temoin', page: 1 };
 const JAUGE = 'moral-du-temoin';
 
@@ -93,24 +88,6 @@ describe('Choix de paie du Conseil de bord (#229) — `paies` EN DONNÉE (crew-m
     expect(isPayChoice('paie-chiche', autresPaies)).toBe(false);
     expect(payChoices(autresPaies).map((c) => c.factorId)).not.toContain('paie-chiche');
     expect(payChoiceCostBrass(288, 'paie-irreguliere', autresPaies)).toBe(216);
-  });
-});
-
-describe('resolveCrewTest — Test d’équipage (somme des DR, rôle essentiel doublé, DR plats du navire)', () => {
-  it('additionne les DR ; le rôle ESSENTIEL compte double', () => {
-    const r = resolveCrewTest(
-      [{ value: 60, jet: JET_DE_TEST, essential: true, label: 'Capitaine' }, { value: 50, jet: JET_DE_TEST, label: 'Marin' }],
-      'intermediaire', seq([20, 30]),
-    );
-    expect(r.contributions[0].counted).toBe(r.contributions[0].sl * 2); // essentiel ×2
-    expect(r.contributions[1].counted).toBe(r.contributions[1].sl);
-    expect(r.baseTotal).toBe(r.contributions[0].counted + r.contributions[1].counted);
-    expect(r.total).toBe(r.baseTotal);
-  });
-
-  it('les DR plats (`extraDR` : palier de Moral, Manque de bras…) s’ajoutent au total, jamais doublés', () => {
-    const r = resolveCrewTest([{ value: 50, jet: JET_DE_TEST, essential: true, label: 'Timonier' }], 'intermediaire', seq([30]), -3);
-    expect(r.total).toBe(r.baseTotal - 3);
   });
 });
 

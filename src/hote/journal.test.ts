@@ -35,7 +35,6 @@ import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
-import { makeRNG } from '../engine/dice';
 import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
@@ -642,7 +641,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     const cible = combattantDeTest({ id: 'c', label: 'Cible' });
     const rangees = critTableRows('aa', 'corps');
     const derniere = rangees[rangees.length - 1];
-    const aa = resolveCritique('aa', cible, 'corps', makeRNG(1), { forcedRoll: derniere.min });
+    const aa = resolveCritique('aa', cible, 'corps', { forcedRoll: derniere.min });
     expect(redigerLEntree({ sorte: 'critique', critique: aa.critique })).toBe(`Blessure critique (Corps) — ${derniere.label} — MORT !`);
   });
 
@@ -653,7 +652,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     expect(premiere.lethal, 'la première rangée du Corps n’est pas mortelle dans la donnée livrée').toBeFalsy();
     const mortelle = catalogueDeTest({ ...livre, 'criticals.json': (livre['criticals.json'] ?? []).map((d) =>
       d.id === docCorps.id ? { ...d, entries: d.entries.map((e) => (e.id === premiere.id ? { ...e, lethal: true } : e)) } : d) });
-    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', makeRNG(1), { forcedRoll: premiere.min }, mortelle);
+    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', { forcedRoll: premiere.min }, mortelle);
     expect(redigerLEntree({ sorte: 'critique', critique: tire.critique })).toBe(`Blessure critique (Corps) — ${premiere.label} — MORT !`);
   });
 

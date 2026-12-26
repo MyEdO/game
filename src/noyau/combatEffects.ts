@@ -618,8 +618,8 @@ export function entreesDe(get: Get, set: SetFn, jouer: () => readonly EntreeDuJo
  *  n'est connu que dans le `set` atomique.
  *
  *  MURAGE (#1262 B4) : la marque est REQUISE ici — un littéral d'étape monté à la main ne compile
- *  plus. Les étapes de combat se déclarent aux portes (`pushBand`/`pushChoice`/`pushMono`/
- *  `pushTableDone`/`pushDisplay`/`pushHost`), qui montent, surfacent et possèdent ; ce point d'entrée
+ *  plus. Les étapes de combat se déclarent aux portes (`pushBand`/`pushChoice`/`pushMono`/`pushTable`/
+ *  `pushDisplay`/`pushHost`), qui montent, surfacent et possèdent ; ce point d'entrée
  *  sert aux SEULES étapes déjà mintées par une fabrique tierce (bandes de `combat/triggeredTest`,
  *  révélations). */
 export function pushCombatStep(set: SetFn, step: BuiltCascadeStep | ((index: number) => BuiltCascadeStep | undefined)): void {
@@ -1696,7 +1696,7 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
  * module qui la POSSÈDE (`TablesDuJeu.clotures`, totale au type : un verbe sans applier ne compile pas).
  * La donnée voyage (sauvegarde, réseau), le code reste ici.
  *
- * JOUE une suite, dans l'ordre de la confidence — et si l'UN de ses maillons ouvre un dé ou une fenêtre de défense à son tour
+ * JOUE une suite, dans l'ordre de la confidence — et si l'UN de ses maillons ouvre un dé, une fenêtre d'attaque ou de défense à son tour
  * (l'horloge d'une fouille peut tirer un effet programmé qui fait tomber), ceux qui RESTENT partent
  * avec ce dé. Rien ne double-passe : l'étape SOURCE rend sa suite en se validant (`cascade.commitStep`,
  * au même endroit que son mémo de pli), et seuls les maillons NON ENCORE joués sont reportés.
@@ -1708,11 +1708,11 @@ export function jouerLesClotures(get: Get, set: SetFn, suite: Suite): void {
   for (let i = 0; i < suite.length; i++) {
     const c = suite[i];
     const avant = comptePorteursDeSuite(get());
-    const defense = get().pendingDefense;
+    const { pendingDefense: defense, pendingAttack: attaque } = get();
     const applier = tablesPosees().clotures[c.verbe] as ClotureApplier<Cloture['verbe']> | undefined;
     if (!applier) throw new Error(`#1508 — clôture « ${c.verbe} » sans applier (table \`clotures\`) : la suite du verbe serait perdue.`);
     applier(get, set, c);
-    if ((comptePorteursDeSuite(get()) > avant || (!defense && get().pendingDefense)) && i + 1 < suite.length) {
+    if ((comptePorteursDeSuite(get()) > avant || (!defense && get().pendingDefense) || (!attaque && get().pendingAttack)) && i + 1 < suite.length) {
       confierLaSuite(set, suite.slice(i + 1));
       return;
     }

@@ -17,6 +17,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import { attackPlan, previewAttack, firedWeapon, resolveAttack } from './combatFlow';
 import { distanceDeContact } from './monde/footprint';
 import { testScene } from '../scenes/test-fixture';
+import { jeterLeD100 } from './battleRng.testkit';
 import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -67,7 +68,7 @@ describe('portée de mêlée d’un cavalier = empreinte de la monture', () => {
   it('resolveAttack : un cavalier au contact PAR SA MONTURE résout l’attaque (≠ null → pas de cascade orpheline)', () => {
     const { hero, foe } = setup();
     // fromCharge=true (chemin de la charge montée) : sans le fix, dist cavalier 2 > Allonge 1 → null → soft-lock.
-    const r = resolveAttack(() => banc.getState(), hero, foe, firedWeapon(findTrappingById, banc.getState().scene, hero, foe, undefined, banc.getState().battle?.combatants), undefined, true);
+    const r = resolveAttack(() => banc.getState(), hero, foe, firedWeapon(findTrappingById, banc.getState().scene, hero, foe, undefined, banc.getState().battle?.combatants), jeterLeD100, undefined, true);
     expect(r).not.toBeNull();
     expect(r!.res).toBeTruthy();
   });

@@ -383,7 +383,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
-    const v = ouvrir('auto', 6, { adverses: ['gobelin', 'grand-loup'], px: 20 });
+    const v = ouvrir('auto', 21, { adverses: ['gobelin', 'grand-loup'], px: 20 });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
         avancerJusquALaMain(v.ecran, v.racine);

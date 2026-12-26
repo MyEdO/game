@@ -9,7 +9,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { MAIN_RENDUE } from './combatEffects';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -225,7 +225,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(doAttack(banc.getState, banc.setState, PASSE, enemy, heros[0])).toBe(MAIN_RENDUE);
     const vivante = banc.getState().pendingDefense!;
     const suiteAvant = JSON.parse(JSON.stringify(vivante.suite));
-    expect(() => autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie())).toThrow(/défense/i);
+    expect(() => autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie())).toThrow(/coup déjà en cours/);
     const apres = banc.getState().pendingDefense!;
     expect(apres, 'le slot porte TOUJOURS la fenêtre de la frappe précédente').toBe(vivante);
     expect(apres.suite, 'aucun balayage ne s’est accroché à la fenêtre d’autrui').toEqual(suiteAvant);
@@ -335,7 +335,8 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
       net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } });
-    return { h, e1, e2 };
+    const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    return { h: enJeu('h'), e1: enJeu('e1'), e2: enJeu('e2') };
   }
 
   it('Frénésie qui balaie : la chaîne porte la restitution, l’Action est rendue après le maillon', () => {
@@ -382,6 +383,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
       { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+    jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.attackerId, 'la chaîne est offerte au héros').toBe('h');
     expect(banc.getState().pendingCleave?.restitution, 'la chaîne emporte la restitution de la gratuite').toEqual({ prevActed: false });
@@ -405,6 +407,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
       { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+    jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.restitution, 'la restitution d’ouverture reste celle de la chaîne').toEqual({ prevActed: false });
   });

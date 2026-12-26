@@ -56,7 +56,6 @@ import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { recomputeLoadout } from '../engine/items';
 import type { TriggeredEffect } from '../engine/flowCore';
@@ -219,7 +218,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
     for (const e of doc.entries) {
       const cumul = e.escalation?.perRound?.testAuCumul;
       if (!e.test && !e.amputation && !e.escalation?.onNextCritWhileCondition && !cumul) continue;
-      const crit = resolveCritique(doc.jeu, hero(), loc, makeRNG(1), { forcedRoll: e.min ?? 1 });
+      const crit = resolveCritique(doc.jeu, hero(), loc, { forcedRoll: e.min ?? 1 });
       const differee = crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation;
       // La perte de la main au dernier doigt arme un second Test sur la plaie (CRB 038 l.144).
       const seuil = crit.traumas.flatMap((t) => noeudsTestDe(t.perRound?.testAuCumul));

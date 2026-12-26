@@ -47,7 +47,7 @@ export function ouvrirLeCombatDeSorts(
 /** Incante `s` sur `vise` au dé `de` (13 sous 85 : 7 DR), une Action rendue, avec `options` et `paliers` DR à l'échelle, et joue les étapes qui suivent. */
 export function incanterEnCombat(
   banc: Banc, s: EntreeVivante<SpellData>,
-  { vise = 'cible', de = 13, options = [], paliers, poser, choisir }: { vise?: string; de?: number; options?: string[]; paliers?: number; poser?: PoseDe; choisir?: Parameters<typeof draineEtapes>[3] } = {},
+  { vise = 'cible', de = 13, options = [], paliers, poser, choisir, jusqua }: { vise?: string; de?: number; options?: string[]; paliers?: number; poser?: PoseDe; choisir?: Parameters<typeof draineEtapes>[3]; jusqua?: string } = {},
 ) {
   const jeu = banc.getState;
   banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
@@ -63,7 +63,7 @@ export function incanterEnCombat(
     if (s.target?.kind === 'area') castCommitZone(jeu, banc.setState, pose);
     if (jeu().pendingCast && !jeu().pendingCast!.zone?.placing) jeu().jetValider('incantation');
     const enCours = () => { const p = jeu().pendingCascade; return p?.participants[p.cursor]?.kind; };
-    for (let n = 0; n < 40 && enCours() !== undefined && !(enCours() === 'incantation' && jeu().pendingCast); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
+    for (let n = 0; n < 40 && enCours() !== undefined && enCours() !== jusqua && !(enCours() === 'incantation' && jeu().pendingCast); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
   }
-  return [...vues, ...draineEtapes(jeu, 40, poser, choisir)];
+  return jusqua === undefined ? [...vues, ...draineEtapes(jeu, 40, poser, choisir)] : vues;
 }

@@ -6,6 +6,7 @@ import { seedBattleRng } from '../noyau/battleRng';
 import { emptyScene } from '../noyau/monde/scene';
 import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
 import { resolveCritique } from '../engine/critical';
+import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -29,7 +30,7 @@ describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => 
     const temoin = { ...gobelin(), id: 'h', label: 'Témoin', kind: 'heros', pos: { x: 1, y: 1 } } as Combatant;
     banc.setState({ scene: emptyScene('scene-test'), battle: { combatants: [cible, temoin], log: [] } as never });
     seedBattleRng(1);
-    const crit = resolveCritique('ldb', cible, 'brasD', desEnSuite([5], { boucle: true, borne: true }), { overkill: 0 });
+    const crit = resolveCritique('ldb', cible, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', desEnSuite([5], { boucle: true, borne: true })), overkill: 0 });
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(cible, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     journaliser(banc.getState, banc.setState, log, 'critique', { targetId: cible.id });

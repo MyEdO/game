@@ -14,7 +14,11 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { draineCascade, naitreDOffice } from './cascade.testkit';
+import {
+  draineCascade,
+  subirLaSeverite,
+  naitreDOffice,
+} from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyEffects, applyLeafOps } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
@@ -86,7 +90,7 @@ function apres(f: Famille, catalogue: ReturnType<typeof catalogueDuBanc>, restan
   const h = { ...heroDuDuel(), ...combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 0, wounds: blessuresDeBase(40, 40), ...structuredClone(f.porteur) }) } as Combatant;
   if (f.combat) combatReduit(banc, testScene(), [h], 1);
   else {
-    banc.setState({ party: [h] });
+    banc.setState({ party: [h, combattantDeTest({ id: 'a', label: 'A', kind: 'heros', wounds: blessuresDeBase(40, 40) })] });
     banc.getState().lancerLaScene(testScene());
   }
   f.avant?.(banc);
@@ -141,6 +145,7 @@ describe('la séquence qu’ouvre la Blessure critique hors combat (LDB 18 l.17)
     naitreDOffice(banc.getState);
     imposerLesD100(SOUFFLE_COUPE, 99);
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(soi(banc), { blessures: 1, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
+    if (!aiControlled) subirLaSeverite(banc.getState, SOUFFLE_COUPE);
     expect([soi(banc).critEntriesSuffered?.map((id) => findCritEntrySuffered(id)?.entry.id), !!banc.getState().pendingCascade]).toEqual([['souffle-coupe'], !aiControlled]);
   });
 });
@@ -152,7 +157,8 @@ describe('au cœur 5e, l’op `wounds` (CRB 038 l.9)', () => {
     const h = blesseDeTest(2, { id: 'h', kind: 'heros', fate: 0 });
     banc.setState({ scene: testScene(), party: [h] });
     applyOps(h, [BLESSE], { idNeuf: idsDeTest, auteurId: null, catalogue, ...(crochets ? crochetsDeBlessure(banc.getState, banc.setState) : {}) });
-    expect([h.wounds.current, critiques(h)]).toEqual([0, attendu]);
+    draineCascade(banc.getState);
+    expect([soi(banc).wounds.current, critiques(soi(banc))]).toEqual([0, attendu]);
   });
 });
 

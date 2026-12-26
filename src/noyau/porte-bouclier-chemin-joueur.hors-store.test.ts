@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { maybeOpenDefense } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -51,7 +51,7 @@ function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: strin
     battle, mode: 'battle', scene: testScene(), party: [hero], pendingDefense: null, pendingAttack: null, pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...G().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
-  expect(maybeOpenDefense(G, S, cur('a1'), cur('d1'), SWORD, { passe: PASSE, enchainement: { mode: 'aucun' } })).toBe(true);
+  expect(ouvrirLaDefense(G, S, cur('a1'), cur('d1'), SWORD, { passe: PASSE, enchainement: { mode: 'aucun' } })).toBe(true);
   G().jetRegler('defense', 'reaction', 'parade');
   G().jetRegler('defense', 'armeDeParade', 'sh1');
   G().jetRegler('defense', 'porteBouclier', 'degats');

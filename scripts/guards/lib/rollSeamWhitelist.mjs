@@ -66,7 +66,7 @@ export const WORLD_DIE_SUBTRACTED_STOCK = new Map([
 /** @type {Set<string>} */
 export const ROLL_SEAM_FILE_WHITELIST = new Set([...ROLL_SEAM_CORE, ...ROLL_SEAM_PHASE2_STOCK.keys()]);
 
-/** Racine du JEU que balaient les gardes du seam (#274) et du rng vivant (#370) :
+/** Racine du JEU que balaie la garde du seam (#274) :
  *  l'outillage hors d'elle (`scripts/**`) ne joue aucun jet de partie, il n'a pas de policy de surfaçage. */
 export const RACINE_DU_SEAM = 'src';
 
@@ -116,10 +116,7 @@ export const PENDING_JET_FABRICATION_STOCK = new Map([
  * (ils SONT le seam) ; la forme (S) « position de spec » garde son exclusion structurelle.
  * @type {Map<string, StockEntry>}
  */
-export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
-  ['src/noyau/combatFlow.ts', { n: 13, kind: 'mixte', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'defenseDOffice', 'desDuJetImpose'] }, why: 'canonique pour les confrontations déjà affichées : `resolveRanged` et `resolveMelee` de `resolveAttack`, `rollDisengageAttack`, `rollGrappleForce` de `startGrapple`, `resolveMagicMissile` et `resolveCasting` de `lancerLIncantation`, `rollMeleeAttacker` de `maybeOpenDefense`, `rollRangedAttacker`.' }],
-  ['src/noyau/combatSlice.ts', { n: 2, kind: 'canonique', why: 'canonique : la Volée en table (`resolveVolley` d\'`applyBatteryVolley`) et le Test d\'équipage d\'un navire piloté par l\'IA (`resolveCrewTestByRoles` de `tirerLaBordee`).' }],
-]);
+export const ENGINE_DELEGATED_ROLL_STOCK = new Map();
 
 /**
  * TOUT DÉ TIRÉ HORS PORTE (#1508) — fichier → { sites MESURÉS par la garde sœur, kind, justification }.
@@ -144,10 +141,7 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
  *
  * @type {Map<string, StockEntry>}
  */
-export const DES_HORS_PORTE_STOCK = new Map([
-  ['src/noyau/combatFlow.ts', { n: 17, kind: 'dette', porteurs: { '#1474': ['defenseDOffice', 'desDuJetImpose', 'lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollRangedAttacker'] } }],
-  ['src/noyau/combatSlice.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['resolveCrewTestByRoles', 'resolveVolley'] } }],
-]);
+export const DES_HORS_PORTE_STOCK = new Map();
 
 /**
  * Les familles CANONIQUES d'ouverture de jet — l'énumération que le registre publie. Chaque entrée est

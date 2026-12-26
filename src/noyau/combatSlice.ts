@@ -13,7 +13,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
-import type { FragmentDeTables } from './tablesPosees';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
@@ -51,7 +51,6 @@ import {
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type LigneDeDR, type RangRapide } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
-import { battleRng } from './battleRng';
 import {
   activeCombatant,
   ouvrirLaRecharge,
@@ -79,6 +78,7 @@ import {
   applyAttackResult,
   jouerLesTirsDeBordee,
   modificateursDeVisibiliteDuTir,
+  coupEnCours,
   openSurfacedDefense,
   manoeuvreOfferte,
   castSpell,
@@ -117,7 +117,8 @@ import {
   attackWeaponOf,
   tirImposeEnAttente,
   victimeDuCoup,
-  victimeDuTir,
+  localiserLeCritique,
+  confierLaSuiteDeLEtape,
   jouerLaManoeuvre,
   spellSightOf,
   castZoneSpell,
@@ -256,6 +257,8 @@ import { confierAuxNaissances } from './naissances';
 import {
   nePeutPasDifferer,
   jouerFlowEntier,
+  MAIN_RENDUE,
+  type SignalDeSuite,
   entityPickables,
   applyEffects,
   openSkillTest,
@@ -274,8 +277,6 @@ import { entrerParLaPoursuite, mettreAuContactDeLaProie, trancherLeCoupDeLaFuite
 import { t } from '../i18n';
 import {
   backstabWeapon,
-  coupAuJet,
-  coupAApplique,
   hydrateAttackTR,
 } from '../engine/combat';
 import {
@@ -428,8 +429,8 @@ import {
   rechargerLesAvariesDuNavire,
 } from './seaVoyageFlow';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
-import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
-import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
+import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
+import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { testerLAnimosite } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -490,7 +491,7 @@ import { etapesQuiAttendent, refusDeDepenserLaDetermination, testEtenduSansCriti
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
-import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
+import { aiDriven, controlsCombatant, decidingSeat, piloteIAAgit } from './netOwnership';
 import { agitEnHeros } from './sieges';
 import {
   batteryBlock,
@@ -558,7 +559,6 @@ import {
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
-  echangeDe,
   rederiveAttack,
   coupSansOpposition,
   perdreDesBlessuresContreDR,
@@ -872,8 +872,8 @@ function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: Fi
 }
 
 /**
- * APPLIQUE une bordée (MDG 14 l.128) — corps PARTAGÉ par le confirm JOUEUR (`jetValider('tirDeBatterie')`) ET l'auto-pilote
- * NAVIRE (`tirerLaBordee`). Chaque pièce du bord qui porte et voit la cible (`piecesQuiVoient`) a fait feu : elle se décharge (LDB 62 l.335) ; chaque
+ * APPLIQUE une bordée (MDG 14 l.128), à la clôture de son Test d'équipage (`jetValider('tirDeBatterie')`), que le siège ou
+ * l'IA (`tirerLaBordeeDeLIA`) l'ait joué. Chaque pièce du bord qui porte et voit la cible (`piecesQuiVoient`) a fait feu : elle se décharge (LDB 62 l.335) ; chaque
  * coup, touché ou raté, passe ensuite par la couture du coup (`jouerLesTirsDeBordee` → `applyAttackResult`), qui
  * le résout selon sa cible et consomme la munition. NE touche PAS au pending ni à `crewActed`. Rend `true` quand
  * un coup a suspendu la résolution (ses suivants reprennent à la fermeture de sa fenêtre).
@@ -882,7 +882,7 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
   const battle = get().battle;
   if (!battle) return false;
   const crew = (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
-  const shots = resolveVolley(ship, piecesQuiVoient(get, ship, side, target), dr, success, crew, battleRng(), { merScale: isMerScene(get().scene) }, get().catalogue);
+  const shots = resolveVolley(ship, piecesQuiVoient(get, ship, side, target), dr, success, crew, { merScale: isMerScene(get().scene) }, get().catalogue);
   for (const s of shots) { // la PIÈCE a fait feu (l.128), touchée ou non
     const poste = ship.postes?.find((pp) => pp.item.uid === s.posteUid);
     if (poste) unloadWeapon(undefined, undefined, poste);
@@ -892,7 +892,7 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
     verbe: 'lacherLaBordee', bord: side, cible: { id: target.id, nom: nomDe(target) }, pieces: shots.length,
     ...(chef ? { chef: { id: chef.id, nom: nomDe(chef) } } : {}),
   }, entiteDAction('bordee'))] });
-  return jouerLesTirsDeBordee(get, set, { passe, targetId: target.id, actedAvant: get().battle!.acted, tirs: shots.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
+  return jouerLesTirsDeBordee(get, set, { passe, targetId: target.id, actedAvant: get().battle!.acted, tirs: shots.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });
 }
 
 /**
@@ -1230,8 +1230,21 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   reprendreLaPile(get, set);
 }
 
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['victimeDuTir'] as const;
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  appliers: {
+    /** Le dé de la victime est tombé : le coup reprend à sa résolution, sur celui que sa face désigne. LDB 14 l.106, l.116 ;
+     *  CRB 036 l.203 */
+    victimeDuTir: (get, set, step) => {
+      const hasard = step.meta?.tirAuHasard;
+      if (!hasard || !step.de?.result) return;
+      const suspendu = resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]);
+      return confierLaSuiteDeLEtape(set, step, suspendu);
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     denouerLaSequence: (get, set, c) => dispatchCascadeDone(get, set, c.done),
     lancerLeCombat: (get, _set, { rencontre, onVictory, opts }) => get().lancerLeCombat(rencontre, onVictory, opts),
@@ -1248,12 +1261,13 @@ function terminerLaCascade(get: Get, set: Set): void {
 
 /** RÉSOUDRE LE COUP d'une attaque pilotée au jet FINAL (#5636) : interposition de la défense surfacée, Tir rapide,
  *  pilonnage ou coup normal. Suite de la sortie d'hôte (`sortirDeLHote`) des flux `attaque` et `defense` : ce qu'elle
- *  pousse suit immédiatement l'hôte, et elle n'avance aucun curseur. */
-function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
-  const battle = get().battle;
-  if (!battle) return;
-  const attacker = inBattleId(battle, pa.attackerId);
-  const target = inBattleId(battle, pa.targetId);
+ *  pousse suit immédiatement l'hôte, et elle n'avance aucun curseur. `victimeId` : celui que le dé d'un tir au hasard a
+ *  désigné (`victimeDuTir`). Rend `MAIN_RENDUE` quand une fenêtre ou le coup tient la main. */
+function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string): SignalDeSuite {
+  const { battle } = get();
+  // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.163-164
+  const attacker = porteurParId(get(), pa.attackerId);
+  const target = porteurParId(get(), pa.targetId);
   const wasChain = !!pa.cleave; // cette attaque faisait-elle partie d'un balayage en cours ?
   const restitutionDeChaine = wasChain ? get().pendingCleave?.restitution : undefined;
   // Arme RÉELLEMENT employée (arme naturelle d'une manœuvre de trait comprise) : primitive
@@ -1266,12 +1280,20 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
   // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
   // (LDB 14 l.106 ; AA 10 l.169) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
-  if (!attacker || !target || !portee || openSurfacedDefense(get, set, attacker, target, portee, pa)) return;
+  if (!attacker || !target || !portee) return undefined;
+  if (openSurfacedDefense(get, set, attacker, target, portee, pa)) return MAIN_RENDUE;
   target.activeEffects = avecSesAcquis(target).activeEffects; // AA 12 l.30
-  // LDB 14 l.116 ; CRB 036 l.203
-  const { res: lance, victim: designee } = victimeDuTir(get(), attacker, target, portee, pa.result, { dansLeTas: pa.dansLeTas, siege: pa.siege, defended: pa.defended, withhold: pa.withhold || battle.coupsRetenus, lieu: pa.localisationAuPalier, posee: pa });
-  const victim = designee ?? victimeDuCoup(battle, target, pa);
+  // Au jet final, défense close : la touche est à celui que le sort désigne. LDB 14 l.106, l.116 ; CRB 036 l.203
+  const porte = victimeDuCoup(get, set, attacker, target, portee, pa, victimeId);
+  if (!porte) return MAIN_RENDUE;
+  const { victime: victim, lance } = porte;
   const weapon = armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 12 l.11-16
+  // Le coup porté hors du geste d'attaque (`porterLeCoup`) : son prix est payé, et sa suite déclarée.
+  if (pa.suite) {
+    const { suite, reaction, riposte } = pa;
+    return applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { ...suite, ...(reaction ? { reaction } : {}), ...(riposte != null ? { riposte } : {}) } });
+  }
+  if (!battle) return undefined;
   if (pa.interrupt) {
     // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : le tireur n'est PAS actif (on est à pendingRoundStart). On
     // applique le tir puis on N'AVANCE PAS le tour ; on épuise son tour NORMAL — l'Action (= ce tir) et
@@ -1279,15 +1301,18 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
     // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
     // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
     payerLeTirRapide(get, set, attacker);
-    jouerFlowEntier(applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { passe: pa.passe, enchainement: { mode: 'aucun' } } }));
+    const signal = applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { passe: pa.passe, enchainement: { mode: 'aucun' } } });
     // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
     // sont no-op au dénouement de la séquence.
     set({ battle: { ...get().battle! } });
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
-    return;
+    return signal;
   }
-  if (pa.siege && pa.center) return pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
+  if (pa.siege && pa.center) {
+    pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
+    return undefined;
+  }
   const prevActed = battle.acted; // restitution de la Frénésie (LDB 21 l.33)
   const isDualMain = !!pa.dualMode && !pa.dualSecond; // main directrice d'un dual
   const isDualSecond = !!pa.dualSecond; // 2ᵉ frappe (off-hand)
@@ -1356,10 +1381,11 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
     enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
     ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
     ...(isDualSecond ? { secondeFrappe: true as const } : {}),
+    ...(pa.tirImmobile ? { tirImmobile: true as const } : {}),
     ...(pa.reaction ? { reaction: pa.reaction } : {}),
     ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 12 l.30
   };
-  jouerFlowEntier(applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite }));
+  return applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite });
 }
 
 /** Valide l'étape courante de la cascade (`advanceCascade`) et joue le dénouement de la dernière : la clôture du flux
@@ -1839,7 +1865,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const block = batteryBlock(get, ship, target);
       if (block) return void refuserGeste(get, set, block.refus);
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
-      const passe = franchirLaBordee(get, ship, target, side, (tireur, faits) => franchirLaPorte(get, set, tireur, faits, { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }));
+      // La coque que mène l'IA ne lâche pas la bordée d'un servant que son dieu ou sa Conscience retient. LDB 40 l.25-31 ; LDB 41 l.76
+      const passe = franchirLaBordee(get, ship, target, side, piloteIAAgit()
+        ? (tireur, faits) => (refuseParSonDieu(get, set, tireur, faits) ? null : franchirLaConscience(get, set, tireur, faits))
+        : (tireur, faits) => franchirLaPorte(get, set, tireur, faits, { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }));
       if (!passe) return;
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return void refuserGeste(get, set, { motif: 'bordeeSansServant', navire: nomDe(ship) }); // MDG 14 l.39
@@ -1847,47 +1876,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const extraDR = (opened.extraDR ?? 0) + sommeDesModificateursDR(modsDR);
       set({
         pendingShipBattery: { passe, shipId: ship.id, targetId: target.id, side, ...opened, ...(modsDR.length ? { modsDR, extraDR } : {}) },
-        battle: { ...battle, action: null, preview: null },
+        battle: { ...get().battle!, action: null, preview: null },
       });
       for (const part of opened.participants) if (!part.interactive) get().jetLancer('tirDeBatterie', part.id); // témoins (marins PNJ) auto-roulés
-    },
-
-    // ── AUTO-PILOTE : bordée HEADLESS (aucun pending) — l'IA de coque (couche Mer) lâche une bordée sur un navire
-    //    ennemi. Le Test d'équipage des Artilleurs se résout SANS modale (`resolveCrewTestByRoles`, équipage abstrait
-    //    l.39 : les rôles nominaux tenus arment les pièces, le Manque de bras est LA pénalité RAW) → DR partagé,
-    //    puis le MÊME corps de bordée que le joueur (`applyBatteryVolley`). Renvoie true si des pièces ont fait feu. ──
-    tirerLaBordee: (shipId: string, targetId: string): boolean => {
-      const battle = get().battle;
-      if (!battle) return false;
-      const ship = inBattleId(battle, shipId);
-      const target = inBattleId(battle, targetId);
-      if (!ship || !target || !ship.pos || !target.pos || !estNavire(ship, get().catalogue)) return false; // MDG 14 l.128
-      if (batteryBlock(get, ship, target)) return false;
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
-      // La coque ne lâche pas la bordée d'un servant que son dieu ou sa Conscience retient. LDB 40 l.25-31 ; LDB 41 l.76
-      const passe = franchirLaBordee(get, ship, target, side, (tireur, faits) => (refuseParSonDieu(get, set, tireur, faits) ? null : franchirLaConscience(get, set, tireur, faits)));
-      if (!passe) return false;
-      const navigation = navigationDuNavire(get, ship);
-      const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
-      const undercrew = shipUndercrew(get, ship, battle.combatants);
-      const circonstances = sommeDesModificateursDR(circonstancesDeLaBordee(get, ship, target));
-      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + circonstances;
-      // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) +
-      // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
-      const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
-        extraDR: undercrew.dr + extraDR,
-        drParCompetence: (id) => drDuCritiqueDeNavire(ship.critEntriesSuffered, id, get().catalogue),
-      }, get().catalogue);
-      const dr = undercrew.capSuccesMinime ? capToSuccesMinime(crewTest.total) : crewTest.total;
-      const gunners = assignments.map((a) => a.crew.id);
-      const bA = markActed(get, set); // AVANT la volée : `actedAvant` le capture, chaque reprise de coup le rend (#1852 ; #1595)
-      set({ battle: { ...bA, crewActed: withCrewActed(bA.crewActed, shipId, gunners) } }); // équipage engagé ce Round (Manque de bras / cumul, l.53)
-      const reussi = crewTestSuccess(dr, get().catalogue);
-      journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('crewTestTypes', { id: 'batterie' }, undefined, get().catalogue), dr, reussi }], 'information', { actorId: ship.id });
-      const suspendu = applyBatteryVolley(get, set, ship, target, side, dr, reussi, passe);
-      if (!suspendu) checkBattleOver(get, set);
-      bus.emit(EVT.SCENE_DIRTY);
-      return true;
     },
 
     // ── CHANSON DE MARIN (Talent, MDG 09 l.32-40) : le chanteur (équipage doté du Talent) choisit une
@@ -2476,7 +2467,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const pc = get().pendingCleave;
       const cible = ciblesDuBalayage(get()).find((t) => t.id === targetId);
       const attaquant = inBattleId(get().battle, pc?.attackerId);
-      if (!pc || !cible || !attaquant || !franchirLaPorte(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] }, { enchaine: true })) return;
+      if (!pc || coupEnCours(get()) || !cible || !attaquant || !franchirLaPorte(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] }, { enchaine: true })) return;
       set({ pendingAttack: { attackerId: pc.attackerId, targetId, location: null, result: null, cleave: true } }); // sur l'offre du coup précédent (#5636)
     },
     frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId, false),
@@ -3094,15 +3085,11 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
 export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
-  /** Un champ de `pendingAttack` posé tel quel. */
-  const attaque = <K extends 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
+  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon et la manœuvre ; `duGeste` : option fermée
+   *  au coup dont la suite est déclarée (`PendingAttack.suite`). DPG 21 l.205 */
+  const option = (champ: 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple', duGeste = false) => (on: boolean) => {
     const pa = get().pendingAttack;
-    if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
-  };
-  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon et la manœuvre. DPG 21 l.205 */
-  const option = (champ: 'withhold' | 'feinte' | 'grapple') => (on: boolean) => {
-    const pa = get().pendingAttack;
-    if (pa) set({ pendingAttack: { ...pa, [champ]: on, ...(on ? { tourbillon: false, manoeuvre: undefined } : {}) } });
+    if (pa && !(duGeste && pa.suite)) set({ pendingAttack: { ...pa, [champ]: on, ...(on && champ !== 'harpoonRopeCut' ? { tourbillon: false, manoeuvre: undefined } : {}) } });
   };
   /** Les options qu'une option exclusive (tourbillon, manœuvre) retire. DPG 21 l.205 */
   const SEULE_OPTION = { dualMode: false, withhold: false, feinte: false, grapple: false };
@@ -3131,7 +3118,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
-        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined, tourbillon: false, manoeuvre: undefined }) } });
+        if (pa && !pa.suite) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined, tourbillon: false, manoeuvre: undefined }) } });
       },
       atoutOptionnel: (id) => {
         const { pendingAttack: pa, battle, scene } = get();
@@ -3145,7 +3132,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       deuxArmes: (on) => {
         const pa = get().pendingAttack;
-        if (!pa) return;
+        if (!pa || pa.suite) return;
         // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
         const a = inBattleId(get().battle, pa.attackerId);
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
@@ -3153,7 +3140,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
         set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false, manoeuvre: undefined } : {}), weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
-      sansLaCorde: attaque('harpoonRopeCut'),
+      sansLaCorde: option('harpoonRopeCut', true),
       retenirSesCoups: option('withhold'),
       feinte: option('feinte'),
       imposerLeDe: (on) => {
@@ -3161,7 +3148,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const deImpose = on ? tirImposeEnAttente(get())?.op.de : undefined;
         if (pa) set({ pendingAttack: { ...pa, deImpose } });
       },
-      empoigner: option('grapple'),
+      empoigner: option('grapple', true),
       tourbillon: (on) => {
         const pa = get().pendingAttack;
         if (pa) set({ pendingAttack: { ...pa, tourbillon: on, ...(on ? { ...SEULE_OPTION, manoeuvre: undefined } : {}) } });
@@ -3175,25 +3162,23 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const { pendingAttack: pa, battle, catalogue: cat } = s;
         const attaquant = pa && inBattleId(battle, pa.attackerId);
         const cible = pa && inBattleId(battle, pa.targetId);
-        const pose = pa && echangeDe(pa)?.attackerDetail;
+        const pose = pa?.result?.attackerDetail;
         if (!pa?.result || !pose || !attaquant || !cible) return;
         // Le Critique qui porte à la Localisation du coup la suit. AA 12 l.13 ; DPG 34 l.437
         const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
         const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
-        set({ pendingAttack: { ...declaree, ...rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat).patch() } });
+        set({ pendingAttack: { ...declaree, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat) } });
       },
       localisationDuCritique: (loc) => {
         const s = get();
         const pa = s.pendingAttack;
-        // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
         const battle = s.battle;
         const cible = pa ? inBattleId(battle, pa.targetId) : undefined;
         const attaquant = pa ? inBattleId(battle, pa.attackerId) : undefined;
-        if (!battle || !pa || !pa.forcee || !pa.result || !cible || !attaquant) return;
-        const victime = victimeDuCoup(battle, cible, pa);
+        if (!battle || !pa || !cible || !attaquant) return;
         const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, attaquant, cible, pa, get().catalogue);
-        if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), arme, attaquant, s.catalogue).compte.relance) return;
-        set({ pendingAttack: { ...pa, result: { ...pa.result, critLocation: loc } } });
+        const localisee = localiserLeCritique(s, pa, attaquant, cible, arme, loc);
+        if (localisee) set({ pendingAttack: localisee });
       },
     },
     defense: {
@@ -3539,10 +3524,11 @@ export function sortiesDuCombat(get: Get, set: Set) {
     /** Fin du balayage : la restitution que la chaîne portait, fermée avec l'offre de frappe suivante (`fermerLEnchainement`). */
     frappeMortelle: () => {
       const { battle, pendingCleave: pc } = get();
+      if (get().pendingAttack?.suite) return;
       fermerLEnchainement(get, set, { pendingCleave: null, ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
     },
     /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.767-773 */
-    secondeFrappe: () => fermerLEnchainement(get, set, { pendingDualStrike: null }),
+    secondeFrappe: () => { if (!get().pendingAttack?.suite) fermerLEnchainement(get, set, { pendingDualStrike: null }); },
   } satisfies Partial<SortiesDeFenetre>;
 }
 
@@ -3628,9 +3614,10 @@ export function cloturesDuCombat(get: Get, set: Set) {
           // « une fois que ce coup gratuit est résolu… »).
           pushDisplay(set, { id: `flee-move-${mover.id}`, kind: 'mouvementDeFuite', actorId: mover.id, icon: 'melee/fuir', label: t('step.fuite'),
             fuite: { moverId: mover.id, foeId: foe.id, broken } });
-          return;
+          return suspended;
         }
         completeFlee(get, set, mover.id, foe.id, broken);
+        return undefined;
       });
     },
     manoeuvreDuNavire: () => {
@@ -3659,7 +3646,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!ship || !target) { set({ pendingShipBattery: null }); return; }
       const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // DR PARTAGÉ (Σ, essentiel ×2, + Manque de bras, + DR plats du navire)
       set({ pendingShipBattery: null });
-      const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue), p.passe); // corps de bordée PARTAGÉ — cf. tirerLaBordee
+      const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue), p.passe);
       const bB = get().battle!;
       set({ battle: { ...bB, action: null, preview: null, crewActed: withCrewActed(bB.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // Artilleurs engagés ce Round
       if (!suspendu) checkBattleOver(get, set);
@@ -3681,10 +3668,10 @@ export function cloturesDuCombat(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     attaque: () => {
-      const { battle, pendingAttack: pa } = get();
-      if (!battle || !pa) return;
+      const { pendingAttack: pa } = get();
+      if (!pa) return;
       const lance = garanti(pa.result ? pa : null, pa.attackerId, 'jet de l’attaque');
-      sortirDeLHote(get, set, { pendingAttack: null }, () => resoudreLeCoup(get, set, lance));
+      sortirDeLHote(get, set, { pendingAttack: null }, () => { return resoudreLeCoup(get, set, lance); });
     },
     // Sans `annuler`. LDB 13 l.123
     defense: () => {
@@ -3706,13 +3693,14 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // SURFACÉE d'une attaque PILOTÉE (#989, `openSurfacedDefense`) : le chemin d'application UNIQUE de l'attaque
       // (`resoudreLeCoup`) ; sinon le coup de la machine, que le dénouement de la séquence suit (reprise de l'IA).
       sortirDeLHote(get, set, { pendingDefense: null }, () => {
-        if (!attacker || !defender) return;
+        if (!attacker || !defender) return undefined;
         if (suite.mode === 'pilotee') {
-          resoudreLeCoup(get, set, { ...suite.pa, result: lance, defended: pd.renonce, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte });
-          return;
+          return resoudreLeCoup(get, set, { ...suite.pa, result: lance, defended: pd.renonce, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte });
         }
-        const { res, victim } = victimeDuTir(get(), attacker, defender, pd.weapon, lance, { defended: pd.renonce, withhold: pd.withhold || get().battle?.coupsRetenus });
-        jouerFlowEntier(applyAttackResult(get, set, attacker, defender, pd.weapon, res, { victime: victim, suite: { ...suite.coup, ...(reaction ? { reaction } : {}), ...riposte } }));
+        return resoudreLeCoup(get, set, {
+          attackerId: attacker.id, targetId: defender.id, location: null, weapon: pd.weapon, result: lance, defended: pd.renonce, withhold: pd.withhold, defenseEnv: pd.defenseEnv,
+          passe: suite.coup.passe, suite: suite.coup, ...(reaction ? { reaction } : {}), ...riposte,
+        });
       });
     },
     /** « Appliquer » : applique le soin (le jet est déjà figé). Coûte l'Action en combat. L'infirmerie

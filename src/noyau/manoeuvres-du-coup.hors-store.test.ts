@@ -18,7 +18,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade, victimeEnVue } from './combatFlow';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { elementsDesGestes, type Choix } from '../hote/elements';
@@ -117,7 +117,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
 
-  if (coeur === '4e') it('un tir dévié dans la mêlée garde sa victime quand l’attaquant choisit la Localisation (LDB 14 l.116)', () => {
+  if (coeur === '4e') it('un tir dévié dans la mêlée frappe la Localisation que l’attaquant choisit, quelle que soit sa victime (LDB 14 l.116)', () => {
     const banc = face(coeur, FANMARIS, 6, VISE, { engagedWith: ['c', 'd'] }, 2);
     const battle = banc.getState().battle!;
     const engages = ['c', 'd'].map((id, i) => combattant('heros', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
@@ -129,11 +129,15 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     lui(banc, 'h').aiming = VISE.aiming;
     declarer(banc);
     lancer(banc, attackerDetail!.target + 1);
-    const { victimId } = banc.getState().pendingAttack!;
-    expect(['c', 'd'], 'prémisse : le tir a dévié').toContain(victimId);
+    const hasard = () => {
+      const { pendingAttack: pa } = banc.getState();
+      const vue = victimeEnVue(banc.getState(), lui(banc, 'h'), lui(banc, 'e'), pa!.weapon!, pa!, pa!.result!);
+      return vue.eligibles ? vue.eligibles.map((c) => ({ id: c.id, ...vue.touche(c) })) : [];
+    };
+    expect(hasard().map(({ id }) => id), 'prémisse : le tir a dévié').toEqual(['c', 'd']);
     for (const lieu of ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const) {
       banc.getState().jetRegler('attaque', 'localisationAuPalier', lieu);
-      expect(banc.getState().pendingAttack).toMatchObject({ victimId, result: { hit: true, location: lieu, woundsLost: expect.any(Number) } });
+      expect(hasard()).toMatchObject(['c', 'd'].map((id) => ({ id, hit: true, location: lieu, woundsLost: expect.any(Number) })));
     }
   });
 

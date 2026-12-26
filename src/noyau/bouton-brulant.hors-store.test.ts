@@ -15,6 +15,7 @@ import { applyAttackResult, resolveAttack } from './combatFlow';
 import { PASSE } from './laissezPasser.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { jeterLeD100 } from './battleRng.testkit';
 
 const BOUTON = 'bouton-brulant';
 let banc: Banc;
@@ -37,8 +38,8 @@ describe('le Bouton Brûlant (ACE 11 l.100)', () => {
     expect(attackTestOf(h, arme, 'melee', { cat: catalogueDuProcessus() })).toMatchObject({ skill: { id: 'corps-a-corps', spec: 'bagarre' } });
     banc.setState({ battle: { combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState, mode: 'battle', scene: emptyScene('s', 10, 10), party: [h] });
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
-    let res = resolveAttack(banc.getState, h, cible(), arme)!.res;
-    for (let i = 0; i < 30 && (!res.hit || res.critical); i++) res = resolveAttack(banc.getState, h, cible(), arme)!.res;
+    let res = resolveAttack(banc.getState, h, cible(), arme, jeterLeD100)!.res;
+    for (let i = 0; i < 30 && (!res.hit || res.critical); i++) res = resolveAttack(banc.getState, h, cible(), arme, jeterLeD100)!.res;
     expect(res.hit, 'une touche sans Coup Critique').toBe(true);
     applyAttackResult(banc.getState, banc.setState, h, cible(), arme, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState);

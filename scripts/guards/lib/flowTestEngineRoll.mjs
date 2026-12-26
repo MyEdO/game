@@ -4,15 +4,15 @@ import { analyserCorpus } from './dialecte.mjs';
 // Le garde d'exclusivité du seam (`rollSeamExclusivity.mjs`, #274) exempte TOUT `src/engine/**` de
 // principe, et `docs/registre-jets.md` écrit la condition de cette exemption : « `rollSeamExcluded`
 // exempte `src/engine/**` de principe (le moteur reçoit un rng, il ne décide pas du surfaçage) — CE
-// QUI SUPPOSE QUE L'APPELANT PASSE PAR LE SEAM. » `battleRngEngineLeak.mjs` (#370) a fermé la moitié
-// APPELANT du trou (un flux `noyau/**` qui remet un rng vivant à un résolveur moteur). Ce module ferme
+// QUI SUPPOSE QUE L'APPELANT PASSE PAR LE SEAM. » `scanDesHorsPorte` (#1508) ferme la moitié
+// APPELANT du trou (un flux `noyau/**` qui fait tomber un dé dans un export du moteur). Ce module ferme
 // la moitié DONNÉE : un nœud `test` (`FlowTestNode`, `src/engine/flowCore.ts`) est la forme UNIQUE du
 // jet en donnée ; un moteur qui LIT ce nœud le REND (patron `miscast.mkTest` → `MiscastResult.testFlow`
 // → `runCombatFlow`) ou le DIFFÈRE (patron `UpkeepDeferTest`) — il ne le roule pas, sinon l'issue est
 // décidée hors de toute fenêtre de joueur (ni Chance, ni Pacte, ni Résilience).
 //
-// Socle AST partagé — MÊME parseur que `rollSeamExclusivity.mjs`
-// et `battleRngEngineLeak.mjs`, aucun second socle ; la clôture transitive du roulage reprend
+// Socle AST partagé — MÊME parseur que `rollSeamExclusivity.mjs`,
+// aucun second socle ; la clôture transitive du roulage reprend
 // l'algorithme de point fixe d'`engineRollerExports` (section (D) du registre des chemins de jet).
 //
 // CRITÈRES (deux, conjoints) — un site n'est rendu que si les deux tiennent :
@@ -29,7 +29,7 @@ import { analyserCorpus } from './dialecte.mjs';
 //
 //  (R) ROULAGE. `rollTest(` / `d100(` / `TestOutcome.seal(` appelés dans le corps, OU appel d'une
 //      fonction de `src/engine/**` qui roule (clôture transitive — s'arrêter au direct raterait le
-//      délégué, exactement comme pour `resolveCrewTestByRoles` → `resolveCrewTest`).
+//      délégué).
 //
 // DEUX FAMILLES rendues, qui meurent ensemble avec le stock :
 //  - `lecteur`  : le site de roulage lui-même, dans le corps d'une fonction qui lit le nœud ;
@@ -50,7 +50,7 @@ import { analyserCorpus } from './dialecte.mjs';
 //
 // ANGLES MORTS assumés (faux négatifs préférés au bruit — doctrine des gardes du dépôt) :
 //  - type ALIASÉ à l'import (`import type { FlowTestNode as N }`) : la comparaison est textuelle sur
-//    le nom, pas structurelle (pas de TypeChecker ici — même angle mort que `battleRngEngineLeak`) ;
+//    le nom, pas structurelle (pas de TypeChecker ici) ;
 //  - paramètre SANS annotation (type inféré) : invisible à un scan de l'AST syntaxique seul ;
 //  - import RENOMMÉ du rouleur (`import { d100 as des }`) : le motif est reconnu au nom APPELÉ ;
 //  - homonymes de fonctions entre fichiers de `src/engine/**` : le drapeau « roule » est agrégé en OU

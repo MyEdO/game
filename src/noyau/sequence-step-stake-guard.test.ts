@@ -13,7 +13,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  * sans qu'aucune liste ne soit tenue à la main.
  *
  * CE QUI LANCE : les monteurs qui produisent une ÉTAPE porteuse d'un jet (`bandStep`, `monoStep`,
- * `tableStep`, `tableStepDone`). Les autres monteurs de la famille (`choiceStep`, `quantityStep`,
+ * `tableStep`). Les autres monteurs de la famille (`choiceStep`, `quantityStep`,
  * `displayStep`) ne lancent rien — une décision, une saisie, un affichage n'ont pas d'enjeu à dire —
  * et les monteurs de RANGÉE (`rollStep`, `figurantRow`, `equipierRow`, `tavernRow`) sont des
  * CONTRIBUTEURS : l'enjeu est porté par l'ÉTAPE qui les réunit, jamais par la rangée. Cette partition
@@ -29,7 +29,7 @@ const SRC = join(process.cwd(), 'src');
 const NOYAU = join(SRC, 'noyau');
 
 /** Tous les monteurs de la famille — ceux qui LANCENT et ceux qui ne lancent pas. */
-export const MONTEURS_LANCANTS = ['bandStep', 'monoStep', 'tableStep', 'tableStepDone'] as const;
+export const MONTEURS_LANCANTS = ['bandStep', 'monoStep', 'tableStep'] as const;
 export const MONTEURS_SANS_JET = ['choiceStep', 'quantityStep', 'displayStep'] as const;
 export const MONTEURS_DE_RANGEE = ['rollStep', 'figurantRow', 'equipierRow', 'tavernRow'] as const;
 const TOUS = [...MONTEURS_LANCANTS, ...MONTEURS_SANS_JET, ...MONTEURS_DE_RANGEE] as string[];

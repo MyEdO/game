@@ -5,7 +5,8 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, drainerLesGratuites, maybeOpenDefense, resumeSuspendedAI } from './combatFlow';
+import { advanceTurn, drainerLesGratuites, resumeSuspendedAI } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { SuiteDeCoup } from './pendings';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -41,7 +42,7 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   const agi = tourDe === 'creature';
   banc.setState({ battle: { ...b, turn: b.order.indexOf(agi ? E.id : heros.id), acted: agi } });
   const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: agi }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
-  expect(maybeOpenDefense(g, banc.setState, E, heros, E.weapons[0], suite), 'la fenêtre de la gratuite d’Arme s’ouvre').toBe(true);
+  expect(ouvrirLaDefense(g, banc.setState, E, heros, E.weapons[0], suite), 'la fenêtre de la gratuite d’Arme s’ouvre').toBe(true);
   g().jetLancer('defense');
   g().jetValider('defense');
   banc.jusquA((s) => !!s.pendingDefense);
