@@ -2,7 +2,7 @@
 // paquet, que `complement/completer.ts` remet à leur place, et l'index des ids, qui répète les siens : le premier écran
 // ne les attend pas. #7810
 import { basename } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
@@ -58,7 +58,7 @@ export function complements() {
     enforce: 'pre',
     async transform(_code, id) {
       if (id !== INDEX_DES_IDS) return undefined;
-      const { IDS_PAR_ESPACE } = await import(pathToFileURL(id).href);
+      const { IDS_PAR_ESPACE } = await import('../../src/data/_ids.generated.ts');
       const cles = Object.keys(IDS_PAR_ESPACE);
       const fichier = this.emitFile({ type: 'asset', name: 'ids.json', source: JSON.stringify(Object.values(IDS_PAR_ESPACE)) });
       return {
