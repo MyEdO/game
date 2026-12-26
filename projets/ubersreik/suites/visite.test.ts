@@ -15,20 +15,40 @@ const lire = (chemin: string) => readFileSync(resolve(DEPOT, chemin), 'utf8');
 let vie: AbortController;
 let instant = 0;
 
-const HABITANT = JSON.stringify({
-  asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: [0, 1] }], nodes: [{ name: 'thigh_L', translation: [-0.126, 0.84, 0] }, { name: 'head', translation: [0, 1.5, 0] }],
-  animations: ['marche', 'repos'].map((name) => ({ name, channels: [], samplers: [] })),
-});
+function habitantArticule() {
+  const temps = Array.from({ length: 17 }, (_, i) => i / 4);
+  const rotations = (angle: number) => temps.flatMap(() => [Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)]);
+  const points = new Uint8Array(new Float32Array([...temps, ...rotations(1.14), ...rotations(0)]).buffer);
+  const nodes = [{ name: 'thigh_L', translation: [-0.126, 0.84, 0] }, { name: 'head', translation: [0, 1.5, 0] },
+    { name: 'elbow_L' }, { name: 'elbow_R' }, { name: 'ankle_L' }];
+  const count = temps.length, taille = count * 4;
+  return glb({
+    asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: nodes.map((_, i) => i) }], nodes,
+    animations: ['marche', 'repos'].map((name) => ({
+      name, samplers: [{ input: 0, output: 1 }, { input: 0, output: 2 }],
+      channels: nodes.map(({ name }, node) => ({ sampler: name.startsWith('elbow') ? 0 : 1, target: { node, path: 'rotation' } })),
+    })),
+    buffers: [{ byteLength: points.length }], bufferViews: [{ buffer: 0, byteLength: points.length }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count, type: 'SCALAR', min: [0], max: [4] },
+      ...[taille, taille * 5].map((byteOffset) => ({ bufferView: 0, componentType: 5126, count, type: 'VEC4', byteOffset })),
+    ],
+  }, points);
+}
+const HABITANT = habitantArticule();
 
 /** Une barque de trois sommets et de 4 m, proue vers +Z, et le listage qui la sert au passeur. */
 const LISTAGE = JSON.stringify({ manifestes: { barque: { categorie: 'vehicule', cle: { definition: 'barque-fluviale' }, liaison: { mode: 'rigide' }, glb: { sha256: '0' }, surfaces: [] } } });
 function barque(): Uint8Array<ArrayBuffer> {
   const points = new Uint8Array(new Float32Array([-0.6, 0, -2, 0.6, 0, -2, 0, 0.5, 2]).buffer);
-  const contenu = JSON.stringify({
+  return glb({
     asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 0 } }] }],
     accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [-0.6, 0, -2], max: [0.6, 0.5, 2] }],
     bufferViews: [{ buffer: 0, byteLength: points.length }], buffers: [{ byteLength: points.length }],
-  });
+  }, points);
+}
+function glb(donnees: object, points: Uint8Array<ArrayBuffer>) {
+  const contenu = JSON.stringify(donnees);
   const json = new TextEncoder().encode(contenu.padEnd(4 * Math.ceil(contenu.length / 4))), glb = new Uint8Array(28 + json.length + points.length);
   new Uint32Array(glb.buffer, 0, 5).set([0x46546c67, 2, glb.length, json.length, 0x4e4f534a]);
   glb.set(json, 20);
@@ -89,7 +109,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
       { nom: 'salle', regard: 'immersion', case: { x: 14, y: 8 }, lacet: 0, tangage: 0, champDeg: 50 },
     ]),
   };
-  const val = (autres: Record<string, string> = {}, adresse?: string, auPoste?: Visite['auPoste']) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse, auPoste);
+  const val = (autres: Parameters<typeof page.servir>[0] = {}, adresse?: string, auPoste?: Visite['auPoste']) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse, auPoste);
   const habitant = (etape: unknown, emploi?: EmploiEnArmes) => ({
     'ville/releve/habitants.json': JSON.stringify([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], emploi, horaires: [{ debut: 0, fin: 1440, tournee: [etape] }] }]),
     'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
@@ -141,6 +161,77 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     await vi.waitFor(() => { v.passer(1); expect(v.immersion.scene.getObjectByName('habitant')).toBeDefined(); });
     v.passer(1);
   };
+
+  it('signale une posture étrangère au catalogue à la lecture du relevé', async () => {
+    const donnees = habitant(PLACE);
+    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']);
+    await val({ ...donnees, 'ville/releve/habitants.json': JSON.stringify([{ ...fiche, posture: 'inconnue' }]) });
+    await vi.waitFor(() => expect(console.warn).toHaveBeenCalledWith('Habitants indisponibles.', new Error('Posture invalide pour odo')));
+  });
+
+  async function tourDuGarde(assis: boolean) {
+    const poste = { x: PLACE.x, z: PLACE.z, lacet: -90, poste: true };
+    const donnees = habitant({ ...poste, x: poste.x + 2 });
+    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']);
+    const siege = { ...poste, solM: 4.4, assise: { sur: 'siege', hautM: 0.55 } };
+    const tournee = [{ ...poste, x: poste.x - 3 }, assis ? siege : poste];
+    const garde = { ...fiche, id: 'garde', posture: 'attentive', horaires: [{ debut: 0, fin: 1440, tournee }] };
+    const voisine = { ...fiche, id: 'frida', horaires: [{ debut: 0, fin: 1440, tournee: [{ ...poste, x: poste.x + 3.5 }] }] };
+    const v = await val({
+      ...donnees,
+      'ville/releve/habitants.json': JSON.stringify([fiche, garde, voisine]),
+    }, 'auberge');
+    const corps = () => v.immersion.scene.getObjectsByProperty('name', 'habitant');
+    await vi.waitFor(() => { v.passer(1); expect(corps()).toHaveLength(3); });
+    v.passer(3);
+    const [attentif, detendu, detendue] = corps().sort((a, b) => a.position.x - b.position.x);
+    return { v, attentif, detendu, detendue };
+  }
+
+  it('posture debout, bras animés au repos et retour de marche sans changer les appuis', async () => {
+    const { v, attentif, detendu, detendue } = await tourDuGarde(false);
+    const ecarts = [detendu, detendue].map((personne) =>
+      personne.getObjectByName('elbow_L')!.rotation.x - personne.getObjectByName('elbow_R')!.rotation.x);
+    expect(ecarts[0] * ecarts[1], 'les deux habitants détendus fléchissent des bras opposés').toBeLessThan(0);
+    const bras = attentif.getObjectByName('elbow_L')!, coude = detendu.getObjectByName('elbow_L')!;
+    const pied = detendu.getObjectByName('ankle_L')!;
+    const autreBras = attentif.getObjectByName('elbow_R')!;
+    const flexion = bras.rotation.x, autreFlexion = autreBras.rotation.x;
+    const depart = attentif.position.x, initiale = coude.quaternion.clone(), appui = pied.quaternion.toArray();
+    expect(bras.rotation.x).toBeLessThan(coude.rotation.x - 0.5);
+    v.passer(18);
+    expect(attentif.position.x).toBeLessThan(depart - 0.3);
+    expect(bras.rotation.x).toBeGreaterThan(0.7);
+    expect(coude.quaternion.angleTo(initiale)).toBeGreaterThan(0.001);
+    expect(pied.quaternion.toArray()).toEqual(appui);
+    v.passer(22);
+    expect(attentif.position.x).toBeCloseTo(depart - 3);
+    expect(bras.rotation.x).toBeLessThan(coude.rotation.x - 0.5);
+    const decalage = Math.hypot(bras.rotation.x - flexion, autreBras.rotation.x - autreFlexion);
+    expect(decalage, 'cadence propre après les quatre secondes du cycle source').toBeGreaterThan(0.001);
+    expect(decalage, 'la marche ne remet pas la phase à zéro').toBeLessThan(0.025);
+    expect(attentif.getObjectByName('ankle_L')!.quaternion.toArray()).toEqual(appui);
+  });
+
+  it('posture attentive après avoir quitté le siège, puis assise retrouvée au retour', async () => {
+    const { v, attentif } = await tourDuGarde(true);
+    const hanche = attentif.getObjectByName('thigh_L')!, coude = attentif.getObjectByName('elbow_L')!;
+    const depart = attentif.position.clone();
+    expect(hanche.rotation.x).toBeLessThan(-1);
+    expect(depart.y).toBeGreaterThan(4);
+    v.passer(16);
+    expect(attentif.position.x).toBeLessThan(depart.x - 0.3);
+    expect(attentif.position.y).toBeLessThan(1);
+    expect(hanche.rotation.x).toBeCloseTo(0);
+    expect(coude.rotation.x).toBeGreaterThan(0.7);
+    v.passer(24);
+    expect(attentif.position.x).toBeCloseTo(depart.x - 3);
+    expect(attentif.position.y).toBeLessThan(1);
+    expect(coude.rotation.x).toBeLessThan(-0.5);
+    v.passer(110);
+    expect(attentif.position.distanceTo(depart)).toBeLessThan(0.001);
+    expect(hanche.rotation.x).toBeLessThan(-1);
+  });
 
   it('l’arrivée s’écarte de l’habitant déjà en place', async () => {
     const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }), 'auberge');

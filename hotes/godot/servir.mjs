@@ -29,7 +29,7 @@ import { lireConteneur } from './asset/glb.ts'
 import { DOSSIER_DES_TEXTURES } from './asset/dossierDeProduction.ts'
 import { ecouter, rendre, TYPES } from './statique.mjs'
 import { declarationsDeVille } from '../../scripts/web/declarationsDeVille.mjs'
-import { incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants.ts'
+import { estPostureDebout, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants.ts'
 import { estFormeDeTete } from '../../src/lib/formesDeTete.ts'
 import { hash32 } from '../../src/lib/hash.ts'
 import { doublonDeVille } from '../../src/lib/doublonsDeVille.ts'
@@ -317,11 +317,12 @@ function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
 }
 
 function modifierHabitant(fiche, saisie) {
-  const { nom, pieces, variantesPieces, coiffure, formesDeTete, horaires, repliques } = saisie
+  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, horaires, repliques } = saisie
   const texte = (s) => typeof s === 'string' && s.trim().length > 0
   const identifiant = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]+$/.test(s)
   if (saisie.modele !== fiche.modele) return 'modèle immuable'
   if (!texte(nom)) return 'nom vide'
+  if (posture !== undefined && !estPostureDebout(posture)) return 'posture debout invalide'
   if (!Array.isArray(pieces) || !pieces.length || !pieces.every(identifiant) || new Set(pieces).size !== pieces.length) return 'pièces invalides'
   const reference = (r) => identifiant(r?.id) && Object.keys(r).length === 1
   if (coiffure !== undefined && !reference(coiffure)) return 'coiffure invalide'
@@ -340,7 +341,7 @@ function modifierHabitant(fiche, saisie) {
     }
   }
   if (!isDeepStrictEqual(horaires, fiche.horaires)) return 'horaires ou étapes modifiés hors poste'
-  Object.assign(fiche, { nom, pieces, variantesPieces, coiffure, formesDeTete, repliques })
+  Object.assign(fiche, { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques })
   for (const cle of Object.keys(saisie)) {
     if (!isDeepStrictEqual(fiche[cle], saisie[cle])) return `champ immuable : ${cle}`
   }

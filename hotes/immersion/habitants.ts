@@ -9,7 +9,8 @@ import {
   pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
-import { dansLeGroupe, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants';
+import { hash32 } from '../../src/lib/hash';
+import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
@@ -26,6 +27,7 @@ export interface Habitant extends CoiffureEtPieces {
   hauteur?: number;
   palette?: Palette;
   formesDeTete?: FormesDeTete;
+  posture?: PostureDebout;
   largeurRelative?: number;
   /** La taille de la tête, en part de celle d'un adulte de même hauteur : un enfant l'a plus grosse. */
   teteRelative?: number;
@@ -338,7 +340,40 @@ function asseoir(repos: AnimationClip, sur: Assise['sur']) {
   }));
 }
 
-function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, portees: readonly Portee[], cat: Catalogue) {
+const postures = new WeakMap<AnimationClip, Partial<Record<PostureDebout | 'detendue-droite', AnimationClip>>>();
+
+function debout(repos: AnimationClip, { id, posture = POSTURE_PAR_DEFAUT }: Habitant) {
+  const variantes = postures.get(repos) ?? {};
+  postures.set(repos, variantes);
+  const attentive = posture === 'attentive';
+  const droite = !attentive && hash32(id, 'cote') >= 2 ** 31;
+  const miroir = droite ? -1 : 1;
+  const variante = droite ? 'detendue-droite' : posture;
+  return variantes[variante] ??= new AnimationClip(variante, repos.duration, repos.tracks.map((piste) => {
+    const os = piste.name.split('.')[0];
+    if (!piste.name.endsWith('.quaternion') || !/^(chest|(shoulder|elbow|wrist)_[LR])$/.test(os)) return piste;
+    const copie = piste.clone(), rotation = new Quaternion(), correction = new Quaternion(), angles = new Euler(0, 0, 0, 'YXZ');
+    const flechi = os.endsWith(droite ? '_R' : '_L'), signe = os.endsWith('_L') ? 1 : -1;
+    const coude = attentive ? -1.96 : -0.97;
+    for (const [i, temps] of piste.times.entries()) {
+      const cycle = temps * 2 * Math.PI / repos.duration + (flechi ? 0 : 1.2);
+      const souffle = Math.sin(cycle), flexion = Math.sin(cycle - 0.5);
+      if (os === 'chest') {
+        if (attentive) angles.set(0, 0.05, 0);
+        else angles.set(0.035, -0.035 * miroir, 0.025 * miroir);
+      } else if (os.startsWith('shoulder')) {
+        if (flechi) angles.set((attentive ? 0.26 : 0.23) + 0.025 * souffle, attentive ? 0.96 : signe * 0.28, attentive ? 0.05 : signe * 0.095);
+        else angles.set(0.055 + 0.025 * souffle, signe * 0.09, signe * 0.061);
+      } else if (os.startsWith('elbow')) {
+        angles.set((flechi ? coude : -0.17) + 0.045 * flexion, 0, 0);
+      } else angles.set(0.06 * flexion, attentive && flechi ? 0.65 : signe * 0.09, signe * (0.045 + 0.025 * souffle));
+      rotation.fromArray(piste.values, 4 * i).premultiply(correction.setFromEuler(angles)).toArray(copie.values, 4 * i);
+    }
+    return copie;
+  }));
+}
+
+function incarner(modele: Modele, glb: GLTF, fiche: Habitant, portees: readonly Portee[], cat: Catalogue) {
   const { hauteur = modele.hauteur, largeurRelative = 1, teteRelative = 1, palette, formesDeTete } = fiche;
   const clipMarche = AnimationClip.findByName(glb.animations, 'marche');
   const clipRepos = AnimationClip.findByName(glb.animations, 'repos');
@@ -373,9 +408,11 @@ function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, por
   }
   const mouvement = new AnimationMixer(corps);
   const marche = mouvement.clipAction(clipMarche);
-  const repos = mouvement.clipAction(clipRepos);
+  const repos = mouvement.clipAction(debout(clipRepos, fiche));
+  const phase = hash32(fiche.id, 'repos') / 2 ** 32 * clipRepos.duration;
+  repos.timeScale = 0.94 + 0.12 * hash32(fiche.id, 'cadence') / 2 ** 32;
   repos.play();
-  repos.time = phase % repos.getClip().duration;
+  repos.time = phase;
   const assis = { selle: mouvement.clipAction(asseoir(clipRepos, 'selle')), siege: mouvement.clipAction(asseoir(clipRepos, 'siege')) };
   const hanche = corps.getObjectByName('thigh_L');
   if (!hanche) throw new Error('Hanche absente du GLB de ' + modele.id);
@@ -389,6 +426,7 @@ function incarner(modele: Modele, glb: GLTF, phase: number, fiche: Habitant, por
       if (suivante !== action) {
         action.fadeOut(0.18);
         action = suivante.reset().fadeIn(0.18).play();
+        if (action === repos) repos.time = (phase + mouvement.time * repos.timeScale) % clipRepos.duration;
       }
       if (pas > 0 && dt > 0) marche.timeScale = pas * marche.getClip().duration / (modele.distanceParCycle * echelle * dt);
       mouvement.update(dt);
@@ -451,6 +489,7 @@ export function verifierHabitant(fiche: Habitant, modeles: ReadonlyMap<string, M
     const valeur = fiche[part];
     if (valeur !== undefined && (!Number.isFinite(valeur) || valeur <= 0)) throw new Error(part + ' invalide pour ' + fiche.id);
   }
+  if (fiche.posture !== undefined && !estPostureDebout(fiche.posture)) throw new Error('Posture invalide pour ' + fiche.id);
   const modele = modeles.get(fiche.modele);
   if (!modele) throw new Error('Modèle inconnu pour ' + fiche.id);
   if (fiche.formesDeTete !== undefined) {
@@ -517,9 +556,13 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
     return (p.solM !== undefined || p.assise !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
   }
-  function placer(v: Voisin, arret: number) {
+  function rejoindreEtape(v: Voisin, arret: number) {
     v.arret = arret;
-    Object.assign(v.position, v.etapes[arret]);
+    const { x, z, cap, assise, solM } = v.etapes[arret];
+    Object.assign(v.position, { x, z, cap, assise, solM });
+  }
+  function placer(v: Voisin, arret: number) {
+    rejoindreEtape(v, arret);
     v.place = true;
     v.orientation = v.position.cap;
     v.chemin = [];
@@ -550,7 +593,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     v.charge = true;
     void charge.promesse.then((glb) => {
       if (vie.signal.aborted) return;
-      v.acteur = incarner(modele, glb, v.attente, v.fiche, v.portees, cat);
+      v.acteur = incarner(modele, glb, v.fiche, v.portees, cat);
       v.acteur.corps.visible = false;
       v.acteur.corps.rotation.y = v.orientation;
       scene.add(v.acteur.corps);
@@ -700,7 +743,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     if (!v.place) placer(v, v.i % etapes.length);
     else {
       v.arret = etapes.findIndex((p) => distance(v.position, p) < 0.001);
-      if (v.arret >= 0) v.position.cap = etapes[v.arret].cap;
+      if (v.arret >= 0) rejoindreEtape(v, v.arret);
     }
   }
   const buste = new Vector3();
@@ -754,12 +797,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         } else {
           v.bloque = 0;
           pas = montant;
+          if (pas > 0) {
+            position.assise = undefined;
+            if (position.solM !== undefined) position.solM = sol(suivant.x, suivant.z, position.solM);
+          }
           Object.assign(position, suivant);
           if (longueur - montant < 0.001) {
             v.chemin.shift();
             if (!v.chemin.length) {
-              v.arret = v.but;
-              position.cap = etapes[v.arret].cap;
+              rejoindreEtape(v, v.but);
               v.attente = 8;
             }
           }

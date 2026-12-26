@@ -1,4 +1,5 @@
 import type { OperationsDuTrace } from '../../src/hote/traceDeVille';
+import { estPostureDebout, POSTURE_PAR_DEFAUT, POSTURES_DEBOUT } from '../../src/lib/tenueDesHabitants';
 import type { AdresseDeVille, Catalogue, gardeRobeDuModele, Habitant, Modele } from '../immersion/immersion';
 import { dossierDuReleve, lire } from './immersion';
 
@@ -52,6 +53,10 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
   nom.type = 'text';
   nom.dataset.nomHabitant = '';
   nom.value = fiche.nom;
+  const posture = champ(panneau, 'Posture debout', document.createElement('select'));
+  posture.dataset.posture = '';
+  const initiale = fiche.posture ?? POSTURE_PAR_DEFAUT;
+  for (const [id, libelle] of Object.entries(POSTURES_DEBOUT)) posture.add(new Option(libelle, id, false, id === initiale));
   const repliques = champ(panneau, 'Répliques (une par ligne)', document.createElement('textarea'));
   repliques.dataset.repliques = '';
   repliques.rows = 5;
@@ -92,6 +97,11 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
   function saisir() {
     const habitant = structuredClone(fiche);
     habitant.nom = nom.value.trim();
+    if (!estPostureDebout(posture.value)) throw new Error('Choisissez une posture debout.');
+    if (posture.value !== initiale) {
+      if (posture.value === POSTURE_PAR_DEFAUT) delete habitant.posture;
+      else habitant.posture = posture.value;
+    }
     habitant.repliques = repliques.value.split('\n').filter((ligne) => ligne.trim());
     if (!habitant.nom) throw new Error('Renseignez le nom.');
     if (!habitant.repliques.length) throw new Error('Renseignez au moins une réplique.');

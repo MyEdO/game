@@ -1,6 +1,14 @@
 type Portee = { cle: { champ: string; id: string; racine?: string } };
 type Modele = { groupesDePieces?: { pieces: string[]; obligatoire?: boolean }[]; formesDeTete?: string[] };
 
+export const POSTURES_DEBOUT = { detendue: 'Détendue', attentive: 'Attentive' } as const;
+export type PostureDebout = keyof typeof POSTURES_DEBOUT;
+export const POSTURE_PAR_DEFAUT: PostureDebout = 'detendue';
+
+export function estPostureDebout(valeur: unknown): valeur is PostureDebout {
+  return typeof valeur === 'string' && Object.prototype.hasOwnProperty.call(POSTURES_DEBOUT, valeur);
+}
+
 export function dansLeGroupe({ cle }: Portee, pieces: readonly string[]) {
   return cle.champ === 'piece' && (pieces.includes(cle.id) || (cle.racine !== undefined && pieces.includes(cle.racine)));
 }

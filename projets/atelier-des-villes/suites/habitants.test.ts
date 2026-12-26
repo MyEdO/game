@@ -77,6 +77,23 @@ it('signale un relevé vide sans demander les modèles ni les adresses', async (
   expect(fetch).toHaveBeenCalledWith('villes/ville-test/habitants', expect.objectContaining({ cache: 'no-cache' }));
 });
 
+it('relit la posture debout et retrouve la fiche d’origine en revenant à la posture par défaut', async () => {
+  const recu = await monter();
+  const posture = () => champ('[data-posture]');
+  expect(posture().value).toBe('detendue');
+  expect([...posture().querySelectorAll('option')].map((o) => o.text)).toEqual(['Détendue', 'Attentive']);
+  posture().value = 'attentive';
+  enregistrer();
+  await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
+  expect(recu).toHaveBeenLastCalledWith({ empreinte: 17, habitant: { ...original, posture: 'attentive' } });
+  expect(posture().value).toBe('attentive');
+  posture().value = 'detendue';
+  enregistrer();
+  await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
+  expect(recu).toHaveBeenLastCalledWith({ empreinte: 18, habitant: original });
+  expect(posture().value).toBe('detendue');
+});
+
 it('relit la fiche écrite sous empreinte, garde les adresses et les propriétés de chaque poste', async () => {
   const recu = await monter();
   expect(document.body.textContent).toContain('6 h 00 – 10 h 00');
