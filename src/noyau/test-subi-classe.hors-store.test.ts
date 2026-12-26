@@ -307,6 +307,8 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
   const { opsCtx, poses } = preparerPorte(n);
   // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
   if (n.node.test.crewTestType) return { jouee: false, poses };
+  // Le geste qui vise un adversaire ne s'offre qu'au combat (`ciblesDuGesteOffert`) : hors de la classe (`objets-changes-par-un-sort.hors-store.test.ts`).
+  if ([...descenteVers(n)].some(({ o }) => (o as Partial<Extract<GameOp, { op: 'gesteOffert' }>>).viseUnAdversaire)) return { jouee: false, poses };
   // Le Test que l'auteur d'une manœuvre jette, et ce qui s'y tient, se jouent en combat : hors de la classe (`combat/danse-de-l-epee.hors-store.test.ts`).
   if ([...descenteVers(n)].some(({ o }) => (o as Partial<Noeud['node']>).test?.jeteur) || n.node.test.jeteur) return { jouee: false, poses };
   const sujet = get().party[2];
@@ -350,13 +352,17 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       return { jouee: true, poses };
     }
     case 'gesteOffert': {
-      // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué.
-      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: n.node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
+      // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué ; celui d'une zone ou d'une aura, au nom
+      // de qui la tient, à la porte du lancer.
+      const tenu = [...descenteVers(n)].some(({ o }) => ['zone', 'aura'].includes((o as { op?: string }).op ?? ''));
+      const node = tenu && branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
       const porteur = get().party[2];
       const [porte] = gestesDesEffets(porteur);
       if (!porte) throw new Error('porte `gesteOffert` sans geste porté : l’entité porteuse manque au nœud');
-      lancerLeGesteOffert(get, set, porteur, porte, undefined);
+      lancerLeGesteOffert(get, set, porteur, tenu ? { ...porte, de: porteur.id } : porte, undefined);
+      if (tenu) imposerLIssue(issue);
       return { jouee: true, poses };
     }
     case 'scene': {

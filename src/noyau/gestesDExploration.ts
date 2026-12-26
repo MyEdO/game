@@ -21,6 +21,7 @@ import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
+import { cleDuDeclencheur } from './monde/scene';
 import { computeStateVisible } from './visionState';
 import { flowEffects } from '../engine/flowCore';
 import { t } from '../i18n';
@@ -131,7 +132,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {
-    if (s.flags[`__trigger_${trig.id}`]) continue;
+    if (s.flags[cleDuDeclencheur(trig.id)]) continue;
     const sortie = flowEffects(trig.flow).find(estTransition);
     if (!sortie) continue;
     const marche = marcheVers(s, chemins, { x: trig.rect.x, y: trig.rect.y, z: trig.rect.z ?? 0 });

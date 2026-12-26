@@ -312,6 +312,7 @@ import {
   resolveQualities,
   severiteDesCritiquesDe,
   type ResolvedQuality,
+  encDeLObjet,
   lignesDuTestALObjet,
 } from '../engine/qualities/dispatch';
 import {
@@ -1274,6 +1275,7 @@ import { estDeFeu, typesDeLArme, typesDuSort } from '../engine/typesDeDegats';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
 import { jouerSurChacun, risquerLeLieu } from './integrite';
+import { emmenerLesBetesDeCharge } from './lienDeLaBete';
 import { courirDansLeNoir } from './tenebres';
 import { effectiveSize } from '../engine/size';
 import { offrirLaPoursuite, passerLOccasion, poursuivreLesFuyards } from './poursuiteDuCombat';
@@ -5934,10 +5936,10 @@ const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attack
   coupBas: infligerLeCoupBas,
 };
 
-/** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), la pose permanente `neuve` en plus, et y repose les corps dont
+/** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), les poses permanentes `neuves` en plus, et y repose les corps dont
  *  le sol change ; ceux des zones `finies` le perdent (`subirLaPerteDuSol`), celui qu'une illusion réservait à ses dupes compris, et leurs
  *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
-function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuve?: SolPose): void {
+function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
   if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), cat);
   if (!scene) return;
@@ -5947,7 +5949,7 @@ function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], n
     subirLaPerteDuSol(get, set, poserLesSols(scene, [...(scene.solsPoses?.poses ?? []), solPose(z.sol, z.tiles)]), portes.map((c) => ({ c, pos: { ...c.pos! } })));
   }
   const accordee = solsDesZones(scene, zonesEnJeu({ battle, scene }));
-  const apres = neuve ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), neuve]) : accordee;
+  const apres = neuves.length ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), ...neuves]) : accordee;
   if (apres === scene) return;
   set({ scene: apres });
   const corps = (battle?.combatants ?? []).flatMap((c) => (c.pos && !isStructure(c) ? [{ c, pos: { ...c.pos } }] : []));
@@ -8720,22 +8722,27 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 
 // (Le sommeil de groupe vit dans noyau/restFlow — `sleepParty`, source unique de la nuit.)
 
-/** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire ou un décor (`SpellTarget`) ; aucun autre Sort ne la
- *  refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 */
-export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target'>, cible: Combatant): RaisonDuRefus | null {
+/** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire, un décor ou des cibles à filtre (`SpellTarget`), que
+ *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 ; VDM 10 l.413-415 */
+export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target' | 'surincantation'>, cible: Combatant): RaisonDuRefus | null {
   const { target } = spell;
   if (target?.kind === 'bete') {
     return autresDuLien(s, lanceur, (p) => p.uid === cible.id).some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)))
       ? null : { motif: 'cibleHorsDesBetes', sort: { id: spell.id } };
   }
-  if (target?.kind !== 'navire' && target?.kind !== 'decor') return null;
+  if (target?.kind !== 'navire' && target?.kind !== 'decor' && !(target?.kind === 'count' && target.affects)) return null;
   const cat = catalogueDu(s);
   if (target.kind === 'decor') {
     const objet = target.quoi.includes('objet'), porte = target.quoi.includes('porte');
-    if ((objet && decorDeLaScene(s.scene, cible.id)) || (porte && s.scene && fermetureDe(s.scene, cible.id, cat))) return null;
-    if (target.quoi.every((q) => q === 'objet' || q === 'porte')) return { motif: objet ? 'sansObjetVise' : 'sansPorteVisee', sort: { id: spell.id } };
+    const decor = objet ? decorDeLaScene(s.scene, cible.id) : undefined;
+    if ((decor && (!target.vegetal || entreeDe('props', decor.decor?.id, cat)?.vegetal)) || (porte && s.scene && fermetureDe(s.scene, cible.id, cat))) return null;
+    if (!target.quoi.includes('structure') && !target.quoi.includes('batiment')) return { motif: objet ? 'sansObjetVise' : 'sansPorteVisee', sort: { id: spell.id } };
   }
   const ctx = combatConditionCtx(cible, { caster: lanceur, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => ({ ...s, catalogue: cat })));
+  if (target.kind === 'count') {
+    const filtres = [target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).flatMap((o) => o.sort?.target ?? []))].map((c) => filtreDeCiblesDuSort(c));
+    return !target.affects || filtres.some((f) => !f || evalCondition(f, ctx, cat)) ? null : { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: target.affects };
+  }
   const nature = { kind: target.kind === 'decor' ? 'structure' : 'navire', who: 'target' } as const;
   const fermee = [nature, ...(target.kind === 'navire' && target.affects ? [target.affects] : [])].find((c) => !evalCondition(c, ctx, cat));
   return fermee ? { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: fermee } : null;
@@ -9550,7 +9557,7 @@ function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADeplacer, 
   });
   set({ battle: { ...battle, zones: battle.zones?.map((z) => {
     const mue = mues.find((m) => m.z === z);
-    return mue ? { ...z, tiles: mue.tiles, ...(typeof z.lumiere === 'object' ? { lumiere: { ...z.lumiere, centre: mue.centre } } : {}) } : z;
+    return mue ? { ...z, tiles: mue.tiles, ...(z.solAVenir ? { solAVenir: { ...z.solAVenir, tenus: 0 } } : {}), ...(typeof z.lumiere === 'object' ? { lumiere: { ...z.lumiere, centre: mue.centre } } : {}) } : z;
   }) } });
   for (const { z, centre, tiles } of mues) bus.emit(EVT.ANIM_AOE, { de: deplacee.casterId, centre: { ...centre }, tiles, sort: deplacee.spellId, ...(z.rendu ? { rendu: z.rendu.id } : {}) });
   bus.emit(EVT.SCENE_DIRTY);
@@ -10610,9 +10617,9 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
   };
 }
 
-/** Un lancement sans pose de Zone ne reçoit que l'option de ciblage par défaut. */
+/** Un lancement sans pose de Zone ne reçoit que l'option de ciblage par défaut, et le filtre de ses cibles désignées. */
 function filtreHorsPoseDuSort(spell: SortJoue) {
-  return choixDeCiblesDuSort(spell.target).length ? filtreDeCiblesDuSort(spell.target) : undefined;
+  return spell.target?.kind === 'count' || choixDeCiblesDuSort(spell.target).length ? filtreDeCiblesDuSort(spell.target) : undefined;
 }
 
 /** Joue le Sort `lu` lancé au DR `sl` par `caster` sur `target`, sans option, le dé de sa durée tombé (`deDeDuree`) : le
@@ -11496,7 +11503,7 @@ export function applyCast(
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     // Le Sort qui n'a touché personne n'a pas d'effet. LDB 46 l.105 ; CRB 070 l.35
-    if (aUnePasseDuLanceur(spell.effects) && !(targets.length && targets.every((t) => contactManque(contactDe(t))))) {
+    if (aUnePasseDuLanceur(spell.effects) && !(targets.length && targets.every((t) => contactManque(contactDe(t)) || decorTropGrand(get(), caster, spell, res.sl, t)))) {
       const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: extras?.opposedOutcome?.[t.id]?.resisted }).atteint);
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), { ...ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
@@ -11582,9 +11589,12 @@ const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: P
 };
 
 /** Le décor `cible` dépasse-t-il la taille que `spell`, lancé à `sl` par `caster`, sait saisir ? CRB 070 l.537 */
-const decorTropGrand = ({ scene, catalogue: cat }: Jeu & CatalogueDeLaPartie, caster: Combatant, { target }: SortJoue, sl: number, cible: Combatant): boolean =>
-  target?.kind === 'decor' && target.tailleMax !== undefined && !!scene && !!decorDeLaScene(scene, cible.id)
-    && plusGrandeDimensionM(scene, cible.id, cat) > valeurAuDR(target.tailleMax, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat);
+const decorTropGrand = ({ scene, objetsAuSol, catalogue: cat }: Jeu & CatalogueDeLaPartie, caster: Combatant, { target }: SortJoue, sl: number, cible: Combatant): boolean => {
+  if (target?.kind !== 'decor' || target.tailleMax === undefined || !scene || !decorDeLaScene(scene, cible.id)) return false;
+  const lot = target.encMax !== undefined ? objetsAuSol[cible.id] : undefined;
+  const mesure = lot ? lot.reduce((n, i) => n + encDeLObjet(i, cat), 0) : plusGrandeDimensionM(scene, cible.id, cat);
+  return mesure > valeurAuDR(lot && target.encMax !== undefined ? target.encMax : target.tailleMax, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat);
+};
 
 /** Le reste du bâtiment que tient la structure `visee` d'un Sort qui vise un bâtiment : les murs et portes du corps d'architecture
  *  (`bodyFootCellsByZ`) dont elle est, bâtis ou nus, et ceux qui s'y trouvent. Lustria 53 l.151 */
@@ -11786,7 +11796,7 @@ function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZo
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
   if (battle) battle.zones = sansLesVapeursChassees([...zonesEnJeu({ battle }), zone]);
   else ecrireLesZones(get, set, sansLesVapeursChassees([...zonesEnJeu(get()), ...zoneHorsCombat(zone, get().gameTime)]));
-  accorderLesSols(get, set, undefined, pz.sol?.permanent ? solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles) : undefined);
+  accorderLesSols(get, set, undefined, pz.sol?.permanent && pz.sol.apresRounds === undefined ? [solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles)] : []);
   logLines.push(entreeDeZone(zone, 'posee', get().gameTime));
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles, ...(source?.kind === 'sort' ? { sort: source.id, ...(zone.domainId ? { domaine: zone.domainId.id } : {}) } : {}), ...(pz.rendu ? { rendu: pz.rendu.id } : {}) });
 }
@@ -11832,7 +11842,7 @@ function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }:
 
 /** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
 const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: DimensionAuDR }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
-  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
+  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: sol.sur } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
 });
 
 /** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.416 */
@@ -11850,6 +11860,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
     label, tiles, duration: dureeDeLOp(get, caster, pz, duration), casterId: caster.id,
     ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
     ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
+    ...(pz.sol?.apresRounds === undefined ? {} : { solAVenir: { sol: solDeLOp(pz.sol, caster, drs, get().catalogue), apresRounds: pz.sol.apresRounds, tenus: 0 } }),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
     ...(pz.duLanceur ? { duLanceur: pz.duLanceur, drDOption: drs.drDOption ?? 0 } : {}),
     ...(location ? { location } : {}),
@@ -12243,20 +12254,34 @@ function pousserLeDecor(get: Get, set: SetFn, corps: Combatant, r: ReturnType<ty
   return { parcourus: distanceEntre(echelleDe(scene), corps.pos, dest) * sceneMetresPerTile(scene), heurte: arret < 0 ? r.heurte : 'obstacle' };
 }
 
+/** Le plus fort (`par`) des adversaires de `caster` en état d'agir au contact du décor `corps`. LDB 47 l.400 ; CRB 070 l.541 */
+const quiRetientLeDecor = (battle: BattleState, scene: Scene, corps: Combatant, caster: Combatant, par: keyof Combatant['characteristics'], cat: Catalogue): Combatant | undefined =>
+  battle.combatants.filter((c) => campOf(c) !== campOf(caster) && !isInanimate(c) && !isOutOfAction(c, cat) && auContact(scene, corps, c, cat))
+    .sort((a, b) => effectiveChar(b, par, cat) - effectiveChar(a, par, cat))[0];
+
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
  *  traînée vers lui, ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors combat, seul un décor glisse, qu'arrêtent le
  *  groupe et les personnes de la scène ; porté par la scène (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 */
 export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
   return {
     onPoussee: (op, metres, cible, ctx) => {
-      reveillerAuContact(get, set, cible);
+      if (!op.decor) reveillerAuContact(get, set, cible);
       const battle = get().battle;
       const scene = get().scene;
       const immobile = { parcourus: 0, heurte: null };
-      const corps = (battle && corpsQuiRecule(battle.combatants, cible)) ?? decorVise(scene, cible.id, get().catalogue);
+      const corps = (battle && !op.decor && corpsQuiRecule(battle.combatants, cible)) || decorVise(scene, op.decor ?? cible.id, get().catalogue);
       const decor = !!corps && !inBattleId(battle, corps.id);
       if (!scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
-      const auteur = ctx.caster && caseOuSeTient(get(), ctx.caster);
+      const { retenuPar, ...librement } = op, { caster } = ctx;
+      const tenant = decor && retenuPar && caster && battle ? quiRetientLeDecor(battle, scene, corps, caster, retenuPar, get().catalogue) : undefined;
+      if (tenant && caster && retenuPar) {
+        runCombatFlow({ get, set, target: tenant, caster, label: ctx.label ?? nomDe(corps), opsCtx: ctx }, {
+          kind: 'test', test: { characteristic: retenuPar, difficulty: 'intermediaire', menace: 'magie', opposed: { attacker: 'force-mentale' } },
+          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, meters: metres, perSL: undefined, decor: corps.id }] } },
+        });
+        return immobile;
+      }
+      const auteur = caster && caseOuSeTient(get(), caster);
       const sens = op.direction === 'versLePlusProche' ? battle && sensDuPlusProche(battle, scene, corps, get().catalogue)
         : op.direction === 'lanceur' ? auteur && sensDepuis(corps.pos, auteur)
         : op.direction && op.direction !== 'auChoix' && op.direction !== 'auHasard' ? DIR8_DELTA[op.direction]
@@ -13215,7 +13240,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const c = inBattleId(battle, uid), fuite = c && enFuite(c);
     if (fuite) endLines.push(...detruireLaPossession(get, set, uid, fuite.source ? { entite: fuite.source } : { libelle: dataLabel(fuite.label) }));
   }
-  endLines.push(...sortieDuReport);
+  const { emmenees, applique: emmenes } = emmenerLesBetesDeCharge(get, set, battle.combatants.filter((x) => !isOutOfAction(x, cat)));
+  endLines.push(...sortieDuReport, ...emmenes);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
   // son état de fin de combat est écrit sur `CampaignVessel.wounds` (SOURCE
@@ -13231,11 +13257,11 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
   }
   // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
-  // Combatant.id === SceneEntity.id) et hors d'action, ou en fuite, quitte la scène, un navire seulement s'il a sombré : pris ou
+  // Combatant.id === SceneEntity.id) et hors d'action, en fuite ou emmené (`emmenerLesBetesDeCharge`), quitte la scène, un navire seulement s'il a sombré : pris ou
   // rendu, il reste à flot avec ses ponts (MDG 13 l.674 ; #6523). Les héros du groupe ne sont jamais des entités de
   // scène (jamais touchés).
   const quitteLaScene = (c: Combatant) =>
-    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat) || !!enFuite(c) || (!!c.summon && !survitALaRencontre(c));
+    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && quitteLaScene(c)).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
 }
@@ -14041,7 +14067,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.zones?.length) {
     const d = decayZones(zonesEnJeu({ battle }), get().gameTime);
     battle.zones = d.zones;
-    accorderLesSols(get, set, d.finies);
+    accorderLesSols(get, set, d.finies, d.sols);
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, d.journal.map((e) => ev('information', e)));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).

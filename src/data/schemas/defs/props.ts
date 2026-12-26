@@ -112,6 +112,8 @@ const doc = document(
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
+    /** VDM 06 l.347 */
+    vegetal: z.literal(true).optional(),
     /** DPG 26 l.41-47 */
     objet: ref('trapping').optional(),
     volume: propVolumeRecipeSchema,
@@ -125,6 +127,7 @@ const doc = document(
     opaque: { label: 'Bloque la vue', hint: 'Coupe la ligne de vue (LdV)' },
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
+    vegetal: { label: 'Plante ou arbre', hint: 'Un sort le fait pousser' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },

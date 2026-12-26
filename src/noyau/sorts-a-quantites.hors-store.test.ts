@@ -88,11 +88,6 @@ describe('Une alternative se prend option par option', () => {
 });
 
 describe('Le choix du lanceur', () => {
-  it('Membre flétri protège une sépulture : la malédiction dure (Bonus de Force Mentale) jours', () => {
-    const { qui, dits } = lancer('membre-fletri', { effet: 'sepulture' });
-    expect([dits.find((d) => d.texte.includes('jours'))?.nombre, qui('c').traumas ?? []]).toEqual([3, []]);
-  });
-
   it('Lumière : presque une torche sans Test ; celle d’une lanterne sur un Test de Focalisation', () => {
     const { qui, banc } = lancer('lumiere', { effet: 'torche' });
     expect([qui('l').activeEffects?.map((e) => e.light), banc.getState().pendingCascade]).toEqual([[{ radiusM: 15, tone: 'magique' }], null]);

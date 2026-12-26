@@ -48,7 +48,7 @@ import { TIME_COST } from '../../engine/timeCost';
 export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt; vueMaxM?: number };
 
 /** Ce que ses cases font du sol : son terrain, son élévation. VDM 04 l.262, l.329 */
-export interface SolDeZone { terrain?: { id: string }; hauteurM?: number }
+export interface SolDeZone { terrain?: { id: string }; hauteurM?: number; /** VDM 07 l.402 */ sur?: { id: string } }
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -96,6 +96,8 @@ export interface BattleZone {
   chasse?: OpDeZone['chasse'];
   /** Le sol qu'elle pose sous ses cases, élévation résolue (m) (`solsDesZones`). VDM 04 l.262, l.329 */
   sol?: SolDeZone;
+  /** Le sol qui prend et reste sous ses cases une fois qu'elle y a tenu `apresRounds` Rounds, dont `tenus` écoulés. VDM 07 l.402 */
+  solAVenir?: { sol: SolDeZone; apresRounds: number; tenus: number };
   /** Les ids de ceux qui ont raté son Test d'entrée et ne l'ont pas quittée, et ce qu'elle projette sur eux seuls. LDB 49 l.31 */
   pris?: string[];
   passiveDesPris?: OpPassive[];
@@ -127,6 +129,9 @@ export interface BattleZone {
   /** Le tourbillon qu'elle fait de la mer, le temps que son M vaut 0, et les navires qu'il retient en son centre, chacun à ses DR
    *  d'Évasion (`combat/tourbillon.ts`). MDG 13 l.514-537 ; MDG 10 l.238-242 */
   tourbillon?: { id: string; centre: Pt };
+  /** Le feu du décor qu'elle tient allumé le temps qu'elle dure (`crochetDuFeu`) ; sans lancer à sa trace, aucune dissipation ne la
+   *  lève. VDM 10 l.429-433 */
+  feuTenu?: { id: string };
   apaise?: Duration;
   retenus?: Record<string, number>;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
@@ -660,8 +665,8 @@ export const entreeDeZone = (z: BattleZone, ...[issue, now]: ['dissipee' | 'tomb
 };
 
 /** La pose de sol de l'élévation et du terrain `sol` sous les cases `tiles`, tenue par la zone `zone`. VDM 04 l.262, l.329 */
-export const solPose = ({ terrain, hauteurM }: SolDeZone, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
-  cases: tiles.map(({ x, y, z }) => ({ x, y, ...(z ? { z } : {}) })), ...(terrain ? { terrain: terrain.id } : {}), ...(hauteurM ? { hauteurM } : {}), ...(zone ? { zone } : {}),
+export const solPose = ({ terrain, hauteurM, sur }: SolDeZone, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
+  cases: tiles.map(({ x, y, z }) => ({ x, y, ...(z ? { z } : {}) })), ...(terrain ? { terrain: terrain.id } : {}), ...(sur ? { sur: sur.id } : {}), ...(hauteurM ? { hauteurM } : {}), ...(zone ? { zone } : {}),
 });
 
 /** `scene` aux sols que tiennent les zones `zones`, ceux d'aucune zone gardés, hors de celui qu'une zone réserve à ceux qu'elle concerne (`moveEnv`) ; la même scène si rien ne change. PUR. */
@@ -676,15 +681,16 @@ export const zoneEpuisee = ({ duration: d }: Pick<BattleZone, 'duration'>, now: 
   d.scale === 'rounds' ? d.left <= 0 : d.scale === 'clock' && d.until <= now;
 
 /** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact ou
- *  l'arrivée est dû. LDB 47 l.15 */
-export function decayZones(zones: BattleZone[] | undefined, now: number): { zones: BattleZone[]; finies: BattleZone[]; journal: EntreeDuJournal[] } {
+ *  l'arrivée est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 07 l.402 */
+export function decayZones(zones: BattleZone[] | undefined, now: number): { zones: BattleZone[]; finies: BattleZone[]; sols: SolPose[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map(({ apaise, ...z }) => {
     const calme = apaise && tickRound(apaise);
-    return { ...z, duration: tickRound(z.duration), ...(calme && !zoneEpuisee({ duration: calme }, now) ? { apaise: calme } : {}) };
+    return { ...z, duration: tickRound(z.duration), ...(z.solAVenir ? { solAVenir: { ...z.solAVenir, tenus: z.solAVenir.tenus + 1 } } : {}), ...(calme && !zoneEpuisee({ duration: calme }, now) ? { apaise: calme } : {}) };
   });
   const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.arrivee;
   const finies = next.filter(finie);
-  return { zones: next.filter((z) => !finie(z)), finies, journal: finies.map((z) => entreeDeZone(z, 'dissipee')) };
+  const sols = next.flatMap((z) => (z.solAVenir?.tenus === z.solAVenir?.apresRounds && z.solAVenir ? [solPose(z.solAVenir.sol, z.tiles)] : []));
+  return { zones: next.filter((z) => !finie(z)), finies, sols, journal: finies.map((z) => entreeDeZone(z, 'dissipee')) };
 }
 
 /** Ce que la zone `z` dit d'elle à ses effets sur `vise`, l'un des `presents` : son libellé, son entité, et le DR du

@@ -90,8 +90,9 @@ export function choixDeCiblesRetenu(options: ReturnType<typeof choixDeCiblesDuSo
   return options.find((option) => option.id === id) ?? options[0];
 }
 
-/** Le filtre de la Zone d'Effet et celui de l'option retenue. */
+/** Le filtre de la Zone d'Effet et celui de l'option retenue, ou celui des cibles désignées. */
 export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string): Condition | undefined {
+  if (cible?.kind === 'count') return cible.affects;
   if (cible?.kind !== 'area') return undefined;
   const filtreDuChoix = choixDeCiblesRetenu(choixDeCiblesDuSort(cible), choix)?.affects;
   if (cible.affects && filtreDuChoix) return { kind: 'all', of: [cible.affects, filtreDuChoix] };

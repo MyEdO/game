@@ -29,6 +29,7 @@ import { porteeDuSort } from '../combatFlow';
 import { journaliser } from '../combatLog';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { damageHull } from '../monde/shipDamage';
+import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
 import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
@@ -75,7 +76,7 @@ export function jouerLesTourbillons(get: Get, set: SetFn): void {
     for (const c of combatants.filter((x) => !isOutOfAction(x, cat) && zoneCovers(zone, x, scene, cat))) {
       if (estNavire(c, cat)) subirLeTourbillon(get, set, zone, c);
       else if (!shipOfCrew(combatants, c.id)) routeTriggeredTest(get, set, c, c, {
-        kind: 'si', condition: { kind: 'terrain', who: 'target', est: ['eau'] },
+        kind: 'si', condition: { kind: 'terrain', who: 'target', est: terrainsElectifs(cat).flatMap((x) => (x.walkable || x.solide ? [] : [x.id])) },
         alors: { kind: 'test', test: structuredClone(cat['sea-perils.json'].tourbillonSwim.test), reussite: EMPTY_FLOW, echec: SE_NOYER }, // #2097
       }, { idNeuf: forgerUnId, auteurId: zone.casterId ?? null, label, ...(zone.source ? { source: zone.source } : {}) });
     }

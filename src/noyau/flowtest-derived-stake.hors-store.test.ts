@@ -46,6 +46,8 @@ import {
   findEffectTableById,
   spells,
   lieuxServices,
+  etatsDObjet,
+  trappings,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
@@ -59,7 +61,8 @@ import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps, type GameOp } from '../engine/ops';
-import { recomputeLoadout } from '../engine/items';
+import { flowDUsage } from '../engine/consumables';
+import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
 import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -132,6 +135,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     return breathTypes.filter((ty) => ty.effets || ty.testDesDegats).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
       .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
+  },
+  // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.465) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
+  'etats-d-objet.json': () => {
+    const cat = catalogueDuBanc(), vivre = trappings.find((x) => x.capabilities?.isRations && x.consumable)!;
+    return etatsDObjet.filter((e) => e.repas).flatMap((e) => noeudsTestDe(flowDUsage({ ...itemFromTrappingById(vivre.id, idsDeTest)!, etat: { id: e.id } }, trappingDuCatalogue(cat), cat) as Flow)
+      .filter((n) => noeudsTestDe(e.repas as Flow).some((m) => m.test === n.test))
+      .map((n) => ({ entryId: vivre.id, stake: withDerivedStake(n.test, { kind: 'objet', id: vivre.id }).stake })));
   },
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56

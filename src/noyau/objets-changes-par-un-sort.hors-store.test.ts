@@ -28,7 +28,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isRation, itemFromTrappingById, objetsAPrix, recomputeLoadout, trappingDuCatalogue, valeurDeLObjet } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { fixtureText } from '../i18n/fixtureText';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { apercoit } from '../engine/perception';
 import { estMagique } from '../engine/qualities/dispatch';
@@ -206,7 +206,7 @@ describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072
     return draineCascade(banc.getState, 40, () => 1).includes('soif');
   };
   const repas = (banc: Banc): boolean => {
-    ouvrirLeRepos(banc.getState, banc.setState, { lieu: { nom: dataLabel('Auberge') }, places: { auberge: true } });
+    ouvrirLeRepos(banc.getState, banc.setState, { lieu: { nom: fixtureText('Auberge') }, places: { auberge: true } });
     const offert = banc.getState().pendingRest!.couchages.some((c) => c.id === 'repas');
     banc.setState({ pendingRest: null });
     return offert;
@@ -407,6 +407,13 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     expect(calotte().destroyed).toBe(detruit);
     expect(calotte()).toMatchObject({ ...(matiere ? { matiere } : {}), subType, pa, qualities, enc });
     expect(calotte().enchants).toBeUndefined();
+  });
+  it('« Rigidité de l’acier » : un 3 dégrade l’objet, que le sort suivant détruit à sa fin quel que soit le dé : ISS 10 l.35', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('calotte-de-cuir')])]);
+    const calotte = () => biens(banc, 'mage').find((i) => i.uid === 'calotte-de-cuir')!;
+    const jouer = (de: number) => { lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: 'calotte-de-cuir' }); deDeCombat(de); avancer(banc, JOUR); draineCascade(banc.getState); return [calotte().etat?.id, calotte().destroyed]; };
+    expect(jouer(3)).toEqual(['degrade', undefined]);
+    expect(jouer(10)).toEqual(['degrade', true]);
   });
   it('« Appât » attire à chaque Round qui rate son Calme vers celui qui tient l’objet, où qu’il soit passé : PDTC 27 l.15', () => {
     const jouer = (de: number, passe = false) => {

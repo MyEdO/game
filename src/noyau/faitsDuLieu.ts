@@ -25,7 +25,8 @@ import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
 import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
-import { eclairageDeLaCase } from './monde/vision';
+import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
+import { largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
@@ -78,7 +79,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get milieux() {
         const s = get();
         const cat = catalogueDu(s), ou = ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie);
-        const route = ou && 'route' in ou ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
+        const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
       },
       get enEspaceClos() {
@@ -104,17 +105,22 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: (vers) => {
+      regarde: (vers, feuMaxM = Infinity) => {
         const s = get();
         const cat = catalogueDu(s);
-        const lanceur = vers === 'caster' ? visee?.lanceur : undefined;
-        const de = caseDuCorps(s, c), but = lanceur ? caseDuCorps(s, lanceur) : visee?.point;
-        if (!s.scene || !de || !but || (lanceur && !apercoit(c, lanceur, cat))) return false;
-        if (de.x === but.x && de.y === but.y) return true;
-        const { clear } = makeLosMemo(s.scene, voileDuLieu(s, c), cat);
+        const { scene } = s, de = caseDuCorps(s, c);
+        if (!scene || !de) return false;
+        const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);
-        return (lanceur ? cibleDegagee(s.scene, pointDeVueDe(c, de), { ...lanceur, pos: but }, clear, cat) : clear(de, but))
-          && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));
+        const vu = (but: Pt | undefined, corps?: Combatant): boolean => {
+          if (!but || (corps && !apercoit(c, corps, cat))) return false;
+          if (de.x === but.x && de.y === but.y) return true;
+          return (corps ? cibleDegagee(scene, pointDeVueDe(c, de), { ...corps, pos: but }, clear, cat) : clear(de, but))
+            && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(scene))));
+        };
+        if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
+          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p) && vu(caseDuCorps(s, p), p));
+        return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
       },
       get jaugesDuBord() {
         const s = get();

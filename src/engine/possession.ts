@@ -123,13 +123,17 @@ type Distribute<U> = U extends { nature: 'engin' } ? Omit<U, 'uid' | 'exemplaire
  *  SOURCE UNIQUE (#617/#618 Lot 1) — `noyau/possessionsFlow.ts` la ré-exporte pour ses appelants. */
 export type PossessionInput = Distribute<Possession>;
 
+/** L'Encombrement que porte une bête emmenée par un Sort (op `allegeance.portage`) ; absent de toute autre. ADE3 34 l.29 */
+export const encDePortage = (c: Pick<Combatant, 'activeEffects'> | undefined): number | undefined =>
+  c?.activeEffects?.find((e) => e.allegeance?.portage !== undefined)?.allegeance?.portage;
+
 /** Capacité de PORT (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
  *  ne porte que son propre sac). PUR. */
 export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
     case 'bete':
-      return 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined;
+      return ('id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined) ?? encDePortage(p.corps);
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':

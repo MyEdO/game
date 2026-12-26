@@ -936,6 +936,11 @@ export interface ActiveEffect {
   /** L'objet en jeu à la pose, que le `flowAtExpiry` retrouve (`OpsCtx.objet`) et que rejoint qui en est tenté (`tourImpose`). ISS 10 l.35 ;
    *  PDTC 27 l.15 */
   objetUid?: string;
+  /** Fins de Round écoulées depuis la pose, d'un effet dont un effet déclenché à `onRoundEnd` porte une période (`tousLes`), comptées par
+   *  `tickDurations` et lues par `sourcesDesEffetsActifs`. LDB 48 l.296 */
+  roundsDepuisLaPose?: number;
+  /** Les cases du Sort à la pose, que retrouvent ses `effects` qui agissent sur elles (`OpsCtx.casesDeZone`). LDB 48 l.296 */
+  casesDeZone?: import('./ops').OpsCtx['casesDeZone'];
   /** Le `flowAtExpiry` ne se joue qu'à la Dissipation du Sort. LDB 48 l.649 */
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
@@ -1010,8 +1015,8 @@ export interface ActiveEffect {
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
    *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
-   *  La dernière posée est en tête de `activeEffects`. */
-  allegeance?: { camp: import('./relations').Camp; conducteur?: string };
+   *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string; portage?: number };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;

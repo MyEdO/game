@@ -322,6 +322,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
+import { jouerLaDepouille } from './triggeredEffects';
 import { remettreLesBiens } from './biensDEntreprise';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
@@ -678,6 +679,9 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
   const don = entreeDeGeste({ id: fromCarrierId, nom: nomDuPorteur(from, cat) }, { verbe: 'transmettre', objet: objetTenu(item), a: { id: toCarrierId, nom: nomDuPorteur(to, cat) } });
   get().ecrireAuJournal(rangement ? [don, ...faits] : faits);
+  const [mort, pilleur] = [fromCarrierId, toCarrierId].map((id) => membreParId(get(), id));
+  const maudit = mort && pilleur ? jouerLaDepouille(get, set, mort, pilleur) : [];
+  if (maudit.length) get().ecrireAuJournal(maudit);
 }
 
 /** #2967 */

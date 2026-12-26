@@ -7,33 +7,43 @@ import type { OpsCtx } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
-import { decorDeLaScene, fermetureDe } from './monde/decorVise';
-import { leFeuBrule, poserLesFeux, type Scene, type SceneEntity } from './monde/scene';
+import { casesDuDecor, decorDeLaScene, fermetureDe } from './monde/decorVise';
+import { flammesNuesDe } from './monde/vision';
+import { ecrireLesZones, removeEntities } from './combatPlacement';
+import { inRect } from './monde/combatGeometry';
+import { cleDuDeclencheur, leFeuBrule, poserLesFeux, type Scene, type SceneEntity } from './monde/scene';
 import { structureAppearance } from './monde/volume/structures';
-import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu, type PartDeZone } from './monde/zones';
+import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu, type BattleZone, type PartDeZone } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
-import { isHeld } from '../engine/weaponLoad';
 import { MAINS } from '../engine/types';
-import { loadoutSetSlot, recomputeLoadout } from '../engine/items';
-import { passifsDeLaFiche } from '../engine/qualities/dispatch';
+import { detruireLObjetVise, loadoutSetSlot, recomputeLoadout } from '../engine/items';
+import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
+import { usagesDe } from '../engine/consumables';
+import { flowPorteUneOp, walkFlow, type Flow } from '../engine/flowCore';
+import { qualitesDeLObjet } from '../engine/qualities/dispatch';
+import { durationFromCtx } from '../engine/ops';
+import { entreeDeFait, nomDeSource } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
 
 /** Éteint les flammes nues de `c` qui portent à `max` mètres au plus : l'objet n'est plus tenu ni porté, l'effet perd sa lumière. Rend
  *  leur nombre. ISS 12 l.10-28 */
 function eteindreSesFlammes(c: Combatant, max: number, cat: Catalogue): number {
-  const objets = (c.items ?? []).filter((it) => isHeld(c, it) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max));
+  const { objets, effets } = flammesNuesDe(c, max);
   for (const it of objets) {
     it.equipped = false;
     for (const lo of c.loadouts ?? []) for (const main of MAINS) if (lo.id === c.activeLoadoutId && lo[main] === it.uid) loadoutSetSlot(c, lo.id, main, null, cat);
   }
   if (objets.length) recomputeLoadout(c, cat);
-  const effets = (c.activeEffects ?? []).filter((e) => e.light?.feu && e.light.radiusM <= max);
   for (const e of effets) delete e.light;
   return objets.length + effets.length;
 }
+
+/** `zones` hors de celles qui tiennent l'un des `feux`. */
+const sansLesFeuxTenus = (zones: readonly BattleZone[], feux: readonly SceneEntity[]): BattleZone[] => zones.filter((z) => !feux.some((e) => e.id === z.feuTenu?.id));
 
 /** Les feux du décor de `scene` posés sur `cases`, allumés ou éteints, de `max` mètres de portée au plus. */
 export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent: boolean, cat: Catalogue, max?: number): SceneEntity[] =>
@@ -42,21 +52,63 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
+/** L'Influence corruptrice de l'objet `it`, le plus haut degré d'Exposition de sa fiche et de ses Qualités, hors du Sort qu'on y lit.
+ *  LDB 19 l.23-75 ; LDB 48 l.296 */
+function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
+  const fiche = entreeDe('trappings', it.trappingId, cat);
+  const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche).map((u) => u.consumable)] as Flow[];
+  return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.level === degre)));
+}
+
+/** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
+ *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.296 */
+function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: readonly PartDeZone[]): EntreeDuJournal[] {
+  const { scene, battle, party, objetsAuSol, catalogue: cat } = get();
+  if (!scene || !cases.length) return [];
+  const brule = (degre: ExposureLevel | undefined): boolean => !!degre && EXPOSURE_LADDER.indexOf(degre) <= EXPOSURE_LADDER.indexOf(max);
+  const ici = (e: Pick<SceneEntity, 'pos' | 'z'>): boolean => casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
+  const lignes: EntreeDuJournal[] = [];
+  for (const c of (battle?.combatants ?? party).filter((x) => casesCouvrent(cases, { ...x, pos: caseDuRegard(get(), x) }, scene, cat)))
+    for (const it of (c.items ?? []).filter((i) => !i.destroyed && !i.horsDuMonde && brule(influenceDe(i, cat)))) {
+      const fait = detruireLObjetVise(c, it.uid, cat);
+      if (fait) lignes.push(entreeDeFait(c, fait));
+    }
+  if (lignes.length) set(touchActors(get()));
+  const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
+  if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
+  removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
+  const sources = scene.triggers.filter((d) => !get().flags[cleDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
+    && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.level) ? 'stop' : undefined)));
+  if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [cleDuDeclencheur(d.id), true])) } });
+  return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
+}
+
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
- *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170). VDM 10 l.262-270 ; ISS 12 l.10-28 */
+ *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.262-270, l.421-433 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, battle, party, catalogue } = get();
+      if (op.influence) return consumerLesInfluences(get, set, op.influence, ctx.casesDeZone ?? [caseDuRegard(get(), cible) ?? []].flat());
       const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
       if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
       const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
-      const feux = feuxDuDecor(scene, cases, !allume, catalogue, op.max);
       const enJeu = zonesEnJeu({ battle, scene });
+      if (allume && op.inextinguible) {
+        const tenus = feuxDuDecor(scene, cases, true, catalogue, op.max);
+        if (!tenus.length) return [];
+        ecrireLesZones(get, set, [...sansLesFeuxTenus(enJeu, tenus), ...tenus.map((e): BattleZone => ({ label: nomDeSource(ctx), tiles: casesDuDecor(scene, e, catalogue), duration: durationFromCtx(ctx), feuTenu: { id: e.id } }))]);
+        return [{ sorte: 'narration', texte: t('op.feuxTenus'), nombre: tenus.length }];
+      }
+      const feux = feuxDuDecor(scene, cases, !allume, catalogue, op.max).filter((e) => allume || op.inextinguible || !enJeu.some((z) => z.feuTenu?.id === e.id));
+      const liberees = !allume && op.inextinguible ? sansLesFeuxTenus(enJeu, feux) : enJeu;
+      if (battle && liberees.length < enJeu.length) ecrireLesZones(get, set, liberees);
       const brulees = !allume ? [] : enJeu.filter((z) => z.structure && structureAppearance(z.structure.id, catalogue).wood && z.tiles.some((c) => casesContiennent(cases, c, scene, catalogue)));
       for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;
-      const lieu = battle || !brulees.length ? scene : avecLesZonesPosees(scene, enJeu.filter((z) => !brulees.includes(z)));
+      const restent = liberees.filter((z) => !brulees.includes(z));
+      const lieu = battle || restent.length === enJeu.length ? scene : avecLesZonesPosees(scene, restent);
       const eteints = !op.portes ? 0 : (battle?.combatants ?? party)
         .filter((c) => casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
         .reduce((n, c) => n + eteindreSesFlammes(c, op.max ?? Infinity, catalogue), 0);

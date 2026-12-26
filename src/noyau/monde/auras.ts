@@ -156,7 +156,7 @@ export function passifsDesZones(scene: Scene | null, combatants: readonly Combat
       if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || !zoneTargets(zone, c, caster, cat) || zoneSansEffetSur(zone, c, cat)) continue;
       const recus = out.get(c.id) ?? [];
       const neufs = [...(zone.passive ?? []), ...(zone.pris?.includes(c.id) ? zone.passiveDesPris ?? [] : [])].filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
-      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, label: zone.label, duration: zone.duration, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
+      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, label: zone.label, duration: { ...zone.duration }, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

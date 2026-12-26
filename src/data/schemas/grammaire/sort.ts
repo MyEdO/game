@@ -54,7 +54,8 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
 export const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
-  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional(), morts: z.literal(true).optional() }), { kind: { label: 'Type' }, n: { label: 'Nombre' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
+  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional(), morts: z.literal(true).optional(), affects: conditionSchema.optional() })
+    .superRefine((t, ctx) => refuserLesLecturesDuDR(ctx, 'affects', t.affects, true)), { kind: { label: 'Type' }, n: { label: 'Nombre' }, affects: { label: 'Cibles admises' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
     /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
@@ -115,9 +116,11 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
    *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional() })
-    .refine((t) => t.tailleMax === undefined || t.quoi.includes('objet'), { path: ['tailleMax'], message: '« tailleMax » borne un objet : ajouter « objet » à « quoi ».' }), {
-    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional() })
+    .refine((t) => t.tailleMax === undefined || t.quoi.includes('objet'), { path: ['tailleMax'], message: '« tailleMax » borne un objet : ajouter « objet » à « quoi ».' })
+    .refine((t) => t.encMax === undefined || t.tailleMax !== undefined, { path: ['encMax'], message: '« encMax » pèse les objets au sol : « tailleMax » borne le décor sans Encombrement.' })
+    .refine((t) => !t.vegetal || t.quoi.every((q) => q === 'objet'), { path: ['vegetal'], message: '« vegetal » ne retient que des objets posés : écrire « quoi: [objet] ».' }), {
+    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, vegetal: { label: 'Une plante ou un arbre' }, encMax: { label: 'Encombrement au plus', hint: 'Pèse les objets au sol ; tout autre décor se mesure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }, { label: 'Un décor' }),
 ]);
 

@@ -5,7 +5,7 @@
  */
 import type { Combatant, LigneDeModificateur } from './types';
 import type { Possession } from './possession';
-import { possessionRideable, profilDeLaBete } from './possession';
+import { encDePortage, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { mountIncidentEffects } from './travelTables';
@@ -54,7 +54,7 @@ export interface PartyMount {
  *  soit leur état, dans l'ordre du registre (`possessions` = tout le registre du store, filtré par `ownerId`). */
 export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): (Possession & { nature: 'bete' })[] {
   return possessions.filter((p): p is Possession & { nature: 'bete' } =>
-    p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
+    p.ownerId === h.id && p.nature === 'bete' && encDePortage(p.corps) === undefined && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
 }
 
 /** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`) et montables (`possessionRideable`). */

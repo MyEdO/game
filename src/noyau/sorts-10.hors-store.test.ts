@@ -175,6 +175,16 @@ describe('Magie naturelle (RM 48)', () => {
     lancer(b, 'pacte-des-dieux', { choix: 'morock' });
     expect(dites(b)).toContain('Aucun mort à 40 m au plus.');
   });
+  it('Pacte des dieux : une grande tâche coûte bien plus, et rapporte plus (RM 48 l.199)', () => {
+    const b = ouvrir('4e', [mage()], {}, false);
+    setBourseBrass(lu(b, 'mage'), 300, idsDeTest, cat(b));
+    lancer(b, 'pacte-des-dieux', { choix: 'pie-grieche-grande', de: 6 });
+    auSite(b, 'riviere');
+    lancer(b, 'pacte-des-dieux', { choix: 'bruck-grande' });
+    auSite(b, 'cimetiere');
+    lancer(b, 'pacte-des-dieux', { choix: 'morock-grande' });
+    expect([blessuresPerdues(b, 'mage'), bourseBrass(lu(b, 'mage')), dites(b).includes('Aucun mort à 80 m au plus.'), /Exposition Mineure/.test(dites(b))]).toEqual([6, 60, true, true]);
+  });
 });
 
 describe('Sorcellerie (RM 48)', () => {
@@ -268,6 +278,8 @@ describe('Magie du Chaos (EDOC 13)', () => {
   });
   it('La Main Pourpre dure une heure par DR, une au moins', () => {
     const b = ouvrir('4e', [mage()]);
+    lancer(b, 'la-main-pourpre', { dr: 1 });
+    expect(lu(b, 'mage').activeEffects?.some((e) => e.effectId === 'paumes-violettes')).toBe(true);
     expect([0, 3].map((dr) => durationClockMinutes(sort(b, 'la-main-pourpre').duration, lu(b, 'mage'), 0, dr, cat(b)))).toEqual([60, 180]);
   });
   it('Malédiction de Tzeentch : un Sort au hasard manque à la cible, un jour par DR', () => {

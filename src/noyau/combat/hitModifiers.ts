@@ -549,8 +549,8 @@ export const TABLES = {
       // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ attacker, target, res }) => {
-        if (!res.hit || !uneAttaqueLeReveille(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+      toucher: ({ etat, attacker, target, res }) => {
+        if (!res.hit || !uneAttaqueLeReveille(target, catalogueDu(etat)) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),

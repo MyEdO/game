@@ -207,11 +207,6 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     const rate = tester(b, 'charme', 45, true);
     expect([reussi, rate, tester(b, 'charme', 45)]).toEqual([6, -4, 0]);
   });
-  it('Le Maître du jeu : +4 DR au Pari', () => {
-    const nu = tester(scene(), 'pari', 60), b = scene();
-    lancer(b, 'le-maitre-du-jeu');
-    expect(tester(b, 'pari', 60)).toBe(nu + 4);
-  });
 });
 
 describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {

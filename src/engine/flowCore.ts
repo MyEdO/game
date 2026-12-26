@@ -364,8 +364,9 @@ export interface FaitsDuLieu {
   readonly engaged: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
-  /** Il voit le lanceur, ou le point visé, et ne lui tourne pas le dos. LDB 48 l.355-365 */
-  readonly regarde: (vers: Extract<Condition, { kind: 'regarde' }>['vers']) => boolean;
+  /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos.
+   *  LDB 48 l.355-365 ; VDM 10 l.413 */
+  readonly regarde: (vers: Extract<Condition, { kind: 'regarde' }>['vers'], feuMaxM?: number) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
   readonly jaugesDuBord: Readonly<Record<string, number>>;
 }
@@ -770,7 +771,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'foeInLoS': return !!faitLu(ctx, cond.kind, 'foeInLoS');
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!faitLu(ctx, cond.kind, 'hiddenFromFoes');
-    case 'regarde': return !!faitLu(ctx, cond.kind, 'regarde')?.(cond.vers);
+    case 'regarde': return !!faitLu(ctx, cond.kind, 'regarde')?.(cond.vers, cond.feuMaxM);
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
     case 'eclairage': {
