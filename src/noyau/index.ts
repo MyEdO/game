@@ -964,6 +964,7 @@ export { porteParoleAuLieu, type PorteParole } from './porteParole';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
+export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';

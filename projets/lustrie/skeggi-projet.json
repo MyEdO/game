@@ -3172,6 +3172,15 @@
      },
      "dialogueId": {
       "id": "snorri"
+     },
+     "tirage": {
+      "generateur": {
+       "id": "caractere"
+      },
+      "des": {
+       "trait": 13,
+       "manie": 61
+      }
      }
     },
     {
@@ -11552,6 +11561,15 @@
      },
      "dialogueId": {
       "id": "bjarni"
+     },
+     "tirage": {
+      "generateur": {
+       "id": "caractere"
+      },
+      "des": {
+       "trait": 81,
+       "manie": 5
+      }
      }
     },
     {
@@ -16022,6 +16040,15 @@
      },
      "dialogueId": {
       "id": "katrin"
+     },
+     "tirage": {
+      "generateur": {
+       "id": "caractere"
+      },
+      "des": {
+       "trait": 85,
+       "manie": 53
+      }
      }
     },
     {
@@ -22970,6 +22997,15 @@
      },
      "dialogueId": {
       "id": "halfdan"
+     },
+     "tirage": {
+      "generateur": {
+       "id": "caractere"
+      },
+      "des": {
+       "trait": 61,
+       "manie": 13
+      }
      }
     }
    ],
@@ -72365,6 +72401,15 @@
      },
      "dialogueId": {
       "id": "veit"
+     },
+     "tirage": {
+      "generateur": {
+       "id": "caractere"
+      },
+      "des": {
+       "trait": 93,
+       "manie": 89
+      }
      }
     }
    ],
@@ -73590,7 +73635,8 @@
              "personne": {
               "entite": {
                "id": "veit"
-              }
+              },
+              "nom": "Veit"
              }
             }
            }

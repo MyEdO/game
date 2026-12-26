@@ -309,7 +309,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   talentsDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('talent')))).optional(),
   competencesDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('skill')))).optional(),
   dotationsDeCarriere: champsDeChoix.trappingChoices,
-  /** Le tirage du générateur dont un PNJ est né (`avecLePnj`, `src/noyau/generateur.ts`). MyEdO/game#7489 */
+  /** Le tirage du générateur dont un PNJ est né (`avecLePnj`, `src/noyau/generateur.ts`), ou du caractère que son auteur
+   *  lui donne (`engagementDuPersonnage`, `src/noyau/creation/engagement.ts`). MyEdO/game#7489 ; MyEdO/game#7915 */
   tirage: tirageDuGenerateurSchema.optional(),
   /** Source de lumière : `radiusM` = rayon en MÈTRES (même unité qu'au catalogue, #1507) ;
    *  `tone` = id d'un `lightTones` (apparence seule). */

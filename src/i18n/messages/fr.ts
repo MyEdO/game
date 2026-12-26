@@ -726,6 +726,7 @@ export const fr = {
   'recrutement.propose': '{compagnie} cherche {metier} à {lieu} et propose au groupe de partir avec elle.',
   'recrutement.metier': 'Métier du candidat',
   'recrutement.present': 'Un candidat se présente',
+  'recrutement.lien': '{un} et {autre} se connaissent déjà. {lien}.',
   'recrutement.venu': '{nom} répond à l’affiche à {lieu} et s’offre pour {poste}.',
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',

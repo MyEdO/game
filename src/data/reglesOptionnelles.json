@@ -2220,6 +2220,17 @@
     "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
   },
   {
+    "id": "caractere-des-compagnons",
+    "type": "reglesOptionnelles",
+    "label": "Compagnons à caractère (maison)",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "maison": "GMB 36 l.154-156 offre ces tables à qui veut un personnage ou un groupe plus vivants, sans dire quand on les tire. Un compagnon qu’on engage arrive avec son trait, sa manie et un lien avec un autre engagé, jamais avec le héros d’un joueur (MyEdO/game#7915).",
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Quiconque s’engage à gages arrive avec un trait de caractère et une manie, et connaît déjà un autre engagé de votre compagnie. Rien n’y change les règles. Désactivée, un engagé n’a que ses chiffres."
+  },
+  {
     "id": "tables-de-personnage",
     "type": "reglesOptionnelles",
     "label": "Caractères et liens tirés au sort",

@@ -68,7 +68,7 @@ export function compagnieDeScene(v: VueDeLaCompagnie, d: DessinsDeLHote): string
     <h1>${v.route ? MOTS.route : MOTS.titre}</h1><p class="gs-bagages">${v.bagages.map(esc).join(' · ')}</p>
     <nav class="gs-outils">${v.outils.map(gesteDeScene).join('')}</nav>
     <div class="gs-rang" style="--membres:${v.membres.length}">${v.membres.map((m) => membre(m, m.id === v.choisi, d)).join('')}</div>
-    ${choisi ? `<section class="gs-ordres"><i class="gs-rayure"></i><h2>${esc(choisi.nom)}</h2>${choisi.qui ? `<p>${esc(choisi.qui)}</p>` : ''}
+    ${choisi ? `<section class="gs-ordres"><i class="gs-rayure"></i><h2>${esc(choisi.nom)}</h2>${choisi.qui ? `<p>${esc(choisi.qui)}</p>` : ''}${choisi.caractere ? `<p class="gs-affaires">${esc(choisi.caractere)}</p>` : ''}
       ${v.route ? rolesDe(choisi.roles) : affairesDe(choisi)}<div class="gs-outils">${v.gestes.map(gesteDeScene).join('')}</div></section>` : ''}
     ${v.refus ? `<div class="gs-nouvelles"><p class="gs-refus" role="alert">${esc(v.refus)}</p></div>` : ''}
   </div>`;

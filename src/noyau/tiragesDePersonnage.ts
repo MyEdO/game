@@ -28,9 +28,9 @@ type Generateur = EntreeDuDataset<'generateurs'>;
 /** Une rangée tirée sur le porteur, et le nom du compagnon qui la partage. */
 export type RangeeDeCaractere = RangeeDuTirage & { avec: PlayerText | null };
 
-/** Les tirages que porte `c`, et ceux d'un membre du groupe qui le lient à lui, sous l'id de ce membre. GMB 36 l.154-156 */
+/** Les tirages que porte `c`, sans ses liens à qui n'est plus d'aucune compagnie, et ceux d'un membre du groupe qui le lient à lui, sous l'id de ce membre. GMB 36 l.154-156 */
 const tiragesDe = (s: Partie, c: Combatant): TirageDePersonnage[] => [
-  ...(c.tirages ?? []),
+  ...(c.tirages ?? []).filter(({ avec }) => avec === undefined || placeDuHeros(s, avec)),
   ...s.party.filter((h) => h.id !== c.id).flatMap((h) => (h.tirages ?? []).filter((x) => x.avec === c.id).map((x) => ({ ...x, avec: h.id }))),
 ];
 

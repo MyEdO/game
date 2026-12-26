@@ -623,6 +623,10 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
   Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher
   restent dus. Chaque Classe de héros jouable trouve quelqu'un qui la reconnaît (MyEdO/game#7827).
+- **Le caractère d'un compagnon** — sous la règle `caractere-des-compagnons`, qui s'engage à gages arrive avec un trait et
+  une manie, et connaît un autre engagé du groupe (`src/noyau/caractereDesCompagnons.ts`). Une personne de la scène que l'on
+  peut engager porte le sien : `tirage`, le générateur `caractere` et ses dés ; montrée sans son nom, l'Effet
+  `engagerAGages { personne: { entite, nom } }` dit celui sous lequel elle s'engage (MyEdO/game#7915).
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

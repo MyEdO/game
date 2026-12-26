@@ -1745,6 +1745,7 @@ function recrutement(r: RecrutementEnVue, cat: Catalogue): Element[] {
     ligne('recrutement/poste', t('ecran.preparatifs.pourLePoste', { poste: r.poste.charAt(0).toLowerCase() + r.poste.slice(1) })),
     ...r.candidats.map((c) => entite(`candidat/${c.id}`, c.nom, [
       ligne('metier', t('ecran.preparatifs.competence', { metier: c.metier, competence: c.competence, valeur: c.valeur })),
+      ...(c.trait ? [ligne('trait', c.trait)] : []),
       puce('gages', t('verbe.preparatifs.paie'), t('ecran.preparatifs.gagesDeLaSemaine', { montant: argentEnMots(c.gages) })),
       boutonDeGeste('engager', t('ecran.preparatifs.engager'), c.geste, humanizeRefus(c.refus, cat)),
     ])),
