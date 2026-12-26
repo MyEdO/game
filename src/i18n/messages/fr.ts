@@ -1189,7 +1189,7 @@ export const fr = {
   'ecran.fiche.culte': 'Culte',
   'ecran.fiche.pointsDePeche': 'Points de Péché',
   'ecran.fiche.penitenceDeLaSemaine': 'Pénitence de la semaine',
-  'ecran.fiche.penitenceDeLaSemaine.faite': 'Faite, la prochaine comptera dès {le}{date}',
+  'ecran.fiche.penitenceDeLaSemaine.faite': 'Suivante dès {le}{date}',
   'ecran.fiche.penitenceDue': 'Pénitence due, qui lèvera',
   'ecran.fiche.enMain': 'En main',
   'ecran.fiche.autrePanoplie': 'Seconde panoplie',
