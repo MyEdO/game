@@ -14,7 +14,6 @@ import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN, catalogueDesVents } 
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { lesDesA } from './battleRng.testkit';
 import { jouerDesOps } from './combatEffects';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDeFocalisation, jetNaturelDIncantation } from './combatFlow';
@@ -427,8 +426,7 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     for (const [groups, uid, de, du] of [[[], 'os-de-test', 95, [1, true]], [['orcs'], 'os-de-test', 95, [0, false]], [[], 'galet-de-test', 95, [0, false]], [[], 'os-de-test', 5, [0, false]]] as const) {
       poser([], curieux([...groups]), false);
       g().evaluerLObjet(uid, mode);
-      lesDesA(1, de, () => g().jetLancer('cascade'));
-      g().jetValider('cascade');
+      avanceEtapeCascade(g, () => de);
       expect(risques(), `${groups} ${uid} ${de}`).toEqual(du);
     }
   });

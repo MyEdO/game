@@ -54021,6 +54021,10 @@
     },
     "missile": true,
     "damage": 4,
+    "effects": {
+      "kind": "sequence",
+      "etapes": []
+    },
     "descRef": {
       "book": "tribes-and-tribulations",
       "ch": "11",
@@ -54102,6 +54106,10 @@
       }
     ],
     "localisation": "tete",
+    "effects": {
+      "kind": "sequence",
+      "etapes": []
+    },
     "descRef": {
       "book": "tribes-and-tribulations",
       "ch": "11",
