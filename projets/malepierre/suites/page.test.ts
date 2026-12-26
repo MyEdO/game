@@ -179,7 +179,10 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const p = enVille();
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
     const presse = (id: string) => p.$(`.joueur-de-campagne [data-id="${id}"]`)?.getAttribute('aria-pressed');
-    const ouvrirLaFiche = (id: string) => p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
+    const ouvrirLaFiche = (id: string) => {
+      p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
+      p.clic(`${EN_SCENE} [data-onglet-de-fiche="progression"]`);
+    };
     ouvrirLaFiche(chef);
     expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')], 'le chef mène, au premier rang').toEqual(['true', 'true', 'false']);
     p.clic('.joueur-de-campagne [data-id="fermer"]');

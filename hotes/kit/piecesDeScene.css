@@ -66,6 +66,8 @@
 .gs-corps > p { margin: calc(10 * var(--u)) calc(32 * var(--u)) 0; font: calc(22 * var(--u))/1.42 Alegreya, serif; }
 .gs-corps > h3 { margin: calc(20 * var(--u)) calc(32 * var(--u)) calc(6 * var(--u)); }
 .gs-corps > h3 + p { margin-top: 0; }
+.gs-corps > :is(.gs-scores, .gs-puces, .gs-faits, .gs-modes, .gs-mesure, .gs-formulaire, ul, table) { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-corps > h3 + :is(.gs-puces, .gs-modes, .gs-scores) { margin-top: 0; }
 .gs-panneau > footer { flex: none; margin-top: auto; }
 .gs-panneau > footer > .gs-outils { padding: calc(16 * var(--u)) calc(32 * var(--u)) calc(20 * var(--u)); }
 /* la ligne qui se choisit, et sa famille */
@@ -97,6 +99,43 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-chrome .gs-modes > button { padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .85); font: 700 calc(19 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chrome .gs-modes > button:hover { color: var(--gs-os); }
 .gs-chrome .gs-modes > .tenu { border-color: var(--gs-or); background: var(--gs-arme); color: var(--gs-sur-arme); }
+/* la tuile, les scores, les puces, la mesure, la bourse */
+.gs-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
+.gs-chrome .gs-tuile { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); width: 100%; min-width: 0; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
+.gs-tuile > span:first-child { flex: 1; min-width: 0; }
+.gs-tuile b { display: block; font: 500 calc(23 * var(--u))/1.15 Alegreya, serif; overflow-wrap: anywhere; }
+.gs-tuile small { display: block; }
+.gs-tuile > span + span { flex: none; text-align: right; font: 700 calc(25 * var(--u))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-tuile > span + span > small { margin-top: calc(3 * var(--u)); font-size: calc(17 * var(--u)); }
+.gs-tuile.pale { color: var(--gs-refuse); }
+.gs-chrome .gs-tuile:not([aria-pressed="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-tuile[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box, rgba(var(--gs-fond), .95); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
+.gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
+.gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)); border: calc(2 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); text-align: center; font: 700 calc(25 * var(--u))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.15; overflow-wrap: anywhere; }
+.gs-panneau .gs-scores > * { background: #ffffff10; }
+.gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
+.gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }
+.gs-puces { display: flex; flex-wrap: wrap; gap: calc(7 * var(--u)); }
+.gs-chrome .gs-puces > * { box-sizing: border-box; max-width: 100%; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); font: 700 calc(18 * var(--u))/1.25 "Alegreya Sans", sans-serif; }
+.gs-puces em { font-style: normal; color: var(--gs-or); }
+.gs-puces .gs-touche { margin-right: calc(8 * var(--u)); min-width: calc(24 * var(--u)); height: calc(24 * var(--u)); font-size: calc(15 * var(--u)); }
+.gs-puces .pale { opacity: .62; }
+.gs-puces .mal { color: var(--gs-perte); }
+.gs-chrome .gs-puces > button:hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-puces > [aria-pressed="true"] { border-color: var(--gs-or); color: var(--gs-or); }
+.gs-mesure { display: grid; grid-template-columns: 1fr auto; gap: calc(6 * var(--u)) calc(12 * var(--u)); align-items: baseline; font: 700 calc(20 * var(--u))/1.2 "Alegreya Sans", sans-serif; }
+.gs-mesure > :first-child { color: var(--gs-or); }
+.gs-mesure > :last-child { grid-column: 1 / -1; }
+.gs-jauge { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); }
+.gs-jauge > i { display: block; height: 100%; background: var(--gs-or); }
+.gs-jauge.passee > i { background: var(--gs-perte); }
+.gs-bourse { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)); background: rgba(var(--gs-fond), .92); }
+.gs-bourse > i { display: grid; place-items: center; width: calc(42 * var(--u)); height: calc(42 * var(--u)); color: var(--gs-or); }
+.gs-bourse svg { width: 100%; height: 100%; }
+.gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
+.gs-bourse em { font-style: normal; font-size: calc(25 * var(--u)); color: var(--gs-or); }
+.gs-bourse small { font-weight: 700; font-size: calc(17 * var(--u)); }
 /* le membre : ses Blessures, son rond, sa figurine en pied, son insigne */
 .gs-vie { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); box-shadow: 0 0 0 1px #000a; }
 .gs-vie > i { display: block; height: 100%; background: var(--gs-vive); }
@@ -124,6 +163,9 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
   .gs-chrome .gs-ligne { padding-block: calc(15 * var(--u)); font-size: calc(26 * var(--u)); }
   .gs-chrome :is(small, .gs-etat, .gs-compagnon > span) { font-size: calc(21 * var(--u)); }
   .gs-corps > p { font-size: calc(26 * var(--u)); }
+  .gs-chrome .gs-puces > * { padding: calc(12 * var(--u)) calc(16 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-tuile b { font-size: calc(26 * var(--u)); }
+  .gs-tuile > span + span > small, .gs-scores small { font-size: calc(19 * var(--u)); }
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
 @media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile) { --u: calc(100vw / 720); } }

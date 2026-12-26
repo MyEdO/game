@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { DessinsDeLHote } from './elements';
-import { appelDeScene, ligneDeScene, outilDeScene, piedDeScene, rondDeScene, vieDeScene } from './piecesDeScene';
+import { appelDeScene, bourseDeScene, ligneDeScene, outilDeScene, piedDeScene, pucesDeScene, rondDeScene, scoresDeScene, tuileDeScene, vieDeScene } from './piecesDeScene';
 
 const DESSINS = {
   icone: (id: string) => ({ trace: `<path id="${id}"/>` }), portrait: (id: string) => `<div class="portrait">${id}</div>`, figurine: (id: string) => `<svg class="figurine">${id}</svg>`,
@@ -38,5 +38,19 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
       const insigne = (rang?: 'chef' | 'lieutenant') => lire(piece('h1', rang, DESSINS)).querySelector('.gs-insigne path')?.id ?? null;
       expect([insigne('chef'), insigne('lieutenant'), insigne()]).toEqual(['objet/couronne', 'interface/etoile', null]);
     }
+  });
+
+  it.each([
+    [{ gold: 100, silver: 3, brass: 11 }, '100 CO 3/11'], [{ gold: 7, silver: 8, brass: 0 }, '7 CO 8/–'], [{ gold: 0, silver: 0, brass: 9 }, '0/9'], [{ gold: 0, silver: 0, brass: 0 }, '0 CO '],
+  ])('la bourse de %j dit « %s »', (argent, dit) => {
+    expect(lire(bourseDeScene({ argent }, DESSINS)).querySelector('b')!.textContent).toBe(dit);
+  });
+
+  it('une puce et un score se pressent quand ils jouent, se lisent sinon ; la tuile porte ses chiffres', () => {
+    const [lue, jouee] = [...lire(pucesDeScene([{ nom: 'Élite', valeur: '2' }, { nom: 'Hâte', touche: '2', attrs: 'data-jeu="x"', tenue: true }])).children] as HTMLElement[];
+    expect([lue.tagName, lue.textContent, jouee.tagName, jouee.dataset.jeu, jouee.dataset.touche, jouee.getAttribute('aria-pressed')]).toEqual(['SPAN', 'Élite 2', 'BUTTON', 'x', '2', 'true']);
+    expect([...lire(scoresDeScene([{ nom: 'Charge', valeur: '3/9' }, { nom: 'CC', valeur: '70', attrs: '' }], 2)).children].map((e) => [e.tagName, e.textContent])).toEqual([['SPAN', '3/9Charge'], ['BUTTON', '70CC']]);
+    const tuile = lire(tuileDeScene({ nom: 'Griffes', precision: 'Rapide', scores: [{ valeur: '+6', nom: 'Dégâts' }], attrs: 'data-jeu="y"', tenue: true }));
+    expect([tuile.getAttribute('aria-pressed'), [...tuile.children].map((e) => e.textContent)]).toEqual(['true', ['GriffesRapide', '+6Dégâts']]);
   });
 });
