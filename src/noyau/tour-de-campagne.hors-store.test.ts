@@ -63,6 +63,7 @@ import { fermerLeSiege, jetSurfaced, nomDuSiege, seatOwns, siegeDe, siegeDuComba
 import { initialNet } from './etat';
 import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
@@ -115,7 +116,6 @@ import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.t
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { humanizeRefus } from './codex/refus';
-import { dataLabel } from '../data/schemas/dataLabel';
 
 const VIDE = catalogueDeTest({});
 /** La chaîne de `carte`, ses compagnies de départ déclarées sous le profil `profil` : deux de la guilde en B, une de la
@@ -548,7 +548,7 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<s
 describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
   it('fermée ou ouverte, elle demande les mêmes jours', () => {
     const chemin = carteDuChemin(150);
-    const [ouverte, fermee] = [{}, { when: { kind: 'flag' as const, expr: 'libre' }, refus: { texte: dataLabel('Un garde barre la piste.') } }].map((porte) => {
+    const [ouverte, fermee] = [{}, { when: { kind: 'flag' as const, expr: 'libre' }, refus: { texte: fixtureText('Un garde barre la piste.') } }].map((porte) => {
       const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, ...porte })) });
       try {
         o.partie.etat().recruterLeHeros(engage('h'));
@@ -563,7 +563,7 @@ describe('la route fermée d’un voisin (MyEdO/game#7888)', () => {
 
   it('le départ se montre avec ce qui la ferme, et l’ordre de la prendre reçoit le même refus ; ouverte, elle se prend', () => {
     const chemin = carteDuChemin(6);
-    const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, when: { kind: 'flag', expr: 'libre' }, refus: { texte: dataLabel('Un garde barre la piste.') } })) });
+    const o = lancerSur({ ...chemin, routes: chemin.routes.map((r) => ({ ...r, when: { kind: 'flag', expr: 'libre' }, refus: { texte: fixtureText('Un garde barre la piste.') } })) });
     try {
       o.partie.etat().recruterLeHeros(engage('h'));
       const s = () => o.partie.etat();

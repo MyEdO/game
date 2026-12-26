@@ -276,7 +276,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(banc.getState().pendingDefense?.shieldReaction, 'les Dégâts ne sont pas une réaction du CRB').not.toBe('degats');
       banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');
       expect(banc.getState().pendingDefense?.shieldReaction).toBe('repousser');
-      expect(fenetreDeDefense(banc.getState())?.porteBouclier?.libelle, 'le coût dit en Momentum').toBe('Porte-bouclier (1 Momentum)');
+      expect(fenetreDeDefense(banc.getState())?.porteBouclier?.libelle, 'le coût dit en Élan').toBe('Porte-bouclier (1 Élan)');
     });
 
     it('en défense sans Momentum, la poussée se refuse en nommant le Momentum', () => {
