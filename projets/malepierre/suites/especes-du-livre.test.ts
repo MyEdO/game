@@ -21,7 +21,7 @@ import {
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { REGLAGE_DU_TOUR } from '../contenu';
-import { brouillonLeve, leverLeMembre, ouvrir } from '../partie';
+import { brouillonLeve, leverLeMembre, ouvrir, RICHESSE_DU_BANC } from '../partie';
 
 /** Les PX crédités au héros bâti, donnée de la sonde. */
 const PX = 1000;
@@ -100,7 +100,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
   });
 
   it.each(ESPECES_DU_LIVRE)('chaque carrière de la colonne de l’espèce %s lui est ouverte, et une bande de cette espèce se lève : un chef, puis des hommes de main à gages', (espece) => {
-    const o = ouvrir(5216);
+    const o = ouvrir(5216, undefined, RICHESSE_DU_BANC);
     try {
       const cat = o.partie.etat().catalogue;
       const race = entreeDe('species', espece, cat)!.refChar;

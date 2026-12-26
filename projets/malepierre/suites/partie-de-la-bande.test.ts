@@ -386,7 +386,9 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
   let menee: SaveGame;
   beforeAll(() => {
     const o = ouvrirLaCampagne(3, [LA_MIENNE]);
-    leverLaBande(o, 6);
+    leverLaBande(o, 1);
+    poser(o, ops({ op: 'money', montant: { brass: 24_000 } }));
+    leverLaBande(o, 5);
     jouerLesGestesAttendus(o, [], {}, () => null);
     menee = sauver(o, QUAND);
     o.partie.fermer();

@@ -26,12 +26,12 @@ type Page = ReturnType<typeof ouvrirLaPage>;
 
 /** Ce que l'ouverture pose au monde : les Effets à venir, leur échéance, et la date de la partie. */
 const ouvertureDe = (s: Partie) => ({ gameTime: s.gameTime, minuteries: s.scheduledEffects });
-/** La bande de la faction `faction`, cinq membres, son chef compris, entrée dans la cité. */
+/** La bande de la faction `faction`, trois membres, son chef compris, entrée dans la cité. */
 function enVille(faction: Bande = MORDHEIM): Page {
   const p = ouvrirLaPage();
   p.choisir(faction);
   p.prendreUnChef();
-  p.engager(4);
+  p.engager(2);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
@@ -97,38 +97,38 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
   }, 60_000);
 
-  it('la ville se refuse à quatre membres et s’ouvre à cinq', () => {
+  it('la ville se refuse à deux membres et s’ouvre à trois', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.prendreUnChef();
-    p.engager(3);
-    const entrer = () => p.$('[data-geste="commencer"]') as HTMLButtonElement;
-    expect([p.gardee()!.party.length, entrer().disabled], 'quatre').toEqual([4, true]);
     p.engager(1);
-    expect([p.gardee()!.party.length, entrer().disabled], 'cinq').toEqual([5, false]);
+    const entrer = () => p.$('[data-geste="commencer"]') as HTMLButtonElement;
+    expect([p.gardee()!.party.length, entrer().disabled], 'deux').toEqual([2, true]);
+    p.engager(1);
+    expect([p.gardee()!.party.length, entrer().disabled], 'trois').toEqual([3, false]);
     p.cliquer(entrer());
     expect(lieuEnScene(p)).toBe('Essen');
     const [chef, ...suivants] = p.gardee()!.party;
-    expect([chef!.gages, chef!.patron, ...suivants.map((h) => [!!h.gages, h.patron])], 'le chef, puis quatre recrues à ses gages')
-      .toEqual([undefined, undefined, ...suivants.map(() => [true, chef!.id])]);
+    expect([chef!.gages, chef!.patron, ...suivants.map((h) => [!!h.gages, h.patron])], 'le chef, puis deux lieutenants à ses gages')
+      .toEqual([undefined, undefined, ...suivants.map(() => [true, undefined])]);
   }, 60_000);
 
-  it('quittée avant tout membre, la page ne garde rien ; à quatre membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
+  it('quittée avant tout membre, la page ne garde rien ; à deux membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
     const stockage = stockageEnMemoire();
     const p = ouvrirLaPage(stockage);
     p.choisir(MORDHEIM);
     expect(stockage.getItem(p.cle), 'aucun membre, aucune sauvegarde').toBeNull();
     p.prendreUnChef();
-    p.engager(3);
+    p.engager(1);
     const relue = ouvrirLaPage(stockage);
-    expect([relue.$('[data-geste="commencer"]:disabled') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 4]);
+    expect([relue.$('[data-geste="commencer"]:disabled') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
     relue.engager(1);
     relue.clic('[data-geste="commencer"]:enabled');
     const enCite = ouvrirLaPage(stockage);
     expect([enCite.$('[data-geste="commencer"]'), lieuEnScene(enCite)], 'la cité rouverte').toEqual([null, 'Essen']);
   }, 60_000);
 
-  it('le chef se crée pas à pas : ni gages ni patron, sa première recrue à ses gages', () => {
+  it('le chef se crée pas à pas : ni gages ni patron, sa première recrue, lieutenant à ses gages', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.clic('.joueur-de-campagne .chefs [data-id="creation"]');
@@ -143,7 +143,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('.membre.chef .nom-du-membre')!.textContent).toBe(nom);
     p.engager(1);
     const [chef, membre] = p.gardee()!.party;
-    expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, chef!.id]);
+    expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, undefined]);
   }, 120_000);
 
   it('jouée ou observée, la campagne s’ouvre aux mêmes minuteries et à la même date', () => {
@@ -198,7 +198,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.gardee()!.partyPos, 'la bande a marché jusqu’à elle').not.toEqual(depart);
     p.clic(reponse('sujet/recrues'));
     p.clic(reponse('engager/'));
-    expect(p.gardee()!.party, 'la recrue à ses gages').toHaveLength(6);
+    expect(p.gardee()!.party, 'la recrue à ses gages').toHaveLength(4);
     expect(p.$(reponse('engager/')), 'les autres restent devant la bande').not.toBeNull();
     p.clic(reponse('sujet/revenir'));
     p.clic(reponse('laisser'));

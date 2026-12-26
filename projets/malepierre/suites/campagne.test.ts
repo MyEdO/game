@@ -276,6 +276,7 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
     const poser = (jeu: Jeu) => { sansRefus(jouerLeJeu(joueur.o, jeu, null)); joueur.suivre(jeu, null, sansRefus); };
     poser((joueur.fondation()['fondation.chefs'].find((e) => joueur.chef(e.id))!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
     for (let libre; joueur.o.partie.etat().party.length < 8 && (libre = candidatsOfferts(joueur.o.partie.etat()).find((c) => c.refus === null));) poser(libre.engagement);
+    const fondateurs = joueur.o.partie.etat().party.length;
     joueur.commencer(sansRefus);
     const fondee = sauver(joueur.o, DATE);
     const RIVALES_EN_LICE = { 'clan-eshin': 'quartier-pauvre', 'peaux-vertes': 'porte-ouest' };
@@ -299,7 +300,7 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
       jouer(o);
       if (++tours !== 3) continue;
       o = rouvrir(sauver(o, DATE));
-      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(8).fill(false));
+      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(fondateurs).fill(false));
     }
     expect(o.partie.etat().finsAtteintes[PARTICIPANT_LOCAL]).toMatch(/^mittherbst-/);
     expect(tours).toBeGreaterThanOrEqual(6);
@@ -336,9 +337,9 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
   });
 
   it('moins de cinq vivants, deux semaines de suite', () => {
-    expect(due(reduite(4), depuis('bande-reduite', 16))).toBe('bande-reduite');
-    expect(due(reduite(4), depuis('bande-reduite', 15))).toBeUndefined();
-    expect(due(reduite(5), depuis('bande-reduite', 16))).toBeUndefined();
+    expect(due(reduite(2), depuis('bande-reduite', 16))).toBe('bande-reduite');
+    expect(due(reduite(2), depuis('bande-reduite', 15))).toBeUndefined();
+    expect(due(reduite(3), depuis('bande-reduite', 16))).toBeUndefined();
   });
 
   it.each([...RIVALES.map((f) => [f, 'cite-perdue'] as const), [BANDE, 'cite-prise'] as const])('douze quartiers dont la Fosse à « %s », une semaine entière', (f, fin) => {
@@ -358,7 +359,7 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
 
   it('de deux fins vraies, la défaite passe avant la victoire, puis l’ordre du paquet', () => {
     const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: tableTotale(fins, () => neuf.gameTime - 16 * MINUTES_PER_DAY) } });
-    expect(due(reduite(4), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
+    expect(due(reduite(2), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
     expect(due(MITTHERBST, domaine(BANDE, 12), tenues('cite-prise'))).toBe('cite-prise');
     expect(due(MITTHERBST, sansRivale(), domaine(BANDE, 3))).toBe('derniere-bande');
   });
