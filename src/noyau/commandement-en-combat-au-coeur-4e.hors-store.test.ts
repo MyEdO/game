@@ -167,7 +167,9 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
 
     it('4e : l’ennemi dont l’Intimidation passe sa frappe intimide sa cible', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
-      Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
+      Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 5 });
+      vif(C).skills = [{ id: 'intimidation', advances: 30 }] as never;
+      vif(C).influencesDeRencontre = { charmer: 'sansIncidence' };
       tourDeLIA(C, 1);
       const [defense] = banc.getState().pendingCascade!.participants;
       expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['defenseDIntimidation', H.id, null, []]);
@@ -261,6 +263,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     it('4e : la cible immunisée à la Psychologie ne prend aucune Peur, et l’IA ne l’intimide pas (#6929)', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       vif(H).psychImmune = true;
+      vif(E).influencesDeRencontre = { charmer: 'sansIncidence' };
       Object.assign(vif(E).characteristics, { force: 70, 'capacite-de-combat': 10 });
       clearAiTurnLog();
       tourDeLIA(E, 1);
@@ -394,7 +397,10 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     it('4e : l’ennemi sans frappe à porter ce tour encourage de son Action l’allié à portée de voix qui a Peur', () => {
       const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2);
       effrayer(R, H);
+      effrayer(H, C);
       vif(H).pos = { x: 0, y: 0 };
+      Object.assign(vif(C), { movement: 0, skills: [{ id: 'commandement', advances: 60 }] });
+      Object.assign(vif(R).characteristics, { 'capacite-de-combat': 80, force: 90 });
       tourDeLIA(C, 1);
       banc.abandonner();
       expect(encouragements(R)).toEqual([10]);

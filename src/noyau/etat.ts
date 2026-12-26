@@ -145,6 +145,8 @@ export interface TourEnCours {
   casesRefusees?: string[];
   /** Les cibles que le geste d'attaque a refusées à l'IA ce tour : sa re-décision ne les frappe plus (#5042). */
   ciblesRefusees?: string[];
+  /** Les gestes de la barre que l'IA a joués ce tour, arguments compris (`cleDuGeste`) : aucun ne se rejoue. */
+  gestesJoues?: string[];
   /** Les re-décisions de ce tour (`redeciderLeTour`), bornées. */
   redecisions?: number;
   /** Les réglages que la décision de l'IA pose, par étape-jet, sur celle que son geste ouvre à l'acteur du tour (arme,

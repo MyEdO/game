@@ -7,7 +7,7 @@ import { critiqueDUneTete } from '../engine/tetesMultiples';
 import { emporterHorsDuBord, evacuerLesVehicules } from './stationABord';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitsPortes } from '../engine/talentsPossedes';
-import { EFFET_BETE_EN_FUITE, estDistrait } from '../engine/effetsActifs';
+import { EFFET_BETE_EN_FUITE } from '../engine/effetsActifs';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { garderLesBlessures } from '../engine/reportDesBlessures';
 import { nomDe } from '../engine/nom';
@@ -58,6 +58,7 @@ import type {
 } from './pendings';
 import { cloreLesJets, FLOWS, jetDIncantationReecrit, parryWeaponOf } from './rollFlowSpecs';
 import { actionGate, offresDeLActif, refusDeFocalisation } from './actionRegistry';
+import { gesteVoulu, type GesteRetenu } from './gestesDeLIA';
 import {
   Combatant,
   HitLocation,
@@ -225,7 +226,6 @@ import {
   partenaireDElan,
   perdreLElan,
   porteLaReserve,
-  poserLElan,
   regleDElanJoue,
   type RegleDElan,
 } from '../engine/elan';
@@ -333,9 +333,6 @@ import {
   contresEpuisees,
   talentCritExtraWounds,
   featuresOf,
-  hasBattement,
-  hasDesarmer,
-  distraireDe,
   canPreemptRanged,
   tirRapideDe,
   fuitSansBrise,
@@ -532,7 +529,6 @@ import {
   type PassiveMod,
   type PerteHorsCoup,
   formulaExpectation,
-  opSansObjet,
   difficulteDeLaGardeParFM,
   durationFromCtx,
   incomingAttackLines,
@@ -552,7 +548,7 @@ import {
 } from './summonFlow';
 import { incomingDamageNullified } from '../engine/mitigation';
 import { payerLaCharge, payerLUsage, runConsumable } from './consumableFlow';
-import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
+import { opsDeLUsage } from './verdictDeConsommation';
 import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 import { windsModFromRoll } from '../engine/windsOfMagic';
 import { formesAuChoix } from '../engine/formesAuChoix';
@@ -622,7 +618,6 @@ import {
   membreAuTest,
   possesses,
   soutienDe,
-  testValue,
   type SupportDetail,
   type TestDesigne,
   type SujetContextualise,
@@ -865,7 +860,6 @@ import {
 import {
   resolveCritique,
   findCritEntrySuffered,
-  etatsDuModeDeTouche,
   jeuDeCritique,
   critiquesDuCoup,
   relanceLaLocalisation,
@@ -1188,10 +1182,10 @@ import {
   consumeAiRanking,
   decisionNotee,
   degatsDeLaFrappe,
-  frappeEsperee,
   gardeSaDistance,
   nouveauMemoDeLaDecision,
   sortDeLAction,
+  type DecisionDeLIA,
   type EnemyAction,
   type EnemyTurnInput,
   type CastableSpell,
@@ -1205,20 +1199,14 @@ import {
   drsMedians,
   expectedDamage,
   harmOfOps,
-  issuesDeLaManoeuvre,
   meilleureOption,
   nombreDeDesignations,
-  opChiffree,
-  soinPerdu,
   spellActionValue,
-  valeurDeLaManoeuvre,
   valeurNetteDeZone,
   FRIENDLY_FIRE_AVERSION,
   bestAttackEV,
 } from './monde/aiSpellValue';
 import {
-  opIsDamage,
-  opIsHostileControl,
   spellIsOffensive,
   sortDansSaZone,
 } from '../engine/polariteDesOps';
@@ -1228,14 +1216,10 @@ import {
 } from '../engine/movement';
 import { plageNaturelle, type DiceSpec, type RNG } from '../engine/dice';
 import {
-  consommableDe,
-  isConsumable,
   objetChargeDe,
   opChargeeDesQualites,
   type OpChargee,
   pouvoirDeLObjet,
-  type UsageVise,
-  usageConsommeLObjet,
 } from '../engine/consumables';
 import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, viseLesMorts, vortexDuSort } from '../engine/spellRange';
 import { meilleurePose } from './monde/vortex';
@@ -1328,7 +1312,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { noterLInfluence, passerLeRoundDesInfluences, type IssueDInfluence } from '../engine/influence';
-import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
+import { teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { payeurHumain } from './relanceImposee';
@@ -1384,7 +1368,6 @@ import {
   feinteOfferte,
   feinteDeLIA,
   frappeDArmeJouable,
-  frappesDArmeDuTour,
   freeAttackTargetOk,
   gratuitesRestantes,
   gratuiteDeLaPrise,
@@ -1401,12 +1384,7 @@ import {
   availableAttacks,
   attaqueImmediate,
   ciblesDeManoeuvre,
-  battementFoes,
-  distraireFoes,
-  adversairesADesarmer,
-  adversairesAIntimider,
   ciblesGagnees,
-  meilleurTestDuDistraire,
   resolveDistraire,
   resolveBattement,
   type AttackOption,
@@ -1428,7 +1406,6 @@ import {
   type TableStepDef,
   type TableStepCtx,
   type CascadeApplier,
-  jetDeLEtape,
   jouerLesFenetresDuPiloteIA,
   jouerPourLIA,
   denouerLaRangee,
@@ -1556,7 +1533,7 @@ import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 import { effetAgissant, effetsAgissants, tempsSuspendu } from '../engine/suspension';
 import { mirrorPools } from '../engine/advantagePool';
-import { chancesDuJet, conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
+import { conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -2968,7 +2945,7 @@ export function rouvrirLeMouvement(get: Get, battle: BattleState, mover: Combata
 
 /** Les cases que `c` gagne de sa case avec le Mouvement qui lui reste, celles du Move de fuite réservées aux pas qui
  *  n'approchent pas l'adversaire quitté (`fuitSonAdversaire`). Vide sans case, ou quand `refusDuMouvement` le retient. */
-function casesDuMouvement(scene: Scene, battle: BattleState, c: Combatant, cat: Catalogue): Map<string, number> {
+export function casesDuMouvement(scene: Scene, battle: BattleState, c: Combatant, cat: Catalogue): Map<string, number> {
   const echelle = echelleDe(scene);
   if (!c.pos || refusDuMouvement(battle, c, echelle, cat)) return new Map();
   const geom = mountOf(battle, c) ?? c;
@@ -13989,19 +13966,11 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
   else enJeu(jouer);
 }
 
-/** La frappe d'un tour d'IA par le GESTE du joueur (#5042) : l'action spéciale de la créature d'abord, s'il y en a
- *  une (`gesteSpecialDuTour`), puis l'attaque de l'offre (`armerLAttaque`) sur la cible, par le clic du joueur
+/** La frappe d'un tour d'IA par le GESTE du joueur (#5042) : l'attaque de l'offre (`armerLAttaque`) sur la cible, par le clic du joueur
  *  (`cliquerLaCase`) sous le pilote IA, Charge armée (`charge`) ; la fenêtre d'attaque reçoit les réglages de la
  *  décision (arme, deux armes). Refusé, rien n'a bougé : la cible est écartée et l'IA re-décide (`redeciderLeTour`).
  *  Une fenêtre ouverte reprend le tour à sa fermeture ; sinon « poursuivre » (`poursuivreApresLaFrappe`). */
 function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, geste: Extract<GesteDeSuite, { kind: 'frappe' }>): void {
-  const special = geste.charge || (geste.weaponUid && isStructure(cible)) ? null : gesteSpecialDuTour(get, acteur, cible, geste.weaponUid);
-  if (special) {
-    const avantLeSpecial = etatDuGeste(get, acteur);
-    jouerSousLePiloteIA(get, acteur, special.jouer, cible.id);
-    // Une fenêtre ouverte reprend le tour à sa fermeture ; refusé, le geste spécial laisse la frappe.
-    if (combatAdvanceBlocked(get()) || (special.action && !rienNaBouge(get, acteur, avantLeSpecial))) return poursuivreApresLaFrappe(get, set, acteur);
-  }
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
@@ -14049,8 +14018,8 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
  *  son Action de plus (`prendreLActionDePlus`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
- *  `sansAction`). Sans Action ni Mouvement, une manœuvre sur soi gratuite encore voulue se joue
- *  (`manoeuvreGratuiteVoulue`), sinon, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
+ *  `sansAction`). Sans Action ni Mouvement, un geste gratuit encore voulu se joue
+ *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
@@ -14058,76 +14027,13 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {
-    const gratuite = manoeuvreGratuiteVoulue(get, acteur, buildAiInput(acteur, get), { kind: 'fin' });
-    if (!gratuite) return advanceTurn(get, set);
-    const avant = etatDuGeste(get, acteur);
-    jouerSousLePiloteIA(get, acteur, (a) => a.manoeuvrerSurSoi(gratuite));
-    return rienNaBouge(get, acteur, avant) ? advanceTurn(get, set) : poursuivreApresLaFrappe(get, set, acteur);
+    const input = buildAiInput(acteur, get);
+    const geste = gesteVoulu({ get, moi: acteur, input, decision: decisionNotee(input) });
+    if (!geste) return advanceTurn(get, set);
+    jouerLeGesteVoulu(get, acteur, geste);
+    return poursuivreApresLaFrappe(get, set, acteur);
   }
   redeciderLeTour(get, set, acteur);
-}
-
-/** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
- *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), si l'une de ses ops y a un objet (`opSansObjet`),
- *  la manœuvre qui vaut plus que la frappe de `weaponUid` (`techniqueVoulue`), Battement (LDB 10 l.103 ;
- *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
- *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
- *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
- *  tour. `null` : aucune. */
-function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant, weaponUid: string | undefined): { jouer: () => void; action: boolean } | null {
-  const battle = get().battle!;
-  const offres = availableAttacks(get().scene, enemy, battle, get().catalogue).filter((o) => !o.refus);
-  const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, battle, voileDuLieu(get(), enemy), enemy, o.def, cible, get().catalogue))
-    && (o.kind === 'regard' || o.kind === 'etreinte')
-    && maneuverEffects(o.def!).flatMap((e) => spellEffectOps(e.flow)).some((op) => !opSansObjet(cible, op, { catalogue: get().catalogue })));
-  if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
-  const technique = techniqueVoulue(get, enemy, cible, offres, weaponUid);
-  if (technique) return { action: true, jouer: () => jouerLOffre(get, technique, cible) };
-  const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
-  if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
-  const cat = get().catalogue;
-  const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, objetDuNarratif(get().campaignNarratif, cat), cat) : [];
-  if (desarme) return { action: true, jouer: () => get().tenterDeDesarmer(desarme.id) };
-  if (intimidationVoulue(get, enemy, cible)) return { action: true, jouer: () => get().tenterDIntimider('intimider', cible.id) };
-  const aPortee = (c: Combatant): boolean => distraireDe(enemy, cat)?.portee !== undefined || auContact(get().scene, enemy, c, cat);
-  const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
-  if (distrait) return { action: false, jouer: () => get().tenterDeDistraire(distrait.id) };
-  return null;
-}
-
-/** L'offre d'Action de `offres` dont la manœuvre atteint `cible` et dont la valeur attendue sur tous ceux qu'elle atteint
- *  (`valeurDeLaManoeuvre`) passe le plus la frappe espérée de
- *  `weaponUid` sur elle (`frappeEsperee`), ou aucune. #7491 ; CRB 115 l.374 */
-function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: readonly AttackOption[], weaponUid: string | undefined): AttackOption | undefined {
-  const { scene, catalogue: cat } = get();
-  const battle = get().battle!;
-  const contact = distanceDeContact(scene, enemy, cible, cat);
-  const atteignent = offres.flatMap((o) => {
-    if (!o.cost.action || !o.def || manoeuvreTeleporte(o.def) || (o.def.ciblage === 'melee' && contact > 1)) return [];
-    const { affected } = ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), enemy), enemy, o.def, cible, cat);
-    return affected.some((c) => c.id === cible.id) ? [{ offre: o, def: o.def, affected }] : [];
-  });
-  if (!atteignent.length) return undefined;
-  const arme = enemy.weapons.find((w) => w.uid !== undefined && w.uid === weaponUid);
-  const kind = (arme ? arme.type === 'melee' : contact <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(scene))) ? 'melee' : 'tir';
-  const frappe = frappeEsperee(buildAiInput(enemy, get), { kind, targetId: cible.id, ...(weaponUid ? { weaponUid } : {}) });
-  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene };
-  const meilleure = maxBy(atteignent, ({ offre, def, affected }) => {
-    const avecIndice = { ...ctx, indice: attaqueDeCle(traitsPortes(enemy, cat), offre.id, cat)?.indice };
-    return valeurDeLaManoeuvre(def, enemy, affected, avecIndice);
-  });
-  return meilleure && meilleure.value > frappe ? meilleure.item.offre : undefined;
-}
-
-/** Politique maison de l'IA : intimider `cible` en vue, sans l'attaquer, quand elle n'est ni déjà sujette à sa Peur ni
- *  immunisée, et que la valeur d'Intimidation de `enemy` passe la meilleure valeur d'attaque de ses armes. LDB 09 l.273 ;
- *  CRB 037 l.33 */
-function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boolean {
-  const { battle, scene, catalogue: cat } = get();
-  if (!battle || !adversairesAIntimider(battle, scene, voileDuLieu(get(), enemy), enemy, cat).some((c) => c.id === cible.id)) return false;
-  if ((cible.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === enemy.id) || immuniseALaPeurDe(battle, cible, enemy, cat)) return false;
-  const attaque = Math.max(0, ...enemy.weapons.map((w) => combatValue(enemy, w.type, w, cat)));
-  return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
@@ -14190,11 +14096,19 @@ function enJeu(jouer: () => void): void {
 /** Joue `geste` au nom de l'IA qui conduit `acteur` en combat (`jouerPourLIA`), puis la cible d'un couple monté que
  *  demande le geste (LDB 14 l.181), `cibleId`, celle de la décision, au même pilote. Un refus s'y tait : il se lit à
  *  l'état inchangé (`rienNaBouge`). */
-function jouerSousLePiloteIA(get: Get, acteur: Combatant, geste: (actions: ActionsDuNoyau) => void, cibleId?: string): void {
-  jouerPourLIA(get, acteur.id, geste);
+function jouerSousLePiloteIA(get: Get, acteur: Combatant, geste: (actions: ActionsDuNoyau) => void, cibleId?: string): RaisonDuRefus | null {
+  const refus = jouerPourLIA(get, acteur.id, geste);
   if (cibleId && get().pendingMountTarget) jouerPourLIA(get, acteur.id, (a) => a.fenetreChoisir('cibleDeMonture', 'cible', cibleId));
   const tour = tourEnCoursDe(get().battle!, acteur.id);
   if (tour?.reglages && !combatAdvanceBlocked(get()) && !frappePiloteeEnAttente(get().battle!, acteur.id)) delete tour.reglages;
+  return refus;
+}
+
+/** Joue le geste `geste` de la barre (`gesteVoulu`), consigné au tour, refusé ou non : il ne s'y rejoue pas. Rend son refus. #5042 */
+function jouerLeGesteVoulu(get: Get, acteur: Combatant, geste: GesteRetenu): RaisonDuRefus | null {
+  const tour = tourEnCoursDe(get().battle!, acteur.id);
+  if (tour) tour.gestesJoues = [...(tour.gestesJoues ?? []), geste.cle];
+  return jouerSousLePiloteIA(get, acteur, geste.jouer, geste.cibleId);
 }
 
 /** Les réglages `gestes` que la décision de l'IA pose sur l'étape-jet `jet` que son prochain geste ouvre à `acteur` :
@@ -15007,7 +14921,7 @@ function avantageDesEngages(battle: BattleState, c: Combatant): number | undefin
 
 /** `c` ignore-t-il la Peur que le combattant `source` lui cause : immunisé à la Psychologie (`isPsychImmune`, Belliqueux
  *  compris), ou à la Peur de cette source (`psychImmuneToFrom`) ? LDB 85 l.179 ; LDB 21 l.33, l.41, l.75 */
-function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Combatant, cat: Catalogue): boolean {
+export function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Combatant, cat: Catalogue): boolean {
   return isPsychImmune(c, avantageDesEngages(battle, c), cat) || psychImmuneToFrom(c, sourceCombattant(source), PSY.peur, cat);
 }
 
@@ -15557,7 +15471,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // choisit sa monture hors combat (#4804).
   if (!enemy.mountId && get().battle!.movementUsed === 0 && !isEngaged(enemy, battle.combatants) && canTakeAction(enemy, get().catalogue) && !choisitSaMontureHorsCombat(get(), enemy)) {
     const freeMount = mountableNear(get(), battle, scene, enemy);
-    if (freeMount) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
+    if (freeMount && !isActionLocked(freeMount, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
   prendreSaPosture(get, inBattleId(get().battle!, enemy.id) ?? enemy, heroes);
   const servie = enemy.mannedPoste && assiege(battle, enemy) ? posteDeLaBataille(enemy.mannedPoste.item.uid, battle.combatants) : undefined;
@@ -15567,176 +15481,6 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
   aiSelectLoadout(get, set, moi, get().battle!);
   deciderLeTour(get, set, moi);
-}
-
-/** Les décisions dont l'Action se remplace par l'entrée en Frénésie : la frappe et l'approche, hors fuite. Amendement du
- *  design jugé de #5042 (2026-11-27). */
-const DECISIONS_REMPLACABLES_PAR_LA_FRENESIE: ReadonlySet<EnemyAction['kind']> = new Set(['melee', 'tir', 'deplacement']);
-
-/** L'IA entre-t-elle en Frénésie à la place de l'Action décidée `b` (#5042, design jugé du 2026-11-27, amendé) ? La
- *  porte du joueur l'ouvre (offre `frenesie`), et P·S_A ≥ S_B (`frappeDeLaFrenesie`) : P, la réussite du Test de Force
- *  Mentale (`etapeDeFrenesie`), son Action prise. LDB 21 l.31-35 */
-function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): boolean {
-  const s = get();
-  const battle = s.battle!;
-  if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).ok) return false;
-  const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
-  const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  const etape = etapeDeFrenesie(get, enemy);
-  if (!etape?.teste || 'puissance' in etape.teste) return false;
-  return sA != null && chancesDuJet(s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape)) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
-}
-
-/** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,
- *  son Action prise ou gardée), ou `null` : `b` n'est ni une frappe ni une approche hors fuite, ou la Frénésie n'a pas
- *  de cible (`cibleImposee`). Critère partagé de l'entrée par Test et de la Rage (#5042). LDB 21 l.33 ; LDB 15 l.35 */
-function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, frenetique: Combatant, actionPrise: boolean): number | null {
-  if (!DECISIONS_REMPLACABLES_PAR_LA_FRENESIE.has(b.kind) || (b.kind === 'deplacement' && b.fuite)) return null;
-  const cible = cibleImposee(get(), () => voileDuLieu(get(), frenetique), frenetique, get().catalogue);
-  return cible ? frappeDuFrenetique(get, frenetique, cible, input, actionPrise) : null;
-}
-
-/** L'allié que `enemy` encourage : sous `commandementDuLDB`, de son Action, quand la décision `b` ne la prend pas (rien à
- *  faire, ou un Mouvement sans frappe, `frappeDeLAction`), le plus proche à portée de voix qui a une Peur à surmonter, sans
- *  le bonus d'un encouragement (LDB 09 l.126 ; maison de l'action) ; sinon, avant son Action, le plus proche Brisé
- *  (`alliesAEncourager`, CRB 037 l.27 ; A51 de #6165). */
-function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): Combatant | undefined {
-  const { battle, scene, catalogue: cat } = get();
-  if (!battle) return undefined;
-  if (!regleDElanJoue('commandementDuLDB', cat)) return alliesAEncourager(scene, enemy, battle.combatants, COND.brise, cat)[0];
-  const depuis = enemy.pos;
-  if (!depuis || battle.acted || !canTakeAction(enemy, cat) || stacks(enemy, COND.brise, cat)) return undefined;
-  const sousLaPeur = alliesAPorteeDeVoix(scene, enemy, battle.combatants)
-    .filter((c) => c.pos && (c.psychState ?? []).some(sousPeur) && !effetsAgissants(c).some((e) => e.testModContexte === 'psych'));
-  if (!sousLaPeur.length) return undefined;
-  if (b.kind !== 'fin' && (b.kind !== 'deplacement' || frappeDeLAction(scene, battle, input, b, cat) > 0)) return undefined;
-  return sousLaPeur.sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!))[0];
-}
-
-/** La manœuvre sur soi GRATUITE que l'IA joue avant l'Action décidée `b`, ou `undefined` (#5042, design jugé du
- *  2026-11-28) : parmi celles que la barre lui offre, une fois par tour chacune, celle dont la frappe espérée est la
- *  meilleure, son prix payé (`avantageDebite`) et ses ops subies par un clone, chaque issue à sa chance
- *  (`issuesDeLaManoeuvre`). Le clone qu'elle met en Frénésie suit le critère de l'entrée par Test, son Action gardée
- *  (`frappeDeLaFrenesie`) ; un autre doit gagner sur la frappe de `b` (`frappeDeLAction`), ou l'égaler et valoir plus que
- *  son prix (`valeurDeLaManoeuvre`). LDB 85 l.282 ; #7491 */
-function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): string | undefined {
-  const s = get();
-  const battle = s.battle!;
-  const cat = s.catalogue;
-  const offertes = selfManeuversOf(enemy, cat)
-    .filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id) && gratuitesRestantes(enemy, { def }, cat) > 0);
-  if (!offertes.length) return undefined;
-  const sB = frappeDeLAction(s.scene, battle, input, b, cat);
-  const elan = spendableAdvantage(battle, enemy);
-  const refEnemy = input.heroes[0] ?? null;
-  const sansMouvement: BattleState = { ...battle, ...mouvementDonne(s.scene, battle, enemy, s.catalogue) };
-  let meilleure: { id: string; frappe: number; valeur: number } | undefined;
-  for (const def of offertes) {
-    const reste = elan - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
-    let frappe: number | null = 0;
-    let frenetique = false;
-    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat, { combatants: battle.combatants, scene: s.scene })) {
-      const clone = cloneSousLesOps(enemy, ops.map((o) => o.op), { kind: 'manoeuvre', id: def.id }, cat);
-      poserLElan(clone, reste);
-      const entre = isFrenzied(clone) && !isFrenzied(enemy);
-      frenetique ||= entre;
-      const restant: EnemyTurnInput = def.mouvement ? { ...input, movement: 0 } : input;
-      const apres: EnemyTurnInput = { ...restant, enemy: clone, memoDeLaDecision: nouveauMemoDeLaDecision() };
-      const sienne: number | null = entre ? frappeDeLaFrenesie(get, restant, b, clone, false) : frappeDeLAction(s.scene, def.mouvement ? sansMouvement : battle, apres, chooseEnemyAction(apres), cat);
-      frappe = frappe == null || sienne == null ? null : frappe + poids * sienne;
-    }
-    if (frappe == null || frappe < sB) continue;
-    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene: s.scene });
-    if (frappe === sB && !frenetique && valeur <= 0) continue;
-    if (!meilleure || frappe > meilleure.frappe || (frappe === meilleure.frappe && valeur > meilleure.valeur)) meilleure = { id: def.id, frappe, valeur };
-  }
-  return meilleure?.id;
-}
-
-/** Un consommable que la barre offre à son porteur : l'objet, et l'usage qu'il en vise. */
-type OffreDeConsommable = { itemUid: string; usage?: UsageVise };
-
-/** Le consommable que l'IA emploie avant son Action, ou `undefined` : parmi ceux que la barre offre ouverts à `enemy`
- *  (`offresDeLActif`), celui qui vaut le plus, au-dessus de 0 (`valeurDuConsommable`). LDB 13 l.106 ; #7545 */
-export function consommableVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput): OffreDeConsommable | undefined {
-  const s = get();
-  const resoudre = objetDuNarratif(s.campaignNarratif, s.catalogue);
-  if (!enemy.items?.some((i) => isConsumable(i, resoudre, s.catalogue))) return undefined;
-  let meilleur: { offre: OffreDeConsommable; valeur: number } | undefined;
-  for (const o of offresDeLActif({ active: enemy, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })) {
-    const { itemUid, usage } = o.args;
-    if (!o.gate.ok || o.geste?.verbe !== 'utiliserLObjet' || !itemUid) continue;
-    const item = garanti(enemy.items.find((i) => i.uid === itemUid), itemUid, 'consommable offert');
-    const valeur = valeurDuConsommable(get, enemy, input, item, usage);
-    if (valeur > 0 && (!meilleur || valeur > meilleur.valeur)) meilleur = { offre: { itemUid, ...(usage ? { usage } : {}) }, valeur };
-  }
-  return meilleur?.offre;
-}
-
-/** Ce que l'usage de `item` vaut à `enemy`, dans l'unité de la décision : ses ops à la réussite de ses Tests, chacune à
- *  ce qu'elle chiffre (`opChiffree`), moins le soin qu'une dose perdrait (`soinPerdu`) et le mal de toutes ses issues (`harmOfOps`), celui qu'une op diffère
- *  compté au seul camp du groupe, qui vit après le combat ; celles qui ne chiffrent rien valent ce
- *  qu'elles ajoutent à la note de la décision (`decisionNotee`), rejouée sur un clone qui les a subies. #7545 */
-function valeurDuConsommable(get: Get, enemy: Combatant, input: EnemyTurnInput, item: ItemInstance, usage: UsageVise | undefined): number {
-  const s = get();
-  const cat = s.catalogue;
-  const flow = consommableDe(item, objetDuNarratif(s.campaignNarratif, cat), cat, usage);
-  const ops = flow && opsDeLUsage(s, enemy, flow, 'reussite');
-  const toutes = flow && opsDeLUsage(s, enemy, flow, 'toutes');
-  if (!ops || !toutes) return 0;
-  const ctx = { refEnemy: adversairesDe(input)[0] ?? null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
-  const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opChiffree(op, enemy, enemy, ctx) ?? 0 }));
-  const subies = campOf(enemy) === 'groupe' ? toutes.flatMap((op) => (op.op === 'delayed' ? op.ops : [op])) : toutes;
-  const gache = usageConsommeLObjet(item, objetDuNarratif(s.campaignNarratif, cat), cat) ? soinPerdu(ops, enemy, cat) : 0;
-  const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - gache - harmOfOps(enemy, enemy, subies, cat);
-  const muettes = notees.flatMap(({ op, valeur }) => (valeur === 0 ? [op] : []));
-  if (!muettes.length) return direct;
-  const clone = cloneSousLesOps(enemy, muettes, sourceDeLUsage(item, usage, cat), cat);
-  return direct + decisionNotee(buildAiInput(clone, get)).utilite - decisionNotee(input).utilite;
-}
-
-/** Les Blessures espérées de la frappe que l'Action de `b` donne ce tour : la frappe décidée, ou celle qui suit
- *  l'approche au contact qui ne prend pas l'Action (`aiApproachPlan`, budgets de la porte du joueur) ; 0 sinon.
- *  LDB 15 l.35-41 ; CRB 036 l.239 */
-function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyTurnInput, b: EnemyAction, cat: Catalogue, gratuite?: true): number {
-  if (b.kind !== 'deplacement') return frappeEsperee(input, b, undefined, gratuite);
-  if (b.fuite) return 0;
-  const enemy = input.enemy;
-  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, null, echelleDe(scene), cat), course: budgetDeCourse(battle, enemy, echelleDe(scene), cat) }, cat), (cible) => budgetDeCharge(battle, enemy, cible, echelleDe(scene), cat), cat);
-  if (!approche.auContact || (approche.allure === 'course' && !courseGratuite(enemy, cat)) || approche.plan.kind !== 'deplacement') return 0;
-  return frappeEsperee(input, { kind: 'melee', targetId: approche.plan.thenTargetId }, approche.plan.to, gratuite);
-}
-
-/** Les Blessures espérées des frappes de `frenetique`, entré en Frénésie, son Action prise ou gardée (`actionPrise`),
- *  sur la `cible` que la Frénésie lui impose (`cibleImposee`) : déjà au contact, sinon au bout de son Mouvement seul
- *  (`frappeDeLAction`), à chacune des attaques d'Arme que le tour lui donne (`frappesDArmeDuTour`). LDB 21 l.33 */
-function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, input: EnemyTurnInput, actionPrise: boolean): number {
-  const battle: BattleState = { ...get().battle!, acted: actionPrise };
-  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleImposee: cible, sansAction: actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
-  const auContact = distanceDeContact(get().scene, frenetique, cible, get().catalogue) <= meleeReachTiles(frenetique.weapons, echelleDe(get().scene));
-  const action: EnemyAction = auContact ? { kind: 'melee', targetId: cible.id } : chooseEnemyAction(apres);
-  return frappesDArmeDuTour(battle, frenetique, get().catalogue)
-    .reduce((total, { gratuite }) => total + (auContact ? frappeEsperee(apres, action, undefined, gratuite) : frappeDeLAction(get().scene, battle, apres, action, get().catalogue, gratuite)), 0);
-}
-
-/** Politique maison de l'IA, par priorité : désarmer une cible qui tient une arme à perdre, sinon battre une cible qui
- *  parerait, l'une et l'autre pas plus grandes que lui, sinon le coup bas sur une cible sans l'État qu'il pose ; jamais
- *  repousser. Tout mode armé renonce aux Dégâts de la touche. CRB 021 l.63 ; CRB 021 l.191, l.195 ; CRB 021 l.592 ;
- *  LDB 62 l.272-274 */
-const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, s: ReturnType<Get>, enemy: Combatant) => boolean }[] = [
-  { mode: 'desarmement', voulu: (cible, s, enemy) => sizeGap(cible.size, enemy.size, s.catalogue) <= 0 && !!armeDeLaParadeOuDeLaMain(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue)) },
-  { mode: 'battement', voulu: (cible, s, enemy) => sizeGap(cible.size, enemy.size, s.catalogue) <= 0 && bestDefenseMode(cible, s.catalogue) === 'parade' },
-  { mode: 'coupBas', voulu: (cible, s) => etatsDuModeDeTouche('coupBas', s.catalogue).some((etat) => !hasCondition(cible, etat)) },
-];
-
-/** Arme, par le geste du joueur (`basculerLeModeDeTouche`), le premier mode de `MODES_DE_TOUCHE_VOULUS` que la barre
- *  ouvre à `enemy` et qu'il veut contre `cible`, avant sa Melee Attack. */
-function armerLeModeVoulu(get: Get, enemy: Combatant, cible: Combatant): void {
-  const s = get();
-  const offerts = new Set(offresDeLActif({ active: enemy, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
-    .flatMap((o) => (o.gate.ok && o.def.modeDeTouche ? [o.def.modeDeTouche] : [])));
-  const mode = MODES_DE_TOUCHE_VOULUS.find((m) => offerts.has(m.mode) && m.voulu(cible, s, enemy))?.mode;
-  if (mode && enemy.modeDeTouche !== mode) jouerSousLePiloteIA(get, enemy, (a) => a.basculerLeModeDeTouche(mode));
 }
 
 /** Arme l'incantation décidée `action` de l'IA derrière son télégraphe, par l'armeur unique ; `libre` : en Action gratuite. */
@@ -15812,7 +15556,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // chemin ; le couple est solidaire (positions synchronisées à l'exécution du « move »).
   const geom = mountOf(battle, enemy) ?? enemy;
   // Le classement de la décision jouée (`consumeAiRanking`), relevé à chaque décision : les estimations qui suivent la
-  // rejouent (`entreraitEnFrenesie`, `aiApproachPlan`).
+  // rejouent (`gesteVoulu`, `aiApproachPlan`).
   let classement: AiCandTrace[] = [];
   // La bataille, la scène et l'acteur vivants, relus après chaque geste de la boucle : une écriture remplace l'objet du combattant
   // dont le maximum des Blessures bouge (`transitionDuJeu.ts`), la Frénésie par son Bonus de Force (LDB 21 l.33).
@@ -15823,9 +15567,10 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   };
   // L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 04 l.373-380
   let contourne: MoveEnv | undefined;
+  let decision: DecisionDeLIA;
   const choisir = (entree: EnemyTurnInput): EnemyAction => {
     contourne = undefined;
-    const ouverte = decisionNotee(entree);
+    const ouverte = decision = decisionNotee(entree);
     classement = consumeAiRanking();
     const { fermees, tests } = barrieresATest(zonesEnJeu({ battle }), enemy, battle.combatants, get().catalogue);
     if (!tests.length) return ouverte.action;
@@ -15836,6 +15581,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     if (chance * ouverte.utilite >= parContournement.utilite) return ouverte.action;
     contourne = env;
     classement = autre;
+    decision = parContournement;
     return parContournement.action;
   };
   // Entrée de l'IA MUTUALISÉE (sorts résolus + escouade/orientation/perception/mouvement/vol/blocage).
@@ -15852,9 +15598,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // Multi-Empoignade : chaque tour de boucle dénoue UN lien ; `grapplingWith` se vide → la garde ne re-fire plus.
   let pieceServie = false;
   let pousseeJouee: EnemyAction | undefined;
-  let gratuite: string | undefined;
-  let consommable: OffreDeConsommable | undefined;
-  let encourage: Combatant | undefined;
+  let geste: GesteRetenu | undefined;
   for (let safety = 8; safety > 0; safety--) {
     if (action.kind === 'depenseDeRessource') {
       const before = stacks(enemy, action.id, get().catalogue);
@@ -15903,40 +15647,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const { porte } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       jouerSousLePiloteIA(get, enemy, (a) => a.actionnerLaPorte(porte));
       if (get().scene === scene) break;
-    } else if ((gratuite = manoeuvreGratuiteVoulue(get, enemy, input, action))) {
-      // Manœuvre sur soi gratuite (arbitrage du 2026-11-26), par le geste du joueur, puis l'IA re-décide.
-      const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
-      if (combatAdvanceBlocked(get())) return;
-      if (rienNaBouge(get, enemy, avant)) break;
-    } else if ((consommable = consommableVoulu(get, enemy, input))) {
-      // Employer un consommable (LDB 13 l.106), par le geste du joueur, puis l'IA re-décide.
-      const { itemUid, usage } = consommable; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.utiliserLObjet(itemUid, usage));
-      if (combatAdvanceBlocked(get())) return;
-      if (rienNaBouge(get, enemy, avant)) break;
-    } else if (actionGate('calmer-la-monture', { active: enemy, battle: get().battle!, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue: get().catalogue }).ok) {
-      // Calmer sa monture, par le geste du joueur, puis l'IA re-décide. AA 09 l.63
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.calmerLaMonture(COND.brise));
-      if (combatAdvanceBlocked(get())) return;
-      if (rienNaBouge(get, enemy, avant)) break;
-    } else if ((encourage = encouragementVoulu(get, enemy, input, action))) {
-      // Encourager l'allié d'`encouragementVoulu`, par le geste du joueur, puis l'IA re-décide. LDB 09 l.126 ; CRB 037 l.27
-      const allieId = encourage.id; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.encourager(allieId, COND.brise));
-      if (combatAdvanceBlocked(get())) return;
-      if (rienNaBouge(get, enemy, avant)) break;
-    } else if (entreraitEnFrenesie(get, enemy, input, action)) {
-      // Entrer en Frénésie (LDB 21 l.31), par le geste du joueur : son Test prend l'Action ; les gratuites partent, puis
-      // l'IA re-décide sur le budget qui reste (LDB 21 l.33). Une fenêtre ouverte reprend le tour à sa fermeture.
-      const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.entrerEnFrenesie());
-      if (rienNaBouge(get, enemy, avant)) break;
-      if (drainerLesGratuites(get, enemy)) return;
+    } else if ((geste = gesteVoulu({ get, moi: enemy, input, decision: decision! }))) {
+      // Le geste de la barre qui vaut plus que la décision, puis l'IA re-décide ; il prend l'Action : la suite du tour.
+      const jouee = geste.economie === 'action' && !get().battle!.acted;
+      jouerLeGesteVoulu(get, enemy, geste);
+      if (combatAdvanceBlocked(get()) || tourPasse(get().battle!, enemy)) return;
+      if (jouee && get().battle!.acted) return poursuivreApresLaFrappe(get, set, enemy);
+      if (tourEnCoursDe(get().battle!, enemy.id)?.gestesJoues?.includes(geste.cle)) safety++; // consigné, il ne se rejoue pas : il ne compte pas
     } else break;
     relire();
     input = buildAiInput(enemy, get);
@@ -16053,7 +15770,6 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     }
     case 'melee': {
       const cible = targetOf(action.targetId);
-      armerLeModeVoulu(get, enemy, cible);
       attackThenAdvance(cible, action.weaponUid, action.deuxArmes);
       return;
     }

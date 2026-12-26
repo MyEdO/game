@@ -321,7 +321,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
 
   it('l’IA désarme par le verbe du joueur, l’arme au plus loin, dans la direction qui l’éloigne du porteur', () => {
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 } });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70 } });
+    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
     const lame = armer(H, CAT);
     armer(E, CAT);
     engage(E, H);

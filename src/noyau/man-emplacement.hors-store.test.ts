@@ -309,7 +309,7 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
     clearAiTurnLog();
     runEnemyAI(banc.getState, banc.setState, 'e');
     expect(poste.crewIds![0]).toBe('e'); // chef de la pièce
-    expect(aiTurnLog()[aiTurnLog().length - 1]?.action).not.toMatch(/^manPoste/); // l'Action reste à jouer : l'IA a re-décidé
+    expect(aiTurnLog().map((t) => t.action).join()).not.toMatch(/manPoste$/); // l'Action reste à jouer : l'IA a re-décidé
   });
 
   it('sans poste servable, le même ennemi immobile/désarmé passe la main (pas de candidat fantôme)', () => {
