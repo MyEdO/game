@@ -1298,13 +1298,14 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
- *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+ *  (`dropWorst`, MDG 09 l.244), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
 function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   const sansEffet = ctx.attaque ? etatsSansEffetSurLAttaque(c, cat) : undefined; // DPG 21 l.195
+  const ignores = opsDuPorteur(c, 'ignoreStatePenalties', cat).filter((o) => (o.skills || o.contexte) && (!o.enCombat || c.initiative !== undefined) && porteeDuTestMod({ contexte: o.contexte, skills: o.skills?.map((id) => ({ id })) }, ctx, cat)).flatMap((o) => o.etats ?? []);
   for (const m of etatTestMods(c, cat)) {
-    if (m.src && sansEffet?.has(m.src.id)) continue;
+    if (m.src && (sansEffet?.has(m.src.id) || ignores.some((id) => id === m.src?.id))) continue;
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
     if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });

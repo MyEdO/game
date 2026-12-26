@@ -185,8 +185,9 @@ export interface OuvrageEnCours {
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
    *  dépouille (ZI 13 l.447-466, l.804) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
-   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 021 l.149 */
-  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string };
+   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
+   *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
+  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string; sort?: 'pris' | 'rouvert'; enc?: number; sansAleas?: true };
   /** La rune, son argument, la phrase qu'elle retient et le défaut pris contre des DR, sur l'exemplaire `objet`. DPG 33 l.7, l.49 ;
    *  DPG 34 l.53, l.271 */
   rune?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
@@ -883,11 +884,15 @@ export interface ActiveEffect {
   /** id STABLE de l'effet (langue-indépendant) pour les effets que le moteur reconnaît par identité
    *  (« Exposition (froid) » → 'exposition-froid') plutôt que par libellé. Le `label` reste l'affichage. */
   effectId?: string;
+  /** L'id du Sort que l'effet durable désigne (op `effetDurable.surLeSort`). HEPG 47 l.59 */
+  surLeSort?: string;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
   /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
   finDeRencontre?: true;
+  /** L'effet ne sort pas de la scène : la quitter le retire (`horsDeLaScene`). HEPG 44 l.195 */
+  finDeScene?: true;
   /** Caractéristique modifiée, le cas échéant. */
   characteristic?: CharKey;
   /** Posé par un `charMod` dont la liste d'ops porte un `attrMod` de Blessures `auTotal` (#3060) : `characteristic`

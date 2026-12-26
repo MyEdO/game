@@ -941,7 +941,7 @@ export function refusDAnnulerLAttaque(pa: PendingAttack): RaisonDuRefus | null {
 }
 
 /** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
-const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
+export const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
 
 /** Ligne du Test `test` que nomme une fiche (`testDeRegle`), sur l'acteur vivant : lue par le résolveur et par la
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */

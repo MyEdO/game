@@ -122,7 +122,8 @@ describe('schéma des options d’un Sort', () => {
     expect(lire([{ options: [pose()] }])).toEqual([]);
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
-    refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone', { effects: ops('caster', ZONE) });
+    expect(lire([{ options: [pose(true), { ...pose(true), id: 'b' }] }], { effects: ops('caster', ZONE) })).toEqual([]); // HEPG 46 l.133
+    refuse([{ options: [pose(true), { ...pose(), id: 'b' }] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(), { ...pose(), id: 'b' }] }])).toEqual([]); // HEPG 42 l.51-53
     refuse([{ options: [{ ...pose(true), chaque: true }] }], 'au plus une zone');
   });

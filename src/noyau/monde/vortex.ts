@@ -5,7 +5,7 @@ import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
 import type { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
-import { choixDuLancement, groupesDuSort, vortexDuSort, type VortexDeclare } from '../../engine/spellRange';
+import { choixDuLancement, groupesDuSort, vortexDuSort, type VortexAleatoire } from '../../engine/spellRange';
 import { evalCondition } from '../../engine/flowCore';
 import { effectivelyHostile } from '../../engine/relations';
 import { formulaExpectation } from '../../engine/ops';
@@ -29,7 +29,7 @@ const nette = (caster: Combatant, spell: SpellData, touches: readonly Combatant[
 /** Le cap où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
  *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 02 l.78-79 */
 export function meilleurCap(
-  caster: Combatant & Corps, spell: SpellData, v: VortexDeclare, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
+  caster: Combatant & Corps, spell: SpellData, v: VortexAleatoire, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
   const { distance, test } = deplacementDuVortex(v.mouvements, cat);

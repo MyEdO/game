@@ -2381,6 +2381,132 @@
           }
         ]
       }
+    },
+    {
+      "id": "sanctuaire-elfique",
+      "label": "Sanctuaire elfique",
+      "kind": "nexus",
+      "source": {
+        "book": "guide-des-hauts-elfes",
+        "page": 98,
+        "note": "HEPG 44 l.195"
+      },
+      "descRef": {
+        "book": "guide-des-hauts-elfes",
+        "ch": "44",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "cults-and-temples",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "2a2891a9d30f1230"
+          }
+        ]
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "drMax": 3,
+          "source": {
+            "book": "guide-des-hauts-elfes",
+            "page": 98,
+            "note": "HEPG 44 l.195"
+          }
+        }
+      ],
+      "acces": {
+        "kind": "has",
+        "who": "target",
+        "what": "effet",
+        "effet": "sanctuaire-ouvert"
+      },
+      "offres": [
+        {
+          "id": "ouvrir-le-sanctuaire",
+          "label": "Prier au sanctuaire",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "race",
+                    "id": "haut-elfe"
+                  },
+                  {
+                    "kind": "race",
+                    "id": "elfe-sylvain"
+                  }
+                ]
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "talent",
+                    "id": "magie-mineure"
+                  },
+                  {
+                    "kind": "talent",
+                    "id": "magie-des-arcanes"
+                  },
+                  {
+                    "kind": "talent",
+                    "id": "haute-magie"
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "sanctuaire-ouvert"
+                }
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Seul un Sorcier, un Mage ou un Prêtre elfe s’ouvre la magie d’un sanctuaire, et il l’est déjà.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 98,
+              "note": "HEPG 44 l.195"
+            }
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "priere"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "sanctuaire-ouvert",
+                    "finDeScene": true
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      ]
     }
   ],
   "tables": [

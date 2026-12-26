@@ -139,7 +139,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|pris-de-panique|reputation-entachee|reputation-redoree|souille|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
+  'acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|pris-de-panique|reputation-entachee|reputation-redoree|souille|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -390,6 +390,7 @@ const NOMMES = [
   'intermedeOuTrahison|prochainRegain',
   'toutes|longues|flancs|devant',
   'intermediaire|complexe|difficile|tresDifficile',
+  'interruption|corruption',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
@@ -505,7 +506,7 @@ const NOMMES = [
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
   'avantage|fortune',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds|reclames|auChoix|designe',
+  'plusPrecieux|moinsPrecieux|auHasard|plusLourds|reclames|auChoix|designe',
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
   'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -591,6 +592,8 @@ const NOMMES = [
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
+  // `ouvrageEnCours.sur` (#7492) : la nature de l'ouvrage que l'op vise. HEPG 45 l.87-215
+  'ordinaire|magique',
   // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234
   'poudre|lancee',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).

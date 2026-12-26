@@ -1333,7 +1333,7 @@ const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly 
     : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
-/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
+/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
   (h.items ?? []).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
 

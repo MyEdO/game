@@ -171,6 +171,8 @@ const DISPATCH = new Set<string>([
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
+  // Océanide appelée par un Sort : le chant et le tour qu'il lui prend (HEPG 46 l.205-209).
+  'chant-des-profondeurs', 'simple-chanteuse', 'chanteuse-guidee',
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
   'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.

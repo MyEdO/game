@@ -153,6 +153,7 @@ import {
   groupeDe,
   apresLesOpsDuMonde,
 } from '../combatEffects';
+import { appliquerAuNavire, coqueEnBataille } from '../navireOps';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { reposerLeSuspendu } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
@@ -855,7 +856,7 @@ function aPorteeDeSonArme(ctx: ExecCtx, c: Combatant, foe: Combatant): boolean {
  * Hôte de COMBAT d'`executerFlow` — comme `runFlow` (côté scène), il porte la CONTINUATION : un
  * nœud `test` enfoui suspend en empaquetant le reste de la pile dans `after` puis délègue à
  * `resolveFlowTest`. `effet` ops → `applyOps` sur la bonne cible (`on:'caster'`/`target`, le témoin `heroId`) ; `si` → branche
- * sur `combatConditionCtx`. Le journal part dans la file différée (`pendingLogQueue`). Pas de boucle → termine.
+ * sur `combatConditionCtx` ; `on: 'navire'` → `appliquerAuNavire`. Le journal part dans la file différée (`pendingLogQueue`). Pas de boucle → termine.
  */
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
@@ -874,6 +875,16 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const { on, heroId } = node.effet;
+      if (on === 'navire') {
+        const porteur = garanti(vivant.target ?? vivant.caster, on, 'porteur du Flow');
+        const avant = comptePorteursDeSuite(ctx.get());
+        const dites = appliquerAuNavire(ctx.get, ctx.set, node.effet, oc, undefined, coqueEnBataille(ctx.get(), vivant.target));
+        ctx.set(touchActors(ctx.get())); enfilerAuJournal(ctx.get, ctx.set, dites, porteur.id);
+        if (comptePorteursDeSuite(ctx.get()) <= avant) return undefined;
+        const { etapes } = reste();
+        if (etapes.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, porteur, oc, { kind: 'sequence', etapes })]);
+        return FIN_DU_FLOW;
+      }
       const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.

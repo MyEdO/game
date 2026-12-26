@@ -22,6 +22,7 @@ import { ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
 import { choixDuLancement } from '../../../engine/spellRange';
+import { estOpABord } from '../../../engine/faitsDOp';
 import {
   attendUnArgument,
   carriedFlows,
@@ -93,7 +94,9 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+    /** Le Sort vise un navire : celui de la cible, sinon le navire de campagne (`noyau/navireOps.ts`). HEPG 46 l.137, l.175 */
+    surUnNavire: z.literal(true).optional(),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' }, surUnNavire: { label: 'Vise un navire' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
@@ -162,6 +165,19 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
   });
 }
 
+/** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : la seule op de navire
+ *  qui s'y joue sur toute coque est `shipCritical`, d'un nombre fixe ; les autres règlent le voyage du navire de campagne.
+ *  HEPG 46 l.123 */
+function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  walkFlow(flow, (noeud, chemin) => {
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
+    noeud.effet.ops.forEach((o, i) => {
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, ou « shipCritical » d’un nombre fixe.' });
+    });
+  });
+}
+
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
@@ -176,6 +192,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
+  opsDuNavire: 'admis',
   opsDuWalkerDeCombat: 'admis',
   poussees: 'admis',
   teleportations: 'admis',
@@ -194,6 +211,7 @@ export const effetsDeSortSchema = mecaniqueDe({
     refuserLesOpsDuLancerHorsDuLanceur(v, ctx);
     refuserLeGabaritHorsDUneSource(v, ctx);
     refuserLaRepartitionHorsDuLancer(v, ctx);
+    refuserLesOpsDuVoyage(v, ctx);
   });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
@@ -331,12 +349,13 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
 }));
 
 /** Refuse, sous `chemin`, un rebond en trop entre les effets `deBase` et les `options`, et la zone d'une option qui s'ajoute à
- *  celle du sort. Deux options à zone s'excluent au lancement (`poseEnDouble`). HEPG 42 l.53 */
+ *  celle du sort. Deux options à zone, ou qui remplacent l'effet du sort, s'excluent au lancement (`optionsEnTrop`).
+ *  HEPG 42 l.53 ; HEPG 46 l.133 */
 export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { chaque?: true; remplace?: true; effects?: unknown; epreuve?: { effects?: unknown } }[]): void {
   for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
     const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
     const porteuses = options.filter((o) => porte([o.effects, o.epreuve?.effects]));
-    if ((porteuses.length > 1 && (op === 'chain' || porte(deBase))) || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+    if ((porteuses.length > 1 && op === 'chain') || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
       ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, une fois, avec « remplace » si le sort en pose déjà.` });
   }
 }

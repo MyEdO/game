@@ -19,6 +19,8 @@ import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/cata
 import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
+import { conditionLockCtx } from './actorView';
+import { evalCondition } from './flowCore';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
 import type { PorteurDeChiffres } from './contrecoup';
@@ -121,6 +123,10 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
   return out;
 }
 
+/** `caster` a-t-il l'accès que demande `porteur` (`acces`) ? Oui quand il n'en demande aucun. HEPG 44 l.195 */
+const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant | undefined, cat: Catalogue): boolean =>
+  !('acces' in porteur) || !porteur.acces || (caster !== undefined && evalCondition(porteur.acces, conditionLockCtx(caster, cat), cat));
+
 /**
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
@@ -137,7 +143,7 @@ export function lignesDuLieu(
 ): LigneDeDR[] {
   if (isPrayerFamily(spell.family)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
-  return modsOf(env, cat).flatMap(({ porteur, label, occ }) => {
+  return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
       mod.tests.includes(test)
       && (mod.surReussite === true) === (part === 'reussite')

@@ -7,7 +7,7 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, sexeSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
@@ -67,6 +67,12 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 /** `Condition` que tient un seul héros, hors combat : celle de la carte, et ce qui se lit sur lui (`who: 'caster'`). HEPG 35 l.37-43 */
 export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'compare', 'has']), (hors) =>
   `Condition : « ${hors.join(' », « ')} » ne se lit pas sur le seul héros qui la remplit : elle serait FAUSSE en silence.`);
+
+/** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
+export const statutSousConditionSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } }),
+  { raison: 'le Statut de carrière que change une condition : seule la carrière porte un Statut par niveau', ticket: 7492 },
+);
 
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;

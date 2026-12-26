@@ -217,6 +217,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   enMainPrincipale?: true;
   /** ADE II 04 l.34-36 */
   artefact?: { id: Id<'artefact'> };
+  /** Les crans dont une unité allège le Savoir (Magie) d'une séance d'artefact (`cransDeLIngredient`). HEPG 45 l.169 */
+  ingredientDArtefact?: number;
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
   container?: { capacity: number };
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en

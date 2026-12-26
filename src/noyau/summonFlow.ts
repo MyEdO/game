@@ -163,7 +163,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus && !summon.demeure ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),

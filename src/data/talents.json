@@ -16373,7 +16373,7 @@
       ]
     },
     "refus": {
-      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha.",
+      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha, *Béni d’Isha*, que donnent la carrière de Mage, au niveau 3, ou un Apprentissage particulier.",
       "adapteDe": {
         "book": "guide-des-hauts-elfes",
         "page": 83,
@@ -16382,7 +16382,935 @@
     },
     "confereTrait": {
       "id": "runes-des-cadai"
-    }
+    },
+    "offres": [
+      {
+        "id": "offrande-de-vaul",
+        "label": "Sacrifier un objet ouvragé à Vaul",
+        "when": {
+          "kind": "sorts",
+          "sorts": [
+            "divination-par-les-flammes",
+            "divination-par-les-pierres"
+          ],
+          "min": 1
+        },
+        "refus": {
+          "texte": "Aucun de ses sorts ne demande un tel sacrifice.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.55"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "objetPerdu",
+                "tirage": "moinsPrecieux",
+                "valeurMin": 480
+              },
+              {
+                "op": "effetDurable",
+                "effet": "offrande-de-vaul",
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "s-aveugler-pour-vaul",
+        "label": "Sacrifier ses yeux à Vaul",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "divination-par-les-flammes",
+                "divination-par-les-pierres",
+                "feux-de-la-perfection",
+                "sagesse-de-l-acier-celeste",
+                "forteresse-de-hotek"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "sequelle",
+                "ref": {
+                  "id": "cecite"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Aucun de ses sorts ne demande un tel sacrifice, ou il est déjà fait.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.55"
+          }
+        },
+        "flow": {
+          "kind": "choix",
+          "invite": "Perdre la vue, à jamais",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "poserLaSequelle",
+                      "trauma": {
+                        "id": "cecite"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        }
+      },
+      {
+        "id": "etudier-creuset-de-lumiere",
+        "label": "Étudier les mystères de Hoeth : Creuset de lumière",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "creuset-de-lumiere"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "creuset-de-lumiere"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il ne connaît pas ce Sort, ou l’a déjà étudié.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "extendedTest",
+            "label": "Recherche : Creuset de lumière",
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "complexe",
+            "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
+            "reussite": [
+              {
+                "op": "effetDurable",
+                "effet": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "creuset-de-lumiere"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etude-recente",
+                "surLeSort": {
+                  "id": "creuset-de-lumiere"
+                },
+                "durationHours": 168
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "se-rememorer-creuset-de-lumiere",
+        "label": "Se remémorer son étude : Creuset de lumière",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "creuset-de-lumiere"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "effetDurable",
+              "id": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "creuset-de-lumiere"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-recente",
+                "surLeSort": {
+                  "id": "creuset-de-lumiere"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il n’a pas étudié ce Sort, ou son étude est encore fraîche.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "etude-recente",
+                  "surLeSort": {
+                    "id": "creuset-de-lumiere"
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "etude-de-hoeth",
+                  "surLeSort": {
+                    "id": "creuset-de-lumiere"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "etudier-maitrise-mnemonique",
+        "label": "Étudier les mystères de Hoeth : Maîtrise mnémonique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "maitrise-mnemonique"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "maitrise-mnemonique"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il ne connaît pas ce Sort, ou l’a déjà étudié.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "extendedTest",
+            "label": "Recherche : Maîtrise mnémonique",
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "complexe",
+            "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
+            "reussite": [
+              {
+                "op": "effetDurable",
+                "effet": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "maitrise-mnemonique"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etude-recente",
+                "surLeSort": {
+                  "id": "maitrise-mnemonique"
+                },
+                "durationHours": 168
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "se-rememorer-maitrise-mnemonique",
+        "label": "Se remémorer son étude : Maîtrise mnémonique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "maitrise-mnemonique"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "effetDurable",
+              "id": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "maitrise-mnemonique"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-recente",
+                "surLeSort": {
+                  "id": "maitrise-mnemonique"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il n’a pas étudié ce Sort, ou son étude est encore fraîche.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "etude-recente",
+                  "surLeSort": {
+                    "id": "maitrise-mnemonique"
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "etude-de-hoeth",
+                  "surLeSort": {
+                    "id": "maitrise-mnemonique"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "etudier-envoi-psychique",
+        "label": "Étudier les mystères de Hoeth : Envoi psychique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "envoi-psychique"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "envoi-psychique"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il ne connaît pas ce Sort, ou l’a déjà étudié.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "extendedTest",
+            "label": "Recherche : Envoi psychique",
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "complexe",
+            "drCible": 10,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
+            "reussite": [
+              {
+                "op": "effetDurable",
+                "effet": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "envoi-psychique"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etude-recente",
+                "surLeSort": {
+                  "id": "envoi-psychique"
+                },
+                "durationHours": 168
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "se-rememorer-envoi-psychique",
+        "label": "Se remémorer son étude : Envoi psychique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "envoi-psychique"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "effetDurable",
+              "id": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "envoi-psychique"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-recente",
+                "surLeSort": {
+                  "id": "envoi-psychique"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il n’a pas étudié ce Sort, ou son étude est encore fraîche.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "etude-recente",
+                  "surLeSort": {
+                    "id": "envoi-psychique"
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "etude-de-hoeth",
+                  "surLeSort": {
+                    "id": "envoi-psychique"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "etudier-protections-sacrees",
+        "label": "Étudier les mystères de Hoeth : Protections sacrées",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "protections-sacrees"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "protections-sacrees"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il ne connaît pas ce Sort, ou l’a déjà étudié.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "extendedTest",
+            "label": "Recherche : Protections sacrées",
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "complexe",
+            "drCible": 20,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
+            "reussite": [
+              {
+                "op": "effetDurable",
+                "effet": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "protections-sacrees"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etude-recente",
+                "surLeSort": {
+                  "id": "protections-sacrees"
+                },
+                "durationHours": 168
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "se-rememorer-protections-sacrees",
+        "label": "Se remémorer son étude : Protections sacrées",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "protections-sacrees"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "effetDurable",
+              "id": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "protections-sacrees"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-recente",
+                "surLeSort": {
+                  "id": "protections-sacrees"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il n’a pas étudié ce Sort, ou son étude est encore fraîche.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "etude-recente",
+                  "surLeSort": {
+                    "id": "protections-sacrees"
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "etude-de-hoeth",
+                  "surLeSort": {
+                    "id": "protections-sacrees"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "etudier-mots-primordiaux",
+        "label": "Étudier les mystères de Hoeth : Les Mots primordiaux",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "mots-primordiaux"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "mots-primordiaux"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il ne connaît pas ce Sort, ou l’a déjà étudié.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "extendedTest",
+            "label": "Recherche : Les Mots primordiaux",
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "difficile",
+            "drCible": 20,
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "entreprise-temple",
+                    "entreprise-ordre",
+                    "entreprise-domaine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bibliotheque"
+                  }
+                },
+                "dr": 2,
+                "label": "Bibliothèque"
+              }
+            ],
+            "reussite": [
+              {
+                "op": "effetDurable",
+                "effet": "etude-de-hoeth",
+                "surLeSort": {
+                  "id": "mots-primordiaux"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etude-recente",
+                "surLeSort": {
+                  "id": "mots-primordiaux"
+                },
+                "durationHours": 168
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "se-rememorer-mots-primordiaux",
+        "label": "Se remémorer son étude : Les Mots primordiaux",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "mots-primordiaux"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "effetDurable",
+              "id": "etude-de-hoeth",
+              "surLeSort": {
+                "id": "mots-primordiaux"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "etude-recente",
+                "surLeSort": {
+                  "id": "mots-primordiaux"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Il n’a pas étudié ce Sort, ou son étude est encore fraîche.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.61"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "recherche"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "etude-recente",
+                  "surLeSort": {
+                    "id": "mots-primordiaux"
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "etude-de-hoeth",
+                  "surLeSort": {
+                    "id": "mots-primordiaux"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "HEPG 47 l.61 : le livre ne dit pas combien de temps une étude remémorée reste présente ; lecture maison révisable : une heure."
   },
   {
     "id": "assistant-animal",
@@ -18840,6 +19768,1048 @@
       "reglesIgnorees": [
         "tir-en-vol"
       ]
+    }
+  },
+  {
+    "id": "l-esprit-domine-le-corps",
+    "type": "talents",
+    "label": "L’esprit domine le corps",
+    "max": 3,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8aba8806853763ab"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "niveau-1",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "l-esprit-domine-le-corps",
+                "niveau": 2
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-2",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "talent",
+              "id": "l-esprit-domine-le-corps",
+              "niveau": 2
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "l-esprit-domine-le-corps",
+                "niveau": 3
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    },
+                    {
+                      "op": "conditionWard",
+                      "etats": [
+                        "aveugle"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-3",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "talent",
+          "id": "l-esprit-domine-le-corps",
+          "niveau": 3
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    },
+                    {
+                      "op": "conditionWard",
+                      "etats": [
+                        "aveugle"
+                      ]
+                    },
+                    {
+                      "op": "determinationAuTestEtendu"
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 101,
+      "note": "HEPG 45 l.65"
+    },
+    "test": null
+  },
+  {
+    "id": "meditation-des-cadai",
+    "type": "talents",
+    "label": "Méditation des Cadai",
+    "max": 1,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-cadai-meditation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4bc92aabe4c3ad72"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "mediter",
+        "label": "Méditer une heure",
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "effetDurable",
+            "id": "meditation-des-cadai"
+          }
+        },
+        "refus": {
+          "texte": "La méditation ne se tente qu’une fois par jour.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.77"
+          }
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "meditation-des-cadai",
+                    "durationHours": 24
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "priere"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 101,
+      "note": "HEPG 45 l.75"
+    },
+    "test": null
+  },
+  {
+    "id": "oeil-de-la-tempete",
+    "type": "talents",
+    "label": "Œil de la tempête",
+    "max": 3,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "993c9d211fefcfa2"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "niveau-1",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "oeil-de-la-tempete",
+                "niveau": 2
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 105,
+            "note": "HEPG 46 l.69"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "oeil-de-la-tempete",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "magieSure",
+                      "contre": "interruption"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-2",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "talent",
+              "id": "oeil-de-la-tempete",
+              "niveau": 2
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "oeil-de-la-tempete",
+                "niveau": 3
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 105,
+            "note": "HEPG 46 l.69"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "oeil-de-la-tempete",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "magieSure",
+                      "contre": "interruption"
+                    },
+                    {
+                      "op": "ignoreStatePenalties",
+                      "etats": [
+                        "extenue"
+                      ],
+                      "skills": [
+                        "focalisation"
+                      ]
+                    },
+                    {
+                      "op": "ignoreStatePenalties",
+                      "etats": [
+                        "extenue"
+                      ],
+                      "contexte": "incantation"
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-3",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "talent",
+          "id": "oeil-de-la-tempete",
+          "niveau": 3
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 105,
+            "note": "HEPG 46 l.69"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Décaler chaque dé de météo",
+            "options": [
+              {
+                "id": "ajouter",
+                "label": "Ajouter 1",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "oeil-de-la-tempete",
+                        "durationHours": {
+                          "sum": [
+                            {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            {
+                              "dice": {
+                                "n": {
+                                  "sl": true
+                                },
+                                "sides": 10
+                              }
+                            }
+                          ]
+                        },
+                        "passive": [
+                          {
+                            "op": "magieSure",
+                            "contre": "interruption"
+                          },
+                          {
+                            "op": "ignoreStatePenalties",
+                            "etats": [
+                              "extenue"
+                            ],
+                            "skills": [
+                              "focalisation"
+                            ]
+                          },
+                          {
+                            "op": "ignoreStatePenalties",
+                            "etats": [
+                              "extenue"
+                            ],
+                            "contexte": "incantation"
+                          },
+                          {
+                            "op": "decalageDeMeteo",
+                            "mod": 1
+                          }
+                        ]
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "retrancher",
+                "label": "Retrancher 1",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "oeil-de-la-tempete",
+                        "durationHours": {
+                          "sum": [
+                            {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            {
+                              "dice": {
+                                "n": {
+                                  "sl": true
+                                },
+                                "sides": 10
+                              }
+                            }
+                          ]
+                        },
+                        "passive": [
+                          {
+                            "op": "magieSure",
+                            "contre": "interruption"
+                          },
+                          {
+                            "op": "ignoreStatePenalties",
+                            "etats": [
+                              "extenue"
+                            ],
+                            "skills": [
+                              "focalisation"
+                            ]
+                          },
+                          {
+                            "op": "ignoreStatePenalties",
+                            "etats": [
+                              "extenue"
+                            ],
+                            "contexte": "incantation"
+                          },
+                          {
+                            "op": "decalageDeMeteo",
+                            "mod": -1
+                          }
+                        ]
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 105,
+      "note": "HEPG 46 l.65"
+    }
+  },
+  {
+    "id": "sanctuaire-de-l-esprit",
+    "type": "talents",
+    "label": "Sanctuaire de l’esprit",
+    "max": 3,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f9ec2f38d9388583"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "niveau-1",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "sanctuaire-de-l-esprit",
+                "niveau": 2
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sanctuaire-de-l-esprit",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "magieSure",
+                      "contre": "corruption"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-2",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "talent",
+              "id": "sanctuaire-de-l-esprit",
+              "niveau": 2
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "sanctuaire-de-l-esprit",
+                "niveau": 3
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sanctuaire-de-l-esprit",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "magieSure",
+                      "contre": "corruption"
+                    },
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "recherche"
+                      },
+                      "bonus": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-3",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "talent",
+          "id": "sanctuaire-de-l-esprit",
+          "niveau": 3
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 109,
+            "note": "HEPG 47 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sanctuaire-de-l-esprit",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "magieSure",
+                      "contre": "corruption"
+                    },
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "recherche"
+                      },
+                      "bonus": 1
+                    },
+                    {
+                      "op": "ignoreStatePenalties",
+                      "jauges": [
+                        "yenlui"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 109,
+      "note": "HEPG 47 l.67"
     }
   },
   {

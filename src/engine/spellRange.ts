@@ -22,9 +22,13 @@ export type SpellTarget = NonNullable<SpellData['target']>;
 /** Le mouvement déclaré d'une zone (op `zone`). VDM 02 l.70-97 */
 export type VortexDeclare = NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>;
 
-/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un. VDM 02 l.70-97 */
-export function vortexDuSort(effects: unknown): VortexDeclare | undefined {
-  for (const o of opsRetenues(effects, (n) => n.op === 'zone' && n.vortex !== undefined)) return o.vortex as VortexDeclare;
+/** Un mouvement dont le hasard d'un Tableau décide. VDM 02 l.82-97 */
+export type VortexAleatoire = VortexDeclare & Required<Pick<VortexDeclare, 'mouvements'>>;
+const estAleatoire = (v: unknown): v is VortexAleatoire => (v as VortexDeclare | undefined)?.mouvements !== undefined;
+
+/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un, qu'un Tableau déplace. VDM 02 l.70-97 */
+export function vortexDuSort(effects: unknown): VortexAleatoire | undefined {
+  for (const o of opsRetenues(effects, (n) => n.op === 'zone')) if (estAleatoire(o.vortex)) return o.vortex;
   return undefined;
 }
 

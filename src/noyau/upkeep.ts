@@ -90,7 +90,7 @@ import {
   fourrageDeLEtape,
   type GardeManger,
 } from '../engine/provisions';
-import { faitsDesVivres, navireVise } from './navireOps';
+import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import {
@@ -416,9 +416,21 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   rendreLeCiel(get, set);
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set, minutes),
+    ...lignesDEntretien(purgerLesEffetsDuNavire(get, set)),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   );
+}
+
+/** Dissipe les effets échus que porte le navire de campagne hors de la bataille, qui purge sa propre coque. HEPG 46 l.137 */
+function purgerLesEffetsDuNavire(get: Get, set: Set): EntreeDuJournal[] {
+  const { vessel, gameTime } = get();
+  if (!vessel?.effets?.some(echuAHorloge(gameTime))) return [];
+  const visee = coqueVisee(get, set);
+  if (!visee) return [];
+  const { lignes } = purgerLHorlogeDuPorteur(get, set, visee.coque, gameTime);
+  visee.persister([]);
+  return lignes;
 }
 
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).

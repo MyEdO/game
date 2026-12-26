@@ -56,6 +56,8 @@ export interface BattleZone {
   blocksLoS?: boolean;
   /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.259 ; DPG 34 l.183 */
   vapeur?: boolean;
+  /** Le temps qu'elle change à la ronde (`cielAlentour`, `noyau/meteoDuLieu.ts`). HEPG 46 l.135 */
+  cielAlentour?: Extract<GameOp, { op: 'zone' }>['cielAlentour'];
   /** `onCross` : ops appliquées à la traversée ; `perRound` : Flow joué sur chaque occupant à chaque fin de Round
    *  (cf. `op:'zone'`). VDM 10 l.278 */
   onCross?: GameOp[];

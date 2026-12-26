@@ -638,7 +638,7 @@ function poserLesEntreesDuBanc(): void {
     ajout.poserALaBaseVivante();
   };
   poser('talentsAleatoires', { ...table, id: 'table-de-talents-du-banc', label: 'Autre table de Talents du banc' });
-  poser('jauges', { ...jauge, id: 'jauge-de-personnage-du-banc', label: 'Jauge de personnage du banc', porteur: 'personnage' });
+  poser('jauges', { ...jauge, id: 'jauge-de-personnage-du-banc', label: 'Jauge de personnage du banc', porteur: 'personnage', facteurs: jauge.facteurs.filter((f) => !f.aBord) });
 }
 
 /** Les catégories éditables du Compendium : ses datasets-listes, puis ses datasets-objets. */

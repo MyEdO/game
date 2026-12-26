@@ -12556,6 +12556,191 @@
     "rendu": null
   },
   {
+    "id": "chant-des-profondeurs",
+    "type": "traits",
+    "label": "Chant des profondeurs",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 20
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "sourd-au-chant"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe",
+              "menace": "magie",
+              "label": "Chant des profondeurs"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "envoute",
+                    "durationRounds": 1,
+                    "passive": [
+                      {
+                        "op": "sansDefense"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "surLaCible": {
+                        "mouvement": true
+                      }
+                    },
+                    "direction": "lanceur"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "simple-chanteuse",
+    "type": "traits",
+    "label": "Simple chanteuse",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d24845c06d195965"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.205"
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "chanteuse-guidee",
+    "type": "traits",
+    "label": "Chanteuse guidée",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a74aeac8bfeec1d3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 107,
+      "note": "HEPG 46 l.209"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -2
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn",
+                "what": "action"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "condamnation",
     "type": "traits",
     "label": "Condamnation",

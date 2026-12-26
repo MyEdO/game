@@ -14,7 +14,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
 import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
-import { axesImposes, meteoDeMer, type SeaWeather } from '../engine/seaWeather';
+import { axesImposes, meteoDeMer, windForces, type SeaWeather } from '../engine/seaWeather';
 import { meteosActives, type MeteoImposeeDuNavire } from '../engine/seaVoyage';
 import { resoudreLeChoixDOp, type ChoixDOp } from '../engine/opAChoix';
 import type { OpsCtx } from '../engine/ops';
@@ -24,7 +24,10 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { isIndoor } from './monde/scene';
-import { losBlockingTiles } from './monde/zones';
+import { corpsDe, distanceAuSol } from './monde/footprint';
+import { losBlockingTiles, semisDeLaPart } from './monde/zones';
+import { casesDansLaPortee } from '../engine/grid';
+import { echelleDe } from '../geometry/grid';
 import type { IdDeCompagnie } from './designations';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
 
@@ -87,6 +90,24 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
+}
+
+/** Le degré `id` de `axe` tel qu'il est où se tient `c` : décalé du plus fort des crans des zones du combat qui l'ont à leur portée
+ *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 13 l.227-248 ; HEPG 46 l.135 */
+export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: 'visibilite' | 'vent', id: T): T | string {
+  const { battle, scene = null } = etat;
+  const corps = corpsDe(c);
+  if (id === undefined || !corps) return id;
+  const cat = catalogueDu(etat);
+  const crans = (battle?.zones ?? []).flatMap(({ tiles, cielAlentour: ciel }) => {
+    if (!ciel?.[axe]) return [];
+    const portee = casesDansLaPortee(ciel.metres, echelleDe(scene));
+    return tiles.flatMap(semisDeLaPart).some((pos) => distanceAuSol(scene, corps, { pos }, cat) <= portee) ? [ciel[axe]] : [];
+  });
+  if (!crans.length) return id;
+  const plusFort = crans.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+  const echelle = axe === 'vent' ? windForces(cat) : meteoDeMer(cat).visibilites.map((v) => v.id).reverse();
+  return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.indexOf(id) + plusFort))];
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones du combat en cours, hors les vapeurs qu'il perce (de

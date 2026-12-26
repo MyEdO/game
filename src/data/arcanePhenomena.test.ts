@@ -32,7 +32,7 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
     expect([...saturationLevels, ...arcanePhenomena].filter((e) => !e.gatedByRule).map((e) => [e.id, e.source.book, e.source.page])).toEqual([
       ['empreint-de-ghur', 149], ['empreint-d-ulgu', 150], ['empreint-de-chamon', 152], ['empreint-d-azyr', 153], ['empreint-de-shyish', 154],
       ['empreint-d-aqshy', 155], ['empreint-d-hysh', 156], ['empreint-de-ghyran', 158], ['empreint-de-dhar', 159], ['chateau-reiksguard', 69],
-    ].map(([id, page]) => [id, 'empire-en-ruine', page]).concat([['source-de-dhar', 'ennemi-dans-l-ombre-compagnon', 78], ['vent-dominant', 'temple-of-spite', 63], ['eclat-de-malepierre', 'temple-of-spite', 63], ['influence-de-tzeentch', 'ennemi-dans-l-ombre-compagnon', 79]]));
+    ].map(([id, page]) => [id, 'empire-en-ruine', page]).concat([['source-de-dhar', 'ennemi-dans-l-ombre-compagnon', 78], ['vent-dominant', 'temple-of-spite', 63], ['eclat-de-malepierre', 'temple-of-spite', 63], ['influence-de-tzeentch', 'ennemi-dans-l-ombre-compagnon', 79], ['sanctuaire-elfique', 'guide-des-hauts-elfes', 98]]));
     for (const e of [...soumises, ...windSaturationEffects, ...arcaneTables]) {
       expect(e.source.book).toBe('vents-de-la-magie');
       expect(e.source.page).toBeGreaterThanOrEqual(189);

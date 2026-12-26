@@ -976,6 +976,10 @@ export function spawnEnemy(
   return structuredClone(c); // #2097
 }
 
+/** La fiche du vivant que désigne `ref`, sans case ni dé, par la couture de spawn (`spawnEnemy`). */
+export const ficheDuVivant = (ref: LivingRef, id: string, cat: Catalogue): Combatant =>
+  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, undefined, sourceSansDe, undefined, cat);
+
 /** Ce que décide le premier dé que demande la fiche du porteur `porteur`, ses Traits `ajoutes` compris, qu'un figurant né
  *  sans dé (`sourceSansDe`) ne tire pas ; `null` : aucun. #7589 */
 function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Catalogue): string | null {

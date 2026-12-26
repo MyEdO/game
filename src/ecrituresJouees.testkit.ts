@@ -35,7 +35,7 @@ import { formeAuPoint } from './noyau/codex/editFields';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur, type ZonesDeLEditeur } from './hote/editeur';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
-import { creatureTemplates, psychologies } from './data';
+import { careers, creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
@@ -49,6 +49,7 @@ import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
+import { premierNiveau } from './data/schemas/catalogue/porteurs';
 import { catalogueAOptions, MOYEN, PEUPLE, RECENT } from './hote/optionDeCreation.testkit';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
@@ -412,6 +413,22 @@ function heroDeLEspece(cat: Catalogue, espece: string): SessionDEdition {
   return jouer(posee, gesteDuChoix(posee, A_VARIANTES.heros, (v) => estObjet(v) && estObjet(v.species) && v.species.id === espece));
 }
 
+/** Les écritures de chaque carrière qui en prolonge une autre (`CareerData.prolonge`), au parcours d'un héros : la prolongée
+ *  au Niveau exigé, puis la carrière à son premier Niveau, saisis au formulaire de l'inspecteur, dans la partie `out`. */
+function prolongerChaqueCarriere(out: EcritureJouee[]): void {
+  const heros = heroDeLEspece(projetDeTest().catalogue, 'elfes-sylvains');
+  const saisir = (s: SessionDEdition, carriere: string, niveau: number): SessionDEdition => {
+    const geste = gesteDuJeu(zonesDeLEditeur(s), s, { type: 'valeur', args: [porteurChoisi(s)!, ['heros', 'carrieres', carriere], niveau] });
+    if (geste?.geste !== 'valeur') throw new Error(`l’inspecteur n’offre pas la carrière ${carriere}`);
+    return ecrire(s, geste, 'saisieNombre', out);
+  };
+  for (const { id, prolonge } of careers) {
+    if (!prolonge) continue;
+    const { level } = premierNiveau(id, heros.catalogue)!;
+    saisir(saisir(heros, prolonge.id, level - 1), id, level);
+  }
+}
+
 /** L'ancre de la caraque à un cap qui tient dans la scène neuve de 20 × 15 cases. */
 const NAVIRE_NEUF = { x: 8, y: 6 } as const;
 
@@ -453,7 +470,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
  *  `COQUE`, sélectionnée, sur un membre de son équipage (`membreDeLaCoque`), sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
  *  posé dans une scène neuve du projet de test ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé
- *  façon PJ (`A_VARIANTES`), et sous celui des options de création (`A_OPTIONS`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
+ *  façon PJ (`A_VARIANTES`), et sous celui des options de création (`A_OPTIONS`), puis de carrière prolongée (`prolongerChaqueCarriere`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
  *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`, `A_OPTIONS`), une écriture
  *  d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
 export function ecrituresJouees(): EcritureJouee[] {
@@ -522,6 +539,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   A_VARIANTES.branches.reduce((x, branche) => jouerLInspecteur(x, out, [branche]), variante);
   const aOptions = heroDeLEspece(catalogueAOptions(), PEUPLE);
   for (const voulue of A_OPTIONS.voulues) jouerLInspecteur(ecrire(aOptions, gesteDuChoix(aOptions, A_OPTIONS.ajout, voulue), 'saisieChoix', out), out, [A_OPTIONS.branche]);
+  prolongerChaqueCarriere(out);
   return avecModele('scene', out);
 }
 
