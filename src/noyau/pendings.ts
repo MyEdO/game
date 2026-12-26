@@ -2417,10 +2417,20 @@ export interface CascadeStepMeta {
   critiqueSansTouche?: CritiqueSansTouche;
   /** La file dont l'étape tire un dé. MDG 13 l.664 */
   critiquesDeNavire?: import('./critiqueDeNavire').FileDeCritiques;
+  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 13 l.709 */
+  critiqueDeLaMontee?: string;
   /** Le feu dont l'étape tire un dé. MDG 13 l.590-601 */
   incendie?: import('./incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('./reparationEnRoute').GesteDeReparation;
+  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.692 */
+  duJour?: true;
+  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.670-692 */
+  auRound?: true;
+  /** Combien de membres du bord la rangée du monde représente : ce que leur Test ôte se compte pour chacun. MDG 14 l.39 */
+  hommes?: number;
+  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 13 l.692, l.709 */
+  aLHeure?: true;
   /** L'Explosion que les Tests de l'étape évitent. EER 014 l.85 */
   souffleDeCoque?: import('./combatArea').SouffleDeCoque;
   /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.247 */

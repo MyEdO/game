@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
+import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps, seJoueAuxRoundsDeCombat } from '../engine/flowCore';
 import {
   endOfRound,
   tickDeath,
@@ -64,6 +64,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
+import { secourirAuRound, secoursDuRound } from './reparationEnRoute';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -106,10 +107,10 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
-/** Les effets de fin de Round des États de `c` et de ses effets actifs. */
+/** Les effets de fin de Round des États de `c` et de ses effets actifs, hors ceux que seul un Round de combat joue. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
   return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
-    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
+    effects.filter((effet) => effet.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(effet.flow)).map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 
 /** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 13 l.656 */
@@ -173,6 +174,12 @@ function escaladeHorsCombat(c: Combatant): boolean {
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
+}
+
+/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.670-692 */
+function equipageAuTravail(get: Get, c: Readonly<Combatant>): boolean {
+  const coque = get().travelPlan?.vehicle;
+  return coque !== undefined && c === coque && secoursDuRound(get, coque) !== undefined;
 }
 
 /** Les Rounds muets devant `c` d'ici la minute `fin`, que son entretien (`reprendreEntretienDesRounds`) passerait sans dé,
@@ -264,7 +271,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
         const lu = porteurDesRounds(get, p);
         if (dejaVecus) muets = Math.min(muets, dejaVecus);
-        else if (lu && !neVitPlus(lu, catalogue) && !attendSonDestin(get(), lu)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+        else if (lu && !neVitPlus(lu, catalogue) && !attendSonDestin(get(), lu)) muets = Math.min(muets, equipageAuTravail(get, lu) ? 0 : roundsMuetsDevant(lu, finDesRounds, catalogue));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
@@ -306,7 +313,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
         const avecAgonie = agonise(lu) || lu.roundsAvantMortParCritiques != null || subitDesDegats(lu, effets);
-        if (!avecAgonie && !effets.some((e) => joueSansPeril(e, get().catalogue)) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
+        if (!avecAgonie && !effets.some((e) => joueSansPeril(e, get().catalogue)) && !faitPasserUnRound(lu, finDesRounds, get().catalogue) && !equipageAuTravail(get, lu)) continue;
         entretien = { avecAgonie };
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
@@ -317,7 +324,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
         const prisAuRound = (): string[] => [...soigneurs, ...occupes(get, porteurs)];
-        const soigneur = soigne || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
+        const auxPompes = !soigne && c === get().travelPlan?.vehicle;
+        if (auxPompes) secourirAuRound(get, set, c, prisAuRound());
+        const soigneur = soigne || auxPompes || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         else if (!soigne && !sonTestOffreLeSoin(get, c)) offrirLeSoinDuRound(get, set, c, prisAuRound);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));

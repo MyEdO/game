@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import type { Entite, Jeu } from '../../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
-import { escaleEnVue, fenetreDuJeu, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
+import { escaleEnVue, fenetreDuJeu, itemFromTrappingById, lancementDuProjet, paquetDuJeu, type Combatant } from '../../../src/noyau';
 import { colons } from '../colons';
 import { COTE } from '../cote';
 import { JEU } from '../partie';
@@ -46,5 +46,34 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
     jouer(pose.jeu);
     expect(etat().vessel?.upgrades).toContainEqual({ id: 'nid-de-pie' });
     expect(service('pose/nid-de-pie')).toBeUndefined();
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
+it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier outillé au groupe (%s) : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 13 l.692)', (expert) => {
+  const o = { ...ouvrirAuGroupe(entreesDuJeu(8, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
+  const etat = o.partie.etat;
+  try {
+    const { catalogue, forgerUnId } = etat();
+    const { worldMap, scenes } = paquetDuJeu(COTE);
+    const lieu = worldMap!.places.find((x) => x.id === 'swamp-town')!;
+    const outils = itemFromTrappingById('outils-professionnels-charpentier', forgerUnId, undefined, undefined, catalogue)!;
+    const groupe = colons(o.partie, forgerUnId, catalogue, 8).map((h, i): Combatant => ({
+      ...h, skills: [...h.skills.filter((s) => s.id !== 'metier'), ...(expert && !i ? [{ id: 'metier', spec: 'charpentier', characteristic: 'dexterite', advances: 10 } as const] : [])],
+      items: [...(h.items ?? []), ...(expert && !i ? [outils] : [])],
+    }));
+    jouerLeResultat(o, o.partie.lancer({
+      ...lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null), bourse: { gold: 100, silver: 0, brass: 0 },
+      vessel: { vehicleId: 'cogue', wounds: { current: 45, max: 50 }, waterLitres: 145, provisions: [], criticals: ['vergue-brisee'] },
+    }), null);
+    const debut = etat().gameTime;
+    const reparer = () => jouerLeJeu(o, { type: 'reparerEnRoute', args: [] }, null);
+    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier).');
+    else {
+      reparer();
+      const { decider, passer } = pilote(o);
+      decider('heures/vergue-brisee');
+      passer(() => !etat().pendingCascade);
+    }
+    expect([etat().gameTime - debut, etat().vessel!.criticals ?? []]).toEqual(expert ? [540, []] : [0, ['vergue-brisee']]);
   } finally { o.partie.fermer(); }
 }, 60_000);

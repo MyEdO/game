@@ -128,7 +128,7 @@ import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE, rendreALEquipage } from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
@@ -1870,7 +1870,7 @@ export function reprendreLaPile(get: Get, set: Set): void {
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
  *  ni l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
  *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
- *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre. #5166 #2333 #5350 */
+ *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre ; un membre du bord revient à l'équipage (`rendreALEquipage`). #5166 #2333 #5350 */
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
@@ -1879,7 +1879,10 @@ export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
-  for (const h of libres) garderLesFichesDesPnj(get, set, [h.fiche], h.sceneId);
+  for (const h of libres) {
+    if (h.sceneId === undefined) get().ecrireAuJournal(rendreALEquipage(get, set, h.fiche, h.poste));
+    else garderLesFichesDesPnj(get, set, [h.fiche], h.sceneId);
+  }
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle

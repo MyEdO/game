@@ -606,7 +606,11 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 en bataille, en route et à quai : les États de coque, les Éclats et les coups à l’équipage. Les Éclats touchent tout le bord, héros,
 inscrits et troupe, par un dé ; un inscrit blessé garde ses Blessures au registre (`CrewHire.blessures`). Une rangée ou une
 localisation que le navire n’a pas de quoi subir cède sa place (`rangeeQuiJoue`, `localisationApplicable`, valeur maison de
-`tables-de-coque.json`). Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+`tables-de-coque.json`). Hors combat, l’équipage se bat contre l’eau aux Rounds mêmes où elle monte : un marin rebouche le Critique,
+les autres écopent (`secoursDuRound`, `src/noyau/reparationEnRoute.ts`), les inscrits et la troupe par un Test pour tous (maison).
+✅ **Réparations.** La ligne « Réparation » de chaque rangée est en donnée (`critiques-de-coque.json › reparation`) : le chiffre de la
+rangée en heures à qui sait le Métier, ses outils sur lui, ou à l’équipage d’un grand navire (`MDG 13 l.692`), son Test étendu quand
+le temps presse, en bataille ou contre l’eau, à −2 DR quand l’Entretien remplace un Métier (`MDG 14 l.120`).
 ✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
 et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
 Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
@@ -638,8 +642,10 @@ réparent complètement à terre. [Arbitrage utilisateur du 28 novembre 2026](ht
 Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.143`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
 
 **État du code.** Les rangées portent les effets de Mouvement et de DR. Le navire garde la clé de
-la rangée jusqu’à sa réparation. Les anciennes notes de sauvegarde restent affichées et réparables.
-En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs.
+la rangée jusqu’à sa réparation. Une rangée réparée de fortune y reste, sous l’effet de sa réparation (`reparation.fortune`). Les anciennes notes de sauvegarde restent affichées et réparables.
+En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs. Ce que `MDG 13 l.712-756` juge « à chaque Tour »
+(mât fissuré, ancre à la traîne) se juge une fois par jour de route hors bataille (maison) ; le Test à la montée des cordages
+rompus et la rupture de la barre sont ceux de leur rangée (`aLaMontee`, `rupture`).
 
 [Progression d’un navire](deplacement.md#progression-dun-navire-mdg) · [Vitesse des longs voyages](deplacement.md#longs-voyages--résolution-et-vitesse-mdg) · [Entretien du navire](activites.md#entretien-du-navire)
 

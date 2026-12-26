@@ -115,7 +115,9 @@ import {
   type PropulsionEnVigueur,
   opsDuCritiqueDeNavire,
   navigationSousSesEtats,
+  malusDeBarreDesEtats,
 } from '../engine/shipCritical';
+import { apresLaReparation } from '../engine/critiquesAuRegistre';
 import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
 import { stepDetail, stepPrecision } from './rollSeam';
@@ -445,7 +447,7 @@ function etapeDeBarre(
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
   const deLaCale = surchargeDuBateau(get);
-  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
+  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...malusDeBarreDesEtats(coque, catalogue), ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.133). PUR. */
@@ -465,12 +467,13 @@ function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): Pro
   return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
-/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur, sans échéance ni Test propre, hors ceux du
- *  harnachement de ses bêtes (`propulsions.json › station`), qu'aucune réparation ne rend. MSRC 07 l.38, l.78-82 ; MSRC 12 l.260-264 */
-function etatsQuiBloquent(coque: Combatant, cat: Catalogue): string[] {
+/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur ou gênent sa barre (`malusDeBarreDesEtats`), sans échéance ni Test propre, hors ceux du
+ *  harnachement de ses bêtes (`propulsions.json › station`), qu'aucune réparation ne rend. MSRC 07 l.38, l.78-86 ; MSRC 12 l.260-264 */
+function etatsAReparer(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
   const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
-  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover && avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque).map(({ id }) => id);
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover 
+    && (avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque || malusDeBarreDesEtats({ conditions: [etat] }, cat).length > 0)).map(({ id }) => id);
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -493,7 +496,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const competence = barreDuJour(get).test.skill;
 
   // MSRC 07 l.38, l.41, l.78-82 ; MDG 13 l.715-718, l.751-756
-  const derivant = etatsQuiBloquent(coque, catalogue).length > 0;
+  const aReparer = etatsAReparer(coque, catalogue).length > 0;
   const horsDeControle = hasCondition(coque, HORS_DE_CONTROLE, catalogue);
   const dayCtx: RiverDayContext = {
     baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || avarie.bloque,
@@ -504,8 +507,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 7 l.117
   pousseSi(steps, reparationTemporaireDuBateau(get, `fleuve-jour-${river.daysAfloat}`));
 
-  // MSRC 07 l.41/78-82/115
-  if (derivant || horsDeControle) {
+  // MSRC 07 l.41/78-86/115
+  if (aReparer || horsDeControle) {
     const reparation = monoStep({
       id: 'river-repair', kind: 'fleuveReparationDeCommande', icon: 'voyage/reparer', label: t('step.riverRepair'),
       difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
@@ -744,12 +747,12 @@ function redresserOuCouler(get: Get, set: Set, source: CascadeStep, round: numbe
 const subirLeCritique = (get: Get, set: Set, ou: FileDeCritiques['file'][number]): Applique =>
   ouvrirLesCritiques(get, set, { coqueId: get().travelPlan!.vehicle!.id, file: [ou] });
 
-/** Retire du registre de la coque du trajet, et du navire de campagne qu'elle porte, les Critiques `cles`. MSRC 07 l.107-117 */
+/** Les Critiques `cles` de la coque du trajet, et du navire de campagne qu'elle porte, sont réparés (`apresLaReparation`). MSRC 07 l.82, l.107-117 */
 function oublierLesCritiques(get: Get, set: Set, cles: readonly string[]): void {
-  const { travelPlan, vessel } = get();
+  const { travelPlan, vessel, catalogue } = get();
   const coque = travelPlan!.vehicle!;
   const restants = [...(coque.critEntriesSuffered ?? [])];
-  for (const cle of cles) restants.splice(restants.indexOf(cle), 1);
+  for (const cle of cles) restants.splice(0, restants.length, ...apresLaReparation(restants, cle, catalogue));
   coque.critEntriesSuffered = restants;
   set({ travelPlan: { ...travelPlan! }, ...(vessel && estLeNavireDeCampagne(coque, vessel) ? { vessel: { ...vessel, criticals: [...restants] } } : {}) });
 }
@@ -1194,12 +1197,12 @@ const APPLIERS = {
     const source = step.meta?.exposureSource as string | undefined;
     return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition', get().catalogue) };
   },
-  /** Réparation du gréement/avirons (l.78-82 / note 5) : Test de Métier réussi → rend le contrôle. */
+  /** Le Test réussi rend les commandes, les rames à la godille (`apresLaReparation`). MSRC 07 l.78-86, l.115 */
   fleuveReparationDeCommande: (get, set, step) => {
     if (!step.result?.success) return;
     const source = { libelle: t('step.riverRepair') };
     const coque = garanti(get().travelPlan?.vehicle, step.id, 'bateau réparé');
-    const rendus = [...etatsQuiBloquent(coque, get().catalogue), ...(hasCondition(coque, HORS_DE_CONTROLE, get().catalogue) ? [HORS_DE_CONTROLE] : [])];
+    const rendus = [...etatsAReparer(coque, get().catalogue), ...(hasCondition(coque, HORS_DE_CONTROLE, get().catalogue) ? [HORS_DE_CONTROLE] : [])];
     oublierLesCritiques(get, set, critiquesQuiPosent(get, rendus));
     return { applique: etatDuBateau(get, set, (c, cat) => rendus.flatMap((id) => retirerLEtat(c, id, 'tous', cat, source))) };
   },

@@ -1263,6 +1263,19 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
 const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, max }: ShipCritEntry): string | undefined =>
   die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
 
+/** La ligne « Réparation » d'une rangée de Critique de coque : son repérage, ses Tests au choix, leur DR, son lieu. MDG 13 l.692-766 */
+function libelleDeLaReparation(reparation: NonNullable<ShipCritEntry['reparation']>, cat: Catalogue): string {
+  if (typeof reparation === 'string') return tr('codex.fiche.reparation.remplacer');
+  const { reperage, essais, lieu } = reparation;
+  const test = ({ crewTestType, ...jet }: typeof essais[number]['test']) =>
+    [testSkillLabelAuCatalogue({ ...jet, ...(crewTestType ? { crewTestType: crewTestType.id } : {}) }, cat), libelleDeDifficulte(jet.difficulty, coeurDeLaPartie(cat))].join(' ');
+  return [
+    ...(reperage ? [tr('codex.fiche.reparation.reperage', { test: test(reperage) })] : []),
+    ouListe(essais.map((e) => (e.dr ? tr('codex.fiche.reparation.etendu', { test: test(e.test), dr: e.dr }) : test(e.test)))),
+    ...(lieu ? [tr('codex.fiche.reparation.caleSeche')] : []),
+  ].join(' · ');
+}
+
 function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: ShipCritEntry, cat: Catalogue): CodexItem {
   return depuisEnveloppe({ id: e.id, label: e.label, source: document.source, maison: document.maison }, {
     group: document.label,
@@ -1280,12 +1293,16 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
       fact(tr('codex.fiche.moteurDetruit'), e.detruitLeMoteur ? tr('codex.fiche.oui') : null),
       fact(tr('codex.fiche.critiqueExige'), e.exige?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
       fact(tr('codex.fiche.critiquePrive'), e.prive?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
+      fact(tr('codex.fiche.reparation'), e.reparation && libelleDeLaReparation(e.reparation, cat)),
       e.problemeEnMarche ? fact(tr('codex.fiche.problemeEnMarche'), refLabelAuCatalogue('problemesVehicule', e.problemeEnMarche, undefined, cat)) : null,
     ),
     sections: sections(
       passiveSection(e.passive, undefined, cat),
       passiveSection(e.ops, tr('codex.fiche.effetImmediat'), cat),
       ...(e.crewHit ? sectionsDuCoup(tr('codex.fiche.coupALEquipage'), e.crewHit, cat) : []),
+      passiveSection(e.rupture?.ops, e.rupture && tr('codex.fiche.rupture', { test: refLabelAuCatalogue('crewTestTypes', e.rupture.testType, undefined, cat), dr: e.rupture.drDEchec }), cat),
+      ...(e.aLaMontee ? sectionsDuCoup(tr('codex.fiche.aLaMontee', { chance: e.aLaMontee.chance }), e.aLaMontee.coup, cat) : []),
+      passiveSection(typeof e.reparation === 'object' ? e.reparation.fortune : undefined, tr('codex.fiche.reparationDeFortune'), cat),
     ),
   }, cat);
 }

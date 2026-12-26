@@ -10,12 +10,10 @@ import {
   plafondEnVigueur,
   type ShipCriticalResolved,
   noteDuCritiqueDeNavire,
-  reparationDeVoile,
-  voileImproviseeDuNavire,
   synchroniserLesEtatsNavals,
   demandesDuCritique,
 } from './shipCritical';
-import { marquerLaVoileImprovisee } from './critiquesAuRegistre';
+import { reparationDuCritique, reparerDeFortune, tientDeFortune } from './critiquesAuRegistre';
 import { critiqueLu, critiquesDe, documentDeCritiques } from './shipCritical.testkit';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -105,25 +103,26 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
     expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' }), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })]).toEqual([-1, -1]);
   });
 
-  it('lit la note et la voile improvisée par la rangée', () => {
+  it('lit la note et la réparation de fortune par la rangée', () => {
     const critique = critiqueLu('navire', 'greement', 10);
     const cle = critique.critique.rangee.id;
-    const improvisee = marquerLaVoileImprovisee(cle);
+    const improvisee = reparerDeFortune(cle);
     const note = noteDuCritiqueDeNavire(cle);
     expect(noteDuCritiqueDeNavire(improvisee)).toBe(note);
-    expect(reparationDeVoile(cle)).toEqual({ testType: { id: 'entretien' }, difficulty: 'difficile', dr: 80, facteur: 0.25, improvisee: false });
-    expect(reparationDeVoile(improvisee)?.improvisee).toBe(true);
+    const cat = catalogueDuProcessus();
+    expect(reparationDuCritique(cle, cat)).toEqual({ essais: [{ test: { crewTestType: { id: 'entretien' }, difficulty: 'difficile' }, dr: 80 }], fortune: [{ op: 'moveScale', num: 1, den: 4 }] });
+    expect(reparationDuCritique(improvisee, cat)).toBeUndefined();
     expect(avarieDesVoiles([improvisee])).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 
   it('une voile improvisée couvre les deux Mâts brisés à 25 % et les Voiles détruites restent bloquantes', () => {
     const mat = critiqueLu('navire', 'greement', 10).critique.rangee.id;
     const voileDetruite = critiqueLu('navire', 'greement', 7).critique.rangee.id;
-    const improvisee = marquerLaVoileImprovisee(mat);
-    expect(voileImproviseeDuNavire([mat, mat])).toBe(false);
+    const improvisee = reparerDeFortune(mat);
+    expect(tientDeFortune([mat, mat], mat)).toBe(false);
     expect(avarieDesVoiles([mat, mat])).toMatchObject({ bloque: true, facteur: 0 });
     for (const mats of [[improvisee, mat], [mat, improvisee], [improvisee, improvisee]]) {
-      expect(voileImproviseeDuNavire(mats)).toBe(true);
+      expect(tientDeFortune(mats, mat)).toBe(true);
       expect(avarieDesVoiles(mats)).toMatchObject({ bloque: false, facteur: 0.25, facteurDeVitesse: 0.25 });
       expect(avarieDesVoiles([...mats, voileDetruite])).toMatchObject({ bloque: true, facteur: 0 });
     }
@@ -132,12 +131,12 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
   it('la voile improvisée reste en service après le retrait de l’ancien Mât brisé', () => {
     const coque = ship();
     const critique = critiqueLu('navire', 'greement', 10);
-    const improvisee = marquerLaVoileImprovisee(critique.critique.rangee.id);
+    const improvisee = reparerDeFortune(critique.critique.rangee.id);
     coque.critEntriesSuffered = [improvisee];
     appliquerCritiqueDeNavire(coque, [], critique, idsDeTest, null);
     expect(coque.critEntriesSuffered).toEqual([improvisee, improvisee]);
     coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
-    expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
+    expect(tientDeFortune(coque.critEntriesSuffered, critique.critique.rangee.id)).toBe(true);
     expect(avarieDesVoiles(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 

@@ -17,6 +17,8 @@ import type { Applique } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { critiquesEnVigueur, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
+import { estOpABord, poserLesDes } from '../engine/faitsDOp';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
@@ -33,7 +35,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
-import { cloturer, drainPendingLog, emettreHorsSurete, rendreALEquipage } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, drainPendingLog, emettreHorsSurete, rendreALEquipage } from './combatEffects';
 import { journaliser } from './combatLog';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
@@ -42,20 +44,20 @@ import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne, perdreLesPieces, piecesABord } from './monde/coqueDeCampagne';
 import { brulerHorsDuRound, fixerLUsureDuMateriel } from './incendieDeCoque';
-import { navireVise, viderLaCaleHorsBataille } from './navireOps';
+import { appliquerOpDuNavire, navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire, membreDuBord, membresExposes, rangsTires } from './shipCrew';
 import { dieStep, sourceDeLaGraine, stepPrecision, tableStep, testeurDOffice } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { holeBoat } from './riverVoyageFlow';
-import { noteSeaLine, persistHullWounds, VOIE_D_EAU } from './seaVoyageFlow';
+import { fixerLesCritiquesDeLaCoque, noteSeaLine, persistHullWounds, VOIE_D_EAU } from './seaVoyageFlow';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire'] as const;
+export const GENRES_D_ETAPE = ['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire', 'risqueDeChute'] as const;
 
 /** Le coup qui cause le premier Critique d'une file : son contexte, sa Localisation sur la cible, d'où naît la Blessure. */
 export interface CoupSurLaCoque {
@@ -64,13 +66,21 @@ export interface CoupSurLaCoque {
   origine: OrigineCritique;
 }
 
+type TeteDeCritique = (NonNullable<DerivationDeTouche['emplacement']> & Pick<OpDeCritique, 'rangee'>) | 'aTirer' | 'parDefaut';
+type OpDeCritique = Extract<GameOp, { op: 'shipCritical' }>;
+
+/** Les `n` têtes de file qu'ouvre l'op `op`. MDG 15 l.143 ; MDG 13 l.716 */
+export const tetesDeLOp = ({ location, rangee }: OpDeCritique, n: number): TeteDeCritique[] =>
+  Array.from({ length: Math.round(n) }, () => (location === 'aleatoire' ? 'aTirer' as const : { id: location.id, ...(rangee ? { rangee } : {}) }));
+
 /** LA FILE des Critiques d'un navire, et ce qui est déjà tombé pour sa tête. */
 export interface FileDeCritiques {
   /** La coque en bataille ou du trajet ; absente, le navire de campagne (`navireVise`). */
   coqueId?: string;
   auteurId?: string;
-  /** `parDefaut` : la localisation par défaut de la table de la coque, celle de tout Critique `aTirer` sans tirage. */
-  file: readonly (NonNullable<DerivationDeTouche['emplacement']> | 'aTirer' | 'parDefaut')[];
+  /** `parDefaut` : la localisation par défaut de la table de la coque, celle de tout Critique `aTirer` sans tirage ; `rangee` : celle que
+   *  l'op désigne, sans dé. */
+  file: readonly TeteDeCritique[];
   /** Le côté de la coque d'où vient l'attaque, quand l'auteur de la file le connaît. EER 014 l.49 */
   cote?: Parameters<typeof tableDeLocalisationDeNavire>[2];
   /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
@@ -113,11 +123,16 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
 const aBordSansFiche = (etat: ReturnType<Get>, coque: Combatant, deCampagne: boolean, equipage: readonly Combatant[]): (PosteDuBord | undefined)[] =>
   (deCampagne ? membresExposes(etat) : Array.from({ length: anonymesDuNavire(coque, equipage, etat.catalogue) }, () => undefined));
 
-/** Les Éclats de la rangée `rangee` atteignent le membre du bord au `poste`, que sa ligne reprend. MDG 13 l.668 */
+/** Les Éclats de la rangée `rangee` atteignent le membre du bord au `poste`, que sa ligne reprend une fois tombés les dés qu'il doit, le
+ *  jeu l'hébergeant d'ici là (`pnjsHeberges`). MDG 13 l.668 */
 function eclatsSurUnMembre(get: Get, set: Set, poste: PosteDuBord, eclats: GameOp[], auteurId: string | null, rangee: string): Applique {
   const { catalogue, forgerUnId, gameTime } = get();
   const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, catalogue);
+  set({ pnjsHeberges: [...get().pnjsHeberges, { poste, fiche: membre }] });
+  const avant = comptePorteursDeSuite(get());
   const dit = applyOps(membre, eclats, { idNeuf: forgerUnId, auteurId, effectId: rangee, catalogue, now: gameTime, ...crochetsDeBlessure(get, set) });
+  if (comptePorteursDeSuite(get()) > avant) return dit;
+  set({ pnjsHeberges: get().pnjsHeberges.filter((h) => h.fiche !== membre) });
   return [...dit, ...rendreALEquipage(get, set, membre, poste)];
 }
 
@@ -133,7 +148,7 @@ export function pousserPourLaCoque(get: Get, set: Set, coqueId: string | undefin
 }
 
 function pousser(get: Get, set: Set, f: FileDeCritiques, etape: EtapeDeCoque): void {
-  const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id, ...(tete.piece === undefined ? {} : { piece: tete.piece }) })) };
+  const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id, ...(tete.piece === undefined ? {} : { piece: tete.piece }), ...(tete.rangee ? { rangee: tete.rangee } : {}) })) };
   pousserPourLaCoque(get, set, f.coqueId, { critiquesDeNavire }, etape);
 }
 
@@ -181,7 +196,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const critiques = table && (critiquesDeLaTable(table.id, tete.id, cat)
     ?? (parDefaut?.document.entries.some((r) => r.siVise?.some((v) => v.localisation.id === tete.id)) ? parDefaut : undefined));
   if (!table || !critiques) return sansTable();
-  if (critiques.tirage && f.de === undefined) {
+  if (critiques.tirage && f.de === undefined && !tete.rangee) {
     const { document } = critiques;
     pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `critique-de-navire-${document.id}-${index}`, kind: 'critiqueDeNavire', icon: 'journal/critique',
@@ -191,7 +206,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     }));
     return [];
   }
-  const designee = lireCritiqueDeNavire(critiques, f.de ?? null, cat, tete);
+  const designee = lireCritiqueDeNavire(critiques, f.de ?? null, cat, tete, tete.rangee?.par);
   const remplacee: Applique = f.des || !designee.remplacee ? [] : [entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'visee', rangee: designee.remplacee })];
   if (!f.des && designee.relanceSi && evalCondition(designee.relanceSi, conditionLockCtx(coque, cat), cat)) {
     const { de: _, ...relance } = f;
@@ -200,7 +215,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const pieces = vessel && deCampagne && !enScene(get(), f.coqueId) ? piecesABord(vessel, cat) : undefined;
   const armee = pieces ? { ...coque, postes: pieces } : coque;
   const { id: lue } = designee.critique.rangee;
-  const jouee = rangeeQuiJoue(critiques.document.entries, lue, armee, cat);
+  const jouee = tete.rangee ? lue : rangeeQuiJoue(critiques.document.entries, lue, armee, cat);
   if (jouee === undefined) return parDefautAilleurs ? ailleurs(parDefautAilleurs, f.de) : sansTable();
   const lu = jouee === lue ? designee : lireCritiqueDeNavire(critiques, f.de ?? null, cat, tete, jouee);
   if (!f.des && jouee !== lue) remplacee.push(entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'inapplicable', rangee: lue, par: jouee }));
@@ -212,7 +227,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const exposes = f.equipageEpargne ? [] : occupantsExposes(equipage, cat);
   const sansFiche = f.equipageEpargne || !crit.shrapnel ? [] : aBordSansFiche(get(), coque, deCampagne, equipage);
   const aBord = exposes.length + sansFiche.length;
-  const manque = demandesDuCritique(crit, armee, f.equipageEpargne, ctx, sansFiche.length ? aBord : undefined).find((d) => !des.has(d.cle));
+  const manque = demandesDuCritique(crit, armee, f.equipageEpargne, ctx, aBord).find((d) => !des.has(d.cle));
   if (manque) {
     pousser(get, set, f, ({ meta, ...commun }, index) => dieStep({
       ...commun, id: `de-du-critique-de-navire-${manque.cle}-${index}`, kind: 'deDuCritiqueDeNavire', icon: 'navigation/des',
@@ -238,7 +253,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
   const auMoteur = mecanicienDOffice(coque, equipage, tete.id, cat);
   const { conditions, jauges } = structuredClone({ conditions: coque.conditions, jauges: coque.jauges });
-  const touches = sansFiche.length ? rangsTires(aBord, crit.shrapnel, des.get(DE_DES_ECLATS)) : undefined;
+  const touches = crit.shrapnel && !f.equipageEpargne ? rangsTires(aBord, crit.shrapnel, des.get(DE_DES_ECLATS)) : undefined;
   const membres = touches?.filter((i) => i >= exposes.length).map((i) => sansFiche[i - exposes.length]) ?? [];
   if (pieces) coque.postes = pieces;
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des,
@@ -246,7 +261,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, now: get().gameTime, crochets: crochetsDeBlessure(get, set) }, cat);
   if (vessel && pieces) {
     const restent = coque.postes ?? [];
-    if (restent.length < pieces.length) fixerLUsureDuMateriel(get, set, { pieces: perdreLesPieces(vessel, pieces, restent) });
+    if (restent.length < pieces.length || restent.some((p) => p.horsService)) fixerLUsureDuMateriel(get, set, { pieces: perdreLesPieces(vessel, pieces, restent) });
     coque.postes = undefined;
   }
   const applique: Applique = [...remplacee, ...issue.lines];
@@ -258,10 +273,20 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     } });
     applique.push(...viderLaCaleHorsBataille(get, set, coque, neufs));
   }
+  // MDG 13 l.698-702
+  if (vessel && deCampagne) {
+    const ops = structuredClone(crit.ops);
+    poserLesDes(ops, des);
+    applique.push(...ops.flatMap((o) => (estOpABord(o) ? appliquerOpDuNavire(get, set, coque, o, { ...ctx, label: dataLabel(crit.label) }, undefined) : [])));
+  }
   applique.push(...membres.flatMap((poste) => (poste ? eclatsSurUnMembre(get, set, poste, garanti(table.shrapnelHit, table.id, 'effet d’Éclats de la table de coque'), auteurId, crit.critique.rangee.id) : [])));
   applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
   set(touchActors(get()));
   if (!enScene(get(), f.coqueId)) persistHullWounds(get, set, coque);
+  const remplace = tete.rangee?.remplace;
+  const cles = coque.critEntriesSuffered ?? [];
+  const cede = remplace === undefined ? -1 : cles.findIndex((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.id === remplace);
+  if (cede >= 0) applique.push(...fixerLesCritiquesDeLaCoque(get, set, coque, cles.filter((_, i) => i !== cede)));
   const { crewHit } = issue;
   if (crewHit && !crewHit.victims.length && crit.crewHit && 'stations' in crit.crewHit.crewTarget && auMoteur) crewHit.victims.push(auMoteur.id);
   if (probleme) subirUnProbleme(get, set, coque, { op: 'subirUnProbleme', id: probleme });
@@ -288,6 +313,38 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 12 l.331-350
   if (!battle && travelPlan?.vehicle === coque && moteurAtteint) cloturer(get, set, undefined, [{ verbe: 'secourirLaCoque', meta: { hullId: coque.id, urgence: true } }]);
   return applique;
+}
+
+/** Le Test d'équipage `testType` manqué brise ce qu'un Critique de `coque` a fragilisé, quand il l'est d'autant de DR que sa rangée le
+ *  dit (`rupture`) ; déjà brisé, il ne rompt plus. MDG 13 l.727 */
+export function rompreAuTestManque(get: Get, set: Set, coque: Combatant, testType: string, { success, sl }: { success: boolean; sl: number }): Applique {
+  const { catalogue: cat, forgerUnId, gameTime } = get();
+  if (success) return [];
+  const rompu = (ops: readonly GameOp[]) => ops.some((op) => op.op === 'condition' && stacks(coque, op.id.id, cat) > 0);
+  const applique = critiquesEnVigueur(coque.critEntriesSuffered).flatMap((cle) => {
+    const { entree: { id, rupture, label }, deFortune } = entreeDuCritiqueDeNavire(cle, cat);
+    return !rupture || deFortune || rupture.testType.id !== testType || sl > -rupture.drDEchec || rompu(rupture.ops) ? []
+      : applyOps(coque, structuredClone(rupture.ops), { idNeuf: forgerUnId, auteurId: null, effectId: id, catalogue: cat, now: gameTime, label: dataLabel(label) });
+  });
+  if (!applique.length) return [];
+  set(touchActors(get()));
+  if (!enScene(get(), coque.id)) persistHullWounds(get, set, coque);
+  return applique;
+}
+
+/** Qui grimpe à la station `station` de `coque` court le risque que ses Critiques y mettent (`aLaMontee`), un dé à la porte. MDG 13 l.709 */
+export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Combatant, station: string): void {
+  const { catalogue: cat } = get();
+  for (const cle of new Set(critiquesEnVigueur(coque.critEntriesSuffered))) {
+    const { entree: { aLaMontee, label } } = entreeDuCritiqueDeNavire(cle, cat);
+    const cible = aLaMontee?.coup.crewTarget;
+    if (!aLaMontee || !cible || !('stations' in cible) || !cible.stations.some((s) => s === station)) continue;
+    pushStep(set, (index) => dieStep({
+      id: `risque-de-chute-${index}`, kind: 'risqueDeChute', icon: 'journal/critique', actorId: marin.id, label: dataLabel(label), spec: { n: 1, sides: 100 },
+      stake: combatStakeRef('navire-critique', { entryId: entreeDuCritiqueDeNavire(cle, cat).entree.id, entryCategory: 'rangeesDeCritiqueDeCoque' }, cat),
+      meta: { hullId: coque.id, critiqueDeLaMontee: cle },
+    }), accueilDuMonde);
+  }
 }
 
 /** Qui s'occupe du moteur que `localisation` frappe quand nul n'en tient la station : le meilleur de l'équipage apte à la
@@ -354,6 +411,17 @@ export const TABLES = {
       ouvrirLesCritiques(get, set, { ...f, de: garanti(step.table?.result, step.id, 'Critique tiré').die })),
     deDuCritiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
       ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [String(step.meta?.opsDeCle)]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
+    /** MDG 13 l.678-688, l.709 */
+    risqueDeChute: (get, set, step) => {
+      const { catalogue, forgerUnId } = get();
+      const marin = actorIn(get(), step.actorId ?? '');
+      const coque = coqueParId(get(), String(step.meta?.hullId));
+      const { entree } = entreeDuCritiqueDeNavire(garanti(step.meta?.critiqueDeLaMontee, step.id, 'Critique de la montée'), catalogue);
+      const { chance, coup } = garanti(entree.aLaMontee, step.id, 'risque de la montée');
+      if (!marin || !coque || garanti(step.de?.result, step.id, 'dé de la montée').total > chance) return;
+      const ctx: OpsCtx = { idNeuf: forgerUnId, auteurId: null, hull: coque };
+      return { applique: jouerLesVictimes(get, set, { id: step.id, victimes: [marin], ops: structuredClone(coup.ops ?? []), ctx, testFlow: structuredClone(coup.test), ctxDeLEpreuve: { ...ctx, label: entree.label } }) };
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeLocalisationDeNavire, tablesDesCritiques],
 } satisfies FragmentDeTables;

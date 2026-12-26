@@ -544,9 +544,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 4, cible: 10 }, 'Feu éteint : le charbon se retire du foyer (4/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 11, cible: 10 }, 'Feu éteint : le foyer est vidé (11/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de zéro.', 'echec'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 5, cible: 80 }, 'Réparation de « La Mouette » : 5/80 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 80, cible: 80 }, 'Réparation de « La Mouette » : l’ouvrage est achevé.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 0, cible: 80, echoue: true }, 'Réparation de « La Mouette » : l’ouvrage échoue, il repart de zéro.', 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });

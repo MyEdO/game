@@ -29,7 +29,7 @@ import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, nava
 import { cargoOverload } from '../engine/seaVoyage';
 import { estUnAeronef, navigationAerienne } from '../engine/airNavigation';
 import type { DiceSpec } from '../engine/dice';
-import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque } from '../engine/shipCritical';
+import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, malusDeBarreDesEtats, obeitALaBarre, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
 import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
@@ -44,7 +44,7 @@ import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { altitudePerdue } from './airVoyageFlow';
-import { pousserPourLaCoque } from './critiqueDeNavire';
+import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -227,7 +227,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans openCrewTestPending, pour ne pas double-compter.
-    extraDR: navalSkillTestDR(navalTraits, competence.id, cat) + navalNavTestDR(navalTraits, cat) + place.navDR,
+    extraDR: navalSkillTestDR(navalTraits, competence.id, cat) + navalNavTestDR(navalTraits, cat) + place.navDR + malusDeBarreDesEtats(ship, cat).reduce((dr, { value }) => dr + value / 10, 0), // MSRC 07 l.86
     competence,
   };
 }
@@ -342,15 +342,16 @@ export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], s
 }
 
 /** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
- *  dans tous les cas (`avancerLeNavire`) ; sans propulsion, le virage demandé est refusé ; un aéronef avance d'au plus `distance` mètres, sa manœuvre du Round faite
+ *  dans tous les cas (`avancerLeNavire`) ; sans propulsion ni barre, le virage demandé est refusé ; un aéronef avance d'au plus `distance` mètres, sa manœuvre du Round faite
  *  (`appareilAManoeuvre`), les cases qu'il quitte survolées (`BattleState.survolees`). Une pointe de vitesse (`estUnePointe`) réussie avance de toute la `distance` ; ratée, elle avance
- *  comme une autre manœuvre, et de loin, coûte de l'altitude (`altitudePerdue`). MDG 13 l.49-75, l.651 ; MSRC 07 l.38, l.117 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
+ *  comme une autre manœuvre, et de loin, coûte de l'altitude (`altitudePerdue`). MDG 13 l.49-75, l.651, l.727 ; MSRC 07 l.38, l.117 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
   const voie = voieEnVigueur(ship, travelPlan, cat);
   const pointe = estUnePointe(get, ship, distance);
-  if (result.success) get().virerLeNavire(shipId, turnSteps);
+  if (result.success && obeitALaBarre(ship, cat)) get().virerLeNavire(shipId, turnSteps);
+  else if (turnSteps && controlsCombatant(get(), ship) && !obeitALaBarre(ship, cat)) refuserGeste(get, set, { motif: 'virageSansBarre' });
   else if (turnSteps && controlsCombatant(get(), ship) && auGreDuCourant(shipManeuverParams(ship, voie, cat).propulsionBloquee, voie, cat)) refuserGeste(get, set, { motif: 'virageSansPropulsion' });
   const metres = pointe && result.success ? distance : Math.min(distance ?? Infinity, metresParPoint(voie, cat) * result.movement);
   const depart = structuredClone(inBattleId(get().battle, shipId)?.pos); // #2097
@@ -405,6 +406,7 @@ export const TABLES = {
       const ship = inBattleId(battle, String(step.meta?.hullId));
       if (!ship || !step.result) return;
       applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
+      journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', step.result), 'etat', { actorId: ship.id });
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

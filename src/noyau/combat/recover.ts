@@ -24,6 +24,7 @@ import {
 } from '../../engine/conditions';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { applyOps, type GameOp, type OpsCtx } from '../../engine/ops';
+import { pionsSansLigne } from '../../engine/shipCritical';
 import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
@@ -202,7 +203,7 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
   const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
-    return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
+    return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, value: pionsSansLigne(porteur, etat, catalogue) }], {
       idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
     });
   }
@@ -212,13 +213,16 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
   return [entree];
 }
 
+/** Les membres du bord sans fiche qui s'y mettent ensemble : leur nombre, et la valeur du Test qu'un seul jette pour tous. MDG 14 l.39 */
+export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne) => number }
+
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
- *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
+ *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
-  { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string }; autrement?: boolean } = {},
+  { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
@@ -227,13 +231,17 @@ export function etapeDeRecuperation(
   const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
   if (equipage) {
     const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
-    if (!testeurs.length) return undefined;
     const { pont } = equipage;
+    const collectif = cible === undefined && equipage.collectif?.hommes ? equipage.collectif : undefined;
+    if (!testeurs.length && !collectif) return undefined;
     const commun = { ...carte, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat), meta: { ...carte.meta, etat, hullId: porteur.id } };
     const ligneDe = (actor: Combatant) => ({ test: rt.teste, pont, surLeDR: lignesDuJeteur({ ...rt.teste, difficulty: rt.difficulty }, actor, combatConditionCtx(actor, { catalogue: cat }), cat, battle).surLeDR });
-    if (testeurs.length === 1) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: ligneDe(testeurs[0]) }, cat);
+    if (testeurs.length === 1 && !collectif) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: ligneDe(testeurs[0]) }, cat);
     return cible === undefined
-      ? buildBand(get, { ...commun, porteurs: testeurs.map((actor) => ({ actor, ligne: ligneDe(actor) })) })
+      ? buildBand(get, { ...commun, porteurs: [
+        ...testeurs.map((actor) => ({ actor, ligne: ligneDe(actor) })),
+        ...(collectif ? [{ monde: t('crew.lEquipage'), ligne: { test: rt.teste, valeur: collectif.valeurDe(rt.teste) }, meta: { hommes: collectif.hommes } }] : []),
+      ] })
       : monoStep({ ...commun, ...etendu, groupe: { membres: testeurs }, test: rt.teste, ligne: { pont } }, cat);
   }
   const entrave = rt.opposition;

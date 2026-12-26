@@ -279,7 +279,7 @@ import {
   poursuivreLesFrappes,
 } from '../combatFlow';
 import { isVehicle } from '../../engine/coque';
-import { ouvrirLesCritiques } from '../critiqueDeNavire';
+import { ouvrirLesCritiques, tetesDeLOp } from '../critiqueDeNavire';
 import { ralentirLaCharge } from './chargeDeChoc';
 import { prendreLePied } from './etrier';
 import { desarconner, prendreLaSelle, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
@@ -1026,7 +1026,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       if (critiques.length && isVehicle(unit)) {
         const avant = comptePorteursDeSuite(ctx.get());
         enfilerAuJournal(ctx.get, ctx.set, ouvrirLesCritiques(ctx.get, ctx.set, {
-          coqueId: unit.id, file: critiques.flatMap((op) => Array.from({ length: Math.round(resolveFormula(op.count, caracDuCombattant(unit, catalogue), undefined, undefined, undefined, undefined, undefined, undefined, catalogue)) }, () => (op.location === 'aleatoire' ? 'aTirer' as const : { id: op.location.id }))),
+          coqueId: unit.id, file: critiques.flatMap((op) => tetesDeLOp(op, resolveFormula(op.count, caracDuCombattant(unit, catalogue), undefined, undefined, undefined, undefined, undefined, undefined, catalogue))),
           ...(critiques.some((op) => op.equipageEpargne) ? { equipageEpargne: true as const } : {}),
         }), unit.id);
         ctx.set(touchActors(ctx.get()));

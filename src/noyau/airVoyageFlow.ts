@@ -15,7 +15,7 @@ import { substitutionJetee, type SubstitutionJetee } from '../engine/combat';
 import { cannotDefend, isOutOfAction } from '../engine/conditions';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
-import { defenseDuVehicule, isVehicle, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
+import { defenseDuVehicule, isVehicle, premiereVoie, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { navigationFluviale } from '../engine/riverNavigation';
@@ -61,6 +61,7 @@ import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees'
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
+import { contenanceDuNavire } from '../engine/navalTraits';
 
 /** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
 export type TempeteEnVol = 'tenir' | 'fuir';
@@ -771,9 +772,9 @@ export const estMeneeParSonPilote = (combatants: Combatant[], c: Combatant, merS
 export const prendreLeMouvementDuPilote = (battle: BattleState, pilote: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'action' | 'preview' | 'reachable'> =>
   ({ movementUsed: Math.max(1, prendreToutLeMouvement(battle, pilote, echelle, cat).movementUsed), action: null, preview: null, reachable: new Map() });
 
-/** La surcharge de la coque `coque` d'une bataille. EER 014 l.37 */
+/** La surcharge de la coque `coque` d'une bataille, sous la charge que son navire de campagne lui recopie (`chargeDuNavireDeCampagne`). EER 014 l.37 */
 const surchargeEnBataille = (coque: Combatant, travelPlan: TravelPlan | null | undefined, cat: Catalogue): CargoOverload =>
-  cargoOverload(coque.cargoEnc ?? 0, profilNavalDe(coque, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat);
+  cargoOverload(coque.cargoEnc ?? 0, contenanceDuNavire(coque.creatureId, coque.upgrades, cat), procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat);
 
 /** L'aéronef `coque` est-il en marche : en vol, une case au moins quittée à sa dernière manœuvre, celle du Round, à défaut
  *  celle du Round d'avant (`BattleState.enMarche`). DPG 28 l.23 */

@@ -1222,6 +1222,13 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
   return lu;
 }
 
+/** Le Flow ne joue-t-il qu'aux Rounds de combat : un `si` sous la Condition `roundDeCombat`, sans autre branche, ou un Test que garde cette
+ *  Condition ? */
+export const seJoueAuxRoundsDeCombat = <E = EffectOp>(flow: Flow<E>): boolean =>
+  (flow.kind === 'si' ? flow.condition.kind === 'roundDeCombat' && !flow.sinon
+    // lecture déclarée : la garde dit la cadence de l'effet, avant tout sujet du Test
+    : flow.kind === 'test' && flow.test.gate?.kind === 'roundDeCombat');
+
 /** Un nœud à branches d'un Flow. */
 export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'repartition' | 'pourChaque' | 'quantite' }>;
 /** Une branche ouverte d'un nœud, à son poids ; `defavorable` : elle dessert l'auteur. */

@@ -28,6 +28,7 @@ export function lierLaCoqueDeCampagne(coque: CombattantDeRencontreOuTrajet, vess
   if (uid === undefined) return false;
   coque.navireDeCampagneUid = uid;
   coque.materielUse = vessel.materielUse;
+  coque.reparationsEnCours = vessel.reparationsEnCours;
   return true;
 }
 
@@ -63,12 +64,15 @@ export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[]
   return [...siennes, ...structuredClone(autres)].filter((p) => !p.item.destroyed);
 }
 
-/** Les pièces du navire `vessel` après la perte de celles d'`avant` que `restent` ne compte plus. PUR. MDG 13 l.765 */
+/** Les pièces du navire `vessel` après un Critique : celles d'`avant` que `restent` ne compte plus sont perdues, celles qu'il a mises
+ *  hors service le restent. PUR. MDG 13 l.763, l.765 */
 export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPoste[], restent: readonly ShipPoste[]): NonNullable<CampaignVessel['pieces']> {
   const perdues = avant.filter((p) => !restent.some((r) => r.item.uid === p.item.uid));
+  const touchees = [...perdues, ...restent.filter((p) => p.horsService)];
   return [
-    ...(vessel.pieces ?? []).filter((p) => !perdues.some((x) => x.item.uid === p.item.uid)),
+    ...(vessel.pieces ?? []).filter((p) => !touchees.some((x) => x.item.uid === p.item.uid)),
     ...perdues.map(({ item }) => ({ item: { ...item, destroyed: true as const } })),
+    ...restent.flatMap(({ item, ammo, ammoUid, horsService }) => (horsService ? [{ item, horsService, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) }] : [])),
   ];
 }
 
@@ -78,14 +82,14 @@ export function rendreLesPieces(coque: Combatant, vessel: CampaignVessel, postes
   const uids = uidsDesPieces(vessel, postes);
   const rendues = postes.map((auteur, i) => {
     const poste = coque.postes?.find((p) => p.item.uid === uids[i]);
-    const { item, ammo, ammoUid } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
-    return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}) };
+    const { item, ammo, ammoUid, horsService } = poste ?? vessel.pieces?.find((p) => p.item.uid === uids[i]) ?? hydratePoste(auteur, uids[i], cat);
+    return { item: poste ? item : { ...item, destroyed: true }, ...(ammo ? { ammo } : {}), ...(ammoUid ? { ammoUid } : {}), ...(poste && horsService ? { horsService } : {}) };
   });
   return [...(vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid)), ...rendues];
 }
 
-/** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place,
- *  coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
+/** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place, celles
+ *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
 export function regarnirLesPieces(
   vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
@@ -100,11 +104,12 @@ export function regarnirLesPieces(
   };
   const pieces = vessel.pieces?.map((piece) => {
     const rang = uids.indexOf(piece.item.uid);
-    if (rang < 0) return piece;
-    const { item: neuve, ammo: plein = [] } = hydratePoste(serie[rang], uids[rang], cat);
+    const engin = rang < 0 ? piece.item.trappingId : serie[rang].engin.id;
+    if (engin === undefined) return piece;
+    const { item: neuve, ammo: plein = [] } = hydratePoste(serie[rang] ?? { engin: { id: engin } }, piece.item.uid, cat);
     let garnie = piece;
     if (piece.item.destroyed) {
-      const id = serie[rang].engin.id as Id<'engin'>;
+      const id = engin as Id<'engin'>;
       perdues.set(id, (perdues.get(id) ?? 0) + 1);
       if (!prendre(id, 1)) return piece;
       garnie = { item: neuve, ammo: [] };

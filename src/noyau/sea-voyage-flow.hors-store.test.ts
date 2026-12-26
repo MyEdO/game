@@ -41,7 +41,8 @@ import {
   SEA_BOARD_EVENT_TABLE,
   buildVoyageCrewStep,
 } from './seaVoyageFlow';
-import { noteDuCritiqueDeNavire, reparationDeVoile } from '../engine/shipCritical';
+import { noteDuCritiqueDeNavire } from '../engine/shipCritical';
+import { reparerDeFortune } from '../engine/critiquesAuRegistre';
 import { jouerLaFile, poseDuCritiqueDeNavire, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { setDesFixes } from '../engine/fixedDie';
@@ -1593,6 +1594,15 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     deriver(4);
     deriver(7);
     expect(reste()).toBeCloseTo(depart * 1.1 * 1.25);
+  });
+
+  it.each([[{ cause: 'avaries' }, 1], [{ cause: 'echoue' }, 1], [{ cause: 'test' }, 1.1]] as const)('changement de cap un jour à la cause %j : un navire arrêté n’en prend pas (MDG 13 l.311, l.328-329)', (causeDuJour, allonge) => {
+    poserLaRegle('mer-retards-de-cap-cumules', true);
+    planWithSea();
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, causeDuJour } } });
+    const depart = reste();
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * allonge);
   });
 
   it('affaler : échec → Critique au Gréement PERSISTÉ (`vessel.criticals`)', () => {
@@ -6278,8 +6288,9 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
 
 describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
   beforeEach(freshState);
-  /** L'entrée de la voile improvisée installée : son Test étendu atteint. MDG 13 l.718 */
-  const voileInstallee = (e: EntreeDuJournal): boolean => e.sorte === 'etendu' && e.test === 'voile' && !e.echoue && e.cumul >= e.cible;
+  const MAT_BRISE = 'mat-brise';
+  /** L'entrée d'un Critique réparé. MDG 13 l.692 */
+  const reparee = (e: EntreeDuJournal): boolean => e.sorte === 'geste' && e.geste.verbe === 'remettreEnEtat';
 
   /** Les dés d'un Critique tiré au Gréement, à la rangée de `critique`. MDG 13 l.578 */
   const auGreement = (critique: number): DesDuCritiqueDeNavire => ({ localisation: 15, critique });
@@ -6307,11 +6318,11 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     setDesFixes(true);
     const poserLeCritique = poseDuCritiqueDeNavire(des ?? {});
     const genresDuCritique: string[] = [];
-    const offresDeVoile = new Set<string>();
+    const offres: string[][] = [];
     let m: number | undefined;
     let dr: number | undefined;
     runSeaDay(get, set);
-    for (let n = 0; n < 80 && get().pendingCascade; n++) {
+    for (let n = 0; n < 400 && get().pendingCascade; n++) {
       m ??= get().travelPlan?.sea?.effMToday;
       const genre = equipage ? 'equipage-progression' : 'merProgressionNavigation';
       const progression = get().pendingCascade!.participants.find((st) => st.committed && st.kind === genre);
@@ -6334,13 +6345,12 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
           const { kind } = st;
           if (kind === 'localisationDeNavire' || kind === 'critiqueDeNavire') { genresDuCritique.push(kind); return poserLeCritique(st); }
           if (!reparer) return st.table || st.de ? undefined : 41;
-          if (st.kind === 'merEntretienCritique') return 11;
           return st.target == null ? undefined : Math.max(1, Math.floor(st.target / 10) * 10);
         },
         (st) => {
-          if (st.kind === 'merEntretienCritique' && st.options) {
-            if (st.label === t('sact.entretienVoileImprovisee')) offresDeVoile.add(st.id);
-            return reparer ? 'poursuivre' : 'terminer';
+          if (st.kind === 'choixDeReparation') {
+            offres.push(st.options!.map((o) => o.key));
+            return reparer ? `heures/${MAT_BRISE}` : 'terminer';
           }
           return st.kind === 'merProgressionChoix' ? (equipage ? 'crew' : 'nav') : undefined;
         },
@@ -6356,7 +6366,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     expect(trajet.sea!.daysAtSea).toBe(1);
     if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
     expect(genresDuCritique).toEqual(des ? ['localisationDeNavire', 'critiqueDeNavire'] : []);
-    if (reparer) expect(offresDeVoile.size).toBe(1);
+    if (reparer) expect(offres[0]).toEqual(expect.arrayContaining([`heures/${MAT_BRISE}`]));
     return { m, milles: trajet.kmDone, dr };
   }
 
@@ -6403,36 +6413,18 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     expect(resultat.dr).toEqual(expect.any(Number));
   });
 
-  it('propose la voile improvisée au premier jour, puis progresse à 25 % après le Test d’équipage étendu', () => {
-    const ouvertes: ReturnType<typeof etendueOuverte>[] = [];
-    const observer = () => {
-      const p = get().pendingCascade!;
-      const st = p.participants[p.cursor];
-      if (st?.kind === 'merEntretienCritique' && !st.options) ouvertes.push(etendueOuverte());
-    };
-    expect(jouerLaJourneeAvecCritique(auGreement(10), { reparer: true, observer })).toEqual({ m: 1.25, milles: 23, dr: 0 });
-    expect(ouvertes.length).toBeGreaterThan(0);
-    for (const ouverte of ouvertes) expect(ouverte).toEqual({ cible: reparationDeVoile(get().vessel!.criticals![0])!.dr, sorte: 'etendu' }); // MDG 13 l.718
-    const critiques = get().vessel!.criticals!;
-    expect(critiques).toHaveLength(1);
-    expect(reparationDeVoile(critiques[0])?.improvisee).toBe(true);
-    expect(get().travelPlan?.log?.[0]?.lines.some((ligne) => voileInstallee(ligne.entree))).toBe(true);
+  it('installe la voile improvisée en dix heures, puis fait route à 25 % le reste du jour (MDG 13 l.692, l.718)', () => {
+    expect(jouerLaJourneeAvecCritique(auGreement(10), { reparer: true })).toEqual({ m: 1.25, milles: 13, dr: 0 });
+    expect(get().vessel!.criticals).toEqual([reparerDeFortune(MAT_BRISE)]);
+    expect(get().travelPlan?.log?.[0]?.lines.filter((ligne) => reparee(ligne.entree))).toHaveLength(1);
   });
 
   it.each([false, true])('deux mâts brisés demandent une seule voile de secours au jour 1 (voiles détruites : %s)', (voilesDetruites) => {
-    const critiquesAvant = voilesDetruites ? [10, 7] : [10];
-    const resultat = jouerLaJourneeAvecCritique(auGreement(10), { reparer: true, critiquesAvant });
-    expect(resultat).toEqual(voilesDetruites ? { m: 0, milles: 0, dr: undefined } : { m: 1.25, milles: 23, dr: 0 });
-    const critiques = get().vessel!.criticals!;
-    expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual(voilesDetruites ? [true, undefined, true] : [true, true]);
-    const plan = get().travelPlan!;
-    expect(plan.log?.[0]?.lines.filter((ligne) => voileInstallee(ligne.entree))).toHaveLength(1);
-
-    set({ pendingRest: null, travelRecap: null });
-    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique: 10 });
-    runSeaDay(get, set);
-    draineEtapes(get, 80).forEach((etape) => expect(etape.kind).not.toBe('merEntretienCritique'));
-    expect(get().travelPlan?.sea?.daysAtSea).toBe(2);
+    const resultat = jouerLaJourneeAvecCritique(auGreement(10), { reparer: true, critiquesAvant: voilesDetruites ? [10, 7] : [10] });
+    expect(resultat).toEqual(voilesDetruites ? { m: 0, milles: 0, dr: undefined } : { m: 1.25, milles: 13, dr: 0 });
+    const deFortune = reparerDeFortune(MAT_BRISE);
+    expect(get().vessel!.criticals).toEqual(voilesDetruites ? [deFortune, 'voiles-detruites', deFortune] : [deFortune, deFortune]);
+    expect(get().travelPlan!.log?.[0]?.lines.filter((ligne) => reparee(ligne.entree))).toHaveLength(1);
     reparerATerre();
   });
 

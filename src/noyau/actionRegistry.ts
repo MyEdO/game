@@ -63,7 +63,9 @@ import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire, seDeplace } from '../engine/coque';
-import { tireLaCoque } from '../engine/shipCritical';
+import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
+import { critiquesReparables } from '../engine/critiquesAuRegistre';
+import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
 import {
   compatibleAmmo,
@@ -251,20 +253,22 @@ function etatDeclare(def?: ActionDef): string {
 const instanceDeLEtat = ({ active, def }: ActionCtx) =>
   active.conditions?.find((c) => c.id === etatDeclare(def));
 
-/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, et le membre d'équipage `marin` qui le combattrait. */
-interface SecoursALaCoque { marin: Combatant; coque: Combatant; etat: string }
+/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
+ *  qui le combattrait. */
+interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: string }
 
 /** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
  *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
- *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; EW 17 l.20 ; MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
-function secoursALaCoque({ active, battle, catalogue }: Pick<ActionSelectorCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
+ *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; EW 17 l.20 ; MDG 13 l.491, l.588, l.676, l.692 ; MDG 14 l.39 */
+function secoursALaCoque({ active, battle, catalogue }: Pick<ActionCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
   const cat = catalogueDu({ catalogue });
   const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
   if (!coque) return [];
   const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
-  const etats = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, cat)?.recover; return recover ? [{ id, stations: recover.stations }] : []; });
+  const etats = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, cat)?.recover; return recover && pionsSansLigne(coque, id, cat) > 0 ? [{ id, stations: recover.stations }] : []; });
+  const critiques = critiquesReparables(coque, cat).map((id) => ({ id, stations: undefined }));
   return marins.filter((m) => !(estNavire(coque, cat) && tireLaCoque(m, cat)) && !refusHorsDEtatDAgir(m, cat)).flatMap((marin) =>
-    etats.filter(({ stations }) => !stations || stations.some((id) => id === marin.station)).map(({ id }) => ({ marin, coque, etat: id })));
+    [...etats, ...critiques].filter(({ stations }) => !stations || stations.some((id) => id === marin.station)).map(({ id }) => ({ marin, coque, affliction: id })));
 }
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,
@@ -452,18 +456,21 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
   'rachat-ouvert': (ctx) => verdict(refusDeRachat(ctx.active, ctx.args?.afflictionId, ctx.gameTime, catalogueDu(ctx)) ?? null),
   /** Le secours que sa case désigne (`secoursALaCoque`) : l'Action du marin, par son tour ou par son engagement du Round
-   *  (`crewActed`), l'État sans verrou et la Compétence de son Test. LDB 09 l.30 ; MDG 14 l.53 */
+   *  (`crewActed`), l'État sans verrou et la Compétence de son Test, ou celle de l'ouvrage du Critique. LDB 09 l.30 ; MDG 13 l.692 ; MDG 14 l.53 */
   'secours-ouvert': (ctx) => {
     const cat = catalogueDu(ctx);
     const { crewId, shipId, afflictionId } = ctx.args ?? {};
-    const secours = secoursALaCoque({ ...ctx, catalogue: cat }).find((s) => s.marin.id === crewId && s.coque.id === shipId && s.etat === afflictionId);
+    const secours = secoursALaCoque({ ...ctx, catalogue: cat }).find((s) => s.marin.id === crewId && s.coque.id === shipId && s.affliction === afflictionId);
     if (!secours) return no({ motif: 'unableToAct' });
-    const { marin, coque, etat } = secours;
+    const { marin, coque, affliction } = secours;
     if (marin === ctx.active) { const libre = actionLibre(ctx); if (!libre.ok) return libre; }
     else if (Object.values(ctx.battle.crewActed ?? {}).some((ids) => ids.includes(marin.id))) return no({ motif: 'actionSpent' });
     else { const verrou = refusVerrouDAction(marin, cat); if (verrou) return no(verrou); }
-    const recover = entreeDe('etats', etat, cat)?.recover;
-    return verdict(raisonVerrouDe(coque, etat, cat) ?? (recover && !peutTenter(marin, recover, cat) ? refusPersonneNePeutTenter(designeGaranti(recover, etat)) : null));
+    const { state } = ctx;
+    if (coque.critEntriesSuffered?.includes(affliction))
+      return !state || peutAvancerLOuvrage(() => ({ ...state, catalogue: cat }), coque, affliction, marin) ? ok : no({ motif: 'unableToAct' });
+    const recover = entreeDe('etats', affliction, cat)?.recover;
+    return verdict(raisonVerrouDe(coque, affliction, cat) ?? (recover && !peutTenter(marin, recover, cat) ? refusPersonneNePeutTenter(designeGaranti(recover, affliction)) : null));
   },
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
@@ -1094,14 +1101,14 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { id, effet } = c as RachatPorte;
     return { porteurId: id, args: { afflictionId: id }, label: effet.label };
   }),
-  /** Le secours d'un marin à un État de son véhicule (`seRemettre`), et les Rounds qu'il y a déjà consacrés. */
+  /** Le secours d'un marin à un État ou à un Critique de son véhicule (`seRemettre`), et les Rounds qu'il y a déjà consacrés. */
   'etats-de-la-coque': declarerPorteur(['crewId', 'afflictionId', 'shipId'], (c, cat) => {
-    const { marin, coque, etat } = c as SecoursALaCoque;
-    const def = entreeDe('etats', etat, cat);
+    const { marin, coque, affliction } = c as SecoursALaCoque;
+    const def = entreeDe('etats', affliction, cat);
     const rounds = def?.recover?.rounds;
     return {
-      porteurId: `${etat}@${marin.id}`, args: { crewId: marin.id, afflictionId: etat, shipId: coque.id },
-      label: t('offre.secours', { etat: def?.label ?? etat, marin: nomDe(marin), effort: rounds ? t('offre.secours.rounds', { faits: marin.tache?.etat === etat ? marin.tache.rounds : 0, rounds }) : '' }),
+      porteurId: `${affliction}@${marin.id}`, args: { crewId: marin.id, afflictionId: affliction, shipId: coque.id },
+      label: t('offre.secours', { etat: def?.label ?? nomDuCritique(affliction, cat), marin: nomDe(marin), effort: rounds ? t('offre.secours.rounds', { faits: marin.tache?.etat === affliction ? marin.tache.rounds : 0, rounds }) : '' }),
     };
   }),
   /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
