@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pateres-aux-petits-manteaux"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    }
+  ],
+  "glb": {
+    "sha256": "e451d9bd3b2bedd5e4b86370c78eb109eaa56c784fc0c0d9506aa5383560b401",
+    "octets": 116612
+  }
+}

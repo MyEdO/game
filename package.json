@@ -165,6 +165,7 @@
   "dependencies": {
     "earcut": "3.0.1",
     "fflate": "0.8.4",
+    "meshoptimizer": "1.1.1",
     "three": "^0.188.0",
     "zod": "^4.4.3"
   },

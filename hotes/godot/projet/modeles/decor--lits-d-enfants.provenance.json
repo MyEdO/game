@@ -1,0 +1,13 @@
+{
+  "model": "decor--lits-d-enfants.glb",
+  "model_sha256": "7db08d3f3f9cfad89e011a8b04b497f99f8d26923ae6eebe93205b676260424d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

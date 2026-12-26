@@ -1,0 +1,13 @@
+{
+  "model": "decor--bouleau.glb",
+  "model_sha256": "0ff3f1dedf8912bad6581c992a5564f78302afe0c56cf1fa29c7e3d6df62641c",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
