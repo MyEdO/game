@@ -32,13 +32,14 @@ import {
   focusCriticalDR,
   consumeMalepierre,
   drDuJetDeFocalisation,
-  withCastTestDRMods,
+  modulateurDuTestDeMagie,
   niSansFocalisation,
   type CastTestModsContext,
   type FocusResult,
   type SpellLike,
 } from '../engine/magic';
 import { auDomaineDuLancement } from '../engine/grimoire';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -167,8 +168,9 @@ export function roundsDeFocalisationAttendus(
   const auDomaine = auDomaineDuLancement(lanceur, sort, cat);
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
+  const moduler = modulateurDuTestDeMagie(lanceur, 'focalisation', { ...ctx, spell: sort }, cat);
   for (let roll = 1; roll <= 100; roll++) {
-    const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
+    const adj = moduler(issueModulee(roll, cible, recue, undefined, policy, cat));
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaine, atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
@@ -192,8 +194,10 @@ export function roundsDeFocalisationAttendus(
   for (let i = 0; i < porteurs.length; i++) {
     const { c, etage } = porteurs[i];
     const chances = new Map<number, number>();
-    for (const issue of garanti(pas.get(etage), etage, 'étage de malepierre')) {
-      const { total } = progresDeFocalisation(sort, issue.res, c, ni, cat);
+    const issuesDeLEtage = garanti(pas.get(etage), etage, 'étage de malepierre');
+    const totaux = surFichesFigees([c], () => issuesDeLEtage.map((issue) => progresDeFocalisation(sort, issue.res, c, ni, cat).total));
+    for (const [rangDeLIssue, issue] of issuesDeLEtage.entries()) {
+      const total = totaux[rangDeLIssue];
       const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
       const cle = `${issue.etage}|${dr}`;

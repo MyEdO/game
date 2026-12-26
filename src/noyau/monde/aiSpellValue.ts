@@ -42,10 +42,11 @@ import {
   defenseTargetMods,
   defenseValue,
   ESQUIVE,
+  esquiveSeule,
   isHelplessTarget,
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
-import { armeSousLaConsequence, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
+import { armeSousLaConsequence, effectiveWeapon, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import {
   castLandProbability,
   degatsDuProjectile,
@@ -153,7 +154,7 @@ import {
 import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
-import { chanceInterdite, effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
+import { chanceInterdite, contexteDesEtats, effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
 import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { determinationDe } from '../../engine/talentEffects';
@@ -167,6 +168,7 @@ import { vehiculeDeBord } from './shipPostes';
 import {
   tenuSansDefense,
   combatTestPenalty,
+  drDesEffets,
   isOutOfAction,
   canTakeAction,
   conditionGating,
@@ -190,7 +192,7 @@ import {
   sourceCombattant,
   vise,
 } from '../../engine/psychology';
-import { attackDRAdjust, estMagique, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
+import { attackDRAdjust, estMagique, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust, weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { immunityTypes, traitSeesInDark, wardSaves } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { effectivelyHostile } from '../../engine/relations';
@@ -323,9 +325,10 @@ function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): 
   return issues;
 }
 
-/** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive, à leur cible modifiée. CRB 021 l.9 */
+/** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive qui lui restent, à leur cible modifiée.
+ *  CRB 021 l.9 ; CRB 021 l.63 */
 function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue, lieu?: Lieu): { base: number; issues: readonly PartDuDe[] }[] {
-  return (sansEsquive(cible) ? ['parade'] as const : ['parade', 'esquive'] as const).flatMap((mode) => {
+  return (['parade', 'esquive'] as const).filter((mode) => !(mode === 'parade' ? esquiveSeule(cible, cat) : sansEsquive(cible))).flatMap((mode) => {
     const parante = mode === 'parade' ? defaultParryWeapon(cible, cat) : undefined;
     const m = defenseTargetMods(cible, mode, undefined, parante, weapon, cat);
     const [seule, base] = uneFoisParDecision([cible], ['defense', mode], { lieu }, () => [defenseValue(cible, mode, parante, undefined, cat), defenseBaseValue(cible, mode, parante, undefined, cat)]);
@@ -601,7 +604,7 @@ export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue
 
 /** Le meilleur coup attendu de `c` sur `foe`, d'une `sorte` d'arme ou de toutes, sans ses effets à la touche s'il est `nu`. */
 const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu = false, lieu }: { sorte?: 'melee' | 'distance'; nu?: boolean; lieu?: Lieu } = {}): number =>
-  Math.max(0, ...(c.weapons ?? []).filter((w) => !sorte || w.type === sorte).map((w) => finite(coupAttendu(c, foe, w, { kind: w.type }, cat, nu, lieu), 0)));
+  Math.max(0, ...(c.weapons ?? []).filter((w) => !sorte || w.type === sorte).map((w) => finite(coupAttendu(c, foe, effectiveWeapon(w, { cible: foe }, cat), { kind: w.type }, cat, nu, lieu), 0)));
 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert la force que des ops donnent ou ôtent (`forceEnCombat`) et la frappe espérée
@@ -650,14 +653,15 @@ function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalo
   return chances.length ? FORCE_DUNE_INCANTATION_ACQUISE * chances.reduce((n, p) => n + p, 0) / chances.length : 0;
 }
 
-/** Ce que vaut par Round une fiche face à un adversaire : son meilleur coup donné ou son incantation, le coup qu'elle reçoit de
- *  lui en moins, et son Mouvement. */
+/** Ce que vaut par Round une fiche face à un adversaire : son meilleur coup donné ou son incantation, le corps à corps seul d'un
+ *  frénétique, le coup qu'elle reçoit de lui en moins, et son Mouvement. LDB 21 l.33 */
 function forceEnCombat(c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const { coupNu: nu, lieu, sourceSpellId } = ctx;
   const { interdit } = conditionGating(c, cat);
+  const furieux = isFrenzied(c);
   const sien = (): number => {
-    const coup = Math.max(0, ...(['melee', 'distance'] as const).filter((sorte) => !interdit.has(sorte)).map((sorte) => meilleurCoup(c, adverse, cat, { sorte, nu, lieu })));
-    return coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup;
+    const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((sorte) => !interdit.has(sorte)).map((sorte) => meilleurCoup(c, adverse, cat, { sorte, nu, lieu })));
+    return !furieux && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup;
   };
   const marche = finite(effectiveMovement(c, cat), 0);
   const vol = (mouvementDeVol(c, cat) ?? 0) / METRES_PAR_POINT.marche;
@@ -666,7 +670,7 @@ function forceEnCombat(c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Ca
 }
 
 /** Ce que porte une fiche et que son coup ni son Mouvement ne montrent. */
-interface PortHorsDuCoup { sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly OpPassive[]; immunites: readonly string[]; voit: boolean }
+interface PortHorsDuCoup { sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly GameOp[]; immunites: readonly string[]; voit: boolean }
 function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
   return {
     sources: effectSourcesOf(c, (id) => entreeDe('trappings', id, cat), undefined, cat).flatMap((s) => {
@@ -675,7 +679,7 @@ function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
       return effects.length ? [{ ...s, effects }] : [];
     }),
     auras: aurasDeLActeur(c, cat),
-    passifs: passiveMods(c, cat).map(({ op }) => op).filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] === 'function'),
+    passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] === 'function'),
     immunites: immunityTypes(c.traits, cat),
     voit: traitSeesInDark(c.traits, cat),
   };
@@ -732,8 +736,9 @@ function valeurDesTests(c: Combatant, adverse: Combatant, cat: Catalogue): numbe
   const policy = getTestPolicy(cat);
   const vsGroups = groupesDe(adverse, cat);
   return testsDuCombat(c, adverse, cat).reduce((n, lu) => {
-    const test = { ...lu, vsGroups };
-    const cible = cibleDuTest(rawCombatTestBase(c, test, undefined, cat) + combatTestPenalty(c, { characteristic: effectiveSkillCharKey(c, test, undefined, cat) }, cat), test.difficulty, 0, policy);
+    const test = { ...lu, vsGroups, psychGroups: vsGroups };
+    const etats = { ...contexteDesEtats(c, test, undefined, cat), skill: test.skill.id };
+    const cible = cibleDuTest(rawCombatTestBase(c, test, undefined, cat) + combatTestPenalty(c, etats, cat), test.difficulty, 0, policy, sommeDesModificateursDR(drDesEffets(c, etats, cat)));
     const apports = modulationDeLaFiche(c, { teste: { skill: test.skill }, contexte: test.contexte, psych: test.psych, menace: test.menace, vsGroups }, cible, cat);
     const reussite = test.psych && isPsychImmune(c, undefined, cat) ? 1
       : apports ? cible.valeur / 100 + (cible.dr + apports.dr + (apports.reussite ?? 0) + apports.solde) / 10 : 0;
@@ -838,7 +843,8 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
   const craintes = uneFoisParDecision([sujet, adverse], ['peurs'], ctx, () => peurs(sujet));
   const mesureDesTests = (c: Combatant): number => (ctx.coupNu ? 0 : valeurDesTests(c, adverse, cat));
   const tests = uneFoisParDecision([sujet, adverse], ['tests', ctx.coupNu], ctx, () => mesureDesTests(sujet));
-  const traitsPsy = uneFoisParDecision([sujet], ['traitsPsy'], ctx, () => new Set(effectivePsychTraits(sujet, cat).map(cleDuTraitPsy)));
+  const traitsPsyDe = (c: Combatant): Set<string> => new Set(effectivePsychTraits(c, cat).map(cleDuTraitPsy));
+  const traitsPsy = uneFoisParDecision([sujet], ['traitsPsy'], ctx, () => traitsPsyDe(sujet));
   let total = 0, passes = 0;
   for (const rounds of [...new Set(effets.map((e) => e.rounds))].sort((a, b) => a - b)) {
     const encore = effets.filter((e) => e.rounds >= rounds).map((e) => e.op);
@@ -850,7 +856,7 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
       const apres = forceEnCombat(clone, adverse, ctx, cat);
       const porte = portHorsDuCoup(clone, cat);
       const redoutes = peurs(clone);
-      return duree * (apres - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, apres, ctx, cat))
+      return duree * (apres - avant + eveilDesTraitsPsy(clone, traitsPsy, adverse, apres, ctx, cat) - eveilDesTraitsPsy(sujet, traitsPsyDe(clone), adverse, avant, ctx, cat))
         + (passes === 0 ? blessuresGagnees(clone, sujet, cat) + mesureDesTests(clone) - tests
           + (encore.some(({ op }) => op === 'grantTalent') ? apportDeLaCharge(clone, adverse, ctx, cat) - apportDeLaCharge(sujet, adverse, ctx, cat) : 0) : 0)
         + acquisDe(clone, porte, port, auteur, duree, ctx) - acquisDe(sujet, port, porte, auteur, duree, ctx)
@@ -906,7 +912,7 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
       return (ctx.combatants ?? [adverse]).find((c) => effectivelyHostile(c, sujet) && !isOutOfAction(c, cat) && !apercoit(sujet, c, cat, 'adversaire') && apercoit(voyant, c, cat, 'adversaire'));
     },
     reussite: (test, jeteur, difficulty) => chanceDuTest(test, jeteur, auteur, difficulty, cat),
-    tient: (si) => evalCondition(si, ceQueLitUneCondition(sujet, auteur, drs, ctx, cat), cat),
+    tient: (si, qui = sujet) => evalCondition(si, ceQueLitUneCondition(qui, auteur, drs, ctx, cat), cat),
     dansLeNoir: () => ctx.lieu?.duCorps(sujet).eclairage === 'noir',
     invocation: (op) => summonValue(op, auteur, ctx, cat),
     sansLesMalefices: () => {
@@ -1095,9 +1101,14 @@ export function issuesDeLaManoeuvre(def: Pick<ManoeuvrePesee, 'effects'>, auteur
       walkFlow(flow, (n) => { sousFlow.set(n.kind === 'effet' ? n.effet : n, adversaire); return undefined; });
       return flow;
     };
+    const branchesDe = (n: Parameters<typeof branchesAttendues>[0]): BrancheOuverte[] => {
+      const adversaire = sousFlow.get(n);
+      const branches = branchesAttendues(n, auteur, adversaire ?? vise, elan, plateau, cat);
+      return adversaire ? branches.map((b) => (b.flow ? { ...b, flow: contre(adversaire, b.flow) } : b)) : branches;
+    };
     const suites = issuesDuFlow(tiragesAttendus(e.flow, auteur, vise, cat), (n) => (n.kind === 'pourChaque'
       ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
-      : n.kind === 'repartition' ? repartitionHorsDuLancer() : branchesAttendues(n, auteur, sousFlow.get(n) ?? vise, elan, plateau, cat)));
+      : n.kind === 'repartition' ? repartitionHorsDuLancer() : branchesDe(n)));
     return debuts.flatMap((d) => suites.map((s) => ({
       poids: d.poids * s.poids,
       ops: [...d.ops, ...s.feuilles.flatMap(({ effet, defavorable }) => {
