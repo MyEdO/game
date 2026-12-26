@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "nid-de-chiffons"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "ombre",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "os",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "velours",
+      "palette": "vet1",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet2",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--drap-terne"
+    }
+  ],
+  "glb": {
+    "sha256": "dc91ad2c48c08ea38a3e255b59686654e917d1d041b4d3dafdb5f11e867b721a",
+    "octets": 131408
+  }
+}

@@ -96,6 +96,7 @@ const OUTILS = new Set([
   'elementDe',
   'elementsDeLaPlace',
   'emblemeEtire',
+  'enLettres',
   'enLigne',
   'enRoute',
   'enTeteDuComptoir',
