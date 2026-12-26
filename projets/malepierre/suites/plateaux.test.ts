@@ -155,7 +155,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     expect(recruteur.etablissement).toEqual({ id: porte.id });
     expect(effets[effets.length - 1]).toEqual({ type: 'transition', scene: { id: camp.id }, entry: 'arrivee' });
     const arrivee = camp.entryPoints!.arrivee!;
-    expect(Math.max(Math.abs(arrivee.x - recruteur.pos!.x), Math.abs(arrivee.y - recruteur.pos!.y)), 'à quelques pas du recruteur').toBeLessThanOrEqual(4);
+    expect(chebyshev(arrivee, recruteur.pos!), 'à quelques pas du recruteur').toBeLessThanOrEqual(4);
   });
 
   it('sans aucun avertissement d’auteur', () => {

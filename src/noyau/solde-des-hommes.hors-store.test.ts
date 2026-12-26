@@ -37,6 +37,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { ecrireActeur } from './monde/combatants';
 import { planDe } from './monde/planDuNiveau';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { crochetDuSol, deposerAuSol } from './objetsAuSol';
 import { refusDeSupprimerSet } from './partyFlow';
@@ -233,7 +234,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
       const { getState: g, setState } = lu.banc;
       ouvrirLeRepos(g, setState, { places: { auberge: true }, lieu: { nom: 'Auberge' } } as never);
       const proposee = toBrass(restCost(g().pendingRest!, g().party, g().catalogue));
-      setState((s) => ({ pendingRest: { ...s.pendingRest!, perHero: Object.fromEntries(TOUS.map((id) => [id, { lodging: 'commune' as const, food: 'repas' as const }])) } }));
+      setState((s) => ({ pendingRest: { ...s.pendingRest!, perHero: tableTotale(TOUS, () => ({ lodging: 'commune' as const, food: 'repas' as const })) } }));
       return [proposee > 0, noteDAubergeCouverte(g(), g().catalogue)];
     };
     expect(nuit(sansLeSou())).toEqual([false, false]);
