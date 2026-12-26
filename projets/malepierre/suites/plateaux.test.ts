@@ -102,6 +102,11 @@ function horsDAtteinte(scene: Scene): string[] {
   return [...new Set([...gens(scene), ...scene.entities.filter((e) => e.etablissement)])].filter((e) => !libres.some(([x, y]) => chebyshev({ x: x!, y: y! }, e.pos!) === 1)).map((e) => e.id);
 }
 
+it('chaque scène du projet a l’échelle du bourg (MyEdO/game#7875)', () => {
+  const bourg = scenes.find((s) => s.id === 'bourg')!.metresPerTile;
+  expect(scenes.filter((s) => s.metresPerTile !== bourg).map((s) => [s.id, s.metresPerTile])).toEqual([]);
+});
+
 describe('les camps où la bande marche (MyEdO/game#7875)', () => {
   const CAMPS = worldMap!.places.filter((p) => !p.site);
 
