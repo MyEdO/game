@@ -47,7 +47,7 @@ const MIRAGE = sortEnCombat('mirage', egarer(), LONGS);
 const MIRAGE_LONG = sortEnCombat('mirage-long', egarer({ durationHours: { bonusOf: 'intelligence' } }), LONGS);
 
 const BRULE = sortEnCombat('brule', feuilleDOps('target', { op: 'condition', id: { id: 'en-flammes' } }, declencher({}, effet('onRoundStart', {
-  kind: 'si', condition: { kind: 'surLeTerrain', terrains: ['eau'] },
+  kind: 'si', condition: { kind: 'terrain', who: 'target', est: ['eau'] },
   alors: feuilleDOps('target', { op: 'removeCondition', id: { id: 'en-flammes' }, all: true }, { op: 'leverLEffetDurable', sort: { id: idDeFixture('spell', 'brule') } }),
   sinon: feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: -10 }),
 }))), LONGS);

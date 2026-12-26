@@ -23,6 +23,7 @@ import { etatInitialDuJeu, type BattleState } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { actorIn } from './monde/combatants';
 import { emptyScene } from './monde/scene';
+import { surLOccupant } from './monde/zones.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
@@ -48,7 +49,7 @@ const sort = (nom: string, champs: object): EntreeVivante<SpellData> => sortDeTe
 const FEU = sort('feu-aux-horreurs', {
   missile: true, damage: 3, effects: ops('target', etat('en-flammes')),
   declenches: [{ trigger: 'onZeroWounds', on: 'soi', flow: si({ kind: 'all', of: [PETITE, PAR_CE_SORT, sousLEtat('en-flammes')] }, ops('target', {
-    op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 8, ops: [] }, { min: 10, max: 10, ops: [] }, { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: 'horreur-bleue' }, count: 2, surLaCible: true, aiControlled: true }, { op: 'kill' }] }],
+    op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 8, ops: [] }, { min: 10, max: 10, ops: [] }, { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: 'horreur-bleue' }, count: 2, surLaCible: true, conduite: 'soi' }, { op: 'kill' }] }],
   })) }],
 });
 const ESPRIT = sort('feu-de-l-esprit', {
@@ -69,7 +70,7 @@ const TANT_QUE = sort('tant-que-son-etat-tient', {
   ] }),
 });
 const MUR = sort('mur-projectile', { missile: true, duration: { kind: 'rounds', value: 5 }, effects: ops('caster', {
-  op: 'zone', shape: 'wall', lengthMeters: 4, onCross: [{ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }],
+  op: 'zone', shape: 'wall', lengthMeters: 4, onCross: surLOccupant({ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }),
 }) });
 const SORTS = [FEU, ESPRIT, EXPLOSE, TANT_QUE, MUR];
 

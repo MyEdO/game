@@ -84,7 +84,7 @@ describe('Remède de Lurek (l.537)', () => {
 });
 
 describe('Camouflarbre (l.583-587)', () => {
-  const discretion = (banc: Banc) => (lu(banc).activeEffects ?? []).flatMap((e) => e.testMod ?? []);
+  const discretion = (banc: Banc) => (lu(banc).activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'testMod' ? [o.amount] : [])));
   it('tout le corps : +40 et la dose entière', () => {
     const banc = enPaix(['camouflarbre']);
     expect([prendre(banc, 'camouflarbre-0'), discretion(banc), lu(banc).items!.length]).toEqual([null, [40], 0]);

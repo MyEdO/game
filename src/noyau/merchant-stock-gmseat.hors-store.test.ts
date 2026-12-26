@@ -70,7 +70,7 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     const s = banc.getState();
     const neuves = s.journal.slice(avant);
     expect(neuves.map((e) => e.sorte)).toEqual(['lotDeDes']);
-    expect(neuves.map((e) => texteAuSiege(e, { net: { ...s.net, mySeat: 1 } }))).toEqual([null]);
+    expect(neuves.map((e) => texteAuSiege(e, { ...s, net: { ...s.net, mySeat: 1 } }))).toEqual([null]);
     expect(texteAuSiege(neuves[0], s)).toContain('Disponibilité');
   });
 

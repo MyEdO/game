@@ -3,7 +3,7 @@
 import type { z } from 'zod';
 import type { jetRelanceSchema } from '../data/schemas/grammaire/mecanique';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { relancer, type RelanceOfferte, type TestResult } from './tests';
+import { relancer, type De, type Jeteur, type RelanceOfferte, type TestResult } from './tests';
 import { passifsAvecLesTraits, passivePartLine } from './trauma';
 import type { Combatant } from './types';
 
@@ -22,8 +22,8 @@ export function relanceTenueDe(c: Combatant, jet: JetRelance, competence: string
 
 /** Le jet de `c` que `lire` lit au dé `de`, relancé d'office au dé de `relance` s'il échoue et que `c` garde cette relance ;
  *  sans `relance`, la fenêtre qui tient le jet l'offre. */
-export function jeterDOffice(c: Combatant, jet: JetRelance, competence: string | undefined, cat: Catalogue, de: number, relance: (() => number) | undefined, lire: (de: number) => TestResult): TestResult {
+export function jeterDOffice(c: Combatant, jet: JetRelance, competence: string | undefined, cat: Catalogue, de: De, relance: Jeteur | undefined, lire: (de: De) => TestResult): TestResult {
   const premier = lire(de);
   const garde = premier.success || !relance ? undefined : relanceTenueDe(c, jet, competence, cat);
-  return relance && garde && garde.offerte.apres !== 'reussite' ? relancer(() => lire(relance())) : premier;
+  return relance && garde && garde.offerte.apres !== 'reussite' ? relancer(() => lire(relance)) : premier;
 }

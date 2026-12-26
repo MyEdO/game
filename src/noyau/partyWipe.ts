@@ -28,6 +28,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesSortants } from './partyFlow';
+import { attendreUnAbsent } from './retraitDuJeu';
 import type { PendingCascade } from './pendings';
 import { bandesDesJoueurs } from './sieges';
 
@@ -40,6 +41,7 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
+  if (horsDAction(get().party) && attendreUnAbsent(get)) return get().partyWiped;
   if (!groupeNonViable(get)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
     laisserPartirLesSortants(get, set);
     return false;
@@ -73,7 +75,8 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
  *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 ;
  *  LDB 05 l.800 */
 export function laisserPartirLesSortants(get: Get, set: Set): void {
-  if (rencontreEngagee(get()) || get().pendingCascade || groupeNonViable(get)) return;
+  if (rencontreEngagee(get()) || get().pendingCascade) return;
+  if ((horsDAction(get().party) && attendreUnAbsent(get)) || groupeNonViable(get)) return;
   const restants = get().party.filter((h) => !h.retraite);
   emporterLesSortants(get, set, !restants.length || !horsDAction(restants));
 }

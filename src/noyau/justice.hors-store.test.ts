@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { engage } from './creation/engagement.testkit';
 import { applyEffects } from './combatEffects';
 import { touchActors } from './combatOrParty';
-import { herosPlaces, placeDuHeros, videeParLaMort } from './compagnies';
+import { detentionDe, estDetention, herosPlaces, placeDuHeros, videeParLaMort } from './compagnies';
 import { impunite, jugerLeTour, lieuxAPatrouiller } from './justiceDuTour';
 import { libreAuTerme, reprendreLesDetenus } from './justiceFlow';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -52,7 +52,7 @@ import {
 } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
-import type { GameOp } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
@@ -118,7 +118,7 @@ const larronsEnA = (...membres: string[]) => ouvrir(carteAGeoles(), ['sevissants
 /** Joue les ops `ops` sur le héros `heroId`, qui les porte. */
 const jouer = (banc: Banc, heroId: string, ...ops: GameOp[]) =>
   applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId, ops }], undefined, undefined, { heroId });
-const detenu = (banc: Banc, id: string) => banc.getState().detenus.find((d) => d.heros.id === id);
+const detenu = (banc: Banc, id: string) => detentionDe(banc.getState(), id);
 const sous = (banc: Banc, id: string) => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
 const jours = (banc: Banc, n: number) => banc.getState().avancerLHorloge(n * MINUTES_PER_DAY);
 const LIBERE_AU_TERME: GameOp = { op: 'liberer', auTerme: true };
@@ -205,6 +205,18 @@ describe('la geôle', () => {
     jours(banc, 2);
     expect(detenu(banc, 'm1')).toBeDefined();
     expect(detenu(banc, 'm1')).not.toHaveProperty('terme');
+  });
+
+  it('un délit commis déclenche les effets que porte son auteur, le seul (GF p.120)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
+    const porte = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp;
+    banc.setState((s) => ecrireActeur(s, 'g1', (h) => { const c = structuredClone(h); applyOps(c, [porte], { auteurId: null, idNeuf: idsDeTest, label: 'Voile de fixture', catalogue: s.catalogue }); return c; }));
+    const peches = () => ['g1', 'g2'].map((id) => placeDuHeros(banc.getState(), id)?.heros.sinPoints ?? 0);
+    jouer(banc, 'g2', { op: 'delit', gravite: 'mineur' });
+    expect(peches()).toEqual([0, 0]);
+    jouer(banc, 'g1', { op: 'delit', gravite: 'mineur' });
+    expect(peches()).toEqual([1, 0]);
   });
 
   it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {
@@ -391,7 +403,7 @@ describe('la save', () => {
     jouer(banc, 'm1', { op: 'delit', gravite: 'grave' }, { op: 'emprisonner', geole: 'prison', terme: { jours: 4, puis: [LIBERE_AU_TERME] } });
     const save = snapshotSave(banc.getState(), '2026-12-22T00:00:00Z');
     const lire = (detenus: unknown, autres: object = {}) => lireSave(JSON.stringify({ ...save, data: { ...save.data, detenus, ...autres } }), null, CATALOGUE);
-    const [d] = banc.getState().detenus;
+    const [d] = banc.getState().detenus.filter(estDetention);
     const lue = lire([d]);
     if (typeof lue === 'string') throw new Error(lue);
     expect(chargerLaSave(lue).etat.detenus).toMatchObject([{ heros: { id: 'm1', casier: { gravite: 'grave' } }, terme: d.terme, lieu: d.lieu }]);

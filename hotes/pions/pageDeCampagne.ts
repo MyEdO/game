@@ -30,6 +30,7 @@ import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
+import type { MotsDesCommandes } from '../kit/commandes';
 import { esc, plaque } from '../kit/kit';
 import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
@@ -193,6 +194,8 @@ interface Campagne {
   campagne?: string;
   /** Les couches du paysage derrière l'écran titre et la fondation du groupe ; absent, celui du soir. */
   decor?: Readonly<Paysage['paysage']>;
+  /** Le groupe s'y joue en scène, ses commandes sous ces mots ; absent, à l'écran du lieu. MyEdO/game#7875 */
+  enScene?: MotsDesCommandes;
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -217,7 +220,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
@@ -379,7 +382,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, enScene, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);

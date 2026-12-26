@@ -14,8 +14,8 @@ const DATA_DIR = __dirname;
  * Chaque rangée et chaque document-table cite SA ligne en `source.note` (réf nue
  * `<ABRÉV> <chapitre> l.<n>`). Que le folio déclaré soit celui qui gouverne cette ligne, c'est la
  * garde canonique `folio-line-align.test.ts` qui le juge. Ce que ce fichier exige, c'est que la ligne
- * citée soit la bonne : celle d'une rangée porte SA fourchette et SON libellé, celle d'un
- * document-table SON titre — et qu'une note décalée d'une ligne, dans un sens ou dans l'autre, soit
+ * citée soit la bonne : celle d'une rangée porte SA fourchette et SON libellé (au CRB, SON effet : son libellé
+ * est en français), celle d'un document-table SON titre — et qu'une note décalée d'une ligne, dans un sens ou dans l'autre, soit
  * refusée.
  */
 
@@ -40,7 +40,7 @@ const TITRE_CRB: Record<CritTableKey, string> = { tete: 'HEAD', bras: 'ARM', cor
 const deux = (n: number) => (n === 100 ? '00' : String(n).padStart(2, '0'));
 
 /** Les lignes (1-based) du chapitre du jeu qui portent la fourchette (`min-max`, ou `min ou plus`
- *  pour une bande ouverte) et le libellé de la rangée ; à égalité (même fourchette, même libellé dans
+ *  pour une bande ouverte) et le libellé de la rangée (au CRB, son effet) ; à égalité (même fourchette, même libellé dans
  *  deux tables), celle qui porte aussi l'ouverture de sa `desc`. */
 function lignesDeRangee(lignesDe: LignesDe, jeu: JeuDeCritique, f: CritTableKey, r: CritEntry): number[] {
   if (jeu === 'crb') {
@@ -49,13 +49,13 @@ function lignesDeRangee(lignesDe: LignesDe, jeu: JeuDeCritique, f: CritTableKey,
     const plage = r.min === null ? `${String(r.max).padStart(2, '0')} or less`
       : r.max === null ? `${deux(r.min)} or more` : `${deux(r.min)}–${String(r.max).padStart(2, '0')}`;
     const fragment = r.descRef?.parts[0];
-    if (r.descRef?.ch !== '038' || fragment?.kind !== 'cellule' || ![plage, r.label].includes(fragment.row) || fragment.col !== 'Additional Effects') return [];
+    if (r.descRef?.ch !== '038' || fragment?.kind !== 'cellule' || fragment.col !== 'Additional Effects') return [];
     const [titre] = lignesDeTitre(lignesDe, jeu, f);
     const fin = Math.min(...FAMILLES.flatMap((autre) => lignesDeTitre(lignesDe, jeu, autre)).filter((n) => n > titre));
     return lignesDe(jeu).flatMap((ligne, i) => {
       if (i + 1 <= titre || i + 1 >= fin) return [];
       const [, de, nom, , effet] = ligne.split('|').map((x) => x.trim());
-      return de === plage && nom === r.label && effet && r.desc && aPlat(effet).trim() === aPlat(r.desc).trim() ? [i + 1] : [];
+      return de === plage && [plage, nom].includes(fragment.row) && effet && r.desc && aPlat(effet).trim() === aPlat(r.desc).trim() ? [i + 1] : [];
     });
   }
   if (r.min === null || !r.desc) return [];

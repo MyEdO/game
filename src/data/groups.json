@@ -1521,6 +1521,26 @@
     }
   },
   {
+    "id": "myrmidien",
+    "type": "groups",
+    "label": "Myrmidien",
+    "source": {
+      "book": "livre-de-base",
+      "page": 224,
+      "note": "LDB 42 l.163"
+    }
+  },
+  {
+    "id": "vegetal",
+    "type": "groups",
+    "label": "Végétal",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 125,
+      "note": "VDM 09 l.451"
+    }
+  },
+  {
     "id": "champions-du-peuple",
     "type": "groups",
     "label": "Champions du peuple",

@@ -284,7 +284,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     const place = { ...E[0].pos! };
     mourir(E[0], 3, 25);
     const [feu] = g().battle!.zones!;
-    expect(feu).toMatchObject({ rounds: 6, onCross: [{ op: 'condition', id: { id: 'en-flammes' } }], perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } });
+    expect(feu).toMatchObject({ duration: { scale: 'rounds', left: 6 }, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }, perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } });
     expect(feu.tiles.some((c) => c.x === place.x && c.y === place.y)).toBe(true);
   });
 

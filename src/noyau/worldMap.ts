@@ -903,7 +903,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       ...(s.label !== undefined ? { nommeParLAuteur: true as const } : {}),
       icon: def?.icon,
       desc: def?.desc,
-      hostLine: def?.hostLine,
+      hostLine: s.hostLine ?? def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
       offres: [...offresDuService(vue.parCible, def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],

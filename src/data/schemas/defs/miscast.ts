@@ -5,8 +5,8 @@ import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { ref, refs } from '../grammaire/ref';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
-import { maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
+import { graviteDuTirageSchema, maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
 import { cleDeTableDuDomaineSchema } from './domains';
@@ -22,6 +22,7 @@ import {
   portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
+  conditionAuxKinds,
 } from '../grammaire/mecanique';
 
 export const file = 'miscast.json';
@@ -93,7 +94,7 @@ const doc = document(
   // La gravité qu'elle tire (`gravite`), les tables qu'elle remplace (`remplace`) et la table d'une autre édition dont elle
   // tient la place dans la sienne (`aLaPlaceDe`, `editionExclusive`, `entreeDeLEdition`), lues par `miscastTableId`.
   {
-    gravite: graviteSchema.optional(),
+    gravite: graviteDuTirageSchema.optional(),
     remplace: remplacementDeTableSchema(refs('tableDImparfaite', { min: 1 }), conditionAuxKinds(KINDS_DES_IMPARFAITES, (hors) =>
       `table d'Incantations Imparfaites : « ${hors.join(' », « ')} » n'est pas évaluable au tirage : le remplacement ne se ferait ` +
       `jamais, en silence. Kinds admis : ${[...KINDS_DES_IMPARFAITES].join(', ')}.`)).optional(),
@@ -139,7 +140,7 @@ const doc = document(
       const remplace = (a: string, b: string) => tables.some((t) => t.id === a && t.remplace?.tables.includes(b));
       const atteint = (de: string, vers: string, vues: readonly string[] = []): boolean => remplace(vers, de)
         || tables.some((t) => !vues.includes(t.id) && remplace(t.id, de) && atteint(t.id, vers, [...vues, t.id]));
-      for (const gravite of graviteSchema.options) {
+      for (const gravite of graviteDuTirageSchema.options) {
         const normales = tables.filter((t) => t.gravite === gravite && !t.remplace && !t.aLaPlaceDe);
         if (normales.length !== 1) ctx.addIssue({ code: 'custom', message: `${file} : la gravité « ${gravite} » a ${normales.length} table sans « remplace » ni « aLaPlaceDe », il en faut une et une seule.` });
       }

@@ -1,14 +1,17 @@
+import { joueLObjetVise } from '../../../engine/faitsDOp';
 import { nommerChamps } from '../grammaire/meta';
 /**
  * Schéma de `spells.json`, d'où dérivent `SpellData` (`src/data/index.ts`), `SpellRange`/`SpellTarget`
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
  * `Formula` (`src/engine/ops.ts`).
  * `effects` (`Flow<EffectOp>`) : MÊME algèbre que talents/etats (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique.ts` (famille `mecaniqueDe`, `conditionSchema`) et `grammaire/valeurs.ts` (`formulaSchema`).
+ * `grammaire/mecanique.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs.ts` (`formulaSchema`).
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
+  perSLSchema,
+  formuleSansTirageSchema,
   enumNomme,
   castingKindSchema,
   castingNumberModSchema,
@@ -16,27 +19,28 @@ import {
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
-  conditionSchema,
-  perSLSchema,
   portesSansDuree,
   sujetDuJetSchema,
   triggeredEffectSchema,
   mecaniqueDe,
   objetsDuPrixSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
+  conditionAuxKinds,
+  conditionSurLaVue,
+  cibleObjetSchema,
 } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
-import { opsRetenues } from '../../../engine/flowCore';
+import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
 import {
-  degatsContreSchema,
   effetsDeSortSchema,
   refuserLesPosesEnTrop,
   spellRangeSchema,
   spellTargetSchema,
   surincantationSchema,
+  degatsContreSchema,
 } from '../grammaire/sort';
 import { hitLocationSchema, spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
@@ -45,8 +49,15 @@ import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 export const file = 'spells.json';
 export const famille = 'entite';
 
-/** Le Flow d'un temps du Rituel ou d'une Incantation ratée, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
-const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
+/** Ce que lit la Condition de lancement d'un sort : la vue du lanceur et de la cible, le lieu où ils se tiennent, la fiche de la
+ *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
+const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
+  'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
+  'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+]);
+
+/** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
+const flowHorsDuLancer = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
 /** VDM 02 l.377-393 */
 const ritualSchema = nommerChamps(z.strictObject({
@@ -89,11 +100,9 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
   /** VDM 02 l.389 */
-  sacrifice: flowDuRituel.optional(),
+  sacrifice: flowHorsDuLancer.optional(),
   /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
-  chaqueRound: flowDuRituel.optional(),
-  /** VDM 02 l.391 */
-  echec: flowDuRituel.optional(),
+  chaqueRound: flowHorsDuLancer.optional(),
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
@@ -110,7 +119,6 @@ const ritualSchema = nommerChamps(z.strictObject({
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
   chaqueRound: { label: 'Épreuve de chaque Round' },
-  echec: { label: 'Effets des conséquences' },
 });
 
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
@@ -138,17 +146,20 @@ const champs = {
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
   missile: z.boolean().optional(),
-  damage: z.number().optional(),
+  /** LDB 48 l.423 ; LDB 50 l.71 */
+  damage: formuleSansTirageSchema.optional(),
   /** HEPG 42 l.151 */
   degatsContre: degatsContreSchema.optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
   bypass: armourBypassSchema.optional(),
+  /** LRCC 23 l.257 */
+  bonusFromBypass: z.literal(true).optional(),
   ignoreBE: z.boolean().optional(),
   /** ADE II 04 */
   severiteDesCritiques: z.number().int().positive().optional(),
   /** LDB 48 l.582 ; CRB 071 l.127 */
-  missileContre: conditionSchema.optional(),
+  missileContre: conditionSurLaVue('Cibles du projectile').optional(),
   /** LDB 48 l.252 ; CRB 071 l.207 */
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
@@ -156,7 +167,7 @@ const champs = {
   /** TT 11 l.346 */
   localisation: hitLocationSchema.optional(),
   /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
-  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  cibleObjet: cibleObjetSchema.optional(),
   impactDiffere: impactDiffereSchema.optional(),
   /** Le Sort joué sur le lanceur à la place de l'Incantation Imparfaite. TOS 28 l.33 */
   imparfaite: ref('spell').optional(),
@@ -166,7 +177,7 @@ const champs = {
   opposed: nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
-    garde: conditionSchema.optional(),
+    garde: conditionSurLaVue('Cibles qui s’opposent').optional(),
   }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** CRB 071 l.87 */
   contactALaMain: z.literal(true).optional(),
@@ -174,13 +185,17 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
+  /** VDM 02 l.391 ; LDB 43 l.91 ; EDOC 13 l.327, l.519 */
+  echec: flowHorsDuLancer.optional(),
+  /** LDB 43 l.91, l.115 ; VDM 02 l.326 */
+  conditionDeLancement: conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) => `Condition de lancement « ${hors.join(' », « ')} » : elle lit un état qu’un lancement ne porte pas.`).optional(),
+  /** LDB 42 l.86 ; EDOC 13 l.370 */
+  uneFois: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
    *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
-  /** Joué sur le lanceur quand l'Incantation échoue, au point visé. EDOC 13 l.327 */
-  echec: flowDuRituel.optional(),
   /** LDB 46 l.119 */
   plusieursExemplaires: z.literal(true).optional(),
   /** VDM 07 l.366 */
@@ -224,17 +239,18 @@ const doc = document(
     target: { label: 'Cible' },
     duration: { label: 'Durée' },
     missile: { label: 'Est un projectile magique' },
-    damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
+    damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     degatsContre: { label: 'Dégâts contre certaines cibles', hint: 'La première rangée que la cible remplit remplace les Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
+    bonusFromBypass: { label: 'PA ignorés ajoutés aux Dégâts', hint: 'Les Points d’Armure que le projectile magique ignore s’ajoutent à ses Dégâts' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
     severiteDesCritiques: { label: 'Ajout au Tableau des Critiques', hint: 'Ce que le projectile magique ajoute au jet du Tableau des Critiques de la Blessure critique qu’il inflige' },
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
-    voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
+    voisins: { label: 'Autres cibles de la Zone', hint: 'Ce que subissent les autres cibles de la Zone d’Effet, à la place de la cible' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
     localisation: { label: 'Localisation touchée', hint: 'Celle que le projectile magique frappe toujours' },
-    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    cibleObjet: { label: 'Objet visé', hint: 'Les objets de la cible parmi lesquels le lanceur choisit ; un Projectile magique ne la frappe que si elle porte l’objet sur elle' },
     imparfaite: { label: 'Sort de son Incantation Imparfaite', hint: 'Joué sur le lanceur à la place d’un tirage sur la table' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
@@ -244,9 +260,11 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    echec: { label: 'Effets de l’échec', hint: 'Joués quand le Test d’Incantation ou de Prière échoue, jamais quand un Contre-sort dissipe le sort ; les conséquences d’un Rituel' },
+    conditionDeLancement: { label: 'Condition de lancement', hint: 'Fermée, le sort ne se lance pas ; elle lit le lanceur, la cible et le lieu' },
+    uneFois: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
-    echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
     unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
@@ -273,6 +291,10 @@ const doc = document(
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }
+        const { cibleObjet } = v as { cibleObjet?: unknown };
+        for (const forme of [e, ...(e.variants ?? [])]) {
+          if (cibleObjet === undefined && !opsRetenues(forme.effects, joueLObjetVise).next().done) ctx.addIssue({ code: 'custom', path: ['cibleObjet'], message: 'une op qui joue l’objet visé exige le filtre des objets visés (« cibleObjet »).' });
+        }
         const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
         for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
           if (ritual && ritual[rubrique] === undefined && descRef === undefined) ctx.addIssue({ code: 'custom', path: ['ritual', rubrique], message: 'une rubrique ne manque qu’au Rituel que rend son « descRef ».' });
@@ -291,7 +313,21 @@ const doc = document(
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
-        const { missile, damagePerSL, degatsContre } = v as { missile?: boolean; degatsContre?: unknown; damagePerSL?: z.output<typeof perSLSchema> };
+        const { conditionDeLancement: lancement, uneFois } = v as { conditionDeLancement?: Condition; uneFois?: string };
+        const ancre = ancreDeLaZdE(v as Parameters<typeof ancreDeLaZdE>[0]);
+        if (lancement && ancre === 'point' && cibleLue(lancement) === 'corps') {
+          ctx.addIssue({ code: 'custom', path: ['conditionDeLancement'], message: 'un sort qui vise un point n’a pas de cible : sa Condition de lancement lit le lanceur ou le lieu.' });
+        }
+        if (uneFois && (ancre === 'point' || ancre === 'caster')) {
+          ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
+        }
+        const { missile, bypass, bonusFromBypass, damagePerSL, degatsContre, voisins } = v as { missile?: boolean; degatsContre?: unknown; bypass?: unknown; bonusFromBypass?: true; damagePerSL?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
+        if (bonusFromBypass && (!missile || bypass === undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['bonusFromBypass'], message: 'les PA ajoutés aux Dégâts sont ceux qu’ignore (« bypass ») un Projectile magique (« missile »).' });
+        }
+        if (voisins?.damage !== undefined && !missile) {
+          ctx.addIssue({ code: 'custom', path: ['voisins', 'damage'], message: 'les Dégâts des autres cibles sont ceux d’un Projectile magique (« missile »).' });
+        }
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }

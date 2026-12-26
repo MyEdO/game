@@ -141,7 +141,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       const bas = Math.min(taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y >= milieu).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
       const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
       if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k && ou.y > chef[1] - stature * k - 24 * u && ou.y < chef[1] + 44 * u) ou.y = chef[1] + 44 * u;
-      for (const p of posees) if (Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 56 * u) ou.y = p.y + 56 * u;
+      // À l'écart d'une voisine : dessous, sinon, le pied atteint, au-dessus.
+      const voisine = () => posees.find((p) => Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 55 * u);
+      for (let p = voisine(), sens = 1; p; p = voisine()) {
+        ou.y = p.y + sens * 56 * u;
+        if (ou.y <= bas) continue;
+        ou.y = bas;
+        sens = -1;
+      }
       posees.push({ ...ou, large });
       const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
       bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
@@ -435,8 +442,9 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       ];
       sorties.replaceChildren(...seuils.map((x) => x.bouton));
       const parti = figures;
+      const groupe = new Set(etat.party.map((h) => h.id));
       figures = new Map(vus.flatMap((c) => {
-        if (c.camp !== 'heros' || !c.pos) return [];
+        if (!groupe.has(c.id) || !c.pos) return [];
         const { px, py, rang } = placeDuPion(sol!, c.pos[0], c.pos[1], c.empreinte, c.pos[2]);
         return [[c.id, [px, py, rang] as Pas]];
       }));

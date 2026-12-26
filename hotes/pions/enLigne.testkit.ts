@@ -13,7 +13,11 @@ import { installerLesListesAChoisir } from '../kit/saisies';
 import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { AUX_ORDRES } from './joueurDeCampagne.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
+
+/** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
+const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
 
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
 export const lire = (b64: string) => inflateRawSync(Buffer.from(b64, 'base64')).toString();
@@ -170,7 +174,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       /** Fonde sa bande de cinq, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 5; n++) await clic('[data-id^="engager/"]:enabled');
+        for (let n = 0; n < 12 && j.membres().length < 3; n++) await clic('[data-id^="engager/"]:enabled');
         return j.membres();
       },
       /** Répond à la question de l'écran titre : reprendre la campagne en hôte, ou ouvrir le salon. */
@@ -186,22 +190,25 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       table: () => ($('.table-en-ligne')?.textContent ?? '').replace(/\s/g, ' '),
       /** Ce que la table dit sur son écran de combat. */
       avis: () => (combat()?.querySelector('.avis-de-la-table:not([hidden])')?.textContent ?? '').replace(/\s/g, ' '),
-      /** Mène ses fenêtres jusqu'à ce que « Tour suivant » se presse, puis donne ses ordres. */
+      /** Mène ses fenêtres jusqu'à sa scène, puis y finit sa semaine depuis la carte. */
       async ordonner() {
         await j.mener();
+        await clic(AUX_ORDRES);
+        for (let n = 0; n < 50 && j.suite() && !$('[data-tour]:enabled'); n++) await j.pas();
         await clic('[data-tour]:enabled');
       },
-      /** Ce que son écran attend de lui : sa fenêtre, ou sa visite d'un site. */
+      /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
       suite: () => [
-        '[data-repartir]:enabled', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled', '.vue [data-jeu*="ecartee"]:enabled',
-        ...['fouillerLeSite', 'quitterLeSite', 'entrerAuSite'].map((v) => `.lieu-ouvert [data-jeu*="${v}"]:enabled`), '.vue [data-jeu*="fenetreFermer"]:enabled',
+        '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
+        PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
+        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-reponse[data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
+        '.vue [data-jeu*=\'"attaquer"\']:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),
-      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à « Tour suivant ». */
+      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à sa scène. */
       async mener() {
-        for (let n = 0; n < 300 && !$('.table-en-ligne') && !$('[data-tour]:enabled') && !j.seBat(); n++) await j.pas();
+        for (let n = 0; n < 300 && !$('.table-en-ligne') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
       },
       /** Une bataille est-elle ouverte sur sa page ? */
       seBat: () => combat() !== null,

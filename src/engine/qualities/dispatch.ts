@@ -43,7 +43,7 @@ type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; defautsEmpires?: true; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
   /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
   magieEndormie?: string
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
@@ -368,9 +368,10 @@ export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Ca
   return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
 }
 
-/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
+/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331 ; empirée, VDM 05 l.326). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(attackerWeapon, 'defenseAdverse', cat);
+  const empire = attackerWeapon?.defautsEmpires && resolveQualities(attackerWeapon, cat).some((r) => r.caps?.slowStrike) ? 1 : 0;
+  return rollModSum(attackerWeapon, 'defenseAdverse', cat) + empire;
 }
 
 /** L'arme peut-elle tirer au Combat rapproché (Atout Pistolet) ? */
@@ -431,9 +432,9 @@ export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Ca
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
 
-/** LDB 62 l.335 ; AA 10 l.236-241 */
+/** LDB 62 l.335 ; AA 10 l.236-241 ; VDM 05 l.326 */
 export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
+  return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1) * (w?.defautsEmpires ? 2 : 1);
 }
 
 /** Ce que perd la PARADE contre l'arme de l'attaquant : −10 contre une arme Rapide si l'arme de parade ne l'est pas, ou ce
@@ -475,6 +476,7 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
     for (const d of r.caps?.fumbleDigits ?? []) digits.add(d);
   }
   if (crewedTeamIndice(w, cat) >= 4 && !w?.removedQualities?.includes('dangereuse')) digits.add(9);
+  if (w?.defautsEmpires && digits.size) digits.add(8); // VDM 05 l.326
   if (success || digits.size === 0) return false;
   return digits.has(roll % 10) || digits.has(Math.floor(roll / 10) % 10);
 }

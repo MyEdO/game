@@ -152,7 +152,7 @@ export function decorHorsCombat(): Partial<Jeu> {
   return {
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
     pendingTest: null, pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
-    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [],
+    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [], detenus: [],
   };
 }
 

@@ -17,13 +17,12 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { refusDeLaRecrue, type ProfilDeCompagnie, type RecrueDeCarriere, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { auxDesDuPlan, herosDeLEngagement, niveauDeLEngagement, type HerosEngage, type RemplacantEngage } from './creation/engagement';
+import { auxDesDuPlan, niveauDeLEngagement, type HerosEngage, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
-import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { hashSeed } from '../engine/dice';
 import { francTireur } from '../engine/gages';
-import { idDuGenre, type FabriqueDId } from '../engine/fabriqueDId';
+import { idDuGenre } from '../engine/fabriqueDId';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
 import {
@@ -127,11 +126,6 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   const niveau = niveauDeLEngagement(engagement, cat);
   return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }
-
-/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche aux dés de
- *  l'id que la partie forgera. MyEdO/game#5215 */
-export const apercuDeLEngagement = (h: HerosEngage, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
-  herosDeLEngagement('fiche' in h ? { ...h, id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {} } : h, idNeuf, catalogue);
 
 /** La recrue `r` est-elle un franc-tireur (`francTireur`) ? MyEdO/game#5215 */
 export const estFrancTireur = (r: RecrueDuProfil<Livre>, cat: Catalogue): boolean => 'fiche' in r && francTireur({ creatureId: r.fiche.ref }, cat) !== undefined;

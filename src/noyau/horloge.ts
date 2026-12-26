@@ -23,6 +23,7 @@ import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
+import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
@@ -40,6 +41,8 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
+import { purgerLesZonesPosees } from './combatPlacement';
+import { purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -58,7 +61,9 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
+      purgerLesInvocationsEnScene(get, set);
       vivreLesMaladiesDuPas(get, set, depuis);
+      purgerLesZonesPosees(get, set);
       const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
@@ -132,7 +137,7 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const aube = prochaineAubeDuCamp(s);
     const coupes = s.battle ? [] : [
-      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
+      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime));
     // LDB 20 l.206 ; MSR 08 l.72
@@ -216,7 +221,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h, def.exposure, s.catalogue)) {
+    if (isWeatherWarded(h, def.exposure, s.catalogue) || tempsSuspendu(h)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

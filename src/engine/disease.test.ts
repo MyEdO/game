@@ -24,7 +24,7 @@ import {
   localiserLaMaladie,
 } from './disease';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
-import type { GameOp } from './ops';
+import type { OpPassive } from './ops';
 import { issueDeMarge } from './issueDeTest';
 import { ciblePsy } from './psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
@@ -427,7 +427,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   it('diseasePassiveOps : fièvre = −10 aux TESTS Physiques/Sociaux, rien au Mental (LDB 20 l.170)', () => {
     const c = sick({ diseases: [contracter('blessure-purulente', seq([]), { incubation: 'instant', duration: enJours(5) })!] });
-    const ops = diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<GameOp, { op: 'testMod' }> => o.op === 'testMod');
+    const ops = diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod');
     const modOf = (char: string) => ops.filter((o) => o.characteristic === char).map((o) => o.amount);
     expect(modOf('force')).toEqual([-10]);
     expect(modOf('sociabilite')).toEqual([-10]);

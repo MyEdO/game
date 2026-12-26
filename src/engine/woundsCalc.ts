@@ -10,10 +10,19 @@ import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
-import { reductionDArmure, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
+import {
+  estMagique,
+  qualityArmourBypasses,
+  weaponPassiveOps,
+  reductionDArmure,
+} from './qualities/dispatch';
 import type { GameOp } from './ops';
 import type { MitigationDesBlessures } from './faits';
-import { blessuresInfligeesPar, degatsReduits } from './mitigation';
+import {
+  blessuresInfligeesPar,
+  incomingDamageNullified,
+  degatsReduits,
+} from './mitigation';
 import { degatsAttenues, paContreLesTypes, typesDeLArme } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -50,6 +59,7 @@ export function woundsFromHit(
   // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
   // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
   if (target.inert) return 0;
+  if (incomingDamageNullified(target, attaquant, estMagique(weapon, cat), cat)) return 0; // LDB 85 l.134
   if (isStructure(target)) {
     if (weapon && structureImmune(weapon, target, cat)) return 0;
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);

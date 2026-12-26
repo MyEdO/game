@@ -65,6 +65,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
+import { tempsSuspendu } from './suspension';
 import { garanti } from '../lib/garanti';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 
@@ -124,7 +125,7 @@ export function vivreLesMaladiesDeLaFiche(
     defer({
       kind: 'maladie-fin-de-symptome',
       label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
-      test: idsDuNoeud(noeud),
+      test: idsDuNoeud(noeud, cat),
       difficulty: noeud.test.difficulty,
       meta: { source: fin.source, symptomId: fin.symptome },
     });
@@ -231,7 +232,7 @@ export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, on
 /** Un héros doit-il lancer le Test de récupération à son échéance (CRB 038 l.13, LDB 18 l.296) ? (Non si mort/éjecté, refusé par
  *  `refusDeRecuperation`, ou PB plein.) Sépare la DÉCISION du jet (pour différer en cascade) de son application. */
 export function needsRecoveryRoll(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !c.dead && !c.outOfRencontre && refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max;
+  return !c.dead && !c.outOfRencontre && !tempsSuspendu(c) && refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max;
 }
 
 /** CRB 038 l.13. Pendant le report, les soins réduisent le manque sur la fiche du patient
@@ -298,7 +299,7 @@ export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
   jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
-  if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
+  if (c.dead || c.outOfRencontre || tempsSuspendu(c) || unstable(c, cat)) return; // ADE3 47 l.57
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
@@ -330,6 +331,7 @@ export function applyRecoveryDay(
  *  résolution lit ce qu'elle vaut de repos (`journeesDeRepos`). Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
  *  (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: JourneeVecue, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+  if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   const lignes: EntreeDuJournal[] = [];
   if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
     jet({ ...testDeRecuperation(c, journee.jour), meta: { journee } });

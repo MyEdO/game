@@ -52,7 +52,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { metresParPoint, procedureDeLaVoie, profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
-import { navigationDuNavire, propulsionEnJeu, withCrewActed } from './shipCrew';
+import { navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
+import { windAdjustedM, type WindEffectCell } from '../engine/seaWeather';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, ContexteDEquipage, Difficulty } from '../engine/types';
@@ -150,9 +151,9 @@ export function maneuverCrewTotal(
 
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
  *  `crewTestSuccess` du DR final, Man compris (MDG 14 l.13, l.76). Le déplacement suit la Progression. PUR. */
-export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string,
+export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell,
 ): ManeuverResult {
-  const params = shipManeuverParams(ship, voie, cat, retenue);
+  const params = shipManeuverParams(ship, voie, cat, retenue, vent);
   const out = progressionDeLaManoeuvre(params, crewTotal);
   return { ...out, success: crewTestSuccess(out.dr, cat) };
 }
@@ -182,9 +183,9 @@ export interface ManeuverParams {
   extraDR: number;
   competence: RefDesignee;
 }
-export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverParams {
+export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverParams {
   const contenance = contenanceDuNavire(ship.creatureId, ship.upgrades, cat);
-  const { m: baseM, competence, avarie } = garanti(
+  const { m: baseM, competence, avarie, propulsion } = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship.critEntriesSuffered, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
@@ -203,22 +204,23 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   // « Coque de course » → op `moveScale` (2×M, MSRC 12 l.27) : facteur MULTIPLICATIF appliqué APRÈS les
   // `moveMod` additifs (ordre canonique d'`effectiveMovement`). Le M de VOYAGE (route.speed/travelSpeed) suit un
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
-  const navalTraits = hullNavalTraits(ship, cat);
-  const mult = navalMoveMult(navalTraits, cat);
-  const mouvement = Math.round(((baseM + navalMoveMod(navalTraits, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
+  const mult = navalMoveMult(ship, cat);
+  const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
+  // MDG 13 l.262-298
+  const auVent = vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
   const { facteurDeVitesse } = avarie;
   const baseApresAvarie = avarie.mMod !== 0 || avarie.facteur !== 1
-    ? Math.max(0, mouvement + avarie.mMod) * (avarie.facteur / facteurDeVitesse)
-    : mouvement;
+    ? Math.max(0, (auVent ?? 0) + avarie.mMod) * (avarie.facteur / facteurDeVitesse)
+    : auVent ?? 0;
   return {
     baseM: baseApresAvarie,
-    propulsionBloquee: avarie.bloque,
+    propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
     manoeuvre: (profilNavalDe(ship, cat)?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans openCrewTestPending, pour ne pas double-compter.
-    extraDR: navalSkillTestDR(navalTraits, competence.id, cat) + navalNavTestDR(navalTraits, cat) + place.navDR,
+    extraDR: navalSkillTestDR(ship, competence.id, cat) + navalNavTestDR(hullNavalTraits(ship, cat), cat) + place.navDR,
     competence,
   };
 }
@@ -231,16 +233,16 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
 
 /** Manœuvre qu'obtient le Test de Navigation `jet` du barreur de `ship` : la réussite du Test fait le virage, son DR modifié
  *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.52 */
-export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
-  const params = shipManeuverParams(ship, voie, cat, retenue);
-  const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat));
+export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
+  const params = shipManeuverParams(ship, voie, cat, retenue, vent);
+  const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(ship, 'manoeuvre', cat));
   return { ...out, success: jet.success };
 }
 
 /** Manœuvre d'un navire que personne ne peut barrer : la Progression au DR d'`ECHEC_SANS_JET`, sans aucun modificateur de
  *  Test. PUR. MDG 12 l.52 ; MDG 13 l.68-75, l.119 ; LDB 09 l.30 ; #2588 Q1 */
-export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
-  const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
+export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
+  const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue, vent), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
   return { ...out, success: ECHEC_SANS_JET.success };
 }
 
@@ -335,9 +337,10 @@ export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], s
   const { travelPlan, catalogue: cat } = get();
   const voie = voieEnVigueur(ship, travelPlan, cat);
   const retenue = propulsionEnJeu(get, ship).propulsion.id;
-  if (p.distance === undefined) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue);
+  const vent = ventSurLaCoque(get(), ship);
+  if (p.distance === undefined) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue, vent);
   const jet = p.participants[0]?.result ?? ECHEC_SANS_JET;
-  return deriveManeuver(ship, { sl: jet.sl, success: estJete(jet) && verdictNaturel(jet) }, voie, cat, retenue);
+  return deriveManeuver(ship, { sl: jet.sl, success: estJete(jet) && verdictNaturel(jet) }, voie, cat, retenue, vent);
 }
 
 /** Applique une manœuvre d'issue `result`, `null` sans Test : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le
@@ -377,7 +380,7 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   const barreur = bestHelmsman(equipage, test.skill, catalogue);
   if (!barreur) {
     journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
-    if (distance === undefined) applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps);
+    if (distance === undefined) applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), turnSteps);
     return;
   }
   if (!testDeManoeuvreDu(get, ship, distance)) return applyShipManeuver(get, set, shipId, null, turnSteps, distance);
@@ -404,7 +407,7 @@ export const TABLES = {
       const { battle, catalogue, travelPlan } = get();
       const ship = inBattleId(battle, String(step.meta?.hullId));
       if (!ship || !step.result) return;
-      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

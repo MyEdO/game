@@ -74,6 +74,7 @@ import {
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
+  formeInapercue,
   consigneDuCiblage,
   entiteConnue,
   nomEnVue,
@@ -92,6 +93,7 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  estDetention,
   libreAuTerme,
   fromBrass,
   formatMoney,
@@ -103,6 +105,7 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -208,6 +211,8 @@ import {
   fabriqueLocale,
   type RaisonDuRefus,
   lanceurDeLaCorde,
+  presencesRevelees,
+  type PresenceRevelee,
   couperLeTrajet,
   type EndroitDeLaCarte,
 } from '../noyau/index';
@@ -368,6 +373,8 @@ export interface CombattantProjete {
   /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
    *  être tombé. */
   sorti: boolean;
+  /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
+  inapercu: 'invisible' | 'leurre' | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -682,6 +689,8 @@ export interface Projection {
   /** Ce que le groupe peut jouer hors combat, chaque geste prêt à jouer (`gestesDExploration`), avec ou sans scène ;
    *  `null` en combat. */
   gestes: { liste: GesteDExploration[]; enPlus: number } | null;
+  /** Les êtres que des sorts en cours révèlent au siège local (`presencesRevelees`), au combat comme hors de lui. */
+  presences: PresenceRevelee[];
   /** Le plateau d'exploration, `null` en combat ou sans scène. */
   exploration: null | {
     /** La case du groupe, son étage quand la scène en a plusieurs, son cap (`capDuGroupe`). */
@@ -781,14 +790,16 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+/** Les données d’apparence d’un combattant pour les hôtes, son camp courant (`campOf`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
 export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
   return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
-/** Le camp du combattant `c` par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
-export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Pick<Combatant, 'kind'>): Combatant['kind'] =>
-  (campDuGroupe(etat) !== 'hostile' ? c.kind : ({ heros: 'ennemi', ennemi: 'heros', pnj: 'pnj' } as const)[c.kind]);
+/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
+export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Parameters<typeof campOf>[0]): Combatant['kind'] => {
+  const camp = campOf(c);
+  return camp === 'neutre' ? 'pnj' : (camp === 'groupe') === (campDuGroupe(etat) !== 'hostile') ? 'heros' : 'ennemi';
+};
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
@@ -813,6 +824,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
+    inapercu: formeInapercue(etat, c),
     ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
@@ -1427,6 +1439,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
+    presences: presencesRevelees({ ...etat, catalogue: cat }),
     exploration: b || !etat.scene
       ? null
       : {
@@ -1446,9 +1459,10 @@ export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
+/** Où le retenu `d` est gardé, hors du jeu ou en geôle, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
  *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
+  if (!estDetention(d)) return d.terme === undefined ? t('ecran.horsDuMonde') : t('ecran.horsDuMonde.terme', { jour: formatJourImperial(d.terme, catalogueDu(etat)) });
   const { lieu, terme, amende, captif } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');

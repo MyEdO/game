@@ -93,7 +93,7 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   };
 
   it('la donnée porte le retrait des Atouts par TYPE et le passif d’attaque −1 DR', () => {
-    const augs = opsOf('defaut-metal').filter((o) => o.op === 'augmentWeapon');
+    const augs = opsOf('defaut-metal').filter((o) => o.op === 'augmentWeapon' && o.magie === 'absente');
     expect(augs.length).toBeGreaterThan(0);
     for (const aug of augs) expect(aug).toMatchObject({ removeType: 'atout', passive: [{ op: 'weaponRollMod', phase: 'attaque', drMod: -1 }] });
   });
