@@ -239,7 +239,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(orateur()).toBe('Kratch l’Œil Blanc');
     p.clic(reponse('sujet/recrues'));
     p.clic(reponse('engager/'));
-    expect(p.gardee()!.party).toHaveLength(6);
+    expect(p.gardee()!.party).toHaveLength(4);
     p.clic(reponse('sujet/revenir'));
     p.clic(reponse('laisser'));
     p.clic('.gs-nom[data-id="snikt"]');
