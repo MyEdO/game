@@ -194,8 +194,8 @@ export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ou
 /** Les recrues présentées au groupe à son lieu (`recruesParMetier`), chacune en réponse qui l'engage. MyEdO/game#7875 */
 function recruesEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
   const faction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
-  return recruesParMetier(s, faction?.especes?.[0], cat).map(({ nom, offre, gages, offertes }) => ({
-    id: `engager/${offre.id}`, texte: t('ecran.enScene.engager', { metier: nom }), marques: [{ genre: 'prix', texte: gages }],
+  return recruesParMetier(s, faction?.especes?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
+    id: `engager/${offre.id}`, texte: t('ecran.enScene.engager', { metier: nom }), marques: [{ genre: 'prix', texte: cout }],
     note: offertes.length > 1 ? t('ecran.fondation.aRecruter', { n: offertes.length }) : null, refus: humanizeRefus(offre.refus, cat), jeu: offre.engagement, sujet: 'recrues',
   }));
 }
@@ -236,10 +236,10 @@ const GUET = 'guet';
 /** Chaque route du lieu que le groupe peut guetter, en réponse ; aucune hors de tout lieu. DSLF 099 l.7 ; MyEdO/game#7875 */
 function guetsEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
   const ici = lieuDuGroupe(s);
-  return (ici ? trajetsDepuis(s, s.worldMap!, ici) : []).flatMap(({ route, vers, guet }) => (guet ? [{
-    id: `${GUET}/${route}`, texte: t(guet.donne ? 'ecran.enScene.nePlusGuetter' : 'ecran.enScene.guetter', { lieu: vers }), marques: [], note: null,
-    refus: humanizeRefus(guet.refus, cat), jeu: { type: guet.geste.verbe, args: guet.geste.args },
-  }] : []));
+  return (ici ? trajetsDepuis(s, s.worldMap!, ici) : []).flatMap(({ route, vers, ordres }) => ordres.filter(({ ordre }) => ordre === 'embusquer').map(({ donne, refus, geste }) => ({
+    id: `${GUET}/${route}`, texte: t(donne ? 'ecran.enScene.nePlusGuetter' : 'ecran.enScene.guetter', { lieu: vers }), marques: [], note: null,
+    refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args },
+  })));
 }
 
 /** Pourquoi rien ne se joue de `reponses` : la raison de la première ; `null` : l'une se joue. */
@@ -259,7 +259,7 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
   const poi = new Map(lieuDuGroupe(s)?.poi?.map((p) => [p.id, p.service?.id]));
   return [
     ...(site ? [{ id: 'site', nom: site.nom, refus: humanizeRefus(site.refus, cat), jeu: { type: site.geste.verbe, args: site.geste.args } }] : []),
-    ...(guets.length ? [{ id: GUET, nom: t('ecran.carte.guet'), refus: refusDeToutes(guets), jeu: ouvrir }] : []),
+    ...(guets.length ? [{ id: GUET, nom: t('ecran.carte.embusquer'), refus: refusDeToutes(guets), jeu: ouvrir }] : []),
     ...vu.pointsDInteret.filter((p) => !tenus.has(poi.get(p.id))).map(({ id, nom, geste: { geste, refus } }) => ({
       id, nom, refus: humanizeRefus(refus, cat), jeu: { suite: [ouvrir, { type: geste.verbe, args: geste.args }] },
     })),

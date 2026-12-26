@@ -5,8 +5,8 @@
  */
 import { type PlayerText } from '../../i18n/playerText';
 import type { z } from 'zod';
-import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
-import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { fabriqueLocale, idDuGenre, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
+import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
@@ -252,6 +252,11 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
   return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
 }
 
+/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche sous l'id et
+ *  aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
+export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
+  herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf, catalogue);
+
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
  *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
@@ -423,7 +428,7 @@ export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEn
 }
 
 /** Un héros offert à gages à une compagnie, ou rappelé par celle d'où il est détaché : son nom, son espèce, sa carrière
- *  en cours, ses gages de la semaine et la prime d'un franc-tireur (`contratDe`), absente d'un membre déjà à gages, l'intention qui le fait passer à cette compagnie
+ *  en cours, ses gages de la semaine et la prime de son engagement (`contratDe`), absente d'un membre déjà à gages ou qui se détache, l'intention qui le fait passer à cette compagnie
  *  (`changerDeCompagnie`) et le refus de ce passage, celui de la tenue (`sujetsDuTransfert`) puis le sien
  *  (`refusDeTransfererLeReserviste`), `null` s'il passe. MyEdO/game#5236 ; MyEdO/game#7018 */
 export interface CandidatOffert {
@@ -456,7 +461,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     espece: entreeDe('species', h.species, cat)?.label ?? planDeLEspece(h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
     gages: semaine,
-    prime: h.gages ? undefined : prime,
+    prime,
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };
@@ -478,7 +483,7 @@ export function placesOffertes(s: EtatDesOffres & Parameters<typeof refusDeLaCom
   const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve).filter((h) => !ensemble || ensemble.includes(h.id));
   return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => {
     const offert = candidatOffert(s, h, c.id);
-    return { ...offert, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
+    return { ...offert, prime: undefined, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
   }));
 }
 

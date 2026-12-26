@@ -14,7 +14,6 @@ import {
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   refusDeRenvoyer,
-  semaineDeGages,
   toDate,
   type Catalogue,
   type Combatant,
@@ -25,7 +24,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, puce, type Bouton, type Entite, type Ligne, type Puce } from './elements';
 import { boutonDeFiche } from './fiche';
-import { apercuDuCandidat } from './groupe';
+import { apercuDuCandidat, coutDuContrat } from './groupe';
 
 /** Les zones de la compagnie qui se fonde. */
 export interface ZonesDeLaFondation {
@@ -58,10 +57,8 @@ function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): st
   return [careerLabelFor(h, cat), autre?.toLowerCase()].filter(Boolean).join(' ');
 }
 
-const parSemaine = (h: Combatant, cat: Catalogue): string => t('ecran.fondation.parSemaine', { gages: formatMoney(semaineDeGages(h, cat)) });
-
 /** Les recrues offertes au groupe de `etat`, celles d'un même métier ensemble, dans l'ordre de l'offre : son `nom`, celle qui
- *  s'engage d'abord (`offre`), ses gages de la semaine, et combien l'attendent (`offertes`). */
+ *  s'engage d'abord (`offre`), ce que coûte son contrat (`cout`), et combien l'attendent (`offertes`). */
 export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & Parameters<typeof placeDuHeros>[0], dominante: string | undefined, cat: Catalogue) {
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
@@ -71,13 +68,13 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
   }
   return [...parMetier].map(([nom, offertes]) => {
     const { h, offre } = offertes.find((o) => o.offre.refus === null) ?? offertes[0];
-    return { nom, offre, gages: parSemaine(h, cat), offertes };
+    return { nom, offre, cout: coutDuContrat(h, cat), offertes };
   });
 }
 
-const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ nom, offre, gages, offertes }) => entite(`recrue/${offertes[0].offre.id}`, nom, [
+const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ nom, offre, cout, offertes }) => entite(`recrue/${offertes[0].offre.id}`, nom, [
   ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
-  ligne('gages', gages),
+  ligne('gages', cout),
   portraitDe(offre.id),
   { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), apercu: apercuDuCandidat(offre, etat, cat) },
 ]));
@@ -103,7 +100,7 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
     ],
     'fondation.chefs': chef ? [] : [entite('chef/creer', t('ecran.fondation.votreChef'), [ligne('metier', t('ecran.fondation.votreChef.detail')), creer])],
     'fondation.membres': [...(chef ? [chef] : []), ...membres.filter((h) => h !== chef)].map((h) => entite(`membre/${h.id}`, h.label, [
-      ligne('metier', h === chef ? t('ecran.fondation.chef') : [metier(h, dominante, cat), ...(h.gages ? [parSemaine(h, cat)] : [])].join(t('ecran.separateur'))),
+      ligne('metier', h === chef ? t('ecran.fondation.chef') : [metier(h, dominante, cat), ...(h.gages ? [coutDuContrat(h, cat)] : [])].join(t('ecran.separateur'))),
       portraitDe(h.id),
       boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), { porteur: h.id }, false),
       bouton(`renvoyer/${h.id}`, t('ecran.groupe.renvoyer'), intentionDeRenvoi(h.id), false, humanizeRefus(refusDeRenvoyer(etat, h.id), cat)),

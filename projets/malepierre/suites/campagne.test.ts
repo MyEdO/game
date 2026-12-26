@@ -4,7 +4,16 @@
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FaitDuTour, SaveGame } from '../../../src/noyau';
-import { candidatsOfferts, effectifDeLaCompagnie, exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate, totalDesBourses } from '../../../src/noyau';
+import {
+  candidatsOfferts,
+  effectifDeLaCompagnie,
+  exporterLaSauvegarde,
+  flowFromEffects,
+  lireSave,
+  MINUTES_PER_DAY,
+  toDate,
+  totalDesBourses,
+} from '../../../src/noyau';
 import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
@@ -250,6 +259,8 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
     const fondee = sauver(joueur.o, DATE);
     const RIVALES_EN_LICE = { 'clan-eshin': 'quartier-pauvre', 'peaux-vertes': 'porte-ouest' };
     let o = monde(RIVALES_EN_LICE, { 'quartier-pauvre': 'clan-eshin', 'porte-ouest': 'peaux-vertes' }, { depuis: fondee, debut: jourDuDrapeau(fondee.data) - 7 * SEMAINE, avecSesFins: true });
+    // Les gages des semaines sautées jusqu'à `debut` sont dus au premier tour.
+    expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 24_000 } }] }]) }).issue).toBe('appliquee');
     const bilan = (f: string) => {
       const s = o.partie.etat();
       const membres = effectifDeLaCompagnie(s, compagnie(o, f).id);

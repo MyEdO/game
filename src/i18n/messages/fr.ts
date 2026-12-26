@@ -2935,6 +2935,7 @@ export const fr = {
   'ecran.fondation.prendreLaTete': 'Prendre la tête',
   'ecran.fondation.aRecruter': '{n} à recruter',
   'ecran.fondation.parSemaine': '{gages} la semaine',
+  'ecran.fondation.avance': '{avance}, puis {parSemaine}',
   'ecran.groupe.refus.creationEnCours': 'Un membre se crée : engagez-le ou abandonnez sa création d’abord.',
   'ecran.groupe.depart.refus': 'Vous ne pouvez pas partir ainsi. {raison}',
   'ecran.partie.sauvegardes': 'Sauvegardes',

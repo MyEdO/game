@@ -1,5 +1,92 @@
 {
  "modifications": {
+  "creatures": {
+   "jeune-skaven": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "rat-geant": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "zombie": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "gobelin": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "mutant": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "goule-de-crypte": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "loup-funeste": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "squig": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "chien-de-chasse": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "gor": {
+    "embauche": {
+     "semaines": 150
+    }
+   },
+   "coureur-nocturne": {
+    "embauche": {
+     "semaines": 150
+    }
+   },
+   "sorcier-du-chaos": {
+    "embauche": {
+     "semaines": 150
+    }
+   },
+   "necromancien": {
+    "embauche": {
+     "semaines": 150
+    }
+   },
+   "chamane-orc-sauvage": {
+    "embauche": {
+     "semaines": 150
+    }
+   },
+   "vampire": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "rat-ogre": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "troll": {
+    "embauche": {
+     "semaines": 300
+    }
+   }
+  },
   "factions": {
    "repurgateurs": {
     "especes": [

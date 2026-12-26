@@ -7,6 +7,7 @@ import {
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/engine/ops';
+import { francTireur } from '../../../src/engine/gages';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
@@ -208,9 +209,10 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     auSiege(o, 'prendreLOffre', ['recruteur', 'recruter']);
     const venus = candidats(o).slice(deja);
     const fiche = (id: string) => placeDuHeros(o.partie.etat(), id)!.heros;
-    const deMetier = venus.filter((c) => !c.prime);
+    const estFranc = (c: (typeof venus)[number]) => francTireur(fiche(c.id), catalogueDu(o.partie.etat())) !== undefined;
+    const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
-    expect(venus.filter((c) => c.prime).map((c) => fiche(c.id).creatureId)).toEqual(francs);
+    expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
     if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
     const [recrue] = venus;
