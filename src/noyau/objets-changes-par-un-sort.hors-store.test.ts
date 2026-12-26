@@ -408,6 +408,13 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     expect(calotte()).toMatchObject({ ...(matiere ? { matiere } : {}), subType, pa, qualities, enc });
     expect(calotte().enchants).toBeUndefined();
   });
+  it('« Rigidité de l’acier » : un 3 dégrade l’objet, que le sort suivant détruit à sa fin quel que soit le dé : ISS 10 l.35', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('calotte-de-cuir')])]);
+    const calotte = () => biens(banc, 'mage').find((i) => i.uid === 'calotte-de-cuir')!;
+    const jouer = (de: number) => { lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: 'calotte-de-cuir' }); deDeCombat(de); avancer(banc, JOUR); draineCascade(banc.getState); return [calotte().etat?.id, calotte().destroyed]; };
+    expect(jouer(3)).toEqual(['degrade', undefined]);
+    expect(jouer(10)).toEqual(['degrade', true]);
+  });
   it('« Appât » attire à chaque Round qui rate son Calme vers celui qui tient l’objet, où qu’il soit passé : PDTC 27 l.15', () => {
     const jouer = (de: number, passe = false) => {
       const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration')]), pion('ami', 'heros', 20), pion('e', 'ennemi', 9), pion('loup', 'ennemi', 5, [], { traits: [{ id: 'bestial' }] })], true);

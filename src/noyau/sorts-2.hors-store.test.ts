@@ -22,6 +22,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castCommitZone, commitPlacedZone, leverLeSort, menerLeCouple } from './combatFlow';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { invoque } from './sortJoue.testkit';
 import { leFeuBrule, type Scene } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
@@ -307,11 +308,21 @@ describe('Ulgu, le Domaine des Ombres', () => {
 });
 
 describe('Shyish, le Domaine de la Mort', () => {
+  const ouvrirLeReceptacle = (c: Combat, ou: 'pres' | 'loin') => {
+    donnerUnTourNeuf(c.banc, 'l');
+    c.banc.getState().jouerLeGesteOffert('l', 'spells/ame-emprisonnee', 'c');
+    draineCascade(c.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === ou) ? ou : undefined));
+  };
+  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 09 l.268)', () => {
+    const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
+    ouvrirLeReceptacle(c, 'loin');
+    expect([c.qui('c').dead, invoque(c)?.creatureId]).toEqual([true, 'fantome']);
+  });
   it('Âme emprisonnée : le corps inerte, jusqu’à ce que le lanceur ouvre le réceptacle (VDM 09 l.266-268)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
     for (let i = 0; i < 2; i++) passerLeRound(c);
     expect(stacks(c.qui('c'), COND.inconscient, CAT)).toBe(1);
-    jouerLeGeste(c, 'ame-emprisonnee', 'l', 1, 'c');
+    ouvrirLeReceptacle(c, 'pres');
     expect([stacks(c.qui('c'), COND.inconscient, CAT), dites(c).includes('c doit réaliser un Test d\'Exposition Modérée')]).toEqual([0, true]);
   });
 

@@ -2127,6 +2127,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
     for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e)) e.duration = tickRound(e.duration);
+    for (const e of c.activeEffects) if (e.roundsDepuisLaPose != null && ecoule.effet(e)) e.roundsDepuisLaPose++;
     // PDTC 35 l.13
     for (const e of c.activeEffects) if (e.regimeDeRelance?.jouee) e.regimeDeRelance = { ...e.regimeDeRelance, jouee: undefined };
     // AA 08 l.236

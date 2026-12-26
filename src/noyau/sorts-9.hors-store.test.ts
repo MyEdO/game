@@ -13,6 +13,7 @@ import { discTiles } from './monde/zones';
 import { ventSurLaCoque } from './shipCrew';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
+import { boireLEauDuBord, LITRES_PAR_TONNEAU } from '../engine/provisions';
 import { campOf } from '../engine/relations';
 import { minutesDeCalendrier } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -258,6 +259,14 @@ describe('les navires', () => {
     expect(refus(b, id, 'loin')).toBeDefined();
     lancer(b, id, { sur: ['nef'] });
     expect([allure(b) - avant[0], manoeuvre(b) - avant[1]]).toEqual([m, dr]);
+  });
+  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 02 l.213)', () => {
+    const b = enMer(), eau = () => b.getState().vessel!.waterLitres;
+    b.setState((s) => ({ vessel: { ...s.vessel, uid: 'nef', label: 'nef', vehicleId: 'cogue', jauges: {}, ...boireLEauDuBord({ waterLitres: 7 * LITRES_PAR_TONNEAU }, 800) } as never }));
+    const bue = eau();
+    expect(refus(b, 'que-d-eau-que-d-eau', 'loin')).toBeDefined();
+    for (const _fois of [1, 2]) lancer(b, 'que-d-eau-que-d-eau', { sur: ['nef'] });
+    expect([bue, eau()]).toEqual([215, 1015]);
   });
   it('Solution de tir optimal : +1 DR aux canons, pas à la manœuvre', () => {
     const b = enMer();

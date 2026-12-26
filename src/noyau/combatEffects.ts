@@ -148,7 +148,7 @@ import {
   refusDesSortsChoisis,
   sortsImprimes,
 } from '../engine/sortsDuPnj';
-import { dialoguesDeLaScene } from './monde/scene';
+import { cleDuDeclencheur, dialoguesDeLaScene } from './monde/scene';
 import {
   peutTenter,
   possesses,
@@ -458,6 +458,7 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
 import { crochetDuFeu } from './feuDuDecor';
+import { crochetDuDecorAgrandi } from './decorAgrandi';
 import { crochetDeLaPorte } from './porteDuDecor';
 import { crochetDeRevelation } from './revelation';
 import { crochetDeLEtatDuLieu } from './etatsPosesDesLieux';
@@ -525,6 +526,7 @@ import {
   entreeDuJetCache,
 } from '../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
+import { jouerLaDepouille } from './triggeredEffects';
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -671,12 +673,12 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
 export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
   const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;
-  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[`__trigger_${trig.id}`] && entreDansLaZone(scene, trig.rect, partyPos, de, catalogue));
+  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[cleDuDeclencheur(trig.id)] && entreDansLaZone(scene, trig.rect, partyPos, de, catalogue));
   for (let i = 0; i < dansLaZone.length; i++) {
     const trig = dansLaZone[i];
     const etat = get();
     if (trig.when && !evalCondition(trig.when, conditionCtxDe(etat), etat.catalogue)) continue;
-    if (trig.once) flags[`__trigger_${trig.id}`] = true;
+    if (trig.once) flags[cleDuDeclencheur(trig.id)] = true;
     set({ flags: { ...flags } });
     const issue = runFlow(get, set, trig.flow, t('eff.titreDeDecouverte'));
     // Le déclencheur a ouvert un dé (#1508) : les déclencheurs SUIVANTS de la même case sont AUTHORÉS
@@ -695,9 +697,9 @@ export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
  *  marquage `once` l'Effet `setFlag` — le tour de boucle, en donnée différable. */
 function enFlowDeDeclencheur(trig: TriggerEnJeu): Flow {
   const corps: Flow = trig.once
-    ? { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: `__trigger_${trig.id}`, value: true } as Effect }, trig.flow] }
+    ? { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: cleDuDeclencheur(trig.id), value: true } as Effect }, trig.flow] }
     : trig.flow;
-  const pasDejaJoue: Condition = { kind: 'flag', expr: `!__trigger_${trig.id}` };
+  const pasDejaJoue: Condition = { kind: 'flag', expr: `!${cleDuDeclencheur(trig.id)}` };
   const cond: Condition = trig.when ? { kind: 'all', of: [pasDejaJoue, trig.when] } : pasDejaJoue;
   return { kind: 'si', condition: cond, alors: corps };
 }
@@ -768,8 +770,10 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 /** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
  *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
- *  ligne `effect` donne son objet (`remettreLeDon`). Dépouiller un mort est une profanation (`chatierLeProfanateur`). */
-export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): void {
+ *  ligne `effect` donne son objet (`remettreLeDon`). Dépouiller un mort est une profanation (`chatierLeProfanateur`),
+ *  et ce qui garde son corps, parmi les `corps` du combat, prend le premier qui y puise (`jouerLaDepouille`). */
+export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}, corps: readonly Combatant[] = []): void {
+  const pilles = new Set<string>();
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
     const receveur = g.transfert ? choisirHeros(get(), undefined, destinataires[g.uid]) : null;
@@ -783,6 +787,12 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     const profanateur = choisirHeros(get(), undefined, receveur.id);
     const chatiment = profanateur ? chatierLeProfanateur(profanateur, get().catalogue) : [];
     if (chatiment.length) get().ecrireAuJournal(chatiment);
+    for (const mort of corps.filter((c) => !pilles.has(c.id) && transferts.some((u) => u.porteur === c.id))) {
+      pilles.add(mort.id);
+      const pilleur = choisirHeros(get(), undefined, receveur.id);
+      const maudit = pilleur ? jouerLaDepouille(get, set, mort, pilleur) : [];
+      if (maudit.length) get().ecrireAuJournal(maudit);
+    }
   }
   for (const g of lignes) if (g.effect) remettreLeDon(get, set, g.effect, destinataires[g.uid]);
 }
@@ -1102,7 +1112,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(base.onTempsDeMaladie ? { onTempsDeMaladie: base.onTempsDeMaladie } : {}),
   }, e);
@@ -1447,7 +1457,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),

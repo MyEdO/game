@@ -10,7 +10,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isWeatherWarded } from '../engine/exposure';
 import { damageArmour, endommagerLArmeTenue, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { auCombat, CAT, jeter, prendre, repondre, valider } from './optionsDeSurincantation.testkit';
+import { auCombat, CAT, incanter, jeter, poserUnDecor, prendre, repondre, valider } from './optionsDeSurincantation.testkit';
+import { plusGrandeDimensionM } from './monde/decorVise';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import type { Banc } from './banc.testkit';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
@@ -114,16 +116,39 @@ describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
 });
 
 describe('Croissance vitale (VDM 06 l.347)', () => {
+  const pousser = (fiche: string, ...prises: string[]) => {
+    const { banc, qui } = auCombat({ id: 'c', x: 9 });
+    poserUnDecor(banc, 'plante', fiche);
+    jeter({ banc, qui }, 'croissance-vitale', 'plante');
+    prendre(banc, 'croissance-vitale', ...prises);
+    valider(banc);
+    return { banc, qui };
+  };
+  const plante = (banc: Banc) => banc.getState().scene!.entities.find((e) => e.id === 'plante')!;
+
   it('doubler, tripler, quadrupler prennent l’Action de 1, 2, 3 Rounds de plus', () => {
-    const rounds = (...prises: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 3 });
-      jeter({ banc, qui }, 'croissance-vitale', 'c');
-      prendre(banc, 'croissance-vitale', ...prises);
-      valider(banc);
-      return (qui('l').activeEffects ?? []).filter((e) => e.opsPerRound).map((e) => [e.duration, e.opsPerRound]);
-    };
+    const rounds = (...prises: string[]) => (pousser('buisson', ...prises).qui('l').activeEffects ?? []).filter((e) => e.opsPerRound).map((e) => [e.duration, e.opsPerRound]);
     const perdue = [{ op: 'loseTurn', what: 'action', cause: 'prise' }];
     expect([rounds(), rounds('doubler'), rounds('quadrupler')]).toEqual([[], [[{ scale: 'rounds', left: 1 }, perdue]], [[{ scale: 'rounds', left: 3 }, perdue]]]);
+  });
+
+  it('la plante visée garde sa taille accrue, rendue à cette échelle, après la sauvegarde', () => {
+    const { banc } = pousser('buisson', 'tripler');
+    expect(plante(banc).echelle).toBe(3);
+    const taille = () => plusGrandeDimensionM(banc.getState().scene!, 'plante', CAT);
+    const accrue = taille();
+    banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((e) => ({ ...e, echelle: undefined })) } }));
+    expect(accrue).toBeCloseTo(3 * taille());
+    const relue = lireSave(exporterLaSauvegarde(snapshotSave({ ...pousser('buisson', 'tripler').banc.getState(), battle: null, mode: 'exploration' }, '2026-12-26T00:00:00Z')), null, CAT);
+    if (typeof relue === 'string') throw new Error(relue);
+    expect(chargerLaSave(relue, CAT).etat.scene!.entities.find((e) => e.id === 'plante')?.echelle).toBe(3);
+  });
+
+  it('ne fait pousser qu’une plante', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 9 });
+    poserUnDecor(banc, 'plante', 'tonneau');
+    expect(incanter({ banc, qui }, 'croissance-vitale', 'plante')).toBe(0);
+    expect(banc.getState().pendingCast).toBeNull();
   });
 });
 

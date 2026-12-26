@@ -487,6 +487,14 @@ export function dailyWaterUpkeep(
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */
 export const LITRES_PAR_TONNEAU = 145;
 
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.213 */
+export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
+  Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
+
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 14 l.242 */
+export const boireLEauDuBord = (bord: { waterLitres: number; tonneauxDEau?: number }, litres: number): { waterLitres: number; tonneauxDEau: number } =>
+  ({ waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord) });
+
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
  *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */
 export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: number }

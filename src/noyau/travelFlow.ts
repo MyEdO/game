@@ -44,6 +44,7 @@ import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } f
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires } from './gages';
+import { finirLePortage } from './lienDeLaBete';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
@@ -853,12 +854,16 @@ export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): Trave
   return { depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, mode: plan.mode, status: 'arrived', km: plan.km, kmDone: plan.kmDone, days };
 }
 
-/** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet. */
+/** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet ; à l'arrivée, les bêtes de charge
+ *  repartent (`finirLePortage`). */
 export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
   if (!recap) return;
   recap.status = status;
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
+  if (status !== 'arrived') return;
+  const parties = finirLePortage(get, set);
+  if (parties.length) log(get, set, parties);
 }
 
 /** Boucle jour par jour jusqu'à l'arrivée (ou l'interruption par une péripétie). */

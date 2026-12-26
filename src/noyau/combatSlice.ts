@@ -278,6 +278,7 @@ import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
+import { decorVise } from './monde/decorVise';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
@@ -311,7 +312,6 @@ import {
   allongeDeLaPrise,
 } from '../engine/items';
 import { itemCapability } from '../engine/capabilities';
-import { decorVise } from './monde/decorVise';
 import { batimentDeLArete } from './batimentDeplace';
 import { portesDuMobile } from './marcheDuGroupe';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -2836,7 +2836,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
       else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
-      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(actorIn(s, cibleId), cibleId, 'cible du geste offert'));
+      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(actorIn(s, cibleId) ?? decorVise(s.scene, cibleId, s.catalogue), cibleId, 'cible du geste offert'));
       const b = get().battle;
       if (b) {
         set({ battle: { ...b, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });

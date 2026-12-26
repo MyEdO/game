@@ -119,6 +119,22 @@
     }
   },
   {
+    "id": "eau-peu-profonde",
+    "type": "terrains",
+    "label": "Eau peu profonde",
+    "maison": "une mare ou un gué où l’on a pied ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "walkable": true,
+    "priority": 2,
+    "swatch": "#4c7fa3",
+    "stops": {
+      "0%": "#5d92b5",
+      "100%": "#3b698c"
+    },
+    "detail": {
+      "tintVar": 0.03
+    }
+  },
+  {
     "id": "fosse",
     "type": "terrains",
     "label": "Fosse",
@@ -136,6 +152,22 @@
     },
     "motif": {
       "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" fill=\"#000\" opacity=\".4\"/><polygon points=\"0.1,42.2 -10.2,27 8.7,19.9 13.6,35.6\" fill=\"#000\" opacity=\".5\"/><polygon points=\"64.1,42.2 53.8,27 72.7,19.9 77.6,35.6\" fill=\"#000\" opacity=\".5\"/><polygon points=\"34,5 37.4,7.3 40.6,24.8 25.5,28.8 17.9,16.4\" fill=\"#000\" opacity=\".5\"/><path d=\"M6 13L11 11L15 12L20 10L24 13\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 13L11 11L15 12L20 10L24 13\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M38 27L42 28.5L47 27L51 29L57 27.5\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 27L42 28.5L47 27L51 29L57 27.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M14 45L20 43.5L24 46L29 44.5\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 45L20 43.5L24 46L29 44.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M-18 55L-13 56L-9 53.5L-4 55\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 55L51 56L55 53.5L60 55\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-18 55L-13 56L-9 53.5L-4 55\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M46 55L51 56L55 53.5L60 55\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M-14 8L-10 7L-6 9\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 8L54 7L58 9\" fill=\"none\" stroke=\"var(--clair, #221e2a)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-14 8L-10 7L-6 9\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><path d=\"M50 8L54 7L58 9\" fill=\"none\" stroke=\"#fff\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".16\"/><circle cx=\"27\" cy=\"18\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"55\" cy=\"38\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"9\" cy=\"30\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"31\" cy=\"58\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"22\" cy=\"36\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"60\" cy=\"20\" r=\"0.8\" fill=\"#fff\" opacity=\".1\"/></svg>"
+    }
+  },
+  {
+    "id": "glace",
+    "type": "terrains",
+    "label": "Glace",
+    "maison": "l’eau prise en glace, assez épaisse pour porter un homme ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "walkable": true,
+    "priority": 2,
+    "swatch": "#a9c4d0",
+    "stops": {
+      "0%": "#c3d9e2",
+      "100%": "#8fb0c0"
+    },
+    "detail": {
+      "tintVar": 0.04
     }
   },
   {

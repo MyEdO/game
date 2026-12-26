@@ -26,6 +26,7 @@ import {
   jeter,
   plan,
   pose,
+  poserUnDecor,
   prendre,
   prendreLaForme,
   repondre,
@@ -54,7 +55,7 @@ const acquis = (c: Combatant) => {
 };
 
 describe('La fenêtre offre les options du texte, et leur prix', () => {
-  it.each<[string, [string, number, number?][], Partial<Combatant>?]>([
+  it.each<[string, [string, number, number?][], Partial<Combatant>?, string?]>([
     ['arme-enchantee', [['qualite', 3]], armee()],
     ['forge-de-chamon', [['qualite', 2]], armee()],
     ['horreurs-noires', [['peur-2', 2, 1], ['peur-3', 4, 1], ['peur-4', 6, 1]]],
@@ -62,14 +63,14 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
     ['transformation-de-kadon', [['autrui', 4, 1], ...['dresse-dompte', 'dresse-garde', 'dresse-guerre', 'dresse-monture', 'dresse-trait'].map((o): [string, number, number] => [o, 4, 1])]],
-    ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
+    ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]], undefined, 'torche-plantee'],
     ['tempete-de-flammes', [['taille', 2]]],
     ['epees-sanguines', [['epee', 2, 5]]],
-    ['croissance-vitale', [['doubler', 2, 1], ['tripler', 4, 1], ['quadrupler', 6, 1]]],
+    ['croissance-vitale', [['doubler', 2, 1], ['tripler', 4, 1], ['quadrupler', 6, 1]], undefined, 'buisson'],
     ['allie-de-wyssan', [['trait', 1]], BETE],
     ['appel-fissurant', [['largeur', 4, 1]]],
-  ])('%s', (id, options, plus) => {
-    verifierLOffre(id, options, plus ? { plus } : {});
+  ])('%s', (id, options, plus, decor) => {
+    verifierLOffre(id, options, { ...(plus ? { plus } : {}), ...(decor ? { decor } : {}) });
   });
 });
 
@@ -250,6 +251,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Flamme fascinante : deux observateurs au foyer, tous devant le grand feu', () => {
     const { banc, qui } = auCombat({ id: 'a', x: 4 }, { id: 'b', x: 5 }, { id: 'c', x: 6 });
+    poserUnDecor(banc, 'feu', 'torche-plantee');
     jeter({ banc, qui }, 'flamme-fascinante', 'a');
     expect(capacite(banc)).toBe(0);
     prendre(banc, 'flamme-fascinante', 'foyer');
@@ -305,17 +307,6 @@ describe('Chaque prise joue la clause', () => {
       return (qui('l').activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'skillMod' ? [o.skill.id] : [])));
     };
     expect([mods(0), mods(2), mods(4), mods(4, false)]).toEqual([[], ['savoir'], ['savoir', 'perception'], ['savoir']]);
-  });
-
-  it('Croissance vitale, triplée : la clause se dit une fois par prise, jamais sans prise', () => {
-    const fois = (...options: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
-      jeter({ banc, qui }, 'croissance-vitale', 'c');
-      prendre(banc, 'croissance-vitale', ...options);
-      valider(banc);
-      return dits(banc).split('la tripler avec deux Rounds').length - 1;
-    };
-    expect([fois(), fois('tripler')]).toEqual([0, 1]);
   });
 
   it('Épées sanguines : une épée, une de plus par prise', () => {

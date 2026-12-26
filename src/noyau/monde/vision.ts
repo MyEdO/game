@@ -45,7 +45,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
 import { memoByRefDeps } from './sceneMemo';
-import type { ActiveEffect } from '../../engine/types';
+import type { ActiveEffect, Combatant, ItemInstance } from '../../engine/types';
 import { effetsAgissants, type EffetSuspendable } from '../../engine/suspension';
 
 /** Un observateur : sa case et son corps (`PointVu`), son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
@@ -242,9 +242,9 @@ export const FLAME_LIFT_M = 1;
 function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefined, mpt: number, cat: Catalogue): { foyer?: LightSource['foyer'] } {
   if (!prop) return {};
   const emettrice = prop.volume.primitives.find((p) => p.emet);
-  const ancre = ancreDuDecor(ent, mpt, cat);
-  const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent) : [0, 0];
-  return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: piedDuDecor(scene, ent, cat) + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
+  const ancre = ancreDuDecor(ent, mpt, cat), { echelle = 1 } = ent;
+  const [x, y] = emettrice ? rotatePropLocal(echelle * emettrice.center.xM / mpt, echelle * emettrice.center.yM / mpt, ent) : [0, 0];
+  return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: piedDuDecor(scene, ent, cat) + (emettrice ? echelle * emettrice.center.hM : FLAME_LIFT_M) } };
 }
 
 /** La hauteur (m) de la flamme de `s` : celle de son foyer, sinon `FLAME_LIFT_M` au-dessus du pied de son porteur. PUR. */
@@ -253,6 +253,15 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
   const pied = { ...s.pos, z: s.z };
   return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
 }
+
+/** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, et ses effets. ISS 12 l.10-28 */
+export const flammesNuesDe = (c: Combatant, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
+  objets: (c.items ?? []).filter((it) => isHeld(c, it) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
+  effets: (c.activeEffects ?? []).filter((e) => e.light?.feu && e.light.radiusM <= max),
+});
+
+/** `c` porte-t-il une flamme nue ? */
+export const porteUneFlamme = (c: Combatant): boolean => Object.values(flammesNuesDe(c)).some((l) => l.length > 0);
 
 /** Source de lumière PORTÉE par un combattant/groupe : le plus grand rayon parmi ses émetteurs, émis depuis
  *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur

@@ -47,7 +47,7 @@ import {
 } from '../engine/seaVoyage';
 import { jouerLOpDeJauge } from '../engine/faitsDeJauge';
 import { currentSeason } from '../engine/travelStages';
-import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
+import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, tonneauxDuBord, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -223,7 +223,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
       if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations), o.vivre.id, source);
-      if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux), source);
+      if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, o.eauTonneaux === 'pleins' ? 'pleins' : joursTires(o.eauTonneaux), source);
       return ajouterDesRations(get, set, joursTires(o.jours) * (shipboardSouls(get()).crew + shipboardSouls(get()).troupe), o.vivre.id, source);
     case 'equipage':
       return changerLEquipage(get, set, coque, variationDEquipage(get(), coque, o, cat), 'role' in o ? o.role?.id : undefined, 'sansSolde' in o ? o.sansSolde : undefined, faceDuPoste, sourceDuLot(ctx), cat);
@@ -428,11 +428,12 @@ export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'ui
   return faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: lot.enc }], cargoTotalEnc(cale), source);
 }
 
-/** Embarque `n` tonneaux d'eau douce, leur fait dit sous `source`. MDG 15 l.155 ; MDG 14 l.242 */
-export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
+/** Embarque `n` tonneaux d'eau douce, ou remplit ceux du bord (`tonneauxDuBord`), leur fait dit sous `source`. MDG 15 l.155 ; MDG 14 l.242 ;
+ *  MDG 02 l.213 */
+export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
   if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eauDouce' })];
-  const litres = n * LITRES_PAR_TONNEAU;
+  const litres = n === 'pleins' ? tonneauxDuBord(vessel) * LITRES_PAR_TONNEAU - vessel.waterLitres : n * LITRES_PAR_TONNEAU;
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   const coque = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque;
   return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', litres, vessel.waterLitres + litres), source)] : [];

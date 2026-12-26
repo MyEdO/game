@@ -122,5 +122,15 @@
       "page": 136,
       "note": "VDM 10 l.465"
     }
+  },
+  {
+    "id": "degrade",
+    "type": "etats-d-objet",
+    "label": "Dégradé",
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 7,
+      "note": "ISS 10 l.35"
+    }
   }
 ]

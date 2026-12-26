@@ -5498,11 +5498,8 @@
                   },
                   "de": "option"
                 },
-                "direction": "auChoix"
-              },
-              {
-                "op": "narrative",
-                "text": "Déplacement d'objet : Si quelqu'un tente de gêner le déplacement de l'objet, effectuez un Test opposé de **Force Mentale/Force**."
+                "direction": "auChoix",
+                "retenuPar": "force"
               }
             ]
           }
@@ -5559,11 +5556,8 @@
                       },
                       "de": "option"
                     },
-                    "direction": "auChoix"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "If anyone attempts to impede the object's movement, make an Opposed Willpower/Strength Test."
+                    "direction": "auChoix",
+                    "retenuPar": "force"
                   }
                 ]
               }
@@ -5586,7 +5580,7 @@
         }
       }
     ],
-    "maison": "Valeur maison : « pas plus grand que vous » borne l'objet à 2 mètres, la taille d'un humain debout (LDB 47 l.400), #6255."
+    "maison": "Valeur maison : « pas plus grand que vous » borne l'objet à 2 mètres, la taille d'un humain debout (LDB 47 l.400), #6255. Le plus fort des adversaires en état d’agir au contact de l’objet tente d’en gêner le déplacement ; perdu ou à égalité, le Test opposé le lui laisse. Valeur maison révisable (LDB 47 l.400)."
   },
   {
     "id": "dome",
@@ -11545,6 +11539,12 @@
       "kind": "rounds",
       "value": {
         "bonusOf": "force-mentale"
+      },
+      "plus": {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "intermediaire"
       }
     },
     "descRef": {
@@ -11580,14 +11580,6 @@
                   "every": 1,
                   "amount": 1
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Purification : Si l'endroit renferme une Influence corruptrice, telle que Dhar, une malepierre ou un objet empreint de Chaos, il va également se consumer et noircir en brûlant."
-              },
-              {
-                "op": "narrative",
-                "text": "Purification : Ce Sort peut être maintenu au delà de la durée du Sort en effectuant un Test de **Focalisation Intermédiaire (+0)** par Rounds consécutifs."
               }
             ]
           }
@@ -11601,6 +11593,84 @@
               {
                 "op": "feuDuDecor",
                 "geste": "allumer"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "tousLes": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          10,
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "feuDuDecor",
+                            "geste": "consumer",
+                            "influence": "mineure"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "tousLes": {
+                      "minimum": 2,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sum": [
+                              10,
+                              {
+                                "times": {
+                                  "of": {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  "factor": -1
+                                }
+                              }
+                            ]
+                          },
+                          "factor": 2
+                        }
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "feuDuDecor",
+                            "geste": "consumer",
+                            "influence": "moderee"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -11621,7 +11691,8 @@
         "page": 137,
         "quote": "Vous concentrez d'intenses flammes pour consumer la corruption dans une zone."
       }
-    ]
+    ],
+    "maison": "Une Influence corruptrice mineure se consume après (10 - Bonus de Force Mentale) Rounds dans les flammes, une modérée après le double, une majeure jamais en un combat. Valeur maison révisable (LDB 48 l.296)."
   },
   {
     "id": "bouf-crane",
@@ -25535,8 +25606,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "la paumes des mains de la Cible deviennent d'un profond violet."
+                "op": "effetDurable",
+                "effet": "paumes-violettes"
               }
             ]
           }
@@ -37060,8 +37131,7 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "instant"
@@ -37087,11 +37157,11 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "navire",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Que d'eau, que d'eau : Nettoyée de toutes ses impuretés, cette eau s'écoule dans les réserves du navire et remplit d'eau tous les tonneaux vides."
+                "op": "provisions",
+                "eauTonneaux": "pleins"
               }
             ]
           }
@@ -37105,7 +37175,8 @@
     "family": "arcane",
     "domainId": {
       "id": "vie"
-    }
+    },
+    "maison": "Les tonneaux du bord sont les plus nombreux qui s’y soient trouvés pleins depuis qu’on y boit. Valeur maison révisable (MDG 02 l.213)."
   },
   {
     "id": "tourbillon",
@@ -39210,8 +39281,21 @@
       "unit": "m"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "decor",
+      "quoi": [
+        "objet"
+      ],
+      "tailleMax": 1,
+      "encMax": {
+        "sum": [
+          {
+            "bonusOf": "force-mentale"
+          },
+          {
+            "sl": true
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -39243,8 +39327,175 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Orbe de Hysh : Vous pouvez soulever, déplacer et pivoter un objet dont l'Encombrement est au maximum égal à votre (Bonus de Force Mentale + DR) à une vitesse égale à votre Bonus de Force Mentale."
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Où porter l’objet ?",
+                  "options": [
+                    {
+                      "id": "nord",
+                      "label": "Vers le Nord",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "N"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "nord-est",
+                      "label": "Vers le Nord-Est",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "NE"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "est",
+                      "label": "Vers l’Est",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "E"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "sud-est",
+                      "label": "Vers le Sud-Est",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "SE"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "sud",
+                      "label": "Vers le Sud",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "S"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "sud-ouest",
+                      "label": "Vers le Sud-Ouest",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "SO"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "ouest",
+                      "label": "Vers l’Ouest",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "O"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "nord-ouest",
+                      "label": "Vers le Nord-Ouest",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "direction": "NO"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
               },
               {
                 "op": "narrative",
@@ -39262,7 +39513,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Un décor sans Encombrement se soulève s’il ne dépasse pas 1 mètre ; l’orbe porte l’objet une fois par Round, sans coûter l’Action. Valeur maison révisable (VDM 04 l.507)."
   },
   {
     "id": "yeux-de-volans",
@@ -41039,7 +41291,7 @@
         },
         {
           "id": "fritter",
-          "label": "Fritter ses pièces",
+          "label": "Fritter une armure pour la gâter",
           "flow": {
             "kind": "effet",
             "effet": {
@@ -41056,10 +41308,28 @@
                       "id": "volumineux"
                     }
                   ]
-                },
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "forger",
+          "label": "Fritter pour un travail de forge",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Réparer du métal : Le frittage peut apporter de l'aide à des Tests de Métier (Forgeron)"
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "metier",
+                    "spec": "forgeron"
+                  },
+                  "bonus": 1,
+                  "durationHours": 1
                 }
               ]
             }
@@ -41075,7 +41345,7 @@
       "id": "metal"
     },
     "family": "arcane",
-    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 05 l.496), #5332.",
+    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 05 l.496), #5332. Le frittage aide les Tests de Métier (Forgeron) de l’heure qui suit, de +1 DR. Valeur maison révisable (VDM 05 l.496).",
     "cibleObjet": {
       "dans": "possessions",
       "matiere": "metal"
@@ -42008,8 +42278,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "decor",
+      "quoi": [
+        "objet"
+      ],
+      "vegetal": true
     },
     "duration": {
       "kind": "instant"
@@ -42029,22 +42302,17 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Croissance vitale : La cible grandit au maximum de sa hauteur naturelle."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "agrandirLeDecor",
+            "facteur": 1
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -42068,27 +42336,41 @@
               }
             },
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "perRound",
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
                     "ops": [
                       {
-                        "op": "loseTurn",
-                        "what": "action",
-                        "cause": "prise"
+                        "op": "perRound",
+                        "ops": [
+                          {
+                            "op": "loseTurn",
+                            "what": "action",
+                            "cause": "prise"
+                          }
+                        ]
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Croissance vitale : la doubler en passant un Round supplémentaire à vous concentrer sur l'incantation de ce Sort et en obtenant +2 DR"
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "agrandirLeDecor",
+                        "facteur": 2
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -42102,27 +42384,41 @@
               }
             },
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "perRound",
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
                     "ops": [
                       {
-                        "op": "loseTurn",
-                        "what": "action",
-                        "cause": "prise"
+                        "op": "perRound",
+                        "ops": [
+                          {
+                            "op": "loseTurn",
+                            "what": "action",
+                            "cause": "prise"
+                          }
+                        ]
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Croissance vitale : la tripler avec deux Rounds de concentration et +4 DR"
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "agrandirLeDecor",
+                        "facteur": 3
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -42136,32 +42432,47 @@
               }
             },
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "perRound",
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
                     "ops": [
                       {
-                        "op": "loseTurn",
-                        "what": "action",
-                        "cause": "prise"
+                        "op": "perRound",
+                        "ops": [
+                          {
+                            "op": "loseTurn",
+                            "what": "action",
+                            "cause": "prise"
+                          }
+                        ]
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Croissance vitale : la quadrupler en passant trois Rounds à vous concentrer et en obtenant +6 DR"
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "agrandirLeDecor",
+                        "facteur": 4
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
         ]
       }
-    ]
+    ],
+    "maison": "La plante grandit de toute sa taille, son pied gardant ses cases. Valeur maison révisable (#6255)."
   },
   {
     "id": "escalier-en-colimacon",
@@ -42714,8 +43025,14 @@
                 "durationDays": 1
               },
               {
-                "op": "narrative",
-                "text": "Geyser : Après que le geyser a jailli, une mare d'eau de source fraîche se forme à sa place."
+                "op": "zone",
+                "shape": "disc",
+                "sol": {
+                  "terrain": {
+                    "id": "eau-peu-profonde"
+                  },
+                  "permanent": true
+                }
               }
             ]
           }
@@ -44365,6 +44682,34 @@
                       {
                         "op": "echecDExposition",
                         "volet": "froid"
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "membres-geles",
+                        "durationHours": 2,
+                        "effects": [
+                          {
+                            "trigger": "onHorloge",
+                            "on": "soi",
+                            "tousLes": {
+                              "minutes": 60
+                            },
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "echecDExposition",
+                                    "volet": "froid",
+                                    "retire": true
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -44406,10 +44751,48 @@
                         {
                           "op": "echecDExposition",
                           "volet": "froid"
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "membres-geles",
+                          "durationHours": 2,
+                          "effects": [
+                            {
+                              "trigger": "onHorloge",
+                              "on": "soi",
+                              "tousLes": {
+                                "minutes": 60
+                              },
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "echecDExposition",
+                                      "volet": "froid",
+                                      "retire": true
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
                   }
+                },
+                "sol": {
+                  "terrain": {
+                    "id": "glace"
+                  },
+                  "sur": {
+                    "id": "eau"
+                  },
+                  "permanent": true,
+                  "apresRounds": 4
                 }
               },
               {
@@ -44427,14 +44810,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Mistral de la stratosphère : L'eau sous forme liquide dans la Zone d'Effet se glace à raison de 3 centimètres d'épaisseur par Round."
-              },
-              {
-                "op": "narrative",
-                "text": "Mistral de la stratosphère : Les cibles récupèrent 10 Points de Caractéristique perdus par heure."
               }
             ]
           }
@@ -44449,7 +44824,7 @@
       "id": "cieux"
     },
     "family": "arcane",
-    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 07 l.402)."
+    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 07 l.402). La glace gagne 3 centimètres par Round au même endroit et porte un homme à 12, au quatrième. Un échec d’Exposition, soit 10 points de Caractéristique, se retire par heure. Valeur maison révisable (VDM 07 l.402-404)."
   },
   {
     "id": "nettoyage-impeccable",
@@ -48028,32 +48403,63 @@
                 "op": "gesteOffert",
                 "sansEcheance": true,
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "ciblesDuSort",
-                    "ops": [
-                      {
-                        "op": "leverLEffetDurable",
-                        "sort": {
-                          "id": "ame-emprisonnee"
+                  "kind": "choix",
+                  "invite": "Où ouvrir le réceptacle ?",
+                  "options": [
+                    {
+                      "id": "pres",
+                      "label": "À côté du corps, dans les formes",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "ame-emprisonnee"
+                              }
+                            },
+                            {
+                              "op": "corruptionExposure",
+                              "level": "moderee"
+                            }
+                          ]
                         }
-                      },
-                      {
-                        "op": "corruptionExposure",
-                        "level": "moderee"
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "id": "loin",
+                      "label": "Loin du corps, ou sans les formes",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "ciblesDuSort",
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "fantome"
+                              },
+                              "count": 1,
+                              "surLaCible": true,
+                              "conduite": "soi"
+                            },
+                            {
+                              "op": "kill"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "op": "narrative",
                 "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir. Vous pouvez communiquer télépathiquement avec l'âme emprisonnée."
-              },
-              {
-                "op": "narrative",
-                "text": "Âme emprisonnée : Si le réceptacle contenant l'âme n'est pas correctement ouvert, ou l'est en étant éloigné du corps, la cible meurt et son âme se transforme en fantôme (**WFJDR**, page 328)."
               },
               {
                 "op": "narrative",
@@ -48071,7 +48477,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 09 l.268)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -49386,7 +49793,8 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "morts": true
     },
     "duration": {
       "kind": "clock",
@@ -49504,14 +49912,122 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Membre flétri : La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours.",
-                  "nombre": {
-                    "bonusOf": "force-mentale"
-                  }
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onDepouille",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 4
+                              },
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 1,
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "main-bras-ampute"
+                                      ],
+                                      "loc": "brasG",
+                                      "passagere": true,
+                                      "durationDays": {
+                                        "bonusOf": "force-mentale"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 2,
+                                  "max": 2,
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "main-bras-ampute"
+                                      ],
+                                      "loc": "brasD",
+                                      "passagere": true,
+                                      "durationDays": {
+                                        "bonusOf": "force-mentale"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 3,
+                                  "max": 3,
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "membre-inferieur-ampute"
+                                      ],
+                                      "loc": "jambeG",
+                                      "passagere": true,
+                                      "durationDays": {
+                                        "bonusOf": "force-mentale"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 4,
+                                  "max": 4,
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "membre-inferieur-ampute"
+                                      ],
+                                      "loc": "jambeD",
+                                      "passagere": true,
+                                      "durationDays": {
+                                        "bonusOf": "force-mentale"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onDepouille",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "membre-fletri"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -49526,7 +50042,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Le Sort garde la dépouille visée, en attente tant qu’elle n’a pas été pillée ; un d4 désigne le membre du premier pilleur. Valeur maison révisable (VDM 09 l.416)."
   },
   {
     "id": "parent-sauvage-de-zandox",
@@ -51275,8 +51792,13 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 feu"
+      "kind": "count",
+      "n": 1,
+      "affects": {
+        "kind": "regarde",
+        "vers": "feu",
+        "feuMaxM": 0.3
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -51299,83 +51821,65 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "calme"
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "intermediaire",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 3
             },
-            "difficulty": "intermediaire",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            {
+              "op": "effetsDeclenches",
+              "effects": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
-                  },
-                  "value": 3
-                },
-                {
-                  "op": "effetsDeclenches",
-                  "effects": [
-                    {
-                      "trigger": "onAttacked",
-                      "on": "soi",
-                      "flow": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "removeCondition",
-                              "id": {
-                                "id": "sonne"
-                              },
-                              "all": true
-                            },
-                            {
-                              "op": "leverLEffetDurable",
-                              "sort": {
-                                "id": "flamme-fascinante"
-                              }
-                            }
-                          ]
+                  "trigger": "onAttacked",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "removeCondition",
+                          "id": {
+                            "id": "sonne"
+                          },
+                          "all": true
+                        },
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "flamme-fascinante"
+                          }
                         }
-                      }
+                      ]
                     }
-                  ]
+                  }
                 }
               ]
             }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Flamme fascinante : Ciblez un feu dont la source n'est pas plus grande que celle d'une torche"
-              }
-            ]
-          }
+          ]
         }
-      ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -51395,7 +51899,12 @@
             "sort": {
               "target": {
                 "kind": "count",
-                "n": 2
+                "n": 2,
+                "affects": {
+                  "kind": "regarde",
+                  "vers": "feu",
+                  "feuMaxM": 1
+                }
               }
             }
           },
@@ -51406,14 +51915,18 @@
             "sort": {
               "target": {
                 "kind": "count",
-                "n": 100
+                "n": 100,
+                "affects": {
+                  "kind": "regarde",
+                  "vers": "feu"
+                }
               }
             }
           }
         ]
       }
     ],
-    "maison": "Le lanceur désigne les observateurs que le livre tire au hasard. « Tous ceux qui l’observent » s’écrit 100 cibles, plus que n’en tient une scène. Valeurs révisables, #7548."
+    "maison": "Le lanceur désigne les observateurs que le livre tire au hasard. « Tous ceux qui l’observent » s’écrit 100 cibles, plus que n’en tient une scène. Valeurs révisables, #7548. La taille d’un feu se lit à la largeur de sa flamme : 30 centimètres au plus pour une torche, 1 mètre pour un brasier ou un feu de camp. Valeurs maison révisables (#6255)."
   },
   {
     "id": "flamme-inextinguible",
@@ -51477,15 +51990,8 @@
                 {
                   "op": "feuDuDecor",
                   "geste": "allumer",
-                  "max": 10
-                },
-                {
-                  "op": "narrative",
-                  "text": "Flamme inextinguible : Vous rendez inextinguible un feu normal."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Flamme inextinguible : Tant que le Sort dure, le feu ne consume pas de combustible."
+                  "max": 10,
+                  "inextinguible": true
                 }
               ]
             }
@@ -51503,7 +52009,8 @@
                 {
                   "op": "feuDuDecor",
                   "geste": "eteindre",
-                  "max": 10
+                  "max": 10,
+                  "inextinguible": true
                 }
               ]
             }
@@ -51577,7 +52084,7 @@
         ]
       }
     ],
-    "maison": "Un mois compte 33 jours, la longueur de dix des douze mois du calendrier impérial. Valeur maison révisable, #7548. La taille d’un feu de camp se lit à sa lumière, 10 mètres au plus (`feu-camp`). Valeur maison révisable (#6255)."
+    "maison": "Un mois compte 33 jours, la longueur de dix des douze mois du calendrier impérial. Valeur maison révisable, #7548. La taille d’un feu de camp se lit à sa lumière, 10 mètres au plus (`feu-camp`). Valeur maison révisable (#6255). Le Sort échu, le feu redevient ordinaire : il n’a rien consumé."
   },
   {
     "id": "la-forge-de-tarnus",
@@ -66902,6 +67409,13 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "objetPerdu",
+                    "tirage": "vise",
+                    "enEtat": {
+                      "id": "degrade"
+                    }
+                  },
+                  {
                     "op": "rollTable",
                     "die": {
                       "n": 1,
@@ -66923,8 +67437,10 @@
                         "max": 3,
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme. Si l'objet est à nouveau sujet à ce Sort, il fonctionnera, mais à la fin de cette durée, l'objet sera détruit."
+                            "op": "poserLEtatDeLObjet",
+                            "etat": {
+                              "id": "degrade"
+                            }
                           }
                         ]
                       },
@@ -75043,7 +75559,8 @@
               "ops": [
                 {
                   "op": "allegeance",
-                  "conduite": "lanceur"
+                  "conduite": "lanceur",
+                  "portage": true
                 },
                 {
                   "op": "restriction",
@@ -75052,10 +75569,6 @@
                       "all"
                     ]
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "save for carrying anything you wish as you travel."
                 }
               ]
             }
@@ -75071,7 +75584,8 @@
       "book": "archives-de-l-empire-3",
       "page": 47,
       "note": "ADE3 34 l.21"
-    }
+    },
+    "maison": "Valeur maison révisable (ADE3 34 l.29) : au sortir de la rencontre, la bête suit le groupe avec son lanceur jusqu’à l’arrivée du prochain trajet. Elle porte son Contenu, ou l’Encombrement que donnent sa Force et son Endurance si le livre ne lui en donne pas, et ne se monte pas. À l’arrivée, ses objets reviennent au lanceur et son vrac passe à un autre porteur du groupe ; sans autre porteur, elle reste tant qu’elle tient du vrac."
   },
   {
     "id": "topez-la",
@@ -80255,6 +80769,35 @@
               }
             },
             {
+              "id": "pie-grieche-grande",
+              "label": "La Pie-grièche d’Unterdell : qu’elle épie partout, au prix de beaucoup de sang",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "indice",
+                      "nombre": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "id": "bruck",
               "label": "Brück la Babillarde : qu’elle parle aux eaux, au prix d’une pistole d’argent",
               "quand": {
@@ -80298,6 +80841,50 @@
               }
             },
             {
+              "id": "bruck-grande",
+              "label": "Brück la Babillarde : qu’elle interroge toutes les eaux, au prix d’une couronne d’or",
+              "quand": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "terrain",
+                    "who": "caster",
+                    "est": [
+                      "eau"
+                    ]
+                  },
+                  {
+                    "kind": "milieu",
+                    "est": [
+                      "mer",
+                      "lac",
+                      "riviere"
+                    ]
+                  }
+                ]
+              },
+              "prix": {
+                "montant": {
+                  "brass": 240
+                },
+                "payeur": "heros"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "indice",
+                      "nombre": 2
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "id": "morock",
               "label": "Morock le Preneur d’Os : qu’il interroge les morts alentour",
               "quand": {
@@ -80331,23 +80918,52 @@
               }
             },
             {
+              "id": "morock-grande",
+              "label": "Morock le Preneur d’Os : qu’il interroge les morts au loin, au prix d’une part de votre âme",
+              "quand": {
+                "kind": "milieu",
+                "est": [
+                  "cimetiere",
+                  "ruines"
+                ]
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "corruptionExposure",
+                      "level": "mineure"
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "mort",
+                      "radiusMeters": {
+                        "times": {
+                          "of": {
+                            "charOf": "force-mentale"
+                          },
+                          "factor": 2
+                        }
+                      },
+                      "nombre": 12,
+                      "champs": [
+                        "cause",
+                        "date",
+                        "espece"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "id": "aucun",
               "label": "N’en appeler aucun"
             }
           ]
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "for more formidable tasks a greater boon is always required"
-              }
-            ]
-          }
         }
       ]
     },
@@ -80356,7 +80972,7 @@
       "page": 123,
       "note": "RM 48 l.187"
     },
-    "maison": "Valeur maison : la tâche et l’offrande de chaque esprit, que le livre laisse au meneur (RM 48 l.199), #6255."
+    "maison": "Valeur maison : la tâche et l’offrande de chaque esprit, plus lourde pour une grande tâche, que le livre laisse au meneur (RM 48 l.199), #6255."
   },
   {
     "id": "bannissement-de-bol",

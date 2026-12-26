@@ -9,7 +9,7 @@ import { gestesDesEffets } from '../engine/gesteOffert';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
-import { applyOps } from '../engine/ops';
+import { applyOps, skillDRBonusLines } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
@@ -25,9 +25,9 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { castCommitZone, leverLeSort, menerLeCouple } from './combatFlow';
-import { heightAt, structureIsDown, type WallSeg } from './monde/scene';
+import { heightAt, structureIsDown, tileAt, type WallSeg } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
-import { jouerLeGeste } from './sortJoue.testkit';
+import { jouerLeGeste, passerLeRound } from './sortJoue.testkit';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
@@ -235,6 +235,9 @@ describe('Chamon, le Domaine du Métal', () => {
       return lancer(combat, 'reparer-du-metal', { cible: 'c', choix }).qui('c').items!;
     };
     expect(degatsSubis(sur('reparer')[0])).toBe(0);
+    const forge = (c: Combat) => skillDRBonusLines(c.qui('l'), { id: 'metier', spec: 'forgeron' }, {}, CAT).reduce((n, l) => n + l.dr, 0);
+    const aide = lancer(auCombat(E('c', 3, equipe([objet('plastron')]))), 'reparer-du-metal', { cible: 'c', choix: 'forger' });
+    expect([forge(aide), forge(auCombat())]).toEqual([1, 0]);
     expect(sur('fritter').map((i) => (['peu-fiable', 'volumineux'] as const).map((q) => hasQuality(i, q, CAT)))).toEqual([[true, true], [false, false]]);
   });
 });
@@ -315,5 +318,10 @@ describe('Ghyran, le Domaine de la Vie', () => {
   it('Geyser : l’eau de source est là pour la journée (VDM 06 l.427)', () => {
     const c = lancer(auCombat(E('c', 4)), 'geyser', { en: { x: 4, y: 4 } });
     expect(JSON.stringify(c.qui('l').activeEffects ?? [])).toContain('"eauAssuree":true');
+    const mare = () => { const s = c.banc.getState().scene!; return [tileAt(s, 4, 4), tileAt(s, 9, 4)]; };
+    const terre = mare()[1];
+    expect(mare()).toEqual(['eau-peu-profonde', terre]);
+    passerLeRound(c);
+    expect(mare()).toEqual(['eau-peu-profonde', terre]);
   });
 });

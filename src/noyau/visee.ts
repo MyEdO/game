@@ -16,6 +16,7 @@ import type { BattleState } from './etat';
 import { inBattleId } from './monde/combatants';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
+import { decorVise } from './monde/decorVise';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -70,6 +71,6 @@ export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant): 
  *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
  *  (`undefined`) sinon. VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
-  offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id); return c && !c.dead && !c.exitReason ? [c] : []; })
+  offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
     : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
       .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];

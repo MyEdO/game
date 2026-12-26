@@ -755,12 +755,12 @@ export interface GroupeDePoses {
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
 async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, sousUnToit: (p: { x: number; y: number }) => boolean) {
   const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'luminaire' | 'abrite' | 'poses'>>>();
-  for (const { prop, ancre, piedM, cap, biaisDeg, luminaire } of posesDuMonde) {
+  for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const etat = { luminaire: luminaire === true, abrite: sousUnToit(ancre) }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
-    poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
+    poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
   const chargeur = new GLTFLoader();
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();

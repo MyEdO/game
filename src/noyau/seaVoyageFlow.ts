@@ -219,7 +219,7 @@ import {
   facteursDuConstat,
   jaugeDuMoral,
 } from '../engine/crewMorale';
-import { mangerLaCale, noterLeRepas } from '../engine/provisions';
+import { boireLEauDuBord, mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
@@ -1753,7 +1753,7 @@ function acheverLeVoyageRapide(get: Get, set: Set): void {
   const patch: Partial<CampaignVessel> = { lastVoyageMilles: plan.km };
   if (vessel?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
-    patch.waterLitres = Math.max(0, vessel.waterLitres - souls * dailyWaterLitres('mediane', get().catalogue) * fast.days);
+    Object.assign(patch, boireLEauDuBord({ ...vessel, waterLitres: vessel.waterLitres }, souls * dailyWaterLitres('mediane', get().catalogue) * fast.days));
   }
   if (vessel) set({ vessel: { ...vessel, ...patch } });
   const minutes = fast.days * MINUTES_PER_DAY;
@@ -2306,8 +2306,8 @@ function passerLaNuitEnMer(get: Get, set: Set): void {
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
     const need = souls * dailyWaterLitres(meteoDuJour(sea).weather.temperature, get().catalogue);
-    const left = Math.max(0, vessel0.waterLitres - need);
-    set({ vessel: { ...vessel0, waterLitres: left } });
+    const bord = boireLEauDuBord({ ...vessel0, waterLitres: vessel0.waterLitres }, need), left = bord.waterLitres;
+    set({ vessel: { ...vessel0, ...bord } });
     const coque = navireVise(get())?.coque;
     if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);
   }

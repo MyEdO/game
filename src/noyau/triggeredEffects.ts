@@ -144,6 +144,7 @@ import {
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
+import { lancerDe } from '../engine/dispel';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { invocationsEnScene } from './summonFlow';
@@ -220,7 +221,7 @@ export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TriggerSource[] {
-  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor);
+  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
@@ -257,7 +258,7 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  out.push(...sourcesDesEffetsActifs(actor));
+  out.push(...sourcesDesEffetsActifs(actor, cat));
   // DPG 34 l.277, l.331, l.355
   for (const [i, m] of passiveMods(actor, cat).entries()) {
     const effects = effetsDuPassif(m);
@@ -268,10 +269,18 @@ export function effectSourcesOf(
   return out;
 }
 
-/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, leur provenance tamponnée à la pose.
- *  LRCC 23 l.245 ; CRB 065 l.56 */
-export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
+/** Un effet de période `tousLes` joue-t-il au terme de `rounds` Rounds depuis la pose de ce qui le porte ? Sans période en Rounds, toujours.
+ *  LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103 */
+const aSaPeriode = (tousLes: TriggeredEffect['tousLes'], rounds: number | undefined, porteur: Combatant, cat: Catalogue): boolean =>
+  tousLes == null || estPeriodeDHorloge(tousLes) || (!!rounds && rounds % Math.max(1, valeurSansTirage(tousLes, porteur, cat)) === 0);
+
+/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, à leur période (`aSaPeriode`), leur
+ *  provenance tamponnée à la pose. LRCC 23 l.245 ; CRB 065 l.56 */
+export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): TriggerSource[] =>
+  (actor.activeEffects ?? []).flatMap((e, i) => {
+    const effects = effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? (e.effects ?? []).filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
+    return effects.length ? [{ effects: structuredClone(effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
+  });
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
@@ -382,8 +391,8 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: 
 
 /** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
  *  LDB 46 l.119, l.160 */
-export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId'> => ({
-  ...ctxDeLaDuree(duration),
+export const sortDeLEffet = ({ duration, spell, sourceSpellId, casesDeZone }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId' | 'casesDeZone'> => ({
+  ...ctxDeLaDuree(duration), ...(casesDeZone ? { casesDeZone } : {}),
   ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
 });
 
@@ -1073,6 +1082,15 @@ export function jouerLIssueDuTest(
 export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
 
+/** ÉMETTEUR UNIQUE d'`onDepouille` : `pilleur` vient de prendre sur le `corps` d'un mort, au nom du lanceur du Sort qui le garde.
+ *  VDM 09 l.416 */
+export function jouerLaDepouille(get: Get, set: SetFn, corps: Combatant, pilleur: Combatant): EntreeDuJournal[] {
+  const garde = corps.dead && corps.activeEffects?.find((e) => e.effects?.some((x) => x.trigger === 'onDepouille'));
+  if (!garde) return [];
+  const lancer = lancerDe(garde), lanceur = lancer && porteurParId(get(), lancer.casterId);
+  return entreesDe(get, set, () => fireTriggers(get, corps, 'onDepouille', { set, victim: pilleur, ...(lanceur ? { lanceur } : {}) }));
+}
+
 /** ÉMETTEUR UNIQUE du trigger `onBoisson` : `buveur` boit de l'alcool, avant le Test que ce verre lui demande. DPG 21 l.127 */
 export const fireBoisson = (get: Get, buveur: Combatant): EntreeDuJournal[] => fireTriggers(get, buveur, 'onBoisson', {});
 
@@ -1134,7 +1152,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const joues = (natifs <= 0 ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects)
       .filter(({ flow }) => blessent > 0 || !flowPorteUneOp(flow, (op) => op.op === 'wounds'));
     // CRB 042 l.73, l.103
-    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
+    const aSonRound = joues.filter(({ tousLes }) => aSaPeriode(tousLes, cond.roundsDepuisLaPose, actor, cat));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));

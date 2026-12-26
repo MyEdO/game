@@ -1308,7 +1308,7 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
 
   it('une action s’ajoute sous le premier identifiant libre, s’écrit champ par champ, se renomme par son geste dédié sous un identifiant libre seulement ; la dernière retirée, l’utilisable part', () => {
     const pose = poser('brasero');
-    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['biaisDeg', 'verrous', 'usable']);
+    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['biaisDeg', 'echelle', 'verrous', 'usable']);
     expect(decor(jouer(pose, valeur(pose, ['biaisDeg'], 20))).biaisDeg, 'le biais au-delà du cap s’écrit').toBe(20);
     expect(refusDeLaValeur(pose, valeur(pose, ['biaisDeg'], 45)), 'un demi-cran se dit par le cap').not.toBeNull();
     expect(choixDuDecor(pose, ['usable']), 'l’utilisable absent se pose avec sa première action').toEqual([{ actions: [fouille('fouiller')] }]);

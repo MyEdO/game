@@ -1,7 +1,7 @@
 /** Un décor ou une porte de la scène que vise un Sort : son corps parmi les cibles, et la place où il se pose. LDB 47 l.267, l.392 ; VDM 08 l.403 */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { emprisePlanTournee, empriseLocaleM } from '../../data/schemas/props.types';
+import { emprisePlanTournee, empriseLocaleM, type PropData } from '../../data/schemas/props.types';
 import { inanimateCombatant } from '../../engine/inanimate';
 import type { Combatant } from '../../engine/types';
 import { entiteFootTiles } from './footprint';
@@ -12,7 +12,7 @@ import { espaceDeLaScene } from './espaceDeLaScene';
 import { apparenceDArete } from './facades';
 import type { PorteDuBati } from './bati/portesDuBati';
 import {
-  isWalkable, porteBatieOuverte, porteEnJeu, structureIsDown, verrousDe, verrousDeLArete, wallIsOpen, type PorteurDeVerrous, type Scene, type SceneEntity, type WallSeg,
+  isWalkable, leFeuBrule, porteBatieOuverte, porteEnJeu, structureIsDown, verrousDe, verrousDeLArete, wallIsOpen, type PorteurDeVerrous, type Scene, type SceneEntity, type WallSeg,
 } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { idDeLaStructure } from '../../engine/structures';
@@ -76,11 +76,25 @@ export function decorTientEn(scene: Scene, id: string, to: Pt, cat: Catalogue): 
   return casesDuDecor(scene, { ...ent, pos: { x: to.x, y: to.y }, z: to.z ?? ent.z }, cat).every((p) => isWalkable(sansLui, p.x, p.y, p.z ?? 0, undefined, cat));
 }
 
+/** Le type du décor `e`, quand c'est un feu nu qui brûle dans `scene`. */
+export function propEnFeu(scene: Pick<Scene, 'flags'>, e: SceneEntity, cat: Catalogue): PropData | undefined {
+  const prop = e.kind === 'prop' ? entreeDe('props', e.decor?.id, cat) : undefined;
+  return prop?.light?.feu && leFeuBrule(scene, e.id) ? prop : undefined;
+}
+
+/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.413-415 */
+export function largeurDeLaFlammeM(e: SceneEntity, cat: Catalogue): number {
+  const flamme = entreeDe('props', e.decor?.id, cat)?.volume.primitives.find((p) => p.emet);
+  if (!flamme) return 0;
+  const { x0, x1, y0, y1 } = empriseLocaleM(flamme);
+  return Math.max(x1 - x0, y1 - y0) * (e.echelle ?? 1);
+}
+
 /** La plus grande dimension du décor `id`, en mètres ; 0 sans corps. CRB 070 l.537 */
 export function plusGrandeDimensionM(scene: Pick<Scene, 'entities'>, id: string, cat: Catalogue): number {
   const ent = decorDeLaScene(scene, id), prop = ent && entreeDe('props', ent.decor?.id, cat);
   const plan = prop && emprisePlanTournee(prop, ent, () => true);
   if (!plan) return 0;
   const hauteurs = prop.volume.primitives.map(empriseLocaleM);
-  return Math.max(plan.x1 - plan.x0, plan.y1 - plan.y0, Math.max(...hauteurs.map((h) => h.haut)) - Math.min(...hauteurs.map((h) => h.bas)));
+  return Math.max(plan.x1 - plan.x0, plan.y1 - plan.y0, Math.max(...hauteurs.map((h) => h.haut)) - Math.min(...hauteurs.map((h) => h.bas))) * (ent?.echelle ?? 1);
 }

@@ -242,6 +242,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'tempsSuspendu': return { op: 'tempsSuspendu' };
     case 'revele': return { op: 'revele' };
     case 'feuDuDecor': return { op: 'feuDuDecor', geste: 'allumer' };
+    case 'agrandirLeDecor': return { op: 'agrandirLeDecor', facteur: 2 };
     case 'porteDuDecor': return { op: 'porteDuDecor', geste: 'deverrouiller' };
     case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
     case 'deplacerLaZone': return { op: 'deplacerLaZone' };

@@ -97,6 +97,8 @@ export interface SceneEntity {
   facing?: Dir8;
   /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
   biaisDeg?: number;
+  /** DÉCOR : combien de fois la taille de son type il prend ; absent = 1. VDM 06 l.347 */
+  echelle?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
@@ -332,10 +334,11 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. VDM 04 l.262, l.329 */
+ *  zone de cet id ; absente, il reste. `sur` : le seul terrain que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;
+  sur?: Terrain;
   hauteurM?: number;
   zone?: string;
 }
@@ -615,7 +618,7 @@ export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'lay
     if (!siennes.length) return couche;
     const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
     for (const { i, p } of siennes) {
-      if (p.terrain !== undefined) tiles[i] = p.terrain;
+      if (p.terrain !== undefined && (p.sur === undefined || p.sur === tiles[i])) tiles[i] = p.terrain;
       height[i] += p.hauteurM ?? 0;
     }
     return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
@@ -929,6 +932,9 @@ export function doorIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   const f = scene.flags?.[doorKey(seg.x, seg.y, seg.side, seg.z ?? 0)];
   return f !== undefined ? f : !seg.closed;
 }
+
+/** Le drapeau de campagne d'un déclencheur de scène déjà joué. */
+export const cleDuDeclencheur = (id: string): string => `__trigger_${id}`;
 
 /** Clé de flag d'état d'un feu du décor (`scene.flags`) : `true` = allumé, `false` = éteint, absent = allumé. */
 const feuKey = (id: string): string => `__feu_${id}`;
