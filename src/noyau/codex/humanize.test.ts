@@ -295,7 +295,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
     expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit −10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
-    expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
+    expect(dit({ op: 'testDAgir', tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }, { skill: { id: 'calme' }, difficulty: 'difficile' }], echec: [{ op: 'loseTurn', what: 'action' }] })).toBe('doit réussir à chaque Tour un Test (Endurance Intermédiaire (+0) ou Calme Difficile (−20)), sinon perd son Action');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
   });
 
@@ -348,9 +348,11 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true })).toBe('laisse l’auteur user de langue comme d’une Compétence de base face à lui');
     expect(dit({ op: 'objetPerdu', tirage: 'auChoix', aLaTire: true })).toBe('se fait voler un objet de ses poches, au choix du lanceur, qui le reçoit');
     expect(dit({ op: 'teleport', meters: 6, depuisLeLanceur: true })).toBe("se téléporte jusqu'à 6 m du lanceur");
-    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts de toute attaque subie ; un coup à 0 Dégât ne blesse pas');
-    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: 'distanceOuSort' })).toBe('réduit de 2 les Dégâts des attaques à distance et des Sorts subis ; un coup à 0 Dégât ne blesse pas');
-    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, typeDeDegats: { id: 'feu' } })).toBe('réduit de 4 les Dégâts subis de ce Type : feu');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts subis de toute attaque ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: { provenance: 'distanceOuSort' } })).toBe('réduit de 2 les Dégâts subis (des attaques à distance et des Sorts) ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, contre: { types: ['feu'] } })).toBe('réduit de 4 les Dégâts subis (feu)');
+    expect(dit({ op: 'mitigateIncoming', mode: 'sauvegarde', trait: { id: 'protection', value: 9 }, contre: { types: ['feu'], magique: true } })).toBe('gagne protection (9+) (feu ; magiques)');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: { bonusOf: 'force-mentale' }, contre: { magique: false, provenance: 'coup' }, test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, renvoi: true })).toBe('réduit du Bonus de Force Mentale les Dégâts subis (non magiques ; d’un coup ou d’un tir), au prix d’un Test (Calme Intermédiaire (+0)) ; un coup réduit à 0 Dégât est renvoyé');
     expect(dit({ op: 'mitigateIncoming', mode: 'plafond', blessures: 10 })).toBe('ne perd jamais plus de 10 Blessures à la fois');
     expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : en-flammes');
     expect(dit({ op: 'weatherWard', volet: 'chaleur' })).toBe('est immunisé à la chaleur');

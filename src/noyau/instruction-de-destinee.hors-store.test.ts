@@ -326,7 +326,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       expect(partie.etat().battle?.over).toBe('defaite');
       expect(fenetreDuJeu(partie.etat())?.cle).toBe('repli');
       expect(partie.envoyer({ type: 'fenetreFermer', args: ['repli'] }).issue).toBe('appliquee');
-      expect(partie.etat().party[0].dead).toBe(false);
+      expect(partie.etat().party[0].dead).toBeFalsy();
       expect(partie.etat().party[0].deces).toBeUndefined();
       expect(partie.etat().dossiersDeDestinee).toEqual({});
       expect(partie.etat().succession.droits).toEqual([]);

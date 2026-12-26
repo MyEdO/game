@@ -60,6 +60,8 @@ import {
   lieuEnVue,
   type EngagementDeLOffre,
   type IntrigueEnVue,
+  etatsPosesDuLieu,
+  formatImperial,
   ficheDuPorteur,
   refLabelSousCatalogue,
 } from '../../src/noyau/index';
@@ -201,12 +203,13 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 
 const enPlus = (n: number, suite: string): string[] => (n > 0 ? [`+${n} ${suite}`] : []);
 
-/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, hauteur de vol, États, Critiques de coque. */
+/** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, ce qui le cache, hauteur de vol, États, Critiques de coque. */
 export function ligneDeCombattant(c: CombattantProjete): string {
   const parts = [`${c.id} ${c.nom}`, c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
+  if (c.inapercu) parts.push(t(`ecran.inapercu.${c.inapercu}`));
   if (c.altitude) parts.push(t('ecran.enVol', { altitude: c.altitude }));
   if (c.etats.length) parts.push(`[${c.etats.map((e) => etatEcrit(e.id, e.valeur)).join(', ')}]`);
   if (c.critiques.length) parts.push(`critiques : ${c.critiques.join(', ')}`);
@@ -316,7 +319,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
-      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${sources}`;
+      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
@@ -385,11 +388,13 @@ function lignesDuSite(v: SiteEnVue): string[] {
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }
 
+/** Ce qu'il faut de l'état pour lire le journal du siège local. */
+type EtatDuJournal = Parameters<typeof texteAuJournal>[1];
 /** L'entrée que porte une ligne de journal. */
 const entreeDeLaLigne = (l: LigneNumerotee): EntreeDuJournal => (l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
 
 /** Le texte d'une ligne de journal pour le siège local de `s` ; `null` pour une entrée muette. */
-const texteDe = (s: Pick<Jeu, 'net'>, l: LigneNumerotee): string | null => texteAuJournal(entreeDeLaLigne(l), s);
+const texteDe = (s: EtatDuJournal, l: LigneNumerotee): string | null => texteAuJournal(entreeDeLaLigne(l), s);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -409,7 +414,7 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
 
 /** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`, chaque tirage
  *  d'une entrée à sa ligne (`detailDeLEntree`). */
-export function rendreLeJournal(s: Pick<Jeu, 'net'>, journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
+export function rendreLeJournal(s: EtatDuJournal, journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
   const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
     .flatMap((l) => {
       const redige = texteDe(s, l);
@@ -441,7 +446,7 @@ export function rendreLeJournal(s: Pick<Jeu, 'net'>, journal: readonly LigneNume
 
 /** Les lignes de journal d'un geste, condensées : les détails (`detail`) tombent, une suite de lignes différées d'un
  *  même acteur (un tour de l'IA) tient en une ligne. */
-function condenser(s: Pick<Jeu, 'net'>, lignes: readonly LigneNumerotee[]): { n: number; texte: string }[] {
+function condenser(s: EtatDuJournal, lignes: readonly LigneNumerotee[]): { n: number; texte: string }[] {
   const sortie: { n: number; texte: string; acteur?: string; plus: number }[] = [];
   for (const l of lignes) {
     if (l.ligne.de === 'combat' && l.ligne.evenement.kind === 'detail') continue;
@@ -457,7 +462,7 @@ function condenser(s: Pick<Jeu, 'net'>, lignes: readonly LigneNumerotee[]): { n:
 
 /** La réponse à `jouer` (`BORNES.lignes.jouer`) : l'issue de la suite, son journal condensé dans la place que l'issue et
  *  la vue laissent, au plus `BORNES.journalEnReponse` lignes, et la suite, puis la vue d'après. */
-export function rendreLaSuite(s: Pick<Jeu, 'net'>, issue: readonly string[], lignes: readonly LigneNumerotee[], vue: readonly string[]): string[] {
+export function rendreLaSuite(s: EtatDuJournal, issue: readonly string[], lignes: readonly LigneNumerotee[], vue: readonly string[]): string[] {
   const sortie = [...issue];
   const condensees = condenser(s, lignes);
   // Une entrée à saut de ligne compte plusieurs lignes ; la suite du journal en prend une.
@@ -625,6 +630,10 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
+/** Les états posés au lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
+const lignesDesEtatsPoses = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
+  etatsPosesDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `État de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
+
 /** L'accueil que chaque établissement du lieu `lieu` réserve aux héros du groupe selon leur Statut (`visiteursEnVue`). */
 const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
   placeServices(lieu, undefined, catalogueDu(etat)).flatMap((svc) => (lieu.services ?? []).filter((sv) => sv.id === svc.id).flatMap((sv) => visiteursEnVue(etat, sv)).map((v) => `Accueil · ${svc.label} · ${v.nom} (${v.id}) : ${v.traits.join(' · ')} · ${detailDeLAccueil(v)}`));
@@ -632,17 +641,19 @@ const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][n
 /** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe, l'accueil de ses établissements et les trajets qui en
  *  partent, et les entités connues hors combat, par page (`depuis`). */
 export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?: number): string[] {
+  const presences = p.presences.map((c) => `présence révélée · ${c.nom} · ${pos([c.pos.x, c.pos.y, c.pos.z])}`);
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
       ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.kind} · ${h.label}`)]
       : ['aucune scène'];
+    tete.push(...presences);
     const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);
     const suiteDeLaCarte = (k: number) => appelEcrit('lire', { quoi: 'carte', depuis: k });
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDesEtatsPoses(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
@@ -657,7 +668,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
     return borner([...tete, ...elements, ...suite], 'carte');
   }
   const { combattants, suite } = pageDeLaCarte(etat, depuis);
-  return borner([...combattants.map((c) => `${c.id === p.combat!.actif?.id ? '> ' : '  '}${ligneDeCombattant(c)}`), ...suite], 'carte');
+  return borner([...combattants.map((c) => `${c.id === p.combat!.actif?.id ? '> ' : '  '}${ligneDeCombattant(c)}`), ...presences, ...suite], 'carte');
 }
 
 /** L'intrigue d'un objectif au carnet. MyEdO/game#7489 */

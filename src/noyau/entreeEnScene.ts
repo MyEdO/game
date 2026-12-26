@@ -5,7 +5,8 @@ import { rectJouable, startOf, type Scene } from './monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
-import { poserCapDuGroupe } from './monde/combatants';
+import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
+import { emettreLeDeplacement } from './combatPlacement';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
@@ -18,9 +19,11 @@ import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
+import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
+import { sceneApresLeCombat } from './monde/zones';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
@@ -150,7 +153,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
     // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
-    const leaving = partyFlow.releaseHeroSeats(get().scene);
+    const poserLesInvocations = emmenerLesInvocations(get, set);
+    const quittee = get().scene;
+    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
     const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
@@ -178,7 +183,10 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
     }));
+    poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
+    const meneur = meneurDuMonde(get());
+    if (meneur) emettreLeDeplacement(get, set, meneur);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);

@@ -21,12 +21,12 @@ import {
   CAT,
   compte,
   cote,
-  dits,
   IA,
   incanter,
   jeter,
   plan,
   pose,
+  poserUnDecor,
   prendre,
   prendreLaForme,
   repondre,
@@ -55,22 +55,21 @@ const acquis = (c: Combatant) => {
 };
 
 describe('La fenêtre offre les options du texte, et leur prix', () => {
-  it.each<[string, [string, number, number?][], Partial<Combatant>?]>([
+  it.each<[string, [string, number, number?][], Partial<Combatant>?, string?]>([
     ['arme-enchantee', [['qualite', 3]], armee()],
     ['forge-de-chamon', [['qualite', 2]], armee()],
     ['amarante', [['niveau', 2]]],
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
     ['transformation-de-kadon', [['autrui', 4, 1], ...['dresse-dompte', 'dresse-garde', 'dresse-guerre', 'dresse-monture', 'dresse-trait'].map((o): [string, number, number] => [o, 4, 1])]],
-    ['flamme-inextinguible', [['jours', 2, 1], ['semaines', 4, 1], ['mois', 6, 1]]],
-    ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
+    ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]], undefined, 'torche-plantee'],
     ['tempete-de-flammes', [['taille', 2]]],
     ['epees-sanguines', [['epee', 2, 5]]],
-    ['croissance-vitale', [['doubler', 2, 1], ['tripler', 4, 1], ['quadrupler', 6, 1]]],
+    ['croissance-vitale', [['doubler', 2, 1], ['tripler', 4, 1], ['quadrupler', 6, 1]], undefined, 'buisson'],
     ['allie-de-wyssan', [['trait', 1]], BETE],
     ['appel-fissurant', [['largeur', 4, 1]]],
-  ])('%s', (id, options, plus) => {
-    verifierLOffre(id, options, plus ? { plus } : {});
+  ])('%s', (id, options, plus, decor) => {
+    verifierLOffre(id, options, { ...(plus ? { plus } : {}), ...(decor ? { decor } : {}) });
   });
 });
 
@@ -99,7 +98,7 @@ describe('Chaque prise joue la clause', () => {
       expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
       prendre(banc, 'la-voie-de-paranoth', ...prises);
       valider(banc);
-      return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), dits(banc).includes('sans laisser de trace')];
+      return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), qui('l').activeEffects?.some((e) => e.effectId === 'sans-trace') ?? false];
     };
     const marcheur = { talents: [{ talentId: 'bon-marcheur', spec: 'regions-boisees', times: 1 }] } as Partial<Combatant>;
     expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
@@ -245,6 +244,7 @@ describe('Chaque prise joue la clause', () => {
     const { qui } = auCombat();
     const duree = (...o: string[]) => effectiveSpellOf({ spellId: 'flamme-inextinguible', optionsDeSurincantation: o.map((x) => `spells:flamme-inextinguible:${x}` as const) }, qui('l'), CAT)!.duration;
     const bfm = { bonusOf: 'force-mentale' };
+    expect(sort('flamme-inextinguible').surincantation![0]!.options!.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
     expect([duree(), duree('jours'), duree('semaines'), duree('mois')]).toEqual([
       { kind: 'clock', value: bfm, unit: 'hours' }, { kind: 'clock', value: bfm, unit: 'days' },
       { kind: 'clock', value: { times: { of: bfm, factor: 8 } }, unit: 'days' }, { kind: 'clock', value: { times: { of: bfm, factor: 33 } }, unit: 'days' },
@@ -253,6 +253,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Flamme fascinante : deux observateurs au foyer, tous devant le grand feu', () => {
     const { banc, qui } = auCombat({ id: 'a', x: 4 }, { id: 'b', x: 5 }, { id: 'c', x: 6 });
+    poserUnDecor(banc, 'feu', 'torche-plantee');
     jeter({ banc, qui }, 'flamme-fascinante', 'a');
     expect(capacite(banc)).toBe(0);
     prendre(banc, 'flamme-fascinante', 'foyer');
@@ -310,18 +311,15 @@ describe('Chaque prise joue la clause', () => {
     expect([mods(0), mods(2), mods(4), mods(4, false)]).toEqual([[], ['savoir'], ['savoir', 'perception'], ['savoir']]);
   });
 
-  it.each([
-    ['epees-sanguines', 'epee', 'en invoquer une supplémentaire'],
-    ['croissance-vitale', 'tripler', 'la tripler avec deux Rounds'],
-  ])('%s, %s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
-    const fois = (...options: string[]) => {
+  it('Épées sanguines : une épée, une de plus par prise', () => {
+    const epees = (...options: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
-      jeter({ banc, qui }, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
-      prendre(banc, id, ...options);
+      jeter({ banc, qui }, 'epees-sanguines');
+      prendre(banc, 'epees-sanguines', ...options);
       valider(banc);
-      return dits(banc).split(clause).length - 1;
+      return banc.getState().battle!.combatants.filter((c) => c.creatureId === 'epee-sanguine').length;
     };
-    expect([fois(), fois(option)]).toEqual([0, 1]);
+    expect([epees(), epees('epee'), epees('epee', 'epee')]).toEqual([1, 2, 3]);
   });
 });
 

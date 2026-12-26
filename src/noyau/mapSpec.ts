@@ -138,6 +138,8 @@ export interface WallSpec extends WallOverlay {
    *  `difficulty` (Test de Perception, `LDB 12 l.137`) et sa `face` découvrable — `porteuse` (la case
    *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 07 l.263`). */
   secret?: WallSecret;
+  /** Ce qui tient la porte fermée (`WallSeg.verrous`). Exige `door` ; la porte est posée FERMÉE. */
+  verrous?: WallSeg['verrous'];
   /** ESCALADABLE (LDB 15 l.53-57, cf. `WallSeg.climb`) : l'arête sépare deux surfaces de hauteurs
    *  différentes, franchissable en grimpant plutôt qu'à pied. */
   climb?: WallClimb;
@@ -846,6 +848,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
       ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
       ...(wall.climb ? { climb: wall.climb } : {}),
       ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
+      ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
     };
     const compile = parserSousCatalogue(wallSegSchema, {
       ...(side === '\\' || side === '/' ? { x: wall.x, y: wall.y, side } : canonEdge(wall.x, wall.y, side)), ...(z ? { z } : {}),
@@ -858,7 +861,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     }
     if (side === '\\' || side === '/') continue;
     s = setEdgeWall(s, wall.x, wall.y, side, z, wall.door ? 'door' : 'wall');
-    if (wall.structure || wall.appearance || wall.window || wall.climb || wall.secret) {
+    if (wall.structure || wall.appearance || wall.window || wall.climb || wall.secret || wall.verrous) {
       const c = canonEdge(wall.x, wall.y, side);
       s = patchWall(s, c.x, c.y, c.side, z, { ...champs, ...(wall.appearance ? { appearance: wall.appearance } : {}) });
     }

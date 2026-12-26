@@ -19,7 +19,7 @@ export const RACINE_D_APPARENCE = { horsMarqueurs: ['forme'] } as const;
 export const DECLARABLE_PAR_UN_PORTEUR = { horsMarqueurs: ['matchesAll', 'relatif', 'inclut'] } as const;
 
 /** Groupes qu'une Cible d'APPARTENANCE lit sans porteur de Trait psy (`onlyGroups`, `exceptGroups`,
- *  `blockGroups`, Condition `has`) : l'espace `groups.json` privé des Groupes relatifs, qui n'ont de sens
+ *  Condition `has`) : l'espace `groups.json` privé des Groupes relatifs, qui n'ont de sens
  *  que rapportés à ce porteur. #3045 */
 export const CIBLE_D_APPARTENANCE = { horsMarqueurs: ['relatif'] } as const;
 

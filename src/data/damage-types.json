@@ -76,5 +76,35 @@
     "domaine": {
       "id": "mort"
     }
+  },
+  {
+    "id": "chute",
+    "type": "damage-types",
+    "label": "Chute",
+    "source": {
+      "book": "livre-de-base",
+      "page": 166,
+      "note": "LDB 15 l.80"
+    }
+  },
+  {
+    "id": "contondant",
+    "type": "damage-types",
+    "label": "Contondant",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 87,
+      "note": "VDM 06 l.315"
+    }
+  },
+  {
+    "id": "hache",
+    "type": "damage-types",
+    "label": "Hache",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 89,
+      "note": "VDM 06 l.484"
+    }
   }
 ]

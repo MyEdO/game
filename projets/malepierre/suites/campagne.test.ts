@@ -4,11 +4,23 @@
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FaitDuTour, SaveGame } from '../../../src/noyau';
-import { candidatsOfferts, effectifDeLaCompagnie, exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate, totalDesBourses } from '../../../src/noyau';
+import {
+  candidatsOfferts,
+  effectifDeLaCompagnie,
+  exporterLaSauvegarde,
+  flowFromEffects,
+  lireSave,
+  MINUTES_PER_DAY,
+  toDate,
+  totalDesBourses,
+} from '../../../src/noyau';
 import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
-import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
+import { jeuBranche } from '../../../src/noyau/branchement';
+import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
+import { garanti } from '../../../src/lib/garanti';
+import { ordresDuSiege, refusDOrdonner } from '../../../src/noyau/tourDeCampagne';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -168,10 +180,30 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(journal[i + 1], 'le Test de l’Exposition, au membre qui a ramassé les éclats').toMatchObject({ sorte: 'jet', camp: { nom: label, sujet: { teste: { skill: { id: 'resistance' } } } } });
   }, 120_000);
 
+  it('le membre d’une bande de l’IA qui garde ses éclats d’une semaine à l’autre fait un seul Test d’Exposition, et lui seul (LDB 19 l.61 ; CRB 043 l.43)', () => {
+    const payee = monde({ [BANDE]: 'fosse' }, { fosse: BANDE });
+    jouer(payee);
+    const o = monde({ [BANDE]: 'bourg' }, {}, { depuis: sauver(payee, DATE) });
+    const gardiens = compagnie(o, BANDE).reserve.filter((m) => m.heros.items!.some((i) => i.trappingId === 'malepierre-brute')).map((m) => m.heros.label);
+    const lu = new Set(o.partie.etat().journal);
+    o.partie.etat().avancerLHorloge(SEMAINE);
+    const exposes = o.partie.etat().journal.flatMap((e) => (!lu.has(e) && e.sorte === 'jet' && e.camp.sujet && 'teste' in e.camp.sujet && JSON.stringify(e.camp.sujet.teste).includes('"resistance"') ? [e.camp.nom] : []));
+    expect([gardiens.length, exposes]).toEqual([1, gardiens]);
+  }, 120_000);
+
+  it('aucune bande ne travaille pour ses Revenus à Mordheim, que le même jeu sans son choix lui ouvre à Essen (LDB 21 l.108-110)', () => {
+    const o = monde({ [BANDE]: 'bourg' });
+    const refus = () => refusDOrdonner(o.partie.etat(), compagnie(o, BANDE).id, { verbe: 'travailler' })?.motif;
+    expect(refus()).toBe('ordreNonOffert');
+    const { activities: _, ...modifications } = JEU.composition.modifications!;
+    o.partie.recomposer(composerLeJeu({ ...JEU.composition, modifications }));
+    expect(refus()).toBeUndefined();
+  }, 60_000);
+
   it('les Sœurs et les répurgateurs laissent la bande en paix, se retournent contre elle dès qu’elle prend le Quartier Pauvre, et la chassent au tour suivant', () => {
     const avis = (o: PartieDeLHote) => ['soeurs-de-sigmar', 'repurgateurs'].map((f) => attitudeEnvers(relationsDe(o.partie.etat()), f as Id<'faction'>, (BANDE as string) as Id<'faction'>));
     const buts = (o: PartieDeLHote) => faits(o, 'ordre').filter((f) => f.compagnie.id === compagnie(o, 'repurgateurs').id).map((f) => f.but);
-    const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'pont' });
+    const prise = monde({ [BANDE]: 'quartier-pauvre', repurgateurs: 'horloge' });
     jouer(prise);
     expect(prise.partie.etat().tenants, 'le quartier libre, pris').toMatchObject({ 'quartier-pauvre': tenu(BANDE) });
     expect(avis(prise)).toEqual(['hostile', 'hostile']);
@@ -196,7 +228,9 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 20, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 3 });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 14 });
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
@@ -206,8 +240,9 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
     const avant = px();
     jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
-    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0)]));
-    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort]) => [mort, mort ? 0 : vivant]));
+    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
+    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
+    expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
     expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
     expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);
@@ -241,10 +276,13 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
     const poser = (jeu: Jeu) => { sansRefus(jouerLeJeu(joueur.o, jeu, null)); joueur.suivre(jeu, null, sansRefus); };
     poser((joueur.fondation()['fondation.chefs'].find((e) => joueur.chef(e.id))!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
     for (let libre; joueur.o.partie.etat().party.length < 8 && (libre = candidatsOfferts(joueur.o.partie.etat()).find((c) => c.refus === null));) poser(libre.engagement);
+    const fondateurs = joueur.o.partie.etat().party.length;
     joueur.commencer(sansRefus);
     const fondee = sauver(joueur.o, DATE);
     const RIVALES_EN_LICE = { 'clan-eshin': 'quartier-pauvre', 'peaux-vertes': 'porte-ouest' };
     let o = monde(RIVALES_EN_LICE, { 'quartier-pauvre': 'clan-eshin', 'porte-ouest': 'peaux-vertes' }, { depuis: fondee, debut: jourDuDrapeau(fondee.data) - 7 * SEMAINE, avecSesFins: true });
+    // Les gages des semaines sautées jusqu'à `debut` sont dus au premier tour.
+    expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 24_000 } }] }]) }).issue).toBe('appliquee');
     const bilan = (f: string) => {
       const s = o.partie.etat();
       const membres = effectifDeLaCompagnie(s, compagnie(o, f).id);
@@ -262,7 +300,7 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
       jouer(o);
       if (++tours !== 3) continue;
       o = rouvrir(sauver(o, DATE));
-      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(8).fill(false));
+      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(fondateurs).fill(false));
     }
     expect(o.partie.etat().finsAtteintes[PARTICIPANT_LOCAL]).toMatch(/^mittherbst-/);
     expect(tours).toBeGreaterThanOrEqual(6);
@@ -299,9 +337,9 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
   });
 
   it('moins de cinq vivants, deux semaines de suite', () => {
-    expect(due(reduite(4), depuis('bande-reduite', 16))).toBe('bande-reduite');
-    expect(due(reduite(4), depuis('bande-reduite', 15))).toBeUndefined();
-    expect(due(reduite(5), depuis('bande-reduite', 16))).toBeUndefined();
+    expect(due(reduite(2), depuis('bande-reduite', 16))).toBe('bande-reduite');
+    expect(due(reduite(2), depuis('bande-reduite', 15))).toBeUndefined();
+    expect(due(reduite(3), depuis('bande-reduite', 16))).toBeUndefined();
   });
 
   it.each([...RIVALES.map((f) => [f, 'cite-perdue'] as const), [BANDE, 'cite-prise'] as const])('douze quartiers dont la Fosse à « %s », une semaine entière', (f, fin) => {
@@ -321,7 +359,7 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
 
   it('de deux fins vraies, la défaite passe avant la victoire, puis l’ordre du paquet', () => {
     const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: tableTotale(fins, () => neuf.gameTime - 16 * MINUTES_PER_DAY) } });
-    expect(due(reduite(4), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
+    expect(due(reduite(2), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
     expect(due(MITTHERBST, domaine(BANDE, 12), tenues('cite-prise'))).toBe('cite-prise');
     expect(due(MITTHERBST, sansRivale(), domaine(BANDE, 3))).toBe('derniere-bande');
   });

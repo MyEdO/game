@@ -202,7 +202,7 @@ function hitSecondary(
 ): EntreeDuJournal[] {
   const { attacker, weapon, location, jet, margin } = hit;
   const cat = get().catalogue;
-  const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
+  const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat, 0, margin); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
   const lines: EntreeDuJournal[] = [];
   crochetsDeBlessure(get, set).onPerteHorsCoup(victim, {
     blessures, lieu: location, auteur: attacker.id, mitigation: null, source: { entite: { kind: 'qualite', id: qualite } },

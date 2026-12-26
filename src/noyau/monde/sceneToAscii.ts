@@ -32,6 +32,7 @@ import { FOND_ECRIT, GLYPHES_RESERVES, GRAMMAIRE_ASCII, MARQUES_DU_PLAN } from '
 import { DIR8_ORDER, rotateDir8 } from '../../geometry/dir8';
 import { estPoseParSesPonts } from '../planDeNavire';
 import { casesDuGroupe } from './combatants';
+import { campDeNature } from '../../engine/relations';
 import type { Jeu } from '../etat';
 import { combattantEnVue, entiteConnue, type EntreesDeLaConnaissance } from '../visionDuGroupe';
 
@@ -381,7 +382,7 @@ export function planDeLaCouche(
   };
   const autres = jeu.battle
     ? jeu.battle.combatants
-      .filter((c) => c.kind !== 'heros' && c.pos && !estPoseParSesPonts(scene, c.id, cat) && combattantEnVue(jeu, c))
+      .filter((c) => campDeNature(c) !== 'groupe' && c.pos && !estPoseParSesPonts(scene, c.id, cat) && combattantEnVue(jeu, c))
       .map((c) => c.pos!)
     : scene.entities
       .filter((e) => e.kind === 'personnage' && !estPoseParSesPonts(scene, e.id, cat) && entiteConnue(jeu, e))

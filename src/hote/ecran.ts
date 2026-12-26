@@ -75,7 +75,7 @@ import {
   accueilDeLArrivee,
   compagnieTenante,
   employeurDuGroupe,
-  detenusDuGroupe,
+  retenusDuGroupe,
   herosDuGroupeEmployes,
   lieuEnVue,
   type VisiteurEnVue,
@@ -123,8 +123,6 @@ import {
   fenetreDeManoeuvre,
   infirmerieEnVue,
   type HealMode,
-  type Combatant,
-  type RollVerb,
   enTeteDuPorteur,
   porteurDeLaFiche,
   fenetreDesParticipants,
@@ -133,6 +131,8 @@ import {
   lieuDeLActivite,
   banqueDInterlude,
   type LieuDInterlude,
+  acteursEnJeu,
+  chanceDisponible,
   porteurParId,
   agressionDe,
   atteintsDuCoup,
@@ -172,6 +172,8 @@ import {
   type Echelle,
   type IssueDuLancer,
   type EntreeDuCoup,
+  compagnieDeLaPlace,
+  placeDuHeros,
   type EntreeDuJournal,
   type Jeu,
   type JetEnVue,
@@ -196,6 +198,8 @@ import {
   relanceGratuiteDeLaFenetre,
   verbeDeJetDe,
   chancesDeLaLigne,
+  type Combatant,
+  type RollVerb,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
@@ -234,6 +238,7 @@ import {
   redigerLEntree,
   texteAuJournal,
   texteAuSiege,
+  seLitAuSiege,
   redigerSansRattache,
   texteDeDuree,
   texteDeLaMeteoEnMer,
@@ -587,6 +592,7 @@ function texteDuLancer(i: IssueDuLancer): string {
  *  mur sur un plan sans cases, un compte de cases sinon. */
 function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['forme'], echelle: Echelle): PlayerText {
   if (forme.kind === 'ligne') return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
+  if (forme.kind === 'mur' && forme.largeur !== undefined) return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
   if (forme.kind === 'mur') return t('ecran.incantation.mur', { distance: distanceEnMots(forme.longueur, echelle) });
   const distance = distanceEnMots(forme.cote, echelle);
   return estContinue(echelle) ? t('ecran.incantation.disque', { distance }) : t('ecran.incantation.cote', { cote: forme.cote, distance });
@@ -634,7 +640,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources),
+        ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
         ...(chances === null ? {} : { chances: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) }),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
@@ -926,7 +932,7 @@ const pionsDuPlan = (plan: PlanMisEnPage): PionDuPlan[] => {
   const pieds = plan.niveaux.map((_, n) => piedsDesPions(plan, n, 1));
   const auPlan = (p: { x: number; y: number }) => ({ x: p.x / plan.cadre.w, y: p.y / plan.cadre.h });
   return plan.compagnies.map((c) => ({
-    id: c.id, nom: c.nom, teinte: teinte(c.faction), effectif: c.membres.length,
+    id: c.id, nom: c.nom, teinte: teinte(c.faction), effectif: c.effectif,
     ...(c.faction?.embleme && { embleme: c.faction.embleme }),
     largeur: plan.symbole * LARGEUR_DU_PION,
     auNiveau: pieds.map((p) => auPlan(garanti(p.get(c.id), c.id, 'pion de compagnie'))),
@@ -1375,10 +1381,10 @@ function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
 }
 
 /** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
- *  réparation ultérieure. */
-function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
+ *  réparation ultérieure. Une ligne réservée à un siège ne se lit qu'à lui (`texteAuSiege`). */
+function detailsDeLaJournee(etat: Jeu, j: Recit['journees'][number]): Ligne[] {
   const lignes = j.lignes.flatMap((l, k) => {
-    const texte = redigerLEntree(l.entree);
+    const texte = texteAuSiege(l.entree, etat);
     return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
   });
   return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
@@ -1458,7 +1464,7 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
       return [{
         type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
         nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-        elements: detailsDeLaJournee(j),
+        elements: detailsDeLaJournee(etat, j),
       }];
     }),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
@@ -2137,7 +2143,7 @@ function revelationDeLEtape(etat: Jeu): Element[] {
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
       if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
-      const texte = redigerSansRattache(l);
+      const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l) : null;
       return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
     }),
   ];
@@ -2201,7 +2207,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       ...etatsEnPuces(porteur, cat),
     ],
     ...(arme.length ? { arme } : {}),
-    reserves: reservesDuPorteur(porteur, 'test'),
+    reserves: reservesDuPorteur(porteur, 'test', chanceDisponible(porteur, acteursEnJeu(etat))),
     ...(recharge && vers ? {
       charge: jauge('charge', t('ecran.jauge.charge'), [reloadProgressOf(recharge.porteur, recharge.arme), seuilDeRecharge(recharge.porteur, vers, cat).seuil]),
     } : {}),
@@ -2260,7 +2266,7 @@ function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof AC
     [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
     [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
     [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
-    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null],
+    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null],
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
   const page = garanti(voletDuTerme(`sort/${id}`, renvoyable('spells', id, s.label, cat), ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
@@ -2506,7 +2512,7 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
- *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses détenus (`detenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
+ *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses retenus (`retenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
@@ -2516,7 +2522,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
-  const captifs = new Map(detenusDuGroupe(etat).map((d) => [d.heros.id, d]));
+  const captifs = new Map(retenusDuGroupe(etat).map((d) => [d.heros.id, d]));
   return [...auSiegeMeme, ...tenusParLIA, ...[...captifs.values()].map((d) => d.heros)].map((h): Entite => {
     const f = garanti(enTeteDuPorteur(etat, h.id), h.id, 'héros du groupe');
     const presse = ouverte?.porteur === h.id;
@@ -2769,7 +2775,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     'fenetre.etape': etape.length ? [ligne('etape', etape.join(t('ecran.separateur')))] : [],
     'fenetre.corps': corps.map((e) => {
       const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
-      return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
+      return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test', chanceDisponible(porteur, acteursEnJeu(etat))) } : e;
     }),
     'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),
@@ -2836,6 +2842,14 @@ function seJoueAuLoin(s: Jeu, fait: FaitDuTour): boolean {
   return !Object.values(fait).some(nomme);
 }
 
+/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un fait du tour qui se joue au loin, l'ordre donné, ou ce
+ *  qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
+function horsDuRecit(s: Jeu, entree: EntreeDuJournal): boolean {
+  if (entree.sorte === 'tour') return entree.fait.genre === 'ordre' || seJoueAuLoin(s, entree.fait);
+  const place = entree.sorte === 'fait' ? placeDuHeros(s, entree.fait.cible) : undefined;
+  return entree.sorte === 'tirages' || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
+}
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
@@ -2859,7 +2873,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
       ...ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree)),
-      ...(entree.sorte === 'tirages' || (entree.sorte === 'tour' && (entree.fait.genre === 'ordre' || seJoueAuLoin(etat, entree.fait))) ? { horsRecit: true as const } : {}),
+      ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

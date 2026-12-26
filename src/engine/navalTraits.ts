@@ -22,7 +22,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
 import type { OpPassive } from './ops';
-import type { Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
+import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
+import { effetsAgissants, passifsRecus } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
 /** Indice (niveau) du Trait naval `id` dans une liste de réfs : `value` de la réf (défaut 1 si présent sans
@@ -65,12 +66,20 @@ export function shipHasNavalTrait(traits: NavalTraitRef[] | undefined, id: strin
   return (traits ?? []).some((t) => t.id === id);
 }
 
-/** COLLECTEUR UNIQUE des `GameOp` PASSIFS d'une liste de réfs navales (Traits du type + Améliorations
- *  d'instance), chaque op répété ×Indice pour un Trait `ranked` (« Renforcé 2 » → bloc `passive` ×2). PUR.
+/** Ce qui porte des passifs navals : une liste de réfs, ou une coque en jeu, ses Traits, ses Améliorations, ses effets actifs et ce qu'il reçoit (`passifsRecus`). */
+type PorteurNaval = NavalTraitRef[] | Pick<Combatant, 'creatureId' | 'upgrades' | 'activeEffects' | 'passifsProjetes'> | undefined;
+
+/** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 10 l.264 */
+const drPosesDeCoque = (e: Pick<ActiveEffect, 'drBonus'>): OpPassive[] =>
+  (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.skill && !b.domaine && !b.milieux && !b.contexte && !b.surReussite ? [{ op: 'skillDRBonus' as const, skill: { ...b.skill }, bonus: b.bonus }] : []));
+
+/** COLLECTEUR UNIQUE des `GameOp` PASSIFS d'un porteur naval, chaque op répété ×Indice pour un Trait `ranked` (« Renforcé 2 » → bloc `passive` ×2). PUR.
  *  Même FORME que `passiveMods` (un aplatissement → filtres minces) ; vocabulaire `GameOp` PARTAGÉ avec les
  *  passifs de trait/mutation — seul le porteur (réf de coque vs `TraitInstance`) diffère. Les helpers
  *  ci-dessous projettent l'op qui les concerne ; aucun ne ré-itère le catalogue. */
-export function navalPassiveOps(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): OpPassive[] {
+export function navalPassiveOps(porteur: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): OpPassive[] {
+  if (porteur && !Array.isArray(porteur)) return [...navalPassiveOps(hullNavalTraits(porteur, cat), cat), ...effetsAgissants(porteur).flatMap((e) => [...(e.passive ?? []), ...drPosesDeCoque(e)]), ...passifsRecus(porteur).map(({ op }) => op)];
+  const traits = porteur;
   const out: OpPassive[] = [];
   for (const ref of traits ?? []) {
     const e = entreeDe('navalTraits', ref.id, cat);
@@ -100,7 +109,7 @@ export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalo
 
 /** Bonus de Mouvement conféré par l'Amélioration **Lissage** — op `moveMod` (MÊME op qu'une mutation ;
  *  MDG 12 l.295 : M +1). Ajouté au M de base dans la manœuvre. PUR. */
-export function navalMoveMod(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function navalMoveMod(traits: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce((n, op) => (op.op === 'moveMod' ? n + op.mod : n), 0);
 }
 
@@ -108,7 +117,7 @@ export function navalMoveMod(traits: NavalTraitRef[] | undefined, cat: Catalogue
  *  **Coque de course** « une rapidité équivalente à deux fois sa vitesse de Mouvement normale » → 2/1). Produit
  *  de tous les `moveScale` collectés (défaut neutre 1/1). Appliqué APRÈS les `moveMod` (ordre canonique
  *  d'`effectiveMovement`, `src/engine/encumbrance.ts`) là où le M de manœuvre se calcule (`shipManeuverParams`). PUR. */
-export function navalMoveMult(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): { num: number; den: number } {
+export function navalMoveMult(traits: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): { num: number; den: number } {
   let num = 1, den = 1;
   for (const op of navalPassiveOps(traits, cat)) if (op.op === 'moveScale') { num *= op.num; den *= op.den; }
   return { num, den };
@@ -118,7 +127,7 @@ export function navalMoveMult(traits: NavalTraitRef[] | undefined, cat: Catalogu
  *  op `skillDRBonus` (MÊME op qu'un Trait de personnage ; MDG 12 l.175 : −1 DR/niveau aux Tests de
  *  Voile/Ramer). Lu par la manœuvre comme `extraDR` du Test de Navigation. Ne matche QUE les ops portant un
  *  `skill` (une op `testType`-only, #221, n'a pas de `skill` → exclue naturellement). PUR. */
-export function navalSkillTestDR(traits: NavalTraitRef[] | undefined, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
+export function navalSkillTestDR(traits: PorteurNaval, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
     (n, op) => (op.op === 'skillDRBonus' && op.skill?.id === skillId && typeof op.bonus === 'number' ? n + op.bonus : n),
     0,
@@ -136,7 +145,7 @@ export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string): n
 
 /** Le même bonus (`drDuTypeDeTest`) des Traits et Améliorations d'une coque, agnostique de la compétence : une Poursuite se
  *  court à la Voile OU aux avirons. PUR. */
-export function navalTestTypeDR(traits: NavalTraitRef[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
+export function navalTestTypeDR(traits: PorteurNaval, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return drDuTypeDeTest(navalPassiveOps(traits, cat), testTypeId);
 }
 

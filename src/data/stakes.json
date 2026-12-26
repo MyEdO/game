@@ -111,6 +111,23 @@
     "form": "descripteur"
   },
   {
+    "id": "extenue-tenace",
+    "type": "stakes",
+    "label": "Repos sans délassement",
+    "cascade": "nuit",
+    "template": "Échec : l’État *Exténué* persiste.",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 91,
+      "note": "MDG 11 l.205"
+    },
+    "rule": {
+      "id": "extenue",
+      "type": "etat"
+    },
+    "form": "descripteur"
+  },
+  {
     "id": "abri-de-fortune",
     "type": "stakes",
     "label": "Abri de fortune",
@@ -3001,6 +3018,22 @@
     }
   },
   {
+    "id": "marchand-inspecter",
+    "type": "stakes",
+    "label": "Inspection par le marchand",
+    "cascade": "flux",
+    "template": "Réussi : le marchand reconnaît l’enchantement et ne paie que la vraie valeur de l’objet. Raté : il paie ce que l’objet paraît valoir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "intuition",
+      "type": "skill"
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10
+    }
+  },
+  {
     "id": "essayage-d-armure",
     "type": "stakes",
     "label": "Essayage d’une armure",
@@ -3436,6 +3469,37 @@
     }
   },
   {
+    "id": "combat-objet-retenu",
+    "type": "stakes",
+    "label": "Objet retenu",
+    "cascade": "combat",
+    "template": "Réussite : l’objet reste où il est. Échec : le sort le déplace.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 243,
+      "note": "LDB 47 l.400"
+    }
+  },
+  {
+    "id": "combat-coup-amorti",
+    "type": "stakes",
+    "label": "Coup amorti",
+    "cascade": "combat",
+    "template": "Réussite : les Dégâts du coup sont réduits.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 146,
+      "note": "VDM 11 l.288"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",
@@ -3614,6 +3678,40 @@
       "book": "guide-des-nains",
       "page": 110,
       "note": "DPG 29 l.58"
+    }
+  },
+  {
+    "id": "tourbillon-manoeuvre",
+    "type": "stakes",
+    "label": "Manœuvre dans un Tourbillon",
+    "cascade": "combat",
+    "template": "Réussi : le navire continue sa route. Raté, il est entraîné vers le centre du Tourbillon.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.522-526"
+    }
+  },
+  {
+    "id": "tourbillon-evasion",
+    "type": "stakes",
+    "label": "Évasion d’un Tourbillon",
+    "cascade": "combat",
+    "template": "Les DR s’accumulent jusqu’au seuil d’Évasion ; d’ici là, la coque encaisse les Dégâts du centre à chaque Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.528-537"
     }
   },
   {
@@ -4234,6 +4332,20 @@
       "book": "vents-de-la-magie",
       "page": 21,
       "note": "VDM 02 l.84"
+    }
+  },
+  {
+    "id": "sortie-du-labyrinthe-de-cristal",
+    "type": "stakes",
+    "label": "Sortie du Labyrinthe de Cristal",
+    "cascade": "combat",
+    "template": "Un d10 sur la table du Labyrinthe : ce que devient la cible piégée.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.383"
     }
   },
   {
@@ -5129,7 +5241,7 @@
   {
     "id": "charges-du-pouvoir",
     "type": "stakes",
-    "label": "Burdens of Power",
+    "label": "Charges du pouvoir",
     "cascade": "combat",
     "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
     "form": "descripteur",

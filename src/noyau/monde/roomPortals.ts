@@ -6,7 +6,11 @@ import {
   porteEnJeu,
   setDoorOpen,
   structureIsDown,
+  verrousDe,
+  verrousDeLArete,
+  verrousMis,
   wallIsOpen,
+  type PorteurDeVerrous,
   type Scene,
   type WallSeg,
 } from './scene';
@@ -31,6 +35,8 @@ export interface RoomPortal {
   fromZoneId: string | null;
   toZoneId: string | null;
   kind: RoomPortalKind;
+  /** Ce qui la tient fermée, tant qu'un verrou est mis (`tenueFermee`). */
+  verrous?: PorteurDeVerrous;
   exterior: boolean;
   from: Pt;
   to: Pt;
@@ -40,6 +46,7 @@ export interface RoomPortal {
 export interface PorteBatie {
   id: string;
   kind: 'door-open' | 'door-closed';
+  verrous?: PorteurDeVerrous;
   porte: PorteDuBati;
 }
 
@@ -64,6 +71,10 @@ function portalKind(scene: Scene, wall: WallSeg | undefined): RoomPortalKind | n
   return porteEnJeu(scene, wall) ? 'door-closed' : null;
 }
 
+/** Le champ `verrous` d'une porte fermée que `p` tient encore. */
+const tenueFermee = (scene: Scene, kind: RoomPortalKind, p: PorteurDeVerrous): { verrous?: PorteurDeVerrous } =>
+  (kind === 'door-closed' && verrousMis(scene, p).length ? { verrous: p } : {});
+
 function connected(scene: Scene, from: Pt, to: Pt, cat: Catalogue): boolean {
   return walkNeighbors(scene, from, cat).some((neighbor) =>
     neighbor.x === to.x
@@ -82,7 +93,8 @@ function roomPortalsUncached(scene: Scene, cat: Catalogue): RoomPortal[] {
       const to = pointDeCase(from.x + dx, from.y + dy, z);
       const edge = edgeOf(from.x, from.y, to.x, to.y);
       if (!edge) continue;
-      const kind = portalKind(scene, wallAt(scene, edge, z));
+      const mur = wallAt(scene, edge, z);
+      const kind = portalKind(scene, mur);
       if (!kind) continue;
       const toZoneIds = indexed.get(tileKey(to.x, to.y, z))?.zoneIds ?? [];
       if (
@@ -102,6 +114,7 @@ function roomPortalsUncached(scene: Scene, cat: Catalogue): RoomPortal[] {
             fromZoneId,
             toZoneId,
             kind,
+            ...(mur ? tenueFermee(scene, kind, verrousDeLArete(mur)) : {}),
             exterior: toZoneId === null,
             from,
             to,
@@ -176,24 +189,30 @@ export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = cat
     }));
 }
 
-/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos` ; aucune sur une grille.
+/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos`, ou à son `allonge` (m) ; aucune sur une grille.
  *  LDB 62 l.163-164 */
-export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): PorteBatie[] {
+export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus(), allonge = 0): PorteBatie[] {
   if (scene.deplacement !== 'libre') return [];
-  return espaceDeLaScene(scene, cat).portesAPortee(pos, porteeDuContact(scene) * sceneMetresPerTile(scene))
-    .map((porte) => ({ id: porte.id, kind: porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed', porte }));
+  return espaceDeLaScene(scene, cat).portesAPortee(pos, Math.max(allonge, porteeDuContact(scene) * sceneMetresPerTile(scene)))
+    .map((porte) => {
+      const kind = porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed';
+      return { id: porte.id, kind, ...tenueFermee(scene, kind, verrousDe(porte)), porte };
+    });
 }
 
 const auxPortesOuvertes = memoByRefDeps<Scene, Scene>();
 
-/** `scene`, chaque porte fermée qui s'actionne ouverte ; elle-même quand aucune n'est fermée. Une par scène. PUR. */
+/** La porte bâtie se pousse-t-elle : fermée, sans verrou mis ? */
+const sePousse = (scene: Scene, p: PorteDuBati): boolean => !porteBatieOuverte(scene, p) && !verrousMis(scene, verrousDe(p)).length;
+
+/** `scene`, chaque porte fermée sans verrou mis ouverte ; elle-même quand aucune ne l'est. Une par scène. PUR. */
 export const sceneAuxPortesOuvertes = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene =>
   auxPortesOuvertes(scene, [cat], () => {
     if (scene.deplacement === 'libre') {
-      const fermees = espaceDeLaScene(scene, cat).bati.portes.filter((p) => !porteBatieOuverte(scene, p));
+      const fermees = espaceDeLaScene(scene, cat).bati.portes.filter((p) => sePousse(scene, p));
       return fermees.length ? ouvrirLesPortesBaties(scene, fermees) : scene;
     }
-    return roomPortals(scene, cat).filter((p) => p.kind === 'door-closed')
+    return roomPortals(scene, cat).filter((p) => p.kind === 'door-closed' && !p.verrous)
       .reduce((s, { edge, z }) => setDoorOpen(s, edge.x, edge.y, edge.side, z, true), scene);
   });
 
@@ -204,14 +223,14 @@ export interface PorteAOuvrir {
   audela: readonly Pt[];
 }
 
-/** Les portes fermées qu'un corps de rayon `rayonM` posé en `pos` va ouvrir : sur une grille celles de ses accès
+/** Les portes fermées, sans verrou mis, qu'un corps de rayon `rayonM` posé en `pos` va ouvrir : sur une grille celles de ses accès
  *  (`portalsForParty`), depuis leur case ; au déplacement libre celles du bâti à `distance` unités au plus, chacune vue de
  *  ses deux côtés. */
 export function portesAOuvrir(scene: Scene, pos: Pt, rayonM: number, distance: number, cat: Catalogue = catalogueDuProcessus()): PorteAOuvrir[] {
   if (scene.deplacement !== 'libre')
-    return portalsForParty(scene, pos, cat).filter((p) => p.kind === 'door-closed').map(({ id, from, to }) => ({ id, depuis: [from], audela: [to] }));
+    return portalsForParty(scene, pos, cat).filter((p) => p.kind === 'door-closed' && !p.verrous).map(({ id, from, to }) => ({ id, depuis: [from], audela: [to] }));
   const mpt = sceneMetresPerTile(scene), porteeM = porteeDuContact(scene) * mpt;
   return espaceDeLaScene(scene, cat)
-    .abordsDesPortes(pos, { retenue: (p) => !porteBatieOuverte(scene, p), distanceM: distance * mpt + porteeM, rayonM, porteeM })
+    .abordsDesPortes(pos, { retenue: (p) => sePousse(scene, p), distanceM: distance * mpt + porteeM, rayonM, porteeM })
     .flatMap(({ porte: { id }, cotes: [a, b] }) => [{ id, depuis: a, audela: b }, { id, depuis: b, audela: a }]);
 }

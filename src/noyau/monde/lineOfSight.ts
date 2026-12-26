@@ -14,13 +14,20 @@ import {
   tileAt,
   hauteurDe,
   heightAt,
+  normalizeAmbiance,
+  plafondDe,
   plancherPresent,
   edgeOf,
   structureIsDown,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { echelleDe, type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import {
+  echelleDe,
+  type Echelle,
+  estContinue,
+  sceneMetresPerTile,
+} from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
@@ -41,9 +48,9 @@ import {
   footprintChebyshev,
 } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { ancreDePart, casesCouvrent, voilesDe, type PartDeZone } from './zones';
+import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
-import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
+import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
@@ -251,6 +258,7 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
 export interface VoileDeVue { fumee: readonly PartDeZone[]; porteeM?: number }
 export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
 
+
 /** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille, son empreinte et son altitude jointes. LDB 85 l.437 */
 export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint' | 'altitude'>;
 
@@ -305,7 +313,8 @@ export function lineOfSightCover(
   if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
   const bouts = [from, to], a = (p: Pick<PointVu, 'altitude'>, q: Pick<PointVu, 'altitude'>) => (p.altitude ?? 0) === (q.altitude ?? 0);
   const occupants = interposes.filter((c) => bouts.every((p) => a(p, c)));
-  const fumee = voile.fumee.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
+  const opaques = voile.fumee.length ? partsOpaquesA(voile.fumee, distanceDeVue(scene, from, to, cat) * sceneMetresPerTile(scene)) : voile.fumee;
+  const fumee = opaques.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
       corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat),
@@ -347,12 +356,33 @@ export function lineOfSightCover(
   return { blocked: false, cover };
 }
 
+/** Le ciel (m) que laisse la case `p` : son plancher du dessus (`plafondDe`), ou, dans un bâtiment ou une scène d'intérieur, le toit
+ *  à un étage de son sol. */
+function cielDe(scene: Scene, p: Pt, cat: Catalogue): number {
+  const { x, y } = { x: Math.round(p.x), y: Math.round(p.y) };
+  const abrite = normalizeAmbiance(scene.ambiance) === 'interieur'
+    || !!scene.architecture?.some((corps) => corps.storeys.some((etage) => etage.z === (p.z ?? 0) && etage.parts.some(({ foot }) => x >= foot.x && x < foot.x + foot.w && y >= foot.y && y < foot.y + foot.h)));
+  return Math.min(plafondDe(scene, { x, y, z: p.z }, cat), abrite ? hauteurDe(scene, p) + METRES_PER_LEVEL : Infinity);
+}
+
+/** Un corps volant de `de` à `vers`, à `monteeM` mètres de haut au plus, ne traverse-t-il rien de solide : son trajet passe au plus haut
+ *  que `cielDe` lui laisse aux deux bouts. VDM 08 l.486 */
+export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM: number, cat: Catalogue): boolean {
+  const h = Math.min(hauteurDe(scene, de) + monteeM, cielDe(scene, de, cat) - PIEDS_VISES_M, cielDe(scene, vers, cat) - PIEDS_VISES_M);
+  return scene.deplacement === 'libre' ? !espaceDeLaScene(scene, cat).regard({ ...de, h }, { ...vers, cotes: [h, h, h] }).blocked
+    : !regardSurLaGrille(scene, cat, buildOpaque(scene, cat), de, vers, h, [h], true).arrete;
+}
+
 /** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
- *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`, `hasFoeInLoS`)
+ *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
+
+/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 10 l.280 */
+export const aCouvertDuPoint = (scene: Scene, c: Combatant, p: PointVu, cat: Catalogue): boolean =>
+  !!c.pos && !losClear(scene, p, pointDeVueDe(c, c.pos), undefined, cat);
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
 export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint' | 'altitude'>;

@@ -14,8 +14,7 @@
  * autrement est nommé par `mots`, `[de la copie, du livre]`, le second vide pour une étiquette que le livre n'a pas ;
  * un nom sans objet est refusé.
  *
- * Le folio de `source` que la page du livre dément est corrigé (`FOLIOS`). Une op `narrative` qui citait la copie cite le
- * livre (`NARRATIFS`).
+ * Le folio de `source` que la page du livre dément est corrigé (`FOLIOS`).
  *
  * Une preuve qui échoue : RIEN n'est écrit, sortie 1 nominative. IDEMPOTENT : une fiche adressée n'a plus de `desc`,
  * un folio corrigé ne porte plus l'ancien.
@@ -24,7 +23,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { estErreur, fragmentBlocs, ouDeLAdresse, resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { ecartDeMots, motsDe } from '../raw/reparer-mobilier.mjs';
-import { remplacerAncre } from '../source/reecriture-ancree.mjs';
 import { migrerParAdressesFigees } from './lib/adressesFigees.mjs';
 
 /** Des blocs `b0` à `b1` d'une section. */
@@ -152,13 +150,6 @@ const FOLIOS = Object.freeze({
   },
 });
 
-/** La phrase que cite l'op `narrative` d'une fiche, `[de la copie, du livre]`. */
-const NARRATIFS = Object.freeze({
-  'src/data/spells.json': {
-    'l-egide-d-aqshy': ['ignorez tout État En flammes que vous subissez. Vous recevez', 'ignorez tous les États Enflammé que vous subissez. Vous recevez'],
-  },
-});
-
 /** Les mots d'un texte, casse ôtée, le signe d'un nombre ou d'un DR avec lui. */
 const mots = (texte) =>
   motsDe(texte.toLowerCase().replace(/(?<![\p{L}\d])\+(?=[\p{L}\d])/gu, 'plus').replace(/(?<![\p{L}\d])[-–−](?=[\p{L}\d])/gu, 'moins'));
@@ -192,26 +183,13 @@ const corrigerLesFolios = (texte, folios, poses) =>
     return entree.replace(`${tete}${faux}`, `${tete}${juste}`);
   });
 
-/** Le texte d'un document, l'op `narrative` de chaque fiche de `phrases` citant le livre. */
-const citerLeLivre = (texte, phrases, echecs) =>
-  texte.replace(/^ {2}\{\n[^]*?\n {2}\}/gmu, (entree) => {
-    const { id } = JSON.parse(entree);
-    if (!Object.hasOwn(phrases, id)) return entree;
-    const [copie, livre] = phrases[id].map((phrase) => JSON.stringify(phrase).slice(1, -1));
-    if (entree.includes(livre)) return entree;
-    const pose = remplacerAncre(entree, copie, livre);
-    if (pose.erreur) echecs.push(`${id} : « ${copie} » : ${pose.erreur}`);
-    return pose.texte ?? entree;
-  });
-
 if (import.meta.main) {
   const bilans = Object.entries(ADRESSES).map(([fichier, adresses]) => {
     const chemin = fileURLToPath(new URL(`../../${fichier}`, import.meta.url));
     const brut = readFileSync(chemin, 'utf8');
     const { texte, gestes, echecs } = migrerParAdressesFigees(brut, adresses, fichier, undefined, prouverLesMots);
     const folios = [];
-    const cite = citerLeLivre(texte, NARRATIFS[fichier] ?? {}, echecs);
-    return { fichier, chemin, brut, gestes, echecs, folios, texte: corrigerLesFolios(cite, FOLIOS[fichier] ?? {}, folios) };
+    return { fichier, chemin, brut, gestes, echecs, folios, texte: corrigerLesFolios(texte, FOLIOS[fichier] ?? {}, folios) };
   });
   const echecs = bilans.flatMap((bilan) => bilan.echecs);
   if (echecs.length) {

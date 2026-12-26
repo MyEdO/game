@@ -112,10 +112,10 @@ import {
 } from '../../data/schemas/catalogue/mutations';
 import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from '../../engine/dice';
-import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import { DeSansPorte, sourceAuxFaces, sourceSansDe } from '../rollSeam';
 import { nomAuDeDeLaDotation, refLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
+import { alignementDesTablesEdoc, mutationTableIdFor } from '../../engine/corruption';
 import {
   detachMutation,
   poserLesTraitsDeLaMutation,
@@ -123,6 +123,7 @@ import {
   tablesDeCiblesDe,
 } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
+import { altitudeDe } from '../../engine/trauma';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
@@ -138,10 +139,10 @@ import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCrea
 import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
 /** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
- *  l'espace (`Espace.coteDe`). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
+ *  l'espace (`Espace.coteDe`), plus son `altitude` (m). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
+export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), altitude = 0): NonNullable<Combatant['pos']> {
   const z = p.z ?? 0;
-  const h = !scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p);
+  const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
 
@@ -151,13 +152,13 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; activeEffects?: Combatant['activeEffects']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
-  c.pos = positionPosee(scene, pose, cat);
+  c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
     const echelle = echelleDe(scene);
@@ -166,7 +167,7 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.150) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
-  const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
+  const req = c.traits || c.activeEffects?.length ? requiredTerrains(c, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.

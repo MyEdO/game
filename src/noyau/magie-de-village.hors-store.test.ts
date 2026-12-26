@@ -36,11 +36,12 @@ const SORTS = [
   sort('faveur-du-banc', { op: 'testMod', amount: 10 }),
   { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', text: '1 bijou', surUnObjet: true } } as SpellData,
   sort('table-rase-du-banc', { op: 'dissiper', sorts: 'hostiles' }),
+  sort('table-nette-du-banc', { op: 'dissiper', sorts: 'tous' }),
   sort('levee-du-banc', { op: 'leverLEffetDurable', sort: { id: 'faveur-du-banc' as never } }),
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
 ];
-const CERCLE = { diametre: 4, sursis: { bonusOf: 'force-mentale' } } as const;
+const LAISSE = { metres: 2, autour: 'arrivee', sursis: { bonusOf: 'force-mentale' } } as const;
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 
 let banc: Banc;
@@ -74,6 +75,14 @@ it('dissiper les Sorts hostiles : le Sort hostile tombe, le Sort favorable et ce
   expect(sortsPortes()).toEqual(['faveur-du-banc', 'bijou-du-banc']);
 });
 
+it('dissiperLesMalefices de portée `tous` : tout Sort que porte la cible tombe, le favorable et celui de son bijou compris (Lustria 53 l.91)', () => {
+  lancer('malefice-du-banc');
+  lancer('faveur-du-banc');
+  lancer('bijou-du-banc');
+  lancer('table-nette-du-banc');
+  expect(sortsPortes()).toEqual([]);
+});
+
 it('leverLEffetDurable par Sort : ce Sort seul est levé (RM 48 l.103)', () => {
   lancer('malefice-du-banc');
   lancer('faveur-du-banc');
@@ -99,7 +108,7 @@ it('detourneDeLAuteur : la nouvelle cible tombée, le lanceur redevient visable,
 
 describe('invoquer dans un cercle (RM 48 l.435)', () => {
   const invoquer = (): Combatant => {
-    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', cercle: CERCLE }, {});
+    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', laisse: LAISSE }, {});
     return garanti(banc.getState().battle!.combatants.find((c) => c.summon), 'invoquee', 'combattant');
   };
   const passer = (round: number) => { purgeExpiredSummons(banc.getState, banc.setState, banc.getState().battle!, round); return banc.getState().battle!.combatants.some((c) => c.summon); };

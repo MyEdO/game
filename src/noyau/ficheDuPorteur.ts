@@ -10,6 +10,7 @@
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
+import { enfantsEnVue } from './enfants';
 import { defautRevele } from '../engine/defautDeRune';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
@@ -48,6 +49,7 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
+  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,
@@ -174,6 +176,8 @@ interface DestineeDeLaFiche extends GestesDeLaDestinee {
 /** La fiche d'un porteur. */
 export interface FicheDuPorteur {
   destinee?: DestineeDeLaFiche;
+  /** Ses enfants nés, et ceux dont le terme court (`enfantsEnVue`). LDB 43 l.50 */
+  enfants?: Enfant[];
   id: string;
   nom: PlayerText;
   espece: Renvoyable | null;
@@ -247,7 +251,7 @@ const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaF
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
 const leveParLaPenitence = (e: ActiveEffect, cat: Catalogue): string =>
-  e.suppressedSource ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
+  e.suppressedSource?.id !== undefined ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
     : e.objetsRetenus ? e.objetsRetenus.map((i) => i.label).join(', ') : e.label;
 
 /** La foi de `c` (`FicheDuPorteur.foi`) à la minute `now`. */
@@ -291,7 +295,8 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
-function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
+/** La prédiction `destinee` : son texte, et la rangée tirée qui la porte. */
+export function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
   const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;
@@ -318,12 +323,14 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const gestes = gestesDeLaDestinee(s, id);
   const prediction = gestes ? destineeDe(c, cat) : c.destinee;
   const conscience = conscienceDuPorteur(s, c);
+  const enfants = enfantsEnVue(s, c);
   const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
     id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
   }));
   const tirages = gestesDesTirages(s, id);
   return {
     ...fiche,
+    ...(enfants.length ? { enfants } : {}),
     ...(conscience ? { conscience } : {}),
     ...(rangees.length || tirages.length ? { caractere: { rangees, tirages } } : {}),
     ...(prediction || gestes ? {
@@ -351,7 +358,7 @@ const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['r
 /** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   const raison = raisonDuSommeil(it);
-  return raison && ('id' in raison ? refLabel('qualities', raison, undefined, cat) : humanizeSommeil(raison));
+  return raison && ('id' in raison ? refLabel(raison.category, raison, undefined, cat) : humanizeSommeil(raison));
 };
 
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */

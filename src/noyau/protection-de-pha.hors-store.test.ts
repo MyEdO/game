@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { barrierTilesFor, type BattleZone } from './monde/zones';
+import { casesBarrees, type BattleZone } from './monde/zones';
 import { isProfane } from '../engine/corruption';
 import { hasCondition, stacks, COND } from '../engine/conditions';
 import { flowPorteUneOp } from '../engine/flowCore';
@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * Protection de Phâ (LDB 48 l.393) — Zone sacrée centrée sur le lanceur (diamètre BFM, durée BFM Rounds) :
  *  (1) les créatures PROFANES (Mort-vivant/Démoniaque, mutées, ou Corruption > BFM+BE) ne peuvent ENTRER
- *      (barrière `gate:'profane'`) ; (2) celles déjà à l'intérieur gagnent Brisé ENTRETENU (sans empiler) ;
+ *      (barrière `qui: profane`) ; (2) celles déjà à l'intérieur gagnent Brisé ENTRETENU (sans empiler) ;
  *  (3) nul gain de Corruption dans la Zone. Implémenté sur le système de Zone existant (op `zone`).
  */
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -39,7 +39,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const ward = (over: Partial<BattleZone> = {}): BattleZone => ({
-  label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], rounds: 3, barrier: {}, gate: 'profane',
+  label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 3 }, barriere: {}, qui: { kind: 'profane', who: 'target' },
   perRound: surLOccupant({ op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }), noCorruption: true, ...over,
 });
 
@@ -62,10 +62,10 @@ describe('isProfane (LDB 48 l.393)', () => {
 
 describe('Protection de Phâ — barrière : seuls les profanes ne peuvent entrer', () => {
   it('un profane est bloqué sur les cases de la Zone', () => {
-    expect(barrierTilesFor([ward()], mk({ traits: [{ id: 'demoniaque' }] as never }))).toEqual([{ x: 5, y: 5 }]);
+    expect(casesBarrees([ward()], mk({ pos: { x: 3, y: 5 }, traits: [{ id: 'demoniaque' }] as never }), [], null)).toEqual([{ x: 5, y: 5 }]);
   });
   it('un vivant ordinaire n’est PAS bloqué', () => {
-    expect(barrierTilesFor([ward()], mk({ kind: 'heros' }))).toEqual([]);
+    expect(casesBarrees([ward()], mk({ pos: { x: 3, y: 5 }, kind: 'heros' }), [], null)).toEqual([]);
   });
 });
 
@@ -77,7 +77,7 @@ describe('Protection de Phâ — Brisé entretenu aux profanes présents (sans e
     passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(stacks(demon, COND.brise)).toBe(1); // entretenu, pas empilé
   });
-  it('un vivant dans la Zone ne gagne PAS de Brisé (gate profane)', () => {
+  it('un vivant dans la Zone ne gagne PAS de Brisé (qui : profane)', () => {
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 5, y: 5 } as never });
     passerUnRoundDansLesZones([ward()], [hero], makeRNG(1));
     expect(hasCondition(hero, COND.brise)).toBe(false);
@@ -108,11 +108,11 @@ describe('Protection de Phâ — incantation pose la Zone (intégration applyCas
 
     const z = (banc.getState().battle!.zones ?? []).find((x) => x.label === 'Protection de Phâ')!;
     expect(z).toBeTruthy();
-    expect(z.barrier).toBeTruthy();
-    expect(z.gate).toBe('profane');
+    expect(z.barriere).toBeTruthy();
+    expect(z.qui).toEqual({ kind: 'profane', who: 'target' });
     expect(z.noCorruption).toBe(true);
     expect(flowPorteUneOp(z.perRound!, (o) => o.op === 'condition' && o.id.id === 'brise')).toBe(true);
-    expect(z.rounds).toBe(4); // (BFM 4) Rounds
+    expect(z.duration).toEqual({ scale: 'rounds', left: 4 }); // (BFM 4) Rounds
     expect(z.casterId).toBe(caster.id);
     expect(z.tiles.some((t) => t.x === 7 && t.y === 7)).toBe(true); // centrée sur le lanceur (range self)
   });

@@ -201,7 +201,7 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
   });
 
   it('une magie endormie ne résiste à rien (ADE II 04 l.293)', () => {
-    const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: 'elfique' };
+    const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: { category: 'qualities' as const, id: 'elfique' } };
     expect(contre(mk({ id: 't', items: [baton] }), { family: 'chaos' })).toBe(0);
   });
 

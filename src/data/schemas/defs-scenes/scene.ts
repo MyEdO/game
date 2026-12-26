@@ -54,13 +54,15 @@ import {
 } from '../defs/merchants';
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import {
+  barriereDeSceneSchema,
+  franchissementDeZoneSchema,
   conditionSchema,
+  conditionSurLaVue,
   executeesDe,
   lecturesDuDR,
   porteeDeCotisationSchema,
   prixSchema,
   testDeSceneSansVoiesSchema,
-  barriereDeZoneSchema,
 } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
@@ -81,7 +83,7 @@ import {
   ptSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
-import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
+import { cleDArete, verrousSchema, wallSegSchema, wallSideSchema } from '../grammaire/arete';
 import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
@@ -361,8 +363,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, et sa POSE dans la case (`POSE_DU_DECOR`). */
-const brancheDuDecor = brancheDEntite('prop', POSE_DU_DECOR, META_DE_POSE);
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 
@@ -888,7 +890,9 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   onCross: executeesDe().optional(),
   perRound: executeesDe().optional(),
   crossTest: testDeSceneSansVoiesSchema.optional(),
-  barrier: barriereDeZoneSchema.optional(),
+  franchit: franchissementDeZoneSchema.optional(),
+  barriere: barriereDeSceneSchema.optional(),
+  qui: conditionSurLaVue('Zone de scène').optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */
@@ -897,13 +901,15 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   for (const champ of ['onCross', 'perRound'] as const) {
     for (const n of lecturesDuDR(zone[champ], champ === 'onCross' && zone.crossTest !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   }
+  for (const n of lecturesDuDR(zone.barriere?.reussite, true)) ctx.addIssue({ code: 'custom', path: ['barriere', 'reussite'], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+  if (zone.franchit !== undefined && !zone.onCross) ctx.addIssue({ code: 'custom', path: ['franchit'], message: `zone de scène « ${zone.id} » : « franchit » dit le sens de « onCross », l’écrire.` });
   // Une PIÈCE vit à l'étage `zone.z` (`noyau/monde/rooms.ts`, `roomTiles`) : une case d'un autre étage est refusée.
   if (zone.presentation !== 'interior') return;
   const etage = zone.z ?? 0;
   (zone.tiles ?? []).forEach((t, i) => {
     if (t.z !== undefined && t.z !== etage) ctx.addIssue({ code: 'custom', path: ['tiles', i, 'z'], message: `zone intérieure « ${zone.id} » : la case (${t.x},${t.y}) est à l'étage ${t.z}, la pièce à l'étage ${etage} (\`z\`) — une pièce vit à un seul étage` });
   });
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
 
 /** Ancre AUTHORÉE d'une Scène de bataille (S2) sur le plan : `MassBattleState.pool` = l'id d'une

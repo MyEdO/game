@@ -32,6 +32,7 @@ import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuL
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
+import { faitsDuLieu } from './faitsDuLieu';
 import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -40,7 +41,7 @@ const SUR_SOI = { kind: 'self' } as const;
 
 /** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
+  ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, uneFois: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
@@ -89,8 +90,9 @@ export function choixDeCiblesRetenu(options: ReturnType<typeof choixDeCiblesDuSo
   return options.find((option) => option.id === id) ?? options[0];
 }
 
-/** Le filtre de la Zone d'Effet et celui de l'option retenue. */
+/** Le filtre de la Zone d'Effet et celui de l'option retenue, ou celui des cibles désignées. */
 export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string): Condition | undefined {
+  if (cible?.kind === 'count') return cible.affects;
   if (cible?.kind !== 'area') return undefined;
   const filtreDuChoix = choixDeCiblesRetenu(choixDeCiblesDuSort(cible), choix)?.affects;
   if (cible.affects && filtreDuChoix) return { kind: 'all', of: [cible.affects, filtreDuChoix] };
@@ -103,7 +105,7 @@ export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
   const cat = catalogueDu(s);
   const choix = choixDuLancement(sortARegler(pc, cat)?.effects);
-  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
+  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat, faitsDuLieu(() => s)) : [];
 }
 
 /** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */
@@ -155,7 +157,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = sortARegler(s.pendingCast, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie) : [];
+  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie, actorIn(s, s.pendingCast.targetId)) : [];
 }
 
 /** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */

@@ -19,6 +19,14 @@ export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.hazards, id, cat);
 }
 
+/** MDG 13 l.501-511 */
+export type StraitDef = Catalogue['sea-perils.json']['detroits'][number];
+
+export function findStrait(id: string, cat: Catalogue = catalogueDuProcessus()): StraitDef | undefined {
+  const document = cat['sea-perils.json'];
+  return document && entreeDeLaCollection(document.detroits, id, cat);
+}
+
 export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus()): WhirlpoolDef | undefined {
   const document = cat['sea-perils.json'];
   return document && entreeDeLaCollection(document.tourbillons, id, cat);

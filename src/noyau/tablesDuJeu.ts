@@ -46,6 +46,7 @@ import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
+import { TABLES as tourbillon } from './combat/tourbillon';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
@@ -60,6 +61,7 @@ import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
 import { TABLES as evasionFlow } from './evasionFlow';
+import { TABLES as verrous } from './verrous';
 import { TABLES as seaActivities } from './seaActivities';
 import { TABLES as interludeFlow } from './interludeFlow';
 import { TABLES as instructionDeDestinee } from './instructionDeDestinee';
@@ -105,6 +107,7 @@ import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
+import { TABLES as enfants } from './enfants';
 import { TABLES as sites } from './sites';
 import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
@@ -219,6 +222,7 @@ function assembler() {
     accords.appliers,
     siegesDuTour.appliers,
     sortDesCaptifs.appliers,
+    tourbillon.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     gainDesRevenus.appliers,
@@ -239,6 +243,7 @@ function assembler() {
     combatManeuvers.clotures,
     combatSlice.clotures,
     consumableFlow.clotures,
+    enfants.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
     delegationDuPlan.clotures,
@@ -275,7 +280,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, combatEffects.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, combatEffects.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

@@ -18,6 +18,7 @@ import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, type ListeDuTerrain } from '../da
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
+import { VERROUS_AU_PLUS, verrouSchema } from '../data/schemas/grammaire/arete';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -65,6 +66,8 @@ import {
   projetEdite,
   sceneEditee,
   secretAuteur,
+  verrousAuteur,
+  type Verrou,
   segmentDeLaSelection,
   apparencesCrenelables,
   structuresDeLArete,
@@ -670,8 +673,9 @@ export interface ZonesDeLEditeur {
    * entrée des fiches que l'hôte sert qu'il ne couvre pas (`SessionDEdition.entreesDeFiche`), à couvrir ;
    *
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
-   * la traversée (`onCross`) et à chaque Round (`perRound`), et, quand elle barre le passage, des groupes qu'elle bloque
-   * (`barrier.blockGroups`, chacun au catalogue des Groupes), d'un déclencheur, celui de sa condition d'entrée (`when`)
+   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
+   * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
+   * joue sa réussite (`barriere.test`, `barriere.reussite`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet
    * présent, sa ligne titre, ses champs, puis « Retirer » si son absence est admise ; absent, « Ajouter », qui pose sa
    * valeur neuve (ses seuls champs requis), ou le choix de l'objet parmi ceux que son contexte pose, absent s'il n'en
@@ -711,7 +715,7 @@ export interface ZonesDeLEditeur {
    * déclencheur refusé avec sa raison comme un dialogue.
    *
    * Chaque bouton joue `{ geste: 'zone', patch }` (`patchZone`, `src/noyau/sceneEdit.ts`), `patch` portant `z`, `once`,
-   * `lieux`, `qualite`, `presentation` (`null` : non déclarée), `forme`, `pleine`, `blocksLoS`, `barrier` ou `couvre`
+   * `lieux`, `qualite`, `presentation` (`null` : non déclarée), `forme`, `pleine`, `blocksLoS`, `barriere` ou `couvre`
    * (`null` : aucune), ou, du formulaire tiré du schéma, `{ geste: 'valeur', porteur, chemin, valeur? }`.
    *
    * D'un corps : le formulaire qui le nomme, son type de bâtiment en liste, sans type ou chaque type de
@@ -1721,7 +1725,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly
       ...emprise(ez.id, s.outil),
       boutonDEdition('zone/pleine', t('ecran.editeur.zone.emprise.pleine'), sur({ pleine: true }), false, ez.tiles ? null : t('ecran.editeur.zone.emprise.dejaPleine')),
       boutonDEdition('zone/blocksLoS', t('ecran.editeur.zone.blocksLoS'), sur({ blocksLoS: !ez.blocksLoS }), !!ez.blocksLoS),
-      boutonDEdition('zone/barrier', t('ecran.editeur.zone.barrier'), sur({ barrier: !ez.barrier }), !!ez.barrier),
+      boutonDEdition('zone/barriere', t('ecran.editeur.zone.barriere'), sur({ barriere: !ez.barriere }), !!ez.barriere),
       ...couverture(s, 'zone/couvre', ez.couvre, (couvre) => sur({ couvre })),
       ...formulaireDuPorteur(s, { sorte: 'zone', id: ez.id }, ez, branches),
     );
@@ -1772,8 +1776,40 @@ const arrondi = (m: number) => Math.round(m * 100) / 100;
 const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null): GesteDEdition =>
   ({ geste: 'arete', ...(patch ? { patch } : {}), ...(brouillon !== undefined ? { brouillon } : {}) });
 
+/** Les verrous `verrous` de la porte sélectionnée : de chacun, son genre, sa qualité hors d'une corde, d'une serrure sa clé
+ *  parmi les objets du projet et si elle est magique, le retirer ; en ajouter un, une serrure de porte classique. */
+function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (Choix | Bouton)[] {
+  const ecrire = (suite: readonly Verrou[]) => surLArete({ verrous: suite.length ? [...suite] : null, ...(suite.length ? { closed: true } : {}) });
+  const { genre: genres, qualite: qualites } = verrouSchema.shape;
+  const objets = objetsInstanciablesDuProjet(projetEdite(s).narratif, s.catalogue);
+  return [
+    ...verrous.flatMap((v, rang) => {
+      const id = `arete/verrou/${rang}`;
+      const avec = (suite: Verrou) => ecrire(verrous.map((x, i) => (i === rang ? suite : x)));
+      const { qualite = 'classique', cle, genre: _genre, ...reste } = v;
+      return [
+        choix(`${id}/genre`, t('ecran.editeur.inspecteur.verrou', { n: rang + 1 }), [
+          ...genres.options.map((g) => boutonDEdition(`${id}/genre/${g}`, libelleDeValeur(genres, g),
+            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
+          boutonDEdition(`${id}/magique`, t('ecran.editeur.inspecteur.verrou.magique'), avec(v.magique ? sansMagie(v) : { ...v, magique: true }), !!v.magique),
+          boutonDEdition(`${id}/retirer`, t('ecran.editeur.inspecteur.verrou.retirer'), ecrire(verrous.filter((_, i) => i !== rang))),
+        ]),
+        ...(v.genre === 'corde' ? [] : [choix(`${id}/qualite`, t('ecran.editeur.inspecteur.verrou.qualite'),
+          qualites.unwrap().options.map((q) => boutonDEdition(`${id}/qualite/${q}`, libelleDeValeur(qualites.unwrap(), q), avec({ ...v, qualite: q }), v.qualite === q)))]),
+        ...(v.genre === 'serrure' ? [choix(`${id}/cle`, t('ecran.editeur.inspecteur.verrou.cle'), [
+          boutonDEdition(`${id}/cle/aucune`, t('ecran.editeur.inspecteur.verrou.cle.aucune'), avec(sansCle(v)), !cle),
+          ...objets.map((o) => boutonDEdition(`${id}/cle/${o.id}`, o.label, avec({ ...v, cle: { id: o.id } }), cle?.id === o.id)),
+        ], 'liste')] : []),
+      ];
+    }),
+    ...(verrous.length < VERROUS_AU_PLUS ? [boutonDEdition('arete/verrou/ajouter', t('ecran.editeur.inspecteur.verrou.ajouter'), ecrire([...verrous, { genre: 'serrure', qualite: 'classique' }]))] : []),
+  ];
+}
+const sansCle = ({ cle: _cle, ...reste }: Verrou): Verrou => reste;
+const sansMagie = ({ magique: _magique, ...reste }: Verrou): Verrou => reste;
+
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
- *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre ; d'une cloison, fenêtre, volets
+ *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre, et ses verrous ; d'une cloison, fenêtre, volets
  *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
@@ -1811,6 +1847,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
         ...(secret.difficulty && secret.face ? [] : [ligne('arete/secreteIncomplete', t('ecran.editeur.inspecteur.secrete.incomplete'), 'alerte')]),
       );
     }
+    elements.push(...verrousDeLInspecteur(s, verrousAuteur(seg)));
   } else {
     elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, seg.structure ? undefined : sans('crossable')) : surLArete({ window: true })));
     if (seg.window) elements.push(bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })));

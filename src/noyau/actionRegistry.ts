@@ -36,11 +36,11 @@ import type {
   IdDeSort,
   IdDePanoplie,
   IdDObjet,
+  IdDeGesteOffert,
   IdDObjetRamassable,
   IdDePoste,
-  IdDeStation,
-  IdDAffliction,
   IdDUsage,
+  IdDeStation,
   IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
@@ -49,6 +49,8 @@ import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
 import { entityPickables } from './combatEffects';
+import { auContact } from './monde/footprint';
+import { effectSourcesOf } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
@@ -70,11 +72,12 @@ import {
   itemLabel,
   loadoutLabel,
   isUnarmed,
+  allongeDeLaPrise,
 } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
-import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
+import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
@@ -90,7 +93,7 @@ import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
-import { ciblesDeLaVisee, gacherLaVisee } from './visee';
+import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
@@ -110,6 +113,7 @@ import {
 } from './mount';
 import { inBattleId } from './monde/combatants';
 import {
+  cibleImposee,
   coutDeLAction,
   hasFreeWeaponAttack,
   refusActionDepensee,
@@ -122,6 +126,8 @@ import {
   refusDeCourse,
   refusDeMarcher,
   refusHorsDEtatDAgir,
+  refusHorsDeLaCibleImposee,
+  refusDuMouvementImpose,
   refusPriereImposee,
   refusSansMouvementIntact,
   refusSetDejaChange,
@@ -261,10 +267,10 @@ function prierePourLAction(ctx: ActionCtx): RaisonDuRefus | null {
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
- *  l'Esquive, l'Avantage ou le départ libre. Sa pertinence (être Engagé) est le gate `engage`. */
+ *  l'Esquive, l'Avantage ou le départ libre —, et si nul effet ne prend le Mouvement. Sa pertinence (être Engagé) est le gate `engage`. */
 function desengagementGate(ctx: ActionCtx): ActionGate {
-  const aBord = refusABord(ctx.battle.combatants, ctx.active, catalogueDu(ctx));
-  if (aBord) return no(aBord);
+  const cloue = refusABord(ctx.battle.combatants, ctx.active, catalogueDu(ctx)) ?? refusDuMouvementImpose(ctx.battle, ctx.active, catalogueDu(ctx));
+  if (cloue) return no(cloue);
   const refus = refusDEsquiveDeDesengagement(ctx, catalogueDu(ctx));
   return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : no(refus);
 }
@@ -325,8 +331,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
   'action-de-plus-offerte': (ctx) => (actionDePlusOfferte(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noExtraAction' })),
-  'action-libre-hors-frenesie': (ctx) =>
-    isFrenzied(ctx.active) ? no({ motif: 'frenzyOnly' }) : actionLibre(ctx),
+  'action-libre-hors-frenesie': (ctx) => {
+    if (isFrenzied(ctx.active)) return no({ motif: 'frenzyOnly' });
+    const cible = cibleImposee(ctx, () => voileDuContexte(ctx), ctx.active, catalogueDu(ctx));
+    return cible ? no(refusHorsDeLaCibleImposee(ctx.active, cible, 'frenzyMustAttack', catalogueDu(ctx))) : actionLibre(ctx);
+  },
   'action-libre-hors-frenesie-fantassin': (ctx) =>
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,
@@ -396,8 +405,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  pas une propriété du remède : un remède-GESTE ne le porte pas. */
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
-  /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
-  'rachat-ouvert': (ctx) => verdict(refusDeRachat(ctx.active, ctx.args?.afflictionId, ctx.gameTime, catalogueDu(ctx)) ?? null),
+  /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
+  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -678,6 +687,15 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
+/** Ceux que l'actif, son contenant d'eau en main (`hasWaterContainer`), peut asperger à son contact : une Créature marine de son camp
+ *  hors de l'eau (`waterSprayCandidates`), et quiconque porte un effet `onAsperge`. MDG 16 l.19 ; VDM 10 l.314 */
+export function ciblesAAsperger({ active, battle, scene, campaignNarratif }: Pick<ActionCtx, 'active' | 'battle' | 'scene' | 'campaignNarratif'>, cat: Catalogue): Combatant[] {
+  if (!hasWaterContainer(active)) return [];
+  const marines = waterSprayCandidates(active, campAuContact(scene, battle, active), cat);
+  const craintLEau = (c: Combatant): boolean => effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) => e.trigger === 'onAsperge'));
+  return battle.combatants.filter((c) => marines.includes(c) || (c.id !== active.id && !isOutOfAction(c, cat) && auContact(scene, active, c) && craintLEau(c)));
+}
+
 /** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il le peut (`peutDissiper`).
  *  LDB 46 l.158-162 ; ADE3 56 l.137 ; DPG 34 l.361 */
 function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
@@ -688,6 +706,13 @@ function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
 const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activation: ManeuverDef['activation'], cat: Catalogue): ManeuverDef[] =>
   selfManeuversOf(active, cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
+
+/** Un geste offert à l'actif, sur la cible qu'il désigne. */
+interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
+/** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
+const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
+  gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
+    .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx), ctx.gameTime).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */
@@ -711,7 +736,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-aspersion': (ctx) =>
-    hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],
+    ciblesAAsperger(ctx, catalogueDuSelecteur(ctx)),
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 09 l.48-53 */
@@ -752,8 +777,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
-  /** Les effets dont l'actif peut se remettre par un Test, un par source. MSRC 04 l.211 */
-  'rachats-portes': ({ active }) => rachatsPortes(active),
+  /** Les gestes que les effets de l'actif lui offrent, un par source et par cible au choix (`ciblesDuGesteOffert`) : ceux qui
+   *  prennent l'Action, le Mouvement, puis les gratuits. MSRC 04 l.211 ; LDB 13 l.106 */
+  'gestes-offerts': (ctx) => gestesOffertsAuCout(ctx, undefined),
+  'gestes-offerts-de-mouvement': (ctx) => gestesOffertsAuCout(ctx, 'mouvement'),
+  'gestes-offerts-gratuits': (ctx) => gestesOffertsAuCout(ctx, 'gratuit'),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
     return objetsUtilisables(ctx.active, ctx.battle.combatants).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
@@ -795,11 +823,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
-      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat))
+      .filter((e) => e.kind === 'prop' && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat, allongeDeLaPrise(active, state.objetsAuSol[e.id]?.[0].enc ?? 0, cat)))
       // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
-      .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
+      .flatMap((e) => entityPickables(state.scene, e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
 
@@ -844,6 +872,14 @@ const porteurDeSort = declarerPorteur(['spellId'], (c) => {
 const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   const m = c as ManeuverDef;
   return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
+});
+
+/** Le porteur d'un geste offert (`jouerLeGesteOffert`) : la source de l'effet, et la cible au choix. */
+const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) => {
+  const { offert: { id, effet }, cible } = c as GesteAuChoix;
+  return cible
+    ? { porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
+    : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
 /** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
@@ -962,11 +998,9 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const etat = c as { id: IdDeCondition };
     return { porteurId: etat.id, args: { conditionId: etat.id }, label: entreeDe('etats', etat.id, cat)?.label };
   }),
-  /** Un effet dont se remettre (`seRemettre`) : sa source. */
-  'rachats-portes': declarerPorteur(['afflictionId'], (c) => {
-    const { id, effet } = c as RachatPorte;
-    return { porteurId: id, args: { afflictionId: id }, label: effet.label };
-  }),
+  'gestes-offerts': porteurDeGesteOffert,
+  'gestes-offerts-de-mouvement': porteurDeGesteOffert,
+  'gestes-offerts-gratuits': porteurDeGesteOffert,
   /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
   'attaques-de-zone': declarerPorteur(['attackId'], (c) => {
     const a = c as AttackOption;
@@ -1004,8 +1038,8 @@ export interface ContexteDOffre {
   usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
-  /** L'effet dont l'actif se remet (`seRemettre`), par sa source. */
-  afflictionId?: IdDAffliction;
+  /** L'effet dont l'actif joue le geste (`jouerLeGesteOffert`), par sa source. */
+  gesteOffertId?: IdDeGesteOffert;
   maneuverId?: IdDeManoeuvre;
   attackId?: IdDAttaque;
   entityId?: IdDEntiteDeScene;
@@ -1088,7 +1122,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   },
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
-  aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => ciblesAAsperger(ctx, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
   prendreLActionDePlus: {},
   rompreLEngagement: {},
@@ -1208,8 +1242,8 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   incanterEnActionGratuite: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterEnActionGratuite', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
-  /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */
-  seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => geste('seRemettre', idDeLActif(o), a))),
+  seRemettre: duTour((o) => geste('seRemettre', idDeLActif(o), etatDeclare(o.def))),
+  jouerLeGesteOffert: duTour((o) => avec(o.args.gesteOffertId, (id) => geste('jouerLeGesteOffert', idDeLActif(o), id, o.args.targetId))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
@@ -1236,6 +1270,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
     switch (pz.source) {
       case 'incantation': return geste('jetRegler', 'incantation', 'carte', null);
       case 'siege': return geste('fenetreFermer', 'viseeDeSiege');
+      case 'deplacement': return geste('fenetreFermer', 'zoneADeplacer');
       default: return pz.source satisfies never;
     }
   }),

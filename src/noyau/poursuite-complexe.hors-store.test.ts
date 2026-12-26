@@ -179,6 +179,12 @@ describe('le Round de course (AA 10 l.328-346)', () => {
     expect([courseEnPointsOf(banc.getState()), hasCondition(banc.getState().party[0], COND.aTerre, catalogue)]).toEqual([undefined, false]);
   });
 
+  it.each([[undefined, true], [{ action: 'none' }, false], [{ movement: 'none' }, false], [{ movement: 'crawl' }, false]] as const)('privé par un effet de %o, le poursuivant court : %s (AA 10 l.351-353)', (gating, court) => {
+    const activeEffects = gating ? [{ label: 'Entrave', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'restriction', gating }] }] : [];
+    ouvrir('pursuing', [heros('a', { activeEffects } as never)]);
+    expect(courseEnPointsOf(banc.getState()) !== undefined).toBe(court);
+  });
+
   it('Empêtré, le coureur lutte contre l’entrave au lieu de courir', () => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 } } });
     round({ adverse: () => -3 });

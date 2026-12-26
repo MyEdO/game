@@ -35,9 +35,9 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'geometry/grid.ts', texte: 'return scene?.metresPerTile ?? 2;', role: 'sceneMetresPerTile — LE défaut du monde (LDB 15 l.12), lu par tous les autres' },
 
   // ── LES COUTURES du décor volumique (#1507) : une par CONCEPT, jamais deux pour le même
-  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, ancrage);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
+  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = rotatePropLocal(echelle * p.xM / mpt, echelle * p.yM / mpt, ancrage);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, orientation);', role: 'ANCRE d’une place assise → case du corps assis' },
-  { fichier: 'noyau/monde/vision.ts', texte: 'const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent) : [0, 0];', role: 'FOYER d’une lampe (centre de la primitive émettrice) → offset en cases' },
+  { fichier: 'noyau/monde/vision.ts', texte: 'const [x, y] = emettrice ? rotatePropLocal(echelle * emettrice.center.xM / mpt, echelle * emettrice.center.yM / mpt, ent) : [0, 0];', role: 'FOYER d’une lampe (centre de la primitive émettrice) → offset en cases' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const axe = (c: number, [lo, hi]: readonly [number, number]) => (c >= 0 ? c * hi : -c * lo) / mpt;', role: 'CALAGE d’un décor (part de son jeu libre, en mètres) → décalage de son ancre en cases' },
   { fichier: 'noyau/monde/vision.ts', texte: 'export const rayonEnCases = (radiusM: number, mpt: number): number => radiusM / mpt;', role: 'RAYON d’une source de lumière → cases (RÉEL : le dégradé le lit comme une longueur)' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));', role: 'EMPRISE du corps tourné d’un décor → cases de son empreinte (#1509, arrondi haut, plancher 1)' },
@@ -47,6 +47,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/combatFlow.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
+  { fichier: 'noyau/monde/exploreNav.ts', texte: 'return distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);', role: 'ALLONGE d’un effet (m) → cases de la portée des gestes d’exploration' },
   { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)

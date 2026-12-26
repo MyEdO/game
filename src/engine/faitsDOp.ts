@@ -1,4 +1,4 @@
-import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
@@ -8,10 +8,11 @@ import type { DesAuDR, Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import {
-  referentDuLancer,
-  resolveFormula,
+  nombreLie,
   slBonus,
   type DrsDuCtx,
+  referentDuLancer,
+  resolveFormula,
   desTires,
 } from './formule';
 import { paUnParUn } from './armourBypass';
@@ -37,13 +38,19 @@ import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { brasPresents } from './localisationDuCoup';
 import { garanti } from '../lib/garanti';
-import { armeDeLaMain, chargeLArme, itemFromGive, objetsAPerdre } from './items';
+import {
+  armeDeLaMain,
+  chargeLArme,
+  itemFromGive,
+  objetsAPerdre,
+} from './items';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
-import { tablesDeCiblesDe } from './corruption';
+import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { deitySkills, priestCult } from './magic';
 import { tirerLeSort } from './lecture';
+import { sortsAOublier } from './sortsDuPnj';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
 import { itemCapability } from './capabilities';
 import { tablesDuTirage } from './traitOctroye';
@@ -260,6 +267,10 @@ export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || es
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
  *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */
 export const estNomDAttaquesSubies = (op: string): boolean => op === 'attaquesSubies';
+
+/** Les ops qui altèrent l'objet que vise un sort (`SpellData.cibleObjet`), jouées par `applyOps` ; seule une famille au régime
+ *  `alterations` les admet. */
+export const estNomDAlteration = (op: string): op is 'prixFeint' | 'horsDuMonde' => op === 'prixFeint' || op === 'horsDuMonde';
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => estNomDAttaquesSubies(o.op);
 
 /** Les ops À CROCHET, inertes dans `applyOps` et jouées par un seul site chacune ; seule une famille mécanique au régime de
@@ -281,9 +292,19 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
- *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `aLAutreEnSelle`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `bruit` : `onBruit` (`crochetDuBruit`), de la cible ;
+ *  - `feuDuDecor` : `onFeuDuDecor` (`crochetDuFeu`), sur les feux des cases du sort ;
+ *  - `agrandirLeDecor` : `onDecorAgrandi` (`crochetDuDecorAgrandi`), sur le décor visé ;
+ *  - `porteDuDecor` : `onPorteDuDecor` (`crochetDeLaPorte`), sur la porte ou le contenant visé ;
+ *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
+ *  - `poserLEtatDuLieu` : `onEtatDuLieu` (`crochetDeLEtatDuLieu`), au lieu du groupe ;
+ *  - `donnerUnOrdre` : `onOrdre` (`crochetsDInvocation`), sur l'invocateur ou la cible qu'il désigne ;
+ *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
+ *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
+ *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -338,6 +359,8 @@ export interface DemandeDe {
   auMJ?: true;
   /** Le genre de dé que sa cible peut lancer deux fois (`lanceDeuxFois`). MSRC 17 l.307 */
   deuxJets?: GenreDeDeuxJets;
+  /** Le tirage tombé que sa cible garde ou relance (`DECISION_DE_RELANCE`) : une décision, aucun dé. DSLF 022 l.5 */
+  decision?: string;
 }
 
 /**
@@ -356,6 +379,7 @@ interface ChampsDOp {
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
   abregerLaFracture: 'jours';
+  cureCriticalWound: `regain.${number}`;
   fracturer: 'convalescence';
   wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
@@ -365,7 +389,6 @@ interface ChampsDOp {
   echecDExposition: 'degats';
   objetPerdu: 'objet';
   perdreUnAcquis: string;
-  oublierLeSort: 'sort';
   damageArmour: `pa${number}`;
   scheduleRespawn: 'blessures';
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
@@ -374,8 +397,14 @@ interface ChampsDOp {
   rollMutation: string;
   effetDurable: `cible${number}`;
   deitySkillMod: 'competence';
+  oublierLeSort: 'sort';
   jauge: 'jauge';
 }
+
+/** La Localisation du Projectile de `o` se tire-t-elle : l'op le dit, ou ni elle, ni la touche, ni le Test d'Incantation ne la donnent.
+ *  LDB 46 l.101 ; LDB 13 l.137-145 */
+export const tireSaLocalisation = (o: Extract<GameOp, { op: 'wounds' }>, ctx: Pick<OpsCtx, 'location' | 'jet'>): boolean =>
+  !!o.localisationAuHasard || (o.localisation === undefined && ctx.location === undefined && ctx.jet === undefined);
 
 /** L'op détruit-elle l'arme `arme`, ni naturelle, ni mains nues, ni Incassable ? DPG 34 l.85 ; LDB 62 l.262 */
 export const armeADetruire = (o: Extract<GameOp, { op: 'detruireLObjet' }>, arme: Weapon, cat: Catalogue): boolean =>
@@ -402,6 +431,8 @@ export interface DeDeclare<C extends string = string> {
   table?: TableDeLOp;
   posee?: true;
   deuxJets?: GenreDeDeuxJets;
+  /** Le tirage tombé que sa cible garde ou relance (`DECISION_DE_RELANCE`) : une décision, aucun dé. DSLF 022 l.5 */
+  decision?: string;
 }
 
 /**
@@ -439,16 +470,20 @@ function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
 
 /** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
 const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  nombreLie(o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
 const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
 
 /** Le tirage tombé sur la rangée `rangee` se rejoue-t-il (`relance`) ? ADE II 04 l.112 */
-const seRelance = (o: OpDeTirage, rangee: string | undefined): boolean =>
-  !!o.table && rangee !== undefined && !!o.relance?.rangees.includes(rangee);
+const seRelance = (relance: { rangees: readonly string[] }, rangee: string | undefined): boolean => rangee !== undefined && relance.rangees.includes(rangee);
 
-type RangeeDeTirage = { id?: string; min: number; max: number; ops: GameOp[] };
+/** La valeur du dé de décision d'une relance au choix (`rollTable.relance.auChoix`), qui ne roule jamais : un joueur la
+ *  choisit, l'automate garde. DSLF 022 l.5 */
+export const DECISION_DE_RELANCE = { garder: 1, relancer: 2 } as const;
+const DE_DE_DECISION: DiceSpec = { n: 1, sides: 1 };
+
+type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou de la table de `tables.json` (`table`). */
 const rangeesDeLaTable = (o: OpDeTirage, cat: Catalogue): RangeeDeTirage[] => (o.table ? findEffectTableById(o.table.id, cat).entries : o.entries);
@@ -461,11 +496,12 @@ const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], 
   ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
 
 /** Un dé d'une op `rollTable`, à son modificateur ; `rangee` et la face qui la donne (`rolled`) quand l'op la joue. */
-type DeDuTirage = { champ: string; mod: number } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
+type DeDuTirage = { champ: string; mod: number; decision?: RangeeDeTirage } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
 
 /** Les dés d'une op `rollTable` dans l'ordre où ils tombent, `lire` rendant la face de chacun (`undefined` : pas encore
  *  tombé, et la suite de son tirage attend). Le dé se relance tant que l'un des `objets` en jeu refuse la rangée, si une autre
- *  leur convient, puis selon la `relance` de l'op. VDM 03 l.698 ; EDOC 13 l.276 ; ADE II 04 l.112, l.351 */
+ *  leur convient, puis selon la `relance` de l'op ; `decision` : le tirage que son porteur garde ou relance. VDM 03 l.698 ; EDOC 13 l.276 ;
+ *  ADE II 04 l.112, l.351 ; DSLF 022 l.5 */
 export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ: string) => number | undefined, objets: readonly ItemInstance[] = []): Generator<DeDuTirage> {
   const cat = catalogueDu(ctx);
   const rangees = rangeesDeLaTable(o, cat);
@@ -485,11 +521,18 @@ export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ:
     }
   }
   const mod = modificateurDeTirage(o, ctx);
+  const relance = 'relance' in o ? o.relance : undefined;
   for (let i = 0; i < nombreDeTirages(o, ctx); i++) {
     let retenue = yield* jusquALaRetenue(`tirage${i}`, mod);
-    if (retenue && 'relance' in o && o.relance && seRelance(o, retenue.rangee.id)) {
+    if (retenue && relance && 'auChoix' in relance) {
+      const decision = lire(`decision${i}`);
+      yield { champ: `decision${i}`, mod, decision: retenue.rangee };
+      if (decision !== DECISION_DE_RELANCE.garder) yield { champ: retenue.champ, mod };
+      if (decision === undefined) return;
+      if (decision === DECISION_DE_RELANCE.relancer) retenue = yield* jusquALaRetenue(`relance${i}`, mod);
+    } else if (retenue && relance && 'rangees' in relance && seRelance(relance, retenue.rangee.id)) {
       yield { champ: retenue.champ, mod };
-      retenue = yield* jusquALaRetenue(`relance${i}`, mod + o.relance.mod);
+      retenue = yield* jusquALaRetenue(`relance${i}`, mod + relance.mod);
     }
     if (retenue) yield retenue;
   }
@@ -503,10 +546,10 @@ export function tablesDepliees(ops: readonly GameOp[], ctx: ContexteDuTirage, de
   for (const [rang, o] of ops.entries()) {
     if (o.op !== 'rollTable') { sortie.push(o); continue; }
     const cleDe = (champ: string): string => prefixe + cleDeDe(rang, champ);
-    for (const { champ, mod, rangee } of desDuTirage(o, ctx, (c) => des.get(cleDe(c)))) {
+    for (const { champ, mod, rangee, decision } of desDuTirage(o, ctx, (c) => des.get(cleDe(c)))) {
       if (!rangee) {
         if (des.has(cleDe(champ))) continue;
-        return { manque: { cle: cleDe(champ), spec: deDuTirage(o, cat), ...habillageDuTirage(o, mod, cat) } };
+        return { manque: { cle: cleDe(champ), ...demandeDuTirage(o, mod, decision, cat) } };
       }
       const dessous = tablesDepliees(rangee.ops, ctx, des, cleDe(champ));
       if (dessous.manque) return dessous;
@@ -532,6 +575,11 @@ function habillageDuTirage(o: OpDeTirage, mod: number, cat: Catalogue): Pick<DeD
   const diviseur = diviseurDeTirage(o);
   return table ? { ...nu, table: { ...table, ...(diviseur === undefined ? {} : { diviseur }) } } : nu;
 }
+
+/** Ce que demande un dé de l'op `o`, à son modificateur `mod` : le dé de sa table, ou de garder le tirage `decision`. */
+const demandeDuTirage = (o: OpDeTirage, mod: number, decision: RangeeDeTirage | undefined, cat: Catalogue): Omit<DeDeclare, 'champ'> => (decision
+  ? { spec: DE_DE_DECISION, libelle: habillageDuTirage(o, mod, cat).libelle, decision: decision.label ?? decision.id ?? '' }
+  : { spec: deDuTirage(o, cat), ...habillageDuTirage(o, mod, cat) });
 
 /** Le dé `champ` d'un tirage sur la table de Cibles `table`. */
 const deDeLaCible = <C extends string>(champ: C, table: TableDeCibles, cat: Catalogue): DeDeclare<C> =>
@@ -609,6 +657,9 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // RM 48 l.35
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
     [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+  // LRCC 23 l.303
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+    ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.202
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
     const { joursDus } = fractureDeLOp(o, target, ctx);
@@ -654,7 +705,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
       libelle: t('op.reconstitution.deBlessures'), unite: 'Blessures', posee: true,
     }];
   },
-  // CRB 047 l.69
+  // CRB 047 l.69 ; Lustria 53 l.73
   objetPerdu: (o, target, ctx) => {
     const { length } = o.tirage === 'auHasard' ? objetsAPerdre(target, o, catalogueDu(ctx)) : [];
     return length > 1 ? [{ champ: 'objet', spec: { n: 1, sides: length }, libelle: t('op.objetPerdu.de') }] : [];
@@ -665,11 +716,6 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const cat = catalogueDu(ctx);
     if (o.aDefaut && !acquisAPerdre(target, o, cat).length) return demandesDeDes([o.aDefaut], target, { ...ctx, des: undefined }).map(({ cle, ...d }) => ({ champ: `defaut${cle}`, ...d }));
     return desDesAcquis(target, o, ctx, cat).flatMap((spec, i) => (spec.sides > 1 ? [{ champ: `acquis${i}`, spec, libelle: t('op.acquisPerdu.de') }] : []));
-  },
-  // TT 11 l.80
-  oublierLeSort: (o, target) => {
-    const connus = target.spells?.length ?? 0;
-    return o.auHasard && connus > 1 ? [{ champ: 'sort', spec: { n: 1, sides: connus }, libelle: t('op.sortOublie.de') }] : [];
   },
   // ADE II 04 l.250
   poserDesQualites: (o, target, ctx, avant) => {
@@ -702,11 +748,15 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     }, cat);
     return des;
   },
-  // EDOC 13 l.276 ; EDOC 12 l.217, l.234
-  rollMutation: (o, _target, ctx, _avant, rang) => {
+  // EDOC 13 l.276 ; EDOC 12 l.217, l.234 ; LDB 19 l.76-81
+  rollMutation: (o, target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const m = tirerLaMutation(o.table.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+      des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
+      return ctx.des?.get(cleDeDe(rang, table));
+    }, cat);
+    const m = nommee === undefined ? undefined : tirerLaMutation(nommee, (table, spec) => {
       des.push({ champ: table, spec, libelle: mutationTablePlayerLabel(table, cat), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-tableau', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);
@@ -721,6 +771,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { length } = o.pick === 'all' ? [] : deitySkills(ctx.divinite ?? priestCult(target, cat), cat);
     return length > 1 ? [{ champ: 'competence', spec: { n: 1, sides: length }, libelle: t('op.competenceDuDieu.de') }] : [];
   },
+  // EDOC 13 l.507 ; TT 11 l.80
+  oublierLeSort: (o, target, ctx) => {
+    const { length } = o.auHasard ? sortsAOublier(target, catalogueDu(ctx)) : [];
+    return length > 1 ? [{ champ: 'sort', spec: { n: 1, sides: length }, libelle: t('op.sortOublie.de') }] : [];
+  },
   // MDG 14 l.143 ; MDG 15 l.85
   jauge: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
@@ -734,7 +789,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
   },
   // LDB 13 l.137-145 ; DSLF 030 l.38
-  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }]
+  wounds: (o, _target, ctx): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard || (o.projectile && tireSaLocalisation(o, ctx)) ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }]
     : o.apFrom === 'jambe' ? [{ champ: 'jambe' as const, spec: { n: 1, sides: JAMBES.length }, libelle: t('op.blessures.deJambe') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
@@ -745,9 +800,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   rollTable: (o, target, ctx, avant, rang) => {
     const cat = catalogueDu(ctx);
     const { objets, ...vu } = enJeuApres(avant, target, ctx);
-    const spec = deDuTirage(o, cat);
-    return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee }): DeDeclare[] => {
-      const de = { champ, spec, ...habillageDuTirage(o, mod, cat) };
+    return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee, decision }): DeDeclare[] => {
+      const de = { champ, ...demandeDuTirage(o, mod, decision, cat) };
       if (!rangee) return [de];
       const dessous = { ...vu.ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true as const } : {}) };
       return [de, ...demandesDeDes(rangee.ops, vu.target, dessous).map(({ cle, ...d }) => ({ champ: `${champ}${cle}`, ...d }))];
@@ -937,13 +991,14 @@ function porteUnDe(o: GameOp): boolean {
  *  chemin avant d'avoir de quoi l'annoncer ; sous `cat`, le grimoire que donne `giveTrapping` compte. #1508 ; VDM 12 l.645-653 */
 export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
   switch (op.op) {
-    case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || porteUnDe(op);
+    case 'wounds': return !!op.projectile || op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || porteUnDe(op);
     case 'reduceDiseaseDays': return op.dice !== undefined;
+    case 'cureCriticalWound': return !op.sequelle && !op.regeneration;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut));
     case 'damageArmour': return op.auHasard !== undefined;
     case 'oublierLeSort': return op.auHasard === true;
-    case 'push': return op.direction === 'auHasard' || desDesFormules(op).length > 0;
+    case 'push': return op.direction === 'auHasard' || porteUnDe(op);
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || porteUnDe(op);
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || porteUnDe(op);
@@ -960,3 +1015,7 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
   const decl = (DES_DUNE_OP as Partial<Record<GameOp['op'], (op: GameOp, t: Combatant, c: OpsCtx, a: readonly GameOp[], rang: number) => DeDeclare[]>>)[o.op];
   return decl ? decl(o, target, ctx, avant, rang) : [];
 }
+
+/** L'op joue-t-elle l'objet que vise le sort (`SpellData.cibleObjet`) ? */
+export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; objet?: unknown; cibleObjet?: unknown; reprendre?: unknown; de?: unknown }): boolean =>
+  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || (n.op === 'horsDuMonde' && !n.reprendre) || ((n.op === 'poserLEtatDeLObjet' || n.op === 'transformerLObjet' || (n.op === 'prendreEnMain' && n.de !== 'sol') || (n.op === 'objetPerdu' && n.tirage === 'vise')) && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet' && n.objet === undefined);

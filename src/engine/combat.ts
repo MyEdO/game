@@ -44,9 +44,13 @@ import {
   reverseRoll,
   avecSource,
   evaluerLeDeChoisi,
+  deTombe,
+  type De,
+  type Jeteur,
 } from './tests';
 import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
+import { campOf } from './relations';
 import {
   bonus,
   bonusDeForce,
@@ -57,7 +61,6 @@ import {
   effectiveArmourAt,
 } from './characteristics';
 import { degatsDEnfoncement, mitigationDuCoup, woundsFromHit } from './woundsCalc';
-import { blessuresApresAbsorption } from './mitigation';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
 import { competencesTenues } from './competencesTenues';
@@ -113,6 +116,7 @@ import {
   sourcesDAvantage,
   isMovementSkill,
   cannotDefend,
+  conditionGating,
   tenuSansDefense,
   hasCondition,
   COND,
@@ -141,11 +145,11 @@ import { effectivelyHostile } from './relations';
 import {
   amputationCombatPenalty,
   passiveTestModParts,
+  montantDuTestMod,
   passivePartLine,
   passiveMods,
   skillModParts,
 } from './trauma';
-import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import { porteHorsDeSaTaille } from './wearPenalty';
 import {
@@ -180,8 +184,10 @@ import {
   appliquerProfilDuTrait,
 } from './items';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines, incomingDamageNullified } from './ops';
-import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
+import { assautFausse, incomingAttackLines } from './ops';
+import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
+import { sourceDuCoup } from './typesDeDegats';
+import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   lignesDAttaqueDeLObjet,
   qualityCritTriggered,
@@ -202,7 +208,6 @@ import {
   estDefensive,
   sansBouclier,
   rangedOpposeWeapon,
-  estMagique,
   resolveQualities,
   ajoutALInitiativeEnCombat,
   initiativeAdjust,
@@ -401,7 +406,7 @@ export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon
   // arme non maîtrisée, carac brute), seules ses Augmentations retenues s'ajoutent à cette carac.
   return Math.max(auMoins, p.skill?.spec != null
     ? skillBaseValue(c, { skill: p.skill, characteristic: p.charKey }, cat)
-    : effectiveChar(c, p.charKey, cat) + p.advances);
+    : effectiveChar(c, p.charKey, cat) + (conditionGating(c, cat).augmentationsIgnorees ? 0 : p.advances));
 }
 
 /**
@@ -426,7 +431,7 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
   return [
     ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
-    ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
 }
@@ -496,9 +501,9 @@ export type DefenseMode = 'parade' | 'esquive' | 'substituee';
 /** Les modes qui défendent une attaque : Parade et Esquive, hors Compétence substituée. */
 export type ModeDeDefenseArmee = Exclude<DefenseMode, 'substituee'>;
 /** Les lignes de contexte d'une défense, par mode (`defenseEnv`) : figées à la création de l'attente, lues par
- *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue.
- *  LDB 14 l.79, l.184 ; CRB 024 l.31 ; CRB 021 l.336 */
-export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true };
+ *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue ;
+ *  `autrePartie` : l'attaquant. LDB 14 l.79, l.184 ; LDB 43 l.204 ; CRB 024 l.31 ; CRB 021 l.336 */
+export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true } & Pick<EtatTestCtx, 'autrePartie'>;
 /** Une défense par Compétence substituée : la valeur nue, le nom et la référence de `competence`, celui qui la jette à la
  *  place de la cible (`par`, absent quand elle se défend elle-même) et les lignes de DR de son Test.
  *  LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
@@ -560,7 +565,7 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   const carac = mode === 'esquive' ? 'agilite' : effectiveSkillCharKey(c, sujetEmploye(c, { skill: competence }, cat), undefined, cat);
   return [
     ...skillModParts(c, competence, undefined, cat),
-    ...passiveTestModParts(c, carac, {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, carac, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
     ...activeCharTestModParts(c, carac, { movement: isMovementSkill(competence.id, cat) }, cat),
   ].filter((l) => l.value !== 0);
 }
@@ -680,8 +685,8 @@ export interface RollBreakdown extends JetPose {
 }
 
 /** Ce qui ôte au coup toute prise sur sa cible : MDG 13 l.605, l.614 ; ADE II 08 l.296, l.300 ; LDB 85 l.98, l.278 ; LDB 47 l.358 ;
- *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166. */
-export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats' | 'destin';
+ *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166 ; VDM 11 l.288. */
+export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats' | 'destin' | 'renvoi';
 
 /** La nouvelle Localisation d'un coup : à tirer à la porte des jets, ou connue. LDB 18 l.53 ; AA 07 l.32 ; LDB 17 l.68 */
 export type NouvelleLocalisation = HitLocation | 'aTirer';
@@ -771,8 +776,13 @@ export interface AttackResult {
   /** Les Blessures que l'objet porté de la cible retranche de CE coup, TIRÉES à la porte (étape de dé), jamais par le
    *  moteur : jumelles de `sauvegarde`, le registre de touche ne redemande pas de dé. ADE II 04 l.481 */
   absorption?: number;
+  /** Le Test qui amortit CE coup est tombé, ses Dégâts retranchés (`amortirLeCoup`) : jumeau de `sauvegarde`, le registre de
+   *  touche ne le redemande pas. VDM 11 l.288 */
+  amortiParTest?: true;
   /** Le Bonus d'Endurance que la cible compte une seconde fois contre CE coup, son amorti consommé. LSS 42 l.65 */
   amorti?: number;
+  /** Les Blessures que l'attaquant rend à la cible par CE coup, son report consommé. DSLF 024 l.11 */
+  report?: number;
   /** +1 Avantage gagné par l'attaquant (true) ou le défenseur (false), null = aucun. */
   advantageTo: Exclude<VainqueurOppose, 'egalite'> | null;
   defenderDefeated: boolean;
@@ -1001,7 +1011,7 @@ export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon |
  */
 export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): number {
   if (!target || isPsychImmune(attacker, undefined, cat)) return 0;
-  const psy = attacker.psychState ?? [];
+  const psy = afflictionsDe(attacker, cat);
   // Siège unique de l'immunité de canal, partagé avec `fearSourceFor`. LDB 21 l.41, l.75
   const fearCancelled = psychImmuneToFrom(attacker, sourceCombattant(target), PSY.peur, cat);
   let dr = 0;
@@ -1068,7 +1078,7 @@ export function ligneDeLocalisationVisee(
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && !isVehicle(target) && (sizeGap(target.size, attacker.size, cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat)))) return null;
   const l = ligneDeRegle('viser-une-localisation', 'localisation', {
-    ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat),
+    ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
   }, cat);
   return l && montantDe(l) ? l : null;
 }
@@ -1109,7 +1119,7 @@ export function attackModifiers(
   if (seLargue(weapon, cat)) target = null; // DPG 27 l.115
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(attacker, cat, avantageCompteAuTest(attacker, { attaque: opts.kind }, cat)));
-  const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
+  const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind, ...(target ? { autrePartie: target.id } : {}) };
   out.mods.push(...conditionModLines(attacker, etat, cat));
   verser(out, ...drDesEffets(attacker, etat, cat), ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...sourcesDAvantage(attacker, { ...attackTestOf(attacker, weapon, opts.kind, { cat }), attaque: opts.kind }, SANS_ETAT_DE_PARTIE, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
@@ -1298,7 +1308,7 @@ export function defenseModifiers(
     ...(sub
       ? { skill: sub.competence.id, characteristic: effectiveSkillCharKey(defender, sujetEmploye(defender, { skill: sub.competence }, cat), undefined, cat) }
       : { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined }),
-    ...(vsWeapon?.type === 'melee' ? { contexte: 'oppositionDeMelee' as const } : {}),
+    ...(vsWeapon?.type === 'melee' ? { contexte: 'oppositionDeMelee' as const } : {}), autrePartie: defenseEnv?.autrePartie,
   };
   out.mods.push(...conditionModLines(defender, etat, cat));
   verser(out, ...drDesEffets(defender, etat, cat));
@@ -1459,7 +1469,7 @@ export function rollMeleeAttacker(
   attacker: Combatant,
   defender: Combatant,
   weapon: Weapon,
-  de: number,
+  de: De,
   location: HitLocation | undefined = undefined,
   env: LigneDeModificateur[] = [],
   flankRear: boolean | undefined = undefined,
@@ -1480,14 +1490,16 @@ export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance',
 /** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. LDB 16 l.113 ; CRB 036 l.183 */
 export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 
-/** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
+/** Le d100 `de` de l'attaque `jetDuPorteur` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
  *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
  *  `cible-sans-defense` (`auResultatChoisi`). LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+export function jeterLAttaque(jetDuPorteur: JetDeTest, de: De, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+  const jet: JetDeTest = { ...jetDuPorteur, attaque: { mode: portee === 'melee' ? 'melee' : 'distance', contre: defender.id } };
   const cible = sources.reduce(avecSource, cibleNue);
-  if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : roll, cible), base };
-  return { ...bumpSL(forcedTR(jet, roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
+  const tire = deTombe(de, jet, cible);
+  if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, tire, cible), base };
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : tire, cible), base };
+  return { ...(tire.ecarte === undefined ? {} : { deEcarte: tire.ecarte }), ...bumpSL(forcedTR(jet, tire.roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
 }
 
 /** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
@@ -1512,7 +1524,7 @@ function resultatChoisi(jet: JetDeTest, cible: Cible, cat: Catalogue): number {
 export function rollMeleeDefender(
   defender: Combatant,
   mode: DefenseMode,
-  de: number,
+  de: De,
   defenseEnv: LignesDeDefense | undefined = undefined,
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + pénalité main 2nde)
   vsWeapon: Weapon | undefined = undefined, // LDB 62 l.298-302
@@ -1595,7 +1607,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
 
 /** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
  *  à corps NON opposé, +20 au toucher (dos tourné), DR = Dégâts comme d'habitude. */
-export function resolveBackstabAttack(foe: Combatant, target: Combatant, de: number, cat: Catalogue = catalogueDuProcessus()): AttackResult {
+export function resolveBackstabAttack(foe: Combatant, target: Combatant, de: De, cat: Catalogue = catalogueDuProcessus()): AttackResult {
   const weapon = backstabWeapon(foe, cat);
   // Les lignes qui composent la cible, NOMMÉES : celles du Test de combat brut (`baseTestModLines`,
   // source unique du jet) + le dos tourné (`LDB 15 l.63-66`). Sans cette ligne, le bonus s'imputait à la
@@ -1856,15 +1868,15 @@ export const seDefend = (defender: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Les d100 tombés d'un coup : celui de l'attaquant, celui du défenseur qui s'oppose, et ce que jette chacun s'il relance
  *  d'office (`jeterDOffice`), sans fenêtre pour le faire. */
-export interface DesDuCoup { attaque: number; defense?: number; relanceDAttaque?: () => number; relanceDeDefense?: () => number }
+export interface DesDuCoup { attaque: De; defense?: De; relanceDAttaque?: Jeteur; relanceDeDefense?: Jeteur }
 
 /** Le jet d'attaque de mêlée de `attacker` que `lire` lit au dé `de`, relancé d'office au dé de `relance` (`jeterDOffice`). TT 11 l.104 */
-export const attaqueDeMeleeDOffice = (attacker: Combatant, weapon: Weapon, cat: Catalogue, de: number, relance: (() => number) | undefined, lire: (de: number) => TestResult): TestResult =>
+export const attaqueDeMeleeDOffice = (attacker: Combatant, weapon: Weapon, cat: Catalogue, de: De, relance: Jeteur | undefined, lire: (de: De) => TestResult): TestResult =>
   jeterDOffice(attacker, 'attaque', attackTestOf(attacker, weapon, 'melee', { cat }).skill?.id, cat, de, relance, lire);
 
 /** Le jet de défense de `defender` au dé `de`, que nulle fenêtre ne tient (`rollMeleeDefender`, `jeterDOffice`). TT 11 l.100 */
 export const defenseDOffice = (
-  defender: Combatant, mode: DefenseMode, de: number, relance: (() => number) | undefined, defenseEnv: LignesDeDefense | undefined, parryWeapon: Weapon | undefined,
+  defender: Combatant, mode: DefenseMode, de: De, relance: Jeteur | undefined, defenseEnv: LignesDeDefense | undefined, parryWeapon: Weapon | undefined,
   vsWeapon: Weapon | undefined, sub: SubstitutionJetee | undefined, cat: Catalogue,
 ): TestResult =>
   jeterDOffice(defender, 'defense', mode === 'substituee' ? sub?.competence.id : testDeDefenseArmee(defender, mode, parryWeapon, cat).skill?.id, cat, de, relance, (d) =>
@@ -2086,7 +2098,7 @@ export function rollRangedAttacker(
   attacker: Combatant,
   defender: Combatant,
   weapon: Weapon,
-  de: number,
+  de: De,
   distanceTiles: number | undefined,
   location: HitLocation | undefined,
   env: LigneDeModificateur[] | undefined,
@@ -2226,10 +2238,10 @@ export function toucheAvecPrise(res: Pick<AttackResult, 'hit' | 'sansPrise'>): b
   return res.hit && !res.sansPrise;
 }
 
-/** Le coup touche et n'est pas IGNORÉ (sauvegarde, projectile détruit, Destin dépensé) : il porte ses effets de touche,
+/** Le coup touche et n'est pas IGNORÉ (sauvegarde, projectile détruit, Destin dépensé, coup renvoyé) : il porte ses effets de touche,
  *  même sans prise. LDB 85 l.98, l.278 ; LDB 47 l.358 ; LDB 85 l.75, l.417 ; LDB 14 l.159 ; CRB 025 l.25. */
 export function toucheNonIgnoree(res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean {
-  return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches' && res.sansPrise !== 'destin';
+  return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches' && res.sansPrise !== 'destin' && res.sansPrise !== 'renvoi';
 }
 
 /** La nouvelle Localisation connue du coup, choisie ou tirée ; celle d'un coup sans prise n'est pas lue.
@@ -2274,8 +2286,8 @@ export function compteDuCoup(
     const dmg = res.damage ?? 0;
     const pa = paExterneA(res.paExterne, lieu);
     const magiques = paMagiqueExterneA(res.paExterne, lieu);
-    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant, cat, magiques);
-    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant, cat, magiques);
+    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant, cat, magiques, res.netSL);
+    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant, cat, magiques, res.netSL);
     blessures += Math.max(0, apres - avant);
   }
   blessures = blessuresApresAbsorption(blessures, res);
@@ -2379,7 +2391,8 @@ export type IncidentDuCoup =
   | { id: 'tirDansLeTas'; reussiteDueAuBonus: boolean }
   | { id: 'tirDevieDansLaMelee' }
   | { id: 'riposte' | 'reactionDeBouclier' | 'reveil' }
-  | { id: 'martyr'; pretre: PlayerText };
+  | { id: 'martyr'; pretre: PlayerText }
+  | { id: 'renvoi'; sur?: PlayerText };
 
 /** Le jet pour toucher de l'attaque `res`, tel qu'une autre cible du même coup le subit. LDB 62 l.254 ; AA 08 l.93 */
 export const jetPourToucherDe = (res: Pick<AttackResult, 'attackerRoll' | 'critical' | 'defautsIgnores'>): JetPourToucher =>
@@ -2492,7 +2505,7 @@ function applyHit(
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
   };
-  if (incomingDamageNullified(defender, attacker, estMagique(weapon, cat), cat)) {
+  if (incomingDamageNullified(defender, sourceDuCoup(weapon, attacker, cat), cat)) {
     return {
       hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
@@ -2538,7 +2551,7 @@ function applyHit(
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)), defender.wounds.current)
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, lieuDesPA, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc));
+    : woundsFromHit(weapon, defender, lieuDesPA, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc), dr);
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
@@ -2575,12 +2588,25 @@ export function woundsAtCritLocation(
 ): number {
   // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
-  if (res.degatsTransferes || (!res.damage && !res.woundsLost)) return 0; // LDB 62 l.272
-  const profil = profilDuCoup(armeAuPalier(weapon, res.attackerDetail?.sl ?? 0, cat), !!res.retenu, cat);
-  const ignoredAP = paIgnoresParLaTouche(defender, location, profil, { ...jetPourToucherDe(res), critical: true, tirDeFace: res.tirDeFace }, cat);
-  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location));
+  return res.degatsTransferes || (!res.damage && !res.woundsLost) ? 0 // LDB 62 l.272
+    : blessuresALaLocalisation({ ...res, critical: true }, weapon, attaquant, defender, location, cat);
 }
 
+/** Les Blessures des Dégâts `res.damage` du coup sur `defender`, à `location`. LDB 62 l.135 ; LDB 63 l.86, l.90 */
+function blessuresALaLocalisation(
+  res: AttackResult, weapon: Weapon, attaquant: Combatant | undefined, defender: Combatant, location: HitLocation, cat: Catalogue,
+): number {
+  const profil = profilDuCoup(armeAuPalier(weapon, res.attackerDetail?.sl ?? 0, cat), !!res.retenu, cat);
+  const ignoredAP = paIgnoresParLaTouche(defender, location, profil, { ...jetPourToucherDe(res), tirDeFace: res.tirDeFace }, cat);
+  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location), res.netSL);
+}
+
+/** Le coup `res`, ses Dégâts réduits de `retires` par le Test de `defender` ; à 0, il ne blesse pas. VDM 11 l.288 */
+export function amortirLeCoup(res: AttackResult, retires: number, weapon: Weapon, attaquant: Combatant, defender: Combatant, cat: Catalogue): AttackResult {
+  const amorti: AttackResult = { ...res, amortiParTest: true, damage: Math.max(0, (res.damage ?? 0) - Math.max(0, retires)) };
+  return amorti.damage ? { ...amorti, woundsLost: blessuresALaLocalisation(amorti, weapon, attaquant, defender, res.location ?? 'corps', cat) }
+    : { ...amorti, woundsLost: 0, sansPrise: 'sans-degats' };
+}
 
 /** Deux combattants au cœur 4e : Initiative décroissante, puis Agilité décroissante ; `0` pour une égalité exacte. LDB 13 l.31 */
 export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
@@ -2591,8 +2617,8 @@ export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number
  *  'ambush' = un héros est surpris (on nous tombe dessus) ; 'assault' = un ennemi est surpris (on les
  *  prend par surprise) ; 'combat' = personne. L'embuscade prime (alarme dominante). */
 export function combatOpening(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): 'ambush' | 'assault' | 'combat' {
-  if (combatants.some((c) => c.kind === 'heros' && hasCondition(c, COND.surpris, cat))) return 'ambush';
-  if (combatants.some((c) => c.kind === 'ennemi' && hasCondition(c, COND.surpris, cat))) return 'assault';
+  if (combatants.some((c) => campOf(c) === 'groupe' && hasCondition(c, COND.surpris, cat))) return 'ambush';
+  if (combatants.some((c) => campOf(c) === 'hostile' && hasCondition(c, COND.surpris, cat))) return 'assault';
   return 'combat';
 }
 

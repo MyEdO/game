@@ -68,7 +68,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].family = 'mineure'; // `family` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {
@@ -151,9 +151,9 @@ describe('Flow — Lumière de guérison : Résistance Difficile (−20) → Tr�
   /** Difficulté du nœud `test` du Flow RÉELLEMENT exécuté par `combatFlow` (`spellFlowFor`, l.4112). */
   const difficulte = (): string | undefined => {
     const f = spellFlowFor(findSpellById('lumiere-de-guerison')!.effects, 'target');
-    const walk = (n: { kind: string; etapes?: unknown[]; test?: { difficulty?: string } }): string | undefined => {
+    const walk = (n: { kind: string; etapes?: unknown[]; alors?: unknown; test?: { difficulty?: string } }): string | undefined => {
       if (n.kind === 'test') return n.test?.difficulty;
-      for (const s of (n.etapes ?? []) as typeof n[]) {
+      for (const s of (n.etapes ?? [n.alors].flatMap((x) => x ?? [])) as typeof n[]) {
         const hit = walk(s);
         if (hit) return hit;
       }
@@ -206,12 +206,12 @@ function ruleTextOf(node: unknown): string {
  * `ldb` = la formulation du Livre de base que la variante remplace (doit avoir disparu des deux).
  */
 const CONTRADICTIONS: { id: string; ref: string; vdm: RegExp[]; ldb: RegExp[] }[] = [
-  { id: 'illusion', ref: 'VDM 08 l.382', vdm: [/Intuition Complexe/], ldb: [/Perception Complexe/] },
+  { id: 'illusion', ref: 'VDM 08 l.382', vdm: [/Intuition Complexe/i], ldb: [/Perception Complexe/i] },
   { id: 'maitre-de-la-bete', ref: 'VDM 11 l.363', vdm: [/Bestial/, /Taille/], ldb: [] },
   {
     id: 'sang-de-la-terre',
     ref: 'VDM 06 l.472',
-    vdm: [/soit en la touchant/],
+    vdm: [/créatures vivantes|not Mort-vivant/],
     ldb: [/\(et vous, debout pieds nus\)/],
   },
 ];

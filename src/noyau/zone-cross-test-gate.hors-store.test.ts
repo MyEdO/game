@@ -1,5 +1,5 @@
 /**
- * #500 — GATE de Test à la traversée de zone (`BattleZone.crossTest`). Forêt d'épines (LDB 48 l.749) :
+ * #500 — Test à la traversée de zone (`BattleZone.onCross`). Forêt d'épines (LDB 48 l.749) :
  * « quiconque tente de traverser la zone à pied sans posséder le Talent Magie des Arcanes (Vie) doit
  * réussir un Test d'Agilité Difficile (-20). Un échec signifie qu'il gagne 1 État Hémorragique et un
  * État Empêtré, qui utilise votre Force Mentale pour sa Force. » Exécution RUNTIME (complète le test
@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyZoneCrossings } from './combatPlacement';
 import type { BattleZone } from './monde/zones';
+import { traverseeGardee } from './monde/zones.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
@@ -25,19 +26,17 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CROSS_TEST_ZONE: BattleZone = {
   // `source` = l'ENTITÉ qui a posé la zone, comme `placeZoneFromOp` la pose en production (#1262 V2
   // L6d) : le Test de traversée en DÉRIVE son enjeu (« ce qui se joue : Forêt d'épines »).
-  label: "Forêt d'épines", tiles: [{ x: 6, y: 10 }], rounds: 4, casterId: 'CASTER',
+  label: "Forêt d'épines", tiles: [{ x: 6, y: 10 }], duration: { scale: 'rounds', left: 4 }, casterId: 'CASTER',
   source: { kind: 'sort', id: 'foret-d-epines' },
-  onCross: [
-    { op: 'condition', id: { id: 'hemorragique' } },
-    { op: 'condition', id: { id: 'empetre' }, escapeStrength: { charOf: 'force-mentale' } },
-  ],
-  crossTest: {
+  onCross: traverseeGardee({
     characteristic: 'agilite', difficulty: 'difficile', label: "Forêt d'épines",
     gate: { kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'magie-des-arcanes', spec: 'vie' } } },
   },
+  { op: 'condition', id: { id: 'hemorragique' } },
+  { op: 'condition', id: { id: 'empetre' }, escapeStrength: { charOf: 'force-mentale' } }),
 };
 
-describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', () => {
+describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749)', () => {
   function setup(heroTalents: Combatant['talents'] = []) {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     H.talents = [...H.talents, ...heroTalents];

@@ -36,7 +36,7 @@ import {
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
-  gestesDeRachat,
+  offresDesGestesOfferts,
   itemLabel,
   jourImperial,
   loadoutLabel,
@@ -48,6 +48,9 @@ import {
   modeleDe,
   niveauSuivant,
   nomEnVue,
+  acteursEnJeu,
+  chanceDisponible,
+  porteurParId,
   noteDesConditionnels,
   offresDeCarac,
   offresDeCompetence,
@@ -56,17 +59,22 @@ import {
   penaliteDeMainSecondaire,
   montantAffiche,
   placeDuHeros,
+  planEnVue,
   porteurDeLaFiche,
   renvoyable,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
+  rangsDeLaBande,
   refKey,
   refusDeDesignerLeMeneur,
+  refusDeNommer,
+  refusDeRevoquer,
   refusDeSupprimerSet,
   humanizeOp,
   isVehicle,
   humanizeRefus,
+  formatImperial,
   ligneDuHeros,
   setADeuxMains,
   toDate,
@@ -370,14 +378,15 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
- *  Destin en tête. LDB 17 l.23-24, l.29-32, l.57-68 ; CRB 025 l.30-32 ; CRB 116 l.35 */
-export function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeReserve>, sur: 'test' | 'fiche'): Puce[] {
+ *  Destin en tête ; `commune`, la Chance dont il dispose, réserve commune comprise (`chanceDisponible`), dite quand elle
+ *  passe la sienne. LDB 48 l.157 ; LDB 17 l.23-24, l.29-32, l.57-68 ; CRB 025 l.30-32 ; CRB 116 l.35 */
+export function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeReserve>, sur: 'test' | 'fiche', commune = 0): Puce[] {
   const { resilience, determination } = modeleDe(c).reserves;
   const champs = new Set<ChampDeReserve>([...(sur === 'fiche' ? ['fate' as const] : []), 'fortune', resilience, determination]);
   return [...champs].flatMap((champ) => {
     const valeur = c[champ];
     const { libelle, icone } = RESERVES[champ];
-    return valeur === undefined ? [] : [{ ...puce(`reserve/${champ}`, t(libelle), String(valeur)), ...(icone ? { icone } : {}) }];
+    return valeur === undefined ? [] : [{ ...puce(`reserve/${champ}`, t(libelle), String(valeur)), ...(champ === 'fortune' && commune > valeur ? { detail: t('ecran.fiche.reserveCommune', { n: commune }) } : {}), ...(icone ? { icone } : {}) }];
   });
 }
 
@@ -497,12 +506,13 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
- *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet, puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { carriere } = f;
+  const porteur = porteurParId(etat, f.id);
   const naissance = f.espece?.renvoi && entreeDe('creatures', entreeDe('species', f.espece.renvoi.id, cat)?.refChar, cat)?.label;
   const espece = naissance && [f.nom, carriere?.libelle].some((x) => x === naissance) ? null : f.espece;
   return {
@@ -512,7 +522,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(carriere === null ? [] : [ouvrir(terme(puce('carriere', carriere.libelle, null), carriere, cat), () => voletDeLaCarriere(carriere, achats, cat))]),
       ...(f.conscience ? [ouvrir(terme(puce('conscience', t('ecran.fiche.conscience'), f.conscience.libelle), f.conscience, cat), () => voletDuTerme('conscience', f.conscience!, ICONE_DE_REGLE, cat))] : []),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
-      ...reservesDuPorteur(f.reserves, 'fiche'),
+      ...reservesDuPorteur(f.reserves, 'fiche', porteur ? chanceDisponible(porteur, acteursEnJeu(etat)) : undefined),
       ...(etat.party.some((h) => h.id === f.id) ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
@@ -530,10 +540,11 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
       }),
-      ...gestesDeRachat(etat, f.id).map((r) => {
+      ...offresDesGestesOfferts(etat, f.id).map((r) => {
         const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
-        return ouvrir(terme(puce(`effet/${r.id}`, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(`effet/${r.id}`, objet, ICONE_DE_REGLE, cat, {
-          gestes: [boutonDeGeste('se-remettre', t('ecran.offre.remise-d-un-effet'), r.geste, humanizeRefus(r.refus, cat))],
+        const id = ['effet', ...r.geste.args.slice(1)].join('/');
+        return ouvrir(terme(puce(id, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(id, objet, ICONE_DE_REGLE, cat, {
+          gestes: [boutonDeGeste('geste-offert', t('ecran.offre.geste-offert'), r.geste, humanizeRefus(r.refus, cat))],
         }));
       }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
@@ -544,7 +555,8 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 }
 
 /** Ce que la bande décide entre deux batailles du tour de campagne pour son membre vivant `id` : qu'il la mène
- *  (`designerLeMeneur`), et son rang au départ de la prochaine (`affecterAuRang`) ; vide pour tout autre porteur.
+ *  (`designerLeMeneur`), son rang au départ de la prochaine (`affecterAuRang`), et qu'il en soit lieutenant (`lieutenance`) ; vide pour tout
+ *  autre porteur.
  *  MyEdO/game#7160 */
 function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   const h = etat.party.find((x) => x.id === id && !x.dead);
@@ -558,6 +570,21 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
     },
     choix('rang', t('formation.rang'), (['devant', 'derriere'] as const).map((rang) =>
       boutonDeGeste(`rang/${rang}`, t(`formation.${rang}`), { verbe: NOM_DE_VERBE.affecterAuRang, args: [id, rang] }, null, rang === (h.rangDeCombat ?? 'devant')))),
+    ...lieutenance(etat, id),
+  ];
+}
+
+/** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`). MyEdO/game#7875 */
+function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+  if (!etat.reglageDuTour?.lieutenants) return [];
+  const cat = catalogueDu(etat);
+  const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
+  return [
+    ...(rang ? [puce('rang-de-bande', t(`ecran.bande.${rang}`), null)] : []),
+    ...(rang === 'chef' ? [] : [rang
+      ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
+      : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),
   ];
 }
 
@@ -618,6 +645,7 @@ const SECTIONS_DU_STATBLOC = {
   mutations: 'ecran.statbloc.mutations',
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
+  enfants: 'ecran.statbloc.enfants',
   caractere: 'ecran.statbloc.caractere',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
@@ -734,6 +762,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
+    enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
         ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
@@ -1035,14 +1064,15 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
 }
 
 /** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
- *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant et celui qui ouvre toutes les carrières au
- *  volet ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
+ *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui ouvre toutes les carrières au
+ *  volet, et, là où un plan se suit d'office (`PlanEnVue.dOffice`), celui qui le suit et ce réglage ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
  *  prédiction de sa mort (`elementsDeLaDestinee`). LDB 07 l.118-144 ; CRB 048 l.45 ; MyEdO/game#7827 */
 function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Catalogue): Element[] {
   const destinee = elementsDeLaDestinee(f.destinee, cat);
   const parts = destinee.length ? [entite('destinee', t('ecran.destinee.titre'), destinee)] : [];
   if (!achats) return parts;
   const { heros, vue, suivant, conditions } = achats;
+  const plan = planEnVue(etat, heros.id);
   const ambitions = [...ambitionsDuPorteur(etat, { heros: heros.id }), ...ambitionsDuPorteur(etat, undefined)].filter(({ enPile }) => enPile.length > 0);
   return [
     entite('carriere', careerLabelFor(heros, cat), [
@@ -1050,6 +1080,10 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
       ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
+      ...(plan?.dOffice ? [
+        boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)),
+        boutonDeGeste('plan-d-office', t('plan.dOffice', { valeur: t(plan.dOffice.suivi ? 'codex.fiche.oui' : 'codex.fiche.non') }), plan.dOffice.geste, humanizeRefus(plan.dOffice.refus, cat), plan.dOffice.suivi),
+      ] : []),
     ]),
     ...ambitions.map(({ ambition, enPile }) => entite(`ambition/${ambition.id}`, ambition.titre, [
       ...(ambition.desc ? [ligne('recit', ambition.desc)] : []),

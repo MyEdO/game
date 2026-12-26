@@ -8,6 +8,7 @@ import { parseMessage } from '../../../src/hote/coop/protocol';
 import { t } from '../../../src/i18n';
 import { changer, neGarderQue, programmer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { livrer, pagesEnLigne, recusAJouer } from '../../../hotes/pions/enLigne.testkit';
+import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { demarrer } from '../page';
 import { partie } from '../partie';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR } from './bandes.testkit';
@@ -17,7 +18,7 @@ const { enCite, monde, tenirLesPages } = pagesEnLigne({
 });
 
 /** Le quartier gardé voisin du départ du clan Eshin. */
-const QUARTIER = 'La Fosse';
+const QUARTIER = 'fosse';
 
 describe('les affaires d’un invité (MyEdO/game#5325)', () => {
   tenirLesPages();
@@ -26,11 +27,7 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
   const auCombatDAnna = async () => {
     const table = await enCite(ESHIN), { marc, anna } = table;
     changer(monde(), ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, 1) } : c)) }));
-    const trajet = anna.tous('.lieu-ouvert [data-id^="trajet/"]').find((e) => e.textContent!.includes(QUARTIER));
-    expect(trajet, anna.dit()).toBeDefined();
-    (trajet!.querySelector<HTMLElement>('button:enabled') ?? trajet!).click();
-    await livrer();
-    await anna.ordonner();
+    await anna.clic(`.gs-sortie[data-partir="${QUARTIER}"]`);
     await marc.ordonner();
     await marc.mener();
     return table;
@@ -47,7 +44,7 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     expect([affaires(), marc.$('.table-en-ligne') !== null], 'puis sa visite du site, l’hôte à la table').toEqual([[false, true], true]);
     await marc.mener();
     await anna.mener();
-    expect([marc, anna].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
+    expect([marc, anna].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
   }, 240_000);
 
   it('le Test qu’un membre d’Anna doit au tour s’ouvre chez elle ; ses gestes le jouent au monde, et le tour reprend chez l’hôte (MyEdO/game#6356)', async () => {
@@ -67,11 +64,11 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     await livrer();
     expect(relais.recu[0].filter((texte) => parseMessage(texte)!.kind === 'intent'), 'un double clic ne part qu’une fois').toHaveLength(1);
     await anna.mener();
-    for (let n = 0; n < 20 && !marc.$('[data-tour]:enabled'); n++) {
+    for (let n = 0; n < 20 && !marc.$(AUX_ORDRES); n++) {
       await marc.mener();
       await anna.mener();
     }
-    expect([marc, anna].map((j) => j.$('[data-tour]:enabled') !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
+    expect([marc, anna].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chacun').toEqual([true, true]);
   }, 240_000);
 
   it('Anna partie en pleine bataille, l’hôte confie sa bande : l’affaire se joue aux dés du monde, et la semaine suit', async () => {
@@ -82,6 +79,6 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     await livrer();
     await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
     await marc.mener();
-    expect([marc.seBat(), marc.$('[data-tour]:enabled') !== null]).toEqual([false, true]);
+    expect([marc.seBat(), marc.$(AUX_ORDRES) !== null]).toEqual([false, true]);
   }, 300_000);
 });

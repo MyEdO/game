@@ -35,7 +35,7 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
     const decor = decorEnVolume(e.decor?.id, e.facing, cat);
     if (!decor || !retenu(e, decor.prop)) continue;
     const { prop, cap } = decor;
-    const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, baseHeightM: piedDuDecor(scene, e, cat) };
+    const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, echelle: e.echelle, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
       pose: e.id, prop, sol: solDuDecor(scene, e, cat),
       primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),

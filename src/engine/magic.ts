@@ -16,8 +16,15 @@
  * et les Dégâts (`degatsDuProjectile`) sont réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import type { ContexteDeTest } from './types';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
-import { blessuresInfligeesPar, degatsReduits, vientDUnSort } from './mitigation';
+import {
+  blessuresInfligeesPar,
+  incomingDamageNullified,
+  degatsReduits,
+  vientDUnSort,
+  type SourceDeDegats,
+} from './mitigation';
 import { maxBy } from './pick';
 import {
   jeterLeDe,
@@ -41,11 +48,13 @@ import {
   ECHEC_SANS_JET,
   drCompte,
   type CeQueTeste,
+  deTombe,
+  type De,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
-import { isHeld, itemCapability } from './capabilities';
+import { isHeld, itemCapability, objetsAuMonde } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import type { OpsCtx } from './ops';
@@ -63,9 +72,11 @@ import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type AttackResult, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
+  drContreLeSortQuiVise,
   drDesEffets,
-  effetsAPenitence,
+  type EtatTestCtx,
   srcLabel,
+  effetsAPenitence,
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
@@ -74,13 +85,14 @@ import { conjureFormOptions, type ConjureForm } from './conjuredWeapons';
 import {
   skillDRBonusLines,
   offTerrainTestDRLines,
+  type FormuleSansTirage,
   type GameOp,
   type OpPassive,
   charDRBonusOf,
   drDesEffetsDansLaCible,
 } from './ops';
 import {
-  slBonus,
+  quantiteParDR,
   valeurSansTirage,
   valeurAuDR,
 } from './formule';
@@ -143,7 +155,7 @@ import {
 import type { Echelle } from '../geometry/grid';
 import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
+import { MINUTES_PER_DAY, minutesDeCalendrier, minutesJusquALaFete, minutesJusquALAube } from './clock';
 import {
   type ActiveEffect,
   ALL_MAGIC,
@@ -191,7 +203,7 @@ import {
   talentOuvre,
   domaineAssocie,
 } from './grimoire';
-import { evalCondition, spellOps, type Condition, type Flow } from './flowCore';
+import { evalCondition, spellOps, type Condition, type ConditionCtx, type Flow } from './flowCore';
 import { buildActorView } from './actorView';
 import { cannotDefend } from './conditions';
 import { passifsAvecLesTraits, passiveMods, passivePartLine } from './trauma';
@@ -199,7 +211,7 @@ import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { effetsAgissants } from './suspension';
+import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -232,11 +244,12 @@ export interface SpellLike {
   family?: EntreeDuDataset<'spells'>['family'];
   /** Projectile magique + Dégâts — DONNÉE (multilangue), cf. SpellData. Remplace les regex sur la desc. */
   missile?: boolean;
-  damage?: number;
-  degatsContre?: readonly { contre: Condition; damage: number }[];
+  damage?: FormuleSansTirage;
+  degatsContre?: readonly { contre: Condition; damage: FormuleSansTirage }[];
   /** TT 11 l.346 */
   localisation?: HitLocation;
   bypass?: ArmourBypass;
+  bonusFromBypass?: boolean;
   ignoreBE?: boolean;
   severiteDesCritiques?: number;
   /** Sort Souffle — cf. SpellData. LDB 47 l.509 ; LDB 51 l.17 */
@@ -314,6 +327,10 @@ export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalo
   return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}) };
 }
 
+/** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
+export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
+  ({ skill: teste.skill.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
+
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
   return spell.family === 'arcane' || spell.family === 'chaos';
@@ -356,7 +373,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
     ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
-    ...(c.passifsProjetes ?? []).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
+    ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
@@ -565,6 +582,7 @@ export function armourCastDRPenalty(
   items: readonly GabaritDObjet[] = c.items ?? [],
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (armureOtee(c)) return 0;
   const ignorees = new Set<MatiereDArmure>([
     ...(entreeDe('domains', domaine, cat)?.armureIgnoree ?? []),
     ...(sorcierDuChaos(c, cat) ? ['chaos' as const] : []),
@@ -822,30 +840,38 @@ export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalog
 }
 
 /**
- * Dégâts d'un Projectile magique, LUS DANS LA DONNÉE (`SpellData.missile`/`damage`/`bypass`/
- * `ignoreBE`), jamais par regex sur la desc FR (data-driven + multilangue). `null` si non-missile.
- * Les Dégâts sont ADDITIFS (+ DR + BFM) — cf. `evaluateMissile` ; contre une cible, ceux de la première rangée
+ * Dégâts d'un Projectile magique de `lanceur`, LUS DANS LA DONNÉE (`SpellData.missile`/`damage`/`bypass`/
+ * `ignoreBE`), jamais par regex sur la desc FR (data-driven + multilangue). `null` si non-missile. LDB 50 l.71 ; LDB 48 l.423
+ * Les Dégâts sont ADDITIFS (+ DR + BFM) — cf. `evaluateMissile` ; contre `cible`, ceux de la première rangée
  * `degatsContre` qu'elle remplit. HEPG 42 l.151
  */
 export function missileDamage(
-  spell: SpellLike, contre?: { caster: Combatant; target: Combatant; cat: Catalogue },
+  spell: SpellLike,
+  lanceur: Combatant,
+  cat: Catalogue = catalogueDuProcessus(),
+  cible?: Combatant,
 ): { damage: number; bypass: ArmourBypass | undefined; ignoreBE: boolean } | null {
   if (!spell.missile) return null;
-  const vue = ({ caster, target, cat }: NonNullable<typeof contre>) =>
-    ({ flags: {}, gameTime: 0, party: [target], target: buildActorView(target, cat), caster: buildActorView(caster, cat) });
-  const propre = contre && spell.degatsContre?.find((d) => evalCondition(d.contre, vue(contre), contre.cat));
-  return { damage: propre?.damage ?? spell.damage ?? 0, bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
+  const vue = (target: Combatant): ConditionCtx =>
+    ({ flags: {}, gameTime: 0, party: [target], target: buildActorView(target, cat), caster: buildActorView(lanceur, cat) });
+  const propre = cible && spell.degatsContre?.find((d) => evalCondition(d.contre, vue(cible), cat));
+  return { damage: valeurSansTirage(propre?.damage ?? spell.damage ?? 0, lanceur, cat), bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
 }
-
 
 /** Vrai si le sort est un Projectile magique (Dégâts résolus comme une attaque) — DONNÉE `missile`. */
 export function isMagicMissile(spell: SpellLike): boolean {
   return spell.missile === true;
 }
 
-/** Le Sort est-il une attaque contre la cible désignée : Projectile magique ou Souffle. LDB 46 l.101 ; CRB 070 l.443 */
-export function attaqueSaCible(spell: SpellLike): boolean {
-  return isMagicMissile(spell) || spell.breathAttack !== undefined;
+/** Le Flow du Sort émet-il un Projectile magique sur sa cible (`wounds.projectile`) ? LDB 46 l.101 */
+export function emetUnProjectile<E>(spell: { effects?: Flow<E> }): boolean {
+  return spellOps(spell.effects, 'target').some((o) => o.op === 'wounds' && !!o.projectile);
+}
+
+/** Le Sort est-il une attaque contre la cible désignée : Projectile magique, au lancer ou émis par son Flow, ou Souffle.
+ *  LDB 46 l.101 ; CRB 070 l.443 */
+export function attaqueSaCible<E>(spell: SpellLike & { effects?: Flow<E> }): boolean {
+  return isMagicMissile(spell) || spell.breathAttack !== undefined || emetUnProjectile(spell);
 }
 
 /** Le Projectile magique touche-t-il la cible du Sort par l'Incantation ? Celui d'un Sort Souffle touche par son attaque
@@ -859,10 +885,10 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  *  liés à ce Test (`niveauxAuDR`) et ses bonus `surReussite`. Le casting n'a pas de vue de combat : les
  *  `when` ne s'appliquent pas. Aucune au cœur où la porte des jets les compte dans la cible (`drDesEffetsDansLaCible`,
  *  `drDuPorteur`). LDB 10 l.19 ; MDG 16 l.17 ; MDG 09 l.236 ; CRB 024 l.61 */
-export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string, contexte?: ContexteDeTest): LigneDeDR[] {
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
-  const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
+  const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
   return surReussite ? [...niveauxAuDR(c, teste, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
@@ -889,14 +915,20 @@ export function zdeDiameterMeters(spell: { target?: SpellTarget | null } & AuxVa
 
 /** Forme d'une Zone d'Effet en CASES, à l'échelle de la scène : un disque de Chebyshev de `rayon` cases autour de la
  *  visée, une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
- *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
-export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number };
+ *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée, large de `largeur` (une case sans elle), ou `dansLAxe` du lanceur à elle. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
+export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number; largeur?: number; dansLAxe?: true };
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
  *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
-export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): FormeDeZdE =>
+export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
+
+/** Le mur de l'op `mur`, long de `longueurM` mètres. LDB 48 l.286 ; LDB 47 l.471 */
+export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM' | 'dansLAxe'>, longueurM: number, caster: Combatant, echelle: Echelle, cat: Catalogue): Extract<FormeDeZdE, { kind: 'mur' }> => ({
+  kind: 'mur', longueur: porteeEnCases(longueurM, echelle),
+  ...(mur.largeurM === undefined ? {} : { largeur: Math.max(1, porteeEnCases(valeurSansTirage(mur.largeurM, caster, cat), echelle)) }), ...(mur.dansLAxe ? { dansLAxe: true } : {}),
+});
 
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
 const metresDeLaPortee = (spell: { family?: string }, range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
@@ -914,13 +946,12 @@ export function formeDeLaZdE(
   const mur = murDuSort(spell);
   if (mur) {
     const base = valeurSurincantee('arcane', valeurSansTirage(garanti(mur.lengthMeters, 'lengthMeters', 'longueur du mur'), caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat);
-    const { lengthPerSL } = mur;
-    const ajout = lengthPerSL ? slBonus({ drDOption: paliers.option ?? 0 }, { ...lengthPerSL, amount: 1 }) * valeurSansTirage(lengthPerSL.formule, caster, cat) : 0;
-    return { kind: 'mur', longueur: porteeEnCases(base + ajout, echelle) };
+    return formeDuMur(mur, base + quantiteParDR(mur.lengthPerSL, { drDOption: paliers.option ?? 0 }, caster, cat), caster, echelle, cat);
   }
   const target = spell.target;
   if (target?.kind !== 'area') return null;
-  const m = metresDeLaZdE(target, spell.initiales, caster, paliers.zone, cat);
+  const allonge = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'disc')?.lengthPerSL;
+  const m = metresDeLaZdE(target, spell.initiales, caster, paliers.zone, cat) + quantiteParDR(allonge, { drDOption: paliers.option ?? 0 }, caster, cat);
   switch (target.span) {
     case 'radius':
     case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, echelle) };
@@ -1121,18 +1152,24 @@ export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds
 /**
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
  * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur au DR `sl` du lancer, `{untilDawn}`
- * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier). `de` : le dé tombé de la durée. Null pour les autres
- * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne.
+ * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier), `{prochaineFete}` (VDM 11 l.446). `de` : le dé tombé de la durée. Null pour les autres
+ * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne. `fois` : la durée répétée,
+ * dans son unité. LDB 47 l.15
  */
-export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, cat: Catalogue = catalogueDuProcessus(), de?: number): number | null {
+export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, cat: Catalogue = catalogueDuProcessus(), de?: number, fois = 1): number | null {
   if (!duration) return null;
   if (duration.kind === 'untilDawn') {
-    const toDawn = minutesUntilNext(now, dawnMinute(cat));
-    return toDawn === 0 ? MINUTES_PER_DAY : toDawn;
+    return minutesJusquALAube(now, cat) * fois;
   }
+  if (duration.kind === 'prochaineFete') return minutesJusquALaFete(now, duration.fetes, cat) * fois;
   if (duration.kind !== 'clock') return null;
-  const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * UNIT[duration.unit];
+  const n = valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * fois;
+  switch (duration.unit) {
+    case 'minutes': return n;
+    case 'hours': return n * 60;
+    case 'days': return n * MINUTES_PER_DAY;
+    default: return minutesDeCalendrier(now, duration.unit, n, cat);
+  }
 }
 
 /** Les trois effets supplémentaires d'une Incantation Critique (LDB 46 l.30-32, `VDM 02 l.54-56`). */
@@ -1312,7 +1349,9 @@ export interface CastTestModsContext {
    *  EER 040 l.15 ; EER 084 l.7-423 ; CRB 115 l.174 */
   env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
-  dissipe?: SpellLike;
+  dissipe?: SpellLike & Pick<SpellData, 'effects'>;
+  /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 05 l.269 */
+  vise?: boolean;
   /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
   teste?: CeQueTeste;
   difficulty?: Difficulty;
@@ -1425,11 +1464,11 @@ export function lignesDuTestDeMagie(
       : { skill: kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? incantationArcane().skill : spell ? castInfo(spell).skill : { id: 'langue' } };
     // Un Sort à plusieurs Vents se focalise au Vent de la Focalisation testée. HEPG 37 l.7
     const canal = kind === 'focalisation' && spell?.vents ? focusSkillFor(caster, spell, cat)?.spec : undefined;
-    return [...castTestTalentDR(caster, teste, part, cat, canal ?? spell?.domainId?.id), ...(spell && estUneRune(spell) ? [] : circonstances)];
+    return [...castTestTalentDR(caster, teste, part, cat, canal ?? spell?.domainId?.id, kind === 'focalisation' ? undefined : kind), ...(spell && estUneRune(spell) ? [] : circonstances)];
   }
   if (spell && estUneRune(spell)) return [];
   const armure = spell ? armourCastDRPenalty(caster, spell.vents ? undefined : spell.domainId?.id, undefined, cat) : 0;
-  const objet = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
+  const objet = ctx.dissipe && (isMagicMissile(ctx.dissipe) || emetUnProjectile(ctx.dissipe)) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
   const robe = !spell || castInfoIsPrayer(spell) ? undefined : robeDUnAutreDomaine(caster, cat);
   const regleDeLaRobe = robe && ligneDeRegle('objet-d-un-autre-domaine', 'domaine-non-pratique', undefined, cat);
   const horsDomaine = robe && regleDeLaRobe && estLigneDeDR(regleDeLaRobe)
@@ -1442,6 +1481,7 @@ export function lignesDuTestDeMagie(
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];
 }
@@ -1487,7 +1527,7 @@ export const lancementSansTest = (localisation = 0): CastResult =>
 export function resolveCasting(
   caster: Combatant,
   spell: SpellLike,
-  de: number,
+  de: De,
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   /** Modificateur ponctuel au Test, calculé par l'ÉTAT qui connaît la géométrie :
    *  LDB 43 l.145. */
@@ -1507,7 +1547,7 @@ export function resolveCasting(
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
 ): CastResult {
-  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? de : 0);
+  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0);
   const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
@@ -1537,7 +1577,7 @@ export function castTestTarget(
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
   const lancement = testDuLancement(caster, spell, cat);
-  const dr = sommeDesModificateursDR(drDesEffets(caster, { ...lancement, skill: lancement.teste.skill.id }, cat));
+  const dr = sommeDesModificateursDR(drDesEffets(caster, etatsDuLancement(caster, lancement, cat), cat));
   return sources.reduce(avecSource, cibleDuTest(castingValue(caster, { ...info, ...lancement }, cat), difficulty, extraMod, getTestPolicy(cat), dr));
 }
 
@@ -1673,17 +1713,17 @@ export const resistanceAuTest = (cibles: readonly Combatant[], sort: SpellLike, 
   sommeDesModificateursDR(lignesDeResistance(cibles, sort, cat));
 
 /** Les lignes de DR que `cibles` opposent au Test qui lance `sort` sur elles, chacune au nom de ce qui la porte (op passive
- *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
- *  CRB 021 l.394 ; EER 084 l.453 */
+ *  `incomingSpellDRMod.auTest`) : la plus forte Résistance à la Magie, celles qui se cumulent, puis celles qui ne jouent que d'un Sort nuisible ; aucune pour une Prière. CRB 115 l.174 ;
+ *  CRB 021 l.394 ; EER 084 l.453 ; CRB 067 l.324 */
 export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (castInfoIsPrayer(sort)) return [];
-  const au = (test: 'plusForte' | 'nuisible'): LigneDeDR[] => cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap((m) => {
+  const au = (test: NonNullable<OpDeResistance['auTest']>): LigneDeDR[] => cibles.flatMap((c) => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'incomingSpellDRMod' || m.op.auTest !== test || !viseLeSort(m.op, sort)) return [];
     const dr = valeurSansTirage(m.op.amount, c, cat);
     return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: m.src }] : [];
   }));
   const plusForte = maxBy(au('plusForte'), (l) => -l.dr)?.item;
-  return [...(plusForte ? [plusForte] : []), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
+  return [...(plusForte ? [plusForte] : []), ...au('chacune'), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
 }
 
 /** Le lancement `res` de `sort` une fois ses `cibles` connues : la part de leur résistance (`resistanceAuTest`) absente de son DR
@@ -1903,7 +1943,7 @@ export function resolveMagicMissile(
   caster: Combatant,
   target: Combatant,
   spell: SortNomme,
-  de: number,
+  de: De,
   extraMod = 0,
   /** Magie des mers (MDG 02 l.178-186) : le Projectile magique EST un Test d'Incantation
    *  (LDB 46 l.24 : « Pour lancer un Sort, effectuez un Test de Langue (Magick) ») — même contexte que `resolveCasting`. */
@@ -1950,6 +1990,13 @@ export function degatsDuProjectileContre(
  *  cible. LDB 48 l.252 ; CRB 071 l.207 */
 export const sortDesVoisins = <S extends Pick<EntreeDuDataset<'spells'>, 'damage' | 'bypass' | 'effects'>>(spell: S, voisins: NonNullable<EntreeDuDataset<'spells'>['voisins']>): S =>
   ({ ...spell, damage: voisins.damage, bypass: voisins.bypass, effects: voisins.effects ?? { kind: 'sequence', etapes: [] } });
+
+/** `spell` tel que le lance l'op `wounds` à `projectile` de son Flow, aux Dégâts `degats` : un Projectile magique nu, sans autre effet ni
+ *  cible. LDB 46 l.101 ; VDM 10 l.518 */
+export const sortDuProjectile = <S extends EntreeDuDataset<'spells'>>(spell: S, op: Extract<GameOp, { op: 'wounds' }>, degats: number): S => ({
+  ...spell, missile: true, damage: degats, bypass: op.ignoreAP ? 'all' : op.bypassArmour, ignoreBE: !!op.ignoreTB, effects: { kind: 'sequence', etapes: [] },
+  breathAttack: undefined, bonusFromBypass: undefined, missileContre: undefined, voisins: undefined, cibleObjet: undefined, localisationAuChoix: undefined,
+});
 
 /** « Puissance totale » d'une Incantation Critique : le Sort est lancé (LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16). Les
  *  dizaines du dé vont à la seule Surincantation (`castOvercastBudget`), jamais au DR du Sort. */
@@ -2010,19 +2057,24 @@ export function castOvercastBudget(spell: SpellLike, res: CastResult, critChoice
 export function castAfterCrit(res: CastResult, critChoice: CritChoice | undefined): boolean {
   return !res.dispelled && (res.cast || fullPowerChosen(res, critChoice));
 }
+/** La source de Dégâts qu'est le Sort ou la Prière `spell` lancé par `caster`. LDB 46 l.101 ; LDB 85 l.134 ; DPG 34 l.149 */
+export const sourceDesDegatsDuSort = (caster: Combatant, spell: SortNomme, cat: Catalogue): SourceDeDegats => ({
+  types: typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat), magique: true, provenance: vientDUnSort(spell.id, cat) ? 'sort' : 'priere', attaquant: caster,
+});
 
-/** Les Blessures que `damage` Dégâts du Projectile magique `spell` infligent à `target` en `loc`. LDB 46 l.101 ; LDB 48 l.106, l.399 ; LDB 13 l.159 */
-export function blessuresDuProjectile(caster: Combatant, target: Combatant, spell: SortNomme, damage: number, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number {
-  const spellDmg = missileDamage(spell);
+/** Les Blessures que `damage` Dégâts du Projectile magique `spell` infligent à `target` en `loc`, au moins `plancher`. LDB 46 l.101 ; LDB 48 l.106, l.399 ; LDB 13 l.159 */
+export function blessuresDuProjectile(caster: Combatant, target: Combatant, spell: SortNomme, damage: number, loc: HitLocation, cat: Catalogue = catalogueDuProcessus(), plancher = 1): number {
+  const spellDmg = missileDamage(spell, caster, cat, target);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
-  const types = typesDuSort(spell.id, subi.domainId?.id, cat);
+  const source = sourceDesDegatsDuSort(caster, spell, cat);
+  const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));
   const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.82-85
-  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), { types, distanceOuSort: vientDUnSort(spell.id, cat) }, cat);
-  return sansBlessure ? 0 : blessuresInfligeesPar(caster, target, Math.max(1, degats - (tb + ap)), cat, spell.id);
+  const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), source, cat);
+  return sansBlessure || incomingDamageNullified(target, source, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
 }
 
 /** Re-dérive les Dégâts d'un Projectile magique depuis un résultat d'incantation déjà obtenu. */
@@ -2035,6 +2087,8 @@ export function evaluateMissile(
   /** DR alloués à la colonne « Dégât en plus » du Tableau de Surincantation (`VDM 02 l.198`). */
   overcastDamageSteps = 0,
   cat: Catalogue = catalogueDuProcessus(),
+  /** Le minimum de Blessures de la touche, nul au-delà de la première cible d'une ligne. LDB 48 l.43 */
+  plancher = 1,
 ): MissileResult {
   // Résistance à la Magie de la cible (`LDB 85 l.302` / `LDB 10 l.1026`) : le DR du Sort CONTRE ELLE.
   // Sous l'arbitrage NI (#1007), un DR réduit qui retombe sous le NI ne lance rien sur cette cible.
@@ -2046,12 +2100,15 @@ export function evaluateMissile(
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
   const loc = spell.localisation ?? locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
-  const spellDmg = missileDamage(spell, { caster, target, cat });
+  const spellDmg = missileDamage(spell, caster, cat, target);
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
-  const dom = domainMissileMods(target, subi, loc, effectiveArmourAt(target, loc, cat), cat); // LRCC 23 l.105 ; LDB 47 l.309
-  const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
-  const woundsLost = blessuresDuProjectile(caster, target, spell, damage, loc, cat);
+  const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
+  const dom = domainMissileMods(target, subi, loc, totalAP, cat); // LRCC 23 l.105 ; LDB 47 l.309
+  // Les mêmes PA ne s'ajoutent qu'une fois, du Domaine ou du Sort. LRCC 23 l.257
+  const paAjoutes = Math.max(dom.bonusDamage, spell.bonusFromBypass ? bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat) : 0);
+  const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + paAjoutes;
+  const woundsLost = blessuresDuProjectile(caster, target, spell, damage, loc, cat, plancher);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,
@@ -2225,7 +2282,7 @@ export function malepierreCharge(chargesRemaining: number, dr: number, ratePerDR
  *  masque plus indéfiniment une seconde pierre intacte portée par le même combattant. `undefined` =
  *  aucun objet de ce type porté, ou tous épuisés. */
 export function malepierreItemOf(c: Combatant): ItemInstance | undefined {
-  return (c.items ?? []).find((it) => {
+  return objetsAuMonde(c).find((it) => {
     if (it.destroyed) return false;
     const reserve = it.niReserve ?? it.niPerGram;
     return reserve != null && reserve > 0;

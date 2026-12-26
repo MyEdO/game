@@ -6,6 +6,7 @@ import { resolveMelee } from './combat';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp } from './ops';
 import { jeterDOffice, relanceTenueDe } from './relanceTenue';
+import { cibleDuTest, deTombe } from './tests';
 import type { Combatant, Weapon } from './types';
 
 type Relance = Extract<GameOp, { op: 'relanceTenue' }>;
@@ -34,7 +35,7 @@ describe('la relance gardée', () => {
 
   it('d’office, un échec se relance une fois ; une réussite, ou une relance de réussite, non', () => {
     const c = porteur('c', { jets: ['attaque'] }), auSucces = porteur('s', { jets: ['attaque'], surReussiteSeulement: true });
-    const lus = (qui: Combatant, success: boolean, relance: (() => number) | undefined) => { const des: number[] = []; jeterDOffice(qui, 'attaque', undefined, CAT, 1, relance, (de) => { des.push(de); return { success } as never; }); return des; };
+    const lus = (qui: Combatant, success: boolean, relance: (() => number) | undefined) => { const des: number[] = []; jeterDOffice(qui, 'attaque', undefined, CAT, 1, relance, (de) => { des.push(deTombe(de, { porteur: qui.id, teste: { skill: { id: 'corps-a-corps' } } }, cibleDuTest(50)).roll); return { success } as never; }); return des; };
     const relance = () => 2;
     expect([lus(c, false, relance), lus(c, true, relance), lus(auSucces, false, relance), lus(porteur('nu'), false, relance)]).toEqual([[1, 2], [1], [1], [1]]);
     expect(lus(c, false, undefined), 'la fenêtre qui tient le jet offre la relance').toEqual([1]);

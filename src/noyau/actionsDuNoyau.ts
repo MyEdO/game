@@ -17,6 +17,7 @@ import type { VerbeDeReglage } from './reglagesDuJet';
 import type { VerbeDeChoix } from './choixDesFenetres';
 import type * as tavernFlow from './tavernFlow';
 import type { ModeDEvaluation } from './merchantFlow';
+import type { MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
@@ -26,7 +27,11 @@ import type {
   IdDePatient,
   IdDeCibleDeSort,
   IdDeHerosPlace,
-  IdDAccord, IdDeCaptif, IdDeChef, IdDeCompagnie, IdDeFaction,
+  IdDAccord,
+  IdDeCaptif,
+  IdDeChef,
+  IdDeCompagnie,
+  IdDeFaction,
   IdDeProfil,
   IdDePorteur,
   IdDePossession,
@@ -81,8 +86,7 @@ import type {
   IdDePorteurDAvancement,
   IdDObjetDuCatalogue,
   IdDeNiveau,
-  IdDArticle,
-  IdDAffliction,
+  IdDeGesteOffert,
   IdDeMotivation,
   IdDeGenerateur,
   IdDUsage,
@@ -92,6 +96,7 @@ import type {
   IdDeVoix,
   IdDIssue,
   IdDeSortAApprendre,
+  IdDArticle,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -250,9 +255,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
-  /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
-   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
-  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
+  /** `porteurId` tente, en combat, de se remettre par un Test de l'État `etat` qu'il porte (LDB 16 l.66, l.84). */
+  seRemettre: (porteurId: IdDeCombattant, etat: IdDeCondition) => void;
+  /** `porteurId` joue le geste `gesteId` qu'un de ses effets lui offre (`gestesDesEffets`), sur l'adversaire en vue `cibleId` quand
+   *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 04 l.211 ; VDM 10 l.398). */
+  jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
@@ -335,6 +342,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
    *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
   affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
+  /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
+   *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
+  designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
+  fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;
@@ -439,8 +452,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
-   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre. Rend `true` si la porte a bougé. */
-  actionnerLaPorte: (porte: IdDePorte) => boolean;
+   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre ; tenue par un verrou,
+   *  elle ne cède qu'au `moyen` offert (`moyensDeLaPorte`). Rend `true` si la porte a bougé ou si le moyen se joue. */
+  actionnerLaPorte: (porte: IdDePorte, moyen?: MoyenDOuverture) => boolean;
   /** FRANCHIT l'arête de la case du mobile vers `vers` (case cardinale d'en face) par le `geste` que le joueur choisit
    *  parmi ceux qu'elle offre (`capacitesDuPas`, `aretes.ts`) : du haut d'une escalade, l'escalade ou la chute.
    *  Porteur = le mobile de `gesteDArete`, dont la case se lit dans l'état (exploration : le meneur, le groupe suit ;

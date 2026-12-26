@@ -752,11 +752,11 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
-      return ouverte(exemplaireCede(hero, o.article, cat), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
+      return ouverte(exemplaireCede(hero, o.article, s, cat), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
     }), (s: Jeu & Partial<CatalogueDeLaPartie>) => {
       const cede = s.merchant?.troc?.cede;
       const hero = cede && membreParId(s, cede.heroId);
-      return hero && cede ? exemplaireCede(hero, cede.article, catalogueDu(s)) : null;
+      return hero && cede ? exemplaireCede(hero, cede.article, s, catalogueDu(s)) : null;
     }),
     trocRecevoir: aLEchoppe('trocRecevoir', (s, m, cat) => m.stock.filter((l) => l.qty > 0)
       .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(ficheDeLArticle(l.id, cat), { s, m }, cat) })), (s) => s.merchant?.troc?.recu ?? null),

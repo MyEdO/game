@@ -57,8 +57,10 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
-import { caracDeProfil } from './characteristics';
+import type { RegainDeCaracteristique } from '../data/schemas/grammaire/valeurs';
+import { caracDeProfil, solderLesPertes } from './characteristics';
 import { perteSansCritique, poserLEtat } from './conditions';
+import { opsDuPorteur } from './trauma';
 import { campOf } from './relations';
 import { groupMatch } from './groups';
 import { suspendSource, effetsAgissants } from './suspension';
@@ -153,6 +155,8 @@ export interface Disease {
   symptoms: (DiseaseSymptom & { deLaLocalisation?: true; incise?: true })[];
   /** `sequelle` : guérie, elle garde ses seuls symptômes `jusquALaPerte`, sans Durée. LDB 20 l.176 */
   phase: 'incubation' | 'active' | 'sequelle';
+  /** Contractée par magie. LDB 43 l.18 */
+  magique?: true;
   /** La créature qui l'a transmise (`DiseaseExposure.transmetteur`). MSRC 04 l.227 */
   transmetteur?: TransmetteurDeMaladie;
   /** MINUTES restantes dans la phase courante (incubation, puis durée active). Base = la minute
@@ -458,7 +462,7 @@ export function symptomOnTick(
   if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptomId), ...cadence };
   const bySeverity = inst.severity && tick.difficultyBySeverity?.[inst.severity];
   const difficulty = bySeverity || tick.test.test.difficulty;
-  return { difficulty, test: idsDuNoeud(tick.test), onFail: opsDeLEchec(tick.test), ...cadence };
+  return { difficulty, test: idsDuNoeud(tick.test, cat), onFail: opsDeLEchec(tick.test), ...cadence };
 }
 
 /** Ce que testent les deux jets du cycle que la DONNÉE ne porte pas en nœud (la machinerie stateful les
@@ -469,8 +473,8 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-export function idsDuNoeud(node: FlowTestNode): TestIds {
-  const { contexte } = avecLeContexteDEtat(node).test;
+export function idsDuNoeud(node: FlowTestNode, cat: Catalogue): TestIds {
+  const { contexte } = avecLeContexteDEtat(node, cat).test;
   return { ...idsDuSujet(node.test), ...(contexte ? { contexte } : {}) };
 }
 
@@ -544,7 +548,21 @@ export function perdreDeLaCaracteristique(
   const amount = Math.min(op.amount, Math.max(0, caracDeProfil(c, op.characteristic, cat)));
   if (amount <= 0) return [];
   c.characteristics[op.characteristic] -= amount;
+  if (op.regain) c.caracteristiquesPerdues = [...(c.caracteristiquesPerdues ?? []), { characteristic: op.characteristic, reste: amount, regain: op.regain }];
   return [entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { ...op, amount }, valeur: 1 }, source)];
+}
+
+/** Chaque perte de `c` qui se regagne en rend `combien`, sans dépasser ce qu'il en reste. Mute `c`. LRCC 23 l.303 */
+export function regagnerLesCaracteristiques(c: Combatant, combien: (regain: RegainDeCaracteristique, rang: number) => number): Applique {
+  const sortie: Applique = [];
+  const gains = (c.caracteristiquesPerdues ?? []).map((perte, rang) => ({ ...perte, gain: Math.min(perte.reste, Math.max(0, combien(perte.regain, rang))) }));
+  for (const { characteristic, gain } of gains) {
+    if (gain <= 0) continue;
+    c.characteristics[characteristic] += gain;
+    solderLesPertes(c, characteristic, gain);
+    sortie.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'charMod', characteristic, mod: gain }, valeur: 1 }));
+  }
+  return sortie;
 }
 
 /** Le fait du symptôme posé par l'op `op` sur `c`, dont la source est `source`. */
@@ -652,6 +670,7 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
   if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
+  if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
   if (!neToucheQue && !epargne) return null;
   return (neToucheQue && !repond(c, neToucheQue, cat)) || (epargne && repond(c, epargne, cat)) ? sans('horsDeSaCible') : null;
@@ -1315,7 +1334,7 @@ export function cycleDeFiche(
         defer({
           kind: 'maladie-perte-localisee',
           label: t('step.sujetPrecision', { sujet: symptomLabel(de.inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
-          test: idsDuNoeud(de.perte.test),
+          test: idsDuNoeud(de.perte.test, cat),
           difficulty: de.perte.test.test.difficulty,
           ...mods,
           meta: { diseaseName: dz.id, symptomId: de.inst.symptomId, be: bonusDEndurance(), localisation: dz.localisation },
@@ -1329,7 +1348,7 @@ export function cycleDeFiche(
         defer({
           kind: 'maladie-test-quotidien',
           label: t('step.sujetPrecision', { sujet: symptomLabel(daily.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
-          test: idsDuNoeud(daily.test),
+          test: idsDuNoeud(daily.test, cat),
           difficulty,
           ...mods,
           meta: { source: { kind: 'maladie', id: dz.id }, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },

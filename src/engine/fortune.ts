@@ -11,8 +11,18 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
-import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, rentrerDansLaRencontre, sortirDeLaRencontre } from './conditions';
+import {
+  applyZeroWounds,
+  basculerHorsDeCombat,
+  COND,
+  viderLesBlessures,
+  poserInconscientSiAbsent,
+  purgerLesEtats,
+  sortirDeLaRencontre,
+  rentrerDansLaRencontre,
+} from './conditions';
 import { applyHealWounds } from './healing';
+import { caracDeProfil, solderLesPertes } from './characteristics';
 import { garanti } from '../lib/garanti';
 
 /** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
@@ -106,30 +116,46 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
 }
 
+/** La rangée de Critique qui sépare la tête du corps. LDB 18 l.80 */
+const DECAPITATION = 'decapitation';
+
+/** `c` a-t-il été tué depuis `minutes` au plus à la minute `now`, sans être décapité ? Une mort que rien n'a encore
+ *  notifiée est de l'instant. VDM 06 l.270 */
+export function peutEtreRanime(c: Combatant, minutes: number, now: number | undefined): boolean {
+  if (!c.dead || !c.deces || c.critEntriesSuffered?.includes(DECAPITATION)) return false;
+  return c.deces.a === undefined ? !c.mortNotifiee : now !== undefined && now - c.deces.a <= minutes;
+}
+
 /** Les minutes de jeu pendant lesquelles le corps de `c` reste perdu (`corpsPerdu`), `Infinity` à jamais, 0 quand il ne l'est pas. */
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
 
-/** Le retour de `c` à la vie, l'inverse de `constaterDeces` : au combat, sans État. HEPG 42 l.17 */
-export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.501 */
+export function defaireLeDeces(c: Combatant): void {
   c.dead = false;
   for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
   rentrerDansLaRencontre(c);
+}
+
+/** Le retour de `c` à la vie : au combat, sans État. HEPG 42 l.17 */
+export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  defaireLeDeces(c);
   a.push(...purgerLesEtats(c, () => true, cat));
 }
 
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.518 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.518 ; LDB 48 l.341 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
-  ((cause?.genre === 'coup' || cause?.genre === 'effet') && cause.source?.lancer ? cause.source : undefined);
+  ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
- *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. */
+ *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. `survie` : ce que
+ *  le Destin laisse à la place, sans sortie de la rencontre. LRCC 23 l.301 */
 export function survivreParLeDestin(
-  c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
@@ -139,6 +165,14 @@ export function survivreParLeDestin(
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
+  if (survie) {
+    const rendu = survie.valeur - caracDeProfil(c, survie.caracteristique, cat);
+    c.characteristics[survie.caracteristique] += rendu;
+    solderLesPertes(c, survie.caracteristique, rendu);
+    viderLesBlessures(c, auteur, a, cat, undefined, survie.blessures);
+    applyZeroWounds(c, auteur, a, cat);
+    return true;
+  }
   a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne, cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
   a.push(...poserInconscientSiAbsent(c, auteur, cat));
@@ -155,7 +189,7 @@ export function causeDuDecesDe(source: EffectSource | undefined): CauseDuDeces {
  *  (`mortEnSuspens`, que le balayage `constaterLesMisesHorsDeCombat` offre), évitée d'office par un autre porteur à Destin,
  *  sinon constatée ; les faits en sont émis dans `a`. Rend `true` si `c` reste en vie. LDB 17 l.29-37 ; ISS 14 l.31 */
 export function fateSaveOrDie(
-  c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (hasActiveFlag(c, 'mortSuspendue')) {
     const entite = entiteDeLaCause(cause);
@@ -163,10 +197,10 @@ export function fateSaveOrDie(
     return true;
   }
   if (!c.dead && c.kind === 'heros' && (c.fate ?? 0) > 0) {
-    basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur }; }, cat);
+    basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur, ...(survie ? { survie } : {}) }; }, cat);
     return true;
   }
-  if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
+  if (survivreParLeDestin(c, auteur, enRencontre, a, cat, survie)) return true;
   constaterDeces(c, cause, auteur, a, cat);
   return false;
 }

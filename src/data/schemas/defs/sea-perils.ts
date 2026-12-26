@@ -93,7 +93,8 @@ const champs = {
   echouer: nommerChamps(z.strictObject({ desc: z.string(), source: sourceRefSchema }), { desc: { label: 'Description' }, source: { label: 'Source' } }),
   /** L'espace des périls : la `collision` d'une op `perilDeMer` et l'`evite` d'une op `navireMod` y résolvent. */
   hazards: listeCle(seaHazardDef, 'id', { espace: {} }),
-  detroits: z.array(straitDef),
+  /** L'espace des Détroits : le `detroit` d'une route de mer y résout. */
+  detroits: listeCle(straitDef, 'id', { espace: {} }),
   /** L'espace des tourbillons : le `tourbillon` d'une op `perilDeMer` y résout. */
   tourbillons: listeCle(whirlpoolDef, 'id', { espace: {} }),
   tourbillonSwim: nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, source: sourceRefSchema }), 'skill', 'difficulty'), { test: { label: 'Test' }, source: { label: 'Source' } }),

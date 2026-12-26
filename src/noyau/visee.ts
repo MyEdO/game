@@ -4,13 +4,24 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { peutPrendrePourCible } from '../engine/conditions';
+import { buildActorView } from '../engine/actorView';
+import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
+import { valeurSansTirage } from '../engine/formule';
+import {
+  gestesDesEffets,
+  type GesteOffertPorte,
+  dejaInspecte,
+} from '../engine/gesteOffert';
+import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { sceneMetresPerTile } from '../geometry/grid';
 import type { BattleState } from './etat';
-import type { VoileDeVue } from './monde/lineOfSight';
+import { inBattleId } from './monde/combatants';
+import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
+import { decorVise } from './monde/decorVise';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -37,5 +48,36 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
   if (!entreeDe('regles', 'viser', cat)?.cibleRetenue) return null;
   if (!scene) return [];
   const visee = typeof tireur.aiming === 'object' ? tireur.aiming.cible : undefined;
-  return [...sourcesEnVue(battle, scene, voile, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat), cat)];
+  return adversairesEnVue(battle, scene, voile, tireur, cat).filter((c) => c.id !== visee);
 }
+
+/** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.398 */
+export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
+  [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
+
+/** À combien de mètres `porteur` joue le geste `flow` sur un adversaire : la portée de ce qu'il lui prend (op `prendreEnMain`). DSLF 018 l.23 */
+function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
+  let portee = Infinity;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'prendreEnMain' && o.porteeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.porteeM, porteur, cat));
+    return undefined;
+  });
+  return portee;
+}
+
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
+ *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.205 */
+export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const coque = shipOfCrew(combattants, c.id);
+  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : [])];
+}
+
+/** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
+ *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
+ *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, que retient `parmi` et sur qui il ne l'a pas joué dans l'heure (`viseUnEtre`). LDB 46 l.5-15 ; VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
+export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, gameTime: number, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
+  offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)] : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
+    .filter((c) => !dejaInspecte(porteur, c.id) && (!offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat)))
+    : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
+    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
+      .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];

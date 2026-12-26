@@ -40,6 +40,7 @@ import {
   reserveSoumiseALEntretien,
 } from './compagnies';
 import { lieuAffame } from './etatsDesLieux';
+import { estPose } from './etatsPosesDesLieux';
 import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
@@ -86,7 +87,7 @@ export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: 
 }
 
 /** Ce qu'un logement lit de l'état pour servir un membre : sa carte, ses Entreprises, et qui tient l'établissement. */
-type EtatDuLogement = EtatDesEntreprises & EtatDesCompagniesEtPlaces & Pick<Jeu, 'tenants'>;
+type EtatDuLogement = EtatDesEntreprises & EtatDesCompagniesEtPlaces & Pick<Jeu, 'tenants' | 'etatsPosesDesLieux' | 'gameTime'>;
 
 /** Ce que le logement `ref` de la carte de `s` sert au membre `h` : sa nuit (`nuitDuLogement`), son couchage sous toit
  *  le moins cher (`noteDuService`) et la première pitance (`pitancesDuLieu`). LDB 66 l.12-16 */
@@ -128,14 +129,16 @@ const nourritLaCompagnie = (s: EtatDuLogement, c: Compagnie, ref: RefDeLieu, { k
   && (estUnePlaceDeLaCompagnie(s, c, ref) || (tenantDe(s, ref) === null && estUnePlaceDeLaCompagnie(s, c, { lieu: ref.lieu })));
 
 /** La nuit que le logement `ref` de la carte de `s` sert à la compagnie `id` : offerte par l'établissement qui la
- *  nourrit (`nourritLaCompagnie`) ; sinon le repos de l'établissement (`etablissementDuLogement`) ; à un lieu habité sans établissement (`estHabite`), le gîte et le
+ *  nourrit (`nourritLaCompagnie`) ; sinon le repos de l'établissement (`etablissementDuLogement`), sans son
+ *  repas quand les vivres du lieu sont gâtés (CRB 072 l.91) ; à un lieu habité sans établissement (`estHabite`), le gîte et le
  *  couvert ; sinon aucun service. */
 function nuitDuLogement(id: IdDeCompagnie | undefined, ref: RefDeLieu, s: EtatDuLogement): ServiceDuLieu['nuit'] {
   if (ref.etablissement !== undefined) {
     const compagnie = id === undefined ? undefined : compagnieParId(s, id);
     const declare = s.worldMap && placeById(s.worldMap, ref.lieu)?.services?.find((svc) => svc.id === ref.etablissement);
     if (compagnie && declare && nourritLaCompagnie(s, compagnie, ref, declare)) return NUIT_OFFERTE;
-    return etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
+    const nuit = etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
+    return estPose(s, ref.lieu, 'vivres-gates') ? { ...nuit, couchages: nuit.couchages.filter(({ id }) => id !== 'repas') } : nuit;
   }
   const lieu = s.worldMap && placeById(s.worldMap, ref.lieu);
   return lieu && estHabite(s.worldMap, lieu, catalogueDu(s)) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;

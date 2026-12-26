@@ -14,10 +14,12 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { FaitDuTour } from '../engine/journal';
+import { effetAgit } from '../engine/suspension';
 import type { TestDe } from '../engine/ruleRefs';
 import { avecLeDelit, rangDeGravite, sansMandat } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDu } from '../engine/catalogueDu';
+import { reecrireFlow } from '../engine/flowCore';
 import { attackTestOf, combatValue } from '../engine/combat';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { formatMoney, fromBrass } from '../engine/money';
@@ -31,7 +33,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { issueOpposee } from './cascade';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, poserLObjectif } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, entreesDeLEmission, MAIN_RENDUE, poserLObjectif } from './combatEffects';
+import { emitCombatEvent } from './combatEvents';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -70,9 +73,12 @@ const chargeLegere = ({ vise: { mandat } }: Chasse): boolean => mandat.gravite =
 /** La table des actes contre un recherché caché, lue par le rang de l'acte : se renseigner, puis pister. DSLF 104 l.7-13 */
 const TABLE_DE_LA_PISTE = 'piste-d-un-recherche';
 
-/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`. */
-const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif }: Chasse) =>
-  findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
+/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.200 */
+const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif, vise: { cible } }: Chasse) => {
+  const rangee = findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
+  const blesse = objectif.mandat.piste && cible.wounds.current < cible.wounds.max;
+  return { ...rangee, ...(rangee.consequence ? { consequence: reecrireFlow(rangee.consequence, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, autrePartie: cible.id, ...(blesse ? { contexte: 'pisteDeBlesse' as const } : {}) } } : n)) } : {}) }; // MDG 11 l.177
+};
 
 /** La chasse que la compagnie `chasseur` joue ce tour, la mieux payée : en lice (`enLice`) au lieu où elle se joue
  *  (`lieuDeLaTraque`), contre une cible vivante dont la compagnie n'attend pas déjà le combat (`Objective.mandat.refus`). */
@@ -154,7 +160,7 @@ const reecrireLaChasse = (set: SetFn, { objectif }: Chasse, patch: Partial<Chass
 
 /** L'op `pister` du héros `heroId` : la chasse que sa compagnie joue ce tour (`chasseDuTour`) avance d'un pas contre une
  *  cible cachée (`Compagnie.cachee`) ; sa cachette connue (`Objective.mandat.piste`), puis elle en est débusquée, ce que
- *  dit l'objectif (`recitDuMandat`). Rien sans telle chasse. DSLF 104 l.7-13 */
+ *  dit l'objectif (`recitDuMandat`). Rien sans telle chasse, ni de qui ne laisse aucune trace. DSLF 104 l.7-13 */
 export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
@@ -164,11 +170,14 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   if (!chasse) return;
   const sienne = compagnieParId(s, chasse.vise.compagnie)!;
   if (!sienne.cachee || !sienne.position) return;
+  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 06 l.518
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });
     reecrireLaChasse(set, chasse, { text: recitDuMandat(get(), chasse.vise) });
-    return journaliser(get, chasse, chasseur, { issue: 'debusque' });
+    journaliser(get, chasse, chasseur, { issue: 'debusque' });
+    get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onProieTrouvee', { get, set, battle: null, audience: membresDebout(get(), chasseur), sink })));
+    return;
   }
   reecrireLaChasse(set, chasse, { mandat: { ...objectif.mandat, piste: true }, text: recitDuMandat(s, chasse.vise, true) });
   journaliser(get, chasse, chasseur, { issue: 'piste' });

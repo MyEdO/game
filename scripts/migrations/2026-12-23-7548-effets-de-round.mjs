@@ -38,21 +38,18 @@ const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
   op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, formule: BFM, de: 'option' },
-  onCross: [{ ...degatsDuMur, ...DU_FEU }, etat('en-flammes')],
+  onCross: ops('target', { ...degatsDuMur, ...DU_FEU }, etat('en-flammes')),
 }));
 
 /** La forme d'après de chaque Sort, lue de son entrée. */
 const APRES = {
   'blizzard-ardent-d-ygethmor': () => ({
-    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548).',
+    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
     effects: suite(
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
         ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),
         test({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, ops('target', etat('a-terre'))),
-      ) }),
-      ops('caster',
-        { op: 'narrative', text: "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour." },
-        { op: 'narrative', text: "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent." }),
+      ), duLanceur: ops('caster', { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [{ min: 1, max: 25, ops: [{ op: 'feuDuDecor', geste: 'allumer' }] }, { min: 26, max: 100, ops: [] }] }), abri: 'couvertureTotale' }),
     ),
   }),
   'sang-bouillant': () => ({
@@ -103,7 +100,7 @@ const AVANT = {
   'blizzard-ardent-d-ygethmor': (s) => s.effects.etapes[1]?.kind === 'test',
   'sang-bouillant': (s) => /"op":"perRound"/.test(JSON.stringify(s.effects)),
   'bourbier-d-abattement': (s) => s.effects.etapes[1]?.kind === 'test',
-  'mur-de-feu': (s) => isDeepStrictEqual(s.effects.etapes[0].effet.ops[0].onCross[0].amount, BFM),
+  'mur-de-feu': (s) => isDeepStrictEqual(s.effects.etapes[0].effet.ops[0].onCross[0]?.amount, BFM),
   'fouet-de-slaanesh': (s) => s.effects.etapes[1]?.test.difficultyBy.length === 5,
   'bete-indomptee': (s) => !/"op":"effetsDeclenches"/.test(JSON.stringify(s.effects)),
 };

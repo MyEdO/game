@@ -99,9 +99,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
 }
 
 /** Le contexte, la Caractéristique et la Compétence d'une source d'inversion couvrent-ils le Test `q` de `c` ? */
-function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill' | 'competences' | 'domaines'>, q: ReverseQuery, cat: Catalogue): boolean {
-  if (vise.domaines && !(q.domaine && vise.domaines.includes(q.domaine))) return false;
-  if (vise.competences && !(q.skill && vise.competences.includes(q.skill.id))) return false;
+function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill'>, q: ReverseQuery, cat: Catalogue): boolean {
   if (vise.contexte != null && !contexteTenu(vise.contexte, q, cat) && !(vise.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
   if (vise.characteristic != null && vise.characteristic !== caracDuTest(c, q, cat)) return false;
   if (vise.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
@@ -125,14 +123,6 @@ export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue)
   return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
 }
 
-/** Le jeton ajoute-t-il d'office des DR ou des points de d100 au Test (`dr`, `de`) ? */
-export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean => tok.dr !== undefined || tok.de !== undefined;
-
-/** Les effets de `c` qui ajoutent au Test `q` (`ajouteAuTest`) : ceux que nul Test n'a pris, ou les `entame`s, que le
- *  Test en cours a pris. VDM 05 l.435, l.486 */
-export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, entame: boolean, cat: Catalogue): ActiveEffect[] =>
-  effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === entame && tokenMatches(c, e.reverseToken, q, cat));
-
 /** Rang d'un jeton : le payant en dernier, l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
   return (tok.coutEnChance === undefined ? 0 : -16) + (tok.illimite ? 8 : 0) + (tok.contexte != null || tok.cible ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
@@ -150,7 +140,7 @@ function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
     for (const effet of effetsAgissants(porteur)) {
       const jeton = effet.reverseToken;
-      if (!jeton || jeton.sens || ajouteAuTest(jeton) || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible)
+      if (!jeton || jeton.sens || jeton.comptePour !== undefined || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible)
         || (jeton.coutEnChance !== undefined && !(rate && peutDepenserLaChance(porteur, jeton.coutEnChance, cat))) || !tokenMatches(c, jeton, q, cat)) continue;
       if (!best || specificite(jeton) > specificite(best.effet.reverseToken!)) best = { porteur, effet };
     }

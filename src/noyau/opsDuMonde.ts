@@ -51,7 +51,8 @@ import {
   estOpDesContacts,
   estOpDesAmbitions,
 } from '../engine/ops';
-import { poserLesDes } from '../engine/faitsDOp';
+import { relanceDeTable } from '../engine/activeFlags';
+import { DECISION_DE_RELANCE, poserLesDes } from '../engine/faitsDOp';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
@@ -358,6 +359,8 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.488 */
+  surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   des?: ReadonlyMap<string, number>;
   groupe?: string;
@@ -369,7 +372,8 @@ export interface ContexteDuMonde {
  *  Une op qui demande un dé à la porte (`demandesDeDesDuMonde`) non encore tombé l'ouvre (`ouvrirLeDeDuMonde`), un par héros
  *  visé pour ses PX ou sa peine, et se joue à sa chute, ses formules posées (`poserLesDes`). #1508 ; #7587 */
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: EntreeDuJournal[] } {
-  const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
+  const auMonde = (o: GameOp): boolean => estOpDuMonde(o) && !(ctx.surObjet && o.op === 'reparerUnObjet');
+  const lignes = ops.filter(auMonde).flatMap((o) => {
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
     if (estOpDeDeplacement(o)) return jouerLeDeplacement(get, set, o);
     if (estOpDuTrajet(o)) return jouerLOpDuTrajet(get, set, o, ctx);
@@ -386,7 +390,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
     poserLesDes([posee], ctx.des);
     return jouerLOpDuMonde(get, set, posee, ctx, ref);
   });
-  return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
+  return { reste: ops.filter((o) => !auMonde(o)), lignes };
 }
 
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): EntreeDuJournal[] {
@@ -815,13 +819,24 @@ function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof fi
 }
 
 /** Le tirage de `heroId` sur la table `tableId` : son dé (clé `cleDeDe(0, 'tirage')`) et la rangée de son total au trait du
- *  lieu (`auTraitDuLieu`), ou le dé qui manque, dit `libelle`. */
+ *  lieu (`auTraitDuLieu`), ou le dé qui manque, dit `libelle` ; celui qu'un effet lui laisse refaire (`relanceDeTable`), il le
+ *  garde ou le relance, le second tient. DSLF 022 l.11 */
 function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
   const cat = catalogueDu(get());
   const table = findEffectTableById(tableId, cat);
   const cle = cleDeDe(0, 'tirage');
   const jet = des?.get(cle);
-  return jet === undefined ? { cle, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)) } : { jet, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, jet)) };
+  const demande = (champ: string): DemandeDe => ({ cle: champ, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)) });
+  const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face)) });
+  if (jet === undefined) return demande(cle);
+  const heros = membreParId(get(), heroId);
+  if (!heros || !relanceDeTable(heros, tableId)) return tire(jet);
+  const cleDeDecision = cleDeDe(0, 'decision');
+  const decision = des?.get(cleDeDecision);
+  if (decision === undefined) return { ...demande(cleDeDecision), decision: garanti(tire(jet).rangee.label, tableId, 'libellé de rangée') };
+  if (decision === DECISION_DE_RELANCE.garder) return tire(jet);
+  const second = des?.get(cleDeDe(0, 'relance'));
+  return second === undefined ? demande(cleDeDe(0, 'relance')) : tire(second);
 }
 
 /** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */

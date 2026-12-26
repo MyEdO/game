@@ -241,6 +241,14 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(jetsEnVue(s)).toMatchObject([{ flux: 'etalLot', sorte: 'de', oppose: null, lignes: [{ genre: 'de', etat: 'revele', qui: null, de: 'Quantité', jet: { naturel: 4, total: 4, lecture: '4' } }] }]);
   });
 
+  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.422)', () => {
+    const avec = (deEcarte?: number) => {
+      const { result } = ATTAQUE;
+      return jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch, pendingAttack: { ...ATTAQUE, result: { ...result!, attackerDetail: { ...result!.attackerDetail!, deEcarte } } } } as Jeu)[0].lignes.map((l) => (l.genre === 'test' ? l.jet?.ecarte : null));
+    };
+    expect([avec(12), avec()]).toEqual([[12, undefined], [undefined, undefined]]);
+  });
+
   it('un Test opposé dit la ligne gagnante et le DR net — égalité : aucune gagnante', () => {
     const egalite = { ...BASE, pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(25, 40), def: tr(25, 40), result: 'egalite' } } as Jeu;
     expect(jetsEnVue(egalite)[0].oppose).toEqual({ gagnante: null, drNet: 0 });

@@ -1713,7 +1713,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -12397,6 +12398,9 @@
           }
         ]
       }
+    ],
+    "grantGroups": [
+      "chevaux"
     ]
   },
   {
@@ -32796,7 +32800,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -32908,7 +32913,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -33071,7 +33077,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -33275,7 +33282,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -33551,7 +33559,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -55793,7 +55802,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -55936,7 +55946,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56081,7 +56092,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56221,7 +56233,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "milieux": [
       "village",
@@ -56399,7 +56412,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -86263,7 +86277,10 @@
     },
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
-    }
+    },
+    "grantGroups": [
+      "chevaux"
+    ]
   },
   {
     "id": "charognard",
@@ -89895,7 +89912,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -91580,6 +91598,115 @@
     }
   },
   {
+    "id": "aigle-spectral",
+    "type": "creatures",
+    "label": "Aigle spectral",
+    "title": null,
+    "folder": "Créatures d'autrefois",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": null,
+      "force": 20,
+      "endurance": 25,
+      "initiative": 55,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "immunite-attaques-ordinaires"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "perception",
+        "value": 75
+      }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "livre-de-base",
+      "page": 224,
+      "note": "LDB 42 l.157"
+    },
+    "appearance": {
+      "species": "grand-aigle"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Aigle né d’un Miracle : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 224,
+          "note": "CRB 067 l.125"
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "vol",
+            "value": 80
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "immunite-attaques-ordinaires"
+          }
+        ],
+        "skills": [
+          {
+            "id": "perception",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "renard",
     "type": "creatures",
     "label": "Renard",
@@ -92420,7 +92547,8 @@
     },
     "grantGroups": [
       "monstres",
-      "farfadets-dryades-lemures-et-hommes-arbres"
+      "farfadets-dryades-lemures-et-hommes-arbres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -92825,7 +92953,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "demon"
+      "demon",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
@@ -95624,7 +95753,8 @@
     },
     "grantGroups": [
       "monstres",
-      "farfadets-dryades-lemures-et-hommes-arbres"
+      "farfadets-dryades-lemures-et-hommes-arbres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -97640,7 +97770,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "jungle"
@@ -97747,7 +97878,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "jungle"
@@ -120279,7 +120411,8 @@
     },
     "grantGroups": [
       "bete",
-      "animaux-domestiques"
+      "animaux-domestiques",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -121593,7 +121726,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "mutants"
+      "mutants",
+      "chevaux"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -123728,7 +123862,8 @@
       "maison": "Bête d’attelage morte-vivante, menée par son maître : jamais rencontrée au hasard."
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "chevaux"
     ],
     "harvest": {
       "rarity": "rare",
@@ -125754,6 +125889,549 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
+    }
+  },
+  {
+    "id": "mains-surgies-de-karkora",
+    "type": "creatures",
+    "label": "Mains de Karkora",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "insensible-a-la-douleur"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mains-de-karkora",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e6742f96309cf511"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 65,
+      "note": "VDM 04 l.483"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Mains surgies d’un Sort : jamais rencontrées au hasard."
+    },
+    "sansRecolte": "Mains de magie, sans chair ni organe."
+  },
+  {
+    "id": "chene",
+    "type": "creatures",
+    "label": "Chêne",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": 60,
+      "endurance": 70,
+      "initiative": null,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 70
+    },
+    "traits": [
+      {
+        "id": "inflammable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "transformation-en-arbre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "bd0f6ad76a0fff30"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 89,
+      "note": "VDM 06 l.484"
+    },
+    "appearance": {
+      "species": "homme-arbre"
+    },
+    "grantGroups": [
+      "vegetal"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Forme d’un Sort : jamais rencontrée au hasard."
+    },
+    "sansRecolte": "Forme prise par une cible, rendue à la fin du Sort."
+  },
+  {
+    "id": "esprit-astral",
+    "type": "creatures",
+    "label": "Esprit astral",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": null,
+      "endurance": null,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "ethere"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "projection-astrale",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "0d9b996c425454cd"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 101,
+      "note": "VDM 07 l.453"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Esprit d’un lanceur : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Esprit sans chair ni organe."
+  },
+  {
+    "id": "ombre-errante",
+    "type": "creatures",
+    "label": "Ombre errante",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": null,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "peur",
+        "value": 1
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ombre-errante",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "4d73b021d79cda26"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 112,
+      "note": "VDM 08 l.447"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Ombre d’un lanceur : jamais rencontrée au hasard."
+    },
+    "sansRecolte": "Ombre sans chair ni organe."
+  },
+  {
+    "id": "chien-d-ombre",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Chien d’ombre",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 10,
+      "sociabilite": null,
+      "M": 4,
+      "capacite-de-combat": 50,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 35,
+      "agilite": 30,
+      "B": 5
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "ombre-insaisissable"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.434"
+    },
+    "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "chien"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Chien né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Une ombre, sans chair ni os (VDM 09 l.434)."
+  },
+  {
+    "id": "elementaire-de-l-atre",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Élémentaire de l’âtre",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 3,
+      "capacite-de-combat": 30,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 15,
+      "agilite": 15,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "natural": true
+      },
+      {
+        "id": "peur",
+        "value": 1
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "flammes-vives"
+      },
+      {
+        "id": "indestructible"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 134,
+      "note": "VDM 10 l.314"
+    },
+    "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 10 l.314)."
+  },
+  {
+    "id": "epee-sanguine",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Épée sanguine",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 4,
+      "capacite-de-combat": 60,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "vol",
+        "value": 20
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "indestructible"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 135,
+      "note": "VDM 10 l.400"
+    },
+    "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 10 l.400)."
+  },
+  {
+    "id": "ver-d-ambre",
+    "type": "creatures",
+    "label": "Ver d’ambre",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 3,
+      "capacite-de-combat": 30,
+      "force": 50,
+      "endurance": 30,
+      "initiative": 10,
+      "agilite": 30,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "taille",
+        "arg": "moyenne"
+      },
+      {
+        "id": "etreinte-gluante"
+      },
+      {
+        "id": "indestructible"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 149,
+      "note": "VDM 11 l.504-509"
+    },
+    "maison": "Force du livre ; Mouvement, Initiative et Agilité du Ver des marais (`ver-des-marais`), le reste posé. Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "vers"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Ver né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "De la magie : le ver ne laisse aucun reste (VDM 11 l.509)."
+  },
+  {
+    "id": "albatros-de-manann",
+    "type": "creatures",
+    "label": "Albatros",
+    "title": null,
+    "folder": "Créatures magiques (Mer des Griffes)",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 15,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 15,
+      "initiative": 25,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": 10,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 0,
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 87,
+      "note": "MDG 10 l.250"
+    },
+    "appearance": {
+      "species": "pigeon"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "sansRecolte": "Oiseau sacré de Manann, qu’un Miracle envoie (MDG 10 l.250).",
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau de haute mer (MDG 10 l.250)."
     }
   },
   {

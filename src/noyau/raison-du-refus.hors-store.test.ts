@@ -162,9 +162,11 @@ describe('le moteur rend la raison, la table la rédige', () => {
 const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerme.')).map((cle) => cle.slice('refus.jetFerme.'.length) as FermetureDuJet);
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
-  magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { id: 'mot-de-commande' } }],
+  magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
-  nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
+  attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
+  detourneDeLaCible: [{ qui: HILDA, cible: MULE }, { qui: HILDA, cible: MULE, averti: true }],
+  nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: HILDA, quoi: { skill: { id: 'savoir' } }, source: MULE }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],
   statutTropBas: [{ statut: { tier: 'argent', standing: 3 } }],
@@ -186,7 +188,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   sansRancuneDeSang: [{ qui: HILDA, qualite: { id: 'rune-de-rancune' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
-  rachatFerme: [{ rouvre: 1450 }],
+  gesteOffertFerme: [{ rouvre: 1450 }],
   intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
@@ -280,7 +282,12 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
   domaineNonPratique: [{ qui: HILDA, domaine: { id: 'feu' } }],
   sansObjetVise: [{ sort: { id: 'drain' } }],
+  sansPorteVisee: [{ sort: { id: 'drain' } }],
+  sortOublie: [{ qui: HILDA, sort: { id: 'drain' } }],
+  sortDejaActif: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'drain' }, uneFois: 'parCible' }, { qui: HILDA, sort: { id: 'drain' }, uneFois: 'parDomaine' }],
+  conditionDeLancement: [{ sort: { id: 'drain' }, condition: { kind: 'pleinAir' } }],
   corpsConsacre: [{ qui: HILDA, sort: { id: 'drain' } }],
+  cibleInattaquable: [{ qui: HILDA }, { qui: HILDA, sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
@@ -437,7 +444,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
-  sortDejaActif: [{ sort: { id: 'drain' } }],
   rituelNonAppris: [{ sort: { id: 'drain' } }],
   rituelNonJouable: [{ sort: { id: 'drain' } }],
   rituelEnCombat: [{ sort: { id: 'drain' } }],

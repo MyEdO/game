@@ -6,12 +6,22 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf } from '../../engine/relations';
-import { dieStep, idDansLaSequence, jouerLaSequence, surfaceDuChoix, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import {
+  dieStep,
+  idDansLaSequence,
+  jouerLaSequence,
+  monoStep,
+  choiceStep,
+  pousseSi,
+  surfaceDuJet,
+  surfaceDuChoix,
+} from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep, stepInteraction } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev, journaliser } from '../combatLog';
 import { testValue, type TestDesigne } from '../../engine/skills';
+import type { Difficulty } from '../../engine/types';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
@@ -31,8 +41,8 @@ import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
-import { prisesDuRound } from '../monde/zones';
-import { losClear, pointDeVueDe } from '../monde/lineOfSight';
+import { prisesDuRound, zonesEnJeu } from '../monde/zones';
+import { aCouvertDuPoint, losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
@@ -50,6 +60,7 @@ import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { attendSonDestin } from './hitModifiers';
@@ -60,6 +71,7 @@ import {
   collectionDuCatalogue,
   regle,
   type Catalogue,
+  entreeDe,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
@@ -68,7 +80,7 @@ import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
-import type { Combatant } from '../../engine/types';
+import { type Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -80,10 +92,16 @@ import { attirerLesSuspendus } from '../combatPlacement';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
+import { tempsSuspendu } from '../../engine/suspension';
 
-/** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
- *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
-const TEST_PROLONGATION = { characteristic: 'force-mentale' } as const satisfies RollRequest['test'];
+/** Test de prolongation de l'offre, celui que la Durée de son Sort nomme (`duration.plus`) ou celui de Force Mentale : SOURCE
+ *  UNIQUE du jet PNJ inline, de l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`).
+ *  LDB 47 l.311 ; ADE3 56 l.21 */
+function testDeProlongation({ sourceSpellId }: ProlongationEnAttente, cat: Catalogue): { test: TestDesigne; difficulty: Difficulty } {
+  const duree = entreeDe('spells', sourceSpellId, cat)?.duration;
+  const plus = duree?.kind === 'rounds' || duree?.kind === 'clock' ? duree.plus : undefined;
+  return typeof plus === 'object' ? { test: { skill: plus.skill }, difficulty: plus.difficulty } : { test: { characteristic: 'force-mentale' }, difficulty: 'intermediaire' };
+}
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
@@ -153,7 +171,7 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
     pousseSi(steps, monoStep({
       id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty: 'facile',
-      ligne: { test: PERCEPTION }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
+      ligne: { test: { ...PERCEPTION, contexte: 'secondeVue' } }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
@@ -193,12 +211,12 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
  * surface (`interactive`) et la ligne (`rollStep`).
  */
 export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeStep[] {
-  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ : ses Tests sous `surfaceOf`, ses choix sous `surfaceDuChoix`.
+  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ : ses Tests sous `surfaceDuJet`, ses choix sous `surfaceDuChoix`.
   // Sinon il est auto-résolu COMME un monstre, sans fenêtre, dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
-  const siennes = (etapes: BuiltCascadeStep[]) => etapes.filter((st) => (stepInteraction(st) === 'choix' ? surfaceDuChoix : surfaceOf)(get, c.id));
+  const siennes = (etapes: BuiltCascadeStep[]) => etapes.filter((st) => (stepInteraction(st) === 'choix' ? surfaceDuChoix : surfaceDuJet)(get, c.id));
   if (vitSesEtats(get, c)) return siennes(collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue)));
-  if (!aSonPilote(get, c)) return [];
+  if (isOutOfAction(c, catalogue)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
   //    chaque État porté dont la donnée déclare un `effects: onRoundEnd` à nœud `test` devient une étape
@@ -212,7 +230,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   // 3) Se-fatiguer (règle optionnelle) — l'incrément du compteur a déjà eu lieu dans le hook ; ici on
   //    n'émet l'étape que si le seuil est atteint (Test de Résistance différé).
-  if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
+  if (regle('combat-se-fatiguer', catalogue) && !tempsSuspendu(c) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
       actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
@@ -220,7 +238,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     }, catalogue);
     pousseSi(steps, step);
   }
-  steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
+  if (aSonPilote(get, c)) steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
   return siennes(steps);
 }
 
@@ -248,7 +266,7 @@ function etapesDeProlongation(get: Get, c: Combatant, offres: readonly Prolongat
     pousseSi(steps, choiceStep({
       id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
       icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(testDeProlongation(offre, catalogue).test, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
       meta: { sourceSpellId, casterId, differeLaSuite: true },
     }));
@@ -266,10 +284,11 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
       const { journal, echus } = resolvePlusExtension(c, offre, tenue, catalogue);
       return [...journal, ...jouerLesFinsDEffet(get, set, c, echus)];
     };
+    const { test, difficulty } = testDeProlongation(offre, catalogue);
     lignes.push(...(isOutOfAction(c, catalogue)
       ? trancher(false)
-      : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), (jet) => [
-        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success },
+      : rollSansPilote(get, c, test, testValue(c, test, undefined, catalogue), difficulty, battleRng(), (jet) => [
+        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: test, difficulte: difficulty }, jet), reussi: jet.success },
         ...trancher(jet.success),
       ])));
   }
@@ -301,6 +320,7 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 /** CRB 038 l.92+144+252. L'épreuve d'amputation reste une conséquence de la plaie. */
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
+  if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   const lignes = tickTraumaEscalation(c, catalogue, phase);
   for (const { flow, critiqueId, regenerable, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
@@ -352,11 +372,11 @@ export const TABLES = {
       if (step.chosen === 'oui') {
         // Ligne montée par le MONTEUR CANONIQUE, canal HORS combat (`testValue`) comme son jumeau inline
         // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
-        // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de Force Mentale de prolongation n'est
-        // pas. Difficulté : aucune n'est indiquée (LDB 47 l.311) → Intermédiaire.
+        // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de prolongation n'est pas.
+        const { test, difficulty } = testDeProlongation(offre, catalogue);
         pushStep(set, (index) => monoStep({
           id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}-${index}`, kind: 'sortProlongeTest',
-          actor: hero, ligne: { test: TEST_PROLONGATION }, difficulty: 'intermediaire',
+          actor: hero, ligne: { test }, difficulty,
           icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
           meta: { sourceSpellId: spellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
         }, catalogue), purposeDeLaCascadeEnCours);
@@ -477,10 +497,10 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      // LDB 18 l.345-346
+      // LDB 18 l.345-346 ; avant `end-of-round`, qui retire l'effet dont ce Round est le dernier
       id: 'suffocation-tick',
       phase: 'onRoundEnd',
-      order: 78,
+      order: 9,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
@@ -490,12 +510,14 @@ export const TABLES = {
     {
       id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 77, // avant la Suffocation du Round, qu'une zone peut poser sur ses occupants. VDM 09 l.299
+      order: 77,
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
-        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
+        const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
+        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit, aCouvert))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        jouerLesTourbillons(get, set);
       },
     },
     {
@@ -528,7 +550,7 @@ export const TABLES = {
           c.effortRounds = (c.effortRounds ?? 0) + 1;
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
-          if (surfaceOf(get, c.id)) continue;
+          if (surfaceDuJet(get, c.id)) continue;
           const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },

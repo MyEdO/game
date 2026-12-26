@@ -16,7 +16,6 @@
  *   `ailes-grises`             VDM 08 l.257      `choix` posé au lanceur               `si` adversaire : Esquive, sinon téléport
  *   `pont-des-ombres`          VDM 08 l.496      téléport de toute cible               téléport des seules non adversaires
  *
- * Chaque narratif réécrit recopie la `desc` VERBATIM (règle 5 d'`AGENTS.md`).
  * GARDE D'ENTRÉE : chaque Sort porte exactement la forme d'avant (empreinte `AVANT`) ou celle d'après ; un fichier hors
  * de son formatage (`serializeDataset`), un Sort absent ou d'une troisième forme : ARRÊT nominatif (exit 1), AUCUNE écriture.
  * IDEMPOTENT : un Sort déjà à sa forme d'après est laissé intact ; rejouée sur l'arbre migré, 0 geste, rien ne s'écrit.
@@ -31,11 +30,7 @@ const CIBLE = fileURLToPath(new URL('../../src/data/spells.json', import.meta.ur
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
-const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
-
-const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }];
-const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
@@ -66,40 +61,58 @@ const APRES = {
   'charme-changeant': {
     maison: RETICENT,
     opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [{
-      kind: 'choix', invite: 'Comment changer la cible ?',
-      options: [
-        { id: 'charme', label: 'Augmenter son charme (+10 de Sociabilité)', flow: charmeDe(10) },
-        { id: 'laideur', label: 'Réduire son charme (−10 de Sociabilité)', flow: charmeDe(-10) },
-        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [
-          narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux.'), { op: 'sansVoix' }, { op: 'moveScale', num: 0, den: 1 }, { op: 'loseTurn' },
-          { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: opsSur('target', [{ op: 'loseTurn' }]) }] },
-        ]) },
-        { id: 'meconnaissable', label: 'Elle devient méconnaissable', flow: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]) },
-      ],
-    }] },
+    effects: {
+      kind: 'sequence',
+      etapes: [{
+        kind: 'choix',
+        invite: 'Comment changer la cible ?',
+        options: [{
+          id: 'charme',
+          label: 'Augmenter son charme (+10 de Sociabilité)',
+          flow: opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod: 10, durationHours: { bonusOf: 'force-mentale' } }]),
+        }, {
+          id: 'laideur',
+          label: 'Réduire son charme (−10 de Sociabilité)',
+          flow: opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod: -10, durationHours: { bonusOf: 'force-mentale' } }]),
+        }, {
+          id: 'mort',
+          label: 'Elle semble être morte',
+          flow: opsSur('target', [{ op: 'inapercu', forme: 'leurre' }, { op: 'sansVoix' }, { op: 'restriction', gating: { action: 'none', movement: 'none', cannotDefend: true } }]),
+        }, {
+          id: 'meconnaissable',
+          label: 'Elle devient méconnaissable',
+          flow: opsSur('target', [{ op: 'inapercu', forme: 'leurre', reperage: { characteristic: 'force-mentale', difficulty: 'intermediaire' } }]),
+        }],
+      }],
+    },
   },
   'ailes-grises': {
     maison: RETICENT,
-    effects: { kind: 'sequence', etapes: [
-      {
-        kind: 'si', condition: ADVERSAIRE,
+    effects: {
+      kind: 'sequence',
+      etapes: [{
+        kind: 'si',
+        condition: ADVERSAIRE,
         alors: {
-          kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'facile', menace: 'magie' },
-          reussite: { kind: 'sequence', etapes: [] },
-          echec: opsSur('target', teleportAiles),
+          kind: 'test',
+          test: { skill: { id: 'esquive' }, difficulty: 'facile', menace: 'magie' },
+          reussite: {
+            kind: 'sequence',
+            etapes: [],
+          },
+          echec: opsSur('target', [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }]),
         },
-        sinon: opsSur('target', teleportAiles),
-      },
-      opsSur('caster', [narratif('Ailes grises : La cible peut passer au travers d\'objets solides, même si la destination n\'est pas dans votre Ligne de Vue.')]),
-    ] },
+        sinon: opsSur('target', [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }]),
+      }],
+    },
   },
   'pont-des-ombres': {
     maison: 'Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.',
-    effects: { kind: 'sequence', etapes: [
-      { kind: 'si', condition: { kind: 'not', of: ADVERSAIRE }, alors: opsSur('target', [{ op: 'teleport', meters: { charOf: 'force-mentale' } }]) },
-      opsSur('caster', [narratif('Pont des ombres : Vous pouvez voler avec le groupe si vous êtes dans la Zone d\'Effet. Les cibles ne peuvent pas passer au travers d\'objets solides, mais survoler des obstacles situés à une hauteur maximale égale à votre Force Mentale en mètres. Le groupe arrive à destination lorsque le Sort prend fin.')]),
-    ] },
+    effects: {
+      kind: 'si',
+      condition: { kind: 'not', of: ADVERSAIRE },
+      alors: opsSur('target', [{ op: 'teleport', meters: { charOf: 'force-mentale' }, auRoundSuivant: true, survolM: { charOf: 'force-mentale' } }]),
+    },
   },
 };
 

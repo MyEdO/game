@@ -152,7 +152,10 @@
     "modules": [
       "src/engine/structures.ts",
       "src/engine/structureCritical.ts",
-      "src/noyau/monde/siegeEmplacement.ts"
+      "src/noyau/monde/siegeEmplacement.ts",
+      "src/noyau/monde/moyensDOuverture.ts",
+      "src/noyau/verrous.ts",
+      "src/noyau/porteDuDecor.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -294,11 +297,12 @@
     "label": "Groupe, compagnies et réserve",
     "modules": [
       "src/noyau/partyFlow.ts",
-      "src/noyau/lieuDeLaReserve.ts"
+      "src/noyau/lieuDeLaReserve.ts",
+      "src/noyau/lieutenantsFlow.ts"
     ],
     "etat": "partiel",
     "ticket": "#5474 (position de la compagnie, choix de la compagnie jouée)",
-    "notes": "Recruter, engager, mettre en réserve, changer de compagnie (#5251, #5303)."
+    "notes": "Recruter, engager, mettre en réserve, changer de compagnie (#5251, #5303), nommer et révoquer un lieutenant (#7875)."
   },
   {
     "id": "lieux",

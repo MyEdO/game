@@ -19,7 +19,14 @@ import {
 } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
-import { ficheDObjetPorte, isWearable, unitesDeLObjet, type TrappingResolver } from './items';
+import {
+  ficheDObjetPorte,
+  isRation,
+  isWearable,
+  refusHorsDuMonde,
+  type TrappingResolver,
+  unitesDeLObjet,
+} from './items';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -101,7 +108,7 @@ export type UsageVise = PreparationId | TrappingData['id'];
 /** La préparation que désigne `vise`, `undefined` d'un objet dont une pièce tient lieu. */
 export const preparationVisee = (vise: UsageVise | undefined): PreparationId | undefined => preparationSchema.options.find((p) => p === vise);
 
-type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<Pick<ItemInstance, 'uid'> & QualityCarrier>;
+type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte' | 'etat'> & Partial<Pick<ItemInstance, 'uid'> & QualityCarrier>;
 
 /** Les usages de la pièce récoltée `item`, telle quelle : un par objet fait d'elle (`fabrication.composant`) dont une forme
  *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 13 l.460-463 */
@@ -147,14 +154,16 @@ function qualiteDUsage(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat
 
 /** L'usage `vise` de l'objet `item`, celui par défaut sans lui, et ce qui le désigne : une préparation de sa fiche (`usageDe`),
  *  l'objet dont la pièce récoltée tient lieu (`usageBrutDe`), ou l'usage d'une de ses Qualités (`qualiteDUsage`) ; `undefined` s'il
- *  ne l'offre pas. MSRC 04 l.77-93 ; ZI 13 l.460-463 ; LSS 09 l.59 */
+ *  ne l'offre pas, comme une ration, que son porteur mange de sa réserve (`isRation`). MSRC 04 l.77-93 ; ZI 13 l.460-463 ; LSS 09 l.59 */
 export function usageDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue, vise?: UsageVise): { usage: UsageDeConsommable; vise?: UsageVise } | undefined {
   if (qualiteDUsage(item, resolveTrapping, cat)) return vise === undefined ? { usage: { consumable: USAGE_D_UNE_QUALITE } } : undefined;
   if (usagesBrutsDe(item, cat).length) {
     const brut = usageBrutDe(item, cat, vise);
     return brut && { usage: brut.usage, vise: brut.produit };
   }
-  const usage = usageDe(ficheDObjetPorte(item, resolveTrapping), vise);
+  const fiche = ficheDObjetPorte(item, resolveTrapping);
+  if (isRation({ capabilities: fiche?.capabilities, etat: item.etat }, cat)) return undefined;
+  const usage = usageDe(fiche, vise);
   return usage && { usage, ...(usage.preparation ? { vise: usage.preparation } : {}) };
 }
 
@@ -220,6 +229,17 @@ function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] |
   } : n));
 }
 
+/** L'op expose-t-elle celui qui mange à une maladie, sur-le-champ ou par un tirage ? */
+const exposeAUneMaladie = (o: GameOp): boolean => o.op === 'exposeDisease' || (o.op === 'rollTable' && !!o.entries?.some((e) => e.ops.some(exposeAUneMaladie)));
+
+/** Le Flow d'un vivre `flow` sous son état `etat` (`etats-d-objet.json`) : ce que l'état ajoute au repas, sans rien qui rende malade quand il
+ *  l'assainit. RM 48 l.119, l.179 ; VDM 10 l.465 */
+function selonSonEtat(flow: Flow, etat: ItemInstance['etat'], cat: Catalogue): Flow {
+  const { repas, sansMaladie } = (etat && entreeDe('etatsDObjet', etat.id, cat)) ?? {};
+  const servi = sansMaladie ? reecrireLesOps(flow, (o) => (exposeAUneMaladie(o) ? null : o)) : flow;
+  return repas ? { kind: 'sequence', etapes: [servi, repas] } : servi;
+}
+
 /** Compte sur `c` un usage par défaut de l'objet de fiche `t`, de clé `cle` (`cleDeDose`), quand ses effets deviennent
  *  permanents. TOS 21 l.23 */
 export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): void {
@@ -257,9 +277,9 @@ export function flowDUsage(
   const flow = usageDeLObjet(item, resolveTrapping, cat, vise)?.usage.consumable;
   if (!flow || (flow !== USAGE_D_UNE_QUALITE && flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
   if (flow === USAGE_D_UNE_QUALITE) return flow;
-  return avecLesParticularites(
+  return selonSonEtat(avecLesParticularites(
     avecLArgument(flow, argumentDeLObjet(item, usagesBrutsDe(item, cat).length ? undefined : ficheDObjetPorte(item, resolveTrapping), cat)), item.qualities, cat,
-  );
+  ), item.etat, cat);
 }
 
 /** Le Flow de l'usage `vise` que le porteur PREND lui-même (`flowDUsage`) ; `undefined` pour un objet qui s'ouvre sur
@@ -319,10 +339,12 @@ export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingReso
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
 }
 
-/** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+/** Refus d'user de `item` par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
  *  main principale n'y est pas (ADE II 04 l.442), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+  const hors = refusHorsDuMonde(item, cat);
+  if (hors) return hors;
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
@@ -406,7 +428,8 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return parOption(f, bake);
-      case 'pourChaque': return { ...f, faire: bake(f.faire) };
+      case 'pourChaque':
+      case 'repeter': return { ...f, faire: bake(f.faire) };
       case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };

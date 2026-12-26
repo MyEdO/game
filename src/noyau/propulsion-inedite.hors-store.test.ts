@@ -28,6 +28,7 @@ import { applierDe } from './cascade';
 import { avanceJusquAuGenre } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { garanti } from '../lib/garanti';
 
 const NACELLE = 'nacelle-de-fixture';
@@ -95,7 +96,7 @@ beforeEach(() => {
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, travelPlan: null, journal: [], worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
-    vessel: { uid: 'navire-1', vehicleId: NACELLE, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: NACELLE, jauges: moralDeTest() },
   } as never);
 });
 
@@ -132,7 +133,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
     const sous = (x: number) => {
       const ship = { ...plan.vehicle!, pos: { x, y: 0 } };
       const travelPlan = { ...plan, vehicle: ship, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'legere-brise' }, windFrom: 'est' as const } };
-      const battle = { zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], rounds: 3, cielAlentour: { metres: 50, vent: -1 } }] };
+      const battle = { combatants: [ship], zones: [{ label: 'Élémentaire', tiles: [{ x: 0, y: 0 }], duration: { scale: 'rounds', left: 3 }, cielAlentour: { metres: 50, vent: -1 } }] };
       return propulsionEnJeu(() => ({ ...get(), scene, travelPlan, battle }) as never, ship).propulsion.id;
     };
     expect([sous(10), sous(60)]).toEqual([PEDALES, CERF_VOLANT]);

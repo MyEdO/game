@@ -1,0 +1,143 @@
+/**
+ * LES FAITS DU LIEU où se tient un corps, que lisent les Conditions du lieu et de l'arène (`FaitsDuLieu`,
+ * `src/engine/flowCore.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
+ */
+import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
+import { catalogueDu } from '../engine/catalogueDu';
+import { isOutOfAction } from '../engine/conditions';
+import { isEngaged } from '../engine/engagement';
+import { distanceEntre } from '../engine/grid';
+import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
+import { apercoit } from '../engine/perception';
+import { campOf } from '../engine/relations';
+import type { Combatant } from '../engine/types';
+import { echelleDe } from '../geometry/grid';
+import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
+import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
+import type { EtatDeJeu } from './etat';
+import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
+import { milieuxAuSite } from './milieuxDeLaCarte';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { isFlankOrRear } from './monde/combatGeometry';
+import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
+import { estUnEspaceClos, type Pt } from './monde/path';
+import { sourcesEnVue } from './monde/porteurs';
+import { shipOfCrew } from './monde/shipPostes';
+import { terrainSousLeCorps } from './monde/spawn';
+import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
+import { largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
+import { capEnCombat } from './planDeNavire';
+import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
+import { objetsPerdus } from './objetsAuSol';
+import { personnesRencontrees } from './personneChoisie';
+import { chassesDe } from './mandats';
+import { nomDe } from '../engine/nom';
+import type { EntreesDuMonde } from '../engine/optionsDuChoix';
+import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
+
+/** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+
+/** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
+ *  aucune pour un héros placé ailleurs, ni pour sa bête. */
+export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
+  if (s.battle) return caseDuRegard(s, c);
+  const enScene = s.scene?.entities.find((e) => e.id === c.id);
+  if (enScene) return { ...enScene.pos, z: enScene.z };
+  const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
+  return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
+};
+
+/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 15 l.85 */
+function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
+  const combattants = s.battle?.combatants ?? [];
+  const sienne = shipOfCrew(combattants, c.id) ?? combattants.find((h) => h.bodyShape === 'vehicule' && !!h.pos && !!c.pos && distanceDeCombat(s.scene, h, c, catalogueDu(s)) === 0);
+  return sienne ? estLeNavireDeCampagne(sienne, s.vessel) : !combattants.some((h) => estLeNavireDeCampagne(h, s.vessel)) && s.party.some((h) => h.id === c.id);
+}
+
+/** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
+ *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
+ *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
+ *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
+  const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
+    (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
+  const lieu: ReturnType<typeof faitsDuLieu> = {
+    get monde() { return conditionCtxDe(get()).monde; },
+    entreesDuMonde: (lanceur) => (source) => {
+      const s = get();
+      if (source.de === 'objetsPerdus') return objetsPerdus(s);
+      const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
+      const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
+      return [...proies.filter(({ vise }) => !vise.cible.dead).map(({ vise }) => ({ id: vise.cible.id, label: nomDe(vise.cible) })), ...personnesRencontrees(s, source, lanceur)];
+    },
+    duCorps: (c, visee) => ({
+      get eclairage() {
+        const s = get();
+        const cat = catalogueDu(s);
+        const pos = s.scene && caseDuCorps(s, c);
+        return pos ? eclairageDeLaCase(pos, sceneLightField(s, cat).light, null, cat) : undefined;
+      },
+      get terrain() {
+        const s = get();
+        const pos = caseDuCorps(s, c);
+        return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
+      },
+      get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
+      get milieux() {
+        const s = get();
+        const cat = catalogueDu(s), ou = ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie);
+        const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
+        return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
+      },
+      get enEspaceClos() {
+        const s = get();
+        return !!s.scene && estUnEspaceClos(s.scene, c.pos ?? s.partyPos, catalogueDu(s));
+      },
+      get foeInLoS() {
+        const s = get();
+        const cat = catalogueDu(s);
+        return !!s.battle && !!s.scene && !!c.pos
+          && !sourcesEnVue(s.battle, s.scene, voileDuLieu(s, c), c, (f) => campOf(f) !== campOf(c) && !isOutOfAction(f, cat), cat).next().done;
+      },
+      get hiddenFromFoes() {
+        const s = get();
+        const foes = adversaires(s, c);
+        return !!s.scene && foes.length > 0 && !tileSeenByFoe(s.scene, foes.filter((f) => apercoit(f, c, catalogueDu(s))), pointDeVueDe(c, c.pos!), (f) => voileDuLieu(s, f), catalogueDu(s));
+      },
+      get engaged() {
+        const s = get();
+        return !!s.battle && isEngaged(c, s.battle.combatants, catalogueDu(s));
+      },
+      get nearestFoeDist() {
+        const s = get();
+        return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
+      },
+      regarde: ({ vers, feuMaxM = Infinity, qui }) => {
+        const s = get();
+        if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
+        const cat = catalogueDu(s);
+        const { scene } = s, de = caseDuCorps(s, c);
+        if (!scene || !de) return false;
+        const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
+        const cap = capEnCombat(s, c.id);
+        const vu = (but: Pt | undefined, corps?: Combatant): boolean => {
+          if (!but || (corps && !apercoit(c, corps, cat))) return false;
+          if (de.x === but.x && de.y === but.y) return true;
+          return (corps ? cibleDegagee(scene, pointDeVueDe(c, de), { ...corps, pos: but }, clear, cat) : clear(de, but))
+            && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
+        };
+        if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
+          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p) && vu(caseDuCorps(s, p), p));
+        return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
+      },
+      get jaugesDuBord() {
+        const s = get();
+        const cat = catalogueDu(s);
+        return s.vessel && aBordDuNavire(s, c) ? Object.fromEntries(jaugesDuPorteur('navire', cat).map((j) => [j.id, scoreLu(etatDeLaJauge(s.vessel?.jauges, j))])) : {};
+      },
+    }),
+  };
+  return lieu;
+}

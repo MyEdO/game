@@ -25,6 +25,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
+import { jouerLeDelit } from './triggeredEffects';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -38,6 +39,8 @@ import {
   placeDuHeros,
   reserveDuHeros,
   type PlaceDuHeros,
+  detentionDe,
+  estDetention,
 } from './compagnies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
@@ -52,7 +55,7 @@ import {
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
 function lieuDeLaPlace(s: Jeu & CatalogueDeLaPartie, place: PlaceDuHeros): RefDeLieu | undefined {
-  if (place.ou === 'geole') return s.detenus.find((d) => d.heros.id === place.heros.id)?.lieu;
+  if (place.ou === 'geole') return detentionDe(s, place.heros.id)?.lieu;
   const id = compagnieDeLaPlace(s, place);
   return compagnieParId(s, id)?.position ?? s.tourDeCampagne?.trajets[id]?.depuis;
 }
@@ -101,12 +104,12 @@ function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geol
 
 /** La place du héros `id` dans l'effectif d'un lieu, que garde sa détention (`Detenu.homme`). */
 const hommeDuHeros = (s: Jeu, id: string): Pick<Detenu, 'homme'> => {
-  const homme = reserveDuHeros(s, id)?.membre.homme ?? s.detenus.find((d) => d.heros.id === id)?.homme;
+  const homme = reserveDuHeros(s, id)?.membre.homme ?? detentionDe(s, id)?.homme;
   return homme ? { homme } : {};
 };
 
 /** L'état sans le héros `id` à aucune place, ni l'effet programmé de son terme (`ScheduledEffect.detenu`). */
-const sansSaPlace = (s: Jeu & CatalogueDeLaPartie, id: string): Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'scheduledEffects'> => ({
+export const sansSaPlace = (s: Jeu & CatalogueDeLaPartie, id: string): Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'scheduledEffects'> => ({
   party: s.party.filter((h) => h.id !== id),
   compagnies: s.compagnies.some((c) => c.reserve.some((m) => m.heros.id === id))
     ? s.compagnies.map((c) => ({ ...c, reserve: c.reserve.filter((m) => m.heros.id !== id) })) : s.compagnies,
@@ -130,7 +133,7 @@ function detenir(get: Get, set: SetFn, place: PlaceDuHeros, ici: RefDeLieu, pein
   const terme = peine.jours === undefined ? undefined : s.gameTime + peine.jours * MINUTES_PER_DAY;
   const detenu: Detenu = {
     heros: heros.casier ? { ...heros, casier: sansMandatDuTribunal(heros.casier) } : heros, compagnie: compagnieDeLaPlace(s, place), ...geoleLaPlusProche(s, ici, peine.geole), depuis: s.gameTime,
-    gravite: heros.casier?.gravite ?? s.detenus.find((d) => d.heros.id === heros.id)?.gravite ?? 'mineur',
+    gravite: heros.casier?.gravite ?? detentionDe(s, heros.id)?.gravite ?? 'mineur',
     ...(terme === undefined ? {} : { terme }), ...(peine.amende === undefined ? {} : { amende: peine.amende }), ...(ensuite?.length ? { ensuite } : {}), ...hommeDuHeros(s, heros.id),
   };
   const sans = sansSaPlace(s, heros.id);
@@ -154,14 +157,14 @@ export function capturer(get: Get, set: SetFn, id: string, gardien: IdDeCompagni
   return true;
 }
 
-/** Met le détenu `detenu` à la geôle où une affaire l'a mis, avec les effets `termes` de son terme, hors de toute autre place. MyEdO/game#7658 */
-export function mettreAuxFers(get: Get, set: SetFn, detenu: Detenu, termes: readonly ScheduledEffect[]): void {
+/** Met `detenu` à la geôle, ou hors du monde, où une affaire l'a mis, avec les effets `termes` de son terme, hors de toute autre place. MyEdO/game#7658 */
+export function mettreAuxFers(get: Get, set: SetFn, detenu: Jeu['detenus'][number], termes: readonly ScheduledEffect[]): void {
   const sans = sansSaPlace(get(), detenu.heros.id);
   set({ ...sans, detenus: [...sans.detenus, detenu], scheduledEffects: [...sans.scheduledEffects, ...termes] });
 }
 
 /** Écrit le détenu `id` par `changer`. */
-export const ecrireLeDetenu = (set: SetFn, id: string, changer: (d: Detenu) => Detenu): void => set((s) => ({ detenus: s.detenus.map((d) => (d.heros.id === id ? changer(d) : d)) }));
+export const ecrireLeDetenu = (set: SetFn, id: string, changer: (d: Detenu) => Detenu): void => set((s) => ({ detenus: s.detenus.map((d) => (estDetention(d) && d.heros.id === id ? changer(d) : d)) }));
 
 /** La détention du détenu `d` est-elle échue à l'état `s`. */
 const echue = (s: Jeu, d: Detenu): boolean => d.terme !== undefined && d.terme <= s.gameTime;
@@ -187,7 +190,7 @@ function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'empr
       ? { jours: quantite(o.terme.jours), puis: structuredClone(o.terme.puis) } // #2097
       : { amende: quantite(o.terme.amende.brass) }),
   };
-  const detenu = s.detenus.find((d) => d.heros.id === heros.id);
+  const detenu = detentionDe(s, heros.id);
   if (!detenu || detenu.captif || echue(s, detenu)) return detenir(get, set, place, ici, peine, detenu?.ensuite);
   if (aVie(detenu)) return detenir(get, set, place, ici, peine, [{ geole: o.geole }]);
   set({ detenus: s.detenus.map((d) => (d === detenu ? { ...d, ensuite: [...d.ensuite ?? [], peine] } : d)) });
@@ -200,16 +203,21 @@ function acheverLaPeine(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[]
   return suivante ? detenir(get, set, { ou: 'geole', heros: detenu.heros, compagnie: detenu.compagnie }, detenu.lieu, suivante, reste) : liberer(get, set, detenu);
 }
 
-/** Rend le détenu `detenu` à sa compagnie : au groupe engagé quand il en vient et qu'il y a place, sinon à
- *  la réserve de sa compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 */
+/** Rend le détenu `detenu` aux siens (`rendreAuxSiens`). DSLF 095 l.15 */
 export function liberer(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[] {
+  const { heros } = detenu;
+  rendreAuxSiens(get, set, detenu);
+  return heros.dead ? [] : [entree({ nature: 'liberation', nom: nomDe(heros), lieu: designeLeLieu(get().worldMap, detenu.lieu.lieu).nom })];
+}
+
+/** Rend le retenu à sa compagnie : au groupe engagé quand il en vient et qu'il y a place, sinon à la réserve de sa
+ *  compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 ; VDM 09 l.390 */
+export function rendreAuxSiens(get: Get, set: SetFn, { heros, compagnie, homme }: Pick<Detenu, 'heros' | 'compagnie' | 'homme'>): void {
   const s = get();
-  const { heros, compagnie, homme } = detenu;
   const sans = sansSaPlace(s, heros.id);
   const auGroupe = compagnie === s.compagnieDuGroupe && s.party.length < s.tailleDuGroupe;
   const { [heros.id]: _sien, ...perHero } = s.interlude?.perHero ?? {};
   set({ ...sans, ...(s.interlude && !auGroupe ? { interlude: { ...s.interlude, perHero } } : {}), ...(auGroupe ? { party: [...sans.party, heros] } : { compagnies: avecLaReserve(sans.compagnies, compagnie, (r) => [...r, { heros, lieu: null, ...(homme ? { homme } : {}) }]) }) });
-  return heros.dead ? [] : [entree({ nature: 'liberation', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, detenu.lieu.lieu).nom })];
 }
 
 /** Remet le héros `id` à la réserve de la compagnie `compagnie`, sans logement, où qu'il soit. DSLF 102 */
@@ -253,15 +261,16 @@ function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: Context
  *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
 function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
-  const gravite = o.gravite ?? s.detenus.find((d) => d.heros.id === place.heros.id)?.gravite;
+  const gravite = o.gravite ?? detentionDe(s, place.heros.id)?.gravite;
   if (!gravite) return [];
   ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, { ...o, gravite }));
   if (!o.gravite) return [];
+  const suites = jouerLeDelit(get, set, garanti(placeDuHeros(get(), place.heros.id), place.heros.id, 'héros du délit').heros);
   const lieu = lieuDeLaPlace(s, place);
   const compagnie = compagnieDeLaPlace(s, place);
   const acte = acteDuDelit(s, ctx);
-  if (!s.tourDeCampagne || !acte || !lieu || compagnieParId(s, compagnie)?.cachee) return [];
-  return [{ sorte: 'tour', fait: {
+  if (!s.tourDeCampagne || !acte || !lieu || compagnieParId(s, compagnie)?.cachee) return suites;
+  return [...suites, { sorte: 'tour', fait: {
     genre: 'delit', numero: s.tourDeCampagne.numero, acte, lieu: designeLeLieu(s.worldMap, lieu.lieu),
     ...(o.flagrant ? { auteur: designeLaCompagnie(s, compagnie) } : {}),
   } }];
@@ -271,7 +280,7 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
 export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   const place = placeDuHeros(s, heroId);
-  const detenu = s.detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(s, heroId);
   if (o.op === 'liberer') {
     if (!detenu || (o.auTerme && !echue(s, detenu))) return [];
     return o.auTerme ? acheverLaPeine(get, set, detenu) : liberer(get, set, detenu);
@@ -314,17 +323,17 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
 /** Paie l'amende du détenu `heroId` de sa bourse, puis de celles de sa compagnie (`payeursDeLAmende`), et achève sa peine
  *  (`acheverLaPeine`) ; d'un captif de guerre, c'est sa rançon, que touche qui le garde (`toucherLaRancon`) ; rien sans amende, ni quand elles ne la couvrent pas. DSLF 090 l.9, l.29 ; MyEdO/game#7707 */
 export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
-  const detenu = garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende');
+  const detenu = garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende');
   if (detenu.amende === undefined) return;
   const debits = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende' }, payeursDeLAmende(get(), detenu));
   if (!debits) return;
   if (detenu.captif) toucherLaRancon(get, set, { lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien }, detenu.amende);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende'))]);
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
 }
 
 /** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */
 export function solderLesPeines(get: Get, set: SetFn): void {
-  for (const detenu of get().detenus) {
+  for (const detenu of get().detenus.filter(estDetention)) {
     if (detenu.heros.dead) liberer(get, set, detenu);
     else if (compagnieParId(get(), detenu.compagnie)?.pilotage) payerLAmende(get, set, detenu.heros.id);
   }

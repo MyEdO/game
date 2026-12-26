@@ -19,7 +19,8 @@ import { effectiveArmourAt } from '../engine/characteristics';
 import { isOutOfAction } from '../engine/conditions';
 import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
-import { objetsDeMetal, objetViseDOffice, unarmedWeapon } from '../engine/items';
+import { objetViseDOffice, unarmedWeapon } from '../engine/items';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { castAfterCrit, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
@@ -27,6 +28,7 @@ import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
 import { sizeGap } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
@@ -37,6 +39,7 @@ import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import { t as tr } from '../i18n';
 import { pushStep } from './cascade';
+import { revealPurpose } from './combatEffects';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
 import {
   applyCast,
@@ -48,6 +51,7 @@ import {
   ecrireLaMaladresse,
   effectiveSpellOf,
   ligneDeDefense,
+  objetsQueViseLeSort,
   testMaladroit,
   drDeSurincantation,
 } from './combatFlow';
@@ -164,15 +168,16 @@ function etapeDeLocalisation(get: Get, pc: LancerRetenu, caster: Combatant, cibl
   });
 }
 
-/** L'étape où `caster` choisit l'objet de `cible` que son sort détruit : d'office l'armure dont la frappe abat la cible, sinon
- *  l'arme qu'elle tient. CRB 071 l.444 */
+/** L'étape où `caster` choisit l'objet de `cible` que vise son sort : d'office l'armure dont la frappe abat la cible, sinon le
+ *  premier (`objetsDuSort`). `undefined` sans objet. CRB 071 l.444 */
 function etapeDeLObjet(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const objets = objetsDeMetal(cible, garanti(spell.cibleObjet, spell.id, 'objet visé'), cat);
-  const abattue = evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated;
+  const objets = objetsQueViseLeSort(get(), caster, cible, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: pc.overcast?.option ?? 0 });
+  if (!objets.length) return undefined;
+  const abattue = pc.missile && evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated === true;
   return choiceStep({
     id: idDansLaSequence(get, 'objetDuSort'), kind: 'objetDuSort', label: tr('step.objetDuSort', { name: nomDe(cible) }), actorId: caster.id,
-    options: objets.map((o) => ({ key: o.uid, label: tr(o.porte ? 'step.objetDuSort.porte' : 'step.objetDuSort.tenu', { objet: o.label }) })),
+    options: objets.map((o) => ({ key: o.uid, label: tr(`step.objetDuSort.${o.lieu}`, { objet: o.label }) })),
     defaultChoice: garanti(objetViseDOffice(objets, abattue), spell.id, 'objet visé').uid,
     meta: { source: { kind: 'sort', id: spell.id }, lancerRetenu: pc, cibleDuSort: cible.id },
   });
@@ -182,8 +187,7 @@ function etapeDeLObjet(get: Get, pc: LancerRetenu, caster: Combatant, cible: Com
  *  `undefined` sans choix dû. CRB 071 l.65, l.444 */
 function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   if (spell.localisationAuChoix && !pc.localisations?.[cible.id]) return etapeDeLocalisation(get, pc, caster, cible, spell);
-  if (!spell.cibleObjet || pc.objetsVises?.[cible.id] !== undefined || !objetsDeMetal(cible, spell.cibleObjet, get().catalogue).length) return undefined;
-  return etapeDeLObjet(get, pc, caster, cible, spell, res);
+  return pc.objetsVises?.[cible.id] === undefined && spell.cibleObjet?.nombre !== 'tous' ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
 }
 
 /** JOUE l'incantation figée `pc`, son hôte clos : le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
@@ -195,17 +199,17 @@ export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
-  garanti(cibles[0], pc.targetId, 'cible du sort');
+  if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-  const exposees = battle && castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
-  for (const cible of exposees) {
+  const exposees = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  for (const cible of battle ? exposees : []) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);
     if (contact) return pushMono(set, contact, cat);
   }
   for (const cible of exposees) {
     const choix = pc.contacts?.[cible.id]?.touche === false ? undefined : choixDu(get, pc, lanceur, cible, spell, lance);
-    if (choix) return pushStep(set, choix, 'combat');
+    if (choix) return pushStep(set, choix, revealPurpose('sequence', false));
   }
   const duree = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, cat);
   dansUnEvenement(() => applyCast(get, set, pc.passe, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {

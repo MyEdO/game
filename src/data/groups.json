@@ -1521,6 +1521,26 @@
     }
   },
   {
+    "id": "myrmidien",
+    "type": "groups",
+    "label": "Myrmidien",
+    "source": {
+      "book": "livre-de-base",
+      "page": 224,
+      "note": "LDB 42 l.163"
+    }
+  },
+  {
+    "id": "vegetal",
+    "type": "groups",
+    "label": "Végétal",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 125,
+      "note": "VDM 09 l.451"
+    }
+  },
+  {
     "id": "champions-du-peuple",
     "type": "groups",
     "label": "Champions du peuple",
@@ -1736,5 +1756,16 @@
       "page": 95,
       "note": "TT 11 l.47-51"
     }
+  },
+  {
+    "id": "chevaux",
+    "type": "groups",
+    "label": "Chevaux",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 63,
+      "note": "VDM 04 l.339"
+    },
+    "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
   }
 ]
