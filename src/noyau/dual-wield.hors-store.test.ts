@@ -3,9 +3,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { setCadence, CADENCE_DEFAULT } from '../engine/cadence';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialFields } from './stateFields';
-import { resolveDualSecond, applyAttackResult, advanceTurn, runEnemyAI } from './combatFlow';
+import { resolveDualSecond, applyAttackResult, advanceTurn, openAttackCascade, runEnemyAI } from './combatFlow';
 import { rollMeleeDefender, type AttackResult } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
@@ -39,17 +39,17 @@ const CHARS = (cc: number) => ({ 'capacite-de-combat': cc, 'capacite-de-tir': 30
 const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 });
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', name: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
+  id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
+  id, label: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
   characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
-  weapons: [{ name: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
+  weapons: [{ label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
 }) as unknown as Combatant);
 
 function setupBattle(heroOver: Partial<Combatant> = {}) {
@@ -244,58 +244,62 @@ describe('bornage : jamais sur une attaque gratuite / enchaînée (LDB 10 l.767-
   });
 });
 
-describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » : un SEUL Test avant l\'Action', () => {
-  // « Des deux armes » = UNE Action impliquant les DEUX mains (main directrice + 2nde). La directrice est testée
-  // à la déclaration (`openAttackCascade`) ; si SEULE la 2nde est gatée, la 2ᵉ frappe joue le Test avant de se
-  // résoudre. Sur Échec, l'objet de la 2nde main glisse (`disarm`) ; la 2ᵉ frappe est renoncée.
+describe('Main ensanglantée (AA 07 l.117) : l’Action « des deux armes » éprouve la main secondaire avant son jet', () => {
   const gatedHero = (hands: Main[]): Partial<Combatant> => ({
-    handGates: hands, activeLoadoutId: 'lo',
+    ...DEUX_ARMES, handGates: hands, activeLoadoutId: 'lo',
     loadouts: [{ id: 'lo', main: 'm', secondaire: 'o' }] as never,
     items: [{ uid: 'm', name: 'Épée', kind: 'melee', qualities: [] }, { uid: 'o', name: 'Dague', kind: 'melee', qualities: [] }] as never,
   });
+  const g = () => banc.getState();
+  const etapeDeMain = () => etapeDuGenre(banc.getState, 'mainEnsanglantee');
+  /** L'attaque de `h` sur f1, déclarée, réglée ou non sur « des deux armes », et lancée. */
+  const lancer = (hands: Main[], deuxArmes = true) => {
+    setupBattle(gatedHero(hands));
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'f1', location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
+    if (hands.includes('main')) { expect(etapeDeMain()?.meta?.mainGatee).toBe('main'); jeterLaMain(1); banc.jusquA((st) => !!st.pendingAttack); }
+    if (deuxArmes) g().jetRegler('attaque', 'deuxArmes', true);
+    g().jetLancer('attaque');
+  };
+  const jeterLaMain = (de: number) => expect(avanceEtapeCascade(banc.getState, () => de)).toBe('mainEnsanglantee');
+  const main = () => g().battle!.combatants.find((c) => c.id === 'h')!.loadouts![0];
 
-  it('SEULE la 2nde main gatée → la 2ᵉ frappe interpose le Test (pas encore résolue)', () => {
-    setupBattle(gatedHero(['secondaire']));
-    banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
-    banc.getState().frapperDeLaSecondeArme('f2');
-    const s = banc.getState();
-    expect(etapeDuGenre(banc.getState, 'mainEnsanglantee')?.meta?.mainGatee).toBe('secondaire');
-    expect(s.pendingAttack).toBeNull();
-    expect(s.pendingDualStrike).not.toBeNull(); // le sous-flux dual reste ouvert pour la reprise
+  it('la seule main secondaire gatée : le Test précède le jet d’attaque', () => {
+    lancer(['secondaire']);
+    expect(etapeDeMain()?.meta?.mainGatee).toBe('secondaire');
+    expect(g().pendingAttack).toMatchObject({ dualMode: true, result: null });
   });
 
-  it('RÉUSSITE → la 2ᵉ frappe se résout (dualSecond pré-résolu)', () => {
-    setupBattle(gatedHero(['secondaire']));
-    banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
-    banc.getState().frapperDeLaSecondeArme('f2');
-    expect(avanceEtapeCascade(banc.getState, () => 1)).toBe('mainEnsanglantee');
-    banc.jusquA((st) => !!st.pendingAttack);
-    const s = banc.getState();
-    expect(s.pendingAttack?.dualSecond).toBe(true);
-    expect(s.pendingAttack?.result).not.toBeNull();
+  it('réussi : le jet part des deux armes, sans second Test à la 2ᵉ frappe', () => {
+    lancer(['secondaire']);
+    jeterLaMain(1);
+    banc.jusquA((st) => !!st.pendingAttack?.result);
+    expect(g().pendingAttack).toMatchObject({ dualMode: true, weaponUid: 'm' });
+    g().jetImposerLeResultat('attaque', 3);
+    g().jetValider('attaque');
+    draineCascade(banc.getState);
+    g().frapperDeLaSecondeArme('f2');
+    expect(g().pendingAttack, 'la 2e frappe part sans repasser le Test').toMatchObject({ dualSecond: true, result: expect.anything() });
   });
 
-  it('ÉCHEC → l\'objet de la 2nde main glisse (pas la directrice) ; 2ᵉ frappe renoncée, sous-flux clos', () => {
-    setupBattle(gatedHero(['secondaire']));
-    banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
-    banc.getState().frapperDeLaSecondeArme('f2');
-    expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
-    banc.jusquA((st) => !st.pendingDualStrike);
-    const s = banc.getState();
-    expect(s.pendingAttack).toBeNull();
-    expect(s.pendingDualStrike).toBeNull();
-    const hero = s.battle!.combatants.find((c) => c.id === 'h')!;
-    expect(hero.loadouts![0].secondaire).toBeUndefined(); // 2nde arme lâchée
-    expect(hero.loadouts![0].main).toBe('m');       // main directrice CONSERVÉE
+  it('raté : l’arme de la main secondaire glisse, l’attaque reste ouverte à la seule main principale', () => {
+    lancer(['secondaire']);
+    jeterLaMain(99);
+    expect(main()).toMatchObject({ main: 'm' });
+    expect(main().secondaire).toBeUndefined();
+    expect(g().pendingAttack).toMatchObject({ dualMode: false, result: null, weaponUid: 'm' });
+    g().jetLancer('attaque');
+    expect(g().pendingAttack?.result).toBeTruthy();
   });
 
-  it('un SEUL Test par Action : main directrice AUSSI gatée → la 2nde n\'est PAS re-testée', () => {
-    setupBattle(gatedHero(['main', 'secondaire']));
-    banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
-    banc.getState().frapperDeLaSecondeArme('f2');
-    const s = banc.getState();
-    expect(etapeDuGenre(banc.getState, 'mainEnsanglantee')).toBeUndefined(); // le Test de la directrice a déjà couvert l'Action
-    expect(s.pendingAttack?.dualSecond).toBe(true); // la 2ᵉ frappe se résout directement
+  it('les deux mains gatées : chacune son Test, la principale à la déclaration', () => {
+    lancer(['main', 'secondaire']);
+    expect(etapeDeMain()?.meta?.mainGatee).toBe('secondaire');
+  });
+
+  it('une attaque de la seule main principale n’éprouve pas la secondaire', () => {
+    lancer(['secondaire'], false);
+    expect(etapeDeMain()).toBeUndefined();
+    expect(g().pendingAttack?.result).toBeTruthy();
   });
 });
 
@@ -642,6 +646,51 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     }
   });
 
+  it('gratuites « à la touche » jouées après le balayage de la machine, même quand un maillon suspend sur un défenseur surfacé (LDB 10 l.72 ; LDB 85 l.362)', () => {
+    for (const surface of [false, true]) {
+      const pos = [{ x: 6, y: 5 }, { x: 4, y: 5 }];
+      const cibles = pos.map((p, i) => (surface ? mkHero({ id: `h${i}`, pos: p, weapons: [W(`h${i}-m`, 'main')] }) : herosAuto(`h${i}`, p)));
+      for (const h of cibles) h.wounds = blessuresDeBase(90);
+      const e = ennemiAuTalent();
+      e.size = 'grande';
+      arene(e, objet('arme-simple', 'e1'), objet('dague', 'd2'), cibles, 2);
+      vivant('e').talents = [{ talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
+      poserLElan(vivant('e'), 9);
+      jouerLeTour('e');
+      for (let i = 0; i < 12 && g().pendingDefense; i++) {
+        g().jetLancer('defense');
+        g().jetImposerLeResultat('defense', 98);
+        g().jetValider('defense');
+        poursuivre('e');
+      }
+      const suite = g().battle!.log.filter((l) => l.actorId === 'e' && (l.entree.sorte === 'coup' || (l.entree.sorte === 'geste' && l.entree.geste.verbe === 'joue')));
+      expect(suite.map((l) => (l.entree.sorte === 'coup' ? aTouche(l) : 'gratuite')), surface ? 'surfacé' : 'non surfacé').toEqual([true, true, 'gratuite', true, true]);
+      expect(aLaMain('e')).toBe(false);
+    }
+  });
+
+  it.each([
+    ['la 2e frappe', { size: 'moyenne' as const, deuxArmes: true, suivant: ['h0', { mode: 'machine', coup: { secondeFrappe: true } }] }],
+    ['le balayage', { size: 'grande' as const, deuxArmes: false, suivant: ['h1', {}] }],
+  ])('le MJ quitte la table pendant la défense de la 1re frappe : la machine joue %s (LDB 10 l.767-773 ; LDB 85 l.362)', (_, { size, deuxArmes, suivant }) => {
+    const cibles = [{ x: 6, y: 5 }, { x: 4, y: 5 }].map((pos, i) => mkHero({ id: `h${i}`, pos, wounds: blessuresDeBase(90), weapons: [W(`h${i}-m`, 'main')] }));
+    const e = ennemiAuTalent();
+    e.size = size;
+    arene(e, objet('arme-simple', 'e1'), objet('dague', 'd2'), deuxArmes ? cibles.slice(0, 1) : cibles, 2);
+    mettreLeMJ(banc);
+    openAttackCascade(g, banc.setState, { attackerId: 'e', targetId: 'h0', location: null, result: null, weaponUid: 'e1' }, 'Attaque', 'action/attaquer');
+    if (deuxArmes) g().jetRegler('attaque', 'deuxArmes', true);
+    g().jetLancer('attaque');
+    if (!g().pendingDefense) g().jetValider('attaque');
+    expect(g().pendingDefense?.defenderId).toBe('h0');
+    mettreLeMJ(banc, false);
+    g().jetLancer('defense');
+    g().jetImposerLeResultat('defense', 98);
+    g().jetValider('defense');
+    expect([g().pendingDualStrike, g().pendingCleave], 'aucune fenêtre que nul ne tient').toEqual([null, null]);
+    expect([g().pendingDefense?.defenderId, g().pendingDefense?.suite]).toMatchObject(suivant);
+  });
+
   it('cible Sonnée : +1 Avantage avant chacune des deux frappes de mêlée (LDB 16 l.125)', () => {
     const h = herosAuto('h', { x: 6, y: 5 });
     h.wounds = blessuresDeBase(40);
@@ -652,14 +701,15 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     expect(vivant('e').advantage, 'Sonnée ×2, les deux touchent ×1').toBe(3);
   });
 
-  it('Main ensanglantée de la seule main secondaire : Test à la 2e frappe, Échec → l’arme glisse et la 2e frappe est renoncée (AA 07 l.117)', () => {
+  it('Main ensanglantée de la seule main secondaire, Échec : l’arme glisse avant l’Action, le coup part de la seule main principale (AA 07 l.117)', () => {
     const e = ennemiAuTalent();
     e.handGates = ['secondaire'];
     arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 2);
     vivant('e').characteristics.dexterite = 0;
     jouerLeTour('e');
-    expect(coupsPortes('e').map(aTouche)).toEqual([true]);
+    expect(coupsPortes('e')).toHaveLength(1);
     expect(vivant('e').loadouts![0].secondaire).toBeUndefined();
+    expect(vivant('e').dualStrikeDefensePenalty, 'aucune Action des deux armes').toBeFalsy();
     expect(aLaMain('e')).toBe(false);
   });
 

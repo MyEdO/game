@@ -5989,11 +5989,19 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
         reconcilierLOffre(get, set, attacker);
+        if (suspendu) {
+          // Les gratuites « à la touche » et la seconde arme suivent l'enchaînement qui tient la main, sauf derrière la 2ᵉ
+          // frappe de la machine, qui les porte (`premiere`). LDB 10 l.72
+          const { passe, gratuitesALaTouche, dualMain } = q.suite;
+          if (get().battle && gratuitesALaTouche && !dualMain) {
+            confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, suite: { passe, gratuitesALaTouche, enchainement: { mode: 'aucun' } }, depuis: 'suite' } }]);
+          }
+          return true;
+        }
         if ((defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) && q.suite.gratuitesALaTouche && armeDeLAutreMain(get, attacker, target, q.weapon.uid)) {
           confierLaSuite(set, [{ verbe: 'apresCoup', queue: suivant }]);
           return true;
         }
-        if (suspendu) return true;
         break;
       }
       case 'secondeArme':
@@ -7466,7 +7474,7 @@ export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Mai
 /** Joue le Test qui retient le coup `coup` : celui d'une séquence de combat en cours y pousse son étape, devant l'offre que
  *  prend un coup déclaré ; les autres l'ouvrent seule (`ouvrirLEtape`). */
 function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => BuiltCascadeStep | undefined): void {
-  if (purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat', coup.mode === 'declaration' ? { avantLeCurseur: true } : {});
+  if (purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat', coup.mode === 'declaration' || coup.mode === 'deuxArmes' ? { avantLeCurseur: true } : {});
   const st = etape();
   if (st) ouvrirLEtape(get, set, st, garanti(st.label, st.id, 'titre du Test'));
 }
@@ -7477,8 +7485,13 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
   switch (coup.mode) {
     case 'declaration': {
       const { pa, title, icon } = coup;
-      if (pa.dualSecond) reprendreLeClic(get, acteur.id, () => (passe ? frapperDeLaSeconde(get, set, pa.targetId, true) : fermerLEnchainement(get, set, { pendingDualStrike: null })));
-      else if (passe) reprendreLeClic(get, acteur.id, () => poserLEtapeDAttaque(get, set, pa, title, icon));
+      if (passe) reprendreLeClic(get, acteur.id, () => poserLEtapeDAttaque(get, set, pa, title, icon));
+      return undefined;
+    }
+    case 'deuxArmes': {
+      const pa = garanti(get().pendingAttack, acteur.id, 'attaque des deux armes');
+      set({ pendingAttack: { ...pa, ...(passe ? { secondeMainEprouvee: true } : { dualMode: false }) } });
+      if (passe) reprendreLeClic(get, acteur.id, () => get().jetLancer('attaque'));
       return undefined;
     }
     case 'serie': {
@@ -7549,9 +7562,8 @@ function coupNonParti(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
   return sort === 'attend' ? MAIN_RENDUE : rendreLeCoup(get, set, acteur, coup, false);
 }
 
-/** La 2ᵉ frappe du Maniement de deux armes sur `targetId` ; `testPasse` : le Test de main de l'Action est déjà passé.
- *  LDB 10 l.767-773 */
-export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string, testPasse: boolean): void {
+/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.767-773 */
+export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void {
   const { battle, pendingDualStrike: ds } = get();
   if (!battle || !ds) return;
   const attacker = inBattleId(battle, ds.attackerId);
@@ -7561,11 +7573,6 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string, testP
   if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
   const frappe: PendingAttack = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
-  // AA 07 l.117 : la main directrice est testée à la déclaration (`openAttackCascade`).
-  if (!testPasse && off.uid && seuleLaSecondeMainGatee(attacker, off.uid)) {
-    testerLaMain(get, set, attacker, 'secondaire', { mode: 'declaration', pa: frappe, title: 'Des deux armes', icon: 'action/attaquer' });
-    return;
-  }
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
@@ -7938,8 +7945,8 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   // (gaté `aiDriven`) ceux qu'un automate conduit — un prédicat seat-local laisserait un porteur entre
   // les deux, donc un enchaînement dû (LDB 14 l.9 / 85 l.362) jamais offert ni résolu.
   const enAction = !isOutOfAction(attacker, get().catalogue);
-  if (enAction && !tenuParUnHumain(get(), attacker.id)) return false;
   const pc = get().pendingCleave;
+  if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;
   const sizeCleave = !!res.cleave; // Taille : enchaîne sur une simple TOUCHE (LDB 85 l.362)
   // Démarrage Frappe Mortelle (option, hors Taille) : la cible doit être TUÉE en un coup (LDB 14 l.9).
   const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(target, get().catalogue);
@@ -7964,13 +7971,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   return false;
 }
 
-/** La main secondaire est seule gatée par la Main ensanglantée : la 2ᵉ frappe joue le Test de la main, que la
- *  déclaration de l'Action n'a pas joué. AA 07 l.117 */
-export function seuleLaSecondeMainGatee(attacker: Combatant, offWeaponUid: string): boolean {
-  return !!attackHandGate(attacker, offWeaponUid) && !attackHandGate(attacker);
-}
-
-/** La 2ᵉ frappe du Maniement de deux armes jouée par la machine (`dualMain.par === 'machine'`), maillon de la forme
+/** La 2ᵉ frappe du Maniement de deux armes jouée par la machine (`aiDriven`), maillon de la forme
  *  de `runCleaveChain` : cible choisie parmi `cibles` (`dualStrikeTargets`), au jet imposé `jet` ; un défenseur
  *  surfacé l'oppose dans SA fenêtre au jet figé ; le reste de l'après-coup de la 1ʳᵉ frappe (`premiere`) la suit.
  *  Rend `true` quand la frappe suspend (fenêtre, ou suspension de son propre coup). LDB 10 l.767-773 */
@@ -8032,12 +8033,10 @@ export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFl
  *
  * Les deux premières branches sont MUTUELLEMENT EXCLUSIVES par construction du site d'origine
  * (`dualMain` exige la main directrice ; `manoeuvre` exige une manœuvre) — leur ordre interne n'a donc
- * aucun effet observable ; l'enchaînement `hero` exclut `dualMain`, jamais `manoeuvre` (LDB 14 l.9).
- * L'ENCHAÎNEMENT est une DÉCLARATION du site d'origine (`SuiteDeCoup.enchainement`), jamais un défaut
- * muet : les deux portes du balayage ne sont PAS exclusives pour un héros conduit par l'Auto-combat
- * (`tenuParUnHumain` vrai ET `aiDriven` vrai), et un fall-through en aurait ouvert une que le site
- * d'origine avait écartée. Un coup qui ne déclare RIEN est un coup de la machine : il enchaîne comme
- * `autoCleave` l'a toujours fait à la reprise (gardé par `aiDriven`).
+ * aucun effet observable ; l'enchaînement `balayage` exclut `dualMain`, jamais `manoeuvre` (LDB 14 l.9).
+ * L'ENCHAÎNEMENT est une DÉCLARATION du site d'origine (`SuiteDeCoup.enchainement`) ; qui le joue, la machine ou une
+ * fenêtre, se lit ICI, sur le conducteur du moment (`aiDriven`) : une fenêtre de défense a pu voir l'attaquant changer
+ * de siège. Un coup qui ne déclare RIEN est un coup de la machine (`autoCleave`, gardé par `aiDriven`).
  * Un attaquant HORS DE COMBAT n'enchaîne rien : ni balayage, ni 2ᵉ frappe.
  * La RESTITUTION de l'Action (LDB 85 l.43) se joue APRÈS l'enchaînement, qui la porte dans ses maillons :
  * un maillon qui suspend l'emporte, et cette fonction rend alors `true` sans la jouer ; la chaîne d'un
@@ -8056,14 +8055,11 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
     // LDB 10 l.773 ; LDB 18 l.53 ; #1595 c.6229354257, c.6229550544.
     const cat = get().catalogue;
     const jet = lancerDeLaSecondeMain(touche, res.attackerDetail.roll, battleRng(), cat);
-    if (dual.par === 'fenetre') set({ pendingDualStrike: { attackerId: attacker.id, offWeaponUid: dual.offWeaponUid, jet } });
-    else {
+    if (aiDriven(get(), attacker)) {
       const { dualMain: _jouee, ...reste } = suite!;
-      const premiere: QueueDuCoup = { attackerId: attacker.id, targetId: target.id, weapon, res, suite: reste, depuis: 'suite' };
-      if (!seuleLaSecondeMainGatee(attacker, dual.offWeaponUid)) return frapperDeLaSecondeParLaMachine(get, set, attacker, offDual, ciblesDual, jet, premiere);
-      testerLaMain(get, set, attacker, 'secondaire', { mode: 'secondeFrappe', offWeaponUid: dual.offWeaponUid, jet, premiere });
-      return true;
+      return frapperDeLaSecondeParLaMachine(get, set, attacker, offDual, ciblesDual, jet, { attackerId: attacker.id, targetId: target.id, weapon, res, suite: reste, depuis: 'suite' });
     }
+    set({ pendingDualStrike: { attackerId: attacker.id, offWeaponUid: dual.offWeaponUid, jet } });
   }
   // La chaîne d'un héros est une fenêtre (`pendingCleave`) : hors de combat, `maybeHeroCleave` la FERME.
   const declare: EnchainementDuCoup = suite?.enchainement ?? { mode: 'auto' };
@@ -8074,8 +8070,9 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
   let suspendu = false;
   let portee = false;
   switch (enchainement.mode) {
-    case 'heros':
-      if (weapon.type === 'melee' || enchainement.wasChain) {
+    case 'balayage':
+      if (weapon.type === 'melee' && !enchainement.wasChain && aiDriven(get(), attacker)) suspendu = autoCleave(get, set, attacker, target, touche, restitution);
+      else if (weapon.type === 'melee' || enchainement.wasChain) {
         portee = maybeHeroCleave(get, set, attacker, target, touche, enchainement.wasChain, restitution);
       }
       break;
@@ -8263,10 +8260,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   const prevActed = get().battle?.acted ?? false; // gratuite : Action préservée
   // L'Action entre AVEC le coup : la MÊME suite va à la fenêtre du défenseur SURFACÉ et à l'application
   // instantanée, et la reprise rend l'Action APRÈS son `markActed`.
-  // L'ENCHAÎNEMENT se DÉCLARE comme l'attaque principale : son conducteur la porte au siège humain
-  // (`jetValider('attaque')` → `hero`) ou à l'automate (`aiAttack` → `auto`), partition de `aiDriven`.
-  const enchainement: EnchainementDuCoup = aiDriven(get(), actor) ? { mode: 'auto' } : { mode: 'heros', wasChain: false };
-  const suite: SuiteDeCoup = { passe, restitution: { prevActed }, manoeuvre: { id: fa.key }, enchainement, ...(fa.lacherLaCible ? { lacherLaCible: true } : {}) };
+  const suite: SuiteDeCoup = { passe, restitution: { prevActed }, manoeuvre: { id: fa.key }, enchainement: { mode: 'balayage', wasChain: false }, ...(fa.lacherLaCible ? { lacherLaCible: true } : {}) };
   // HEPG 30
   if (op.surLeJetDeLAuteur && jetDeLAuteur)
     return applyAttackResult(get, set, actor, target, arme, resolveMeleePassive(actor, target, arme, jetDeLAuteur, { catalogue: cat }), { suite });
@@ -9137,6 +9131,10 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   const attacker = inBattleId(battle, pa.attackerId);
   const target = inBattleId(battle, pa.targetId);
   if (!attacker || !target) return;
+  // « Des deux armes » tient aussi l'arme de la main secondaire ; la principale est éprouvée à la déclaration
+  // (`openAttackCascade`). AA 07 l.117 ; LDB 10 l.767-773
+  const seconde = pa.dualMode && !pa.secondeMainEprouvee ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
+  if (seconde?.uid && attackHandGate(attacker, seconde.uid)) return testerLaMain(get, set, attacker, 'secondaire', { mode: 'deuxArmes' });
   // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, pa).map(agressionDe), { verbe: 'jetLancer', args: ['attaque'] }, pa.cleave ? { enchaine: true } : {});
   if (!passe) return;

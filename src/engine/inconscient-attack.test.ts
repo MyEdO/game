@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { resolveMelee, resolveRanged } from './combat';
+import { armeALaBandeDuTir, resolveMelee, resolveRanged } from './combat';
 import { cannotDefend, poserLEtat } from './conditions';
 import type { Combatant, Weapon } from './types';
 import { deFixe } from './dice.testkit';
@@ -60,15 +60,26 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
     expect(res.critical).toBe(true);
   });
 
-  it('distance : Dégâts « à bout portant » > Dégâts à portée moyenne (même jet réussi)', () => {
-    const consc = mk();
-    const ko = mk();
-    poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
-    // Jet 35 ≤ CT 40 → réussite dans les deux cas ; l'Inconscient ajoute +6 DR (bout portant).
-    const hitConsc = resolveRanged(findTrappingById, mk(), consc, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }); // portée moyenne
-    const hitKO = resolveRanged(findTrappingById, mk(), ko, bow, rngOf(35), 30, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
-    expect(hitConsc.hit).toBe(true);
-    expect(hitKO.hit).toBe(true);
-    expect(hitKO.damage!).toBeGreaterThan(hitConsc.damage!);
+  // Portée 60 m, 2 m la case : 1 case à bout portant, 30 à portée moyenne, 80 à portée extrême.
+  const tirer = (cible: Combatant, arme: Weapon, cases: number, de = 35) =>
+    resolveRanged(findTrappingById, mk(), cible, arme, rngOf(de), cases, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+  const inconscient = () => { const c = mk(); poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); return c; };
+
+  it.each([1, 30, 80])('distance : à %i cases, le DR et les Dégâts du tir à bout portant, ni plus ni moins', (cases) => {
+    const temoin = tirer(mk(), bow, 1);
+    const tir = tirer(inconscient(), bow, cases);
+    expect([tir.netSL, tir.damage, tir.attackerDetail!.target]).toEqual([temoin.netSL, temoin.damage, temoin.attackerDetail!.target]);
+    expect(tirer(mk(), bow, 30).damage!, 'témoin : la portée moyenne fait moins').toBeLessThan(temoin.damage!);
+  });
+
+  it('distance : au-delà de la Portée extrême, le tir reste hors de portée', () => {
+    expect(tirer(inconscient(), bow, 100).issue?.id).toBe('horsDePortee');
+  });
+
+  it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 08 l.91)', () => {
+    const zone: Weapon = { ...bow, qualities: [{ id: 'tir-de-zone', value: 2 }] };
+    const ajout = (cible: Combatant, distanceTiles: number) =>
+      armeALaBandeDuTir(zone, { distanceTiles, rangeMeters: 60, metresPerTile: 2, ignorees: new Set(), tireur: mk(), cible }, catalogueDuProcessus()).degatsDeBande;
+    expect([ajout(mk(), 80), ajout(inconscient(), 80), ajout(inconscient(), 30)]).toEqual([-2, 2, 2]);
   });
 });

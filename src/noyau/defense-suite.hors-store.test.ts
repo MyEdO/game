@@ -314,7 +314,7 @@ describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
     horsDeCombat(enemy);
     banc.setState({ pendingDualStrike: null });
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[0].id, weapon: sword, res: toucheQuiBalaie(),
-      suite: { passe: PASSE, dualMain: { offWeaponUid: 'sw', par: 'fenetre' }, enchainement: { mode: 'aucun' } }, depuis: 'oupsAttaquant' });
+      suite: { passe: PASSE, dualMain: { offWeaponUid: 'sw' }, enchainement: { mode: 'aucun' } }, depuis: 'oupsAttaquant' });
     expect(banc.getState().pendingDualStrike, 'un mort n’ouvre aucune 2ᵉ frappe').toBeNull();
   });
 });
@@ -367,7 +367,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     h.wounds.current = 0; (h as { dead?: boolean }).dead = true;
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: e2.id, weapon: sword, res: toucheDuHeros(false),
-      suite: { passe: PASSE, restitution: { prevActed: false }, enchainement: { mode: 'heros', wasChain: true } }, depuis: 'oupsAttaquant' });
+      suite: { passe: PASSE, restitution: { prevActed: false }, enchainement: { mode: 'balayage', wasChain: true } }, depuis: 'oupsAttaquant' });
     const st = banc.getState();
     expect(st.pendingCleave, 'un mort ne garde aucune chaîne ouverte').toBeNull();
     expect(st.battle!.acted).toBe(false);
