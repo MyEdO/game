@@ -11,7 +11,7 @@ import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/referenc
 import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
 import { garder, JEU, ouvrir, reprendre } from '../partie';
-import { pilote } from '../pilote.testkit';
+import { pilote, premierePartie } from '../pilote.testkit';
 
 afterEach(() => { document.body.innerHTML = ''; });
 
@@ -27,11 +27,20 @@ describe('la sauvegarde automatique de la colonie', () => {
         assaillant: { statblock: { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } },
       }))] }]),
     });
+    // Le membre tiré est un héros, pas un marin.
+    const { graine, o: temoin } = premierePartie(function unHerosEstAttaque(p) {
+      const { passer, agir } = pilote(p);
+      passer();
+      agir(rats(p));
+      passer(() => !!p.partie.etat().serieSubie);
+      return !!p.partie.etat().serieSubie;
+    });
+    temoin.partie.fermer();
     pageDeColonie({
       titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: '', campagne: '' }, introduction: '', garder, reprendre, apres,
       ouvrir: (graine, coeur) => { o = ouvrir(graine, coeur); pilote(o).passer(); return o; },
       cycle: (p) => ({ ...cycle(p), commandes: [{ id: 'rats', titre: 'Rats', refus: null, jouer: () => rats(p) }] }),
-    })(document.querySelector<HTMLElement>('#jeu')!, stockage, 3); // le membre tiré est un héros, pas un marin
+    })(document.querySelector<HTMLElement>('#jeu')!, stockage, graine);
     quitterLAccueil(document);
     document.querySelector<HTMLElement>('[data-colonie="fonder"]')!.click();
     const gardee = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));

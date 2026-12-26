@@ -1617,6 +1617,7 @@ import {
   coupRetenu,
   livrerLesEffets,
   memeCoup,
+  remplacerLaFenetre,
   retenirLesEffets,
   sousLeCoup,
   type FenetreDuCoup,
@@ -5296,9 +5297,7 @@ export function solderLeCoup(get: Get, set: SetFn, avantLeCoup: Combatant, log: 
  *  évité (`evite`), il n'en reste que l'après-coup d'une touche manquée. LDB 17 l.31-32 */
 export function jouerLesEffetsEnAttente(get: Get, set: SetFn, p: FenetreDuCoup, evite: boolean): void {
   const { effets = [], ...fenetre } = p;
-  const { pendingFateSave: tete, fateSaveQueue: file } = get();
-  const close = (x: typeof tete): typeof tete => (x === p ? { ...fenetre, tranchee: true } : x);
-  set({ pendingFateSave: close(tete), fateSaveQueue: file.map((x) => close(x)!) });
+  remplacerLaFenetre(get, set, p, { ...fenetre, tranchee: true });
   for (const e of effets) {
     if (evite && e.genre === 'avantage') {
       const porteurs = e.faits.flatMap((f) => porteurParId(get(), f.cible) ?? []);

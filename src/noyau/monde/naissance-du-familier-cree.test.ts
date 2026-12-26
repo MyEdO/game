@@ -33,7 +33,7 @@ const LIVRE = {
   'familier-de-combat': {
     variations: [[1, 30], [2, 10], [1, 30], [2, 20], [2, 20], [2, 20], [2, 20], [2, 10], [2, 10], [2, 10]], fate: 1, resilience: 2,
     alternatives: [['reflexes-foudroyants', 'tres-fort'], ['tres-resistant', 'guerrier-ne']],
-    talents: ['sans-peur', 'reflexes-foudroyants', 'petit', 'costaud', 'empreint-d-aqshy', 'tres-resistant'], competences: 12,
+    talents: ['sans-peur|taille-grande-ou-plus-petite', 'reflexes-foudroyants', 'petit', 'costaud', 'empreint-d-aqshy', 'tres-resistant'], competences: 12,
     interdits: { skills: ['focalisation|*', 'langue|magick'], talents: ['magie-mineure', 'magie-des-arcanes|*', 'beni|*', 'invocation|*', 'ame-pure'] },
   },
   'familier-de-sorts': {
