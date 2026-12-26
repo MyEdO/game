@@ -168,6 +168,14 @@ test('lancerTests : sous PARTIE, un Vitest muet s’arrête en nommant ses fichi
   assert.equal(existsSync(p.verrou.chemin), false)
 })
 
+test('lancerTests : sous PARTIE, un fichier trop long refuse une suite verte en le nommant (#5041)', async (t) => {
+  const p = fixtureDeTranche(t)
+  writeFileSync(join(p.racine, 'node_modules/vitest/vitest.mjs'), "process.stdout.write(' ✓ moteur.test.ts (3 tests) 900000ms 245 MB heap used\\n')\n")
+  assert.equal(await lancerTests({ ...p, argv: [] }), 1)
+  const capture = readFileSync(join(p.racine, 'node_modules/.cache', `vitest-run-${process.pid}.txt`), 'utf8')
+  assert.match(capture, /^\[travail\] REFUS — moteur\.test\.ts : /m)
+})
+
 test('lancerTests : une suite qu’on ne peut énumérer, VIDE comprise, est un REFUS (code 1) sans aucun Vitest lancé (#2651)', async (t) => {
   const p = fixtureRun(t)
   const git = gitDe(p.racine)

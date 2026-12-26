@@ -373,8 +373,8 @@ export const SENTINELLES = [
  *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
 
-/** Le fichier dont Vitest rend le verdict, sur la ligne de module du même reporter. */
-export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \(`)
+/** Le fichier dont Vitest rend le verdict et sa durée en ms, sur la ligne de module du même reporter. */
+export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) (\d+)ms(?: |$)`)
 
 /** Silence de Vitest, en ms, au-delà duquel une partie de la suite s'arrête en nommant ses fichiers sans verdict : le
  *  double du fichier le plus long de `TETE_DE_LA_SUITE`. Paramètre maison (#5041). */
@@ -590,4 +590,39 @@ export function trancher(chemins, { i, k }, tete = TETE_DE_LA_SUITE) {
   const parties = partiesDeLaTete(chemins, k, tete)
   const fichiers = chemins.filter((c) => (parties.get(c) ?? partieDuFichier(c, k)) === i).sort(parUniteDeCode)
   return { fichiers, empreinte: empreinteDe(fichiers), empreinteListe: empreinteDe([...chemins].sort(parUniteDeCode)) }
+}
+
+/** Travail admis pour la suite entière, en ms d'une machine de référence (celle de `TETE_DE_LA_SUITE`) : une partie en
+ *  admet le K-ième. Mesuré à 215 min le 2026-12-26. Ne se relève que sur l'accord de l'utilisateur : une suite qui
+ *  l'atteint s'allège (#5041). */
+export const TRAVAIL_MAX_DE_LA_SUITE_MS = 250 * 60_000
+
+/** Durée admise, en ms de la même machine, d'un fichier absent de la tête. Paramètre maison (#5041). */
+const FICHIER_MAX_MS = 90_000
+
+/** Multiple admis de sa durée de tête. Au plus 1,57 sur 21 parties mesurées. Paramètre maison (#5041). */
+const DERIVE_MAX = 2
+
+/** Lenteur la plus forte qu'on prête à une machine de CI : au-delà, c'est la suite entière qui a ralenti. Au plus 1,62
+ *  sur 21 parties mesurées. Paramètre maison (#5041). */
+const LENTEUR_MAX = 1.75
+
+const enMinutes = (ms) => `${(ms / 60_000).toFixed(1).replace('.', ',')} min`
+
+/** Travail d'une partie de `k` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de leurs
+ *  rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
+export function jugerLeTravail(durees, k, tete = TETE_DE_LA_SUITE) {
+  const rapports = Object.entries(durees).filter(([c]) => tete[c]).map(([c, ms]) => ms / tete[c]).sort((a, b) => a - b)
+  const lenteur = Math.min(rapports[rapports.length >> 1] ?? LENTEUR_MAX, LENTEUR_MAX)
+  const normales = Object.entries(durees).map(([c, ms]) => [c, ms / lenteur]).sort(([a, x], [b, y]) => y - x || parUniteDeCode(a, b))
+  const travail = normales.reduce((total, [, ms]) => total + ms, 0)
+  const admis = TRAVAIL_MAX_DE_LA_SUITE_MS / k
+  const refus = normales
+    .map(([c, ms]) => [c, ms, tete[c] ? tete[c] * DERIVE_MAX : FICHIER_MAX_MS])
+    .filter(([, ms, max]) => ms > max)
+    .map(([c, ms, max]) => `${c} : ${enMinutes(ms)}, ${enMinutes(max)} admises. L’alléger ou le découper`)
+  if (travail > admis)
+    refus.push(`la partie : ${enMinutes(travail)} de travail, ${enMinutes(admis)} admises. Alléger ses fichiers les plus longs : ` +
+      normales.slice(0, 5).map(([c, ms]) => `${c} (${enMinutes(ms)})`).join(', '))
+  return { bilan: `${enMinutes(travail)} de travail sur ${enMinutes(admis)} admises, lenteur ${lenteur.toFixed(2)}`, refus }
 }
