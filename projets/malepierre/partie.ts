@@ -39,9 +39,14 @@ export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   campagnes: [malepierre], scenarios: [], dossiers: [],
 };
 
+/** La richesse de départ dont une bande du banc de bataille paie l'avance de quinze membres. */
+export const RICHESSE_DU_BANC = { gold: 1000, silver: 0, brass: 0 };
+
 /** Une partie neuve hors de toute carte, aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du
- *  jeu), à la cadence et aux dés fixés des préférences (`entreesDuJeu`). */
-export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, () => {}), lignes: 0, jour: null });
+ *  jeu), chaque compagnie y recevant `richesse` (absente : celle du jeu), à la cadence et aux dés fixés des préférences
+ *  (`entreesDuJeu`). */
+export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeDepartDeCompagnie): PartieDeLHote =>
+  ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), { ...JEU, richesseDeDepartDeCompagnie: richesse }, () => {}), lignes: 0, jour: null });
 
 /** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
 export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE });

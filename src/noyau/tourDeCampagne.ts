@@ -1262,7 +1262,7 @@ function recruter(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, route
     if (enPlus) continue;
     sonderLeLieu(get, set, lieu, poste);
     const candidat = maxBy(candidatsAuPoste(get(), id, lieu, poste).map((c) => candidatEnVue(get(), id, c))
-      .filter((c) => c.refus === null && c.valeur >= valeur && paie(toBrass(c.gages))), (c) => c.valeur)?.item;
+      .filter((c) => c.refus === null && c.valeur >= valeur && paie(toBrass(c.avance))), (c) => c.valeur)?.item;
     if (candidat && engagerLeCandidat(get, set, candidat.id, id)) continue;
     if (!affiche && gages === undefined) continue;
     if (!affiche) poser();

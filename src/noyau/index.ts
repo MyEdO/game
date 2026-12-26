@@ -1088,7 +1088,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { auxDesDuPlan } from './creation/engagement';
+export { apercuDeLEngagement, auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
@@ -1124,8 +1124,8 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { gagesDuGroupe, semaineDeGages } from './gages';
-export { apercuDeLEngagement, engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
+export { contratDeLEngage, gagesDuGroupe } from './gages';
+export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   departVers,

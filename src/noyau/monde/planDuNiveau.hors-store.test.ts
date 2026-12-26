@@ -189,7 +189,7 @@ describe('au dernier niveau, son plan achevé, le héros progresse encore dans s
     expect(reste).toEqual([]);
     expect(etape.genre !== 'niveau' && nomme(etape)).toBe(true);
     const seule = (selection: SelectionDuJeu) => pasDuPlan(PLAN).flatMap(({ achat }) => planDuNiveau(h, sourceDeLaGraine, (a) => selection(a) && a.genre === achat.genre
-      && (a.genre === 'carac' || a.genre === 'sort' ? 'id' in achat && a.id === achat.id : 'ref' in achat && a.genre !== 'objet' && a.ref.id === achat.ref.id))).map((x) => x.cout);
+      && (a.genre === 'carac' || a.genre === 'sort' ? 'id' in achat && a.id === achat.id : 'ref' in achat && a.ref.id === achat.ref.id))).map((x) => x.cout);
     expect(etape.cout).toBe(Math.min(...seule(() => true)));
     const [horsDuPlan] = planDuNiveau(h, sourceDeLaGraine, (a) => !nomme(a));
     expect(horsDuPlan.genre !== 'niveau' && nomme(horsDuPlan)).toBe(false);

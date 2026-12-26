@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir } from '../partie';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -158,7 +158,7 @@ describe('recette du projet malepierre', () => {
     }
     const payes = faits.filter((f) => f.genre === 'gages');
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
-    const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
+    const richesse = toBrass(RICHESSE_DU_BANC);
     expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible).slice(-1), 'la richesse de départ va au chef de la bande').toEqual([bandeAdverse[0]!.id]);
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);

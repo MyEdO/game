@@ -18,11 +18,12 @@ import { gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { bourseDeLaCompagnie, creditBourse, drainGroup, orDeLaPartie } from './bourseFlow';
 import * as bourseFlow from './bourseFlow';
-import { avecLaPosition, effectifDeLaCompagnie, enPartance, placeDuHeros } from './compagnies';
+import { avecLaPosition, compagnieDeLaPlace, effectifDeLaCompagnie, enPartance, placeDuHeros } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
-import { CONSCIENCE_PROFESSIONNELLE, gagesHebdo, semaineCourante } from '../engine/gages';
+import { CONSCIENCE_PROFESSIONNELLE, contratDe, gagesHebdo, semaineCourante } from '../engine/gages';
+import { valeurDeLEquipement } from '../engine/items';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
@@ -72,6 +73,7 @@ function partie(entrees: EntreesDuBanc = {}) {
 }
 
 const heros = (banc: Banc, id: string) => placeDuHeros(banc.getState(), id)!.heros;
+const compagnieDuMembre = (banc: Banc, id: string) => { const s = banc.getState(); return compagnieDeLaPlace(s, garanti(placeDuHeros(s, id), id, 'place')); };
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(heros(banc, id)));
 const hebdo = (banc: Banc, id: string) => toBrass(gagesHebdo(actorStatus(heros(banc, id))));
 const enrichir = (banc: Banc, id: string) => creditBourse(banc.getState, banc.setState, id, fromBrass(RICHE));
@@ -407,6 +409,90 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     } finally {
       p.fermer();
     }
+  });
+});
+
+describe('la prime de l’équipement (`gages-equipement-pct`, MyEdO/game#7875)', () => {
+  const MOITIE = catalogueDuBanc({ 'conscience-professionnelle': false, 'gages-equipement-pct': 50 });
+  /** Ce que vaut à moitié l'équipement que porte `id`. */
+  const prime = (banc: Banc, id: string) => Math.round(valeurDeLEquipement(heros(banc, id), MOITIE) / 2);
+  /** `b1` riche et le candidat `m` d'une autre compagnie au même lieu, tel que le groupe l'engage. */
+  const devantUnCandidat = () => {
+    const p = partie({ catalogue: MOITIE });
+    p.banc.getState().recruterLeHeros(engage('b1'));
+    p.banc.getState().recruterLeHeros(engage('m'), p.candidats);
+    const [offert] = candidatsOfferts(p.banc.getState());
+    return { ...p, offert: garanti(offert, 'm', 'candidat') };
+  };
+
+  it('à 50, la moitié de son prix en plus de la semaine, une seule fois : la semaine va à sa bourse, le reste est dépensé', () => {
+    const { banc } = partie({ catalogue: MOITIE });
+    const avant = avecMercenaire(banc, ['b1']);
+    const [due, semaine] = [prime(banc, 'm'), hebdo(banc, 'm')];
+    expect(due).toBeGreaterThan(0);
+    expect(avant - bourse(banc, 'b1')).toBe(semaine + due);
+    const { banc: sansPrime } = partie();
+    avecMercenaire(sansPrime, ['b1']);
+    expect(bourse(banc, 'm'), 'sa bourse ne reçoit que sa semaine').toBe(bourse(sansPrime, 'm'));
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'argent').slice(-2).map((f) => f.valeur), 'le journal dit les deux mouvements').toEqual([-(semaine + due), semaine]);
+    semaines(banc, 2);
+    expect(avant - bourse(banc, 'b1')).toBe(3 * semaine + due);
+  });
+
+  it('le candidat la dit avant l’engagement ; à un sou près, il refuse et n’entre pas', () => {
+    const { banc, bande, candidats, offert } = devantUnCandidat();
+    const cout = toBrass(offert.gages) + prime(banc, 'm');
+    expect(toBrass(offert.prime!)).toBe(prime(banc, 'm'));
+    const poser = (brass: number) => banc.setState((s) => ecrireActeur(s, 'b1', (h) => { const c = structuredClone(h); setBourseBrass(c, brass, s.forgerUnId, s.catalogue); return c; }));
+    poser(cout - 1);
+    const refus = { motif: 'bourseInsuffisante', cout: fromBrass(cout) };
+    expect(candidatsOfferts(banc.getState())[0]!.refus).toEqual(refus);
+    banc.getState().changerDeCompagnie(...offert.engagement.args);
+    expect([banc.getState().refus?.raison, placeDuHeros(banc.getState(), 'm')]).toMatchObject([refus, { compagnie: candidats }]);
+    banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true });
+    expect(placeDuHeros(banc.getState(), 'n'), 'une recrue à bâtir se refuse au même prix').toBeUndefined();
+    poser(cout);
+    banc.getState().changerDeCompagnie(...offert.engagement.args);
+    expect([placeDuHeros(banc.getState(), 'm')?.heros.gages !== undefined, compagnieDuMembre(banc, 'm'), bourse(banc, 'b1')]).toEqual([true, bande, 0]);
+  });
+
+  it('jamais deux fois : mis en réserve puis rengagé, ou passé à une autre compagnie, il ne la redemande pas', () => {
+    const { banc, bande, candidats } = partie({ catalogue: MOITIE });
+    avecMercenaire(banc, ['b1']);
+    banc.getState().recruterLeHeros(engage('c1'), candidats);
+    enrichir(banc, 'c1');
+    const [avant, semaine] = [[bourse(banc, 'b1'), bourse(banc, 'c1')], hebdo(banc, 'm')];
+    const bourses2 = () => [bourse(banc, 'b1'), bourse(banc, 'c1')];
+    banc.getState().mettreEnReserve('m');
+    banc.getState().engagerLeHeros('m');
+    banc.getState().mettreEnReserve('m');
+    banc.getState().changerDeCompagnie('m', candidats, { aGages: true });
+    expect([compagnieDuMembre(banc, 'm'), bourses2()]).toEqual([candidats, avant]);
+    semaines(banc, 1);
+    const rappel = garanti(candidatsOfferts(banc.getState()).find((c) => c.id === 'm'), 'm', 'candidat déjà à gages');
+    expect(rappel.prime).toBeUndefined();
+    banc.getState().changerDeCompagnie(...rappel.engagement.args);
+    expect([compagnieDuMembre(banc, 'm'), bourses2()]).toEqual([bande, [avant[0]!, avant[1]! - semaine]]);
+  });
+
+  it('un héros du groupe détaché chez une autre compagnie n’en demande aucune, ni à l’aller ni au retour', () => {
+    const { banc, bande } = reserviste(true, { catalogue: MOITIE });
+    const avant = bourses(banc);
+    const [place] = placesOffertes(banc.getState());
+    expect(place!.prime).toBeUndefined();
+    banc.getState().changerDeCompagnie(...place!.engagement.args);
+    banc.getState().changerDeCompagnie('a2', bande);
+    expect([compagnieDuMembre(banc, 'a2'), bourses(banc)]).toEqual([bande, avant]);
+  });
+
+  it('la créature dont l’embauche fixe des semaines demande celles-ci, quoi qu’elle porte', () => {
+    const [creature, ...autres] = BIBLIOTHEQUE['creatures.json'] as readonly { id: string }[];
+    const cat = composer({ ...BIBLIOTHEQUE, 'creatures.json': [{ ...creature!, embauche: { semaines: 3 } }, ...autres] }, { regles: { 'gages-equipement-pct': 100 } });
+    const statut = { tier: 'argent', standing: 1 } as const;
+    const semaine = toBrass(gagesHebdo(statut, cat));
+    const { items } = heros(devantUnCandidat().banc, 'm');
+    const contrat = contratDe({ creatureId: creature!.id, items }, statut, cat);
+    expect([contrat.prime, contrat.avance].map((m) => toBrass(m!))).toEqual([3 * semaine, 4 * semaine]);
   });
 });
 

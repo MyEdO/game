@@ -3,10 +3,11 @@
  *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 04 l.43-52), les recrues à gages (LDB 75 l.5). */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
+  candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, membresDeLaCompagnieDuGroupe, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/engine/ops';
+import { francTireur } from '../../../src/engine/gages';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
@@ -203,12 +204,19 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ferme.partie.fermer();
     const o = auLieu(lieu, true);
     const deja = candidats(o).length;
+    /** Un métier que la bande tient déjà n'est plus à pourvoir (`recruesManquantes`). */
+    const metiersDeLaBande = membresDeLaCompagnieDuGroupe(o.partie.etat()).map((h) => h.career);
     auSiege(o, 'prendreLOffre', ['recruteur', 'recruter']);
     const venus = candidats(o).slice(deja);
     const fiche = (id: string) => placeDuHeros(o.partie.etat(), id)!.heros;
-    const deMetier = venus.filter((c) => !c.prime);
-    expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(metiers.map((m) => carriereSousLEdition(m, catalogueDu(o.partie.etat()))));
-    expect(venus.filter((c) => c.prime).map((c) => fiche(c.id).creatureId)).toEqual(francs);
+    const estFranc = (c: (typeof venus)[number]) => francTireur(fiche(c.id), catalogueDu(o.partie.etat())) !== undefined;
+    const deMetier = venus.filter((c) => !estFranc(c));
+    const attendus = metiers.map((m) => carriereSousLEdition(m, catalogueDu(o.partie.etat()))).filter((m) => {
+      const tenu = metiersDeLaBande.indexOf(m);
+      return tenu < 0 || !metiersDeLaBande.splice(tenu, 1).length;
+    });
+    expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(attendus);
+    expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
     if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
     const [recrue] = venus;
