@@ -67,6 +67,19 @@ await recette('lustrie', async (navigateur) => {
     await choisirSurLaCarte(p, lieu);
     await commande('depart/');
   };
+  const entrerAuxPyramides = async () => {
+    await partir('pyramides-des-lianes');
+    await avancer();
+    await commande('entrerAuSite');
+    await avancer();
+  };
+  const pillerEtPartir = async () => {
+    await commande('fouille/');
+    await avancer();
+    await commande('quitterLeSite');
+    await avancer();
+    await partir('swamp-town');
+  };
   const activites = '[data-service="activites"]:visible';
   const fonder = async (graine) => {
     await p.locator('[data-graine]').fill(String(graine));
@@ -102,10 +115,7 @@ await recette('lustrie', async (navigateur) => {
   await clic('.carte-de-la-partie + .gestes [data-jeu]');
   assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
   await capture('carte-du-monde');
-  await partir('pyramides-des-lianes');
-  await avancer();
-  await commande('entrerAuSite');
-  await avancer();
+  await entrerAuxPyramides();
   const actions = '[data-commande^="fouille/"]:visible';
   const fouilles = await p.locator(actions).allTextContents();
   assert.ok(fouilles.length);
@@ -116,11 +126,7 @@ await recette('lustrie', async (navigateur) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await capture('site-mobile');
   await p.setViewportSize({ width: 1280, height: 800 });
-  await commande('fouille/');
-  await avancer();
-  await commande('quitterLeSite');
-  await avancer();
-  await partir('swamp-town');
+  await pillerEtPartir();
   await avancer();
   await commande('ouvrirLeMarche');
   await avancer('text=Quitter la halle');
@@ -131,7 +137,14 @@ await recette('lustrie', async (navigateur) => {
   await capture('retour');
   // L’interlude occupe tout l’écran. Revenir au comptoir avant d’ouvrir son menu.
   await avancer();
-  for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
+  for (const nom of ['terre', 'nuit', 'arrivee']) assert.ok(vues.has(nom), nom);
+
+  await recommencer(graines.arret);
+  await avancer();
+  await entrerAuxPyramides();
+  await pillerEtPartir();
+  await avancer();
+  assert.ok(vues.has('recit'), 'une compagnie arrêtée en route lit le récit de son voyage');
 
   // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
   await p.setViewportSize({ width: 1280, height: 800 });
