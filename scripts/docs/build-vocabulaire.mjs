@@ -50,7 +50,7 @@ function rendu() {
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
-    ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /^sansDefense\b|attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
+    ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /^sansDefense\b|^localisationAbsente\b|attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
     ['Avantage', /avantage/i],
     ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b|^(?:fracturer|poserLaSequelle|premierCoupAmorti)\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force|^initiativeContre\b/i],

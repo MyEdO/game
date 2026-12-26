@@ -59,7 +59,7 @@ text = "·"
 [node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Centre/Cible/Vise" node_paths=PackedStringArray("masque")]
 script = ExtResource("1_zone")
 source = "fenetre.corps"
-ids = PackedStringArray("cible", "sansEquipe")
+ids = PackedStringArray("cible", "sansEquipe", "sansEffet")
 formes = PackedStringArray("ligne.alerte:ligne", "ligne:rubrique")
 masque = NodePath("../../Point")
 

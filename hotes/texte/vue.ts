@@ -318,7 +318,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       const sources = [...(l.mods ?? []).filter((m) => m.by), ...(l.sources ?? [])].map((s) => ` ${libelleDeLaLigne(s)} : ${montantAffiche(s)}`).join('');
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
-      const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
+      const verdict = l.jet.sansDe ? t('jet.reussiteDOffice') : l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;

@@ -382,6 +382,8 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
+    // EERC 030 l.39
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
     // LDB 62 l.272
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
@@ -1315,6 +1317,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'critiqueEcartee', cause: 'premiereDuJour' }, 'Cobaye ignore sa première Blessure Critique du jour.'],
       [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'sansTable' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'immunite' }, t('cf.critiqueImmunite', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: 'tete' }, 'Localisation absente chez Cobaye (Tête) : la Blessure critique est écartée.'],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],

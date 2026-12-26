@@ -1300,6 +1300,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.tantQueEtat ? t('codex.op.soulever.etat', { etat: refLabel('etats', o.tantQueEtat, undefined, cat) }) : '');
     case 'sansDefense': return t('codex.op.sans.defense');
     case 'conditionWard': return t('codex.op.protectionContreLEtat', { etats: etatsNommes(o.etats, cat) });
+    case 'localisationAbsente': return t('codex.op.localisationAbsente', { lieux: o.localisations.map((l) => locationLabel(l)).join(', ') });
     case 'payerEnObjets': return t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) });
     case 'apporterDuFret': return t('codex.op.cargaisonAuLieu', { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) });
     case 'echangerDuRavitaillement': return t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n), s: plural(o.n, '', 's') });
@@ -1408,6 +1409,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'atExpiry': {
       const flow = humanizeFlow(o.flow, [], cat);
       const duree = dureePropre(o, cat);
+      if (o.durationRounds === 1) return t('codex.op.finDuRound', { flow });
       return duree ? t('codex.op.finDeDuree.duree', { duree, flow }) : t(o.surDissipation ? 'codex.op.finDeDuree.dissipation' : 'codex.op.finDeDuree', { flow });
     }
     case 'manoeuvreOfferte': return t('codex.op.manoeuvreOfferte', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat), flow: humanizeFlow(o.flow, [], cat) });
@@ -1762,7 +1764,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'disarm': return t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement');
     case 'handGate': return t('codex.op.mainRequise');
     case 'senseLoss': return t('codex.op.perd', { quoi: !o.entier && (o.sense === 'vue' || o.sense === 'ouie') ? t(`codex.sens.${o.sense}`) : libelleDeValeur(senseSchema, o.sense) });
-    case 'loseTurn': return t('codex.op.perd', { quoi: quoiDuTourPerdu(o) });
+    case 'loseTurn': return t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) });
     case 'testDAgir': {
       const tests = o.tests.map((x) => `${garanti(testSkillLabel(x, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(x.difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
       return t(o.contre === 'auteur' ? 'codex.op.testDAgir.auteur' : o.contre ? 'codex.op.testDAgir.chacun' : 'codex.op.testDAgir', { tests })
@@ -2270,8 +2272,9 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'soinMagiqueSeul': return t('sansObjet.soinMagiqueSeul', { name });
     case 'guerisonReservee': return t('sansObjet.guerisonReservee', { name });
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
-    case 'critiqueEcartee': return r.cause === 'armure' ? t('cf.critiqueIgnoreParLArmure', { name, loc: locationLabel(r.localisation, r.forme) })
-      : t(r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
+    case 'critiqueEcartee':
+      if (r.cause === 'armure' || r.cause === 'localisationAbsente') return t(r.cause === 'armure' ? 'cf.critiqueIgnoreParLArmure' : 'cf.critiqueLocalisationAbsente', { name, loc: locationLabel(r.localisation, r.forme) });
+      return t(r.cause === 'immunite' ? 'cf.critiqueImmunite' : r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
     case 'vapeurPercee': return t('cf.vapeurPercee', { name, etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'etatEcarte': return t('cf.etatEcarteParLArmure', { name, loc: locationLabel(r.localisation, r.forme), etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });

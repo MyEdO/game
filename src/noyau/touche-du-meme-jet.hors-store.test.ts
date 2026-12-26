@@ -3,6 +3,7 @@
  * l'allié d'un Oups !, du servant d'une Salve, de la cible secondaire d'une Explosion ou d'un Tir de zone, du prêtre qui
  * prend les Dégâts. LDB 14 l.30, l.34 ; LDB 62 l.254 ; LDB 63 l.86 ; AA 08 l.91-93 ; AA 10 l.275 ; CRB 087 l.48 ; #7547
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -52,7 +53,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
+  resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, issue: issueDeMarge(0), location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }

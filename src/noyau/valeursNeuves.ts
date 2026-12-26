@@ -352,6 +352,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'soulever': return { op: 'soulever', metres: 2 };
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
+    case 'localisationAbsente': return { op: 'localisationAbsente', localisations: ['tete'] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };
     case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
     case 'damageWornGear': return { op: 'damageWornGear' };

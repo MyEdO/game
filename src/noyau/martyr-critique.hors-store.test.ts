@@ -22,11 +22,11 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 /** Arme Inoffensive (LDB 62 l.327) : aucune Blessure minimale. */
 const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
 
-interface Coup { sl: number; critical: boolean; martyr?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number }
+interface Coup { sl: number; critical: boolean; martyr?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number; immunite?: string }
 
 /** Une touche de `sl` DR sur la cible, gardée ou non par un prêtre sous Martyr, par la couture du jeu
  *  (`rederivePassiveAttack` → `applyHit`). */
-function touche({ sl, critical, martyr = true, arme = epee, endurance, endurancePretre, pa = 0, pbPretre }: Coup) {
+function touche({ sl, critical, martyr = true, arme = epee, endurance, endurancePretre, pa = 0, pbPretre, immunite }: Coup) {
   banc.getState().ensemencerLeTirage(7);
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [] });
@@ -43,6 +43,7 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
   if (endurancePretre != null) pretre.characteristics = { ...pretre.characteristics, endurance: endurancePretre };
   if (pbPretre != null) pretre.wounds.current = pbPretre;
+  if (immunite) cible.traits = [...(cible.traits ?? []), { id: 'immunite', arg: immunite }];
   if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', {}, 'corps');
   applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, { suite: { passe: PASSE } });
@@ -69,6 +70,14 @@ describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
     expect(excedent!.res.location).toBe('corps');
     expect(excedent!.pretre.critEntriesSuffered!.map((id) => findCritEntrySuffered(id)?.table)).toEqual(['corps']);
     expect(excedent!.cible.criticalWounds ?? 0).toBe(0);
+  });
+
+  it('un coup que l’Immunité de la cible annule n’ôte rien au prêtre non plus (LDB 85 l.174)', () => {
+    const masse = { ...epee, label: 'Masse', shape: { id: 'masse' } } as Weapon;
+    const { res, cible, pretre } = touche({ sl: 2, critical: false, arme: masse, immunite: 'armes-contondantes' });
+    expect(res).toMatchObject({ hit: true, sansPrise: 'immunite' });
+    expect([cible.wounds.current, pretre.wounds.current]).toEqual([20, 20]);
+    expect(touche({ sl: 2, critical: false, arme: masse }).pretre.wounds.current).toBeLessThan(20);
   });
 
   it('avec Critique : le Critique frappe la cible, qui ne perd aucune Blessure des Dégâts de la touche', () => {

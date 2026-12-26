@@ -466,9 +466,10 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
   }
   const rendu = renduDeLArme(a.weapon, cat);
-  const pare = !a.result.hit && a.parryWeapon !== undefined;
+  const gagnee = a.result.advantageTo === 'defenseur'; // ni statu quo, ni Localisation absente : LDB 12 l.160 ; EERC 030 l.39
+  const pare = gagnee && a.parryWeapon !== undefined;
   const issue: IssueDuCoup = a.result.hit ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
-  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', a.defense !== 'aucune');
+  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee && a.defense !== 'aucune');
   return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!, cat) : null, flottants);
 }
 

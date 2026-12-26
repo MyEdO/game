@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   traitCharMods, wardSaves,
   traitAuras,
-  immunityTypes, isUnstable,
+  immunityTypes,
   bellicosePsychImmune, isMindless, isBestial, isColdBlooded, isStupid,
   isTerritorial, flyMeters, runMultiplier, traitSeesInDark, mutationsAtSpawn,
 } from './dispatch';
@@ -47,14 +47,13 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(wardSaves([{ id: 'protection', value: 9 }])).toEqual([9]);
     expect(wardSaves([{ id: 'arme', value: 8 }])).toEqual([]);
   });
-  it('divers combat : Champion, Parasité, Perturbant, Instable', () => {
+  it('divers combat : Champion, Parasité, Perturbant', () => {
     expect(contreSurDefenseGagnee({ traits: [{ id: 'champion' }] } as never, undefined)).toEqual({ choisie: false }); // Champion : sans condition d'arme
     // Perturbant : l'aura (−20 à BE m) vit en DONNÉE (`TraitData.aura`), projetée par le hook générique.
     const emitted = traitAuras([{ id: 'perturbant' }])[0];
     expect(emitted?.traitId).toBe('perturbant'); // le trait ÉMETTEUR voyage avec l'aura (il NOMME la pénalité chez la cible)
     expect(emitted?.aura.rangeChar).toBe('endurance');
     expect(emitted?.aura.passive).toEqual([{ op: 'testMod', amount: -20 }]);
-    expect(isUnstable([{ id: 'instable' }])).toBe(true);
   });
   it('magie : Résistance à la Magie, Immunité (Poison)', () => {
     // Résistance à la Magie : op passive `incomingSpellDRMod` × Indice (le DR, plus les Blessures).
