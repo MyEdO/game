@@ -1,5 +1,5 @@
-// Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, en un fichier par dataset à côté du
-// paquet, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
+// Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, et du paquet de sa campagne
+// (`<id>-projet.json`) ses scènes et sa carte, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,10 @@ const NOMS = new Set(['id', 'label']);
 const PEU = 8_000;
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
+/** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */
+const PAQUET = /-projet\.json$/;
+/** Ce qu'un paquet porte hors de son identité. */
+const CORPS_DU_PAQUET = ['scenes', 'worldMap'];
 
 /** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
  *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, une entrée à variantes. */
@@ -34,6 +38,14 @@ export function sortir(donnee) {
   return { places, valeurs };
 }
 
+/** `sortir` d'un paquet de campagne : ses scènes et sa carte, entières. */
+export function sortirLeCorps(paquet) {
+  const cles = CORPS_DU_PAQUET.filter((cle) => Object.hasOwn(paquet, cle));
+  const valeurs = cles.map((cle) => paquet[cle]);
+  for (const cle of cles) paquet[cle] = 0;
+  return { places: cles.length ? [[[], cles]] : [], valeurs };
+}
+
 /** Les greffons, à la suite de `proseSource` : le premier vide la donnée avant que vite n'en fasse un module, le second
  *  y remet les places. @returns {import('vite').Plugin[]} */
 export function complements() {
@@ -42,9 +54,9 @@ export function complements() {
     name: 'complements-sortir',
     enforce: 'pre',
     transform(code, id) {
-      if (!DATASET.test(id)) return undefined;
+      if (!DATASET.test(id) && !PAQUET.test(id)) return undefined;
       const donnee = JSON.parse(code);
-      const { places, valeurs } = sortir(donnee);
+      const { places, valeurs } = PAQUET.test(id) ? sortirLeCorps(donnee) : sortir(donnee);
       const source = JSON.stringify(valeurs);
       if (source.length < PEU) return undefined;
       sortis.set(id, { places, fichier: this.emitFile({ type: 'asset', name: basename(id), source }) });
