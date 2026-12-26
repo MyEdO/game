@@ -763,12 +763,12 @@ const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
 
 type HabillageDeDe = Pick<DeDeclare, 'libelle' | 'unite' | 'posee'>;
 
-/** Ce que décide le dé au chemin `chemin` de l'op `op` : son libellé, son unité quand le dé la compte (un produit en change),
+/** Ce que décide le dé au chemin `chemin` de l'op `op` : son libellé, son unité quand le dé la compte seul (un produit ou une somme en change),
  *  et si l'auteur de l'effet le jette (`posee`). */
 function habillageDuDe(op: GameOp['op'], chemin: string): HabillageDeDe {
   const [champ, ...sous] = chemin.split('.');
   const { unite, ...reste } = habillageDuChamp(op, champ);
-  return sous.includes('times') || unite === undefined ? reste : { ...reste, unite };
+  return sous.includes('times') || sous.includes('sum') || unite === undefined ? reste : { ...reste, unite };
 }
 
 function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {

@@ -67,6 +67,14 @@ describe('les dés d’un tirage d’op', () => {
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
   });
 
+  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.70)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const de = { dice: { n: 1, sides: 10 } };
+    const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]
+      .flatMap((durationDays) => demandesDeDes([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationDays } as GameOp], c, { ...CONTEXTE, divinite: 'sigmar' }).map((d) => d.unite));
+    expect(unites).toEqual(['jours', undefined, undefined]);
+  });
+
   it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 11 l.273)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const caps: unknown[] = [];
