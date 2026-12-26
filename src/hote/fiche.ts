@@ -494,8 +494,8 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, puis chacune
- *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
+ *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
@@ -517,6 +517,12 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...f.gardes.map((g, i) => {
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
         return ouvrir({ ...p, ...(p.apercu ? { apercu: { ...p.apercu, texte: g.detail } } : {}) }, () => voletDuTerme(p.id, g, ICONE_DE_REGLE, cat, { sous: g.dieu, texte: g.detail }));
+      }),
+      ...f.aventure.map((x, i) => {
+        const duree = t('ecran.fiche.aventure');
+        const valeur = [x.cible, nombre(x.fois)].filter((v) => v !== null).join(' ') || null;
+        return ouvrir(terme(puce(`aventure/${i}`, x.libelle, valeur, duree), x, cat),
+          () => voletDuTerme(`aventure/${i}`, x, ICONE_DE_REGLE, cat, { sous: duree, faits: x.cible === null ? [] : [[t('ecran.fiche.contre'), x.cible]] }));
       }),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);

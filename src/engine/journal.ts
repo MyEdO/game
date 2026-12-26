@@ -299,8 +299,8 @@ export type ContexteDuJet =
   | { id: 'testDAgir' };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non) ou emplacement de coque, marque Critique, Dégâts bruts et Blessures ; une nouvelle
- *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 ; EER 014 l.49 */
-export interface ChiffresDuCoup extends Pick<AttackResult, 'emplacement'> { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures: number }
+ *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche ; absentes tant que la touche n'est pas appliquée. LDB 18 l.53, l.55 ; EER 014 l.49 */
+export interface ChiffresDuCoup extends Pick<AttackResult, 'emplacement'> { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures?: number }
 
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 

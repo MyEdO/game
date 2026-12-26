@@ -34,10 +34,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';
-import type { IdDeHeros } from './designations';
+import type { IdDeHerosPlace } from './designations';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { rollLine, type RollLineParts, type RollLineSpec } from './ligneDeJet';
-import { actorIn } from './monde/combatants';
+import { actorIn, porteurParId } from './monde/combatants';
 import { libelleDuSoin } from './jetsEnVue';
 import { libelleDuReglage } from './libelles';
 import { garanti } from '../lib/garanti';
@@ -58,7 +58,7 @@ import {
   type EtatDesPatients,
   type MedicNpc,
 } from './acteDeSoin';
-import { estUnRemede, porteursDuSoin, refusDAdministrer, remedeDe, remedesPour, type Remede } from './remede';
+import { auChevetDe, estUnRemede, porteursDuSoin, refusDAdministrer, remedeDe, remedesPour, type Remede } from './remede';
 import { porteurDeLObjet } from './monde/carrier';
 import { conditionsTenues } from './soldeDuJet';
 import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
@@ -139,15 +139,16 @@ export function refusDeLaFourniture(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'
     if (soinSansTest(ph.test, cat, ph.roll, ph.mode)) return { motif: 'bandageAEngager' };
     return ph.test === 'dexterite' ? { motif: 'bandagesConditionDeLaDexterite' } : null;
   }
-  const porteur = actorIn(s as Jeu, porteurDeLObjet(s, uid) ?? '');
+  const patient = patientDuSoinEnCours(s, ph);
+  const porteurId = porteurDeLObjet(s, uid) ?? '';
+  const porteur = s.battle ? actorIn(s as Jeu, porteurId) : porteursDuSoin(s, null, patient).find((c) => c.id === porteurId);
   const item = porteur?.items?.find((i) => i.uid === uid);
   if (!porteur || !item) return { motif: 'objetSansPorteur' };
   if (s.battle && porteur.id !== ph.healerId && porteur.id !== ph.targetId) return { motif: 'fournitureHorsContact' };
   if (ph.mode !== 'remede') return actePanse(ph.mode, cat) && item.trappingId === BANDAGES ? null : { motif: 'fournitureSansEffet' };
-  const patient = patientDuSoinEnCours(s, ph);
   const remede = remedeDe(s, porteur, item, patient);
   if (!estUnRemede(remede)) return remede;
-  const soigneurs = s.battle ? [actorIn(s as Jeu, ph.healerId)] : s.party;
+  const soigneurs = s.battle ? [actorIn(s as Jeu, ph.healerId)] : auChevetDe(s, patient.id);
   const refus = soigneurs.flatMap((c) => (c ? [refusDAdministrer(s, c, remede, patient)] : []));
   return refus.includes(null) ? null : refus[0] ?? { motif: 'patientIntrouvable' };
 }
@@ -178,13 +179,14 @@ const patientDuSoinEnCours = (s: EtatDesPatients, ph: PendingHeal): Combatant =>
 export function refusDuTestDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'>, test: TestDeSoin): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, test, 'soin du Test');
   if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
-  return refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { ...parametresDuSoin(s as Jeu, ph), test }, patientDuSoinEnCours(s, ph), catalogueDu(s), s.battle ? undefined : s.party);
+  const patient = patientDuSoinEnCours(s, ph);
+  return refusDuTestDeSoin(porteurParId(s as Jeu, ph.healerId) ?? null, ph.mode, { ...parametresDuSoin(s as Jeu, ph), test }, patient, catalogueDu(s), s.battle ? undefined : auChevetDe(s, patient.id));
 }
 
 /** Pourquoi le héros `soigneurId` ne peut pas prendre le soin en cours, `null` s'il le peut : seuls les héros soignent
  *  à l'infirmerie, avant le jet, hors d'une opération armée (son chirurgien est figé) ; et il doit pouvoir tenter l'acte
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.soigneur` et de la fenêtre. */
-export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, soigneurId: IdDeHeros): RaisonDuRefus | null {
+export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, soigneurId: IdDeHerosPlace): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, soigneurId, 'soin du soigneur');
   if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
   if (s.battle || !s.medic) return { motif: 'soigneurEnCombat' };
@@ -221,7 +223,7 @@ export const rouvreLeSoin = (de: HealMode, vers: HealMode): boolean => de !== ve
 function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: PendingHeal): ChoixNomme<string>['options'] {
   const cat = catalogueDu(s);
   const patient = patientDuSoinEnCours(s, ph);
-  const heros = (s.battle?.combatants ?? s.party).filter((c) => c.kind === 'heros');
+  const heros = (s.battle?.combatants ?? auChevetDe(s, patient.id)).filter((c) => c.kind === 'heros');
   const objets = ph.mode === 'remede'
     ? remedesPour(s, porteursDuSoin(s, actorIn(s, ph.healerId) ?? null, patient), patient).map((r) => ({ uid: r.item.uid, libelle: t('heal.fournitureDe', { objet: itemLabel(r.item, cat), name: nomDe(r.porteur) }) }))
     : actePanse(ph.mode, cat) ? heros.flatMap((c) => {
@@ -236,14 +238,15 @@ function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: PendingH
 /** La fenêtre du soin en données : le patient, le soigneur, l'acte, le Test et l'objet engagé (réglages
  *  `soins.soigneur`, `soins.mode`, `soins.test`, `soins.fourniture`), chaque option avec sa raison de refus, un Test hors de
  *  l'acte ou de son objet n'en étant pas une, et le Round du
- *  traitement qui en dure plusieurs (`traitementEnCours`) ; `null` sans soin en attente. Les soigneurs offerts : à l’infirmerie sans PNJ, les héros qui peuvent tenter un des `TESTS_DE_L_INFIRMERIE` ; les
+ *  traitement qui en dure plusieurs (`traitementEnCours`) ; `null` sans soin en attente. Les soigneurs offerts : à l’infirmerie sans PNJ, ceux qui soignent le patient (`auChevetDe`) et peuvent tenter un des `TESTS_DE_L_INFIRMERIE` ; les
  *  objets offerts : `fournituresOffertes`. PUR. */
-export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientId: string; soigneur: ChoixNomme<IdDeHeros> | null; mode: ChoixNomme<HealMode>; test: ChoixNomme<TestDeSoin>; fourniture: ChoixNomme<string> | null; traitement: { n: number; sur: number } | null } | null {
+export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientId: string; soigneur: ChoixNomme<IdDeHerosPlace> | null; mode: ChoixNomme<HealMode>; test: ChoixNomme<TestDeSoin>; fourniture: ChoixNomme<string> | null; traitement: { n: number; sur: number } | null } | null {
   const ph = s.pendingHeal;
   if (!ph) return null;
   const fournitures = fournituresOffertes(s, ph);
   const traitement = traitementEnCours(s, ph);
-  const soigneurs = s.battle || !s.medic || s.medic.npc ? [] : s.party.filter((h) => poseurDeBandage(h, s.party, ph.mode, catalogueDu(s)) || (ph.mode === 'remede' && peutTenter(h, {}, catalogueDu(s))) || TESTS_DE_L_INFIRMERIE.some((test) => peutTenter(h, IDS_DU_TEST_DE_SOIN[test], catalogueDu(s))));
+  const chevet = s.battle || !s.medic || s.medic.npc ? [] : auChevetDe(s, ph.targetId);
+  const soigneurs = chevet.filter((h) => poseurDeBandage(h, chevet, ph.mode, catalogueDu(s)) || (ph.mode === 'remede' && peutTenter(h, {}, catalogueDu(s))) || TESTS_DE_L_INFIRMERIE.some((test) => peutTenter(h, IDS_DU_TEST_DE_SOIN[test], catalogueDu(s))));
   return {
     patientId: ph.targetId,
     soigneur: soigneurs.length ? {

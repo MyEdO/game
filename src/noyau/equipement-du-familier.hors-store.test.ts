@@ -1,7 +1,7 @@
 /**
  * #7465 — l'équipement du familier créé : ses Possessions de départ (son armure, sa dague, son grimoire, et jusqu'à deux
  * armes choisies) naissent dans son sac, leur seule maison ; il les tient en combat, à sa Force tirée, et ce qu'il y perd,
- * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche et son bât. VDM 13 l.495-505
+ * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche, et son bât hors de la rencontre. VDM 13 l.495-505
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -16,7 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armuresSousLesRegles, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
 import { AUCUNE_ARME, choixParDefaut, choixProposes, emplacementDeNaissance, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
-import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { composerLeJeu } from '../hote/catalogue';
@@ -44,7 +44,7 @@ const beteDe = (id: string, plus: Partial<Bete> = {}): Bete =>
 const objet = (id: string, uid = `sac-${id}`): ItemInstance => garanti(itemFromTrappingById(id, () => uid, undefined, undefined, cat), id, 'objet');
 const nee = (id: string, armes: string[] | undefined, des = sourceDeLaGraine): Bete =>
   naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...(armes ? { armes } : {}) }, des, cat, FEU);
-const projete = (p: Bete) => projeterLaBete(p, undefined, cat);
+const projete = (p: PossessionVivante) => projeterLaBete(p, undefined, cat);
 const sac = (p: Bete) => p.items.map((i) => i.trappingId);
 /** Les armes du sac de `p`, dans l'ordre. */
 const armesDuSac = (p: Bete) => p.items.filter((i) => i.kind === 'melee').map((i) => i.trappingId);
@@ -321,7 +321,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
 });
 
 describe('une bête ordinaire porte son sac en charge', () => {
-  const BAT = [{ ...objet('epee-batarde'), equipped: true }, objet('dague'), { ...objet('plastron'), equipped: true }];
+  const BAT = [objet('epee-batarde'), objet('dague'), { ...objet('plastron'), equipped: false }];
   const animal = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const lie = (items: ItemInstance[]) => neAuxFaces(() => 5, (des) => naitreEnPersonnage(beteDe(animal.id, { items }), choixParDefaut(entreeDe('species', animal.especeDeNaissance!.id, cat)!, cat), des, cat));
 

@@ -6057,8 +6057,34 @@
             "bonusOf": "endurance"
           }
         ]
-      }
+      },
+      "types": [
+        {
+          "type": {
+            "id": "feu"
+          },
+          "degats": 0,
+          "domaines": [],
+          "dieux": [
+            "tzeentch"
+          ]
+        },
+        {
+          "type": {
+            "id": "poison"
+          },
+          "degats": 0,
+          "domaines": [
+            "dhar"
+          ],
+          "dieux": [
+            "nurgle",
+            "slaanesh"
+          ]
+        }
+      ]
     },
+    "maison": "Magie du Chaos, dont la règle ne nomme pas le Type : en 4e, Tzeentch souffle le Feu, Nurgle et Slaanesh le Poison ; dans les deux éditions, le lanceur sans dieu lance dans le Dhar et souffle le Poison. Lecture révisable de LDB 47 l.509 (#7056).",
     "variants": [
       {
         "when": {
@@ -6161,7 +6187,8 @@
                 "sorcellerie",
                 "ruine",
                 "peste",
-                "ruse"
+                "ruse",
+                "dhar"
               ],
               "dieux": [
                 "nurgle",
@@ -38180,19 +38207,94 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "beginPsych",
-                "type": {
-                  "id": "peur"
-                },
-                "indice": 1
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 6,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "type": {
+                    "id": "peur"
+                  },
+                  "indice": 4
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 4,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 3
+                  }
+                ]
               }
-            ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 2
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "beginPsych",
+                      "type": {
+                        "id": "peur"
+                      },
+                      "indice": 1
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         {
@@ -38221,76 +38323,7 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane",
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "peur-2",
-            "label": "Porter l’indice de Peur à 2",
-            "dr": 2,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 2
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "peur-3",
-            "label": "Porter l’indice de Peur à 3",
-            "dr": 4,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 3
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "peur-4",
-            "label": "Porter l’indice de Peur à 4",
-            "dr": 6,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 4
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ]
+    "family": "arcane"
   },
   {
     "id": "illusion-grandiose",

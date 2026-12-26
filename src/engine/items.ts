@@ -31,6 +31,7 @@ import {
   montantDe,
 } from './types';
 import {
+  blessuresReconciliees,
   bonus,
   bonusDeForce,
   caracDeProfil,
@@ -1863,9 +1864,10 @@ function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil: reado
 
 /** `changer` attache ou détache des mutations de `c`, qui se rapproche ensuite de ce qu'elles dérivent : son loadout
  *  s'il porte des objets (`recomputeLoadout`), sinon ses armes sans objet (`ajouterLesArmesSansObjet`, les mains nues
- *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures
- *  (`reconcilierLesBlessures`, dans `a`). Rend ce que rend `changer`. LDB 85 l.245 */
-export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: Applique, cat: Catalogue = catalogueDuProcessus()): T {
+ *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures :
+ *  en jeu, une baisse est une perte, dite dans `a` (`reconcilierLesBlessures`) ; `a` nul, la fiche se dérive hors du jeu, et ses
+ *  Blessures se recalent sans perte (`blessuresReconciliees`). Rend ce que rend `changer`. LDB 85 l.245 */
+export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: Applique | null, cat: Catalogue = catalogueDuProcessus()): T {
   const paAvant = LOCALISATIONS_DE_COUP.map((loc) => mutationArmourBonus(c, loc));
   const change = changer();
   if (c.items?.length || armureDerivee(c)) recomputeLoadout(c, cat);
@@ -1877,18 +1879,19 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
       c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
     });
   }
-  reconcilierLesBlessures(c, a, cat);
+  if (a) reconcilierLesBlessures(c, a, cat);
+  else c.wounds = blessuresReconciliees(c, cat);
   return change;
 }
 
 /** `c` porte la mutation `m` aux Cibles tirées `cibles`, une par table de `tablesDeCiblesDe` (`attachMutation`), le dit dans `a`
- *  par le fait `mutation` (de durée `duree` si elle est temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
+ *  par le fait `mutation` (de durée `duree` si elle est temporaire), sauf si la fiche se dérive (`a` nul), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
 export function attacherLaMutation(
-  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
+  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique | null, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
     const inst = attachMutation(c, m, cibles, cat);
-    a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
+    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
 }

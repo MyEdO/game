@@ -15,7 +15,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { setCadence } from '../engine/cadence';
 import { createHero } from '../engine/character';
+import { willAutoResolve } from './combatAuto';
 import { startCascade, stepInteraction, stepReady, clampStepAmount, secondReadOf, jeterLEtape, runCascadeImmediate } from './cascade';
 import { quantityStep, monoStep } from './rollSeam';
 import { combatStakeRef } from '../data';
@@ -92,6 +94,21 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
     get().jetValider('cascade');
     expect(retenus).toEqual([100]);
     expect(get().pendingCascade).toBeNull();
+  });
+
+  /** MUTATION : la quantité rendue au pilote de cadence en Rapide (`noyau/combatAuto.ts`) — rouge. */
+  it('en Rapide, la saisie attend le joueur ; en Auto, le pilote retient la valeur d’ouverture (#7854)', () => {
+    const h = hero();
+    const st = quantityStep({ id: 'q', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 100, value: 30 })!;
+    setCadence('rapide');
+    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+    banc.jusquA(() => false);
+    expect([retenus, willAutoResolve(get()), get().pendingCascade?.cursor]).toEqual([[], false, 0]);
+    setCadence('auto');
+    expect(willAutoResolve(get())).toBe(true);
+    banc.setState({ pendingCascade: get().pendingCascade });
+    banc.jusquA(() => retenus.length > 0);
+    expect(retenus).toEqual([30]);
   });
 
   it('résolution IMMÉDIATE : l’étape passe sur sa valeur d’ouverture, sans fenêtre ni défaut parallèle', () => {

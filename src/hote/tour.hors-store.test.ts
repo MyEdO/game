@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
-import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
+import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -41,6 +41,9 @@ import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { bus, EVT } from '../noyau/bus';
+import { jeuBranche } from '../noyau/branchement';
+import { runFlow } from '../noyau/combatEffects';
+import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
@@ -560,6 +563,27 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(avecSesReprises(o, o.partie.rendreLaRencontre(tue)).issue).toBe('appliquee');
       const morts = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'mort' ? [e.fait] : []));
       expect(morts.map((f) => [f.compagnie.id, f.heros.id]), 'le meneur, du groupe').toEqual([[groupe, 'meneur']]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
+   *  rendues, non écrits — rouges. */
+  it('un drapeau posé pendant la rencontre du groupe revient à la partie, celui d’un Garde à sa compagnie (#7122)', () => {
+    const { o, gardes } = partieDuGroupe();
+    try {
+      resoudreJusquAuCamp(o);
+      const derivee = ouvrirLaRencontre(o, JEU_DU_GROUPE);
+      const { get, set } = garanti(jeuBranche(), gardes, 'partie dérivée branchée');
+      const poserLeDrapeau = (flag: string, heroId: string) => runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag, value: true } }, 'drapeau', { heroId });
+      poserLeDrapeau('vu-par-le-groupe', 'meneur');
+      poserLeDrapeau('vu-par-les-gardes', 'g1');
+      const avant = o.partie.etat().flags;
+      rendreLaRencontreJouee(o, derivee, 'impasse');
+      const s = o.partie.etat();
+      expect(s.flags).toEqual({ ...avant, 'vu-par-le-groupe': true });
+      expect(compagnieParId(s, gardes)!.flags).toEqual({ 'vu-par-les-gardes': true });
     } finally {
       o.partie.fermer();
     }

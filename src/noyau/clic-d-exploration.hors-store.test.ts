@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { intentionDuClicDExploration } from './interactionsDExploration';
+import { entiteConnue } from './visionDuGroupe';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
 import { terrainAbsent } from './monde/terrain';
@@ -111,6 +112,27 @@ describe('intentionDuClicDExploration — figurant, décor, sol', () => {
   it('figurant au loin : marcher jusqu’à lui', () => {
     poser([badaud], { x: 0, y: 0 });
     expect(clic(SUR, 'pnj-1')).toMatchObject({ kind: 'marcher', plan: { dest: { x: 4, y: 4 } } });
+  });
+
+  it('une rencontre cachée ne change rien au clic de sa case, au loin ni au contact ; connue, elle arrête la marche (#7067)', () => {
+    const cache: SceneEntity = { ...badaud, combat: { hiddenUntilCombat: true } as SceneEntity['combat'] };
+    const clics = (entites: SceneEntity[]) => [{ x: 0, y: 0 }, { x: 5, y: 4 }].flatMap((depart) => {
+      poser(entites, depart);
+      return [clic(SUR, null), clic(SUR, 'pnj-1')];
+    });
+    const nue = clics([]);
+    expect(nue).toMatchObject(nue.map(() => ({ kind: 'marcher', plan: { dest: SUR } })));
+    expect(clics([cache])).toEqual(nue);
+    expect(clics([{ ...cache, dialogueId: { id: 'd1' } }])).toEqual(nue);
+    expect(clics([badaud])[0]).toMatchObject({ kind: 'marcher', plan: { dest: { x: 4, y: 4 } } });
+  });
+
+  it('un figurant que le groupe ne voit pas, au contact derrière un mur, ne change rien au clic de sa case (#7067)', () => {
+    poser([badaud], { x: 5, y: 4 });
+    const scene = banc.getState().scene!;
+    banc.setState({ scene: { ...scene, walls: Array.from({ length: 9 }, (_, x) => ({ x, y: 5, side: 'N' as const })) } });
+    expect(entiteConnue(banc.getState(), badaud), 'témoin').toBe(false);
+    expect([clic(SUR, null), clic(SUR, 'pnj-1')]).toMatchObject([{ kind: 'marcher', plan: { dest: SUR } }, { kind: 'marcher', plan: { dest: SUR } }]);
   });
 
   it('figurant injoignable : le refus nomme sa case', () => {

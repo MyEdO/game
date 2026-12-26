@@ -56,6 +56,7 @@ import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
+import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
@@ -71,7 +72,7 @@ import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -82,6 +83,7 @@ import {
   issueDuNegoce,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   refusDuNegoce,
   sansMarchander,
@@ -455,14 +457,13 @@ export const refusDeLaPrise = (s: Jeu, etablissement: string, offreId: string, c
   refusDeLOffreDuService(s, etablissement, offreId, compagnie) ?? (preneursDe(s, compagnie).length ? null : { motif: 'groupeVide' });
 
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
- *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
+ *  `compagnie`, dans l'ordre : une autre surface que l'écran du lieu tient la main (`surfaceTientLaMain`), hors achat d'interlude
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
  *  refus de la prise (`refusDeLaPrise`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (!achatDInterlude && surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLaPrise(s, etablissement, offreId, compagnie);
 }
@@ -597,13 +598,14 @@ function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }
   return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
 }
 
+/** Ouvre le choix de négoce de la prise `id` (`ouvrirLeChoixDeNegoce`), dans le sens `sens`. MyEdO/game#7103 */
 function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
   const prise = priseDuService(get(), id);
   const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
   const issue = sansMarchander(marchandeur);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
-  ouvrirLEtape(get, set, sens === 'achat'
+  ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
 }

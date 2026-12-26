@@ -22,11 +22,12 @@ import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
+import { evalCondition } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
-import { bourseDeLaCompagnie } from './bourseFlow';
+import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { jeuBranche } from './branchement';
 import { runFlow } from './combatEffects';
 import { engage } from './creation/engagement.testkit';
@@ -222,6 +223,33 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       expect(bourseDeLaCompagnie(o.partie.etat(), bande)).toEqual(bourseDeLaCompagnie(chez.partie.etat(), bande));
     } finally {
       chez?.partie.fermer();
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  /** MUTATIONS : les drapeaux du groupe laissés à la compagnie en visite par `drapeauxALaBascule` (`noyau/compagnies.ts`) ;
+   *  ceux de la partie non rendus par `avecLaBande` (`noyau/partDesCles.ts`) — rouges. */
+  it('la scène de la visite lit les drapeaux des Défricheurs, pas ceux du groupe ; celui qu’elle pose revient aux Défricheurs seuls (#7122)', () => {
+    const drapeau = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } }) as const;
+    const lire = (flag: string) => ({ kind: 'si', condition: { kind: 'flag', expr: flag }, alors: drapeau(`lu-${flag}`), sinon: drapeau(`pas-lu-${flag}`) }) as const;
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      const { get, set } = garanti(jeuBranche(), c, 'partie branchée');
+      runFlow(get, set, drapeau('savoir'), 'drapeau', { heroId: 'd1' });
+      expect(o.partie.jouerLeFlowDeScene({ flow: drapeau('du-groupe') }).issue).toBe('appliquee');
+      const duGroupe = o.partie.etat().flags;
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, () => {
+        const scene = garanti(jeuBranche(), c, 'partie dérivée branchée');
+        runFlow(scene.get, scene.set, { kind: 'sequence', etapes: [lire('savoir'), lire('du-groupe')] }, 'scène');
+      });
+      rendreLaRencontreJouee(o, derivee);
+      const s = o.partie.etat();
+      expect(compagnieParId(s, c)!.flags, 'les Défricheurs').toEqual({ savoir: true, 'lu-savoir': true, 'pas-lu-du-groupe': true });
+      expect(s.flags, 'le groupe, inchangé').toEqual(duGroupe);
+      expect([c, undefined].map((id) => evalCondition({ kind: 'flag', expr: 'lu-savoir' }, conditionCtxDe(s, id), s.catalogue))).toEqual([true, false]);
+    } finally {
       o.partie.fermer();
     }
   }, 120_000);

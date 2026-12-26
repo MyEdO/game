@@ -34,12 +34,13 @@ export function testDeSortie(s: Jeu & Partial<CatalogueDeLaPartie>): { porteur: 
   return etat && porteur ? { porteur, etat, porte: hasCondition(porteur, etat, catalogueDu(s)) } : null;
 }
 
-/** La reprise des Rounds hors combat que l'étape courante de `c` porte (`confierLaSuite`), quand elle est un Test de
- *  sortie ; `null` sinon. */
-export function roundDuTestDeSortie(c: PendingCascade | null | undefined): RepriseEntretienDesRounds | null {
+/** Le Round hors combat où l'étape courante de `c`, un Test de sortie ou l'offre de soigner (`soinDuRound`), ouvre
+ *  l'infirmerie : son porteur, à qui elle s'offre, le patient, qui est lui ou celui que l'offre vise (`choiceTargetId`), et la reprise des Rounds qu'elle porte (`confierLaSuite`) ; `null` sinon. MyEdO/game#7415 */
+export function roundOuvertAuxSoins(c: PendingCascade | null | undefined): { porteurId: string; patientId: string; reprise: RepriseEntretienDesRounds } | null {
   const etape = etapeCourante(c);
-  if (!etatDuTestDeSortie(etape)) return null;
-  return etape?.meta?.apresSuite?.flatMap((x) => (x.verbe === 'reprendreEntretienDesRounds' ? [x.reprise] : []))[0] ?? null;
+  if (!etape?.actorId || !(etatDuTestDeSortie(etape) || etape.kind === 'soinDuRound')) return null;
+  const reprise = etape.meta?.apresSuite?.flatMap((x) => (x.verbe === 'reprendreEntretienDesRounds' ? [x.reprise] : []))[0];
+  return reprise ? { porteurId: etape.actorId, patientId: etape.meta?.choiceTargetId ?? etape.actorId, reprise } : null;
 }
 
 /** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
@@ -56,6 +57,6 @@ export function avecLesSoigneursDuRound(c: PendingCascade, soigneurs: readonly s
   };
 }
 
-/** L'infirmerie est-elle ouverte sur le Test de sortie en tête de pile (`ouvrirLeMedecin`) ? */
+/** L'infirmerie est-elle ouverte sur le Round en tête de pile (`roundOuvertAuxSoins`, `ouvrirLeMedecin`) ? */
 export const infirmerieDuRound = (s: Pick<Jeu, 'medic' | 'suspendedCascades'>): boolean =>
-  !!s.medic?.soigneursDuRound && roundDuTestDeSortie(s.suspendedCascades[s.suspendedCascades.length - 1]) !== null;
+  !!s.medic?.soigneursDuRound && roundOuvertAuxSoins(s.suspendedCascades[s.suspendedCascades.length - 1]) !== null;
