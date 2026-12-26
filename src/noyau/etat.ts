@@ -515,7 +515,7 @@ export interface CampaignVessel {
   /** Ses pièces telles que son dernier combat les a rendues (`rendreLesPieces`), la pièce perdue `destroyed` ; absent, celles
    *  de ses postes (`postesDeLaCoque`). L'avitaillement rend ce qui manque à l'armement de sa fiche. MyEdO/game#7464 ;
    *  MDG 12 l.410-424 ; MDG 13 l.765 ; AA 10 l.270-277 ; DPG 34 l.431 */
-  pieces?: Pick<import('../engine/types').ShipPoste, 'item' | 'ammo' | 'ammoUid'>[];
+  pieces?: import('../engine/possession').PieceGardee[];
   /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
    *  sur la coque au départ (`voyageShip`). */
   upgrades?: import('../engine/types').NavalTraitRef[];

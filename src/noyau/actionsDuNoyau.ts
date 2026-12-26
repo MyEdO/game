@@ -579,8 +579,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
-  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné (`Jeu.preparation`). MyEdO/game#5602 */
-  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, allure?: import('../engine/mountTravel').Allure) => void;
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: Pick<import('./travelFlow').OptionsDeDepart, 'allure' | 'rythme'>) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;

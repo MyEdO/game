@@ -462,6 +462,7 @@ import type { TestDe } from '../engine/ruleRefs';
 import { monterSur, sauterEnSelle } from './combat/desarconnement';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { postesDeLaCoque } from '../engine/vehicle';
+import { vehiculeEnRencontre } from './attelage';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from './monde/coqueDeCampagne';
 import { chargeDuNavireDeCampagne } from './carriers';
 import { sceneZonesToBattle } from './monde/zones';
@@ -2587,6 +2588,9 @@ export function createCombatSlice(get: Get, set: Set) {
         const affut = ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), sourceSansDe, resolveTrapping, cat);
         return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), kind, pos };
       });
+      // Le véhicule du trajet entre sous l'uid de sa possession, que `finalizeBattle` rend au registre. EW 17 ; #7491
+      const vehiculeDuTrajet = camps ? undefined : vehiculeEnRencontre(get(), heroes, cat);
+      if (vehiculeDuTrajet) machines.push(vehiculeDuTrajet);
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -2674,7 +2678,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const mountCombatants: Combatant[] = [];
       for (const hero of presents) {
         const mp = heroCombatMount(hero, get().possessions, cat);
-        if (!mp || batteries.some(({ mise }) => mise.servants.includes(hero.id))) continue; // une machine se sert à pied
+        if (!mp || vehiculeDuTrajet?.crewIds?.includes(hero.id) || batteries.some(({ mise }) => mise.servants.includes(hero.id))) continue; // une machine se sert à pied
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
         mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)

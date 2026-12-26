@@ -599,7 +599,9 @@ export type RaisonDuRefus =
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre'
       | 'beteMorte' | 'pasAttelable' | 'tropPetitePourTirer' | 'dejaAttelee' | 'beteEnSelle' | 'pasAttelee' | 'aucunVehiculeAAtteler' }
-  | { motif: 'vehiculeSansAttelage' | 'attelageTropCharge'; vehicule: NomDeDonnee }
+  | { motif: 'vehiculeSansAttelage' | 'attelageTropCharge' | 'vehiculeTropCharge'; vehicule: NomDeDonnee }
+  /** Le rythme qui ferait aller le véhicule à `m`, au-delà de ce que tient l'équipe présente (`rythmesDeRoute`). EW 16 l.37-39 */
+  | { motif: 'rythmeIntenable'; vehicule: NomDeDonnee; m: number }
   | { motif: 'attelageAuComplet'; vehicule: NomDeDonnee; max: number }
   | { motif: 'attelageSousLeMinimum'; vehicule: NomDeDonnee; n: number; minimum: number }
   | { motif: 'beteHorsDEtat'; bete: NomDeDonnee }

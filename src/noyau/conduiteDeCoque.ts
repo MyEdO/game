@@ -99,11 +99,13 @@ function attelageEnLigne({ combatants }: Pick<BattleState, 'combatants'>, coque:
 export const attelageComplet = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): boolean =>
   attelageEnLigne(battle, coque, cat).length > 0;
 
-/** L'allure la plus haute de `coque`, en points de Mouvement : deux fois celui de sa bête la plus lente sous sa charge (`maison`,
- *  `conduite-de-coque`), nulle sans attelage en ligne ou hors d'usage. SWC 05 l.11-13, l.95, l.161 */
+/** L'allure la plus haute de `coque`, en points de Mouvement : deux fois celui qu'imprime sa fiche, à défaut celui de sa bête
+ *  la plus lente sous sa charge (`maison`, `conduite-de-coque`), nulle sans attelage en ligne ou hors d'usage. SWC 05 l.11-13, l.95, l.161 */
 const allureMaximale = (battle: Pick<BattleState, 'combatants'>, possessions: Possession[], coque: Combatant, cat: Catalogue): number => {
   const betes = vehiculeHorsDUsage(coque, cat) ? [] : attelageEnLigne(battle, coque, cat);
   if (!betes.length) return 0;
+  const propre = entreeDe('vehicles', coque.creatureId, cat)?.propulsions?.find((p) => 'betes' in p)?.m;
+  if (propre !== undefined) return 2 * propre;
   const gens = bordDe(battle.combatants, coque, cat)?.gens ?? [];
   return 2 * mouvementDeLAttelage(chargerLAttelage(possessions, { id: coque.id, vehicleId: garanti(coque.creatureId, coque.id, 'fiche du véhicule') }, betes, gens, cat), cat);
 };

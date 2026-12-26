@@ -49,7 +49,9 @@ export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
   ferme: z.literal(true).optional(),
   trappe: ref('station').optional(),
   ouvertPar: ref('etat').optional(),
-}).refine((b) => b.ferme || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+  /** EW 16 l.17 */
+  chargement: z.number().positive().optional(),
+}).refine((b) => b.ferme || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -313,6 +315,21 @@ export const moteurDePropulsionSchema = structureDuDomaine(
   ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
   { raison: 'le moteur d’une propulsion', ticket: 7491 },
 );
+
+/** Qui sert la machine d'une propulsion sur la route : la Compétence dont il a des Augmentations, la station où il se tient, la
+ *  Difficulté de son Test au bout de chaque période de travail, et ce que gagne une machine poussée que son conducteur sert
+ *  seul. EW 16 l.35-39 */
+export const machinisteDePropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  competence: refOuSpec('skill'),
+  station: ref('station'),
+  difficulty: difficultySchema,
+  seul: z.array(rythmeForceSchema).min(1).optional(),
+}), {
+  competence: { label: 'Compétence' },
+  station: { label: 'Station' },
+  difficulty: { label: 'Difficulté de son Test' },
+  seul: { label: 'Rythme forcé, seul à bord', hint: 'Quand un même personnage conduit et sert la machine ; vide : impossible' },
+}), { raison: 'le machiniste d’une propulsion de route', ticket: 7491 });
 
 /** Les plans du paysage de la famille `famille` (`COUCHES_DE_PAYSAGE`), l'id et le libellé sans la lumière qui les finit. */
 const plansDuPaysage = (famille: RegExp) => enumNomme(Object.fromEntries(Object.values(COUCHES_DE_PAYSAGE).filter(({ id }) => famille.test(id)).map(({ id, label }) => [

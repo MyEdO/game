@@ -57,6 +57,7 @@ import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
+import { TABLES as machineEnRoute } from './machineEnRoute';
 import { TABLES as ventVariable } from './ventVariable';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
@@ -200,6 +201,7 @@ function assembler() {
     poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     problemeDeVehicule.appliers,
+    machineEnRoute.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
@@ -256,6 +258,7 @@ function assembler() {
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     problemeDeVehicule.clotures,
+    machineEnRoute.clotures,
     pursuitFlow.clotures,
     restFlow.clotures,
     rituelFlow.clotures,

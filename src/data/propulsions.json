@@ -215,5 +215,78 @@
     },
     "colonne": "avirons",
     "localisations": []
+  },
+  {
+    "id": "machine-a-vapeur-imperiale",
+    "type": "propulsions",
+    "label": "Machine à vapeur impériale",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.35-41"
+    },
+    "maison": "Nom français maison. Une heure poussée se paie de son propre Test et ne compte pas dans les douze heures. Un engin qui s’emballe en route s’arrête : son conducteur le reprend par le Test de Conduite de l’État, et chaque Test manqué coûte une heure. « Light foliage » (EW 16 l.41) : prairies et clairières.",
+    "competence": {
+      "id": "conduite-d-attelage"
+    },
+    "localisations": [],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "complexe"
+      },
+      {
+        "bonusM": 2,
+        "difficulty": "complexe"
+      },
+      {
+        "bonusM": 3,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 4,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 5,
+        "difficulty": "tresDifficile"
+      },
+      {
+        "bonusM": 6,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 12,
+    "machiniste": {
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "station": {
+        "id": "chaudiere"
+      },
+      "difficulty": "intermediaire",
+      "seul": [
+        {
+          "bonusM": 1,
+          "difficulty": "complexe"
+        },
+        {
+          "bonusM": 2,
+          "difficulty": "difficile"
+        },
+        {
+          "bonusM": 3,
+          "difficulty": "tresDifficile"
+        }
+      ]
+    },
+    "passageLibre": [
+      "prairie",
+      "prairie-temperee",
+      "clairiere",
+      "ruines"
+    ]
   }
 ]

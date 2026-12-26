@@ -125,7 +125,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   it('chaque aéronef lit sa table, sans gréement ; en l’air, une barge et une diligence gardent la leur (DPG 28 l.27 ; DPG 29 l.29-36)', () => {
     const aeronefs = vehicles.filter((v) => v.voies.some(({ voie }) => voie.id === 'aerien'));
     expect(aeronefs.map((v) => [v.id, rigDuNavire(v, cat), tableDeLaCoque(vehicleCombatant(v)!, cat)?.id])).toEqual([
-      ['gyrocoptere', null, 'gyrocoptere'], ['gyrobombardier', null, 'gyrocoptere'],
+      ['char-fend-ciel', null, 'vehicule-a-deux-roues'], ['gyrocoptere', null, 'gyrocoptere'], ['gyrobombardier', null, 'gyrocoptere'],
       ...['gyrocoptere-au-canon-a-soufre', 'gyrocoptere-sans-canon', 'gyrocoptere-rapide', 'gyrocoptere-de-bat', 'gyrocoptere-de-bat-arme', 'gyrobombardier-de-ravitaillement'].map((id) => [id, null, 'gyrocoptere']), ['ballon-de-guerre', null, 'dirigeable'],
       ['dirigeable-petit', null, 'dirigeable'], ['dirigeable-moyen', null, 'dirigeable'], ['dirigeable-grand', null, 'dirigeable'],
     ]);
@@ -156,14 +156,14 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
     const cat = catalogueDuProcessus();
     expect(collectionDuCatalogue('tablesDeCoque', cat).filter((t) => t.comparaisonDesTailles).map((t) => t.id)).toEqual(['navire', 'navire-fluvial']);
     const lues = vehicles.filter((v) => v.hull).map((v) => [v.voies[0].voie.id, tableDeLaCoque(vehicleCombatant(v)!, cat)?.comparaisonDesTailles ?? false]);
-    expect([...new Set(lues.map((l) => l.join(' ')))].sort()).toEqual(['aerien false', 'fluvial true', 'maritime true', 'terrestre false']);
+    expect([...new Set(lues.map((l) => l.join(' ')))].sort()).toEqual(['aerien false', 'fluvial true', 'maritime false', 'maritime true', 'terrestre false']);
   });
 
   it('les aéronefs, les chars, les chariots et les tanks seuls ont une Taille, sur leur combattant aussi, sans toucher à leurs Blessures', () => {
     const tailles = vehicles.flatMap((v) => (v.hull?.size ? [[v.id, vehicleCombatant(v)!.size]] : []));
     expect(Object.fromEntries(tailles)).toEqual({
       diligence: 'grande', charrette: 'grande', 'chariot-leger': 'grande', 'chariot-moyen': 'grande', 'chariot-lourd': 'grande', 'char-leger': 'grande', 'char-moyen': 'grande',
-      'char-de-tiranoc': 'grande', 'char-des-lions-blancs': 'grande', 'char-lourd': 'grande', 'char-scourgerunner': 'grande', 'char-de-sang-froid': 'grande',
+      'char-de-tiranoc': 'grande', 'char-des-lions-blancs': 'grande', 'char-lourd': 'grande', 'char-scourgerunner': 'grande', 'char-de-sang-froid': 'grande', 'char-fend-ciel': 'grande', 'char-fend-maree': 'grande',
       gyrocoptere: 'enorme', gyrobombardier: 'enorme', 'gyrocoptere-au-canon-a-soufre': 'enorme', 'gyrocoptere-sans-canon': 'enorme', 'gyrocoptere-rapide': 'enorme',
       'gyrocoptere-de-bat': 'enorme', 'gyrocoptere-de-bat-arme': 'enorme', 'gyrobombardier-de-ravitaillement': 'enorme', 'ballon-de-guerre': 'enorme',
       'dirigeable-petit': 'monstrueuse', 'dirigeable-moyen': 'monstrueuse', 'dirigeable-grand': 'monstrueuse',

@@ -87,7 +87,7 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
     expect(hote.lire('verbes', { id: 'partirenvoy' }).lignes).toEqual(exacte.lignes);
     expect(exacte.lignes[0]).toBe(signature('partirEnVoyage', VERBES.partirEnVoyage));
     expect(exacte.lignes.slice(1).join(' ')).toMatch(
-      /^opts : \{"classeId"\?: .+ "hoursPerDay"\?: nombre, "allure"\?: .+ "seaPace"\?: nombre, "fast"\?: booleen, "cadence"\?:\s+"commande" \| "jourParJour"\}$/,
+      /^opts : \{"classeId"\?: .+ "hoursPerDay"\?: nombre, "allure"\?: .+ "rythme"\?: nombre, "fast"\?: booleen, "cadence"\?:\s+"commande" \| "jourParJour"\}$/,
     );
     expect(hote.lire('verbes', { id: 'fenetreChoisir' }).texte).toBe(signature('fenetreChoisir', VERBES.fenetreChoisir));
   });

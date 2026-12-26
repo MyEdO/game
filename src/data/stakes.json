@@ -1733,6 +1733,40 @@
     }
   },
   {
+    "id": "route-machine",
+    "type": "stakes",
+    "label": "Machine sous pression",
+    "cascade": "voyage",
+    "template": "Échec : un incident est tiré sur la table de l’engin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.35-39 (Test toutes les douze heures, ou chaque heure à l’allure forcée)"
+    }
+  },
+  {
+    "id": "route-machine-reprise",
+    "type": "stakes",
+    "label": "Engin emballé",
+    "cascade": "voyage",
+    "template": "Échec : une heure de route est perdue, puis le conducteur essaie encore.",
+    "form": "descripteur",
+    "rule": {
+      "id": "conduite-d-attelage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.20 (Test de Conduite Intermédiaire)"
+    }
+  },
+  {
     "id": "route-monture-poussee",
     "type": "stakes",
     "label": "Monture poussée au-delà de son endurance",

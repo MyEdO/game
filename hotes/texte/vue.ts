@@ -61,6 +61,7 @@ import {
   type IntrigueEnVue,
   ficheDuPorteur,
   refLabelSousCatalogue,
+  type Catalogue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -68,7 +69,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
-import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
+import { conduiteDuMode, detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import { avecCout } from '../../src/hote/elements';
 import { libelleDAltitude } from '../../src/hote/fiche';
 import {
@@ -582,10 +583,10 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
 }
 
 /** Un trajet, puis ses modes avec le devis, et son guet, chacun avec son geste ou son refus. */
-function lignesDuTrajet(trajet: TrajetEnVue): string[] {
+function lignesDuTrajet(trajet: TrajetEnVue, cat: Catalogue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.allure === null ? mode.mode.id : `${mode.mode.id} ${mode.allure}`} · ${libelleDuMode(mode)}`, mode)),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${[mode.mode.id, conduiteDuMode(mode)].filter(Boolean).join(' ')} · ${libelleDuMode(mode, cat)}`, mode)),
     ...(trajet.guet ? lignesDuChoix(`guet · ${t('ecran.carte.guet')}`, trajet.guet) : []),
   ];
 }
@@ -627,7 +628,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
       }
-      const lignes = [...depart, ...(trajets.length ? trajets.flatMap(lignesDuTrajet) : ['aucun trajet']), ...tete, ...scene]
+      const lignes = [...depart, ...(trajets.length ? trajets.flatMap((x) => lignesDuTrajet(x, catalogueDu(etat))) : ['aucun trajet']), ...tete, ...scene]
         .flatMap((ligne) => ligne.split('\n'))
         .flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
       const { elements, suite } = page(lignes, depuis, 'debut', suiteDeLaCarte);

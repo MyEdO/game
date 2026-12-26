@@ -18,7 +18,7 @@ import { loadedAmmo, weaponWithAmmo } from '../engine/items';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import type { Combatant, ShipPoste } from '../engine/types';
-import type { Banc } from './banc.testkit';
+import { catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { codexLookupById, type CodexRow } from './codex/registry';
@@ -208,6 +208,19 @@ describe('les pièces et leurs munitions (EW 19 l.25-50)', () => {
     const prennent = Object.values(cat()['siege-engines.json']!).flatMap((e) => (Array.isArray(e.munitions) && e.munitions.some((m: string) => m === BOULET) ? [e.id] : []));
     expect(prennent.sort()).toEqual(['canon-a-vapeur', 'triple-canon-feu-d-enfer']);
   });
+  it('le boulet qui traverse, une option : sans elle il s’arrête à sa cible ; avec elle chacun de la file prend ce qui reste des Dégâts (EW 19 l.58)', () => {
+    const file = (traverse: boolean, munition: string = BOULET) => {
+      lancer({ ...TIR, type: AU_CANON, catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'boulet-traverse-une-file': traverse }), gens: [homme('troisieme', 22, 10), homme('proche', 14, 10), homme('second', 18, 10), homme('ecart', 18, 14), homme('devant', 9, 14)] });
+      charger('h0', 0, munition);
+      tirer('proche', 12);
+      return ['proche', 'second', 'troisieme', 'ecart', 'devant'].map(pertes);
+    };
+    const [seul, ...derriere] = file(false);
+    expect([seul > 6, derriere]).toEqual([true, [0, 0, 0, 0]]);
+    expect(file(true), 'chaque corps encaisse son Bonus d’Endurance, 3').toEqual([seul, seul - 3, seul - 6, 0, 0]);
+    const [, second, troisieme] = file(true, 'mitraille-et-poudre');
+    expect([second, troisieme], 'la mitraille ne traverse pas').toEqual([0, 0]);
+  });
   it('la bombe incendiaire : 1 État En flammes, un de plus par DR, à chaque cible (EW 19 l.50)', () => {
     lancer({ ...TIR, type: 'tank-au-mortier-de-test', gens: [homme('proche', 25, 10), homme('voisin', 26, 11)] });
     charger('h0', 0, 'bombe-incendiaire-mortier');
@@ -319,8 +332,13 @@ describe('la donnée', () => {
     const f = fiche('vehicles', AU_TRIPLE_CANON);
     expect(Object.fromEntries(f.meta!.map((m) => [m.label, m.value]))).toMatchObject({ Endurance: '80', Blessures: '80', Choc: '10', Taille: 'Énorme', Réserve: 'Points de Vapeur', 'Marche par point de réserve': '3 m en avant ou 2 m en arrière, puis un virage de 45° au plus' });
     const s = Object.fromEntries(f.sections!.map((x) => [x.title, x.rows.map(dit)]));
-    expect(s).toMatchObject({ 'Places à bord': ['À l’intérieur : 5', 'À l’extérieur : 5'], Traits: ['Terreur 1'] });
+    expect(s).toMatchObject({ 'Places à bord': ['À l’intérieur : 5, et 2 Enc de charge', 'À l’extérieur : 5, et 50 Enc de charge'], Traits: ['Terreur 1'] });
     expect(s['Artillerie de série']).toEqual(["Triple canon feu d'enfer (EW) · Proue · 4 Points de Vapeur par tir · 12 Boulet de tank à vapeur et poudre", 'Lance-vapeur (EW) · 2 Points de Vapeur par tir']);
+    const machine = fiche('propulsions', 'machine-a-vapeur-imperiale'), lignes = Object.fromEntries(machine.sections!.map((x) => [x.title, x.rows.map(dit)]));
+    expect(machine.meta!.find((m) => m.label === 'Test du machiniste')?.value).toBe('Métier (Ingénieur) Intermédiaire (+0)');
+    expect(lignes['Forcer le rythme, seul aux commandes et à la machine']).toEqual(['+1 M : Complexe (−10)', '+2 M : Difficile (−20)', '+3 M : Très Difficile (−30)']);
+    expect(lignes['Traverse sans ralentir']).toContain('Ruines');
+    expect(JSON.stringify(fiche('trappings', BOULET))).toContain('Traverse une file');
     for (const id of ['triple-canon-feu-d-enfer', 'canon-a-vapeur', 'mortier-a-vapeur', 'pierrier-de-tank']) expect(JSON.stringify(fiche('siegeEngines', id))).not.toMatch(/undefined|\[object/);
   });
 });

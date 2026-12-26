@@ -10,7 +10,6 @@ import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import type { Allure } from '../engine/mountTravel';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -65,8 +64,11 @@ import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliqu
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
- *  cuivre par semaine ; `allure` : celle de l'attelage qu'il mène. */
-export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; allure?: Allure }
+ *  cuivre par semaine ; `conduite` : comment il mène son véhicule. */
+export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: Conduite }
+
+/** L'allure de l'attelage ou le rythme forcé de la machine que le groupe mène. */
+type Conduite = Pick<OptionsDeDepart, 'allure' | 'rythme'>;
 
 type EtatDuDepart = Jeu & CatalogueDeLaPartie;
 
@@ -85,7 +87,7 @@ const ICONE_DE_LA_SORTE: Record<SorteDePreparatif, IconId> = {
 const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: s.compagnieDuGroupe } : 'groupe');
 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
-function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Pick<OptionsDeDepart, 'allure'> = {}): TronconPaye[] {
+function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
   const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
   return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes }] : [];
 }
@@ -100,12 +102,12 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
   const mode = s.preparation!.mode as TravelMode;
   const bout = otherEnd(route, ici.id);
   const vers = s.preparation!.vers ?? bout;
-  const { allure } = s.preparation!;
-  const premier = tronconDe(s, route, ici.id, mode, { allure });
+  const { conduite } = s.preparation!;
+  const premier = tronconDe(s, route, ici.id, mode, conduite);
   const suite = vers === bout ? [] : cheminVers(s, s.compagnieDuGroupe, bout, vers, undefined);
   if (!premier.length || (vers !== bout && !suite.length)) return null;
   const revient = routesCliquables(s.worldMap!, bout, conditionCtxDe(s)).some((r) => r.route.id === route.id);
-  const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, { allure }) : [];
+  const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, conduite) : [];
   const voyageurs = quiPart(s);
   return { route, mode, depuis: ici.id, vers, voyageurs, previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
 }
@@ -376,7 +378,7 @@ export function idsAAcheter(s: EtatDuDepart): IdDePreparatif[] {
 function refusDePartir(s: Jeu): RaisonDuRefus | null {
   if (!s.preparation) return { motif: 'fenetreFermee' };
   const marche = marcheDuDepart(s, s.preparation);
-  return marche ? refusDOrdonner(s, s.compagnieDuGroupe, marche) : refusDeDepart(s, s.preparation.route, s.preparation.mode as TravelMode, { allure: s.preparation.allure });
+  return marche ? refusDOrdonner(s, s.compagnieDuGroupe, marche) : refusDeDepart(s, s.preparation.route, s.preparation.mode as TravelMode, s.preparation.conduite);
 }
 
 /** L'ordre de marche du départ `route` en `mode`, sous un tour de campagne ; `null` hors du tour. */
@@ -388,8 +390,8 @@ function marcheDuDepart(s: Jeu, { route: id, mode }: DepartEnPreparation): Extra
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
   return {
-    ouvrirLesPreparatifs: (route, mode, vers, allure) => {
-      set({ preparation: { route, mode, ...(vers && { vers }), ...(allure && { allure }) } });
+    ouvrirLesPreparatifs: (route, mode, vers, conduite) => {
+      set({ preparation: { route, mode, ...(vers && { vers }), ...(conduite && { conduite }) } });
       const refus = departLu(get()) ? refusDePartir(get()) : { motif: 'routeAbsente' as const };
       if (!refus) return;
       set({ preparation: null });
@@ -453,7 +455,7 @@ export function validationsDesPreparatifs(get: Get, set: Set) {
       set({ preparation: null });
       for (const { uid, vers } of donsDeLaCargaison(get(), get().compagnieDuGroupe)) transmettreLObjet(get, set, uid, vers);
       if (marche) get().ordonner(get().compagnieDuGroupe, marche);
-      else get().partirEnVoyage(depart.route, depart.mode as TravelMode, depart.allure ? { allure: depart.allure } : {});
+      else get().partirEnVoyage(depart.route, depart.mode as TravelMode, depart.conduite);
     },
   } satisfies Partial<ValidationsDeFenetre>;
 }

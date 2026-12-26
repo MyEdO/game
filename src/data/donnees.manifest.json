@@ -497,7 +497,7 @@
           "files": [
             "propulsions.json"
           ],
-          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
+          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`, le `machiniste` d’une machine, `passageLibre` hors des routes) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
         },
         {
           "files": [

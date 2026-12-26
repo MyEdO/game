@@ -290,8 +290,8 @@ describe('à l’écran', () => {
     partie([vehicule(PATACHE), bete('b1', TROTTEUR)], { km: 200 });
     atteler('b1');
     const { geste } = trajetsDepuis(g(), g().worldMap!, g().worldMap!.places[0])[0].modes.find((m) => m.allure === 'trot')!;
-    expect(geste).toEqual({ verbe: 'ouvrirLesPreparatifs', args: ['r1', PATACHE, 'pb', 'trot'] });
-    g().ouvrirLesPreparatifs('r1' as never, PATACHE as never, lieuDeTest('pb'), 'trot');
+    expect(geste).toEqual({ verbe: 'ouvrirLesPreparatifs', args: ['r1', PATACHE, 'pb', { allure: 'trot' }] });
+    g().ouvrirLesPreparatifs('r1' as never, PATACHE as never, lieuDeTest('pb'), { allure: 'trot' });
     g().fenetreValider('preparatifs');
     expect(g().travelPlan).toMatchObject({ mode: PATACHE, allure: 'trot' });
   });

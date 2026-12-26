@@ -45,6 +45,7 @@ import {
   placeById,
 } from './worldMap';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { tireLaCoque } from '../engine/shipCritical';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
@@ -97,7 +98,7 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 }
 
 /** Ce qui embarque sur le navire de campagne `vessel`, en Enc : `occupants`, les héros à bord, les bêtes et serviteurs
- *  qui les suivent, les inscrits aux registres du bord et la troupe du groupe (`shipboardSouls`), chacun à sa Taille ; `portee`, ce que portent ces bêtes et
+ *  qui les suivent hors celles qui le tirent (`tireLaCoque`), les inscrits aux registres du bord et la troupe du groupe (`shipboardSouls`), chacun à sa Taille ; `portee`, ce que portent ces bêtes et
  *  serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
 function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
   const aBord = s.party.filter(heroInParty);
@@ -108,6 +109,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
+    if (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat)) continue;
     if (p.nature === 'bete' || p.nature === 'serviteur') occupants += ownEnc(p, cat);
     if (p.nature === 'bete') portee += possessionLoadEnc(p, s.possessions, cat);
     else if (p.nature === 'serviteur') portee += cargoTotalEnc(p.cargo ?? []);

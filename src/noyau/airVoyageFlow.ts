@@ -749,6 +749,9 @@ export function perdreDeLAltitude(get: Get, set: Set, coque: Combatant, pieds: n
   return brutale ? [perte, ...ecraser(get, set, coque)] : [perte];
 }
 
+/** `coque` tombe de toute l'altitude où elle vole, et s'écrase (`perdreDeLAltitude`). SWC 05 l.147 */
+export const tomberDuCiel = (get: Get, set: Set, coque: Combatant): Applique => perdreDeLAltitude(get, set, coque, altitudeDe(get, coque));
+
 // ── Décoller, se poser en bataille ───────────────────────────────────────────────────────────────
 
 /** L'aéronef de la bataille que mène `active`, coque ou membre de son équipage, et les siens qui savent le piloter :

@@ -31,6 +31,7 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { garderLaCoque } from './monde/coqueDeCampagne';
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Cloture } from './pendings';
 import { tableStep } from './rollSeam';
@@ -190,14 +191,14 @@ function eprouverLaConduite(get: Get, set: Set, { coqueId }: Extract<Cloture, { 
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 
-/** Les Blessures de la coque du trajet passent à la possession qu'elle projette, absentes au maximum ; le groupe finit à pied le
+/** L'état de la coque du trajet passe à la possession qu'elle projette (`garderLaCoque`) ; le groupe finit à pied le
  *  trajet d'un véhicule qui ne se conduit plus. EDOC 07 l.266-286 ; #7491 */
 export function finirAPied(get: Get, set: Set): void {
   const { travelPlan: plan, possessions, catalogue } = get();
   if (!plan?.vehicle) return;
-  const { id, wounds: { current, max } } = plan.vehicle;
+  const { vehicle } = plan;
   set({
-    possessions: possessions.map((p) => (p.uid !== id || p.nature !== 'vehicule' ? p : { ...p, wounds: current < max ? { current, max } : undefined })),
+    possessions: possessions.map((p) => (p.uid !== vehicle.id || p.nature !== 'vehicule' ? p : garderLaCoque(p, vehicle, catalogue))),
     ...(vehiculeHorsDUsage(plan.vehicle, catalogue) && { travelPlan: { ...plan, mode: 'pied', allure: undefined } }),
   });
 }

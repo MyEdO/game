@@ -5277,6 +5277,228 @@
     }
   },
   {
+    "id": "char-fend-ciel",
+    "type": "vehicles",
+    "label": "Char fend-ciel",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 79,
+      "note": "SWC 05 l.143-149"
+    },
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 20 et altitude maximum de 1500 pieds : ceux du gyrocoptère, le livre n’en imprime aucun. Sa « small bolt thrower » est l’Œil d’Aigle, la seule que sert un homme seul ; douze carreaux.",
+    "enc": 10,
+    "traction": {
+      "par": "animaux",
+      "min": 1,
+      "max": 1,
+      "part": 0.1
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skycutters-and-tidecutters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "bf932aec3b3eb30b"
+        }
+      ]
+    },
+    "purchase": {
+      "price": {
+        "gold": 500,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "attelage"
+        },
+        "betes": {
+          "min": 1,
+          "max": 1
+        },
+        "m": 20,
+        "crew": 1
+      }
+    ],
+    "tableDeCoque": {
+      "id": "vehicule-a-deux-roues"
+    },
+    "plafond": 1500,
+    "postes": [
+      {
+        "engin": {
+          "id": "oeil-d-aigle"
+        },
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "conduite"
+        },
+        "nombre": 1
+      },
+      {
+        "station": {
+          "id": "attelage"
+        }
+      },
+      {
+        "station": {
+          "id": "plate-forme"
+        }
+      }
+    ],
+    "choc": {
+      "parTranche": 2,
+      "of": {
+        "mouvement": true
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "grande",
+      "couvertPenalty": "intermediaire"
+    },
+    "manoeuvre": 0,
+    "ship": {
+      "crew": 1,
+      "lengthM": 3,
+      "capacity": 16,
+      "traits": []
+    }
+  },
+  {
+    "id": "char-fend-maree",
+    "type": "vehicles",
+    "label": "Char fend-marée",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 79,
+      "note": "SWC 05 l.143-149"
+    },
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 8, celui de la bête qui le tire.",
+    "enc": 10,
+    "traction": {
+      "par": "animaux",
+      "min": 1,
+      "max": 1,
+      "part": 0.1
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skycutters-and-tidecutters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "bf932aec3b3eb30b"
+        }
+      ]
+    },
+    "purchase": {
+      "price": {
+        "gold": 40,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "attelage"
+        },
+        "betes": {
+          "min": 1,
+          "max": 1
+        },
+        "m": 8,
+        "crew": 1
+      }
+    ],
+    "tableDeCoque": {
+      "id": "vehicule-a-deux-roues"
+    },
+    "stations": [
+      {
+        "station": {
+          "id": "conduite"
+        },
+        "nombre": 1
+      },
+      {
+        "station": {
+          "id": "attelage"
+        }
+      },
+      {
+        "station": {
+          "id": "plate-forme"
+        }
+      }
+    ],
+    "choc": {
+      "parTranche": 2,
+      "of": {
+        "mouvement": true
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "grande",
+      "couvertPenalty": "intermediaire"
+    },
+    "manoeuvre": 0,
+    "ship": {
+      "crew": 1,
+      "lengthM": 3,
+      "capacity": 16,
+      "traits": []
+    }
+  },
+  {
     "id": "char-moyen",
     "type": "vehicles",
     "label": "Char moyen",
@@ -7957,9 +8179,8 @@
         }
       ]
     },
-    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Chargement : EW 16 l.17 compte 2 d’Encombrement à l’intérieur et 50 sur le toit, la fiche en donne la somme. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
     "enc": 450,
-    "chargement": 52,
     "voies": [
       {
         "voie": {
@@ -8060,16 +8281,27 @@
         },
         "ouvertPar": {
           "id": "acces-detruit"
-        }
+        },
+        "chargement": 2
       },
       {
         "id": "dessus",
-        "places": 5
+        "places": 5,
+        "chargement": 50
       }
     ],
     "reserve": {
       "id": "points-de-vapeur"
     },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
     "marche": {
       "avant": 3,
       "arriere": 2,
@@ -8136,9 +8368,8 @@
         }
       ]
     },
-    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Chargement : EW 16 l.17 compte 2 d’Encombrement à l’intérieur et 50 sur le toit, la fiche en donne la somme. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
     "enc": 450,
-    "chargement": 52,
     "voies": [
       {
         "voie": {
@@ -8240,16 +8471,27 @@
         },
         "ouvertPar": {
           "id": "acces-detruit"
-        }
+        },
+        "chargement": 2
       },
       {
         "id": "dessus",
-        "places": 5
+        "places": 5,
+        "chargement": 50
       }
     ],
     "reserve": {
       "id": "points-de-vapeur"
     },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
     "marche": {
       "avant": 3,
       "arriere": 2,

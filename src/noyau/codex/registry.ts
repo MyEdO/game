@@ -75,6 +75,7 @@ import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } fr
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
 import { rigSchema } from '../../data/schemas/defs/vehicles';
 import { coteDeCoqueSchema, departDuFeuSchema } from '../../data/schemas/grammaire/localisation';
+import { chargementDuVehicule } from '../../engine/coque';
 import { file as fichierTablesDeCoque } from '../../data/schemas/defs/tables-de-coque';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
@@ -2216,6 +2217,7 @@ const CODEX_SPECS = {
         caps?.isShelter ? tr('codex.fiche.abriDeCampement') : null,
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
+        t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
         t.derivedWeapon ? tr('codex.fiche.armeDerivee', { label: t.derivedWeapon.label, v: damageString(t.derivedWeapon.damage) }) : null,
       ].filter(Boolean) as string[];
@@ -2738,8 +2740,14 @@ const CODEX_SPECS = {
       meta: facts(
         fact(tr('codex.fiche.competence'), refLabelAuCatalogue('skills', p.competence, undefined, cat)),
         fact(tr('codex.fiche.periodeDeTravail'), p.periodeDeTravail === undefined ? undefined : `${p.periodeDeTravail} h`),
+        // EW 16 l.35
+        fact(tr('codex.fiche.machiniste'), p.machiniste && tr('codex.fiche.testALaDifficulte', { competence: refLabelAuCatalogue('skills', p.machiniste.competence, undefined, cat), difficulte: libelleDeDifficulte(p.machiniste.difficulty, coeurDeLaPartie(cat)) })),
       ),
-      sections: sections(p.forcerLeRythme && { title: tr('codex.fiche.forcerLeRythme'), layout: 'list', rows: p.forcerLeRythme.map((r) => ({ t: 'kv', k: `+${r.bonusM} M`, v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)) },
+      sections: sections(
+        ...([['codex.fiche.forcerLeRythme', p.forcerLeRythme], ['codex.fiche.forcerLeRythmeSeul', p.machiniste?.seul]] as const).map(([titre, rythmes]) =>
+          rythmes && { title: tr(titre), layout: 'list' as const, rows: rythmes.map((r) => ({ t: 'kv', k: `+${r.bonusM} M`, v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)) }),
+        // EW 16 l.41
+        chips(tr('codex.fiche.passageLibre'), (p.passageLibre ?? []).map((m) => idRefRow('milieux', m, undefined, undefined, cat))),
         ...reverseSections('propulsions', p.id, bibliotheque, cat)),
     }, cat)),
   },
@@ -3260,7 +3268,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('vehicles', cat).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
-        fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.chargement'), v.chargement), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
+        fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.chargement'), chargementDuVehicule(v)), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
         ...(v.propulsions ?? []).map((p) => fact(tr('codex.fiche.betes'), 'betes' in p ? fourchette(p.betes.min, p.betes.max) : null)),
         fact(tr('codex.fiche.longueur'), v.ship && `${v.ship.lengthM} m`), fact(tr('codex.fiche.equipage'), v.ship?.crew),
@@ -3313,7 +3321,7 @@ const CODEX_SPECS = {
           } as CodexRow])),
         },
         // EW 16 l.11-15
-        { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ ferme, places }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: String(places) })) },
+        { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ ferme, places, chargement }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: chargement === undefined ? String(places) : tr('codex.vehicule.placesEtCharge', { places, enc: chargement }) })) },
         chips(tr('codex.fiche.traits'), traitRefRows(v.hull?.traits, undefined, cat)),
         chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat))),
       ),

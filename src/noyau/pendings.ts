@@ -2027,6 +2027,8 @@ export type Cloture =
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
+  /** Le jour du véhicule à machine continue derrière un incident (`machineEnRoute.ts`). EW 17 */
+  | { verbe: 'poursuivreLaMarche'; marche: import('./machineEnRoute').MarcheALaMachine }
   /** Ce que le véhicule du cocher `cocher` et ses passagers deviennent dans la poursuite, après les dés de son Problème
    *  (`poursuiteComplexe.ts`). EDOC 07 l.266-286 */
   | { verbe: 'suivreLAttelage'; cocher: string }

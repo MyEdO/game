@@ -124,7 +124,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
     for (const m of trajet.modes) {
       offres.push({
         id: 'depart/' + trajet.route + '/' + m.mode.id, destination: trajet.destination,
-        titre: trajet.vers + ' · ' + libelleDuMode(m),
+        titre: trajet.vers + ' · ' + libelleDuMode(m, s.catalogue),
         refus: humanizeRefus(m.refus, s.catalogue), jouer: () => ({ type: m.geste.verbe, args: m.geste.args }),
       });
     }

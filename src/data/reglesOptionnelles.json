@@ -2806,6 +2806,17 @@
     "hint": "LDB 65 l.44 dit seulement « des pénalités » sans les chiffrer : valeur maison retirée au Test de Résistance contre le froid sans Manteau/Cape porté(e)."
   },
   {
+    "id": "boulet-traverse-une-file",
+    "type": "reglesOptionnelles",
+    "label": "Un boulet traverse une file",
+    "ref": "EW 19 l.58",
+    "maison": "EW 19 l.58 laisse au MJ les cibles alignées qu’un boulet peut toucher. Valeur maison : derrière sa cible, dans l’axe du tir et à portée, chacun prend les Dégâts que le précédent n’a pas encaissés, jusqu’à ce qu’il n’en reste plus. Par défaut, seule l’Explosion frappe les voisins.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un boulet de canon qui touche continue sa course : derrière sa cible, dans l’axe du tir, chaque personnage subit les Dégâts que le précédent n’a pas absorbés avec son Bonus d’Endurance et son armure. Personne n’esquive. Qui est pris dans l’explosion du boulet ne le reçoit pas une seconde fois."
+  },
+  {
     "id": "engin-de-siege-vitesse-de-poussee",
     "type": "reglesOptionnelles",
     "label": "Vitesse de poussée d’un engin de siège",

@@ -122,6 +122,7 @@ import { postesDeLaCoque } from '../engine/vehicle';
 import { localisationDeLaCoque, tableDeLaCoque } from '../engine/shipBuild';
 import {
   estLeNavireDeCampagne,
+  garderLaCoque,
   rendreLesPieces,
 } from './monde/coqueDeCampagne';
 import {
@@ -5572,7 +5573,7 @@ function appliquerLaTouche(
   if (battle && weapon.type === 'distance' && (jet || (res.hit && res.damage != null)) && attacker.pos && target.pos) {
     const area = resolveWeaponArea(get, set, {
       attacker, primaryTarget: target, weapon, damage: res.damage ?? 0, ...(jet ? { attaque: jet } : {}), jet: jetPourToucherDe(res), location: res.location ?? 'corps', ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
-      ...(ciblesPayees !== undefined ? { ciblesPayees } : {}),
+      ...(ciblesPayees !== undefined ? { ciblesPayees } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}),
     }, battleAreaTargets(get));
     log.push(...evLines(area.lines, 'tir', attacker.id, target.id));
   }
@@ -12651,6 +12652,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
         return { ...p, ...(piece ? { exemplaire: piece } : {}), ...(c.dead || piece?.destroyed ? { destroyed: true } : {}) };
       }
       if (c.dead) { changed = true; return { ...p, destroyed: true }; }
+      if (p.nature === 'vehicule') { changed = true; return garderLaCoque(p, c, cat); }
       if ('wounds' in p && p.wounds) {
         const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
         if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }
