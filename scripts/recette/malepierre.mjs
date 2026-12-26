@@ -189,9 +189,15 @@ async function reglerLaCadence(clic, cadence) {
   await clic('.vue [data-piece="fermer"]')
 }
 
+/** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
+async function entrer(page, clic, par) {
+  await clic(`[data-piece="entrees"] [data-id="${par}"]`)
+  await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
-  await clic('[data-piece="entrees"] [data-id="jouer"]')
+  await entrer(page, clic, 'jouer')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
@@ -209,13 +215,13 @@ async function campagne(page, clic) {
   await engagerJusqua(page, 4)
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'quatre membres ne partent pas')
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 4, 'la fondation reprise')
   await engagerJusqua(page, 5)
   await toutTient(page, 'la bande de cinq')
   await clic(`${LANCER}:enabled`)
   await page.reload()
-  await clic('[data-piece="entrees"] [data-id="continuer"]')
+  await entrer(page, clic, 'continuer')
   await page.locator(`${JOUEUR} .lieu-ouvert [data-id^="trajet/"]`).filter({ hasText: QUARTIER }).locator('button:enabled').first().click()
   await clic(TOUR)
   assert.ok(await menerAuTourSuivant(page) > 0, `aucune bataille à ${QUARTIER}`)
