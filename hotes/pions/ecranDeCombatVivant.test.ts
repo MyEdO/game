@@ -28,6 +28,7 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { installerLaPage } from './page';
 import { TETE } from './plateau';
 import { partieDuScenario, type Variante } from './partie.testkit';
 
@@ -344,6 +345,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
+    installerLaPage();
     const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
