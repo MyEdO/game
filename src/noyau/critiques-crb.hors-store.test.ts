@@ -247,7 +247,7 @@ it('le Test d’une Blessure précède la réouverture et transporte le nombre d
   expect(victime.criticalWounds).toBe(0);
 });
 
-it.each([undefined, 'auChoix'] as const)('une Blessure sans Test pose ses effets avant les PB, Sauvagerie sous AA %s (CRB 038 l.72)', (critTwice) => {
+it.each([undefined, { mode: 'auChoix' }] as const)('une Blessure sans Test pose ses effets avant les PB, Sauvagerie sous AA %o (CRB 038 l.72)', (critTwice) => {
   const { banc, cible, cat } = duel();
   if (critTwice) banc.recomposer(composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }));
   const get = banc.getState;
@@ -277,7 +277,7 @@ it.each([true, false])('Sauvagerie sous AA suit la rangée du cœur jusqu’au d
   const crit = critiqueAuDe(cible, 'corps', 16, get().catalogue, { garde: true });
   expect(critSeverityDecl(cible, 'corps', 0, true, get().catalogue).tableId).toBe('criticals-crb-corps');
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' }, value: 2 }];
-  applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, ctx: { critTwice: 'auChoix' }, prerolled: crit, suppressReveal: true });
+  applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, ctx: { critTwice: { mode: 'auChoix' } }, prerolled: crit, suppressReveal: true });
   retirerLEtat(cible, 'hemorragique', 1, get().catalogue);
   expect(cible.criticalWounds).toBe(1);
   expect(cible.critiquesEnCours).toHaveLength(1);
@@ -343,7 +343,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
   banc.recomposer(aa);
   const get = banc.getState;
   const crit = critiqueAuDe(cible, 'brasG', 16, get().catalogue, { garde: true });
-  applyCriticalToTarget(cible, 'brasG', 0, [], banc.setState, { get, ctx: { critTwice: 'auChoix' }, prerolled: crit, suppressReveal: true });
+  applyCriticalToTarget(cible, 'brasG', 0, [], banc.setState, { get, ctx: { critTwice: { mode: 'auChoix' } }, prerolled: crit, suppressReveal: true });
   draineEtapes(get, 10, poseSurDeNonTombe(4));
   const victime = get().battle!.combatants.find((c) => c.id === cible.id)!;
   const fracture = victime.traumas![0];

@@ -1272,6 +1272,24 @@
         "when": {
           "coeur": "5e"
         },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "critTwice",
+                    "auProchain": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "066",

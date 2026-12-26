@@ -1221,7 +1221,8 @@ export const TABLES = {
     victimeDuTir: (get, set, step) => {
       const hasard = step.meta?.tirAuHasard;
       if (!hasard || !step.de?.result) return;
-      return confierLaSuiteDeLEtape(set, step, resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]));
+      const suspendu = resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]);
+      return confierLaSuiteDeLEtape(set, step, suspendu);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
@@ -3593,9 +3594,10 @@ export function cloturesDuCombat(get: Get, set: Set) {
           // « une fois que ce coup gratuit est résolu… »).
           pushDisplay(set, { id: `flee-move-${mover.id}`, kind: 'mouvementDeFuite', actorId: mover.id, icon: 'melee/fuir', label: t('step.fuite'),
             fuite: { moverId: mover.id, foeId: foe.id, broken } });
-          return;
+          return suspended;
         }
         completeFlee(get, set, mover.id, foe.id, broken);
+        return undefined;
       });
     },
     manoeuvreDuNavire: () => {
@@ -3649,7 +3651,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const { pendingAttack: pa } = get();
       if (!pa) return;
       const lance = garanti(pa.result ? pa : null, pa.attackerId, 'jet de l’attaque');
-      sortirDeLHote(get, set, { pendingAttack: null }, () => resoudreLeCoup(get, set, lance));
+      sortirDeLHote(get, set, { pendingAttack: null }, () => { return resoudreLeCoup(get, set, lance); });
     },
     // Sans `annuler`. LDB 13 l.123
     defense: () => {

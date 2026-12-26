@@ -187,6 +187,10 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
   return twice ? tablesDuCoeur : regime;
 }
 
+/** Le jeu de tables dont la Blessure critique `crit` est tombée, lu à sa rangée. */
+export const jeuDuCritique = ({ critique: { rangee } }: Pick<CriticalResolved, 'critique'>, cat: Catalogue): JeuDeCritique =>
+  garanti(findCritEntrySuffered(rangee.id, cat), rangee.id, 'rangée de la Blessure critique').jeu;
+
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
 export type Porteur = 'personnage' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0

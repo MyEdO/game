@@ -715,6 +715,10 @@ export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCrit
 /** Ce que la règle qui impose une Blessure critique en dit. AA 12 l.57 ; AA 10 l.397 ; RM 48 l.403-405 */
 export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree'> & { illusion?: IllusionDeCritique };
 
+/** Une sévérité tirée deux fois : au choix, au choix entre le jet et ses chiffres inversés, ou imposée au plus bas.
+ *  `choisit` : l'invocateur de l'effet qui la double, au lieu de l'attaquant. LDB 41 l.170 */
+export interface GardeDeSeverite { mode: 'auChoix' | 'auPlusBas' | 'inversible'; choisit?: string }
+
 /** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + garde de sa sévérité.
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
@@ -726,9 +730,9 @@ export interface DeviationCtx {
   weaponObj?: Weapon;
   /** Le Sort dont l'Incantation critique inflige la Blessure. LDB 46 l.30 */
   sourceSpellId?: string;
-  /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
-   *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
-  critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
+  /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) ; absente, un seul jet.
+   *  LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+  critTwice?: GardeDeSeverite;
   /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
    *  AA 12 l.57 ; ADE II 04 l.147 */
   severite?: number;

@@ -1,7 +1,8 @@
 /**
  * La sévérité d'une Blessure critique tirée deux fois passe par la porte de garde (`gardeDeDeuxJets`) : au choix du
- * porteur (Frappe blessante variante AA, Bénédiction de Sauvagerie), imposée au plus bas (Inoffensive 5e), un seul jet
- * quand les deux se cumulent. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ; #6968
+ * porteur (Frappe blessante variante AA) ou de l'invocateur (Bénédiction de Sauvagerie), imposée au plus bas (Inoffensive
+ * 5e), un seul jet quand les deux se cumulent. LDB 41 l.170 ; CRB 066 l.175 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ;
+ * #6968 ; #6091
  *
  * Talent et qualité DÉCLARÉS par la suite ; la fidélité des entrées du catalogue se sonde au rendu.
  */
@@ -24,6 +25,9 @@ import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
+import type { GameOp } from '../engine/ops';
+import { opsDuSort } from '../engine/spellspec';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
@@ -52,17 +56,30 @@ const coupCritique: AttackResult = {
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
+/** La Bénédiction que porte l'attaquant : son op au cœur du catalogue, son `invocateur` en jeu ou non. */
+interface Benit { invocateur?: string; absent?: true }
+
+const SAUVAGERIE = 'benediction-de-sauvagerie';
+const opsDeSauvagerie = (cat: Catalogue): GameOp[] => opsDuSort(entreeDe('spells', SAUVAGERIE, cat)!);
+
 /** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
-function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean; lieu?: HitLocation }, faces: readonly number[]): Banc {
+function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: Benit; lieu?: HitLocation; pb?: number }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
-  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
+  if (opts.pb !== undefined) c.wounds.current = opts.pb;
+  const { invocateur = a.id, absent } = opts.benit ?? {};
+  const pretre = combattantDeTest({ id: invocateur, kind: 'heros', pos: { x: 1, y: 3 } });
+  const enJeu = invocateur === a.id || absent ? [a, c] : [a, c, pretre];
+  if (opts.benit) applyOps(a, opsDeSauvagerie(cat), {
+    auteurId: invocateur, idNeuf: idsDeTest, caster: pretre, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat,
+    source: { kind: 'priere', id: SAUVAGERIE, lancer: { parId: invocateur, dr: 1 } },
+  });
   const battle = {
-    combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    combatants: enJeu, order: enJeu.map((x) => x.id), baseOrder: enJeu.map((x) => x.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: enJeu.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) }, { suite: { passe: PASSE } });
   return banc;
@@ -85,11 +102,43 @@ describe('Sévérité au choix du porteur : une étape de garde, le meilleur par
     expect(jouees.slice(0, 2).map((e) => [e.kind, e.table?.result?.roll])).toEqual([[DEUX_JETS, undefined], ['deviation', 30]]);
   });
 
-  it('l’op `critTwice` (Bénédiction de Sauvagerie) double la sévérité au choix, comme le talent', () => {
-    const banc = frapper(CAT_4E, { benit: true }, [30, 70]);
-    const [garde] = etapes(banc);
-    expect({ genre: garde.kind, porteur: garde.actorId, defaut: garde.defaultChoice, tranche: garde.chosen })
-      .toEqual({ genre: DEUX_JETS, porteur: 'a', defaut: '1', tranche: undefined });
+  it.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('cœur %s : la Bénédiction de Sauvagerie double la sévérité au choix de l’invocateur, pas du béni', (_coeur, cat) => {
+    const [garde] = etapes(frapper(cat, { benit: { invocateur: 'pretre' } }, [30, 70]));
+    expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, tranche: garde.chosen })
+      .toEqual({ genre: DEUX_JETS, porteur: 'pretre', jets: [30, 70], defaut: '1', tranche: undefined });
+  });
+
+  it('l’invocateur sorti du jeu : le béni choisit ; le talent du béni passe avant l’invocateur (AA 13 l.57)', () => {
+    expect(etapes(frapper(CAT_5E, { benit: { invocateur: 'pretre', absent: true } }, [30, 70]))[0]).toMatchObject({ kind: DEUX_JETS, actorId: 'a' });
+    expect(etapes(frapper(CAT_5E, { talents: [AU_CHOIX], benit: { invocateur: 'pretre' } }, [30, 70]))[0]).toMatchObject({ kind: DEUX_JETS, actorId: 'a' });
+  });
+});
+
+describe('Ce que dure la Sauvagerie : la seule prochaine Blessure critique en 5e, toutes en 4e (CRB 066 l.175 ; LDB 41 l.170)', () => {
+  const encore = (banc: Banc): string[] => {
+    draineEtapes(banc.getState, 50);
+    const [a, c] = ['a', 'c'].map((id) => banc.getState().battle!.combatants.find((x) => x.id === id)!);
+    applyAttackResult(banc.getState, banc.setState, a, c, arme([]), { ...coupCritique }, { suite: { passe: PASSE } });
+    return genres(banc);
+  };
+  it.each([['5e', CAT_5E, ['deviation']], ['4e', CAT_4E, [DEUX_JETS]]] as const)('cœur %s : le coup critique suivant ouvre %o', (_coeur, cat, suivant) => {
+    const banc = frapper(cat, { benit: {} }, [10, 20]);
+    expect(genres(banc)).toEqual([DEUX_JETS]);
+    expect(encore(banc)).toEqual(suivant);
+  });
+
+  it.each([['5e', CAT_5E, [DEUX_JETS, 'deviation']], ['4e', CAT_4E, [DEUX_JETS, DEUX_JETS]]] as const)('cœur %s : deux touches critiques du même tir, ouvertes ensemble, ouvrent %o', (_coeur, cat, ouvertes) => {
+    const banc = frapper(cat, { benit: {} }, [10, 20, 10, 20]);
+    const [a, c] = ['a', 'c'].map((id) => banc.getState().battle!.combatants.find((x) => x.id === id)!);
+    applyAttackResult(banc.getState, banc.setState, a, c, arme([]), { ...coupCritique }, { suite: { passe: PASSE } });
+    expect(genres(banc)).toEqual(ouvertes);
+  });
+
+  it.each([['5e', CAT_5E, 1], ['4e', CAT_4E, 2]] as const)('cœur %s : le coup qui inflige deux Blessures critiques en double %i (LDB 18 l.17)', (_coeur, cat, doublees) => {
+    const banc = frapper(cat, { benit: {}, pb: 1 }, [10, 20, 10, 20]);
+    const gardes = draineEtapes(banc.getState, 50).filter((e) => e.kind === DEUX_JETS).length;
+    const subies = banc.getState().battle!.combatants.find((x) => x.id === 'c')!.critEntriesSuffered?.length;
+    expect({ gardes, subies }).toEqual({ gardes: doublees, subies: 2 });
   });
 });
 

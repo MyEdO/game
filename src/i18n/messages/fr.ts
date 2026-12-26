@@ -8348,6 +8348,7 @@ export const fr = {
   'codex.op.soulever.lanceur': ' ; au Round suivant, il est tenu à {m} m au-dessus du lanceur, qu’il suit',
   'codex.op.soulever.etat': ' ; il est relâché dès qu’il perd l’État {etat}',
   'codex.op.critiqueDouble': 'lance deux fois ses Blessures critiques et garde le meilleur',
+  'codex.op.critiqueDouble.auProchain': 'lance deux fois sa prochaine Blessure critique et garde le meilleur',
   'codex.op.armureEndommagee': "voit une pièce d'armure en cuir perdre 1 PA",
   'codex.op.echecDExposition.retire': 'retranche un Test d’Exposition raté ({volet})',
   'codex.op.echecDExposition.froid': 'subit un échec au Test d’Exposition au froid',

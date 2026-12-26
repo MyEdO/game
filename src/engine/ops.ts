@@ -3070,6 +3070,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
           deuxJets: ['critique'],
+          ...(o.auProchain ? { deuxJetsUneFois: true } : {}),
         });
         appliquer(o, duree);
         break;
