@@ -57,6 +57,7 @@ import { sceneDuLieu } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
+import { partagerLeGain } from './bourseFlow';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -402,8 +403,9 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
   let dit = applique;
   if (!def.defense) {
     poserLesGriefs(get, set, heros, recus, rangee, etat.lieu, depuis);
+    dit = [...dit, ...partagerLeGain(get, set, heros, avant.laiton)];
     const declenchees = [...new Set(recus.flatMap((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.consequences ?? []))];
-    dit = [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
+    dit = [...dit, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
   }
   if (voyageurs === 'groupe') {
     if (def.defense && jete && !reussie) confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY }]);

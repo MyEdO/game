@@ -16,14 +16,12 @@ import { enPieces, fromBrass, gainDeStatut, priceToMoney, toBrass, type Status }
 import { nomDe } from '../engine/nom';
 import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { creditBourse, payerLesGages } from './bourseFlow';
+import { payerLesGages, toucherPourLaCompagnie } from './bourseFlow';
 import {
   compagnieParId,
-  effectifDeLaCompagnie,
   estDetention,
   estDUnJoueur,
   hommesDebout,
-  membresDebout,
   avecLaCompagnie,
   partieDUneBande,
   seJoueAilleurs,
@@ -149,8 +147,7 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
     return laisserAuMonde(set, s.compagnieDuGroupe, { verse: montant, lieu: g.lieu, ...(g.gardien === undefined ? {} : { gardien: g.gardien }) });
   }
   if ('ville' in bourse) return ecrireLaVille(get, set, bourse.ville, bourse.g, (v) => ({ ...v, caisse: v.caisse + montant }));
-  const [tresorier] = [...membresDebout(s, bourse.compagnie), ...effectifDeLaCompagnie(s, bourse.compagnie)];
-  if (tresorier) creditBourse(get, set, tresorier.id, fromBrass(montant));
+  get().ecrireAuJournal(toucherPourLaCompagnie(get, set, bourse.compagnie, fromBrass(montant)), bourse.compagnie);
 }
 
 /** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */

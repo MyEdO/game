@@ -115,7 +115,8 @@ import {
   severiteDExposition,
 } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
-import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
+import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
+import type { EtatDesRangs } from './lieutenants';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -1125,7 +1126,7 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
-  return nuits.find((perHero) => bourseCouvre(party, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
+  return nuits.find((perHero) => !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
@@ -1176,8 +1177,8 @@ export function choixDuRepos(get: Get, set: Set) {
 }
 
 /** Les bourses du groupe couvrent-elles la note de la halte réglée (`restCost`) ? Vrai sans halte. LDB 66 */
-export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !s.pendingRest || bourseCouvre(s.party, restCost(s.pendingRest, s.party, cat));
+export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest'> & EtatDesRangs, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !s.pendingRest || !refusDuMontant(s, restCost(s.pendingRest, s.party, cat));
 }
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris

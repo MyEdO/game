@@ -40,7 +40,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { actorStatus } from '../engine/social';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { creditBourse, payerLesGages, refusDuMontant } from './bourseFlow';
+import { payerLesGages, refusDuMontant, toucherPourLaCompagnie } from './bourseFlow';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membresDebout, placeDuHeros } from './compagnies';
 import { aDejaNote, ententeEnvers, faireTomberLEntente, noterLEntente, type Jugee } from './ententes';
 import { grantFavor } from './favorFlow';
@@ -250,17 +250,10 @@ const direLAccord = (get: Get, { nature, entre }: Pick<AccordConclu, 'nature' | 
   } });
 };
 
-/** La compagnie `id` touche `montant` : qui tient sa bourse, un membre debout d'abord. */
-function toucher(get: Get, set: Ecrire, id: IdDeCompagnie, montant: Money): void {
-  const s = get();
-  const [tresorier] = [...membresDebout(s, id), ...effectifDeLaCompagnie(s, id)];
-  if (tresorier) creditBourse(get, set, tresorier.id, montant);
-}
-
 /** La partie `de` verse `montant` à la partie `a` : seules les compagnies des joueurs ont une bourse. Rend le refus du payeur. */
 function verser(get: Get, set: Ecrire, de: PartieDAccord, a: PartieDAccord, montant: Money): RaisonDuRefus | null {
   const refus = 'compagnie' in de ? payerLesGages(get, set, montant, { compagnie: de.compagnie.id }) : null;
-  if (!refus && 'compagnie' in a) toucher(get, set, a.compagnie.id, montant);
+  if (!refus && 'compagnie' in a) get().ecrireAuJournal(toucherPourLaCompagnie(get, set, a.compagnie.id, montant), a.compagnie.id);
   return refus;
 }
 

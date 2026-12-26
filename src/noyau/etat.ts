@@ -910,7 +910,7 @@ export type CaptifARegler =
   | { readonly captif: string; readonly sort: 'rancon' | 'liberation' | 'justice' }
   | { readonly captif: string; readonly sort: 'enrolement'; readonly hommes: number; readonly essai: number }
   | { readonly captif: string; readonly sort: 'echange'; readonly contre: string }
-  | { readonly captif: string; readonly sort: 'rachat'; readonly montant: number; readonly lieu: IdDeLieu }
+  | { readonly captif: string; readonly sort: 'rachat'; readonly montant: number }
   | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
 
 /** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son

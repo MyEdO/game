@@ -10,7 +10,7 @@ import { PA_PER_CO, toBrass } from '../engine/money';
 import { currentSeason } from '../engine/travelStages';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import { conditionCtxDe, totalDesBourses } from './bourseFlow';
+import { conditionCtxDe, bourseDeLaCotisation } from './bourseFlow';
 import { jouerPourLIA } from './cascade';
 import { landBulkCarriers } from './carriers';
 import { vueDeLaCompagnie } from './compagnies';
@@ -63,7 +63,7 @@ export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, d
   if (lots.length) return [meilleureVente(s, id, lots, depuis, lieux, frais)?.vers ?? []].flat();
   const porteur = chargeur(s, id);
   if (!porteur) return [];
-  const bourse = toBrass(totalDesBourses(vueDeLaCompagnie(s, id).party));
+  const bourse = toBrass(bourseDeLaCotisation(vueDeLaCompagnie(s, id)));
   const saison = currentSeason(s.gameTime, cat);
   return lieux.filter((lieu) => {
     const place = placeById(s.worldMap!, lieu);
@@ -86,7 +86,7 @@ function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: r
   const halle = s.landMarket;
   const porteur = chargeur(s, id);
   if (!halle || !porteur) return undefined;
-  const bourse = toBrass(totalDesBourses(vueDeLaCompagnie(s, id).party));
+  const bourse = toBrass(bourseDeLaCotisation(vueDeLaCompagnie(s, id)));
   return halle.offers.flatMap((o) => {
     const entier = devisDAchatDeCargaison(s, porteur.id, o.id, undefined, s.catalogue);
     const abordable = Math.floor(bourse / (o.basePrice * PA_PER_CO * (1 + partialSurchargePct(s.catalogue) / 100)));

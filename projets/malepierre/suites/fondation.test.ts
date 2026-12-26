@@ -12,7 +12,6 @@ import {
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   toBrass,
-  totalDesBourses,
   type Combatant,
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -121,18 +120,19 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
   };
 
-  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte et au survol ; engagée, la bourse de la bande perd sa prime (MyEdO/game#7875)', () => {
+  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte et au survol ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
     chef();
     const [recrue] = joueur.fondation()['fondation.recrues'];
     const offre = candidatsOfferts(etat())[0]!;
-    const cout = `${formatMoney({ gold: 16, silver: 6, brass: 0 })}, puis ${formatMoney(offre.gages)} la semaine`;
+    const demande = { gold: 16, silver: 6, brass: 0 };
+    const cout = `${formatMoney(demande)}, puis ${formatMoney(offre.gages)} la semaine`;
     expect(recrue!.elements.flatMap((e) => (e.type === 'ligne' && (e.id === 'prix' || e.id === 'gages') ? [e.texte] : []))).toEqual(cout.split(', '));
     expect((recrue!.elements.find((e) => e.type === 'bouton') as Bouton).apercu!.lignes).toEqual([{ nom: t('ecran.groupe.engager'), valeur: cout }]);
     const bourse = () => toBrass(bourseDeLaCompagnie(etat(), etat().compagnieDuGroupe));
-    const avant = bourse() + toBrass(totalDesBourses([placeDuHeros(etat(), offre.id)!.heros]));
+    const avant = bourse();
     jouer(offre.engagement);
-    expect(avant - bourse()).toBe(toBrass(offre.prime!));
+    expect(avant - bourse()).toBe(toBrass(demande));
   });
 
   it.each(['bande-de-mordheim', 'mercenaires-de-marienburg'] as const)('« %s » : les plus chères d’abord, la bourse vide laisse assez de membres pour partir (MyEdO/game#7875)', (faction) => {

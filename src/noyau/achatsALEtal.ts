@@ -17,6 +17,7 @@ import type { IdDeCompagnie } from './designations';
 import { coutDeReparation, etalsDuLieu, objetsAReparer, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
 import { effectifDeLaCompagnie } from './compagnies';
+import { tientSaBourse } from './lieutenants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { porterSiPossible } from './affairesDesMorts';
@@ -164,19 +165,21 @@ export function faireLesEmplettes(actions: ActionsDuNoyau, get: Get, compagnie: 
   }
 }
 
-/** La compagnie `compagnie` fait réparer aux étals de son lieu (`auxEtalsDuLieu`) chaque objet abîmé de ses membres que le
- *  choix `reparer` admet, tant que sa cotisation garde `reserve` sous de cuivre. LDB 62 l.135 ; LDB 63 l.64 ; MyEdO/game#5602 */
-export function faireReparer(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, reserve: number): void {
-  const abimes = () => effectifDeLaCompagnie(get(), compagnie).some((h) => (h.items ?? []).some((i) => isRepairable(i, get().catalogue)));
+/** La compagnie `compagnie` fait réparer aux étals de son lieu (`auxEtalsDuLieu`) chaque objet abîmé que le choix
+ *  `reparer` admet, de ses membres hors de qui tient sa bourse (`tientSaBourse`), tant que sa cotisation garde `reserve` sous de cuivre ;
+ *  `homme` : les siens seuls, sur sa bourse. LDB 62 l.135 ; LDB 63 l.64 ; MyEdO/game#5602 ; MyEdO/game#7875 */
+export function faireReparer(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, reserve: number, homme?: string): void {
+  const abimes = () => effectifDeLaCompagnie(get(), compagnie).some((h) => (homme === undefined ? !tientSaBourse(get(), h) : h.id === homme) && (h.items ?? []).some((i) => isRepairable(i, get().catalogue)));
   if (!abimes()) return;
   auxEtalsDuLieu(actions, get, compagnie, () => {
     const { merchant, campaignNarratif, catalogue } = get();
     if (!merchant) return undefined;
     const resoudre = objetDuNarratif(campaignNarratif, catalogue);
-    for (const { item } of objetsAReparer(get(), merchant, resoudre, catalogue)) {
+    for (const { item, hero } of objetsAReparer(get(), merchant, resoudre, catalogue)) {
+      if (homme === undefined ? tientSaBourse(get(), hero) : hero.id !== homme) continue;
       const s = get();
       const cout = toBrass(coutDeReparation(s, item, resoudre, catalogue));
-      if (refusDuChoixNomme(s, 'marchand', 'reparer', item.uid) || refusDuMontant(s, fromBrass(reserve + cout), cotisationDeLaCompagnie(s, compagnie))) continue;
+      if (refusDuChoixNomme(s, 'marchand', 'reparer', item.uid) || refusDuMontant(s, fromBrass(reserve + cout), homme === undefined ? cotisationDeLaCompagnie(s, compagnie) : { heros: homme })) continue;
       actions.fenetreChoisir('marchand', 'reparer', item.uid);
     }
     return abimes() ? undefined : null;

@@ -6,20 +6,25 @@
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `achatsALEtal`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
 import type { RaisonDuRefus } from '../engine/journal';
+import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
+import { objetsManquants, offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
 import type { Cloture } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { gabaritDObjet, unitesDeLObjet } from '../engine/items';
+import { tientSaBourse } from './lieutenants';
 import { jouerPourLIA, runCascadeImmediate } from './cascade';
 import { confierLaSuite } from './combatEffects';
 import { dieStep, idDansLaSequence, stepDetail, type JetDeSource } from './rollSeam';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
-import { selectionDuLieu } from './merchantFlow';
-import { auxEtalsDuLieu, enStock, fermerLEtal, payerALEtal } from './achatsALEtal';
+import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
+import { tenirSiMieux, porterSiPossible } from './affairesDesMorts';
+import { auxEtalsDuLieu, enStock, faireReparer, fermerLEtal, payerALEtal } from './achatsALEtal';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
 import {
   piloteIAAgit,
@@ -28,7 +33,10 @@ import {
 import { siegeDe } from './sieges';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
-import { bourseOf } from '../engine/bourse';
+import { bourseBrass, bourseOf } from '../engine/bourse';
+import { joursParSemaine } from '../engine/clock';
+import { toBrass } from '../engine/money';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
@@ -74,6 +82,36 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
       return empreinteDAchat(get(), heroId) === avant ? { motif: 'achatSansEffet', qui: nom } : null;
     },
   };
+}
+
+/** `c` sans les munitions dont il ne possède pas un lot plein (`gabaritDObjet`). */
+function sansLotEntame(c: Combatant, cat: Catalogue): Combatant {
+  const unites = (id: string | undefined) => (c.items ?? []).reduce((n, i) => n + (i.trappingId === id ? unitesDeLObjet(i) : 0), 0);
+  return { ...c, items: c.items?.filter((i) => i.kind !== 'ammo' || i.trappingId === undefined || unites(i.trappingId) >= unitesDeLObjet(gabaritDObjet(i.trappingId, undefined, undefined, cat) ?? i)) };
+}
+
+/** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), fait
+ *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), dans l'ordre du plan, porté ou tenu, tant que sa bourse
+ *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend. LDB 57 l.36 ; MyEdO/game#7875 */
+export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
+  const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
+  const { catalogue } = get();
+  for (const { uid, kind } of membre().items ?? []) {
+    if (kind === 'armor') porterSiPossible(actions, get, heroId, uid);
+    else tenirSiMieux(actions, get, heroId, uid);
+  }
+  const reserve = coutDUnJour(membre(), catalogue) * joursParSemaine(catalogue);
+  faireReparer(actions, get, compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé')), reserve, heroId);
+  const canal = canalDuNoyau(actions, get, heroId);
+  let lignes: LigneDAchat[] | undefined;
+  for (const ref of objetsManquants(() => sansLotEntame(membre(), catalogue), catalogue)) {
+    const prix = (lignes ??= lignesDuLieu(get(), heroId)).find((l) => l.id === refKey(ref.id, ref.spec) && l.refus === null)?.prix;
+    if (!prix || toBrass(prix) + reserve > bourseBrass(membre())) continue;
+    const avant = new Set(membre().items?.map((i) => i.uid));
+    if (canal.acheter({ genre: 'objet', ref })) return;
+    for (const { uid } of membre().items?.filter((i) => !avant.has(i.uid)) ?? []) tenirSiMieux(actions, get, heroId, uid);
+    lignes = undefined;
+  }
 }
 
 /** Refus du verbe `suivreLePlanDuHeros` au membre `membreId` : membre inconnu, en combat, ou sous une fenêtre qui tient la
@@ -132,10 +170,16 @@ function deleguer(get: Get, set: Set, membreId: IdDeMembre, pxSeuls?: true): voi
 /** Le membre `membreId` dépense ses PX selon son plan, sans rien acheter à l'étal (`deleguer`). MyEdO/game#7875 */
 export const depenserLesPxDuPlan = (get: Get, set: Set, membreId: IdDeMembre): void => deleguer(get, set, membreId, true);
 
-/** Le verbe de la délégation (`deleguer`). `leverLeDeDuPlan` : le dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau`). */
+/** Le membre `membreId` tient-il sa bourse (`tientSaBourse`) : ses objets ne suivent que ses propres achats (`sEquiperDeSaBourse`). */
+const achetePourLui = (s: Jeu, membreId: string): true | undefined => {
+  const h = membreParId(s, membreId);
+  return (h && tientSaBourse(s, h)) || undefined;
+};
+
+/** Le verbe de la délégation (`deleguer`), sans les objets de qui tient sa bourse. `leverLeDeDuPlan` : le dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau`). */
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
-    suivreLePlanDuHeros: (membreId: IdDeMembre) => deleguer(get, set, membreId),
+    suivreLePlanDuHeros: (membreId: IdDeMembre) => deleguer(get, set, membreId, achetePourLui(get(), membreId)),
     leverLeDeDuPlan: (heroId, jet) => garanti(leverLeDeDuPlan(get, set, heroId, jet), jet.cle, 'dé tombé d’office'),
   } satisfies FabriqueDuNoyau;
 }

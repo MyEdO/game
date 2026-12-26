@@ -2,6 +2,7 @@
  *  se règle au monde au départ du tour, comme la rançon qu'il paie. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, type Combatant, type SaveGame } from '../../../src/noyau';
+import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
 import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
@@ -30,6 +31,8 @@ afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
 const tenue = (o: PartieDeLHote): PartieDeLHote => { parties.push(o); return o; };
 const etat = (o: PartieDeLHote) => o.partie.etat();
 const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => h.id);
+/** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
+const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
@@ -128,7 +131,7 @@ describe('les captifs d’une table', () => {
     expect(compagnieParId(etat(o), carl)!.captifsARegler).toEqual([{ verse: RANCON, lieu: expect.any(String), gardien: anna }]);
     const paye = sauver(o, QUAND);
     const impaye = { ...paye, data: { ...paye.data, compagnies: paye.data.compagnies.map(({ captifsARegler: _du, ...c }) => c) } };
-    const [recue, sans] = [paye, impaye].map((save) => { const m = tenue(recharger(save)); attabler(m); clore(m); return toBrass(bourseDeLaCompagnie(etat(m), anna)); });
+    const [recue, sans] = [paye, impaye].map((save) => { const m = tenue(recharger(save)); attabler(m); clore(m); return orDeLaBande(etat(m), anna); });
     expect(recue - sans).toBe(RANCON);
   }, 240_000);
 
@@ -222,7 +225,7 @@ describe('les captifs d’une table', () => {
       const m = tenue(recharger(save));
       attabler(m);
       clore(m);
-      return { bourses: [marc, anna].map((id) => toBrass(bourseDeLaCompagnie(etat(m), id))), lots: etat(m).postesDesLieux[lieu]?.prisonniers?.map((l) => l.id) ?? [] };
+      return { bourses: [marc, anna].map((id) => (liberes ? toBrass(bourseDeLaCompagnie(etat(m), id)) : orDeLaBande(etat(m), id))), lots: etat(m).postesDesLieux[lieu]?.prisonniers?.map((l) => l.id) ?? [] };
     });
     expect([paye, apres.bourses.map((x, i) => x - sans.bourses[i]), apres.lots]).toEqual([RANCON, liberes ? [0, RANCON] : [RANCON, 0], []]);
   }, 240_000);
@@ -233,9 +236,9 @@ describe('les captifs d’une table', () => {
     semaine(o, carl, (chez) => auSiege(chez, 'racheterLeSien', [carl, id]));
     semaine(o, anna);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-    const avant = toBrass(bourseDeLaCompagnie(etat(o), anna));
+    const avant = orDeLaBande(etat(o), anna);
     quitterLaPartie(get, set, bandesDesJoueurs(etat(o)).find((b) => b.compagnie === carl)!);
-    expect([toBrass(bourseDeLaCompagnie(etat(o), anna)) - avant, compagnieParId(etat(o), etat(o).compagnieDuGroupe)!.captifsARegler]).toEqual([RANCON, undefined]);
+    expect([orDeLaBande(etat(o), anna) - avant, compagnieParId(etat(o), etat(o).compagnieDuGroupe)!.captifsARegler]).toEqual([RANCON, undefined]);
   }, 240_000);
 
   it('au lieu qu’ils partagent, Anna ne joue pas la bande d’un autre joueur', () => {
