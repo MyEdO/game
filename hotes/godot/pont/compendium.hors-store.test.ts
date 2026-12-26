@@ -355,12 +355,12 @@ describe('compendium', () => {
     appel('compendium', { ouvrir: true });
     for (const g of [{ geste: 'famille', famille: categoryByKey('seaPerils')!.group }, { geste: 'categorie', categorie: 'seaPerils' }]) appel('compendium', { compendium: g });
     const atelier = zonesDe(appel('compendium', { compendium: { geste: 'modifier' } }))['compendium.atelier'];
-    const rang = datasetObject('seaPerils').tourbillons.findIndex((t) => t.id === 'maelstrom-primordial');
-    const formulaire = atelier.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/tourbillons/${rang}`)!;
-    expect(formulaire.champs.map((c) => [c.type, c.type === 'fixe' ? c.valeur : null])).toEqual([['fixe', ['tourbillons', rang]], ['saisieTexte', null]]);
-    const renomme = zonesDe(appel('compendium', { type: 'identifier', args: [['tourbillons', rang], 'maelstrom-ultime'] }))['compendium.atelier'];
-    expect(renomme.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/tourbillons/${rang}`)!.champs[1]).toMatchObject({ valeur: 'maelstrom-ultime' });
-    expect(erreurDe(appel('compendium', { type: 'identifier', args: [['tourbillons', 99], 'x'] })).categorie, 'un chemin qu’aucun formulaire ne fixe').toBe('validation');
+    const rang = datasetObject('seaPerils').detroits.findIndex((d) => d.id === 'faible');
+    const formulaire = atelier.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/detroits/${rang}`)!;
+    expect(formulaire.champs.map((c) => [c.type, c.type === 'fixe' ? c.valeur : null])).toEqual([['fixe', ['detroits', rang]], ['saisieTexte', null]]);
+    const renomme = zonesDe(appel('compendium', { type: 'identifier', args: [['detroits', rang], 'tres-faible'] }))['compendium.atelier'];
+    expect(renomme.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/detroits/${rang}`)!.champs[1]).toMatchObject({ valeur: 'tres-faible' });
+    expect(erreurDe(appel('compendium', { type: 'identifier', args: [['detroits', 99], 'x'] })).categorie, 'un chemin qu’aucun formulaire ne fixe').toBe('validation');
     appel('compendium', { compendium: { geste: 'abandonner' } });
     for (const g of [{ geste: 'famille', famille: categoryByKey('riverNavigation')!.group }, { geste: 'categorie', categorie: 'riverNavigation' }]) appel('compendium', { compendium: g });
     const fleuve = zonesDe(appel('compendium', { compendium: { geste: 'modifier' } }))['compendium.atelier'];

@@ -34,7 +34,7 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
 import type { AttaqueJetee, GesteRetenu, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
-import { SceneEntity, type EncounterDef, porteMasquee, structureIsDown } from './monde/scene';
+import { SceneEntity, type EncounterDef, porteEnJeu, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
@@ -688,7 +688,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
  *  `porte` seule ; les bâtiments, chacun par une de ses portes ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.267 */
 function decorsAPortee(s: Jeu & Partial<CatalogueDeLaPartie>, quoi: readonly string[]): string[] {
   const portes = quoi.includes('porte') ? portesDuMobile(s).map((p) => ({ id: 'edge' in p ? idDeLaStructure({ ...p.edge, z: p.z }) : p.id, tenue: !!p.verrous })) : [];
-  const batis = quoi.includes('batiment') ? (s.scene?.architecture ?? []).flatMap((b) => s.scene!.walls?.find((w) => w.door && batimentDeLArete(s.scene!, w) === b.id) ?? []).map((w) => ({ id: idDeLaStructure(w) })) : [];
+  const batis = quoi.includes('batiment') ? (s.scene?.architecture ?? []).flatMap((b) => s.scene!.walls?.find((w) => porteEnJeu(s.scene!, w) && batimentDeLArete(s.scene!, w) === b.id) ?? []).map((w) => ({ id: idDeLaStructure(w) })) : [];
   const decors = (s.scene?.entities ?? []).filter((e) => quoi.includes('objet') || (quoi.includes('porte') && aPorteeDe(s.scene, s.partyPos, e, catalogueDu(s))));
   return [...decors, ...batis, ...portes.filter((p) => p.tenue), ...portes.filter((p) => !p.tenue)].map((x) => x.id);
 }

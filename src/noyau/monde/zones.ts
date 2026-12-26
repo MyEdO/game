@@ -507,7 +507,7 @@ export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
 /** `scene` qui garde les zones du combat `zones` à sa fin, hors de celles que son document pose (`sceneZonesToBattle`). */
 export function sceneApresLeCombat(scene: Scene, battle: { zones?: BattleZone[]; combatants: readonly Combatant[] } | null, now: number): Scene {
   const zones = battle?.zones?.map((z) => {
-    const structure = z.structure && battle.combatants.find((c) => c.id === z.id);
+    const structure = z.structure && z.id !== undefined ? inBattleId(battle, z.id) : undefined;
     return z.structure && structure ? { ...z, structure: { ...z.structure, blessures: structure.wounds.current } } : z;
   });
   const authorees = new Set((scene.effectZones ?? []).map((z) => z.id));

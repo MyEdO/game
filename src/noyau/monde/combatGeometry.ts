@@ -118,7 +118,7 @@ type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
  *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.434 ; VDM 10 l.314, l.400 */
 function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
   const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
-  const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? battle.combatants.find((c) => c.id === byId)?.pos : undefined;
+  const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? inBattleId(battle, byId)?.pos : undefined;
   if (!scene || !centre || !laisse || !mover?.pos) return zones;
   const echelle = echelleDe(scene), rayon = Math.max(casesDansLaPortee(laisse.metres, echelle), distanceEntre(echelle, mover.pos, centre));
   return [...zones, { label: '', duration: { scale: 'permanent' }, barriere: { deuxSens: true }, tiles: scene.layers.flatMap((l) => discTiles(centre, rayon, l.z, echelle)) }];

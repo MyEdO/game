@@ -111,7 +111,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
   if (c.dead) return;
   basculerHorsDeCombat(c, auteur, () => { c.dead = true; }, cat);
   delete c.mortEnSuspens;
-  c.deces = cause;
+  c.deces = structuredClone(cause);
   const entite = entiteDeLaCause(cause);
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
 }
