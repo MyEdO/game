@@ -47,18 +47,21 @@ dépôt : `npm install --prefix <dossier temporaire> typescript@6`, puis `TYPESC
 | `memes-declarations.mjs` | Lots 2 et 3, **la preuve** : mêmes déclarations, mêmes commentaires, même ordre, mêmes imports |
 | `charger.mjs` | Lots 2 et 3, **la preuve du chargement** : chaque module seul, dans un processus neuf |
 
-## Préalable, avant chaque lot
+## Préalable
 
-- Les PR qui touchent le fichier du lot sont fusionnées, ou mises de côté avec l'accord de Gégé. Le 26 décembre, les trois
+- **Une seule PR pour les trois lots** : Gégé, 2026-12-26, « evite de multiplier les pr par contre ». Une branche
+  (`chantier/7919-decoupage`, ouverte sur la tête de `main`), un lot après l'autre, chacun dans ses commits, qui citent son
+  ticket.
+- Les PR qui touchent l'un des trois fichiers sont fusionnées, ou mises de côté avec l'accord de Gégé. Le 26 décembre, les trois
   fichiers étaient touchés par 7646, 7809, 7821, 7886, 7889, 7890, 7906, 7910, 7912, 7914 et 7916 ; refaire ce relevé au départ.
-- Les autres comptes savent qu'on n'ouvre plus de PR sur ce fichier jusqu'à la fusion du lot.
-- Un seul lot en vol à la fois, chacun sur la tête de `main` après la fusion du précédent. Une PR par lot.
+- Les autres comptes savent qu'on n'ouvre plus de PR sur ces trois fichiers jusqu'à la fusion.
+- Le lot suivant part quand Claude a relu les commits et les preuves du précédent sur la branche.
 
 ## Méthode des lots 2 et 3
 
 `B` est le sha de base, `D` le dossier `scripts/ops/sondes/decoupage-2026-12-26`, `O` le fichier d'origine, `V` le dossier d'arrivée (barre finale comprise).
 
-1. Ouvrir le chantier du ticket (`npm run ops:chantier -- <N>`), noter `B`.
+1. Noter `B`, la tête de la branche avant le lot.
 2. Si `O` a changé depuis `0212349df` : recaler dans une copie de `D/<fichier>.themes.txt` la ligne de début de chaque thème sur
    sa première déclaration, puis `node D/proposer-decoupage.mjs O <thèmes> <decoupage.json>`.
 3. `TYPESCRIPT=… node D/deplacer.mjs O V <decoupage.json>`.
@@ -73,9 +76,11 @@ dépôt : `npm install --prefix <dossier temporaire> typescript@6`, puis `TYPESC
    commit, avec les sorties de l'étape 5 obtenues avant les corrections.
 7. `npm run typecheck`, `npm run lint`, `npm run docs:check`, `npm run test:perimetre`, puis la suite complète par la CI.
    `git diff --diff-filter=D --name-only B` : `O` seul.
-8. PR en brouillon ; quand la CI de branche est verte, la marquer prête, sans la mettre dans la file.
+8. La PR reste en brouillon jusqu'au bout du lot 3 ; CI de branche verte et trois lots relus, la marquer prête, sans la
+   mettre dans la file.
 
-**Si `main` change `O` pendant le lot** : jeter le premier commit et relancer le script, jamais une fusion à la main.
+**Si `main` change `O` pendant le lot** : jeter les commits du lot, et ceux des lots suivants, puis relancer les scripts, jamais
+une fusion à la main.
 Aucune réexportation, aucun fichier de compatibilité (`murs/reexportation`).
 
 **Un test qui LIT le texte de l'ancien fichier doit lire tous les modules d'arrivée.** Pointé sur un seul, ou sur rien, il passe
@@ -181,5 +186,5 @@ Pourquoi ces interdits : #2989 a relevé un lot Codex qui avait retiré un test 
 ## Partage du travail
 
 - **Codex** : l'exécution des trois lots.
-- **Claude** : ce plan et ses scripts, la relecture de chaque PR (preuves rejouées, listes blanches et tests relus un par un).
+- **Claude** : ce plan et ses scripts, la relecture de chaque lot (preuves rejouées, listes blanches et tests relus un par un).
 - **Gégé** : l'accalmie sur les autres comptes, et la décision du lot 4.

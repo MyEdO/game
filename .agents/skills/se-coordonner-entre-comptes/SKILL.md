@@ -7,7 +7,7 @@ description: À utiliser avant de prendre un ticket ou un lot, à chaque reprise
 # Se coordonner entre comptes
 
 Des Claude travaillent sur ce dépôt depuis des comptes et des fils qui ne se voient que par GitHub (#4068). Les
-gestes GitHub passent par les outils GitHub de la surface en cloud, par `gh` sur le poste.
+gestes GitHub passent par `gh api`, en cloud comme sur le poste.
 
 ## Ce qui compte
 
@@ -28,11 +28,8 @@ Un lot est un ticket ; le lot d'une épique que plusieurs fils se partagent a so
 Le lot est au fil que nomme le champ `Tenu par` du ticket tant que son champ `Statut` vaut `En cours`. Un ticket
 ouvert sans ces champs est libre, sauf PR ouverte sur une branche `chantier/<N>…`, dont le fil le tient.
 
-- **Voir ce qui est tenu** : les tickets ouverts filtrés par `Statut` = `En cours`, lus avec leurs champs. En
-  cloud : `list_issues` (`state: OPEN`, `field_filters: [{ field_name: 'Statut', value: 'En cours' }]`,
-  `fields: ['number', 'title', 'field_values']`) ; un ticket seul : `issue_read` `get`, clé `field_values`, après
-  le corps. Les champs s'écrivent par `issue_write` `issue_fields` : `field_option_name` pour `Statut`, `value`
-  pour `Tenu par`, `delete: true` pour vider.
+- **Voir ce qui est tenu** : les tickets ouverts filtrés par `Statut` = `En cours`, lus avec leurs champs
+  (« Lire et écrire les champs », plus bas).
 - **Libre** : avant d'explorer, mets `Statut` à `En cours` et `Tenu par` à ta signature suivie de ta branche,
   puis relis le ticket. Si `Tenu par` nomme un autre fil, il l'a pris après toi : le lot est à lui. Ta branche
   se nomme `chantier/<N>…` : c'est par ce nom que les autres fils et le facteur trouvent ta PR.
@@ -52,7 +49,7 @@ ouvert sans ces champs est libre, sauf PR ouverte sur une branche `chantier/<N>�
 
 Dès que ta branche a une PR, abonne-toi à son activité : c'est sur elle qu'on t'écrit.
 
-### Sur le poste avec `gh`
+### Lire et écrire les champs
 
 Dans le clone de `MyEdO/game`, renseigne `n` avec le numéro du ticket. Lis les valeurs du ticket, puis utilise
 le listing paginé pour voir les tickets ouverts dont le statut est `En cours`.

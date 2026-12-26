@@ -5,10 +5,9 @@ description: À utiliser pour écrire/modifier du code (même « petit »), disp
 
 # Orchestrer des agents
 
-**Je ne code pas, même un guard d'une ligne** : un agent sous spec précise, au modèle explicite au
-dispatch (`user-passage-fable-derives-opus`).
-Moi = décomposer, spécifier, vérifier, intégrer ; seul code de ma main : l'intégration triviale et les
-gates.
+**Un petit changement se code en direct** : il tient en une phrase, son approche est connue, son périmètre
+limité (`aborder-un-sujet` § 2). Tout autre code va à un agent sous spec précise, au modèle explicite au
+dispatch (`user-passage-fable-derives-opus`) ; moi = décomposer, spécifier, vérifier, intégrer.
 
 ## Index
 
@@ -76,7 +75,7 @@ attaqué par un juge AVANT le premier codeur ; deux passes sur la même classe =
   arbitrage UI ancien est un CONTEXTE, jamais un veto (#1829) ; un arbitrage de règle
   de jeu ne périme pas.
 - **Avant de prescrire le traitement d'une CLASSE** (texte joueur, références, surfaces, formes de
-  données) ou d'ouvrir un ticket : `gh search issues "<mots>" -R MyEdO/game`, les épiques du domaine, et
+  données) ou d'ouvrir un ticket : `gh api -X GET search/issues -f q='repo:MyEdO/game <mots>'`, les épiques du domaine, et
   pour une décision d'interface les messages `user` des transcripts ; citer l'arbitrage trouvé avec sa date.
 - **Lot de classe** : avant tout code, la classe s'inventorie par script (`git grep`, parcours de
   schéma) et l'inventaire, commande et sortie, se joint aux briefs du codeur ET du juge
