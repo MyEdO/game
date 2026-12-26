@@ -1141,8 +1141,10 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // comprises, se joue à sa fermeture, comme la suite d'un commit qui rend la main. #5640
   if (done && gesteOuvert(get())) { confierLaSuite(set, [{ verbe: 'denouerLaSequence', done }]); return; }
   // Une cascade de NUIT/voyage (faim, exposition, maladie) a pu anéantir tout le groupe : défaite AVANT
-  // de reprendre la route — no-op en combat (`combatEndBoundary` gère la défaite via `battle`).
-  if (done && checkPartyWiped(get, set)) return;
+  // de reprendre la route — no-op en combat (`combatEndBoundary` gère la défaite via `battle`). Sous une défaite DÉJÀ
+  // constatée, la séquence parquée depuis va au bout, comme son pilote (`piloteImmediat`).
+  const dejaAneanti = get().partyWiped;
+  if (done && checkPartyWiped(get, set)) { if (dejaAneanti) reprendreLaPile(get, set); return; }
   // `handled` : un dénouement a été joué (le filet `checkBattleOver` de fin ne se déclenche que pour
   // une clôture NON routée). Deux étages, dans l'ordre historique de la chaîne :
   //  (1) le dénouement de `purpose` — exclusif PAR CONSTRUCTION (une séquence porte UN `purpose`) ;

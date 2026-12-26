@@ -77,11 +77,12 @@ function duel(preparer: (e: Combatant) => void, { cases = 3 } = {}): { H: Combat
   return { H, E };
 }
 
-/** Joue le tour de `E` par le pilote, fenêtres comprises ; rend ses usages d'objet, l'objet de son incantation, et s'il
- *  s'est déplacé. */
+/** Joue le tour de `E` par le pilote, fenêtres comprises ; rend ses usages d'objet, l'objet de son incantation, l'auteur
+ *  de la frappe à défendre, et s'il s'est déplacé. */
 function tour({ H, E }: { H: Combatant; E: Combatant }) {
   const usages: string[] = [];
   const supports: (string | undefined)[] = [];
+  let frappe: string | undefined;
   const { utiliserLObjet } = g();
   const depart = { ...E.pos! };
   banc.setState({ utiliserLObjet: (uid, usage) => { usages.push(uid); utiliserLObjet(uid, usage); } });
@@ -91,10 +92,11 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
   try {
     jouerLeTourDeLIA(banc, H.id, E.id);
     // Le dé d'un usage (`operationsDe`) se joue, puis le tour reprend.
-    if (usages.length && g().pendingCascade) {
+    if (usages.length && g().pendingCascade && !g().pendingDefense) {
       draineCascade(g);
       banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
     }
+    frappe = g().pendingDefense?.attackerId;
     if (g().pendingCast) {
       if (!g().pendingCast!.result) g().jetLancer('incantation');
       g().jetValider('incantation');
@@ -102,7 +104,7 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
     draineCascade(g);
   } finally { fin(); banc.setState({ utiliserLObjet }); }
   const { x, y } = reluDans(g, E).pos!;
-  return { usages, supports, bouge: x !== depart.x || y !== depart.y };
+  return { usages, supports, frappe, bouge: x !== depart.x || y !== depart.y };
 }
 const objetDe = (E: Combatant, uid: string) => reluDans(g, E).items?.find((i) => i.uid === uid);
 
@@ -112,9 +114,8 @@ describe('le consommable qui sert', () => {
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
     const d = buveur(POTION, 5);
     const avant = d.E.wounds.current;
-    expect(tour(d).usages).toEqual([POTION]);
+    expect(tour(d), 'il boit, puis frappe encore').toMatchObject({ usages: [POTION], frappe: d.E.id });
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);
-    expect(g().pendingDefense?.attackerId, 'il frappe encore').toBe(d.E.id);
   });
   it('indemne, il s’abstient', () => {
     const d = buveur(POTION, 0);
@@ -164,7 +165,7 @@ describe('le Sort lu sur un objet', () => {
   });
   it.each([['le Talent', { lit: false }], ['la Langue', { magick: false }]])('sans %s qu’il exige, il s’abstient (l.420)', (_, manque) => {
     const d = lecteur(manque);
-    expect(tour(d), 'il approche au lieu de lire').toEqual({ usages: [], supports: [], bouge: true });
+    expect(tour(d), 'il approche au lieu de lire').toMatchObject({ usages: [], supports: [], bouge: true });
     expect(objetDe(d.E, PARCHEMIN)).toBeDefined();
   });
   it('à qui reçoit la Corruption, celle que coûte la lecture se compte (l.418)', () => {
@@ -181,7 +182,7 @@ describe('le Sort lu sur un objet', () => {
     expect(tour(d).supports).toEqual([ANNEAU]);
     expect(objetDe(d.E, ANNEAU)?.usagesDePouvoir).toBeDefined();
     d.H.wounds.current = d.H.wounds.max;
-    expect(tour(d), 'il approche au lieu de le relancer').toEqual({ usages: [], supports: [], bouge: true });
+    expect(tour(d), 'il approche au lieu de le relancer').toMatchObject({ usages: [], supports: [], bouge: true });
   });
   it('un tireur garde son arme face à un parchemin moins fort', () => {
     const d = lecteur({ sort: ETINCELLE });

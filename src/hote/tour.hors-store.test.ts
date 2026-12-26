@@ -677,9 +677,9 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
   };
   /** La première rencontre du monde du tour, ouverte sous les scénarios `scenarios` : `voir` lit sa partie dérivée ;
    *  `revenu`, le monde une fois la partie dérivée fermée. */
-  const ouverte = (scenarios: ReglageDuTour['scenarios'], voir: (derivee: PartieOuverte) => void, revenu: (scene: string) => void = () => {}) => {
+  const ouverte = (scenarios: ReglageDuTour['scenarios'], voir: (derivee: PartieOuverte) => void, revenu: (scene: string) => void = () => {}, graine = ENTREES.graine) => {
     const jeu: JeuOuvert<Livre> = { ...JEU, reglageDuTour: { ...REGLAGE, ...(scenarios ? { scenarios } : {}) } };
-    const { o } = partieDuTour(ENTREES.graine, jeu);
+    const { o } = partieDuTour(graine, jeu);
     try {
       jouerLeTourDeCampagne(o, jeu);
       resoudreAuSiege(o);
@@ -708,7 +708,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
     }, (id) => {
       const auteur = sceneAuteurDuRegistre(id)!;
       expect([auteur.startMessage, auteur.encounters[0].victoryCondition], 'la scène de l’auteur').toEqual([undefined, undefined]);
-    });
+    }, 2); // la première graine, mesurée de 1 à 8, où l'attaquant atteint son but
   });
 
   it('la réserve de l’attaque surprise reste hors du plateau au Round 1, entre au Round 2, et le camp du groupe s’y dit', () => {

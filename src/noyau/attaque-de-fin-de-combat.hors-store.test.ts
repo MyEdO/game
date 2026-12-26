@@ -45,11 +45,11 @@ function boire(id: string): Combatant[] {
   banc.setState({ battle: { ...g().battle!, combatants: [...H.map((h) => reluDans(g, h)), E[0]] } });
   return H;
 }
-/** Ferme la rencontre, le Test de Calme à `calme`. */
+/** Ferme la rencontre, le premier Test joué à `calme`, l'attaque et ses dés suivants à 5. */
 function fermer(calme: number): void {
   imposerLesD100(calme, 5);
   checkBattleOver(banc.getState, banc.setState);
-  for (let i = 0; i < 4 && !g().pendingDefense && g().pendingCascade?.participants[0].kind === 'testDeclenche'; i++) avanceEtapeCascade(banc.getState);
+  for (let i = 0; i < 4 && !g().pendingDefense && (g().pendingAttack || g().pendingCascade?.participants[0].kind === 'testDeclenche'); i++) avanceEtapeCascade(banc.getState);
   vi.restoreAllMocks();
   for (let i = 0; i < 5 && g().pendingDefense; i++) lesDesA(5, 95, () => { g().jetLancer('defense'); g().jetValider('defense'); });
 }
