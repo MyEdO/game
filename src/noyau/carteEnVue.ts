@@ -12,7 +12,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { t } from '../i18n';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -47,7 +47,7 @@ import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer,
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { sePrepare } from './previsionsDeTrajet';
-import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
+import { gesteDeGuetter, gesteDeMarcher, gesteDePister } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
@@ -62,6 +62,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
+import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
 import { effectifEnVue, montreSesMembres, regardDe } from './vueDesBandes';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
@@ -82,14 +83,14 @@ export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: Rai
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
-/** Le guet d'une route sous un tour de campagne : le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se donne pas
+/** Un ordre offert sous un tour de campagne, guetter une route ou pister une bande : le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se donne pas
  *  maintenant (`refus`), l'ordre déjà reçu (`donne`). DSLF 099 l.7 ; MyEdO/game#7467 */
-export interface GuetDuTrajet { geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
+export interface OffreDOrdre { geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
  *  longueur (`distanceDeRoute`), si l'on y dort à l'auberge (`auberges`), chacun de ses modes, et le guet de sa route
  *  (`guet`, `null` : elle ne se guette pas). */
-export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; auberges: boolean; modes: ModeDuTrajet[]; guet: GuetDuTrajet | null }
+export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; auberges: boolean; modes: ModeDuTrajet[]; guet: OffreDOrdre | null }
 
 /** Le rang du cartouche d'un nom : celui d'une ville, ou celui, plus riche, d'une capitale. */
 type RangDuCartouche = 'ville' | 'capitale';
@@ -186,13 +187,14 @@ export function couperLeTrajet(plan: Pick<PlanDeLaCarte, 'routes'> & { lieux: re
   return couperLaTrace(trace ?? [bout(de), bout(vers)], part, plan.cadre.w, plan.cadre.h);
 }
 
-/** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
-export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
+/** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière) ; `rang` : chef ou lieutenant de sa bande
+ *  (`rangsDeLaBande`), absent sans rang. */
+export interface MembreDuPlan { id: string; nom: string; carriere: string | null; rang?: RangDuMembre }
 
 /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, l'id de
  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
- *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`. MyEdO/game#7875 */
+ *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe` ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
@@ -201,6 +203,7 @@ export interface CompagnieDuPlan {
   effectif: number;
   ou: { lieu: string } | { marche: MarcheDuPlan };
   vueLe?: number;
+  piste?: OffreDOrdre;
 }
 
 /** Chaque compagnie de la partie qui se tient sur le plan `plan` (`planDuCadre`), à son lieu du plan (`auPlan` : celui
@@ -214,28 +217,33 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   const cat = catalogueDu(s);
   const voilee = s.reglageDuTour?.vue ? compagnieParId(s, s.compagnieDuGroupe) : undefined;
   const regard = voilee && regardDe(s, voilee);
+  const piste = (c: Compagnie): Pick<CompagnieDuPlan, 'piste'> => {
+    const offre = gesteDePister(s, s.compagnieDuGroupe, c);
+    return offre ? { piste: offre } : {};
+  };
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
     const entree = entreeDe('factions', c.faction, cat);
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }), ...(entree?.couleur && { couleur: entree.couleur }) } : null;
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ou: { lieu }, vueLe: vu.souvenir!.minute }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);
-    const membres = montree ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null })) : [];
+    const rangs = rangsDeLaBande(s, c.id);
+    const membres = montree ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null, ...(rangs(h.id) && { rang: rangs(h.id) }) })) : [];
     const effectif = montree ? membres.length : effectifEnVue(s, voilee, c);
     const t = s.tourDeCampagne?.trajets[c.id];
     const [de, vers] = t ? [auPlan(t.depuis.lieu, t.route), auPlan(t.vers.lieu, t.route)] : [];
     const poseAuBord = (n: string) => !carte.places.some((x) => x.id === n);
     if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route) || (!poseAuBord(de) && !poseAuBord(vers)))) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
-      return [{ id: c.id, nom: c.label, faction, membres, effectif, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } } }];
+      return [{ id: c.id, nom: c.label, faction, membres, effectif, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } }, ...piste(c) }];
     }
     const position = c.id === s.compagnieDuGroupe ? lieuDuGroupe(s)?.id : c.position?.lieu;
     const lieu = position && auPlan(position);
-    return lieu ? [{ id: c.id, nom: c.label, faction, membres, effectif, ou: { lieu } }] : [];
+    return lieu ? [{ id: c.id, nom: c.label, faction, membres, effectif, ou: { lieu }, ...piste(c) }] : [];
   });
 }
 

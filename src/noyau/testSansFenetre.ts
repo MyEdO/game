@@ -73,7 +73,11 @@ export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, diffi
 /** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
  *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
 export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
-  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
+  return issueDeTest(jetEnSecret(jet, cible, cat), { requis }, cat).reussi;
 }
+/** Le dé d'un Test tiré à l'insu des joueurs (`tirerEnSecret`), pour qui l'oppose. */
+export const jetEnSecret = (jet: JetDeTest, cible: Cible, cat: Catalogue): TestResult => jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+/** Le jet `actif` l'emporte-t-il sur le jet `passif`, à l'insu des joueurs ; sous le départage du catalogue `cat`. LDB 12 l.160 ; CRB 024 l.81-83 */
+export const opposerEnSecret = (actif: TestResult, passif: TestResult, cat: Catalogue): boolean => resolveOpposed(actif, passif, getTestPolicy(cat)).winner === 'attaquant';
 /** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
 export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);

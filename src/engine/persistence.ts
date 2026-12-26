@@ -149,7 +149,7 @@ export const REPORT_DE_COMBATTANT = {
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
-  progression: PERSISTE, casesDeCarriere: PERSISTE,
+  progression: PERSISTE, casesDeCarriere: PERSISTE, batailles: PERSISTE, suitSonPlan: PERSISTE,
   pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219

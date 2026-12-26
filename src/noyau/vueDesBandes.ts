@@ -101,11 +101,15 @@ export const bandesDuFait = (fait: FaitDuTour): IdDeCompagnie[] =>
   CHAMPS_DE_BANDE.flatMap((champ) => [(fait as Partial<Record<string, unknown>>)[champ]].flat(3))
     .flatMap((x) => (typeof x === 'object' && x !== null && 'id' in x ? [String(x.id)] : []));
 
+/** Les faits du tour qu'une bande garde pour elle, dite ou non en vue : elle seule les apprend. */
+const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['piste', 'plans-suivis']);
+
 /** Le fait `fait` se passe-t-il hors de la vue de la compagnie `id` : il ne nomme que des bandes de la partie qu'elle ne voit pas
- *  (`regardDe`), la garde d'un lieu à part. PUR. */
+ *  (`regardDe`), la garde d'un lieu à part, ou il est le secret d'une autre (`FAITS_SECRETS`). PUR. */
 export function horsDeSaVue(s: Jeu, id: IdDeCompagnie, fait: FaitDuTour): boolean {
   const c = s.reglageDuTour?.vue && compagnieParId(s, id);
   if (!c) return false;
+  if (FAITS_SECRETS.has(fait.genre)) return !bandesDuFait(fait).some((x) => memesYeux(s, c).some((y) => y.id === x));
   const regard = regardDe(s, c);
   const bandes = bandesDuFait(fait).flatMap((x) => compagnieParId(s, x) ?? []).filter((x) => !x.garde);
   return bandes.length > 0 && !bandes.some((x) => regard(x).vue);

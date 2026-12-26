@@ -20,6 +20,7 @@ import {
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
+import { REGLAGE_DU_TOUR } from '../contenu';
 import { brouillonLeve, leverLeMembre, ouvrir } from '../partie';
 
 /** Les PX crédités au héros bâti, donnée de la sonde. */
@@ -108,10 +109,11 @@ describe('les espèces du livre Peuples du bestiaire', () => {
         expect(races === undefined || races.some((r) => r === race), `${carriere} fermée à la race ${race}`).toBe(true);
         expect(carriereSousLEdition(carriere, cat), `${carriere} sans carrière sous l’édition de la partie`).toBeDefined();
       }
-      for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
-      const [chef, ...hommesDeMain] = o.partie.etat().party;
+      for (let i = 0; i < 12 && o.partie.etat().party.length < 3 + REGLAGE_DU_TOUR.lieutenants!.fondation; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
+      const [chef, ...suivants] = o.partie.etat().party;
+      const hommesDeMain = suivants.slice(REGLAGE_DU_TOUR.lieutenants!.fondation);
       expect(hommesDeMain.length, 'la bande n’a levé aucun homme de main').toBeGreaterThan(0);
-      for (const membre of [chef!, ...hommesDeMain]) {
+      for (const membre of [chef!, ...suivants]) {
         expect(membre.species).toBe(espece);
         expect(colonneDe(espece)).toContain(membre.career);
       }

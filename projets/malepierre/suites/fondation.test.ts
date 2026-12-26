@@ -114,7 +114,9 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
     const membres = vivants(membresDeLaCompagnieDuGroupe(etat()));
     expect(membres).toHaveLength(max - partis);
-    expect(new Set(membres.slice(1).map((h) => h.patron)), 'chacun lié au chef').toEqual(new Set([membres[0]!.id]));
+    const { lieutenants } = compagnieParId(etat(), etat().compagnieDuGroupe)!;
+    expect(lieutenants, 'deux lieutenants à la fondation').toHaveLength(2);
+    expect(new Set(membres.slice(1).map((h) => h.patron ?? (lieutenants!.includes(h.id) ? 'lieutenant' : undefined))), 'chaque autre lié au chef').toEqual(new Set(['lieutenant', membres[0]!.id]));
     const [titre] = zonesDeLaPartie(etat(), null, [])['groupe.titre'];
     expect(titre!.elements.find((e) => e.id === 'places')).toMatchObject({ courant: max - partis, max });
     expect(joueur.refusDuDepart()).toBeNull();
@@ -144,8 +146,8 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [premier!.id] });
     expect([etat().party, prets(joueur).length]).toEqual([[], 3]);
     chef();
-    jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
-    const [second, recrue] = etat().party;
+    for (let i = 0; i < 3; i++) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
+    const [second, , , recrue] = etat().party;
     expect([second!.patron, recrue!.patron, !!recrue!.gages]).toEqual([undefined, second!.id, true]);
   });
 });

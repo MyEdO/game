@@ -1,6 +1,8 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne : son groupe qui se fonde, puis son tour. */
 import {
+  chefDeBande,
   coeurDeLaPartie,
+  rangsDeLaBande,
   compagnieParId,
   creationDuSiege,
   effectifDeLaCompagnie,
@@ -129,10 +131,12 @@ export function groupeALaTable(o: PartieDeLHote) {
   return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
-/** Lie au chef de la compagnie `compagnie` de `o`, son premier membre vivant sans patron, chacun de ses autres membres
- *  vivants sans patron (`affecterAuPatron`) ; rend ce que chaque lien joue. MyEdO/game#5201 § 1 */
+/** Lie au chef de la compagnie `compagnie` de `o` (`chefDeBande`) chacun de ses autres membres
+ *  vivants sans patron, hors ses lieutenants (`affecterAuPatron`) ; rend ce que chaque lien joue. MyEdO/game#5201 § 1 */
 export function lierAuChef(o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe'], panneau: PanneauDeLHote): CoupJoue[] {
-  const [chef, ...suivants] = effectifDeLaCompagnie(o.partie.etat(), compagnie).filter((h) => h.patron === undefined && !h.dead);
+  const s = o.partie.etat();
+  const chef = chefDeBande(s, compagnie);
+  const suivants = effectifDeLaCompagnie(s, compagnie).filter((h) => h.patron === undefined && !h.dead && h.id !== chef?.id && rangsDeLaBande(s, compagnie)(h.id) === undefined);
   return chef ? suivants.map((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), panneau)) : [];
 }
 

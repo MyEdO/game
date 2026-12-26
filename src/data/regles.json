@@ -12224,6 +12224,64 @@
     ]
   },
   {
+    "id": "suivre-une-bande",
+    "type": "regles",
+    "label": "Suivre une bande",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "track-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce4fccb85f0832ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.66"
+    },
+    "maison": "Au tour de campagne d’un jeu qui le demande, une bande suit une proie qu’elle voit, ou dont elle foule le dernier lieu connu, là où celle-ci va cette semaine, et y arrive après elle. Le meilleur pisteur jette ; la proie ne s’y oppose, par son membre le moins discret, que si elle voyait la bande au départ. Piste perdue, la bande reste où elle est (MyEdO/game#7875).",
+    "tests": [
+      {
+        "id": "pister",
+        "label": "Suivre la piste",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.66"
+        },
+        "test": {
+          "skill": {
+            "id": "pistage"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "se-cacher",
+        "label": "Effacer sa piste",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.66"
+        },
+        "maison": "Le livre oppose la Discrétion (Rurale) ; la spécialité est celle des rues dans un jeu de ville. Valeur d’adaptation MyEdO/game#7875.",
+        "test": {
+          "skill": {
+            "id": "discretion"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "detroussement",
     "type": "regles",
     "label": "Détroussement",

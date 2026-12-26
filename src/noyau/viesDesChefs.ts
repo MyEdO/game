@@ -19,6 +19,7 @@ import { nomDe } from '../engine/nom';
 import { avecLAvis, avecLeFait, estimeAFaire, loyauteDuChef, vieComptee, type VieDeChef } from '../engine/vieDeChef';
 import { battleRng } from './battleRng';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie } from './compagnies';
+import { meneurParmi } from './lieutenants';
 import { chefDuPoste, factionDuTenant, nommerLeChef } from './garde';
 import { deSansFenetre } from './testSansFenetre';
 import { designeLeLieu, placeById } from './worldMap';
@@ -33,12 +34,13 @@ export type RefDeChef = ChefDuLieu | { readonly compagnie: IdDeCompagnie };
 /** La règle de la loyauté des chefs est-elle en jeu. PUR. */
 export const chefsLoyaux = (s: Partial<CatalogueDeLaPartie>): boolean => regle('loyaute-des-chefs', catalogueDu(s));
 
-/** Le chef de la compagnie `c`, son premier membre vivant ; `undefined` : un joueur la mène, ou elle n'a pas de vie à elle : sans faction, garde d'un lieu,
+/** Le chef de la compagnie `c`, son premier membre vivant, celui qui mène ses lieutenants s'il en a (`meneurParmi`) ; `undefined` : un joueur la mène, ou elle n'a pas de vie à elle : sans faction, garde d'un lieu,
  *  cachée, équipe d'un héros, expédition, réponse à un grief. PUR. */
 export function chefDeLaCompagnie(c: Compagnie): Combatant | undefined {
   const { pilotage } = c;
   if (!pilotage || c.faction === undefined || c.garde || c.cachee || pilotage.equipe || pilotage.expedition || pilotage.grief) return undefined;
-  return c.reserve.find((m) => !m.heros.dead)?.heros;
+  const membres = c.reserve.map((m) => m.heros);
+  return (c.lieutenants && meneurParmi(membres, c.lieutenants)) ?? membres.find((h) => !h.dead);
 }
 
 /** Le chef `ref` tel que la partie le connaît : son nom, sa vie, absente tant qu'elle n'est pas tirée ; `undefined` : nul ne tient ce poste, ou un héros. PUR. */
