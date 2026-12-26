@@ -10,3 +10,5 @@ export const VARIABLE_PARTIE: 'WFRP_TEST_PARTIE';
 export function environnementDe(code: string, defaut?: string): string;
 /** Groupement stable par environnement — documenté dans `partition.mjs` (#3412). */
 export function grouperParEnvironnement<T>(elements: readonly T[], environnementDe: (element: T) => string): T[];
+/** Les fichiers de la tête de la suite d'abord, du plus long au plus court — documenté dans `partition.mjs` (#5041). */
+export function lourdsDAbord<T>(elements: readonly T[], cheminDe: (element: T) => string, tete?: Readonly<Record<string, number>>): T[];
