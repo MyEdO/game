@@ -136,7 +136,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         default: { const jamais: never = c; return jamais; }
       }
     }
-    case 'piste': return e.piste.genre === 'oui-dire' ? ('site' in e.piste.sujet ? e.piste.sujet.site.nom : e.piste.sujet.objet.nom) : e.piste.genre === 'rumeur-dementie' ? e.piste.site.nom : e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
+    case 'piste': return e.piste.genre === 'oui-dire' ? ('site' in e.piste.sujet ? e.piste.sujet.site.nom : 'garnison' in e.piste.sujet ? e.piste.sujet.garnison.nom : e.piste.sujet.objet.nom) : e.piste.genre === 'rumeur-dementie' ? e.piste.site.nom : e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
   }
 }
 

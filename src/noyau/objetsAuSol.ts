@@ -6,7 +6,8 @@
  * scène comme toute entité changée en jeu (`SceneMutation.entitesChangees`) ; il s'offre à ramasser par `actionsDe`.
  */
 import { gacherLaVisee } from './visee';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { estIncessible } from '../engine/gages';
+import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -44,8 +45,8 @@ export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
  *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
- *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur ; une pièce que son mécanisme retient
- *  (`refusDOter`). */
+ *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur, ni l'équipement d'un franc-tireur le sien
+ *  (`estIncessible`) ; une pièce que son mécanisme retient (`refusDOter`). */
 export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'scene'> & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
@@ -58,15 +59,18 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
+  if (porteur.kind === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
   return refusDOter(objet, cat);
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
- *  n'est pas à l'actif ; une arme conjurée ; une pièce que son mécanisme retient (`refusDOter`). */
+ *  n'est pas à l'actif ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`) ; une pièce que son mécanisme
+ *  retient (`refusDOter`). */
 function refusDePoserEnCombat(actif: Combatant, uid: string, cat: Catalogue): RaisonDuRefus | null {
   const objet = (actif.items ?? []).find((i) => i.uid === uid);
   if (!objet) return { motif: 'poserHorsDuTour', qui: nomDe(actif) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
+  if (estIncessible(actif, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
   return refusDOter(objet, cat);
 }
 
@@ -82,8 +86,23 @@ export function deposerAuSol(get: Get, set: Set, lot: ItemInstance[], pos: Pt): 
 /** L'objet déséquipé et sorti de son contenant. */
 const libre = (objet: ItemInstance): ItemInstance => ({ ...objet, equipped: false, inside: undefined });
 
-/** Pose au sol l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) : ils quittent leur porteur (`patchDuTransfert`,
- *  armes re-dérivées), l'objet déséquipé et libre, et se déposent (`deposerAuSol`). Hors combat, à la case du groupe ; en
+/** Sort l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) des objets `objets` du porteur `porteurId`
+ *  (`patchDuTransfert`, armes re-dérivées), l'objet déséquipé et libre, et les dépose à la case `pos` (`deposerAuSol`).
+ *  Rend les faits du dépôt, sous `source`. */
+function deposerDuPorteur(get: Get, set: Set, porteurId: string, objets: readonly ItemInstance[], uid: string, pos: Pt, source?: SourceDuFait): EntreeDuJournal[] {
+  const [objet, ...contenu] = lotDeLObjet(objets, uid);
+  const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
+  const { patch, faits, lots: [quitte] } = patchDuTransfert(get(), [{ de: porteurId, lot }], get().catalogue, source);
+  set(patch);
+  deposerAuSol(get, set, quitte, pos);
+  return faits;
+}
+
+/** Le combattant `c` lâche à la case `pos` l'objet `uid` et le contenu de son contenant (`deposerDuPorteur`). */
+export const lacherDuPorteur = (get: Get, set: Set, c: Combatant, uid: string, pos: Pt): EntreeDuJournal[] =>
+  deposerDuPorteur(get, set, c.id, c.items ?? [], uid, pos);
+
+/** Pose au sol l'objet `uid` et le contenu de son contenant (`deposerDuPorteur`). Hors combat, à la case du groupe ; en
  *  combat, à celle de l'actif qui le porte, Action gratuite (`depot` de `actions.json`). */
 export function poserLObjet(get: Get, set: Set, uid: string): void {
   const s = get();
@@ -94,12 +113,8 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   if (refus) return void refuserGeste(get, set, refus);
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
-  const [objet, ...contenu] = lotDeLObjet(objetsDuPorteur(porteur), uid);
-  const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
   gacherLaVisee(s.battle, actif, 'autre', s.catalogue);
-  const { patch, faits, lots: [quitte] } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
-  set(patch);
-  deposerAuSol(get, set, quitte, actif?.pos ?? s.partyPos);
+  const faits = deposerDuPorteur(get, set, porteurId, objetsDuPorteur(porteur), uid, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });
   journaliser(get, set, faits, 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 

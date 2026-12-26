@@ -39,11 +39,11 @@ const ESTIME = 'estime-d-un-chef';
 /** Combien des derniers facteurs comptés un chef garde en mémoire. */
 const SOUVENIRS = 4;
 
-/** La jauge `id` telle que la porte `portees`, son score et son palier ; à sa base, la règle éteinte. */
+/** La jauge `id` telle que la porte `portees`, son score, son palier et la minute de son dernier compte ; à sa base, la règle éteinte. */
 function lue(id: string, portees: JaugesPortees | undefined, cat: Catalogue) {
   const jauge = jaugeDuCatalogue(id, cat);
-  const { score } = etatDeLaJauge(regle('loyaute-des-chefs', cat) ? portees : undefined, jauge);
-  return { jauge, score, palier: garanti(palierDeLaJauge(jauge, score), id, 'palier d’une jauge de chef') };
+  const { score, depuis } = etatDeLaJauge(regle('loyaute-des-chefs', cat) ? portees : undefined, jauge);
+  return { jauge, score, depuis, palier: garanti(palierDeLaJauge(jauge, score), id, 'palier d’une jauge de chef') };
 }
 
 /** Ce que le chef de vie `vie` doit à qui il sert. */

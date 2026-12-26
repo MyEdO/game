@@ -23,6 +23,14 @@
   --reik-rose:#c9785a; --reik-ombre:#3a2a52; --reik-voile:#2a1c44; --reik-reflet:#ffe2a0;
   --altdorf-toits:#1d1532; --altdorf-toits-clairs:#2c2146; --altdorf-rempart:#140f24; --altdorf-fenetre:#ffd98a;
   --altdorf-porte:#ffcf80;
+  --malepierre-sombre:#4fae2e; --malepierre-claire:#c4ff97; --ruine-etoile:#e9dcc0; --ruine-nuee:#0a0812;
+  --ruine-nuee-mauve:#7a6390; --ruine-brume:#8fd070; --ruine-lisere:#9be86a; --ruine-zenith:#0d0a16;
+  --ruine-nuit:#241b36; --ruine-mauve:#453a4c; --ruine-horizon:#6f7a4c; --ruine-bas:#16201a;
+  --malepierre-coeur:#d4ffa0; --malepierre:#7be04a; --ruine-queue:#d9ffc0; --ruine-rai:#b9ff86;
+  --ruine-sol:#2a3a28; --ruine-sol-ombre:#1a221a; --ruine-sol-nuit:#0a0d0a; --ruine-comete:#efffdf;
+  --ruine-loin:#38403d; --ruine-lueur-loin:#a5e87a; --ruine-milieu:#18231c; --ruine-lueur:#b4f584;
+  --ruine-eboulis:#141c16; --ruine-veine:#8df05a; --ruine-pres:#0c120e; --ruine-trou:#26382a;
+  --ruine-eboulis-pres:#0a0f0b;
 }
 .decor-d-ecran { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .decor-d-ecran > svg { display:block; width:100%; height:100%; }

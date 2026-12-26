@@ -21046,6 +21046,9 @@
      "id": "cote-piste-inconnue"
     },
     "site": {
+     "table": {
+      "id": "cite-temple"
+     },
      "repli": {
       "id": "colonie-de-lustrie"
      }

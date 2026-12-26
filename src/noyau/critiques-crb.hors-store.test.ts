@@ -309,7 +309,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   const id = cible.critiquesEnCours![0].id;
   retirerLEtat(cible, 'hemorragique', 1, cat);
   expect(cible.criticalWounds).toBe(1);
-  openCombatEndCascade(get, banc.setState);
+  openCombatEndCascade(get, banc.setState, 'victoire');
   expect(get().pendingCascade?.participants[0]?.meta?.opsDeCtx?.gele).toMatchObject({
     critiqueId: id, location: 'jambeG', origineDuCoup: 'critique',
   });

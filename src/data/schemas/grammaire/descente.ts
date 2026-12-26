@@ -202,13 +202,15 @@ function brancheAdmet(option: unknown, discriminant: string, v: unknown): boolea
  * union DISCRIMINÉE ne garde que les branches dont le discriminant admet celui de `valeur` — un
  * discriminant ABSENT d'un objet y vaut `undefined` quand une branche l'admet (`$ZodDiscriminatedUnion` de `zod/v4/core`) —,
  * TOUTES sans valeur lisible : la co-descente ne valide pas (zod ne se replie pas). Une union simple garde toutes ses branches, sauf celles que sa métadonnée `retientBrancheDeLUnion` écarte.
- * Sans `valeur`, la fermeture est celle du schéma seul, retenue par nœud quand elle part d'un seul (`FERMETURES`).
+ * Sans `valeur`, la fermeture est celle du schéma seul, retenue par nœud quand elle part d'un seul (`FERMETURES`) ; elle
+ * vaut pour toute valeur quand elle ne traverse aucune union ni enfant déclaré (`INDEPENDANTES`).
  */
 export function ouverts(noeuds: readonly unknown[], valeur?: unknown): readonly unknown[] {
-  const seul = valeur === undefined && noeuds.length === 1 && estConteneur(noeuds[0]) ? noeuds[0] : undefined;
-  const retenue = seul && FERMETURES.get(seul);
+  const seul = noeuds.length === 1 && estConteneur(noeuds[0]) ? noeuds[0] : undefined;
+  const retenue = seul && (valeur === undefined || INDEPENDANTES.has(seul)) ? FERMETURES.get(seul) : undefined;
   if (retenue) return retenue;
   let complete = true;
+  let independante = true;
   const vus = new Set<unknown>();
   const file = [...noeuds];
   for (let i = 0; i < file.length; i++) {
@@ -220,6 +222,7 @@ export function ouverts(noeuds: readonly unknown[], valeur?: unknown): readonly 
     const declares = declarationDEnfants(n);
     const enfants = enfantsAvec(n, declares?.sansChargesNommees);
     if (def?.type === 'lazy' && !enfants.some((e) => e.segment === '')) complete = false;
+    if (def?.type === 'union' || declares) independante = false;
     const retient = def?.type === 'union' && valeur !== undefined ? (n as Noeud).meta?.()?.retientBrancheDeLUnion : undefined;
     if (declares) file.push(...(valeur === undefined ? declares.enfants.map(e => e.noeud) : declares.choisir(valeur)));
     const lu = discriminant !== undefined && estConteneur(valeur) ? valeur[discriminant] : undefined;
@@ -235,28 +238,40 @@ export function ouverts(noeuds: readonly unknown[], valeur?: unknown): readonly 
     }
   }
   const fermeture = [...vus];
-  if (seul && complete) FERMETURES.set(seul, fermeture);
+  if (seul && complete && (valeur === undefined || independante)) {
+    FERMETURES.set(seul, fermeture);
+    if (independante) INDEPENDANTES.add(seul);
+  }
   return fermeture;
 }
 
 /** La fermeture sans valeur de chaque nœud (`ouverts`) : un schéma construit ne change plus. Celle d'un `lazy` dont le
  *  getter lève encore (`enfantsAvec`) n'est pas retenue. */
 const FERMETURES = new WeakMap<object, readonly unknown[]>();
+/** Les nœuds dont la fermeture retenue ne dépend pas de la valeur (`ouverts`). */
+const INDEPENDANTES = new WeakSet<object>();
+
+/** Les nœuds de chaque clé du `shape` d'un objet déjà lue (`pasDeDonnee`), par liste de ses enfants (`enfantsAvec`). */
+const PAS_DU_SHAPE = new WeakMap<readonly EnfantZod[], Map<string, readonly unknown[]>>();
 
 /** Les nœuds de l'enfant de donnée `cle` de `noeuds` : une clé de propriété passe par `.clé`, `{}` ou
  *  `.*` (clé hors `shape`) ; un rang `i` par `[]`, `[i]` ou `[...]` (rang hors des éléments du tuple). */
 export function pasDeDonnee(noeuds: readonly unknown[], cle: string | number): unknown[] {
   return noeuds.flatMap((n) => {
     const def = defDe(n);
-    const horsShape = typeof cle === 'string' && !Object.prototype.hasOwnProperty.call(def?.shape ?? {}, cle);
-    const horsItems = typeof cle === 'number' && cle >= (def?.items?.length ?? 0);
-    return enfantsAvec(n, declarationDEnfants(n)?.sansChargesNommees)
-      .filter((e) =>
-        typeof cle === 'number'
-          ? e.segment === '[]' || e.segment === `[${cle}]` || (e.segment === '[...]' && horsItems)
-          : e.segment === `.${cle}` || e.segment === '{}' || (e.segment === '.*' && horsShape),
-      )
-      .map((e) => e.noeud);
+    const enfants = enfantsAvec(n, declarationDEnfants(n)?.sansChargesNommees);
+    if (typeof cle === 'number') {
+      const horsItems = cle >= (def?.items?.length ?? 0);
+      return enfants.filter((e) => e.segment === '[]' || e.segment === `[${cle}]` || (e.segment === '[...]' && horsItems)).map((e) => e.noeud);
+    }
+    const horsShape = !Object.prototype.hasOwnProperty.call(def?.shape ?? {}, cle);
+    const lus = horsShape ? undefined : PAS_DU_SHAPE.get(enfants) ?? PAS_DU_SHAPE.set(enfants, new Map()).get(enfants)!;
+    const lu = lus?.get(cle);
+    if (lu) return lu;
+    const segment = `.${cle}`;
+    const pas = enfants.filter((e) => e.segment === segment || e.segment === '{}' || (e.segment === '.*' && horsShape)).map((e) => e.noeud);
+    lus?.set(cle, pas);
+    return pas;
   });
 }
 

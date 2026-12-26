@@ -166,7 +166,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'entrer' | 'epingler' | 'equiper' | 'eteindre' | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner'
   | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
+  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'passer' | 'peser' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'rendre' | 'resoudre' | 'restaurer' | 'retirer' | 'reveiller' | 'rompre' | 'servir' | 'solder' | 'sommer' | 'suivre' | 'supprimer' | 'tenter'
@@ -183,7 +183,7 @@ type NomDeVerbe = NomPronominal<ActionDuLexique>
 /** Les actions propres à la machinerie (#3605) : une écriture du noyau se nomme dans le lexique des verbes ou par l'une
  *  d'elles, chacune l'action d'un membre de `MachinerieDuNoyau`. Un verbe ne les prend pas. */
 type ActionDeLaMachinerie = ActionDuLexique | 'accorder' | 'ajouter' | 'amorcer' | 'apprendre' | 'charger' | 'declencher'
-  | 'denouer' | 'enfoncer' | 'ensemencer' | 'forger' | 'frapper' | 'interagir' | 'offrir' | 'orienter' | 'reposer' | 'sauter'
+  | 'denouer' | 'enfoncer' | 'ensemencer' | 'forger' | 'frapper' | 'interagir' | 'offrir' | 'orienter' | 'reposer' | 'reserver' | 'sauter'
   | 'virer';
 
 /** Un nom formé sur les actions `A` : `<action>` ou `<action><Complément>`. */
@@ -513,7 +513,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'dans'
   | 'danseur'
   | 'de'
-  | 'debaucher'
+  | 'debaucher' | 'defier' | 'succeder' | 'capitaine'
   | 'deblocage'
   | 'debout'
   | 'debris'
@@ -633,6 +633,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eloigne'
   | 'embuscade'
   | 'embusquer'
+  | 'reperer'
+  | 'infiltrer'
   | 'empetrer'
   | 'emplacement'
   | 'employe'

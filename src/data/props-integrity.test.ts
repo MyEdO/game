@@ -286,13 +286,13 @@ describe('validatePropCatalog — invariants de données du décor', () => {
 
   /**
    * PROVENANCE PAR CHAMP (#1680 ligne 5) — `props.json` est exempté de provenance au DATASET
-   * (`SANS_LIVRE_DEFINITIF` : c'est de l'art), mais trois de ses champs portent des concepts que le canon
-   * chiffre : `light` (LDB 74 l.43/56/58), `cover` et `opaque` (LDB 14 l.72/81/86). Ce que ces
+   * (`SANS_LIVRE_DEFINITIF` : c'est de l'art), mais quatre de ses champs portent des concepts que le canon
+   * chiffre : `light` (LDB 74 l.43/56/58), `cover` et `opaque` (LDB 14 l.72/81/86), `corruptionExposure` (LDB 19 l.40). Ce que ces
    * sondes mordent est l'ANGLE MORT que l'exemption ouvrait : une valeur de règle écrite sans dire
    * d'où elle vient, invisible de tout lecteur de provenance.
    */
-  it.each(['light', 'cover', 'opaque'] as const)('refuse une entrée qui porte `%s` SANS provenance', (champ) => {
-    const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true }[champ];
+  it.each(['light', 'cover', 'opaque', 'corruptionExposure'] as const)('refuse une entrée qui porte `%s` SANS provenance', (champ) => {
+    const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true, corruptionExposure: 'mineure' }[champ];
     const nu = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE, [champ]: valeur, ...(champ === 'opaque' ? { cover: 'totale' } : {}) };
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([nu]))).toThrow(/sans provenance/);
     // Les DEUX régimes passent : le folio quand il en existe un, l'arbitrage sinon.
@@ -508,6 +508,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
       'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
       'cuivre', 'bronze-antique', 'bronze-poli', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
+      'malepierre',
     ]);
     for (const m of matieresDe('prop')) {
       expect(m.color, m.id).toMatch(/^#[0-9a-f]{6}$/);
@@ -521,7 +522,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   });
 
   it('ne laisse voir à travers elle que la matière qui porte une opacité, strictement entre 0 et 1', () => {
-    expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16]]);
+    expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16], ['malepierre', 0.85]]);
     const brut = JSON.parse(readFileSync(new URL('./materials.json', import.meta.url), 'utf8')) as { id: string; opacity?: number }[];
     const avec = (opacity: number | undefined) => parserSousCatalogue(materialsSchema, brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e)), catalogueDuProcessus()).success;
     for (const opacity of [0, 1, 1.2]) expect(avec(opacity), String(opacity)).toBe(false);

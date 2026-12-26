@@ -85,9 +85,27 @@ export function actionNeuve(actions: readonly ActionAuthoree[]): ActionAuthoree 
   return sousLIdentifiant({ id: ACTION_FOUILLER, flow: EMPTY_FLOW, unique: true }, id);
 }
 
+/** Le préfixe de chaque marque d'épuisement du monde : un déclencheur `once` joué (`marqueDuDeclencheur`), une action
+ *  `unique` jouée (`cleActionJouee`), une feuille ramassée (`cleFeuilleRamassee`). */
+export const MARQUES_DU_MONDE = { declencheur: '__trigger_', action: '__action_', feuille: '__ramasse_' } as const;
+
+/** Les marques d'épuisement du monde (`MARQUES_DU_MONDE`) des drapeaux `flags` : communes à toutes les bandes. PUR.
+ *  MyEdO/game#5325 */
+export const marquesDuMonde = (flags: Record<string, boolean>): Record<string, boolean> =>
+  Object.fromEntries(Object.entries(flags).filter(([flag]) => Object.values(MARQUES_DU_MONDE).some((prefixe) => flag.startsWith(prefixe))));
+
 /** Clé du drapeau qui ÉPUISE une action authorée `unique` sur une entité donnée. SOURCE UNIQUE :
  *  l'exécuteur la pose, le dériveur et les halos la lisent. */
-export const cleActionJouee = (entId: string, actionId: string): string => `__action_${entId}_${actionId}`;
+export const cleActionJouee = (entId: string, actionId: string): string => `${MARQUES_DU_MONDE.action}${entId}_${actionId}`;
+
+/**
+ * Clé du drapeau qui ferme UNE feuille donneuse d'une action authorée : en combat, on ramasse un objet
+ * à la fois (`ramassage` de `actions.json`), et ce qui est pris ne se redonne pas — ni au ramassage suivant, ni
+ * à la fouille en exploration. `index` = rang de la feuille dans `flowEffects(action.flow)`, STABLE
+ * parce que le document de scène n'est jamais réécrit : l'état de jeu vit dans les drapeaux.
+ */
+export const cleFeuilleRamassee = (entId: string, actionId: string, index: number): string =>
+  `${MARQUES_DU_MONDE.feuille}${entId}_${actionId}_${index}`;
 
 /** Les capacités D'INSTANCE, par id STABLE. Une capacité N+1 = une ligne de `CAPACITES` et une ligne
  *  de sa table d'exécution (`JOUER_CAPACITE`, `noyau/interactionsDExploration.ts`) — la seconde ne compile pas sans la première. */

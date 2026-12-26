@@ -4,7 +4,7 @@
 
 /* la géométrie de bureau des pièces du tour, sans le poids d'un id : sous 900 px, la règle des scènes fixes du kit
    (`ecran.css`) les remet dans le flux de leur scène */
-:where(#ordre,#journal){position:absolute}
+:where(#objectif,#ordre,#journal){position:absolute}
 :where(#actif-portrait){position:absolute;left:calc(50% - 480px + 343px);bottom:82px;width:96px;height:118px}
 :where(#actif-nom){position:absolute;left:calc(50% - 480px + 311px);bottom:34px;width:160px}
 :where(#liste){left:calc(50% - 480px + 460px);bottom:160px;width:300px}
@@ -13,6 +13,9 @@
 /* le round */
 #round .fond{display:flex;align-items:center;gap:12px;padding:0 14px}
 #round .titre{min-width:96px;white-space:nowrap}
+
+/* l'objectif de la bataille, à droite du round */
+#objectif{display:flex;align-items:center;margin:0;font-size:16px;line-height:1.25;color:var(--creme);-webkit-text-stroke:4px var(--noir);paint-order:stroke}
 
 /* l'ordre du tour : colonne du bord gauche, l'actif en bas ; ses rangs (`.rangs`), de la largeur de la colonne, défilent
    au-dessus de lui dans leur place, le dernier au pied, son ombre portée sur les 16 px sous eux, la barre du défilé dans

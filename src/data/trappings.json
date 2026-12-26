@@ -344,6 +344,9 @@
     "shape": {
       "id": "poing"
     },
+    "rangement": {
+      "id": "ceinture_d"
+    },
     "matiere": "metal",
     "variants": [
       {
@@ -8750,8 +8753,11 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "container": {
+      "capacity": 8
+    },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25). Contenance 8, celle des fontes de selle au même Encombrement.",
     "source": {
       "book": "mer-des-griffes",
       "page": 64,

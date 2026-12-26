@@ -31,7 +31,9 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
   beforeEach(() => {
     Array.prototype.push = function (...ajouts: unknown[]) {
       if (ajouts.length > ARGUMENTS_AU_PLUS) throw new RangeError(`${ajouts.length} éléments étalés dans un seul push`);
-      return Reflect.apply(push, this, ajouts);
+      if (ajouts.length !== 1) return Reflect.apply(push, this, ajouts);
+      this[this.length] = ajouts[0];
+      return this.length;
     };
   });
   afterEach(() => { Array.prototype.push = push; });

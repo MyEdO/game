@@ -18,12 +18,26 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
-import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
+import {
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  jetSurfaced,
+  nomDuSiege,
+  seatOwns,
+  siegeDe,
+  siegeDeLaCompagnie,
+  siegeDuCombattant,
+  siegeDuHeros,
+  tenuParUnHumain,
+  worldSeat,
+} from './sieges';
+import { campOf } from '../engine/relations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';
-import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
+import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
-import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
+import { CADENCE_DEFAULT, cadence, type Cadence } from '../engine/cadence';
 import { desFixes } from '../engine/fixedDie';
 import {
   FLOW_VERBS,
@@ -100,17 +114,21 @@ const _jetOwnerFieldCheck: _JetOwnerFieldReal = true;
 void _jetOwnerFieldCheck;
 
 /**
- * SIÈGES REQUIS par un READY-CHECK (source UNIQUE : pause de Round, écran de Victoire, nuit de repos).
- * Deux conditions, et rien d'autre :
- *  - le siège HÔTE (0) est toujours requis — c'est lui qui applique le geste unanime ;
- *  - tout siège NOMMÉ (présent dans `net.seatNames`) qui tient au moins un héros ENCORE EN JEU (ni
- *    mort, ni hors rencontre).
+ * SIÈGES REQUIS par un READY-CHECK (source UNIQUE : pause de Round, écran de Victoire, nuit de repos) :
+ *  - dans une bataille entre joueurs (`joueursDeLaRencontre`, MyEdO/game#6358), chacun de ceux qui y tiennent un combattant
+ *    ENCORE EN JEU (ni mort, ni hors rencontre), tous s'il n'en reste aucun ;
+ *  - ailleurs, celui qui la mène, sinon le siège hôte (0), et tout siège NOMMÉ (présent dans `net.seatNames`) qui tient au moins un héros du groupe encore en jeu.
  * Un siège nommé sans héros vivant n'a rien à valider : l'attendre bloquerait la table, l'afficher en
- * « en attente » mentirait. Le verdict est le MÊME pour les trois dispatchers et pour la rangée qui
- * les montre (`ReadyRow`) — afficher et décider ne peuvent pas répondre différemment.
+ * « en attente » mentirait. Le verdict est le même chez l'hôte et chez chaque joueur (`partieVueDuSiege`).
  */
-export function siegesRequis(s: Pick<Jeu, 'party' | 'net'>): number[] {
-  const requis = new Set<number>([0]);
+export function siegesRequis(s: Jeu): number[] {
+  const joueurs = s.battle ? joueursDeLaRencontre(s) : [];
+  if (joueurs.length > 1) {
+    const enJeu = new Set(s.battle!.combatants.filter((c) => !c.dead && !c.outOfRencontre).map((c) => siegeDe(s, c.id)));
+    const debout = joueurs.filter((siege) => enJeu.has(siege));
+    return debout.length ? debout : joueurs;
+  }
+  const requis = new Set<number>(joueurs.length ? joueurs : [0]);
   for (const h of s.party) {
     if (h.dead || h.outOfRencontre) continue;
     const owner = siegeDuHeros(s.net, h);
@@ -120,7 +138,7 @@ export function siegesRequis(s: Pick<Jeu, 'party' | 'net'>): number[] {
 }
 
 /** Tous les sièges requis ont-ils validé ? (même quorum, une seule lecture) */
-export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record<number, boolean> = {}): boolean {
+export function quorumAtteint(s: Jeu, readyBySeat: Record<number, boolean> = {}): boolean {
   return siegesRequis(s).every((seat) => readyBySeat[seat]);
 }
 
@@ -237,15 +255,13 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
 
 /**
  * Le combattant `c` est-il piloté À LA MAIN par un humain ? — CADENCE-AGNOSTIQUE (vrai même en Rapide/
- * Auto : décrit QUI possède le contrôle, pas s'il est déféré à un automate). Un HÉROS non-`aiControlled`
- * contrôlé localement → vrai ; un ENNEMI → vrai ssi un siège porte le rôle MJ (`gmSeat` — bac-à-sable ;
- * les jets du monde remontent au siège MJ) ; un PNJ neutre → faux. Prédicat de l'AFFORDANCE LOCALE
+ * Auto : décrit QUI possède le contrôle, pas s'il est déféré à un automate). Mené par un joueur (`siegeDuCombattant`), son
+ * siège le possède ici ; conduit par le siège MJ (`conduitParLeSiegeDuMonde`), vrai à tout siège (les jets du monde remontent
+ * au siège MJ) ; à l'IA → faux. Prédicat de l'AFFORDANCE LOCALE
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return jetSurfaced(s, c) && ownsLocal(s, c.id);
-  if (c.kind === 'ennemi') return s.net.gmSeat != null; // conduit par le MJ (bac-à-sable) sinon IA
-  return false;
+  return siegeDuCombattant(s, c) !== null && (conduitParLeSiegeDuMonde(s, c.id) || ownsLocal(s, c.id));
 }
 
 /**
@@ -333,26 +349,28 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
 }
 
-/** Pilotage partagé par l'hôte et ses miroirs. */
+/** La cadence du combattant `c`, que mène le siège `siege` : celle de la table ; dans la bataille des bandes de plusieurs
+ *  joueurs (`batailleEntreJoueurs`), manuelle pour chaque joueur hors de l'hôte. PUR. MyEdO/game#6358 */
+const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
+  (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
+
+/** L'IA conduit-elle `c` : aucun joueur ne le mène (`siegeDuCombattant`), ou sa cadence (`cadenceDuSiege`) est Auto, qui laisse au siège
+ *  MJ ceux qu'il conduit ; jamais un neutre. Pilotage partagé par l'hôte et ses miroirs. */
 export function aiDriven(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'ennemi') return s.net.gmSeat == null || !!compagnieTenante(s, c.id);
-  return c.kind === 'heros' && (!!c.aiControlled || cadenceDeTable(s) === 'auto' || !!compagnieTenante(s, c.id));
+  if (campOf(c) === 'neutre') return false;
+  const siege = siegeDuCombattant(s, c);
+  return siege === null || (cadenceDuSiege(s, siege) === 'auto' && !conduitParLeSiegeDuMonde(s, c.id));
 }
 
 /**
  * Le siège LOCAL pilote-t-il À LA MAIN ce combattant MAINTENANT ? — prédicat UNIQUE des affordances de TOUR
- * (grille de déplacement, réticule, barre d'action, hotbar). Héros manuel → vrai ; héros Auto-combat →
- * faux ; PNJ `aiControlled` → faux ; ennemi sans MJ → faux ; ENNEMI quand le siège LOCAL porte le rôle MJ
- * → vrai (coop : `gmSeat === mySeat`) ; invocation alliée (`kind:'heros'`) → comme un héros. Sous le PILOTE IA
+ * (grille de déplacement, réticule, barre d'action, hotbar) : celui que l'IA ne conduit pas (`aiDriven`) et que possède le
+ * siège qui DÉCIDE (le siège local, ou le siège AGISSANT pendant l'application de son intent), quel que soit son camp. Sous le PILOTE IA
  * (`RetourDuSiege.pilote`), le combattant que l'IA conduit (`aiDriven`) → vrai, tout autre → faux (#5042).
  */
 export function controlsCombatant(s: Jeu, c: Combatant): boolean {
   if (piloteIAAgit()) return aiDriven(s, c);
-  if (!pilotedByHuman(s, c) || aiDriven(s, c)) return false;
-  if (c.kind === 'heros') return true; // `pilotedByHuman` encode déjà `ownsLocal` (siège-aware)
-  // Ennemi/monde conduit par le MJ : seul le siège MJ le pilote — comparé au siège qui DÉCIDE
-  // maintenant (le siège local, ou le siège AGISSANT pendant l'application de son intent).
-  return s.net.mode === 'local' || s.net.gmSeat === decidingSeat(s);
+  return pilotedByHuman(s, c) && !aiDriven(s, c) && ownsLocal(s, c.id);
 }
 
 /**
@@ -362,7 +380,7 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
  * seuls, sans influence, donc résolus inline comme un monstre).
  */
 export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDeTable(s) === 'manuel' && pilotedByHuman(s, c);
+  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
 }
 
 /**
@@ -370,10 +388,8 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  * Résilience) ou en fixer le dé ? Prédicat UNIQUE de l'affordance d'influence (#1005), routé par le
  * PORTEUR du jet, employé PAR L'AFFICHAGE (`influencesLocally`, siège local) ET par la VALIDATION
  * D'INTENT (`intentAllowedFor`, siège émetteur) : afficher et agir ne peuvent pas répondre différemment.
- *  - héros → il n'est pas conduit par l'IA (`aiControlled`) et le siège le possède (`seatOwns`) ;
- *  - ennemi → le siège porte le rôle MJ (bac-à-sable) ; sans siège MJ, l'ennemi est à l'IA (qui roule
- *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
- *  - PNJ neutre → jamais ;
+ *  - combattant → un joueur le mène (`siegeDuCombattant`) et ce siège le possède (`seatOwns`) ; à l'IA (qui roule sans ces
+ *    verbes), personne, hôte compris, ne dépense ses ressources ;
  *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
  *  - porteur sans fiche (brouillon de création, #6048 ; compagnie d'une étape de monde, MyEdO/game#7138) → un siège le tient
  *    (`tenuParUnHumain`) et ce siège le possède (`seatOwns`).
@@ -385,9 +401,7 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
   if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
-  if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
-  if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
-  return false;
+  return siegeDuCombattant(s, c) !== null && (solo || seatOwns(s, seat, c.id));
 }
 
 /**
@@ -409,28 +423,6 @@ export function influencesLocally(s: Jeu, ownerId: string | undefined): boolean 
  */
 export function canFixDie(s: Jeu, ownerId: string | undefined): boolean {
   return desFixes() && influencesLocally(s, ownerId);
-}
-
-/** Le joueur LOCAL contrôle-t-il (À LA MAIN) le combattant ACTIF du combat ? Faux pendant le tour du héros
- *  d'un AUTRE joueur (hôte inclus), ET faux quand le héros actif est piloté par l'IA (Auto-combat) : l'UI
- *  traite alors ce tour comme un tour ennemi — AUCUNE affordance (grille de déplacement, réticule, barre
- *  d'action, raccourcis). Tour ennemi → vrai : l'IA tourne et l'UI est déjà inerte par ses propres verrous. */
-export function controlsActive(state: Jeu): boolean {
-  const b = state.battle;
-  if (!b || b.over) return true;
-  const activeId = b.order[b.turn];
-  const active = inBattleId(b, activeId);
-  if (!active) return true;
-  if (active.kind !== 'heros') {
-    // Actif non-héros : conduit par le siège MJ (bac-à-sable) → affordances si le siège qui DÉCIDE porte
-    // le rôle MJ (le siège local, ou le siège AGISSANT pendant son intent). Sans MJ (`gmSeat` null) →
-    // tour IA : vrai (l'UI est déjà inerte par ses propres verrous — inchangé). NB : le surfaçage FIN
-    // des affordances passe par `controlsCombatant`.
-    if (!pilotedByHuman(state, active)) return true;
-    return state.net.mode === 'local' || state.net.gmSeat === decidingSeat(state);
-  }
-  if (aiDriven(state, active)) return false; // Auto-combat : l'IA pilote ce héros → pas d'affordance joueur
-  return ownsLocal(state, activeId);
 }
 
 /** Emplacements de groupe encore à remplir par ce siège : ses emplacements parmi les `tailleDuGroupe` (`slots[rang] ?? 0`,
@@ -690,6 +682,11 @@ const ROUTE_DU_CHOIX: Route = {
   sujets: null,
 };
 
+/** Le poste à bord du marin du 1ᵉʳ argument : à qui le mène, en bataille (`PAR_ARG0`) ; au siège du monde, hors d'elle. */
+const posteABord: Route['rule'] = (s, seat, args) => (inBattleId(s.battle, idArg(args[0])) ? PAR_ARG0 : ROUTE_DU_MONDE).rule(s, seat, args);
+/** Les verbes de la classe `monde` qui ont leur règle ; tout autre suit celle du monde (`ROUTE_DU_MONDE`). */
+const REGLES_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['rule']>> = { affecterAuRoleABord: posteABord, affecterALaStation: posteABord };
+
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
@@ -796,6 +793,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFranche', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
     ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
@@ -883,7 +881,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
   // Les gestes de jet, clôture comprise, routés par le flux qu'ils visent (`routeDuVerbeDeJet`).
   VERBES_DE_JET.map((v) => [NOM_DU_VERBE_DE_JET[v], routeDuVerbeDeJet(v)] as const),
   // Les décisions de groupe de la classe `monde`, au siège du monde (#4813).
-  ACTIONS_DU_MONDE.map((a) => [a, { ...ROUTE_DU_MONDE, sujets: SUJETS_DU_MONDE[a] }] as const),
+  ACTIONS_DU_MONDE.map((a) => [a, { rule: REGLES_DU_MONDE[a] ?? ROUTE_DU_MONDE.rule, sujets: SUJETS_DU_MONDE[a] }] as const),
 );
 
 /**

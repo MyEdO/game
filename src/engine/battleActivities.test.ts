@@ -3,7 +3,7 @@ import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import {
-  activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite,
+  activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite, voiesCombinees,
   type ActivityDef, type BattleResolution,
 } from './activities';
 import { issueDeTest } from './issueDeTest';
@@ -59,10 +59,10 @@ describe('Activités de préparation de bataille (ADE II 08 l.79-110) — donné
     expect(matchBattleOutcomes(plan, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ target: 'allyTestMod', scale: 'fixed', amount: 20 }]);
   });
 
-  it('Infiltration (l.75) : combiné Discrétion+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
+  it('Infiltration (l.75) : combiné Discrétion+Perception, ou Divertissement (Interprétation)+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
     const inf = activityById('infiltration')!;
     expect(inf.combined).toBe(true);
-    expect(testsDeLActivite(inf)).toEqual([{ skill: { id: 'discretion' } }, { skill: { id: 'perception' } }]);
+    expect(voiesCombinees(testsDeLActivite(inf)).map((voie) => voie.map(({ skill }) => skill))).toEqual([[{ id: 'discretion' }, { id: 'perception' }], [{ id: 'divertissement', spec: 'interpretation' }, { id: 'perception' }]]);
     expect(inf.requires).toEqual(['planned']);
     // RAW ADE II 8 l.75 : « En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. »
     expect(matchBattleOutcomes(inf, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', scale: 'fixed', amount: 20 }]);

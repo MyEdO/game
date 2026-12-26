@@ -64,7 +64,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
   it('bilan de fin de combat : le Test de Contraction est 2 NIVEAUX plus difficile (Accessible → Complexe)', () => {
     const a = mk({ id: 'a', label: 'A', kind: 'heros', diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', kind: 'heros' })] });
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     // #1117 L4 : le Test de Contraction est une RANGÉE de la bande de son entrée de règle (Contagion),
     // et c'est la rangée qui porte la cible et l'incubation propre à CE porteur.
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
@@ -80,7 +80,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     seedBattleRng(4); // 1er d100 = 93 → Test de Contraction raté (cible 20)
     const a = mk({ id: 'a', label: 'A', kind: 'heros', diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', kind: 'heros' })] });
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     banc.getState().jetLancer('cascadeEnBande', bande.participants![0].id);
     banc.getState().jetValider('cascade');
@@ -93,7 +93,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     seedBattleRng(4);
     const a = mk({ id: 'a', label: 'A', kind: 'heros', diseaseExposure: [{ disease: 'fievre-du-rongeur' }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', kind: 'heros' })] });
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     expect(bande.participants![0].target).toBe(30 + modificateurDeDifficulte('accessible', '4e')); // 50 — difficulté RAW de la maladie
     banc.getState().jetLancer('cascadeEnBande', bande.participants![0].id); // 93 → raté

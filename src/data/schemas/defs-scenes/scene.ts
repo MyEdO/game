@@ -34,6 +34,7 @@ import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
+import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
 import {
   amateurSchema,
   charKeySchema,
@@ -713,8 +714,6 @@ export const triggerSchema = nommerChamps(z.strictObject({
 
 // ── Rencontre ───────────────────────────────────────────────────────────────────────────────────
 
-/** Camp d'un membre/d'une circonstance de rencontre. */
-export const campSchema = z.enum(['groupe', 'ennemis']);
 /** `ThreatTier` (`engine/advantagePool.ts`) — palier de Menace (`AA 11 l.53-65`). */
 export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme']);
 
@@ -724,7 +723,11 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  `structureIsDown`/`Combatant.structureEdge` (bélier-porte, `AA 10 l.94-102`) — la victoire se déclenche
  *  à la BRÈCHE, indépendamment du sort des combattants. `surviveRounds` : victoire posée au début du
  *  Round `rounds + 1` (le groupe a tenu N Rounds complets). `reachZone` réutilise le rectangle de zone
- *  des `Trigger`/`SceneEffectZone` (`inRect`, `combatGeometry.ts`) — aucun 2e mécanisme de zone.
+ *  des `Trigger`/`SceneEffectZone` (`inRect`, `combatGeometry.ts`) — aucun 2e mécanisme de zone : le premier camp dont
+ *  `nombre` combattants tiennent le rectangle de son arrivée gagne, ce nombre borné à la moitié, arrondie au-dessus, de
+ *  l'effectif qu'il a engagé (`butsAuSol`) ; le groupe gagne aussi quand aucun adversaire ne reste. `tenirLesZones` : à la
+ *  fin du Round `auRound`, gagne le camp qui tient le plus des zones `zones`, chacune au camp qui y a le plus de
+ *  combattants debout, `egalite` à égalité ; le groupe gagne aussi quand aucun adversaire ne reste (MyEdO/game#5215).
  *  `woundsThreshold` (#215) : sortie à seuil de dommage partiel — une cible à `atOrBelowPercent` % de
  *  ses Blessures de départ OU MOINS sort du combat : `targetId` désigne un membre de la rencontre
  *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn), et la victoire vient à son seuil OU
@@ -746,9 +749,9 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
   variante('Survivre N Rounds', nommerChamps(z.strictObject({ type: z.literal('surviveRounds'), rounds: z.number().int().min(1) }), { type: { label: "type"  }, rounds: { label: "Rounds" } })),
   variante('Atteindre une zone', nommerChamps(z.strictObject({
     type: z.literal('reachZone'),
-    rect: rectDeCasesSchema,
-    camp: campSchema.optional(),
-  }), { type: { label: "type"  }, rect: { label: "rectangle" }, camp: { label: "camp"  } })),
+    arrivees: listeCle(arriveeSchema, { nom: 'camp de l’arrivée', de: (a) => a.camp }),
+  }), { type: { label: "type"  }, arrivees: { label: "arrivées" } })),
+  tenirLesZonesSchema,
   /** Sortie à seuil de dommage partiel (#215) — `targetId` parmi les membres de la rencontre, absent = chaque adversaire. */
   variante('Sortie à seuil de dommage', nommerChamps(z.strictObject({ type: z.literal('woundsThreshold'), targetId: ref(MEMBRES_DE_LA_RENCONTRE).optional(), atOrBelowPercent: z.number().min(0).max(100) }), { type: { label: "type"  }, targetId: { label: "cible" , texte: { regime: "technique"} }, atOrBelowPercent: { label: "seuil en pourcentage" } })),
   /** Duel judiciaire (`NADJ 06 l.175-177`) — `threshold` ÉDITABLE, défaut 3. */
@@ -1105,7 +1108,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

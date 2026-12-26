@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { dossierDesProjetsLivres, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { gele, refusDe } from '../../../src/noyau/porteDuProjet.testkit';
 
@@ -22,7 +23,7 @@ describe('parseProject — la porte n’altère JAMAIS son entrée', () => {
   it.each(listerProjetsLivres().map((rel) => [rel] as const))('%s GELÉ en profondeur passe la porte, intact', (rel) => {
     const avant = JSON.stringify(lireProjetLivre(rel));
     const doc = gele(lireProjetLivre(rel));
-    expect(() => parseProject(doc)).not.toThrow();
+    expect(() => parseProject(doc, catalogueDuPaquet(rel))).not.toThrow();
     expect(JSON.stringify(doc)).toBe(avant);
   });
 
@@ -39,6 +40,6 @@ describe('parseProject — le refus est une DONNÉE (`ProjetRefuse`)', () => {
     expect(refus.fautes.map((f) => f.chemin)).toEqual(adresses);
     const [, , premier] = adresses[0];
     expect(refus.message).toContain(`Bloc narratif › PNJ « ${disque.narratif.presetsPnj[premier].id} » › profil`);
-    expect(() => parseProject(lireProjetLivre(rel)), 'la forme SERVIE (`materialiser`) passe la porte').not.toThrow();
+    expect(() => parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)), 'la forme SERVIE (`materialiser`) passe la porte').not.toThrow();
   });
 });

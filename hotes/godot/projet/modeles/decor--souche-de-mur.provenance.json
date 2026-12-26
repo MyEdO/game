@@ -1,0 +1,13 @@
+{
+  "model": "decor--souche-de-mur.glb",
+  "model_sha256": "31cb885eaa0dbba8d97b0a8b68ecdcc30b9245429d64e2aa1be4aad9cf62a474",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

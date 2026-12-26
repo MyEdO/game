@@ -32,6 +32,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { sourcesDuCatalogue } from '../engine/croissances';
+import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/actions';
@@ -257,7 +258,9 @@ export type IdDAffiche = string;
 export type IdDeRumeurACeder = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
-/** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
+/** Une table de sites (`sites.json`), par son id. Lustria 84 l.21 ; MyEdO/game#5274 */
+export type IdDeTableDeSites = string;
+/** Une rangée d'une table de sites (`sites.json`), par son id. Lustria 84 l.21-32 */
 export type IdDeRangeeDeSite = string;
 /** Une fouille qu'une rangée de la table des sites offre, par l'id de son Activité (`sites.json`). Lustria 84 l.44-51 */
 export type IdDeFouille = string;
@@ -421,7 +424,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -727,10 +730,15 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) }), (c) => c.id, (c) => c.heros.label),
   },
   IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
-  IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },
+  IdDeRangeeDeSite: {
+    mot: 'id de rangée de site',
+    lire: (s) => rangeesDesSites(catalogueDu(s)).map(({ rangee }) => rangee.id),
+    nom: (s) => parLabel(rangeesDesSites(catalogueDu(s)).map(({ rangee }) => rangee)),
+  },
+  IdDeTableDeSites: { mot: 'id de table de sites', ...designationDeCollection('tablesDeSites') },
   IdDeFouille: {
     mot: 'id de fouille',
-    lire: (s) => sansDoublon(collectionDuCatalogue('citesTemples', catalogueDu(s)).flatMap((r) => r.fouilles)),
+    lire: (s) => sansDoublon(rangeesDesSites(catalogueDu(s)).flatMap(({ rangee }) => rangee.fouilles)),
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },

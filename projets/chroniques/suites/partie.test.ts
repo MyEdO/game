@@ -19,7 +19,7 @@ describe('la partie du projet chroniques sur sa carte', () => {
   });
 
   it('chaque compagnie de départ de la carte est posée à son lieu, ralliée à sa faction', () => {
-    const attendues = o.partie.etat().worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
+    const attendues = o.partie.etat().worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction?.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
   });

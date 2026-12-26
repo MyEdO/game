@@ -83,7 +83,7 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
         ...etat,
         pendingRoundStart: null,
         battle: { ...etat.battle!, over: 'victoire' },
-        pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }, { nom: fixtureText('Pillard'), count: 2, enVue: true }], harvested: [], pertes: [], destinataires: {} },
+        pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }, { nom: fixtureText('Pillard'), count: 2, enVue: true }], harvested: [], destinataires: {} },
       };
       const depecer = argumentDe(victoire, 'fenetreChoisir@victoire#depecer', 'valeur');
       expect(depecer.saisie).toBe('choix');
@@ -122,7 +122,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Victoire : attribuer et évaluer désignent une ligne du butin, l’évaluation porte sur la victoire', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], pertes: [], destinataires: {} } };
+      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
       expect(lignes(argumentDe(victoire, 'fenetreChoisir@victoire#ligne', 'valeur'))).toEqual(nommees);
       expect(lignes(argumentDe(victoire, 'evaluerLObjet', 'aEvaluer'))).toEqual(nommees);
       const sansLigne: Jeu = { ...victoire, pendingVictory: { ...victoire.pendingVictory!, gear: [] } };

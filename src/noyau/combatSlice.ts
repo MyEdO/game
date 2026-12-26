@@ -33,7 +33,7 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
 import type { AttaqueJetee, GesteRetenu, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
-import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
+import { SceneEntity, type EncounterDef, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
@@ -120,6 +120,7 @@ import {
   jouerLaManoeuvre,
   spellSightOf,
   castZoneSpell,
+  centreDeLIA,
   castCommitZone,
   ancreDuLanceur,
   resoudreLeSortDeZone,
@@ -202,8 +203,6 @@ import type { SautDuTour } from './saut';
 import {
   combatantsWithinRadius,
   captureMoveSnapshot,
-  capDeLaFormation,
-  formationDeCombat,
   campAuContact,
   seChevauchent,
 } from './monde/combatGeometry';
@@ -236,8 +235,6 @@ import {
   testDuCavalier,
   mountMovement,
 } from './mount';
-import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
-import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { corrompreParLaChance, depenserLaChance } from './corruptionFlow';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from './defautsDeRune';
@@ -257,7 +254,6 @@ import {
   nePeutPasDifferer,
   jouerFlowEntier,
   entityPickables,
-  cleFeuilleRamassee,
   applyEffects,
   openSkillTest,
   drainPendingLog,
@@ -372,9 +368,9 @@ import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { avecSesAcquis, suspendSource, effetsAgissants } from '../engine/suspension';
 import { armeAuPalier } from '../engine/manoeuvreDuCoup';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
-import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
+import { placeCombatant, placerLeCouple } from './monde/spawn';
 import { ficheDEntite, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
-import { machinesDe, mettreEnBatterie, type MiseEnBatterie } from './monde/machinesDeSiege';
+import { machinesDe } from './monde/machinesDeSiege';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import {
   applyShipPostes,
@@ -447,7 +443,10 @@ import {
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
-import { DIR8_DELTA, secteurDe, type Dir8 } from '../geometry/dir8';
+import {
+  DIR8_DELTA,
+  secteurDe,
+} from '../geometry/dir8';
 import { mostArmedSide, piecesDuBord } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
@@ -463,30 +462,33 @@ import { bandeDeLAlea } from './aleaDeBataille';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import {
-  apresLeReport,
-  capDuGroupe,
   acteursEnJeu,
   actorIn,
   ecrireActeur,
   inBattleId,
   porteurParId,
+  apresLeReport,
   betesHorsRencontre,
 } from './monde/combatants';
+import { freeTilesNear } from './summonFlow';
 import { poserDansBarre } from './dispositionConsole';
 import { aSaBarre, garnituresDe } from './emplacementsRapides';
 import {
   effectifDeLaCompagnie,
   membreParId,
+  type AdversaireDuCombat,
   rixeEnCours,
-  type CampsDeLaRencontre,
   placeDuHeros,
 } from './compagnies';
+import { betesDesHeros, formerLesHeros, membresEngages } from './entreeDesHeros';
+import { poserLeScenario } from './objetsDuScenario';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
+import { agitEnHeros } from './sieges';
 import {
   batteryBlock,
   piecesQuiVoient,
@@ -560,7 +562,7 @@ import {
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import { actionsAuthorees } from './monde/usable';
+import { actionsAuthorees, cleFeuilleRamassee } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -1105,7 +1107,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
   fireRoundStartTriggers(get, set, auJournal);
-  bornerLaSequenceOuverte(get, set, 'roundBoundary');
+  bornerLaSequenceOuverte(get, set, { roundBoundary: true });
   if (!get().pendingCascade) enterRoundStartPause(get, set);
 }
 
@@ -1174,7 +1176,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // suivant à ouvrir.
   if (done?.ouvertureDuCombat) { reprendreLOuverture(get, set, done.ouvertureDuCombat); handled = true; }
   if (done?.relanceDInitiative) { reprendreLaRelance(get, set, done.relanceDInitiative); handled = true; }
-  if (done?.combatEndBoundary) { finishCombatEnd(get, set); handled = true; } // Tests de fin de combat clos → écran de victoire/défaite
+  if (done?.combatEndBoundary) { finishCombatEnd(get, set, done.combatEndBoundary); handled = true; } // Tests de fin de combat clos → écran de victoire/défaite
   // PRÉCÉDENCE déclarée `maneuverResume` > `roundBoundary` (le défaut que corrige #942 L1 était l'inverse :
   // la borne de Round, première dans la chaîne, AFFAMAIT la reprise de tour d'une séquence FUSIONNÉE).
   // Les deux bornes ne sont PAS équivalentes : au franchissement, `advanceTurn` a DÉJÀ posé `{turn: 0, round}` et
@@ -1302,7 +1304,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee): void {
   // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
   // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
   // coûte rien (`LDB 14 l.106`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
-  if (pa.tirImmobile && weapon.type === 'distance' && attacker.kind === 'heros') {
+  if (pa.tirImmobile && weapon.type === 'distance' && agitEnHeros(get(), attacker)) {
     const b2 = get().battle;
     if (b2) {
       const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
@@ -2481,48 +2483,22 @@ export function createCombatSlice(get: Get, set: Set) {
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif, cat);
       const sortieALEntree: Applique = [];
-      // Le combattant d'un héros placé, à la position et au camp `pose` que pose l'appelant : le groupe et l'adversaire (#5252).
-      const entree = (h: Combatant, pose: Pick<Combatant, 'pos'> & Partial<Pick<Combatant, 'kind'>>): Combatant => {
-        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree, get().catalogue), ...pose };
-        // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
-        // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
-        if (c.items?.length) recomputeLoadout(c, cat);
-        return c;
-      };
-      // Les héros engagés des compagnies `liste`, pris à leur effectif (`effectifDeLaCompagnie`, `party` compris pour la
-      // compagnie du groupe) (#5252, D3 de #5199 ; MyEdO/game#5753 ; MyEdO/game#5221).
-      const engages = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie, membres }) => {
-        const effectif = effectifDeLaCompagnie(get(), compagnie);
-        return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
-      });
       const ancre = camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null;
       const depart = (enc.depart && scene.entryPoints?.[enc.depart.id]) ?? partyPos;
-      // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
-      // depuis `ici` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour. Celui qui donne l'assaut
-      // (`enc.siege`) y met d'abord en batterie les machines de siège de son effectif (`mettreEnBatterie`, MyEdO/game#7632).
-      const batteries: { kind: Combatant['kind']; facing: Dir8; mise: MiseEnBatterie }[] = [];
-      const former = (heros: readonly Combatant[], effectif: readonly Combatant[], kind: Combatant['kind'], ici: Pt): Combatant[] => {
-        const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
-        const cibles = kind === 'ennemi' ? [depart] : ancre ? [ancre] : adversaires;
-        const cap = capDeLaFormation(ici, cibles, capDuGroupe(get()) ?? 'S');
-        const assaut = enc.siege === (kind === 'ennemi' ? 'ennemis' : 'groupe');
-        const { mises, arriere } = mettreEnBatterie(scene, ici, vivants, assaut ? machinesDe(get().possessions, effectif) : [], cap, prises, cat);
-        batteries.push(...mises.map((mise) => ({ kind, facing: cap, mise })));
-        const places = new Map(mises.flatMap((m) => [...m.places]));
-        const reste = vivants.filter((h) => !places.has(h.id));
-        formationDeCombat(scene, arriere, reste, prises, cap).forEach((p, i) => {
-          prises.add(tileKey(p.x, p.y, p.z ?? 0));
-          places.set(reste[i].id, p);
-        });
-        return vivants.map((h) => entree(h, { kind, pos: places.get(h.id)! }));
-      };
-      // Le camp du groupe, au départ de la rencontre (`EncounterDef.depart`), sinon où il se tient : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
-      // l'ancre de la rencontre.
-      const effectifs = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
-      const heroes = camps?.groupe ? former(engages(camps.groupe), effectifs(camps.groupe), 'heros', depart) : former(party, party, 'heros', depart);
-      const adverses = camps && ancre ? former(engages(camps.adverses), effectifs(camps.adverses), 'ennemi', ancre) : [];
-      // Chaque machine en batterie entre sous l'uid de sa possession, sa pièce avec elle, que `finalizeBattle` rend au
-      // registre. MyEdO/game#7632 ; MyEdO/game#7464
+      // Le camp du groupe, au départ de la rencontre (`EncounterDef.depart`), sinon où il se tient : le groupe engagé, ou les
+      // compagnies de son camp ; le camp adverse, à l'ancre de la rencontre. La réserve d'un camp entre plus tard
+      // (`faireEntrerLaReserve`). Celui qui donne l'assaut (`enc.siege`) amène les machines de siège de son effectif.
+      const attend = new Set(opts?.scenario?.reserve?.membres);
+      const entrants = (heros: readonly Combatant[]) => heros.filter((h) => !attend.has(h.id));
+      const effectifs = (liste: readonly AdversaireDuCombat[]): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
+      const machinesDuCamp = (camp: NonNullable<EncounterDef['siege']>, effectif: readonly Combatant[]) => (enc.siege === camp ? machinesDe(get().possessions, effectif) : []);
+      const { heros: heroes, batteries: nosBatteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'heros', depart, ancre ? [ancre] : adversaires, prises, sortieALEntree,
+        machinesDuCamp('groupe', camps?.groupe ? effectifs(camps.groupe) : party));
+      const { heros: adverses, batteries: leursBatteries } = camps && ancre
+        ? formerLesHeros(get(), entrants(membresEngages(get(), camps.adverses)), 'ennemi', ancre, [depart], prises, sortieALEntree, machinesDuCamp('ennemis', effectifs(camps.adverses)))
+        : { heros: [], batteries: [] };
+      const batteries = [...nosBatteries, ...leursBatteries];
+      // Chaque machine en batterie entre sous l'uid de sa possession, sa pièce avec elle, que `finalizeBattle` rend au registre. MyEdO/game#7632 ; MyEdO/game#7464
       const machines = batteries.map(({ kind, facing, mise: { machine, pos, servants } }): Combatant => {
         const engin = garanti(machine.exemplaire.trappingId, machine.uid, 'fiche de la machine');
         const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { crewIds: servants, facing }, cat), engin, 'emplacement de la machine');
@@ -2597,36 +2573,12 @@ export function createCombatSlice(get: Get, set: Set) {
           return c;
         })
         .filter((c): c is Combatant => !!c);
-      // Une bête possédée entre en rencontre par `projeterLaBete`, puis comme un héros (`entreeEnRencontre`, #6143 ;
-      // writeback #618 dans `finalizeBattle`) ;
-      // `heroesAlive` ne la compte pas (`possessionEnJeu`, checkBattleOver, combatFlow.ts).
-      // #621 — Montures-possession des héros (combat monté, LDB 14 l.179), appairées au cavalier.
-      const mountCombatants: Combatant[] = [];
-      for (const hero of presents) {
-        const mp = heroCombatMount(hero, get().possessions, cat);
-        if (!mp || batteries.some(({ mise }) => mise.servants.includes(hero.id))) continue; // une machine se sert à pied
-        const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
-        mount.mountable = true;
-        mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)
-        mountCombatants.push(mount);
-      }
-      // Bêtes-compagnons (#4804) : toute autre bête du héros avec le groupe, voisine de son maître, à son propre tour.
-      // LDB 75 l.11 ; LDB 13 l.14
-      const compagnons: Combatant[] = [];
-      for (const hero of presents) {
-        if (!hero.pos) continue;
-        for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions, cat)) {
-          const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
-          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon, cat)[0];
-          if (!pos) continue;
-          compagnon.pos = pos;
-          if (montable) compagnon.mountable = true;
-          compagnons.push(compagnon);
-        }
-      }
+      // `heroesAlive` ne compte pas les bêtes possédées (`possessionEnJeu`, `checkBattleOver`).
+      const aLaPiece = new Set(batteries.flatMap(({ mise }) => mise.servants));
+      const { montures, compagnons } = betesDesHeros(get(), presents, { combatants: [...heroes, ...adverses, ...machines, ...enemies, ...structures], zones }, sortieALEntree, aLaPiece);
       // MSRC 14 l.159-161 : les cordes des lignes de grappin, objets à Blessures, et les amarrages qu'elles tiennent.
-      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], cat);
-      const all = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...cordes];
+      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...montures, ...compagnons], cat);
+      const all = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...montures, ...compagnons, ...cordes];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),
@@ -2711,6 +2663,16 @@ export function createCombatSlice(get: Get, set: Set) {
       // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
       // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
       set({ ...resetFields('combatStart'), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+      if (opts?.scenario) {
+        const { reserve } = opts.scenario;
+        const tenus = (liste: readonly AdversaireDuCombat[]): AdversaireDuCombat[] =>
+          liste.flatMap(({ compagnie, membres }) => (membres.some((id) => attend.has(id)) ? [{ compagnie, membres: membres.filter((id) => attend.has(id)) }] : []));
+        const duGroupe = reserve?.camp === 'groupe';
+        poserLeScenario(get, set, opts.scenario, reserve && ancre && camps ? {
+          camp: reserve.camp, auRound: reserve.auRound, compagnies: tenus((duGroupe ? camps.groupe : camps.adverses) ?? []),
+          depart: { ...(duGroupe ? depart : ancre) }, cible: { ...(duGroupe ? ancre : depart) },
+        } : undefined);
+      }
       get().orienterLesCombattants();
       const ouverture = doSurprise ? { surprise: enc.surprise! } : {};
       if (!ouvrirLaPhaseDInitiative(get, set, all, { ouvertureDuCombat: ouverture })) reprendreLOuverture(get, set, ouverture);
@@ -3774,12 +3736,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const castable = castAfterCrit(lance, pc.critChoice);
         // Sort qui n'aboutit PAS (raté / DISSIPÉ par Contre-sort, LDB 46 l.156) : aucune zone à poser, aucune
         // cible (LDB 47 l.28) — la tentative se résout sans cible.
-        if (!castable) {
+        const ia = aiDriven(get(), caster);
+        const centre = ancreDeLaZdE(spell) === 'caster' ? ancreDuLanceur(spell, caster) : ia ? (pc.zone.autoCenter && { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 }) ?? centreDeLIA(get, pc, caster, spell, lance) : undefined;
+        if (!castable || (ia && !centre)) {
           const passe = franchirLaPorte(get, set, caster, [], { verbe: 'jetValider', args: ['incantation'] }, { enchaine: true });
           if (passe) resoudreLeSortDeZone(get, set, passe, pc, caster, spell, lance, []);
           return;
         }
-        const centre = ancreDeLaZdE(spell) === 'caster' ? ancreDuLanceur(spell, caster) : aiDriven(get(), caster) && pc.zone.autoCenter ? { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 } : undefined;
         if (centre && get().battle) castCommitZone(get, set, centre);
         else get().jetRegler('incantation', 'carte', 'zone');
         return;

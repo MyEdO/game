@@ -1,7 +1,7 @@
 /**
  * Les ports de la page (#3009) : ce que le salon coop (`salon.ts`) demande au navigateur — l'adresse du relay, le
- * `fetch`, la socket, la compression (`compression.ts`) et le stockage du jeton (`stockageWeb`). Chaque port lit son
- * global à l'appel.
+ * `fetch`, la socket, la compression (`compression.ts`), la minuterie et le stockage du jeton (`stockageWeb`). Chaque port
+ * lit son global à l'appel.
  */
 import type { SocketLike } from './relay';
 import type { PortsDuSalon } from './salon';
@@ -17,12 +17,13 @@ export function relayHttpUrl(): string {
 }
 
 /** Les ports du salon que la page fournit. */
-export function portsDeLaPage(): Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'compression' | 'stockage'> {
+export function portsDeLaPage(): Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'compression' | 'minuterie' | 'stockage'> {
   return {
     relais: relayHttpUrl,
     fetch: (url, init) => fetch(url, init),
     socket: (url) => new WebSocket(url) as unknown as SocketLike,
     compression: { comprimer: deflateB64, decomprimer: inflateB64 },
+    minuterie: { programmer: (suite, delai) => { const id = setTimeout(suite, delai); return () => clearTimeout(id); } },
     stockage: () => stockageWeb('sessionStorage'),
   };
 }

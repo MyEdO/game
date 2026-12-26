@@ -203,4 +203,4 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
 };
 
 /** La partie de Skeggi et Pahuax. */
-export const partie = partieDeCampagne(paquet, contenu, debut);
+export const partie = partieDeCampagne(paquet, contenu, { debut });

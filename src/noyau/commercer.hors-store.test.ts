@@ -15,6 +15,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -39,7 +41,8 @@ import { emplettesDesPreparatifs, faireLesEmplettes, faireReparer } from './acha
 import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
-import { acheteurDesPrises, devisDeVente, refusDeLaBoutique } from './merchantFlow';
+import { acheteurDesPrises, coursDuProchain, devisDeVente, refusDeLaBoutique } from './merchantFlow';
+import { snapshotSave } from './persistance/save';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './combatEffects';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -60,7 +63,9 @@ const SORTE = 'echoppe-de-test';
 const ARTICLE = 'article-de-test';
 const PRISE = 'prise-de-test';
 const PRISE_CHERE = 'prise-chere-de-test';
+const [ECLAT, RAFFINE] = ['eclat-de-test', 'raffine-de-test'];
 const SAC = 'sac-de-test';
+const FRANC_TIREUR = 'franc-tireur-de-test';
 const ARMURE = 'armure-de-test';
 const VIVRES = 'vivres-de-test';
 const PELISSE = 'pelisse-de-test';
@@ -74,11 +79,13 @@ const LIVRE = {
     trapping(PELISSE, { capabilities: { weatherProtection: true }, price: { gold: 2, silver: 0, brass: 0 } }),
     trapping(PRISE, { availability: null, price: { gold: 1, silver: 0, brass: 0 }, valeurDeRevente: true }),
     trapping(PRISE_CHERE, { availability: null, price: { gold: 5, silver: 0, brass: 0 }, valeurDeRevente: true }),
+    ...[ECLAT, RAFFINE].map((id) => trapping(id, { availability: null, price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: { cours: { marche: 'eclats', parts: [100, 60, 45, 40] } } })),
     trapping(SAC, { container: { capacity: 4 }, price: { gold: 0, silver: 2, brass: 0 } }),
     trapping(ARMURE, { categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 0, loc: 'Tête', pa: 1, price: { gold: 0, silver: 8, brass: 0 } }),
   ],
   'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, VIVRES, PELISSE] }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
+  'creatures.json': [{ ...entreeDe('creatures', 'chevalier', catalogueDuProcessus()), id: FRANC_TIREUR, embauche: { semaines: 4, refuse: [] } }],
   ...LIVRE_DES_FACTIONS,
 };
 const CATALOGUE = catalogueAvec(LIVRE as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -170,6 +177,16 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     vendre(B, 'butin');
     expect(porteurDeLObjet(g(), 'butin')).toBe('c1');
     expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 240, c1: -240, c2: 0, or: 0 });
+  });
+
+  it.each([false, true])('ce que porte un franc-tireur se vend au profit de ses compagnons, étal tenu : %s (MyEdO/game#5215)', (tenue) => {
+    const { B, C } = ouvrir();
+    if (tenue) tenir({ compagnie: { id: C } });
+    for (const id of ['b2', 'b3']) g().recruterLeHeros(engage(id), B);
+    banc.setState((s) => ecrireActeur(s, 'b1', (h) => ({ ...h, creatureId: FRANC_TIREUR })));
+    const avant = releve('b1', 'b2', 'b3');
+    vendre(B, 'butin');
+    expect(ecart(avant, releve('b1', 'b2', 'b3'))).toMatchObject({ b1: 0, b2: 120, b3: 120 });
   });
 
   it('l’acheteuse insolvable refuse : le devis le dit, rien ne bouge', () => {
@@ -413,6 +430,66 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     expect(acheteurDesPrises(g(), B, X)?.etal.id).toBe(ECHOPPE);
     for (const id of ['c1', 'c2']) argent(id, 0);
     expect(acheteurDesPrises(g(), B, X)?.etal.id).toBe(ETAL_DE_SCENE);
+  });
+});
+
+describe('un bien à cours : chaque exemplaire vendu dans la semaine se paie moins (MyEdO/game#5215)', () => {
+  const resoudre = () => objetDuNarratif(g().campaignNarratif, CATALOGUE);
+  const devis = () => devisDeVente(g().merchant!, g(), resoudre(), CATALOGUE);
+  const cours = () => coursDuProchain(g(), g().merchant!, resoudre()).map(({ marche, part }) => [marche, part]);
+  const auPanier = (B: IdDeCompagnie, ...uids: string[]) => {
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    for (const uid of uids) g().fenetreChoisir('marchand', 'ajouterALaVente', uid);
+  };
+  const semaine = () => banc.setState((s) => ({ gameTime: s.gameTime + 10 * 1440 }));
+
+  it('au panier, chaque exemplaire à la part de son rang, brut et raffiné comptés ensemble, un bien sans cours à sa valeur ; retiré, le reste se rechiffre ; le crédit est le total du devis', () => {
+    const { B } = ouvrir();
+    donner('b1', ...[ECLAT, RAFFINE, ECLAT, RAFFINE, ECLAT, ECLAT].map((id, i) => objet(id, `e${i}`)));
+    auPanier(B);
+    expect(cours()).toEqual([['eclats', 100]]);
+    for (const uid of ['e0', 'butin', 'e1', 'e2', 'e3', 'e4']) g().fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    expect(devis().lignes.map((l) => toBrass(l.gain))).toEqual([720, 240, 432, 324, 288, 288]);
+    expect([toBrass(devis().total), cours()]).toEqual([2292, [['eclats', 40]]]);
+    g().fenetreChoisir('marchand', 'retirerDeLaVente', 'e0');
+    expect(devis().lignes.map((l) => toBrass(l.gain))).toEqual([240, 720, 432, 324, 288]);
+    g().fenetreFermer('marchand');
+    expect(compagnieParId(g(), B)?.ventes, 'fermer sans vendre ne compte rien').toBeUndefined();
+    const avant = releve('b1');
+    vendre(B, 'e0', 'e1', 'e2', 'e3', 'e4');
+    expect([ecart(avant, releve('b1')).b1, compagnieParId(g(), B)?.ventes?.nombres]).toEqual([720 + 432 + 324 + 288 + 288, { eclats: 5 }]);
+  });
+
+  it('deux ventes de la semaine valent une seule ; la semaine suivante repart à la première part ; une autre compagnie a son compte ; la sauvegarde le garde', () => {
+    const { B, C } = ouvrir();
+    donner('b1', ...['e0', 'e1', 'e2'].map((uid) => objet(ECLAT, uid)));
+    donner('c1', objet(ECLAT, 'c0'));
+    const avant = releve('b1', 'c1');
+    vendre(B, 'e0');
+    vendre(B, 'e1');
+    vendre(C, 'c0');
+    expect(ecart(avant, releve('b1', 'c1'))).toMatchObject({ b1: 720 + 432, c1: 720 });
+    const lue = JSON.parse(JSON.stringify(snapshotSave(g(), '2026-12-23T00:00:00.000Z')));
+    expect(lue.data.compagnies.find((c: { id: string }) => c.id === B).ventes.nombres).toEqual({ eclats: 2 });
+    semaine();
+    auPanier(B);
+    expect(cours()).toEqual([['eclats', 100]]);
+    g().fenetreFermer('marchand');
+    vendre(B, 'e2');
+    expect([ecart(avant, releve('b1')).b1, compagnieParId(g(), B)?.ventes?.nombres]).toEqual([720 + 432 + 720, { eclats: 1 }]);
+  });
+
+  it('une acheteuse à contrepartie prend les exemplaires que sa bourse paie à leur rang, le reste sauté ; elle paie exactement le devis', () => {
+    const { B, C } = ouvrir();
+    tenir({ compagnie: { id: C } });
+    donner('b1', ...['e0', 'e1', 'e2'].map((uid) => objet(ECLAT, uid)));
+    argent('c1', 5);
+    argent('c2', 0);
+    const lots = garanti(acheteurDesPrises(g(), B, X), 'vente', 'prises achetées').lots.map((l) => l.uid);
+    expect(lots, '720 + 432, puis 48 sous de reste').toEqual(['e0', 'e1']);
+    const avant = releve('b1', 'c1');
+    vendre(B, ...lots);
+    expect(ecart(avant, releve('b1', 'c1'))).toEqual({ b1: 1152, c1: -1152, or: 0 });
   });
 });
 

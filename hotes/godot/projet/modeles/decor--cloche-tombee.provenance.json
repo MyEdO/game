@@ -1,0 +1,13 @@
+{
+  "model": "decor--cloche-tombee.glb",
+  "model_sha256": "a9f8c49d2fc4e7f5e7d46453d7f73c1f65513bf8c9f8d83cb1d5811e2681d678",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

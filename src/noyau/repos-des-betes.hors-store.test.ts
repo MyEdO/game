@@ -2,6 +2,7 @@
  * Le repos atteint les bêtes possédées avec le groupe comme les héros (#4804, arbitrage C2 du 2026-11-24, « Comme un
  * héros »), et leur état de corps vit hors combat comme le leur (#6143). LDB 18 l.296
  */
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -101,9 +102,9 @@ it('projette une même possession séparément sous chaque catalogue de la parti
 describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)', () => {
   const barge = (ownerId: string, location: Possession['location']): Possession =>
     ({ uid: 'pos-barge', ownerId, nature: 'vehicule', vehicleId: 'diligence', location, items: [] }) as Possession;
-  const recupere = (hote: Possession['location'], ici: RefDeLieu | null = null) => {
+  const recupere = (hote: Possession['location'], ici: RefDeLieu | null = null, gameTime = campaignStart()) => {
     const h = heros();
-    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { gameTime, party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
     banc.setState(avecLaPosition(banc.getState(), ici));
     return recuperationsDeLaMule(banc, 1);
   };
@@ -117,7 +118,8 @@ describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)
   });
 
   it('à bord d’un hôte laissé ailleurs, elle dort là-bas à l’aube, une seule fois (#7726)', () => {
-    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(1);
+    const avantLAube = dayIndex(campaignStart()) * MINUTES_PER_DAY + 4 * 60;
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, null, avantLAube)).toBe(1);
   });
 });
 

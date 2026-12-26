@@ -235,6 +235,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
       // #7260 — la Boulangerie des Deux Sœurs.
       'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
+      // MyEdO/game#5215 — ce que la malepierre fait aux ruines.
+      'eclats-de-malepierre', 'fissure-de-malepierre', 'bloc-de-malepierre', 'arbre-mutant', 'ronces-noires',
+      'excroissance-de-chair', 'champignons-luisants', 'mare-empoisonnee', 'charnier', 'barricade-de-fortune',
+      'statue-de-sorcier', 'racines-tentacules', 'gibet-a-cage', 'cranes-aux-bougies', 'trophee-de-piques',
+      'tete-de-colosse', 'cloche-tombee', 'corbeaux', 'etal-effondre', 'forge-froide', 'grille-de-jardin',
+      'tambours-de-colonne', 'pilier-gothique', 'jambes-de-colosse', 'pilier-gothique-brise', 'souche-de-mur', 'angle-de-mur',
       // #7260 — la Hache et le Marteau.
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
       // #7260 — l'auberge de la Lune Rouge.
@@ -269,9 +275,13 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
+      'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
+      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.

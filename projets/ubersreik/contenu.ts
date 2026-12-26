@@ -25,6 +25,9 @@ const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres?: NonNullable
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
 
+/** `n` mercenaires de métier. */
+const mercenaires = (n: number): Recrue[] => creatures(n, 'soldat-mercenaire-aguerri', { soldat: 2 });
+
 /** Les ordres d'un profil. */
 type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
 
@@ -81,9 +84,9 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
  *  de Karstadt ») ; un bélier au régiment et à la forte troupe ; le convoi de la Guilde des Marchands (BI, « La Guilde des
  *  Marchands »), un marchand à quarante couronnes, un muletier et deux gardes, sur un chariot léger ; chacun prend en plus
- *  un homme de son métier qui se présente, le convoi un garde et un soldat (MyEdO/game#7781) ; les morts sans repos du
- *  Pilier solitaire (BI, « Le Comté du Val de la Veuve »), qui ne se replient jamais. Valeur d'adaptation MyEdO/game#7553,
- *  MyEdO/game#7632, MyEdO/game#7625, MyEdO/game#7672, MyEdO/game#7495 */
+ *  un homme de son métier qui se présente, le convoi un garde et un soldat (MyEdO/game#7781) ; les Maraudeurs de Trott, leur capitaine et son second, et la Compagnie
+ *  Nuvala, qui doutait de lui et cherche un autre maître (AU2 55 l.17-71) ; les morts sans repos du Pilier solitaire (BI, « Le Comté du Val de la Veuve »), qui ne se replient jamais. Valeur d'adaptation MyEdO/game#7553,
+ *  MyEdO/game#7632, MyEdO/game#7625, MyEdO/game#7672, MyEdO/game#7495, MyEdO/game#7860 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route), accueille: ['patrouilleur-routier'] },
   troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30, accueille: ['soldat'] },
@@ -94,6 +97,8 @@ const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
   'convoi-de-la-guilde': { ...profil({ commercer: 1 }, [...recrues(1, 'marchand', 40), ...recrues(1, 'muletier'), ...recrues(2, 'soldat')], PORTEE.route), vehicules: ['chariot-leger'], accueille: ['garde', 'soldat'] },
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
+  maraudeurs: { ...profil({ ...GARDIEN, conquerir: 0.5 }, [{ fiche: { ref: 'absolem-trott', nom: 'Absolem Trott', parcours: { carrieres: { soldat: 4 } } } }, { fiche: { ref: 'vidar-skarost', nom: 'Vidar Skarost', parcours: { carrieres: { soldat: 3 } } } }, ...mercenaires(6)], PORTEE.route), accueille: ['soldat'] },
+  'compagnie-nuvala': { ...profil({ ...GARDIEN, conquerir: 0.5 }, [{ fiche: { ref: 'sous-officier', nom: 'Nuvala', parcours: { carrieres: { soldat: 3 } } } }, ...mercenaires(5)], PORTEE.route), accueille: ['soldat'] },
   'morts-sans-repos': profil(CHASSEUR, [...creatures(4, 'zombie'), ...creatures(2, 'squelette')], PORTEE.fief, { seuilDeRepli: undefined }),
 };
 

@@ -332,5 +332,8 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     expect(lue.data.compagnies?.find((x) => x.id === ia)?.travail, 'le travail relu').toEqual(travail);
     const negative = save.data.compagnies!.map((x) => (x.id === ia ? { ...x, travail: { ...x.travail!, semaine: -1 } } : x));
     expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies: negative } }), null), 'une semaine négative refusée').toBe('sceneInvalide');
+    const avecVentes = (ventes: unknown) => lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies: save.data.compagnies!.map((x) => (x.id === ia ? { ...x, ventes } : x)) } }), null);
+    expect(['nombres', { semaine: 1, nombres: { eclats: 0 } }, { semaine: -1, nombres: {} }].map(avecVentes), 'des ventes hors de leur forme').toEqual(Array(3).fill('sceneInvalide'));
+    expect(avecVentes({ semaine: 1, nombres: { eclats: 2 } }), 'des ventes en forme').toBeTypeOf('object');
   });
 });

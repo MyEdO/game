@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type ActionAuthoree, type Scene, type SceneEntity } from './scene';
 import { placesJouables, seatSlotsOf } from './seating';
-import { actionsDe, actionsAuthorees, cleActionJouee, estUtilisable, ACTION_FOUILLER, ACTION_RAMASSER } from './usable';
+import { actionsDe, actionsAuthorees, cleActionJouee, cleFeuilleRamassee, estUtilisable, marquesDuMonde, ACTION_FOUILLER, ACTION_RAMASSER } from './usable';
+import { marqueDuDeclencheur } from './decouvertePorteSecrete';
 import type { ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
 
@@ -139,6 +140,11 @@ describe('actionsDe — les ACTIONS AUTHORÉES : origine, libellé, épuisement'
     expect(actionsAuthorees(e, flags).map((a) => a.id)).toEqual(['ouvrir']);
     expect(ids(sc, e)).toEqual([ACTION_FOUILLER, 'ouvrir']);
     expect(actionsDe(sc, e, { flags }).map((a) => a.id)).toEqual(['ouvrir']);
+  });
+
+  it('les marques du monde : le déclencheur, l’action et la feuille épuisés, aucun drapeau d’histoire (MyEdO/game#5325)', () => {
+    const marques = { [marqueDuDeclencheur('ouverture')]: true, [cleActionJouee('coffre', ACTION_FOUILLER)]: true, [cleFeuilleRamassee('coffre', ACTION_FOUILLER, 0)]: true };
+    expect(marquesDuMonde({ ...marques, secret: true })).toEqual(marques);
   });
 
   it('toutes les actions épuisées : le décor n’offre plus rien et n’est plus utilisable', () => {

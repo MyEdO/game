@@ -29,4 +29,7 @@ export type EntityAppearance = z.input<typeof entityAppearanceSchema>;
 export interface Appearance {
   species: EspeceDApparence;
   sex: Sexe;
+  /** L'id de la tenue de garde-robe que l'engagement a fixée ; absente, celle de sa faction ou de sa carrière
+   *  (`porteeDuCombattant`). MyEdO/game#5215 */
+  tenue?: string;
 }

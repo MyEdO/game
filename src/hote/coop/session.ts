@@ -6,10 +6,10 @@
  * par la room (Durable Object) et injectés via `addGuest`. Le refus d'un intent revient par ce même transport.
  *
  * Cette couche ignore TOUT du store : `applyIntent`/`getSnapshot`/`applySnapshot` sont
- * injectés — testable sans réseau ni navigateur.
+ * injectés — testable sans réseau ni navigateur. Les messages de la table (`table.ts`) passent tels quels.
  */
 import type { Transport } from './transport';
-import { PROTOCOL_VERSION, parseMessage, serializeMessage } from './protocol';
+import { PROTOCOL_VERSION, parseMessage, serializeMessage, type MessageDeLaTable, type MessageDUnSiege, type NetMessage } from './protocol';
 
 export interface Seat {
   label: string;
@@ -24,7 +24,12 @@ export class HostSession {
     private readonly opts: {
       build: string;
       applyIntent: (action: string, args: unknown[], seat: number) => string | void;
-      getSnapshot: () => Record<string, unknown>;
+      /** L'instantané que reçoit le siège `seat` ; `null` : il n'en reçoit pas. */
+      getSnapshot: (seat: number) => Record<string, unknown> | null;
+      /** Le siège `seat` a accompli son handshake, à son arrivée comme à chaque reprise. */
+      onHello?: (seat: number) => void;
+      /** Ce qu'un siège assis dit à la table ; le texte rendu est son refus. */
+      onTable?: (m: MessageDUnSiege, seat: number) => string | null;
       onSeatClosed?: (seat: number) => void;
     },
   ) {}
@@ -51,13 +56,19 @@ export class HostSession {
         this.seats[seat] = { label: m.label, transport };
         joined = true;
         transport.send(serializeMessage({ kind: 'hello', protocol: PROTOCOL_VERSION, build: this.opts.build, label: 'hôte' }));
-        transport.send(serializeMessage({ kind: 'snapshot', data: this.opts.getSnapshot() }));
+        this.envoyerLInstantane(seat);
+        this.opts.onHello?.(seat);
         return;
       }
       if (!joined) return; // tout sauf hello avant le handshake : ignoré
       if (m.kind === 'intent') {
         const texte = this.opts.applyIntent(m.action, m.args, seat);
         if (texte !== undefined) transport.send(serializeMessage({ kind: 'intent-refused', texte }));
+        return;
+      }
+      if (m.kind === 'choix' || m.kind === 'rendue') {
+        const texte = this.opts.onTable?.(m, seat) ?? null;
+        if (texte !== null) transport.send(serializeMessage({ kind: 'intent-refused', texte }));
         return;
       }
       if (m.kind === 'bye') transport.close();
@@ -70,10 +81,20 @@ export class HostSession {
     });
   }
 
-  /** Diffuse l'état autoritaire à tous les sièges connectés. */
+  private envoyerLInstantane(seat: number): void {
+    const data = this.opts.getSnapshot(seat);
+    if (data !== null) this.envoyer({ kind: 'snapshot', data }, seat);
+  }
+
+  /** Diffuse l'état autoritaire à chaque siège connecté qui en reçoit un. */
   broadcastSnapshot(): void {
-    const msg = serializeMessage({ kind: 'snapshot', data: this.opts.getSnapshot() });
-    for (const s of Object.values(this.seats)) s.transport.send(msg);
+    for (const seat of Object.keys(this.seats)) this.envoyerLInstantane(Number(seat));
+  }
+
+  /** Envoie `m` au siège `seat`, s'il est connecté ; sans siège, à tous. */
+  envoyer(m: NetMessage, seat?: number): void {
+    const texte = serializeMessage(m);
+    for (const s of seat === undefined ? Object.values(this.seats) : [this.seats[seat]]) s?.transport.send(texte);
   }
 
   /** L'hôte part : ses sièges se ferment sans `onSeatClosed`, qui dit le départ d'un invité. */
@@ -94,6 +115,8 @@ export class GuestSession {
       label: string;
       applySnapshot: (data: Record<string, unknown>) => void;
       onIntentRefused?: (texte: string) => void;
+      /** Ce que la table de l'hôte dit à ce siège. */
+      onTable?: (m: MessageDeLaTable) => void;
       /** Fermeture VOLONTAIRE de l'hôte pour incompatibilité de protocole (message `error` reçu
        *  AVANT le `onClose` du transport) — distinct d'une coupure réseau banale. */
       onProtocolMismatch?: (expected: number, got: number) => void;
@@ -117,6 +140,7 @@ export class GuestSession {
         return;
       }
       if (m.kind === 'intent-refused' && this.joined) this.opts.onIntentRefused?.(m.texte);
+      if ((m.kind === 'partie' || m.kind === 'vue' || m.kind === 'partie-close' || m.kind === 'monde' || m.kind === 'table') && this.joined) this.opts.onTable?.(m);
       if (m.kind === 'error' && m.reason === 'protocol-mismatch') this.opts.onProtocolMismatch?.(m.expected, m.got);
       if (m.kind === 'error' && m.reason === 'format-mismatch') this.opts.onFormatMismatch?.();
     });
@@ -131,7 +155,7 @@ export class GuestSession {
     this.transport?.send(serializeMessage({ kind: 'hello', protocol: PROTOCOL_VERSION, build: this.opts.build, label: this.opts.label }));
   }
 
-  /** Reprise après reconnexion : re-handshake — l'hôte répond hello + snapshot. */
+  /** Reprise après reconnexion : re-handshake — l'hôte répond hello, puis l'instantané ou la partie du siège. */
   rejoin(): void {
     this.sayHello();
   }
@@ -139,6 +163,11 @@ export class GuestSession {
   /** Demande à l'hôte de rejouer une action de store (il filtrera par allowlist). */
   sendIntent(action: string, args: unknown[]): void {
     this.transport?.send(serializeMessage({ kind: 'intent', action, args, seat: 0 }));
+  }
+
+  /** Dit `m` à la table de l'hôte. */
+  envoyer(m: MessageDUnSiege): void {
+    this.transport?.send(serializeMessage(m));
   }
 
   close(): void {

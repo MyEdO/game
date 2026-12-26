@@ -19,6 +19,7 @@ import { evalCondition } from '../engine/flowCore';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { premierTour, ordresDuSiege } from './tourDeCampagne';
 import { worldSeat } from './sieges';
+import { cleActionJouee } from './monde/usable';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { IdDeCompagnie } from './designations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -114,6 +115,17 @@ describe('les drapeaux d’une compagnie', () => {
     jouerLaCompagnie(banc.getState, banc.setState, bande);
     expect(lus(), 'A rejouée').toEqual(A_ET_B);
     expect(ranges()).toEqual([{ 'savoir-de-a': true }, undefined, { 'savoir-de-b': true }]);
+  });
+
+  /** MUTATION : `marquesDuMonde` omis de `drapeauxALaBascule` (`noyau/compagnies.ts`) — rouge. */
+  it('jouer une autre compagnie : une action du monde déjà jouée le reste pour elle (MyEdO/game#5325)', () => {
+    const { banc, bande, candidats } = bancADeuxCompagnies();
+    const jouee = cleActionJouee('coffre', 'fouiller');
+    poserLeDrapeau(banc, jouee, 'b1');
+    poserLeDrapeau(banc, 'savoir-de-a', 'b1');
+    jouerLaCompagnie(banc.getState, banc.setState, candidats);
+    expect(banc.getState().flags).toEqual({ [jouee]: true });
+    expect(compagnieParId(banc.getState(), bande)?.flags).toEqual({ [jouee]: true, 'savoir-de-a': true });
   });
 
   it('la sauvegarde garde les drapeaux d’une compagnie et refuse leur forme fausse', () => {

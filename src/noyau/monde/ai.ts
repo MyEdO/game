@@ -23,7 +23,7 @@
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
 import { campOf } from '../../engine/relations';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
@@ -32,6 +32,7 @@ import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
+import type { ButDeLIA } from '../objectifDeBataille';
 import {
   porteeFiltree,
   reachable,
@@ -47,7 +48,11 @@ import {
   type DistancesDeMarche,
   type MoveEnv,
 } from './path';
-import { chebyshev, distanceEntre } from '../../engine/grid';
+import {
+  casesDansLaPortee,
+  distanceEntre,
+  chebyshev,
+} from '../../engine/grid';
 import {
   corpsDe,
   directionDesCorps,
@@ -89,7 +94,7 @@ import { elanDe } from '../../engine/elan';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 
-import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
+import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { rachatsPortes } from '../../engine/rachat';
@@ -201,8 +206,9 @@ export type EnemyAction =
   | { kind: 'rechargement' } // LDB 62 l.335 ; CRB 086 l.296
   | { kind: 'melee'; targetId: string; weaponUid?: string; deuxArmes?: true }
   | { kind: 'poussee'; targetId: string; to: Pt }
-  | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
+  | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true; versLeBut?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`) ; `versLeBut` : marche au but de l'objectif, jamais une Charge
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
+  | { kind: 'ramassage'; entityId: string; key: string } // l'objet du but au sol (`ButDeLIA.ramasser`) MyEdO/game#5215
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
   | { kind: 'liberation'; state: string } // se libérer, se rouler au sol (LDB 16 l.66/84), ou jouer un rachat porté (`rachatsPortes`, MSRC 04 l.211)
@@ -261,6 +267,9 @@ export interface EnemyTurnInput {
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
+  /** Le but au sol que ce combattant va tenir pour l'objectif de la bataille, ou l'objet qu'il va y ramasser (`butDeLIA`).
+   *  ABSENT = il se bat. MyEdO/game#5215 */
+  but?: ButDeLIA;
   /** Mouvement effectif en cases (dérivé de l'Encombrement par l'appelant). */
   movement: number;
   /** Les mètres de Marche d'une case de ce Mouvement (`echelleDeMarche`, `mount.ts`), l'échelle de ce que coûte un
@@ -348,7 +357,8 @@ export interface EnemyTurnInput {
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
  *  héros et la scène : les distances à fermer par cible (`approcheVers`), les Blessures espérées de chaque coup
  *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
- *  case le danger (`dangerAt`) et le couvert (`coverRank`), et le contact depuis une case avec une cible (`withinMelee`). */
+ *  case le danger (`dangerAt`) et le couvert (`coverRank`), le contact depuis une case avec une cible (`withinMelee`),
+ *  et la route jusqu'au but (`routeAuBut`). */
 export interface MemoDeLaDecision {
   approches: MemoDesApproches;
   degatsSubis: Map<string, number>;
@@ -356,6 +366,7 @@ export interface MemoDeLaDecision {
   dangers: Map<string, number>;
   couverts: Map<string, number>;
   contacts: Map<string, boolean>;
+  but?: Approche | null;
 }
 
 /** Des mémos vierges pour une décision neuve. */
@@ -382,9 +393,9 @@ export type MemoDesApproches = Map<string, Approche | null>;
 // `src/noyau/monde/aiSpellValue.ts`). Les valeurs sont de la latitude d'IA, pas des règles.
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 
-/** La doctrine d'id `id` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `elaguerLePersiste`). */
-function doctrineDe(id: Id<'doctrine'>): DoctrineData {
-  const d = findDoctrineById(id);
+/** La doctrine d'id `id` dans `cat` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `elaguerLePersiste`). */
+function doctrineDe(id: Id<'doctrine'>, cat: Catalogue): DoctrineData {
+  const d = entreeDe('doctrines', id, cat);
   if (!d) throw new Error(`Doctrine « ${id} » absente du catalogue des doctrines.`);
   return d;
 }
@@ -402,38 +413,38 @@ function doctrineDe(id: Id<'doctrine'>): DoctrineData {
  * @param heroes les héros de la rencontre (non filtrés par perception — `chooseEnemyAction` passe
  *  `input.heroes`) : sert UNIQUEMENT au signal d'embuscade ci-dessous. ABSENT ⇒ aucun signal.
  */
-export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes: Combatant[] = []): Id<'doctrine'> {
+export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes: Combatant[] = [], cat: Catalogue = catalogueDuProcessus()): Id<'doctrine'> {
   // (1) La doctrine posée sur le combattant prime.
-  return enemy.aiDoctrine ?? classerLaDoctrine(enemy, heroes);
+  return enemy.aiDoctrine ?? classerLaDoctrine(enemy, heroes, cat);
 }
 
 /** La doctrine que les signaux de `enemy` classent, face à `heroes` : une doctrine de la sélection du moteur. */
-function classerLaDoctrine(enemy: Combatant, heroes: Combatant[]): DoctrineDeLaSelection {
+function classerLaDoctrine(enemy: Combatant, heroes: Combatant[], cat: Catalogue): DoctrineDeLaSelection {
   // (2) SIGNAL RÉEL DE CHARGE D'EMBUSCADE (#127) : `applySurprise` (LDB 13 l.52-81) pose l'État Surpris
   // (LDB 16 l.131-139) SEULEMENT sur le camp PRIS en embuscade, JAMAIS sur l'embusqueur, et l'État est
   // retiré en fin de Round (etats.json `surpris.effects[0]` onRoundEnd) — le signal est donc borné au(x)
   // Round(s) où l'embuscade est encore active. Un héros Surpris ET cet ennemi lui-même NON Surpris (il subit
   // sinon, il ne mène pas l'embuscade) ⇒ CET ennemi a l'initiative de la frappe d'ouverture.
-  if (heroes.some((h) => hasCondition(h, COND.surpris)) && !hasCondition(enemy, COND.surpris)) return 'embuscade';
+  if (heroes.some((h) => hasCondition(h, COND.surpris, cat)) && !hasCondition(enemy, COND.surpris, cat)) return 'embuscade';
 
   const traits = enemy.traits;
-  const bestial = isBestial(traits);
-  const mindless = isMindless(traits);
-  const stupid = isStupid(traits);
+  const bestial = isBestial(traits, cat);
+  const mindless = isMindless(traits, cat);
+  const stupid = isStupid(traits, cat);
   // Intelligence effective (garde NaN : caractéristiques absentes sur un combattant de test → on traite
   // comme « non chiffrable », donc aucun signal Int — la classification tombe sur les autres signaux/standard).
-  const int = finite(effectiveChar(enemy, 'intelligence'), NaN);
+  const int = finite(effectiveChar(enemy, 'intelligence', cat), NaN);
   const hasInt = Number.isFinite(int);
   const hasSpells = (enemy.spells?.length ?? 0) > 0;
   const hasRangedWeapon = enemy.weapons.some((w) => w.type === 'distance');
-  const ag = finite(effectiveChar(enemy, 'agilite'), NaN);
+  const ag = finite(effectiveChar(enemy, 'agilite', cat), NaN);
   // SIGNAL « groupe » data-driven (≠ folder.includes fragile, ≠ nom en dur) : on matche les `groups`
   // (ids auto-dérivés en donnée : racial, carrière, catégorie bestiaire) contre des CATÉGORIES d'id, via
   // `groupMatch` (appartenance STRICTE par id). Un combattant martial appartient à un groupe militaire ;
   // un humanoïde « racaille » à un groupe racial/criminel. ABSENCE de groupe ⇒ pas de signal (fixtures
   // génériques → standard).
-  const groups = groupesDe(enemy);
-  const inGroup = (cats: string[]) => cats.some((cat) => groupMatch(cat, groups));
+  const groups = groupesDe(enemy, cat);
+  const inGroup = (ids: string[]) => ids.some((id) => groupMatch(id, groups, cat));
   // Signaux MILITAIRE et RACAILLE — UNIQUEMENT des ids qui matchent VRAIMENT un Groupe émis par
   // `groupesDe` (`engine/groups.ts`), pour une classification HONNÊTE (relecture L6). Deux familles de
   // signaux réels :
@@ -477,7 +488,7 @@ function classerLaDoctrine(enemy: Combatant, heroes: Combatant[]): DoctrineDeLaS
  * - fragilité : (1 + (PBmax − PBcourant)/PBmax) → un héros entamé est ~2× plus « intéressant » (on
  *   sécurise l'élimination, LDB tactique). PUR. NaN-garde sur les dégâts (Caractéristiques absentes).
  */
-function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene, combattants: readonly Combatant[]): number {
+function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene, combattants: readonly Combatant[], cat: Catalogue): number {
   const monture = sourcesDeMonture(combattants, hero);
   const mpt = sceneMetresPerTile(scene), dist = distanceEntre(echelleDe(scene), enemy.pos!, hero.pos!);
   const reachability = 1 / (1 + 0.15 * dist); // 1 au contact, décroissance douce
@@ -486,8 +497,8 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
   // Danger brut du héros = meilleure espérance de SON coup contre l'ennemi (réciprocité).
   const meleeW = hero.weapons?.find((w) => w.type === 'melee');
   const rangedW = hero.weapons?.find((w) => w.type === 'distance');
-  const dmgMelee = meleeW ? finite(expectedDamage(hero, enemy, meleeW, { kind: 'melee', monture }), NaN) : NaN;
-  const dmgRanged = rangedW ? finite(expectedDamage(hero, enemy, rangedW, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping }), NaN) : NaN;
+  const dmgMelee = meleeW ? finite(expectedDamage(hero, enemy, meleeW, { kind: 'melee', monture }, cat), NaN) : NaN;
+  const dmgRanged = rangedW ? finite(expectedDamage(hero, enemy, rangedW, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping }, cat), NaN) : NaN;
   const cand = [dmgMelee, dmgRanged].filter((d) => Number.isFinite(d)) as number[];
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
@@ -538,7 +549,7 @@ function bestAreaCenter(
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
  *  coûte. */
-function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
+function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
   const marche = distancesDeMarcheVers(scene, buts, env, cat);
   const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
@@ -588,13 +599,18 @@ const TIER = {
   survol: 6,
   poussee: 6,
   servirLePoste: 7, // servir une pièce de siège (préparation) — faute de mieux
+  ramassage: 8, // ramasser l'objet du but
+  tenir: 9, // garder la case du but, sans autre geste
 } as const;
 
 /** Jusqu'à combien de cases d'un adversaire l'IA cherche où finir son survol. */
 const CASES_AU_DELA_DU_SURVOL = 3;
 
 /** Les candidats qui ne coûtent pas l’Action du tour : le Mouvement (LDB 13 l.14), servir une pièce (LDB 13 l.106). */
-const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'servirLePoste']);
+const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'servirLePoste', 'tenir']);
+
+/** Les candidats qui quittent la case courante. */
+const QUITTENT_LA_CASE: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'poussee']);
 
 /**
  * argmax déterministe (Lot 3) : meilleur candidat par UTILITÉ décroissante. Tie-break STABLE à utilité
@@ -657,18 +673,18 @@ export interface ContexteDeLaFrappe {
 
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
  *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }): OptionsDeLaFrappe {
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
   if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
-  const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible);
+  const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
   return { kind: 'melee', monture, env: mod ? [mod] : undefined };
 }
 
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
  *  `gratuite` : celle d'une attaque gratuite ou supplémentaire. */
-export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, gratuite?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir), gratuite }), 0);
+export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true): number {
+  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir, cat), gratuite }, cat), 0);
 }
 
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
@@ -676,14 +692,15 @@ export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, 
  *  frappe ; `gratuite` : portée par une attaque gratuite. */
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
+  const cat = input.catalogue ?? catalogueDuProcessus();
   const attaquant = depuis ? { ...input.enemy, pos: depuis } : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
-  const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, input.catalogue) } : undefined;
-  return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, gratuite);
+  const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, cat) } : undefined;
+  return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }
 
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */
@@ -701,7 +718,7 @@ function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[
   return !!sp && castInfoIsPrayer(sp.data);
 }
 
-function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, arme: Weapon, poussee: NonNullable<NonNullable<EnemyTurnInput['meleeDeStructure']>['poussee']>, cat?: Catalogue) {
+function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, arme: Weapon, poussee: NonNullable<NonNullable<EnemyTurnInput['meleeDeStructure']>['poussee']>, cat: Catalogue) {
   const coque = poussee.coque;
   if (!coque.pos || !chef.pos) return null;
   const origin = coque.pos;
@@ -751,11 +768,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const corpsVise = (cible: Combatant): Combatant => combatGeomOfList([...combattants], cible);
   // Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
   // positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). Verdicts IDENTIQUES à l'appel direct.
-  const los = input.losMemo ?? makeLosMemo(scene, voile);
+  const los = input.losMemo ?? makeLosMemo(scene, voile, cat);
   // Perçu à l'une des cases du corps qu'il vise (`pointVise`), étage compris. #5864
   const percu = (h: Combatant): boolean => {
-    const p = pointVise(scene, pointDeVueDe(enemy, enemy.pos!), h, los.clear);
-    return pointsDuCorps(scene, p, p, input.catalogue).some((c) => input.perceived!(h.altitude).has(`${c.x},${c.y},${c.z ?? 0}`));
+    const p = pointVise(scene, pointDeVueDe(enemy, enemy.pos!), h, los.clear, cat);
+    return pointsDuCorps(scene, p, p, cat).some((c) => input.perceived!(h.altitude).has(`${c.x},${c.y},${c.z ?? 0}`));
   };
   const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleDeFrenesie?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
@@ -763,7 +780,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
-  if (!canTakeAction(enemy, cat) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
+  if (!canTakeAction(enemy, cat) && effectiveMovement(enemy, cat) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
   // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un
   // immunisé à ses Dégâts n'a rien à éteindre (LDB 85 l.174).
@@ -818,7 +835,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
   const regard = pointDeVueDe(enemy, pos);
-  const visible = (h: Combatant): boolean => cibleDegagee(scene, regard, h, los.clear);
+  const visible = (h: Combatant): boolean => cibleDegagee(scene, regard, h, los.clear, cat);
   const shootableHeroes = heroes.filter(visible);
   // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
   // Extrême (Portée ×3 — rangeBandId null), un lanceur pas au-delà de la portée du sort.
@@ -861,7 +878,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Tir en étant *Engagé* : IMPOSSIBLE sauf Atout d'arme Pistolet (`LDB 14 l.41`) — veto de RÈGLE, à côté
   // de la préférence tactique « une arme de mêlée en main et un adversaire adjacent → on frappe ». MÊME
   // porte que la voie joueur (`firedAttackBlock`, combatFlow).
-  const armesTirables = isEngaged(enemy, input.combatants ?? input.heroes) ? armesPretes.filter((w) => canFireWhileEngaged(w)) : armesPretes;
+  const armesTirables = isEngaged(enemy, input.combatants ?? input.heroes, cat) ? armesPretes.filter((w) => canFireWhileEngaged(w, cat)) : armesPretes;
   const tirPossible = armesTirables.length > 0 && !(adjacentFoes.length > 0 && hasMeleeWeapon);
   const canShoot = !frenzied && tirPossible && shootPool.length > 0;
   // Structures que l'arme à distance peut viser, chargée ou non (AA 10 l.138) : FACE exposée en vue (on vise
@@ -869,15 +886,15 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // (`structureImmune`, ADE II 08 l.296-300), en portée. Vivier de l'anti-immobilisme, de la recharge et du tir. `LDB 21 l.33`
   const shootableStructures = !frenzied && armesDeTir.length > 0
     ? (input.structures ?? []).filter((st) => st.pos
-      && cibleDegagee(scene, regard, st, los.clear)
-      && armesDeTir.some((w) => !structureImmune(w, st))
+      && cibleDegagee(scene, regard, st, los.clear, cat)
+      && armesDeTir.some((w) => !structureImmune(w, st, cat))
       && aPorteeDeTir(fpDist(st), st))
     : [];
 
   const posteUid = enemy.mannedPoste?.item.uid;
   const mesuresDesStructures = frenzied ? [] : structuresDeMelee.filter((cible) => cible.pos).map((cible) => {
     const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
-      .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
+      .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible, cat));
     const combattants = meleeDeStructure?.combattants ?? [];
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
     const auContact = (liste: Weapon[]) => meleeWeaponInRangeList(scene, combattants, enemy, cible, liste, cat);
@@ -910,8 +927,25 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
   const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged, input.catalogue);
-  const bestial = isBestial(enemy.traits);
+  const bestial = isBestial(enemy.traits, cat);
 
+  // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
+  const aPied = (terrain: Scene, buts: readonly Pt[], env = envDeMarche): Approche | null => {
+    const route = routeAvecFranchissements(terrain, buts, env, input.sauts ?? [], input.catalogue, input.echelleDeMarche);
+    // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
+    // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
+    const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
+    let depart = route.vers(hereKey);
+    if (depart === undefined) for (const [k, d] of reach) {
+      const r = enSort(d) ? route.vers(k) : undefined;
+      if (r !== undefined && (depart === undefined || r + d < depart)) depart = r + d;
+    }
+    const departConnu = depart;
+    return departConnu === undefined ? null : { vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
+  };
+  // La ligne directe jusqu'à la plus proche des `buts`, par l'écart `ecart`.
+  const enVol = (buts: readonly Pt[], ecart = (a: Pt, b: Pt) => distanceEntre(echelleDe(scene), a, b)): Approche | null =>
+    (buts.length ? { vers: (k) => Math.min(...buts.map((c) => ecart(tileFromKey(k), c))) } : null);
   // L'approche de `target`, celle de l'attaque qu'elle prépare : la route de marche jusqu'au contact pour qui frappera en
   // mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la Charge ; vol : ligne directe, LDB 85 l.433), la
   // distance de tir pour qui tire ou lance (`distancesDeTirVers`) ; faute de route, celle que des portes fermées barrent
@@ -930,33 +964,19 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const t = target.pos!;
     let contacts: Pt[] | undefined;
     const places = (): Pt[] => contacts ??= placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((a) => withinMelee(a, target));
-    const aPied = (terrain: Scene, env = envDeMarche): Approche | null => {
-      const route = routeAvecFranchissements(terrain, places(), env, input.sauts ?? [], input.catalogue, input.echelleDeMarche);
-      // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
-      // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
-      const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
-      let depart = route.vers(hereKey);
-      if (depart === undefined) for (const [k, d] of reach) {
-        const r = enSort(d) ? route.vers(k) : undefined;
-        if (r !== undefined && (depart === undefined || r + d < depart)) depart = r + d;
-      }
-      const departConnu = depart;
-      return departConnu === undefined ? null : { vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
-    };
     // Une bête n'ouvre aucune porte : politique maison de l'IA. LDB 85 l.59 ; CRB 115 l.23
     const auxPortes = bestial ? scene : sceneAuxPortesOuvertes(scene, cat);
     const parLesPortes = (): Approche | null => {
-      const approche = auxPortes === scene ? null : aPied(auxPortes);
+      const approche = auxPortes === scene ? null : aPied(auxPortes, places());
       return approche && { ...approche, parLesPortes: true };
     };
     let approche: Approche | null;
     if (flying) {
       const contact = isShooterOrCaster ? [t] : places();
-      const ecart = isShooterOrCaster ? manhattan : (a: Pt, b: Pt, echelle: Echelle) => distanceEntre(echelle, a, b);
-      approche = contact.length ? { vers: (k) => Math.min(...contact.map((c) => ecart(tileFromKey(k), c, echelleDe(scene)))) } : null;
+      approche = enVol(contact, isShooterOrCaster ? (a, b) => manhattan(a, b, echelleDe(scene)) : undefined);
     } else if (isShooterOrCaster) {
-      approche = (auxPortes !== scene && !aPied(scene) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue);
-    } else approche = aPied(scene) ?? parLesPortes() ?? (squad.length ? aPied(scene, sansLesSiens()) : null);
+      approche = (auxPortes !== scene && !aPied(scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue);
+    } else approche = aPied(scene, places()) ?? parLesPortes() ?? (squad.length ? aPied(scene, places(), sansLesSiens()) : null);
     aFermer.set(target.id, approche);
     return approche;
   };
@@ -1003,6 +1023,58 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     return pas;
   };
 
+  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes, cat), cat);
+  // Le coup d'un héros ne dépend de la case d'arrivée que par sa distance de tir : `expectedDamage` ne lit pas la
+  // position de sa cible. Mémoïsé par décision (`MemoDeLaDecision.degatsSubis`).
+  const degatsSubis = (cle: string, coup: () => number): number => {
+    const vu = memo.degatsSubis.get(cle);
+    if (vu !== undefined) return vu;
+    const v = finite(coup(), 0);
+    memo.degatsSubis.set(cle, v);
+    return v;
+  };
+  const heroThreatWeapons = heroes.map((h) => ({
+    h, monture: sourcesDeMonture(combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
+  }));
+
+  // Route qui reste jusqu'à une case du but de l'objectif (`EnemyTurnInput.but`), une passe par décision. MyEdO/game#5215
+  const routeAuBut = (): Approche | null => (memo.but === undefined ? (memo.but = flying ? enVol(input.but!.cases) : aPied(scene, input.but!.cases)) : memo.but);
+  // Blessures espérées des adversaires qui atteindraient `to` à leur prochain tour : au contact au bout de leur Marche
+  // (LDB 15 l.12), ou d'une bande de portée de leur arme.
+  const dangerProche = (to: Pt): number => heroThreatWeapons.reduce((total, { h, monture, melee, ranged }) => {
+    if (!h.pos) return total;
+    const dist = distanceEntre(echelleDe(scene), to, h.pos);
+    const dm = melee && dist <= mr + casesDansLaPortee(2 * effectiveMovement(h, cat), echelleDe(scene)) ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture }, cat)) : 0;
+    const portee = ranged ? porteeDeTir(resolveTrapping, h, ranged, cat) : null;
+    const dr = ranged && portee && rangeBandId(dist, portee, mpt, h, enemy, cat, reglesIgnorees(h, ranged, cat))
+      ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping }, cat)) : 0;
+    return total + Math.max(dm, dr);
+  }, 0);
+  // Ce que vaut la case `k` pour le but : le poids de la doctrine par case de route gagnée, celles qu'un départ coûterait
+  // quand elle y est déjà, moins le danger ; `null` quand elle n'en rapproche pas, ou que le danger dépasse ses Blessures.
+  const valeurDuBut = (k: string): number | null => {
+    const route = routeAuBut()?.vers;
+    const ici = route?.(hereKey);
+    if (!route || ici === undefined) return null;
+    const reste = route(k);
+    const gain = k !== hereKey ? ici - (reste ?? ici) : ici === 0 ? Math.max(1, ...[...reach.keys()].map((c) => route(c) ?? 0)) : 0;
+    const danger = gain > 0 ? dangerProche(tileFromKey(k)) : 0;
+    return gain > 0 && danger <= enemy.wounds.current ? Weff.objectif * gain - Weff.dangerAvoid * danger : null;
+  };
+  const vaAuBut = !!input.but && adversaires.length > 0 && !frenzied && !isActionLocked(enemy, cat);
+  // Tenir le but : la valeur de la case courante, qui s'ajoute à toute action sur place.
+  const tenirLeBut = vaAuBut ? valeurDuBut(hereKey) : null;
+  // Au but : y ramasser l'objet qu'il désigne, au prix de l'Action, sinon s'y tenir.
+  const auBut: EnemyAction = input.but?.ramasser && !input.sansAction ? { kind: 'ramassage', ...input.but.ramasser } : { kind: 'fin' };
+  // Aller au but, hors de tout engagement : chaque case atteignable qui en rapproche.
+  const versLeBut: Candidate[] = !vaAuBut || isEngaged(enemy, input.combatants ?? input.heroes, cat) ? [] : [...reach.keys()].flatMap((k) => {
+    const utility = k === hereKey ? null : valeurDuBut(k);
+    if (utility === null) return [];
+    const to = tileFromKey(k);
+    const proche = adversaires.filter((c) => c.pos).reduce((a, b) => (distanceEntre(echelleDe(scene), to, b.pos!) < distanceEntre(echelleDe(scene), to, a.pos!) ? b : a));
+    return [{ action: { kind: 'deplacement', to, thenTargetId: proche.id, versLeBut: true }, kind: 'deplacement', utility, targetId: proche.id, coord: to }];
+  });
+
   // ANTI-IMMOBILISME (combat ENGAGÉ, fidélité LDB 13 l.114) : si la perception ne montre AUCUNE cible
   // (lumière/Ligne de Vue) mais que des adversaires EXISTENT, l'ennemi avance d'un cran vers le plus
   // proche NON perçu — il ne tire/lance PAS dessus (pas de vue), il se RAPPROCHE seulement (mouvement
@@ -1013,6 +1085,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Un assaillant sans route vers aucun adversaire marche sur la structure la plus proche qu'il abîme en mêlée.
   if (heroes.length === 0 && shootableStructures.length === 0
       && !attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) {
+    if (tenirLeBut !== null) return forced(auBut);
+    const marche = argmax(versLeBut);
+    if (marche) return forced(marche.action);
     const auContact = !priereImposee && !input.sansAction && adversaires.find((h) => h.pos && frappableAuContact(h) && meleeLibreContre(h));
     if (auContact) return forced({ kind: 'melee', targetId: auContact.id });
     // Le plus proche par la distance à fermer ; sans route vers aucun, rien à approcher.
@@ -1053,7 +1128,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       if (d > bestDist) { bestDist = d; best = t; }
     }
     if (heroes[0] && tileKey(best.x, best.y, best.z ?? 0) === hereKey && campOf(enemy) !== 'groupe' && plateauAQuitter(input.scene)
-      && surUneIssue(input.scene, enemy, cat) && !isEngaged(enemy, input.combatants ?? input.heroes)) return { kind: 'sortieDuCombat' };
+      && surUneIssue(input.scene, enemy, cat) && !isEngaged(enemy, input.combatants ?? input.heroes, cat)) return { kind: 'sortieDuCombat' };
     return !heroes[0] || tileKey(best.x, best.y, best.z ?? 0) === hereKey ? { kind: 'fin' } : { kind: 'deplacement', to: best, thenTargetId: heroes[0].id, fuite: true };
   };
   // Dépense PROACTIVE de Détermination (LDB 17 l.57-61) pour se RESSAISIR : un acteur VERROUILLÉ
@@ -1069,7 +1144,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     if (!clearable) return null;
     const reachableFoe = adjacentFoes.length > 0 || shootableHeroes.length > 0
       || [...reach.keys()].some((k) => heroes.some((h) => withinMelee(tileFromKey(k), h)));
-    if (!isEngaged(enemy, input.combatants ?? input.heroes) && !reachableFoe) return null; // ni Engagé ni cible joignable → se cacher vaut mieux
+    if (!isEngaged(enemy, input.combatants ?? input.heroes, cat) && !reachableFoe) return null; // ni Engagé ni cible joignable → se cacher vaut mieux
     return { kind: 'depenseDeRessource', resource: 'determination', via: 'retirerEtat', id: clearable.id };
   };
   // Verrouillage d'Action data-driven (`restrictsAction`, ex. Brisé LDB 16 l.52) : Mouvement + Action doivent
@@ -1083,8 +1158,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
   // le drapeau frenzied de l'appelant).
-  if (bestial && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
-      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return forced(fleeMove());
+  if (bestial && !isTerritorial(enemy.traits, cat) && !isFrenzied(enemy)
+      && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes, cat)) return forced(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
   // La doctrine (déduite des signaux de la fiche ou posée par `enemy.aiDoctrine`) donne les POIDS du cœur
@@ -1092,13 +1167,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // forcées (fin de combat, En flammes, Brisé, Bestial, anti-immobilisme) — qu'elle ne touche JAMAIS — et
   // AVANT le scoring. Un éventuel REPLI « doctrine » (`retreatBelow`, latitude de moteur, aucune règle ne la porte) ne s'applique
   // qu'à un combattant SANS garde de fuite RAW (Bestial déjà géré en amont) et non Engagé.
-  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes));
   // GARDE Empêtré (LDB 16 l.64/66) : un Empêtré a un Mouvement NUL → `mouvementDeFuite` ne trouverait aucune
   // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
-  if (retreatBelow != null && !bestial && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
-      && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
+  if (retreatBelow != null && !bestial && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes, cat)
+      && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy, cat) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
   }
@@ -1123,9 +1197,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // Animosité/Haine ACTIVE (LDB 21 l.21/41) : filtre de VIVIER appliqué AVANT le choix de cible — on
   // s'en prend en priorité au groupe haï présent dans le vivier considéré (sinon vivier brut).
-  const hatedCibles = ciblesAPulsion(enemy);
+  const hatedCibles = ciblesAPulsion(enemy, cat);
   const hatedOf = (pool: Combatant[]) =>
-    hatedCibles.length ? pool.filter((h) => hatedCibles.some((cb) => vise(cb, sourceCombattant(h), 'appartenance', enemy))) : []; // #3045
+    hatedCibles.length ? pool.filter((h) => hatedCibles.some((cb) => vise(cb, sourceCombattant(h), 'appartenance', enemy, cat))) : []; // #3045
   /** Restreint un vivier au groupe haï s'il y en a un présent, sinon le vivier brut. */
   const restrict = (pool: Combatant[]): Combatant[] => { const hp = hatedOf(pool); return hp.length ? hp : pool; };
   /** En Frénésie, la cible est celle que la porte du joueur impose (`cibleDeFrenesie`, LDB 21 l.33) — on contraint le
@@ -1141,7 +1215,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const threatOf = (target: Combatant): number => {
     const vu = memo.menaces.get(target.id);
     if (vu !== undefined) return vu;
-    const v = finite(targetThreat(resolveTrapping, enemy, target, scene, combattants), 0);
+    const v = finite(targetThreat(resolveTrapping, enemy, target, scene, combattants, cat), 0);
     memo.menaces.set(target.id, v);
     return v;
   };
@@ -1151,7 +1225,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   ): number => {
     const dmg = src.kind === 'spell'
       ? src.value
-      : degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined);
+      : degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, cat);
     const threat = threatOf(target);
     const securesKill = dmg >= target.wounds.current && target.wounds.current > 0 ? Weff.killSecure : 0;
     const overkill = isNeutralized(target, input.catalogue) ? Weff.overkill : 0;
@@ -1163,9 +1237,6 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
    *  `expectedDamage`, réciprocité, PUR). Un ennemi évite donc les cases exposées (et, blessé, d'autant
    *  plus, puisque la pénalité s'ajoute à un score offensif moindre). Coût borné aux cases candidates ;
    *  les armes des héros sont mémoïsées hors boucle. Squad/heroes vides → 0 (neutre). */
-  const heroThreatWeapons = heroes.map((h) => ({
-    h, monture: sourcesDeMonture(combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
-  }));
   // Mémos de position par case (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
   // les héros, l'escouade et la scène ne bougent pas pendant la décision ni ses ré-énumérations (`aiApproachPlan`).
   const dangerAt = (to: Pt): number => {
@@ -1176,22 +1247,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     memo.dangers.set(k, v);
     return v;
   };
-  // Le coup d'un héros ne dépend de la case d'arrivée que par sa distance de tir : `expectedDamage` ne lit pas la
-  // position de sa cible. Mémoïsé par décision (`MemoDeLaDecision.degatsSubis`).
-  const degatsSubis = (cle: string, coup: () => number): number => {
-    const vu = memo.degatsSubis.get(cle);
-    if (vu !== undefined) return vu;
-    const v = finite(coup(), 0);
-    memo.degatsSubis.set(cle, v);
-    return v;
-  };
   const dangerBrut = (to: Pt): number => {
     let total = 0;
     for (const { h, monture, melee, ranged } of heroThreatWeapons) {
       if (!h.pos) continue;
       const dist = distanceEntre(echelleDe(scene), to, h.pos);
-      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture })) : 0;
-      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
+      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture }, cat)) : 0;
+      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping }, cat)) : 0;
       total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
     }
     return total;
@@ -1244,7 +1306,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     // Portée préférée : un tireur/lanceur valorise une case d'où il TIRE (cible visible + à portée) sans
     // être au contact ; un combattant de mêlée valorise le contact. Réutilise les gates de portée/LdV.
     const d = distanceEntre(echelleDe(scene), to, target.pos!);
-    const seesFrom = cibleDegagee(scene, pointDeVueDe(enemy, to), target, los.clear);
+    const seesFrom = cibleDegagee(scene, pointDeVueDe(enemy, to), target, los.clear, cat);
     if (isShooterOrCaster) {
       const inShootRange = canCast
         ? (castRange == null || d <= castRange)
@@ -1356,7 +1418,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         // Sur soi (auto-buff / invocation centrée / auto-soin) : gardé par valeur > 0 (anti-spam naturel).
         const surSoi = ctx(enemy);
         const v = spellActionValue(enemy, sp.data, { kind: 'self' }, surSoi) - prix(surSoi.landProb);
-        if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, ...sort }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
+        if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id, cat)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, ...sort }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
       } else if (typeof sp.shape === 'object') {
         // ZdE : on choisit la VISÉE au meilleur NET (une ligne garde la direction qui le maximise). Une AoE pleut
         // sur TOUS dans ses cases (indiscriminée, RAW) → un sort OFFENSIF marque `Σ dégâts ENNEMIS − Σ TIR AMI`
@@ -1392,7 +1454,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
         // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
-        for (const t of restrict(shootableHeroes).filter((h) => aPorteeDuSort(sp, h) && !priereFeraitPecher(enemy, sp.id, h.id))) {
+        for (const t of restrict(shootableHeroes).filter((h) => aPorteeDuSort(sp, h) && !priereFeraitPecher(enemy, sp.id, h.id, cat))) {
           const contre = ctx(t);
           if (contre.landProb <= 0) continue;
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre) - prix(contre.landProb);
@@ -1403,8 +1465,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         // BÉNÉFIQUE mono-cible (soin/buff sur un allié) : soi + escouade en portée + LdV ; gardé par valeur > 0.
         // Une cible que la Prière ferait pécher est écartée (LDB 41 l.17).
         for (const f of [enemy, ...squad]) {
-          if (!f.pos || sp.vise?.(f) === false || priereFeraitPecher(enemy, sp.id, f.id)) continue;
-          if (f.id !== enemy.id && (!aPorteeDuSort(sp, f) || !cibleDegagee(scene, regard, f, los.clear))) continue;
+          if (!f.pos || sp.vise?.(f) === false || priereFeraitPecher(enemy, sp.id, f.id, cat)) continue;
+          if (f.id !== enemy.id && (!aPorteeDuSort(sp, f) || !cibleDegagee(scene, regard, f, los.clear, cat))) continue;
           const sur = ctx(f);
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, sur) - prix(sur.landProb);
           if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, ...sort }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
@@ -1465,7 +1527,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300.
   if (tirPossible) for (const w of armesTirables) for (const st of shootableStructures) {
-    if (structureImmune(w, st) || !aPorteeDe(w, st) || input.attaqueRefusee?.(w, st)) continue;
+    if (structureImmune(w, st, cat) || !aPorteeDe(w, st) || input.attaqueRefusee?.(w, st)) continue;
     candidates.push({
       action: { kind: 'tir', targetId: st.id, ...(w.uid ? { weaponUid: w.uid } : {}) },
       kind: 'tir', utility: attackUtility(st, { kind: 'distance', weapon: w, dist: fpDist(st) }),
@@ -1501,7 +1563,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const ctx = { combattants, scene, resolveTrapping };
     const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(t) } : undefined);
     const seconde = ciblesSecondaire.length
-      ? Math.max(...ciblesSecondaire.map((t) => Weff.damageDealt * degatsDeLaFrappe(ctx, enemy, t, secondaire, tirDe(secondaire, t), true)))
+      ? Math.max(...ciblesSecondaire.map((t) => Weff.damageDealt * degatsDeLaFrappe(ctx, enemy, t, secondaire, tirDe(secondaire, t), cat, true)))
       : null;
     const coutDefensif = dangerAt(pos) * 0.1;
     if (seconde != null) {
@@ -1510,7 +1572,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         if ((c.action.weaponUid ?? (c.action.kind === 'melee' ? meleeWeapon?.uid : undefined)) !== principale.uid || !principale.uid) continue;
         const cible = [...heroes, ...structuresDeMelee].find((t) => t.id === c.targetId);
         if (!cible) continue;
-        const touche = finite(hitProbability(enemy, cible, principale, optionsDeLaFrappe(ctx, enemy, cible, tirDe(principale, cible))), 0);
+        const touche = finite(hitProbability(enemy, cible, principale, optionsDeLaFrappe(ctx, enemy, cible, tirDe(principale, cible), cat), cat), 0);
         candidates.push({ ...c, action: { ...c.action, deuxArmes: true }, utility: c.utility + touche * seconde - coutDefensif });
       }
     }
@@ -1552,6 +1614,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     candidates.push({ action: { kind: 'servirLePoste', hullId: sp.hullId, posteUid: sp.posteUid }, kind: 'servirLePoste', utility: 0, targetId: sp.hullId, coord: null });
 
   // --- ARGMAX : meilleur candidat (utilité pondérée + tie-break déterministe) ----------------
+  if (tenirLeBut !== null && auBut.kind === 'ramassage') {
+    candidates.push({ action: auBut, kind: 'ramassage', utility: tenirLeBut, targetId: '', coord: null });
+  } else if (tenirLeBut !== null) {
+    for (const c of candidates) if (!QUITTENT_LA_CASE.has(c.kind)) c.utility += tenirLeBut;
+    candidates.push({ action: { kind: 'fin' }, kind: 'tenir', utility: tenirLeBut, targetId: '', coord: null });
+  }
+  candidates.push(...versLeBut);
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
