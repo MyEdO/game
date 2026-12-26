@@ -738,9 +738,9 @@ export interface DecisionDeLIA {
   imposee?: CauseDeLaDecision;
   /** Ce que pèse une Blessure-équivalent dans `utilite`. */
   poids: number;
-  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules, à l'échelle
-   *  d'`utilite`. */
-  peser: (cible: Combatant, valeur: number, blessures?: () => number) => number;
+  /** L'utilité d'un effet de `valeur` Blessures-équivalent sur `cible`, dont `blessures` de Blessures seules s'il aboutit, à la
+   *  `chance` que compte déjà `valeur` ; à l'échelle d'`utilite`. */
+  peser: (cible: Combatant, valeur: number, blessures?: () => number, chance?: number) => number;
 }
 
 /** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
@@ -786,7 +786,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
   const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes));
   /** Utilité tactique d'une ATTAQUE (mêlée/tir/sort) sur `target` : valeur de l'effet + menace de la cible
-   *  + killSecure − overkill. La mise à mort ne compte que les Blessures. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
+   *  + killSecure − overkill. La mise à mort ne compte que les Blessures, celles d'un sort abouti. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
    *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
   const threatOf = (target: Combatant): number => {
@@ -798,29 +798,30 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   };
   const attackUtility = (
     target: Combatant,
-    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number },
+    src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number; chance?: number },
   ): number => {
     const frappe = (weapon: Weapon, nue?: true): number =>
       degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, undefined, nue);
     const dmg = src.kind === 'spell' ? src.value : frappe(src.weapon);
     const threat = threatOf(target);
     const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
-    const securesKill = target.wounds.current > 0 && dmg >= target.wounds.current && blessures() >= target.wounds.current ? Weff.killSecure : 0;
+    const chance = src.kind === 'spell' ? src.chance ?? 1 : 1;
+    const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? Weff.killSecure : 0;
     return Weff.damageDealt * dmg + Weff.threat * threat + securesKill - acharnement(target);
   };
   /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
   const acharnement = (target: Combatant): number => (isNeutralized(target, cat) && heroes.some((h) => !isNeutralized(h, cat)) ? Weff.overkill : 0);
   /** L'utilité d'un effet de `valeur` sur les `adversaires` qu'il atteint ensemble, comme un coup sur chacun (`attackUtility`) :
-   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures ; sans adversaire, comme sur un allié (`peser`). */
-  const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number): number => {
+   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures, l'effet abouti (sa `chance` ôtée de `valeur`) ; sans adversaire, comme sur un allié (`peser`). */
+  const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number, chance = 1): number => {
     if (!atteints.length) return peser(enemy, valeur);
     const vises = atteints.filter((c) => !acharnement(c));
-    const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= c.wounds.current && seul(c) >= c.wounds.current) : [];
+    const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= chance * c.wounds.current && seul(c) >= c.wounds.current) : [];
     return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length ? 0 : Weff.overkill);
   };
 
-  const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures) => (effectivelyHostile(enemy, cible)
-    ? attackUtility(cible, { kind: 'spell', value: valeur, blessures })
+  const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures, chance) => (effectivelyHostile(enemy, cible)
+    ? attackUtility(cible, { kind: 'spell', value: valeur, blessures, chance })
     : Weff.damageDealt * valeur + Weff.threat * Math.max(0, ...heroes.map(threatOf)));
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, poids: Weff.damageDealt, peser }; };
@@ -1418,7 +1419,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       : (sp.pourLesDeuxCamps ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map((c) => c.pos!).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
     const placement = (centre: Pt, adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
       action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
-      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, (c) => v / valeur * seul(c)),
+      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, seul, v / valeur),
     });
     // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
     if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
@@ -1459,7 +1460,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(c);
       if (!aboutit(sp, chance)) return [];
       const { valeur } = abouti(sp, c.id, () => ({ valeur: spellActionValue(enemy, sp.data, surLui(sp, c), evaluation(sp)) }));
-      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => v / valeur * blessuresDuSort(sp, c)) }] : [];
+      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => blessuresDuSort(sp, c), v / valeur) }] : [];
     });
   };
 

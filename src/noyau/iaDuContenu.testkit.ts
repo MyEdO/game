@@ -285,6 +285,8 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
     { nom: 'dansLaPenombre', situation: situations.contact, scene: { ambientLight: 'nuit' } },
     { nom: 'dansLaPenombre, réserve faite', situation: situations.contact, scene: { ambientLight: 'nuit' }, reserve: true },
   ];
+  /** Un allié du lanceur touche la cible de sa zone. */
+  const allieDansLaZone: Pose = { nom: 'allieAuContact, réserve faite', situation: situations.allieAuContact, reserve: true };
   const ouvreurs = talentsDeLanceur(cat);
   // Une scène par lumière, dont le noyau retient les mesures d'une pose à l'autre.
   const eclairees = new Map<Scene['ambientLight'], Scene>();
@@ -326,7 +328,9 @@ export function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): { nonSe
       if (etatVivant(banc) !== avant) ecarts.push(`${sort.id} · ${nom}`);
       return pese;
     };
-    if (!poses.some(sert)) nonServis.push({ id: sort.id, offerte });
+    // Servie ou non, une zone se décide aussi là où elle couvre un des siens.
+    const dansLaZone = sort.target?.kind === 'area' && sert(allieDansLaZone);
+    if (!dansLaZone && !poses.some(sert)) nonServis.push({ id: sort.id, offerte });
   }
   return { nonServis, ecarts, leves };
 }

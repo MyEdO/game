@@ -135,8 +135,11 @@ function polariteDe(op: GameOp, cat: Catalogue): Polarite {
   return typeof polarite === 'function' ? polarite(op, cat) : polarite;
 }
 
-/** Une op est-elle de DÉGÂTS directs ? */
-export const opIsDamage = (op: GameOp): boolean => op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
+/** L'op ôte-t-elle des Blessures : ce qui fait d'un sort une attaque ? Une mise à mort s'offre aussi à qui agonise. LDB 48 l.546 */
+const oteDesBlessures = (op: GameOp): boolean => estOpDuCombattant(op) && POLARITE_DES_OPS[op.op] === 'degats';
+
+/** Une op est-elle de DÉGÂTS directs, mise à mort comprise ? */
+export const opIsDamage = (op: GameOp): boolean => oteDesBlessures(op) || op.op === 'kill';
 
 /** Une op est-elle BÉNÉFIQUE à qui la reçoit ? Sert la polarité d'un sort (`spellAffinity`). #6023 #6035 */
 export const opIsBeneficial = (op: GameOp, cat: Catalogue): boolean => polariteDe(op, cat) === 'benefique';
@@ -158,7 +161,7 @@ export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
  *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
  *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
  *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
- *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`opIsDamage`, `opIsHostileControl`,
+ *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés du moteur (`oteDesBlessures`, `opIsHostileControl`,
  *  `opIsBeneficial`), source unique. #6035 */
 export function spellAffinity(spell: SpellData, cat: Catalogue): SpellAffinity {
   if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
@@ -166,7 +169,7 @@ export function spellAffinity(spell: SpellData, cat: Catalogue): SpellAffinity {
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const contre = opsContreUnAdversaire(spell.effects);
-  if (contre.some(opIsDamage)) return 'ennemi';
+  if (contre.some(oteDesBlessures)) return 'ennemi';
   const hostile = contre.some((op) => opIsHostileControl(op, cat));
   const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
   return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
