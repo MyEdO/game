@@ -61,7 +61,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'ranimer': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'removePsychTrait':
-    case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'localisationVisee': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer': case 'regardDepuis':
+    case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'localisationVisee': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer': case 'sensDeLaMagie': case 'regardDepuis':
     case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'reportDesBlessures': case 'disponibiliteAuTroc': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'issueDuTest': return issueFavorable(op);

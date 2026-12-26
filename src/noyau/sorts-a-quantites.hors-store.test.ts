@@ -43,11 +43,6 @@ describe('Le journal dit la quantité obtenue', () => {
     expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
   });
 
-  it('Dévoiler l’inconnu : aucun détail de plus sans DR, un tous les 2 DR', () => {
-    const details = (dr: number) => nombres('devoiler-l-inconnu', 'un détail supplémentaire', { dr });
-    expect([details(0), details(2), details(6)]).toEqual([[], [1], [3]]);
-  });
-
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {

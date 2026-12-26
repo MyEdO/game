@@ -3858,10 +3858,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onEtatDuLieu?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
         break;
       case 'reveler': {
-        const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx)), nombre = o.radiusMeters === undefined || o.nombre === undefined ? quantite : Math.max(0, formuleDuCtx(o.nombre, sujets, ctx));
-        const duree = durationFromCtx(ctx);
-        if (o.quoi === 'presences' && duree.scale !== 'permanent') {
-          target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(o), radiusMeters: quantite }], ...(source ? { source } : {}) }];
+        const quantite = Math.max(0, nombreParDR({ nombre: o.radiusMeters ?? o.nombre ?? 1, perSL: o.perSL }, sujets, ctx)), nombre = o.nombre === undefined ? undefined : o.radiusMeters === undefined ? quantite : Math.max(0, formuleDuCtx(o.nombre, sujets, ctx));
+        const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)), { perSL: _parDR, ...permanente } = sansDuree(o);
+        if ((o.quoi === 'presences' || o.quoi === 'objets' || o.quoi === 'passages') && duree.scale !== 'permanent') {
+          target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(permanente), radiusMeters: quantite }], ...(source ? { source } : {}) }];
         }
         lines.push(...(ctx.onRevelation?.(target, { ...o, nombre }, quantite, ctx) ?? []));
         break;
@@ -4148,6 +4148,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vent':
       case 'inapercu':
       case 'percer':
+      case 'sensDeLaMagie':
       case 'regardDepuis':
       case 'revele':
       case 'immunitePsy':

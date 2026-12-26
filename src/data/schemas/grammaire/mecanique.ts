@@ -86,6 +86,7 @@ import { facesDuDe } from '../../../engine/tables';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
+  DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,
   DECLENCHEURS_HORS_COMBAT,
   DECLENCHEURS_SANS_DE,
   flowHasFreeAttack,
@@ -386,6 +387,8 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   unePartie: z.literal(true).optional(),
   nombre: enumNomme({ tous: 'tous' }).optional(),
   sol: z.literal(true).optional(),
+  decor: z.literal(true).optional(),
+  groupe: ref('weaponGroup').optional(),
 }), {
   dans: { label: 'Où' },
   nature: { label: 'Nature' },
@@ -396,6 +399,8 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   encMax: { label: 'Encombrement maximal' },
   unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
   sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
+  decor: { label: 'Un décor aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un décor de la scène, à portée' },
+  groupe: { label: 'Groupe', texte: { regime: 'technique' } },
 });
 
 /** Ce que retient le bord d'une zone de scène : qui veut entrer, et sous `deuxSens` qui veut sortir. LDB 48 l.387-393 */
@@ -802,10 +807,16 @@ const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
   types: { label: 'Types de Dégâts', hint: 'Absents : tout Type', texte: { regime: 'technique' } }, saufTypes: { label: 'sauf ces Types', texte: { regime: 'technique' } },
   magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' },
 });
-/** Le Test que demande un passif : amortir un coup d'arme, braver un Commandement. VDM 11 l.288 ; LDB 41 l.76 */
-const testDUnPassifSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema }).superRefine((v, ctx) => {
-  nommerCeQueTesteLeJet(v, ctx);
+/** Le JET : ce qu'il teste et sa Difficulté (LDB 12 l.7, l.137) — forme partagée, sans refine. */
+export const jetSchema = nommerChamps(z.strictObject({
+  ...sujetDuJetSchema.shape,
+  difficulty: difficultySchema.optional(),
 }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } });
+
+/** Le Test que demande un passif : amortir un coup d'arme, braver un Commandement. VDM 11 l.288 ; LDB 41 l.76 */
+const testDUnPassifSchema = nommerChamps(jetSchema.required({ difficulty: true }).superRefine((v, ctx) => {
+  nommerCeQueTesteLeJet(v, ctx);
+}), metaDesChamps(jetSchema, { exigees: true }));
 const champContre = { contre: porteeDeLAttenuationSchema.optional() };
 const metaDuContre = { contre: { label: 'contre ce qui blesse', hint: 'Absent : tout' } } as const;
 const attenuationSubieSchema = z.discriminatedUnion('mode', [
@@ -848,7 +859,7 @@ const attenuationSubieSchema = z.discriminatedUnion('mode', [
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
  *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 */
-const testDeReperageSchema = nommerChamps(z.strictObject({
+export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
   contre: enumNomme({ incantation: 'le Test d’Incantation', lanceur: 'le même Test du lanceur' }).optional(),
@@ -940,12 +951,17 @@ const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
 } as const;
-/** Ce que l'op `reveler` dit d'une personne, et d'un mort. ADE II 02 l.829 ; VDM 09 l.465 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
+  ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices',
+  magie: 'les Vents qui l’imprègnent', mutations: 'les mutations', metal: 'le métal porté', auteur: 'l’auteur de l’effet', danger: 'le poison ou le piège',
+  sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation',
 });
-/** Les champs de `champsRevelesSchema` que dit un mort ; les autres, une personne. */
-const CHAMPS_D_UN_MORT: ReadonlySet<z.infer<typeof champsRevelesSchema>> = new Set(['cause', 'date', 'espece'] as const);
+/** La nature des lieux que dit l'op `reveler`. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et eaux', telluriques: 'lignes de force et cercles de pierres', receleurs: 'receleur le plus proche' });
+/** De quoi se dit un champ de `champsRevelesSchema` : un mort, un objet, sinon une personne. */
+const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet' };
 /** Les objets d'une op sur les biens de sa cible : ceux que `cibleObjet` retient, un seul au choix de la cible sans `nombre`, sinon l'instance
  *  désignée. LDB 47 l.97 ; VDM 10 l.465 */
 const CHAMPS_D_OBJET_AU_CHOIX = { cibleObjet: cibleObjetSchema.optional(), objet: z.string().min(1).optional() };
@@ -1556,11 +1572,12 @@ const DECLARATIONS_D_OPS = {
    *  LDB 48 l.625-637 ; VDM 12 l.556 ; LDB 42 l.203 */
   inapercu: nommerChamps(z.strictObject({
     op: z.literal('inapercu'),
-    forme: enumNomme({ invisible: 'Invisible', leurre: 'Pris pour autre chose' }),
+    forme: enumNomme({ invisible: 'Invisible', leurre: 'Pris pour autre chose', ordinaire: 'Ordinaire aux sens magiques', sansTache: 'Sans cicatrice, difformité ni mutation visibles' }),
+    groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     reperage: testDeReperageSchema.optional(),
     ...CHAMPS_D_OBJET_AU_CHOIX,
-  }).refine((o) => !(o.cibleObjet || o.objet) || (o.forme === 'invisible' && !o.reperage), { path: ['cibleObjet'], message: 'Un objet inaperçu est « invisible », sans Test qui le repère.' }), {
-    op: { label: "opération" }, forme: { label: "forme" }, reperage: { label: "Test qui le repère" }, ...META_D_OBJET_AU_CHOIX, cibleObjet: { label: 'un objet de la cible', hint: 'Vide : la cible elle-même' },
+  }).refine((o) => !(o.cibleObjet || o.objet) || (o.forme === 'invisible' && !o.reperage && !o.groupes), { path: ['cibleObjet'], message: 'Un objet inaperçu est « invisible », sans Test qui le repère.' }), {
+    op: { label: "opération" }, forme: { label: "forme" }, groupes: { label: "aux yeux de ces Groupes", texte: { regime: 'technique' } }, reperage: { label: "Test qui le repère" }, ...META_D_OBJET_AU_CHOIX, cibleObjet: { label: 'un objet de la cible', hint: 'Vide : la cible elle-même' },
   }),
   /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 04 l.434 ; VDM 08 l.259-272 ; MDG 06 l.261 ; DPG 34 l.183 */
   percer: nommerChamps(z.strictObject({
@@ -1569,6 +1586,19 @@ const DECLARATIONS_D_OPS = {
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     test: testDeReperageSchema.optional(),
   }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes", texte: { regime: 'technique' } }, test: { label: "au prix d’un Test" } }),
+  /** Le geste d'inspecter un être en vue par les sens magiques, lu par `gestesDuSensDeLaMagie` (`engine/gesteOffert.ts`) : `test` réussi, le premier
+   *  de `champs` se dit, les suivants dès `seuil` DR ; un seul essai par être et par heure. LDB 46 l.5-15 ; LDB 10 l.917-923 ; ISS 14 l.43 */
+  sensDeLaMagie: nommerChamps(z.strictObject({
+    op: z.literal('sensDeLaMagie'),
+    champs: listeSansCle(z.array(champsRevelesSchema).min(1)),
+    vents: refs('domain', { min: 1 }).optional(),
+    test: testDeReperageSchema,
+    seuil: z.number().int().positive().optional(),
+    cout: coutDuGesteOffertSchema.optional(),
+  }).refine((o) => (o.seuil !== undefined) === (o.champs.length > 1), { path: ['seuil'], message: 'sensDeLaMagie : `seuil` est le DR qui dit les champs après le premier.' }), {
+    op: { label: "opération" }, champs: { label: "ce qui s’en dit" }, vents: { label: "ces Vents seulement", texte: { regime: 'technique' } }, test: { label: "Test" },
+    seuil: { label: "DR qui dit la suite" }, cout: { label: "part du tour", hint: "Vide : l’Action" },
+  }),
   /** Lu par `yeuxDe` (`noyau/visionState.ts`). VDM 11 l.523-533 ; LDB 42 l.150-157, l.217-228 */
   regardDepuis: nommerChamps(z.strictObject({
     op: z.literal('regardDepuis'),
@@ -2296,33 +2326,65 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => o.geste === 'deverrouiller' || (o.nombre === undefined && !o.perSL && !o.genres && !o.saufMagique), { path: ['geste'], message: '« fermer » referme la porte entière : retirer « nombre », « perSL », « genres » et « saufMagique ».' }), {
     op: { label: "opération" }, geste: { label: "geste" }, nombre: { label: "verrous défaits", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, perSL: { label: "de plus par DR" }, genres: { label: "genres de verrou", hint: "Vide : tous" }, saufMagique: { label: "sauf les verrous magiques" },
   }),
-  /** Dit au siège du lanceur un fait vrai de l'état (`revelation.ts`) : la Corruption, la Motivation, la Destinée ou
-   *  l'intention de la cible, la mort de la cible ou, `radiusMeters`, de chacun de ceux du rayon morts depuis `nombre` mois, le temps
-   *  des `nombre` jours suivants, les êtres d'un rayon, l'objet en jeu, un indice, ou la direction du Nord ou de la cible. VDM 05 l.340 ;
-   *  VDM 04 l.527 ; LDB 50 l.23 ; LDB 43 l.291 ; LDB 47 l.241-247 ; RM 48 l.315 ; ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35 */
+  /** Dit au siège du lanceur, ou à qui nomme `a`, un fait vrai de l'état (`revelation.ts`) : ce que `champs` nomme de la cible, d'un mort ou de l'objet visé, le
+   *  secret de cet objet, les êtres d'un rayon et ce que `champs` dit d'eux, ses objets, ses lieux ou ses passages, un indice, le temps à venir, ou une direction ;
+   *  `enVue` : les seuls êtres que voit le groupe ; `nombre` : les indices, les Traits, les jours de temps, les mois où sont tombés les morts. VDM 05 l.350 ;
+   *  VDM 04 l.290, l.533 ; LDB 50 l.23 ; LDB 43 l.291 ; LDB 47 l.53, l.241-247 ; LDB 48 l.702 ; RM 48 l.315, l.345 ; ADE II 02 l.829 ; VDM 06 l.506 ;
+   *  VDM 07 l.353, l.442 ; VDM 09 l.465 ; ISS 12 l.33-35 ; PDTC 27 l.303 ; DSLF 018 l.33 */
   reveler: nommerChamps(z.strictObject({
     op: z.literal('reveler'),
-    quoi: enumNomme({ personne: 'ce que cache la cible', presences: 'les êtres alentour', objet: 'l’objet visé', indice: 'un indice inconnu', direction: 'une direction', mort: 'une mort', meteo: 'le temps à venir' }),
+    quoi: enumNomme({
+      personne: 'ce que cache la cible', presences: 'les êtres alentour', objet: 'l’objet visé', objets: 'les objets alentour', lieux: 'les lieux alentour', passages: 'les portes dissimulées alentour',
+      indice: 'un indice inconnu', direction: 'une direction', mort: 'une mort', meteo: 'le temps à venir',
+    }),
     champs: listeSansCle(z.array(champsRevelesSchema).min(1)).optional(),
-    vers: enumNomme({ nord: 'le Nord', cible: 'la cible' }).optional(),
+    a: enumNomme({ cible: 'la cible', groupe: 'tout le groupe' }).optional(),
+    vers: enumNomme({ nord: 'le Nord', cible: 'la cible', objetPerdu: 'un objet perdu ou volé' }).optional(),
+    objet: z.string().min(1).optional(),
+    cibleObjet: cibleObjetSchema.optional(),
+    nature: natureDesLieuxSchema.optional(),
     parmi: z.lazy(() => conditionSchema).optional(),
+    enVue: z.literal(true).optional(),
     radiusMeters: formulaSchema.optional(),
     nombre: formulaSchema.optional(),
+    perSL: formuleParDRSchema.optional(),
+    sensMagique: z.literal(true).optional(),
+    vents: refs('domain', { min: 1 }).optional(),
+    durationRounds: CHAMPS_D_ECHEANCE.durationRounds,
   }).superRefine((o, ctx) => {
-    const exige = (champ: 'champs' | 'vers' | 'parmi' | 'radiusMeters' | 'nombre', requis: readonly (typeof o.quoi)[], admis: readonly (typeof o.quoi)[] = []): void => {
+    type Quoi = typeof o.quoi;
+    const exige = (champ: Exclude<keyof typeof o, 'op' | 'quoi'>, requis: readonly Quoi[], admis: readonly Quoi[] = []): void => {
       if (o[champ] !== undefined ? ![...requis, ...admis].includes(o.quoi) : requis.includes(o.quoi)) ctx.addIssue({ code: 'custom', path: [champ], message: `reveler : \`${champ}\` va avec ${[...requis, ...admis].map((q) => `\`${q}\``).join(', ')}, et rien d’autre.` });
     };
-    exige('champs', ['personne', 'mort']);
+    exige('champs', ['personne', 'mort'], ['presences', 'objet']);
+    exige('a', [], ['personne']);
+    exige('sensMagique', [], ['personne']);
+    exige('vents', [], ['personne']);
     exige('vers', ['direction']);
-    exige('radiusMeters', ['presences'], ['mort']);
+    exige('objet', [], ['objet', 'direction']);
+    exige('cibleObjet', ['objets']);
+    exige('nature', ['lieux']);
+    exige('radiusMeters', ['presences', 'objets', 'lieux', 'passages'], ['mort']);
     exige('parmi', [], ['presences']);
-    exige('nombre', ['meteo'], ['indice', 'mort']);
-    if (o.champs?.some((c) => CHAMPS_D_UN_MORT.has(c) !== (o.quoi === 'mort'))) ctx.addIssue({ code: 'custom', path: ['champs'], message: 'reveler : la cause, la date et l’espèce se disent d’une `mort`, les autres champs d’une `personne`.' });
+    exige('enVue', [], ['presences']);
+    exige('nombre', ['meteo'], ['indice', 'mort', 'personne', 'objet']);
+    exige('durationRounds', [], ['objets']);
+    if (o.perSL && o.radiusMeters === undefined && o.nombre === undefined) ctx.addIssue({ code: 'custom', path: ['perSL'], message: 'reveler : `perSL` accroît `radiusMeters` ou `nombre` : écrire l’un ou l’autre.' });
+    const sujet = o.quoi === 'mort' || o.quoi === 'objet' ? o.quoi : undefined;
+    if (o.champs?.some((c) => SUJET_DU_CHAMP[c] !== sujet)) ctx.addIssue({ code: 'custom', path: ['champs'], message: 'reveler : la cause, la date et l’espèce se disent d’une `mort`, le danger d’un `objet`, les autres champs d’une `personne`.' });
+    if ((o.vers === 'objetPerdu') !== (o.quoi === 'direction' && o.objet !== undefined)) ctx.addIssue({ code: 'custom', path: ['objet'], message: 'reveler : la direction d’un `objetPerdu` nomme l’`objet`, et aucune autre.' });
+    if (o.quoi === 'personne' && o.nombre !== undefined && !o.champs?.includes('traits')) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : le `nombre` dit d’une `personne` compte ses `traits`.' });
+    if (o.quoi === 'objet' && o.nombre !== undefined && !o.champs) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : le `nombre` dit d’un `objet` compte ce que ses `champs` en disent.' });
     if (o.quoi === 'mort' && o.nombre !== undefined && o.radiusMeters === undefined) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : les mois d’une `mort` bornent celles d’un rayon : écrire `radiusMeters`.' });
   }), {
-    op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "de la cible" }, vers: { label: "vers" }, parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" },
+    op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit" }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
+    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
+    parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
+    perSL: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre" },
+    sensMagique: { label: "par les sens magiques", hint: "Rien ne se dit d’un être qui leur semble ordinaire" }, vents: { label: "ces Vents seulement", texte: { regime: "technique" } },
     radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
-    nombre: { label: "nombre", hint: "Indices, absent : un seul ; jours de temps à venir ; mois où sont tombés les morts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    nombre: { label: "nombre", hint: "Indices, absent : un seul ; Traits ou dangers, absent : tous ; aucun à zéro ; jours de temps à venir ; mois où sont tombés les morts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   /** Le parent visé consent à l'union : au second consentement du même lancer, le couple conçoit un enfant s'il le peut
    *  (`noyau/enfants.ts`). LDB 43 l.50 ; CRB 067 l.258 */
@@ -4252,7 +4314,7 @@ type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleDeManoeuvreAuteur, z.output<type
 type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
-type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'parLaMonture'> & { opposed?: Opposition };
+type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'parLaMonture' | 'contre'> & { opposed?: Opposition };
 type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` et son `grantPsychTrait` y lisent les Groupes adverses. GMB 23 l.23 ; HEPG 49 l.45 */
 type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true>;
@@ -5169,12 +5231,6 @@ export const facilitationSchema = nommerChamps(z
     steps: z.number().optional(),
   }), { hasSkill: { label: "Compétence requise" }, hasTalent: { label: "Talent requis" , texte: { regime: "technique"} }, steps: { label: "Étape" } });
 
-/** Le JET : ce qu'il teste et sa Difficulté (LDB 12 l.7, l.137) — forme partagée, sans refine. */
-export const jetSchema = nommerChamps(z.strictObject({
-  ...sujetDuJetSchema.shape,
-  difficulty: difficultySchema.optional(),
-}), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } });
-
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
 export const menaceSchema = specFermeeDe('talent', 'resistance');
@@ -5396,6 +5452,7 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
  *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
 function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
+  if (v.contre !== undefined && (v.opposed !== undefined || v.requireSL !== undefined)) ctx.addIssue({ code: 'custom', path: ['contre'], message: '`contre` : l’Incantation fixe le DR à battre ; retirer `opposed` et `requireSL`.' });
 }
 
 /** Le jeteur (`jeteur`) : celui d'un Test simple, jamais d'un Test opposé, que le visé jette contre son auteur. #7491 */
@@ -5448,8 +5505,13 @@ const ajoutDuTestDeFlux = {
 };
 const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, ...metaDuDRAjoute, doses: { label: "doses" } };
 
+/** Le Test opposé au jet d'Incantation du Sort qui l'impose, déjà tiré : le DR qu'il faut battre (`contreLIncantation`,
+ *  `engine/flowCore.ts`). CRB 071 l.527, l.535 */
+const ajoutDuTestDeSort = { ...ajoutDuTestDeFlux, contre: enumNomme({ incantation: 'le Test d’Incantation' }).optional() };
+const metaDeLAjoutDuTestDeSort: MetaDesChamps<typeof ajoutDuTestDeSort> = { ...metaDeLAjoutDuTestDeFlux, contre: { label: 'opposé à' } };
+
 /** Le Test de flux. */
-export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux, opposeSchema);
+export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeSort, metaDeLAjoutDuTestDeSort, opposeSchema);
 
 /** Le Test de flux de la famille du monde (`REGIMES_DU_MONDE`), que `jouerLaRangee` joue par `runFlow`, une fois par héros
  *  visé, sur ses voies au choix (`champsDesVoies`). DSLF 060 l.51 ; DSLF 088 l.11 */
@@ -5465,8 +5527,8 @@ const flowTestAVoiesSchema = testDeDonnee(
 /** Le Test de flux que son auteur, ou la monture de la cible, peut jeter pour elle (régime `jeteurDuTest`). CRB 071 l.408 ; VDM 06 l.403 ; #7491 */
 const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeFlux, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional() },
-  { ...metaDeLAjoutDuTestDeFlux, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' }, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeDeSortSchema,
+  { ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional() },
+  { ...metaDeLAjoutDuTestDeSort, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' }, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeDeSortSchema,
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
@@ -6039,6 +6101,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   vent: 'Vent que subit la coque visée',
   tempsSuspendu: 'Temps suspendu',
   inapercu: 'Inaperçu : invisible, ou pris pour autre chose',
+  sensDeLaMagie: 'Inspecte un être par les sens magiques',
   regardDepuis: 'Regard porté par un autre corps',
   percer: 'Voit à travers l’invisible, l’illusion ou la fumée',
   revele: 'Démasqué : rien ne le cache plus',
@@ -6643,6 +6706,7 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?
   const derniere = options.length - 1;
   const fermante = (['quand', 'cout', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
   const source = options[derniere]?.parmi?.de;
+  if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'objetsDeLaCible') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une cible peut n’avoir aucun tel objet.' });
   if (source === 'defauts') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une arme peut n’avoir aucun Défaut.' });
   if (fermante) ctx.addIssue({ code: 'custom', path: [derniere, fermante], message: 'la dernière option d’un choix se joue quand les autres se ferment : sans condition, coût ni prix.' });
@@ -6661,6 +6725,7 @@ const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
   variante('Objets du catalogue', nommerChamps(z.strictObject({ de: z.literal('objets'), enc: z.number().int().min(0), encParDR: perSLSchema.optional(), sauf: refs('weaponGroup') }), { de: { label: 'source' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' }, sauf: { label: 'Groupes exclus', texte: { regime: 'technique' } } })),
   variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), metal: z.boolean().optional(), avec: ref('quality').optional(), sans: ref('quality').optional(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, metal: { label: 'en métal', hint: 'Absent : de toute matière' }, avec: { label: 'qui porte la Qualité' }, sans: { label: 'sans la Qualité' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
+  variante('Objets perdus ou volés', nommerChamps(z.strictObject({ de: z.literal('objetsPerdus') }), { de: { label: 'source' } })),
   variante('Vents de Magie', nommerChamps(z.strictObject({ de: z.literal('vents') }), { de: { label: 'source' } })),
 ]);
 export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;
@@ -6855,6 +6920,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
     condition: idDe('etat').optional(),
     /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
     psych: idDe('psychology').optional(),
+    /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
+    skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
@@ -6904,6 +6971,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
     if (!enFile && flowHasFreeAttack(arbre) && (trigger === 'onCombatEnd') !== flowPorteUneOp(arbre, (o) => o.op === 'grantFreeAttack' && !!o.versLePlusProche))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: 'une attaque gratuite va « versLePlusProche » à « onCombatEnd », qui n’a pas de victime, et à lui seul.' });
+    if (v.skills && !(DECLENCHEURS_DE_L_ISSUE_D_UN_TEST as readonly string[]).includes(trigger))
+      ctx.addIssue({ code: 'custom', path: ['skills'], message: `« skills » filtre l’issue d’un Test : ${DECLENCHEURS_DE_L_ISSUE_D_UN_TEST.map((d) => `« ${d} »`).join(' ou ')}.` });
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
@@ -6911,7 +6980,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
@@ -7137,11 +7206,11 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
  *  #3060), il est donc refusé ici. */
 type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'grantReverseToken' } ? InversionPassive : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : AQuantiteFigee<O>;
 
-/** Ce qu'une op passive ne peut tenir faute d'un effet qui le garde : toute révélation autre que des `presences` (ISS 12 l.41 ; EDOC 13 l.544),
+/** Ce qu'une op passive ne peut tenir faute d'un effet qui le garde : toute révélation autre que celle d'un rayon (ISS 12 l.41 ; EDOC 13 l.544 ; VDM 07 l.353),
  *  la hauteur d'un lanceur et le geste qui se ferme (VDM 06 l.391). */
 function refuserCeQuUnPassifNeGardePas(ops: readonly { op: string; quoi?: unknown; comme?: unknown; minutes?: unknown; cumul?: unknown; cout?: unknown }[], ctx: z.RefinementCtx): void {
   ops.forEach((o, i) => {
-    if (o.op === 'reveler' && o.quoi !== 'presences') ctx.addIssue({ code: 'custom', path: [i, 'quoi'], message: 'reveler : en passif, `presences` seulement.' });
+    if (o.op === 'reveler' && o.quoi !== 'presences' && o.quoi !== 'objets' && o.quoi !== 'passages') ctx.addIssue({ code: 'custom', path: [i, 'quoi'], message: 'reveler : en passif, `presences`, `objets` ou `passages` seulement.' });
     if (o.op === 'altitude' && o.comme !== undefined) ctx.addIssue({ code: 'custom', path: [i, 'comme'], message: 'altitude : en passif, une hauteur « m » ; « comme » se lit à la pose.' });
     if (o.op === 'gesteOffert' && (o.minutes !== undefined || o.cumul !== undefined || o.cout === 'gratuit')) ctx.addIssue({ code: 'custom', path: [i, 'cout'], message: 'gesteOffert : en passif, une Action ou un Mouvement, sans minutes ni Test étendu, que garde un effet posé.' });
   });

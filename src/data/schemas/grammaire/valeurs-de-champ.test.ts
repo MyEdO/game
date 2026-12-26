@@ -316,7 +316,7 @@ const NOMMES = [
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'corruption|motivation|destinee|intention|cause|date|espece',
+  'corruption|motivation|destinee|intention|cause|date|espece|ambitions|sante|attributPhysique|traits|sorts|malefices|magie|mutations|metal|auteur|danger|sorcier|specialisation',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
@@ -543,7 +543,7 @@ const NOMMES = [
   'cloture|aventure|durable',
   'investisseurs',
   'invisible|illusion|fumee|vapeurMagique',
-  'invisible|leurre',
+  'invisible|leurre|ordinaire|sansTache',
   // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
   // l'Entreprise ou l'établissement du héros (ADE3 10 l.31 ; ADE3 17 l.37 ; DSLF 060 l.15).
   'cloture|aventure',
@@ -712,9 +712,14 @@ const NOMMES = [
   domaineDuChaosSchema.options.join('|'),
   // `natureDeMentionSchema` (`grammaire/valeurs.ts`, #4053) : la nature d'une mention de dotation.
   'personne|bete|vehicule|immeuble|titre|intangible',
-  'personne|presences|objet|indice|direction|mort|meteo',
+  'personne|presences|objet|objets|lieux|passages|indice|direction|mort|meteo',
+  // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 06 l.506
+  'cible|groupe',
+  'naturels|telluriques|receleurs',
+  // `flowTest.contre`. LDB 47 l.232
+  'incantation',
   // `reveler.vers`. LDB 47 l.241-247 ; RM 48 l.315
-  'nord|cible',
+  'nord|cible|objetPerdu',
   // `topUpAdvantage.amount` (`grammaire/mecanique.ts`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`
   // (`engine/flowCore`), réservé à côté de la formule et nommé « valeur de l'indice ».
   '$indice',

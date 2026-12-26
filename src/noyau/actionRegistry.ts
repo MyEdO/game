@@ -392,7 +392,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
-  'geste-offert-ouvert': ({ active, args, battle, gameTime }) => verdict(refusDuGesteOffert(active, args?.gesteOffertId, gameTime, battle.round) ?? null),
+  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, ctx.args?.gesteOffertId, ctx.gameTime, ctx.battle.round, catalogueDu(ctx)) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -673,7 +673,7 @@ const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activa
 interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesDesEffets(ctx.active).filter((g) => g.effet.gesteOffert.cout === cout)
+  gestesDesEffets(ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
     .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx)).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des

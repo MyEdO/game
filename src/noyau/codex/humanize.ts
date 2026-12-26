@@ -73,6 +73,7 @@ import {
   type TirageDeCible,
   zoneShapeSchema,
   champsRevelesSchema,
+  natureDesLieuxSchema,
   stageOutcomeSchema,
 } from '../../data/schemas/grammaire/mecanique';
 import {
@@ -926,24 +927,29 @@ const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: string; not
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;
 
-/** Ce que l'op `reveler` dit au lanceur. */
+/** Ce que l'op `reveler` dit, et à qui. */
 function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): string {
+  const champs = listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c))), n = humanizeFormula(o.radiusMeters ?? 0, cat);
+  const complete = (fait: string, ...ajouts: ((fait: string) => string | false)[]): string => ajouts.reduce((f, ajout) => ajout(f) || f, fait);
   switch (o.quoi) {
-    case 'personne': return t('codex.op.reveler.personne', { champs: listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c))) });
-    case 'presences': return t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { n: humanizeFormula(o.radiusMeters ?? 0, cat), condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' });
-    case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : 'codex.op.reveler.direction');
-    case 'objet': return t('codex.op.reveler.objet');
-    case 'mort': {
-      const champs = listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c)));
-      return o.radiusMeters === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n: humanizeFormula(o.radiusMeters, cat), mois: humanizeFormula(o.nombre ?? 1, cat) });
-    }
+    case 'personne': return complete(o.nombre === undefined ? t('codex.op.reveler.personne', { champs }) : t('codex.op.reveler.personne.nombre', { champs, n: humanizeFormula(o.nombre, cat) }),
+      (fait) => o.a === 'cible' && t('codex.op.reveler.a.cible', { fait }), (fait) => o.a === 'groupe' && t('codex.op.reveler.a.groupe', { fait }));
+    case 'presences': return complete(t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { n, condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' }),
+      (fait) => o.enVue === true && t('codex.op.reveler.presences.enVue', { fait }), (fait) => o.champs !== undefined && t('codex.op.reveler.presences.champs', { fait, champs }));
+    case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : o.vers === 'objetPerdu' ? 'codex.op.reveler.direction.objetPerdu' : 'codex.op.reveler.direction');
+    case 'objet': return t(o.champs ? 'codex.op.reveler.objet.danger' : 'codex.op.reveler.objet');
+    case 'objets': return complete(t('codex.op.reveler.objets', { n, objets: o.cibleObjet ? mentionDeLObjetVise(o.cibleObjet, cat) : '' }),
+      (fait) => o.durationRounds !== undefined && t('codex.op.reveler.objets.duree', { fait, rounds: humanizeFormula(o.durationRounds, cat) }));
+    case 'lieux': return t('codex.op.reveler.lieux', { n, nature: libelleDeValeur(natureDesLieuxSchema, o.nature ?? 'naturels') });
+    case 'passages': return t('codex.op.reveler.passages', { n });
+    case 'mort': return o.radiusMeters === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n, mois: humanizeFormula(o.nombre ?? 1, cat) });
     case 'meteo': return t('codex.op.reveler.meteo', { n: humanizeFormula(o.nombre ?? 1, cat) });
     case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.nombre ?? 1, cat) });
   }
 }
 
 /** Les objets que vise un sort, en clair : où, puis chaque borne du filtre. */
-export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, encMax, unePartie, nombre, sol }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
+export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, encMax, unePartie, nombre, sol, decor, groupe }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
   libelleDeValeur(cibleObjetSchema.shape.dans, dans),
   nombre && libelleDeValeur(cibleObjetSchema.shape.nombre, nombre),
   nature && libelleDeValeur(cibleObjetSchema.shape.nature, nature),
@@ -953,6 +959,8 @@ export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, 
   encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
   unePartie && t('codex.fiche.objetVise.unePartie'),
   sol && t('codex.fiche.objetVise.sol'),
+  decor && t('codex.fiche.objetVise.decor'),
+  groupe && t('codex.fiche.objetVise.groupe', { groupe: refLabel('weaponGroups', groupe, undefined, cat) }),
 ].filter(Boolean).join(', ');
 
 /** La cible qu'exige un passif d'arme, vide pour toute cible (`viseParLePassif`). */
@@ -1619,8 +1627,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'peurInspiree': return t('codex.op.peurInspiree', { n: o.indice, creatures: ([...(o.creatures ?? []).map((id) => refLabel('creatures', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat))].join(', ') || t('codex.op.peurInspiree.tous')) + (o.saufTalent ? t('codex.op.peurInspiree.sauf', { talent: refLabel('talents', o.saufTalent, undefined, cat) }) : '') });
     case 'initiativeContre': return t('codex.op.initiativeContre', { n: avecSigne(o.amount), groupe: refLabel('groups', o.groupe, undefined, cat) });
     case 'tailleEnForceOpposee': return t('codex.op.tailleEnForceOpposee', { n: avecSigne(o.crans) });
-    case 'inapercu': return t(`codex.op.inapercu.${o.forme}`) + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : '');
+    case 'inapercu': return t(`codex.op.inapercu.${o.forme}`) + (o.groupes ? t('codex.op.inapercu.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '') + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : '');
     case 'regardDepuis': return t(`codex.op.regardDepuis.${o.corps}`) + (o.exclusif ? t('codex.op.regardDepuis.exclusif') : '');
+    case 'sensDeLaMagie': return t('codex.op.sensDeLaMagie', { champs: libelleDeValeur(champsRevelesSchema, o.champs[0]), test: testDeReperageLisible(o.test, cat) })
+      + (o.seuil ? t('codex.op.sensDeLaMagie.seuil', { n: o.seuil, champs: o.champs.slice(1).map((c) => libelleDeValeur(champsRevelesSchema, c)).join(', ') }) : '')
+      + (o.vents ? t('codex.op.sensDeLaMagie.vents', { vents: o.vents.map((id) => refLabel('domains', { id }, undefined, cat)).join(', ') }) : '');
     case 'percer': return t('codex.op.percer', { quoi: o.quoi.map((q) => t(`codex.op.percer.${q}`)).join(', ') })
       + (o.groupes ? t('codex.op.percer.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
       + (o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : '');
@@ -1963,9 +1974,9 @@ const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseu
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
 
-/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`), la monture qui le peut (`parLaMonture`) et le DR exigé (`requireSL`). #7491 */
-export const precisionsDuJet = ({ jeteur, parLaMonture, requireSL, opposed }: Pick<FlowTest, 'jeteur' | 'parLaMonture' | 'requireSL' | 'opposed'>, cat: Catalogue): string =>
-  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${parLaMonture ? t('codex.flow.jetDeLaMonture') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${opposed?.attackerSL !== undefined ? t('codex.flow.drDeLAttaquant', { n: humanizeFormula(opposed.attackerSL, cat) }) : ''}${opposed?.drCible ? t('codex.flow.opposeEtendu', { n: opposed.drCible }) : ''}`;
+/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`), la monture qui le peut (`parLaMonture`), le DR exigé (`requireSL`) et l'Incantation à battre (`contre`). #7491 */
+export const precisionsDuJet = ({ jeteur, parLaMonture, requireSL, contre, opposed }: Pick<FlowTest, 'jeteur' | 'parLaMonture' | 'requireSL' | 'contre' | 'opposed'>, cat: Catalogue): string =>
+  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${parLaMonture ? t('codex.flow.jetDeLaMonture') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${contre ? t('codex.flow.contreLIncantation') : ''}${opposed?.attackerSL !== undefined ? t('codex.flow.drDeLAttaquant', { n: humanizeFormula(opposed.attackerSL, cat) }) : ''}${opposed?.drCible ? t('codex.flow.opposeEtendu', { n: opposed.drCible }) : ''}`;
 
 /** Les adversaires qu'un nœud `pourChaque` laisse au choix de l'auteur. HEPG 30 ; TOS 29 */
 export const adversairesAuChoixDits = ({ nombre, portee, engages, enVue }: Extract<Extract<Flow, { kind: 'pourChaque' }>['qui'], object>['auChoix'], cat: Catalogue): string =>

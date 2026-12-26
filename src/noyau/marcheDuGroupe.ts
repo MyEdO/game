@@ -5,6 +5,7 @@ import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, 
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
+import { eclairerLesPassages } from './revelation';
 import { checkTriggers, jouerFlowEntier, runFlow } from './combatEffects';
 import { groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest } from './monde/exploreNav';
 import { atterrissagesDeSaut, dUnPas, pasAutour, type Pt } from './monde/path';
@@ -61,6 +62,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   const meneur = meneurDuMonde(get());
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
   if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
+  eclairerLesPassages(get, set);
   checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a
   // armée (`pendingInteract.at`), jamais à une adjacence croisée en chemin — le chemin vers l'abord

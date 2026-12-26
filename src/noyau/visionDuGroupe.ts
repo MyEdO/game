@@ -103,7 +103,7 @@ function apercuDuGroupe(etat: EntreesDeLaConnaissance, c: Combatant, comme: Para
 export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): 'invisible' | 'leurre' | null {
   const passifs = [...passifsAvecLesTraits(c, etat.catalogue ?? catalogueDuProcessus()), ...(c.passifsProjetes ?? [])].map(({ op }) => op);
   if (passifs.some((o) => o.op === 'revele') || !(duCampDuGroupe(etat, c) || apercuDuGroupe(etat, c, 'adversaire'))) return null;
-  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined ? [o.forme] : []))[0] ?? null;
+  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && (o.forme === 'invisible' || o.forme === 'leurre') ? [o.forme] : []))[0] ?? null;
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une

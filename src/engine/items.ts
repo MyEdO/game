@@ -2700,11 +2700,11 @@ export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = 
 }
 
 /** Un objet qu'un sort peut viser, et où il est : l'arme tenue, la pièce d'armure portée, le reste de ses
- *  possessions, ou au sol. CRB 071 l.444 */
+ *  possessions, au sol, ou un décor de la scène. CRB 071 l.444 ; LDB 47 l.53 */
 export interface ObjetVise {
   uid: string;
   label: NomDeDonnee;
-  lieu: 'tenu' | 'surLui' | 'sac' | 'auSol';
+  lieu: 'tenu' | 'surLui' | 'sac' | 'auSol' | 'decor';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
@@ -2738,14 +2738,15 @@ export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingR
  *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
+  const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
+  const admis = (it: ItemInstance): boolean => duGroupe(it) && (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
     && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
     && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
     const it = objetSourceDeLArme(c, w);
-    return it ? admis(it) : vise.nature === undefined && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || !estMagique(w, cat));
+    return it ? admis(it) : vise.nature === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || !estMagique(w, cat));
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });

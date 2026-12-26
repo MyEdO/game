@@ -965,5 +965,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
 }
 
 /** L'op joue-t-elle l'objet que vise le sort (`SpellData.cibleObjet`) ? */
-export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; cibleObjet?: unknown; reprendre?: unknown; de?: unknown }): boolean =>
-  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || (n.op === 'horsDuMonde' && !n.reprendre) || ((n.op === 'poserLEtatDeLObjet' || n.op === 'transformerLObjet' || (n.op === 'prendreEnMain' && n.de !== 'sol') || (n.op === 'objetPerdu' && n.tirage === 'vise')) && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet');
+export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; objet?: unknown; cibleObjet?: unknown; reprendre?: unknown; de?: unknown }): boolean =>
+  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || (n.op === 'horsDuMonde' && !n.reprendre) || ((n.op === 'poserLEtatDeLObjet' || n.op === 'transformerLObjet' || (n.op === 'prendreEnMain' && n.de !== 'sol') || (n.op === 'objetPerdu' && n.tirage === 'vise')) && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet' && n.objet === undefined);

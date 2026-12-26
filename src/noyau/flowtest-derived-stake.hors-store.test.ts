@@ -237,7 +237,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false }) };
+const LIEU_NU = { monde: undefined, objetsPerdus: () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',

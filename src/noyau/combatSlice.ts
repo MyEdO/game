@@ -165,6 +165,7 @@ import {
   etapeDeManoeuvre,
 } from './combatManeuvers';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { pnjsEnVue } from './visionDuGroupe';
 import { pnjsAReveler } from './revelation';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
@@ -525,6 +526,7 @@ import {
   reprendreLePilote,
   bornerLaSequenceOuverte,
   poserLaCourante,
+  libererLesPnjsHeberges,
 } from './cascade';
 import { ouvrirLeRituel, refusDuRituel } from './rituelFlow';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
@@ -700,26 +702,29 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
   return refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', catalogueDu(s)).find((a) => a.run === 'seRemettre' && a.rule?.id === etat), {});
 }
 
+/** Ceux qu'un geste offert peut viser hors combat : le groupe et les PNJ en vue de la scène. */
+const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party : [...s.party, ...pnjsEnVue(s).filter((c) => !s.party.some((h) => h.id === c.id))]);
+
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
  *  son porteur en état d'agir ; un geste à cumul, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
  *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 04 l.211 */
 function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { battle } = s;
-  const offert = gestesDesEffets(porteur).find((g) => g.id === id);
+  const offert = gestesDesEffets(porteur, cat).find((g) => g.id === id);
   if (!offert) return { motif: 'effetSansGesteOffert' };
   const cout = offert.effet.gesteOffert.cout ?? 'action';
   if (battle && offert.effet.gesteOffert.cumul) return { motif: 'gesteHorsCombat' };
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
-    : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime) ?? null;
-  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, s.party).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
+    : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime, undefined, cat) ?? null;
+  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
 /** Les gestes que les effets de `porteurId` lui offrent (`gestesDesEffets`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesDesEffets(porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.party).map((cible) => ({
+  return porteur ? gestesDesEffets(porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), presentsHorsCombat(s)).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];
@@ -2829,17 +2834,16 @@ export function createCombatSlice(get: Get, set: Set) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
-      const offert = garanti(gestesDesEffets(porteur).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
+      const offert = garanti(gestesDesEffets(porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
       const { cout } = offert.effet.gesteOffert;
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
       else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
-      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(actorIn(s, cibleId), cibleId, 'cible du geste offert'));
-      const b = get().battle;
-      if (b) {
-        set({ battle: { ...b, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });
-        checkBattleOver(get, set);
-      }
+      const auPNJ = actorIn(s, cibleId ?? porteurId) ? undefined : pnjsEnVue(s).find((c) => c.id === cibleId);
+      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(auPNJ ? hebergerLePnjGarde(get, set, s.scene?.id, auPNJ) : actorIn(s, cibleId), cibleId, 'cible du geste offert'));
+      journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
+      if (get().battle) checkBattleOver(get, set);
+      else libererLesPnjsHeberges(get, set);
       bus.emit(EVT.SCENE_DIRTY);
     },
 

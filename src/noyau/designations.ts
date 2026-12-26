@@ -677,8 +677,8 @@ export const DESIGNATIONS = {
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
   IdDeGesteOffert: {
     mot: 'id de geste offert',
-    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesDesEffets(c)))),
-    nom: (s) => parLabel(lesCombattants(s).flatMap(gestesDesEffets).map((r) => ({ id: r.id, label: r.effet.label }))),
+    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesDesEffets(c, catalogueDu(s))))),
+    nom: (s) => parLabel(lesCombattants(s).flatMap((c) => gestesDesEffets(c, catalogueDu(s))).map((r) => ({ id: r.id, label: r.effet.label }))),
   },
   IdDeRuneDormante: {
     mot: 'id de rune à réveiller',

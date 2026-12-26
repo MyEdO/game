@@ -123,6 +123,7 @@ import {
   EMPTY_FLOW,
   tiragesDuFlow,
   avecLeContexteDEtat,
+  contreLIncantation,
   passagesDuFlow,
   spellEffectOps,
   spellOps,
@@ -754,7 +755,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant, sources?: reado
       const eff = figerLEvenement(etat, c, declare);
       if (eff?.flow.kind !== 'test') continue;
       const cc = { ...ccDuPorteur, ...relaye, source: eff.source };
-      const ft = avecLeContexteDEtat(eff.flow, cat).test;
+      const ft = contreLIncantation(avecLeContexteDEtat(eff.flow, cat).test, cc);
       if (!resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat }).joue) continue; // gate fermée (Brisé caché/Engagé ; pas en Frénésie) → pas d'étape
       if (eff.optional) {
         // « Vous pouvez… » : étape de CHOIX (applier générique `choixDeclenche`) — le Oui pousse le
@@ -1136,7 +1137,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
   const cible = ctx.target!;
-  const declare = dansSonContexte(withDerivedStake(avecLeContexteDEtat(node, cat).test, ctx.opsCtx?.source, cat), node.echec);
+  const declare = dansSonContexte(withDerivedStake(contreLIncantation(avecLeContexteDEtat(node, cat).test, ctx.opsCtx), ctx.opsCtx?.source, cat), node.echec);
   const { battle } = ctx.get();
   const monture = declare.parLaMonture && battle ? mountOf(battle, cible) : undefined;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
@@ -1350,7 +1351,7 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    `reponseDeLaCible`. LDB 43 l.70 ; ADE2 02 l.808
  */
 export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow): void {
-  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption);
+  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption, faitsDuLieu(ctx.get).objetsPerdus);
   const deLaCible = node.par === 'cible' && !!ctx.target;
   const decider = deLaCible ? ctx.target : ctx.caster ?? ctx.target;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
@@ -1639,7 +1640,7 @@ export function bandeTriggeredTest(
   }
   if (!surfaces.length) return undefined;
   const { catalogue: cat } = get();
-  const ft = withDerivedStake(avecLeContexteDEtat(node, cat).test, opsCtx?.source, cat);
+  const ft = withDerivedStake(contreLIncantation(avecLeContexteDEtat(node, cat).test, opsCtx), opsCtx?.source, cat);
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, conditionsTenues(get()), { ...opsCtx, catalogue: cat }, faitsDuLieu(get));
 }
 
