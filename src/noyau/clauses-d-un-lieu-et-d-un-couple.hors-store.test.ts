@@ -21,7 +21,7 @@ import { troquer } from './marchand.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
-import { terreDuLieu } from './terreDesLieux';
+import { etatsPosesDuLieu } from './etatsPosesDesLieux';
 import { blocageDeRevenus } from './verdictsDInterlude';
 import { tirerSansEffet } from './interlude.testkit';
 import { carteEcrite } from './worldMap';
@@ -103,9 +103,9 @@ const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops',
 const sortQui = (nom: string, effects: SpellData['effects'], n = 1, duration: object = { kind: 'instant' }) =>
   sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n }, effects, duration } as Partial<SpellData>);
 const HEURES = { kind: 'clock', value: 4, unit: 'hours' };
-const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLaTerre', terre: 'garantie', duree: { n: 1, unite: 'saisons' } }));
-const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLaTerre', terre: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
-const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLaTerre', terre: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
+const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etat: 'garantie', duree: { n: 1, unite: 'saisons' } }));
+const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etat: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
+const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etat: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
 const SOURCIER = sortQui('sourcier', surLaCible({
   op: 'gesteOffert', minutes: 60, cumul: { cible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
   flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Suivre' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
@@ -169,7 +169,7 @@ describe('`disponibiliteAuTroc` (ADE3 34 l.47)', () => {
   });
 });
 
-describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
+describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   const carte = carteEcrite({
     id: 'fief', label: 'Le fief', regions: [{ id: 'fief', label: 'Le fief' }],
     places: ['bourg', 'moulin'].map((id, x) => ({ id, label: id, pos: { x: 10 * x, y: 10 }, scene: { id }, region: { id: 'fief' } })), routes: [],
@@ -210,16 +210,16 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     const depart = banc.getState().gameTime;
     lancer(banc, STERILISER, 'paysan');
     draineCascade(banc.getState, 10, poseSurDeNonTombe(3));
-    const jusqua = banc.getState().terresDesLieux[lieuDeTest('bourg')]?.sterile ?? 0;
+    const jusqua = banc.getState().etatsPosesDesLieux[lieuDeTest('bourg')]?.sterile ?? 0;
     expect([toDate(jusqua).year - toDate(depart).year, prix(banc)]).toEqual([3, 2]);
     lancer(banc, FERTILISER, 'paysan');
     expect(prix(banc)).toBe(1);
-    expect(terreDuLieu(banc.getState(), lieuDeTest('bourg'))).toEqual([{ etat: 'garantie', nom: 'Récolte garantie', jusqua: finDeSaison(depart, 1) }, { etat: 'sterile', nom: 'Terre stérile', jusqua }]);
+    expect(etatsPosesDuLieu(banc.getState(), lieuDeTest('bourg'))).toEqual([{ etat: 'garantie', nom: 'Récolte garantie', jusqua: finDeSaison(depart, 1) }, { etat: 'sterile', nom: 'Terre stérile', jusqua }]);
     banc.setState({ gameTime: finDeSaison(depart, 1) });
     expect(prix(banc)).toBe(2);
     const relu = auBourg();
     chargerSurLeBanc(relu, sauverLeBanc(banc));
-    expect(relu.getState().terresDesLieux).toEqual(banc.getState().terresDesLieux);
+    expect(relu.getState().etatsPosesDesLieux).toEqual(banc.getState().etatsPosesDesLieux);
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
@@ -232,7 +232,7 @@ describe('`poserLaTerre` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   it('hors de tout lieu, rien ne se pose', () => {
     const banc = groupe();
     lancer(banc, FERTILISER, 'mage');
-    expect(banc.getState().terresDesLieux).toEqual({});
+    expect(banc.getState().etatsPosesDesLieux).toEqual({});
   });
 });
 

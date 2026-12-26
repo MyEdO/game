@@ -1197,6 +1197,8 @@ export interface ActiveEffect {
   testModDomains?: readonly string[];
   /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
   testModSaufContexte?: ContexteDeTest;
+  /** Le `testMod` ne joue que contre un Sort qui vise le porteur (`drContreLeSortQuiVise`). VDM 05 l.269 */
+  testModSiVise?: true;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1626,8 +1628,12 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas. ISS 13 l.37-39 */
   prixFeint?: { facteur: number; jusquA?: number };
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
-   *  l'en retire pas ; perdu passé la minute `jusquA`. VDM 08 l.482 ; ISS 11 l.29 */
-  horsDuMonde?: { sort: string; jusquA?: number };
+   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 08 l.482 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
+  horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
+  /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
+  inapercu?: { jusquA?: number };
+  /** L'état d'un vivre ou d'un objet, jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
+  etat?: { id: import('../data/schemas/grammaire/valeurs').EtatDeLObjet; jusquA?: number };
   /** Le combattant (`Combatant.id`) au corps duquel l'objet fut pris. EDOC 13 l.493 */
   provenance?: string;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */

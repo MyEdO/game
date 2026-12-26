@@ -173,7 +173,7 @@ export function gestesDeLObjet(
   const retenu = refusDOter(it, cat);
   if ((actorIn(s, porteurId)?.items ?? items).find((i) => i.uid === uid)?.horsDuMonde) {
     return {
-      ...SANS_GESTE, sortir: { geste: { verbe: 'rangerLObjet', args: [uid, null] }, refus: refusDeRetirerDuHorsDuMonde(s, porteurId) },
+      ...SANS_GESTE, sortir: { geste: { verbe: 'rangerLObjet', args: [uid, null] }, refus: refusDeRetirerDuHorsDuMonde(s, uid, porteurId) },
       poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
     };
   }

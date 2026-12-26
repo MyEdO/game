@@ -10622,6 +10622,47 @@
     "matiere": "organique"
   },
   {
+    "id": "fromage",
+    "type": "trappings",
+    "label": "Fromage",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "aliment": true,
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 10
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (ISS 11 l.45) : Encombrement et prix posés sur le repère Nourriture, courses/journée, Enc 1, 10 sous (LDB 66 l.15).",
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 17,
+      "note": "ISS 11 l.45"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    },
+    "matiere": "organique"
+  },
+  {
     "id": "alcool",
     "type": "trappings",
     "label": "Alcool",
@@ -11202,6 +11243,31 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "metal-fondu",
+    "type": "trappings",
+    "label": "Métal fondu",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 05 l.314).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 75,
+      "note": "VDM 05 l.314"
     },
     "matiere": "metal"
   },

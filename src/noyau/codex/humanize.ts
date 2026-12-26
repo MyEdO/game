@@ -571,6 +571,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(c.de ? `codex.c.slThreshold.${c.de}` : 'codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
     }
     case 'maladresse': return t(neg ? 'codex.c.maladresse.non' : 'codex.c.maladresse');
+    case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
     case 'incantationCritique': return t(neg ? 'codex.c.incantationCritique.non' : 'codex.c.incantationCritique');
     case 'activitesDuGroupe':
       if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast, s: plural(c.atLeast, '', 's') });
@@ -1239,7 +1240,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const contre = [...(o.psych ?? []).map((id) => refLabel('psychologies', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat)), ...(o.groupesAdverses ? [t('codex.op.modificateurDeTest.adversaires')] : [])];
       const domaines = o.domains ? t('codex.op.modificateurDeTest.domaine', { noms: o.domains.map((id) => (designeLArgument({ id }) ? t('codex.op.modificateurDeTest.domaineChoisi') : refLabel('domains', { id }, undefined, cat))).join(t('codex.ou')) }) : '';
       const contexte = o.saufContexte ? t('codex.op.modificateurDeTest.exclusion', { contexte: libelleDeValeur(contexteDeTestSchema, o.saufContexte) })
-        : o.contexte && !o.psych ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}${domaines}` : '';
+        : o.contexte && !o.psych ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}${domaines}${o.siVise ? t('codex.op.modificateurDeTest.siVise') : ''}` : '';
       return `${phrase}${vises}${contexte}${terrain}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.menace ? t('codex.op.modificateurDeTest.menace', { menace: specLabel('talents', 'resistance', o.menace, cat) }) : ''}${o.quand ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.quand, [], false, cat) }) : ''}${o.perSL ? ` (${humanizePerSL(o.perSL)})` : ''}${o.surReussite ? t('codex.op.surReussite') : ''}${usageDit(o)}${echeance(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     }
     case 'weatherWard': return t(o.volet ? `codex.op.protectionContreLaMeteo.${o.volet}` : 'codex.op.protectionContreLaMeteo');
@@ -1678,7 +1679,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'diseaseTestMod': return t(o.amount >= 0 ? 'codex.op.modificateurDeTestDeMaladie.gagne' : 'codex.op.modificateurDeTestDeMaladie.subit', { mod: avecSigne(o.amount) })
       + (o.transmise ? t('codex.op.modificateurDeTestDeMaladie.transmise', { source: [...(o.transmise.groupe ? [refLabel('groups', o.transmise.groupe, undefined, cat)] : []), ...(o.transmise.trait ? [refLabel('traits', o.transmise.trait, undefined, cat)] : [])].join(', ') }) : '')
       + (o.diseases?.length ? t('codex.op.modificateurDeTestDeMaladie.cible', { noms: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '');
-    case 'suspendreLObjet': return t('codex.op.suspensionDeLObjet', { objet: refLabel('trappings', o.origine, undefined, cat) });
+    case 'suspendreLObjet': return !o.origine ? t('codex.op.suspensionDeLObjet.magiques') : t('codex.op.suspensionDeLObjet', { objet: refLabel('trappings', o.origine, undefined, cat) });
     case 'suppressSymptom': return `${t('codex.op.suppressionDeSymptome', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) })}${pendant(o, cat)}${o.retourParPalier ? t('codex.op.retourParPalier') : ''}`;
     case 'remedeDeMaladie': return t(`codex.op.remedeDeMaladie.${o.evite}`, { maladie: refLabel('maladies', o.disease, undefined, cat) });
     case 'muerLaMaladie': return t('codex.op.maladieMuee', { maladie: refLabel('maladies', o.disease, undefined, cat), vers: refLabel('maladies', o.into, undefined, cat) });
@@ -1806,13 +1807,20 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { n: avecSigne(o.delta) }) + porteeDIntermede(o);
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : '');
     case 'prixFeint': return t('codex.op.prixFeint', { n: humanizeFormula(o.facteur, cat), duree: pendant(o, cat) });
-    case 'horsDuMonde': return t('codex.op.horsDuMonde', { duree: pendant(o, cat) });
+    case 'horsDuMonde': return o.reprendre ? t('codex.op.horsDuMonde.reprendre') : t('codex.op.horsDuMonde', { duree: pendant(o, cat) }) + (o.fin ? t('codex.op.horsDuMonde.rendu') : '') + (o.reprise ? t('codex.op.horsDuMonde.parLeSort') : '');
+    case 'prendreEnMain': return t('codex.op.prendreEnMain');
+    case 'poserLEtatDeLObjet': return t(`codex.op.poserLEtatDeLObjet.${o.etat}`, { duree: pendant(o, cat) }) + (o.nombre === undefined ? '' : t('codex.op.poserLEtatDeLObjet.nombre', { n: humanizeFormula(o.nombre, cat) }));
+    case 'transformerLObjet': {
+      const n = o.quantite === undefined ? '' : t('codex.op.transformerLObjet.quantite', { n: humanizeFormula(o.quantite, cat) });
+      if ('memeObjet' in o.en) return t('codex.op.transformerLObjet.memeObjet') + n;
+      return 'objet' in o.en ? t('codex.op.transformerLObjet.objet', { objet: refLabel('trappings', o.en.objet, undefined, cat) }) + n : t('codex.op.transformerLObjet.matierePremiere', { objet: refLabel('trappings', o.en.matierePremiere, undefined, cat) });
+    }
     case 'porteDuDecor': return o.geste === 'fermer' ? t('codex.op.porteDuDecor.fermer')
       : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.nombre ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : '');
     case 'feuDuDecor': return t(`codex.op.feuDuDecor.${o.geste}`) + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '');
     case 'reveler': return revelation(o, cat);
     case 'concevoir': return t('codex.op.concevoir');
-    case 'poserLaTerre': return t(`codex.op.poserLaTerre.${o.terre}`, { duree: t(`codex.op.poserLaTerre.${o.duree.unite}`, { n: humanizeFormula(o.duree.n, cat) }) });
+    case 'poserLEtatDuLieu': return t(`codex.op.poserLEtatDuLieu.${o.etat}`, { duree: t(`codex.op.poserLEtatDuLieu.${o.duree.unite}`, { n: humanizeFormula(o.duree.n, cat) }) });
     case 'reparerUnObjet': return o.qualite ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.qualite, undefined, cat) }) : t('codex.op.reparerUnObjet.etat');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : '');
     case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
@@ -2104,7 +2112,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'echecDExposition': return t('op.sansEchecDExposition', { name, volet: t(`step.${r.volet}`) });
     case 'damageArmour': return r.loc ? t('op.sansArmureAUser.localisation', { name, loc: HIT_LOCATION_LABELS[r.loc] }) : t(r.loc === null ? 'op.paSansLocalisation' : 'op.sansArmureAUser', { name });
     case 'taillerLObjet': return t('op.sansArmureARajuster', { name });
-    case 'objetPerdu': case 'reparerUnObjet': case 'prixFeint': case 'horsDuMonde': return t('op.sansObjetVise', { name });
+    case 'objetPerdu': case 'reparerUnObjet': case 'prixFeint': case 'horsDuMonde': case 'poserLEtatDeLObjet': case 'transformerLObjet': case 'prendreEnMain': case 'inapercu': return t('op.sansObjetVise', { name });
     case 'ap': return t('op.sansArmureARenforcer', { name });
     case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
     case 'interruptFocus': return t('op.sansFocalisationAInterrompre', { name });

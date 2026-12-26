@@ -70,7 +70,7 @@ import {
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import { coeurSchema, essaiDArmureSchema, etatDeLaTerreSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, essaiDArmureSchema, etatPoseAuLieuSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
@@ -563,12 +563,12 @@ const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
 const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
 /** L'état de la terre d'un lieu (`EtatDeJeu.terre`) à la frontière de la save : la minute où finit chacun. RM 48 l.67 */
-const terreDuLieuSchema = z.partialRecord(etatDeLaTerreSchema, z.int().nonnegative());
+const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().nonnegative());
 
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`terreDuLieuSchema`) ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -588,7 +588,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege))
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
-    || refuse(data.terresDesLieux, (e) => terreDuLieuSchema.safeParse(e).success)
+    || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 

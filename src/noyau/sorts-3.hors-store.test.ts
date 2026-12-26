@@ -239,8 +239,8 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
     finDuRound(b);
     expect([stacks(lu(b, 'e'), 'extenue'), stacks(lu(b, 'h'), 'extenue')]).toEqual([1, 0]);
   });
-  it('Goût du feu : la cruche devient alcool fort (VDM 10 l.469)', () => {
-    const b = ouvrir('4e', [mage(), loin()]);
+  it('Goût du feu : la cruche devient alcool fort (VDM 10 l.468)', () => {
+    const b = ouvrir('4e', [mage({ items: [{ ...itemFromTrappingById('biere-tonnelet', idsDeTest)!, uid: 'cruche' }] }), loin()]);
     lancer(b, 'gout-du-feu', { choix: 'alcool' });
     expect(lu(b, 'mage').items!.filter((i) => i.trappingId === 'alcool-rude-verre').reduce((n, i) => n + (i.qty ?? 1), 0)).toBe(10);
   });

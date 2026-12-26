@@ -408,6 +408,8 @@ export interface ConditionCtx {
   issue?: IssueDeTest;
   /** Le lancer dont le Flow se joue est-il une Incantation Critique : lu par `incantationCritique`. LDB 46 l.26-32 */
   incantationCritique?: boolean;
+  /** Combien de cibles le lancer a atteintes : lu par `touches`. ADE3 64 l.21 */
+  touches?: number;
   /** Le sort dont vient l'effet, et la cause de l'événement qui le déclenche — lus par la Condition `parCeSort`. EDOC 13 l.443 */
   source?: EffectSource;
   causeDeLEvenement?: EffectSource;
@@ -745,6 +747,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
+    case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
     case 'typeDesDegats': return ctx.typesDesDegats?.includes(cond.is.id) === true;

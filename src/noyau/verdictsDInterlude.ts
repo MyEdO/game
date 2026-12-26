@@ -96,7 +96,7 @@ import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/form
 import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
-import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './etatsPosesDesLieux';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {

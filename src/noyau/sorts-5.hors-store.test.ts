@@ -136,10 +136,10 @@ describe('le Métal', () => {
     expect([subies('transmutation-de-chamon'), subies('crane-hurlant')]).toEqual([4 + 4 + 2, 4 + 4 + 2 - 3]);
   });
 
-  it('Creuset de Chamon fait lâcher l’objet tenu et brûle qui le porte ; Crâne hurlant brise ceux qu’il blesse', () => {
+  it('Creuset de Chamon fond l’objet tenu, dont le métal tombe au sol ; Crâne hurlant brise ceux qu’il blesse', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { items: [{ ...objet('dague'), equipped: true }, { ...objet('heaume'), equipped: true }] })]);
     lancer(b, 'creuset-de-chamon', { sur: ['e'], objet: 'dague' });
-    expect([lu(b, 'e').items!.map((i) => !!i.destroyed), perdues(b, 'e')]).toEqual([[true, false], 0]);
+    expect([lu(b, 'e').items!.map((i) => i.uid), Object.values(b.getState().objetsAuSol).flat().map((i) => i.trappingId), perdues(b, 'e')]).toEqual([['heaume'], ['metal-fondu'], 0]);
     deDeCombat(99);
     lancer(b, 'crane-hurlant', { sur: ['e'], de: 99 });
     expect([perdues(b, 'e'), stacks(lu(b, 'e'), 'brise', cat(b))]).toEqual([5, 5]);

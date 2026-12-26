@@ -12,7 +12,6 @@
 // entrées est mangée à la régénération.
 
 export const SPELL_NARRATIF_STOCK = [
-  { fichier: 'src/data/spells.json', ref: 'abondance-de-rhya', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'almanach', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'apaiser-les-eaux', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'appat', occurrence: 1 },
@@ -28,10 +27,8 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'creer-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'ecouler-le-butin', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'en-catimini', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'excretions-incontrolables', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'faire-fi-de-l-humeur-de-manann', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'fermentation', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'frappe-rapide', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'glamour', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'graver-une-pierre-d-ogham', occurrence: 1 },
@@ -52,8 +49,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'odieux-messager', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'orbe-de-hysh', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'perte-de-memoire', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'preservation', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'purification-de-l-eau', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'que-d-eau-que-d-eau', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'rigidite-de-l-acier', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'seigneur-de-la-chasse', occurrence: 1 },

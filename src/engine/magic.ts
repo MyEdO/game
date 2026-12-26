@@ -70,6 +70,7 @@ import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
+  drContreLeSortQuiVise,
   drDesEffets,
   type EtatTestCtx,
   srcLabel,
@@ -1141,6 +1142,8 @@ export interface CastTestModsContext {
   env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
   dissipe?: SpellLike & Pick<SpellData, 'effects'>;
+  /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 05 l.269 */
+  vise?: boolean;
   /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
   teste?: CeQueTeste;
   difficulty?: Difficulty;
@@ -1251,6 +1254,7 @@ export function lignesDuTestDeMagie(
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];
 }

@@ -47,6 +47,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
     case 'maladresse': return { kind: 'maladresse' };
     case 'incantationCritique': return { kind: 'incantationCritique' };
+    case 'touches': return cond.kind === 'touches' ? cond : { kind: 'touches', op: '>=', value: 1 };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
     case 'typeDesDegats': {

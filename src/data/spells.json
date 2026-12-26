@@ -1990,8 +1990,13 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                "op": "poserLEtatDeLObjet",
+                "etat": "conserve",
+                "nombre": 1,
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "nature": "aliment"
+                }
               },
               {
                 "op": "piecesMaintenues",
@@ -2032,8 +2037,8 @@
           "note": "CRB 070 l.239"
         },
         "target": {
-          "kind": "special",
-          "text": "Special"
+          "kind": "count",
+          "n": 1
         },
         "effects": {
           "kind": "sequence",
@@ -2045,8 +2050,13 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You preserve up to a day's worth of rations. During this time they will not rot, develop mould, or go stale, although they can still be harmed by external factors, such as getting wet or being burned or poisoned."
+                    "op": "poserLEtatDeLObjet",
+                    "etat": "conserve",
+                    "nombre": 1,
+                    "cibleObjet": {
+                      "dans": "possessions",
+                      "nature": "aliment"
+                    }
                   }
                 ]
               }
@@ -2055,7 +2065,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
+    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
   },
   {
     "id": "coup-de-vent",
@@ -2706,8 +2716,11 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "En catimini : Vous téléportez un petit objet – pas plus gros que votre poing – proche de votre personne entre vos mains."
+                "op": "prendreEnMain",
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "encMax": 0
+                }
               }
             ]
           }
@@ -2756,8 +2769,11 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You teleport a small object — no bigger than your fist — from about your person into your hand."
+                    "op": "prendreEnMain",
+                    "cibleObjet": {
+                      "dans": "possessions",
+                      "encMax": 0
+                    }
                   }
                 ]
               }
@@ -2765,7 +2781,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Un objet pas plus gros que le poing est d’Encombrement 0. Une arme prend la main libre, à défaut la main principale, et celle qu’elle tenait rejoint les possessions (LDB 47 l.146), #6255."
   },
   {
     "id": "feux-follets",
@@ -3639,8 +3656,8 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "instant"
@@ -3669,8 +3686,12 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Purification de l'eau : Vous purifiez toute l'eau à l'intérieur d'un réceptacle, un flacon d'eau, une chope ou une cruche."
+                "op": "transformerLObjet",
+                "en": {
+                  "objet": {
+                    "id": "eau"
+                  }
+                }
               }
             ]
           }
@@ -3716,8 +3737,12 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You purify all water within a receptacle, such as a water flask, stein, or jug. All non-magical impurities, such as poison or contaminants are removed, leaving crisp, clear, potable water."
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "eau"
+                      }
+                    }
                   }
                 ]
               }
@@ -3725,7 +3750,14 @@
           ]
         }
       }
-    ]
+    ],
+    "cibleObjet": {
+      "dans": "possessions",
+      "nature": "liquide",
+      "magique": false,
+      "encMax": 1
+    },
+    "maison": "Un réceptacle est ici un liquide d’un Encombrement de 1 au plus, le flacon, la chope ou la cruche du livre (LDB 47 l.230), #6255."
   },
   {
     "id": "putrefaction",
@@ -14001,12 +14033,12 @@
             "on": "target",
             "ops": [
               {
-                "op": "objetPerdu",
-                "tirage": "vise"
-              },
-              {
-                "op": "narrative",
-                "text": "Creuset de Chamon : le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                "op": "transformerLObjet",
+                "en": {
+                  "matierePremiere": {
+                    "id": "metal-fondu"
+                  }
+                }
               }
             ]
           }
@@ -14086,12 +14118,12 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "objetPerdu",
-                    "tirage": "vise"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "the metal retains its base value, and may be used by a smith as raw material."
+                    "op": "transformerLObjet",
+                    "en": {
+                      "matierePremiere": {
+                        "id": "metal-fondu"
+                      }
+                    }
                   }
                 ]
               }
@@ -18119,8 +18151,8 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "poserLaTerre",
-                  "terre": "garantie",
+                  "op": "poserLEtatDuLieu",
+                  "etat": "garantie",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -18178,15 +18210,15 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Don de Vie : Une rivière asséchée recommence à couler"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Don de Vie : Un puit asséché ou pollué devient potable et frais"
+                  "op": "poserLEtatDuLieu",
+                  "etat": "eau-saine",
+                  "duree": {
+                    "n": 0,
+                    "unite": "saisons"
+                  }
                 }
               ]
             }
@@ -18246,8 +18278,8 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "poserLaTerre",
-                      "terre": "garantie",
+                      "op": "poserLEtatDuLieu",
+                      "etat": "garantie",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -18305,15 +18337,15 @@
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "target",
+                  "on": "caster",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "A dry river begins to flow once again."
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "A dry or polluted well becomes clean and fresh."
+                      "op": "poserLEtatDuLieu",
+                      "etat": "eau-saine",
+                      "duree": {
+                        "n": 0,
+                        "unite": "saisons"
+                      }
                     }
                   ]
                 }
@@ -18322,7 +18354,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "L’eau rendue saine le reste jusqu’à la fin de la saison, et vaut pour tout le lieu où se tient le groupe (LDB 48 l.712), #6255."
   },
   {
     "id": "eau-de-la-terre",
@@ -19999,8 +20032,8 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "poserLaTerre",
-                  "terre": "pourrie",
+                  "op": "poserLEtatDuLieu",
+                  "etat": "pourrie",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -20075,11 +20108,15 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Dégradation : L'eau d'un puits devient immédiatement stagnante et saumâtre"
+                  "op": "poserLEtatDuLieu",
+                  "etat": "eau-croupie",
+                  "duree": {
+                    "n": 0,
+                    "unite": "saisons"
+                  }
                 }
               ]
             }
@@ -20133,8 +20170,8 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "poserLaTerre",
-                      "terre": "pourrie",
+                      "op": "poserLEtatDuLieu",
+                      "etat": "pourrie",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -20203,21 +20240,42 @@
               }
             },
             {
-              "id": "eau",
-              "label": "Une taverne ou un puits",
+              "id": "puits",
+              "label": "Un puits",
               "flow": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "target",
+                  "on": "caster",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "All food and drink in a blighted tavern immediately spoils."
-                    },
+                      "op": "poserLEtatDuLieu",
+                      "etat": "eau-croupie",
+                      "duree": {
+                        "n": 0,
+                        "unite": "saisons"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "taverne",
+              "label": "Une taverne",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
                     {
-                      "op": "narrative",
-                      "text": "A blighted well becomes instantly brackish and stagnant."
+                      "op": "poserLEtatDuLieu",
+                      "etat": "vivres-gates",
+                      "duree": {
+                        "n": 1,
+                        "unite": "jours"
+                      }
                     }
                   ]
                 }
@@ -20229,7 +20287,8 @@
           "kind": "instant"
         }
       }
-    ]
+    ],
+    "maison": "Le puits croupi le reste jusqu’à la fin de la saison, pour tout le lieu où se tient le groupe ; la taverne se réapprovisionne en un jour (LDB 49 l.20 ; CRB 072 l.91), #6255."
   },
   {
     "id": "horreur-obsedante",
@@ -29446,8 +29505,15 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble vide."
+                      "op": "effetDurable",
+                      "effet": "bourse-vide"
+                    },
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "marchandage"
+                      },
+                      "bonus": 1
                     }
                   ]
                 }
@@ -29463,8 +29529,15 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble pleine."
+                      "op": "effetDurable",
+                      "effet": "bourse-pleine"
+                    },
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "subornation"
+                      },
+                      "bonus": 1
                     }
                   ]
                 }
@@ -29518,8 +29591,12 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Riche, pauvre, mendiant, voleur : Le seul objet de valeur disponible est impossible à percevoir."
+                      "op": "inapercu",
+                      "forme": "invisible",
+                      "cibleObjet": {
+                        "dans": "possessions",
+                        "deValeur": true
+                      }
                     }
                   ]
                 }
@@ -29556,11 +29633,20 @@
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
-                          "on": "caster",
+                          "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble vide."
+                              "op": "effetDurable",
+                              "effet": "bourse-vide",
+                              "passive": [
+                                {
+                                  "op": "skillDRBonus",
+                                  "skill": {
+                                    "id": "marchandage"
+                                  },
+                                  "bonus": 1
+                                }
+                              ]
                             }
                           ]
                         }
@@ -29573,11 +29659,20 @@
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
-                          "on": "caster",
+                          "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble pleine."
+                              "op": "effetDurable",
+                              "effet": "bourse-pleine",
+                              "passive": [
+                                {
+                                  "op": "skillDRBonus",
+                                  "skill": {
+                                    "id": "subornation"
+                                  },
+                                  "bonus": 1
+                                }
+                              ]
                             }
                           ]
                         }
@@ -29628,11 +29723,15 @@
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
-                          "on": "caster",
+                          "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Riche, pauvre, mendiant, voleur : Le seul objet de valeur disponible est impossible à percevoir."
+                              "op": "inapercu",
+                              "forme": "invisible",
+                              "cibleObjet": {
+                                "dans": "possessions",
+                                "deValeur": true
+                              }
                             }
                           ]
                         }
@@ -29687,8 +29786,17 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "The target's purse appears empty."
+                          "op": "effetDurable",
+                          "effet": "bourse-vide",
+                          "passive": [
+                            {
+                              "op": "skillDRBonus",
+                              "skill": {
+                                "id": "marchandage"
+                              },
+                              "bonus": 1
+                            }
+                          ]
                         }
                       ]
                     }
@@ -29704,8 +29812,17 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "The target's purse appears full."
+                          "op": "effetDurable",
+                          "effet": "bourse-pleine",
+                          "passive": [
+                            {
+                              "op": "skillDRBonus",
+                              "skill": {
+                                "id": "subornation"
+                              },
+                              "bonus": 1
+                            }
+                          ]
                         }
                       ]
                     }
@@ -29759,8 +29876,12 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "A single valuable item is impossible to perceive."
+                          "op": "inapercu",
+                          "forme": "invisible",
+                          "cibleObjet": {
+                            "dans": "possessions",
+                            "deValeur": true
+                          }
                         }
                       ]
                     }
@@ -29772,7 +29893,7 @@
         }
       }
     ],
-    "maison": "Valeur maison : une tenue riche montre au moins le Statut Or 1, une tenue insignifiante abaisse le Standing de 5 (LDB 42 l.199-201), #6255."
+    "maison": "Valeur maison : une tenue riche montre au moins le Statut Or 1, une tenue insignifiante abaisse le Standing de 5 (LDB 42 l.199-201) ; une bourse qui semble vide donne +1 DR au Marchandage, une bourse qui semble pleine +1 DR à la Subornation, #6255."
   },
   {
     "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas",
@@ -38479,8 +38600,11 @@
             "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans"
           },
           {
-            "op": "narrative",
-            "text": "Bouclier en acier doré : confère +1 DR aux Tests de Dissipation contre les Sorts qui vous ciblent."
+            "op": "testMod",
+            "amount": 1,
+            "unite": "dr",
+            "contexte": "dissipation",
+            "siVise": true
           }
         ]
       }
@@ -50413,8 +50537,13 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Goût du feu : Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion."
+                  "op": "poserLEtatDeLObjet",
+                  "etat": "epice",
+                  "nombre": 1,
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "aliment"
+                  }
                 }
               ]
             }
@@ -50430,11 +50559,17 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "giveTrapping",
-                  "objet": {
-                    "id": "alcool-rude-verre"
+                  "op": "transformerLObjet",
+                  "en": {
+                    "objet": {
+                      "id": "alcool-rude-verre"
+                    }
                   },
-                  "count": 10
+                  "quantite": 10,
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "liquide"
+                  }
                 }
               ]
             }
@@ -50450,8 +50585,16 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Goût du feu : Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes."
+                  "op": "transformerLObjet",
+                  "en": {
+                    "objet": {
+                      "id": "huile-de-lampe"
+                    }
+                  },
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "liquide"
+                  }
                 }
               ]
             }
@@ -50467,7 +50610,7 @@
       "id": "feu"
     },
     "family": "arcane",
-    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Valeur maison révisable (#6255)."
+    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.467). Valeur maison révisable (#6255)."
   },
   {
     "id": "sang-bouillant",
@@ -65246,22 +65389,41 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que confier à l’arbre ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "horsDuMonde"
-              },
-              {
-                "op": "narrative",
-                "text": "Une seconde incantation de ce Sort peut être utilisée pour récupérer tout objet envoyé dans ce royaume à partir de n'importe quel arbre de la même espèce n'importe où dans le Vieux Monde."
-              }
-            ]
+          "id": "ranger",
+          "label": "Y déposer un objet",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "horsDuMonde",
+                  "reprise": "sort"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "reprendre",
+          "label": "Reprendre ce qui y fut déposé",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "horsDuMonde",
+                  "reprendre": true
+                }
+              ]
+            }
           }
         }
       ]
@@ -65304,7 +65466,7 @@
         "jungle"
       ]
     },
-    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23), #6255."
+    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23) ; tout arbre rend ce qu’un autre a reçu, l’espèce des arbres n’étant pas suivie (ISS 11 l.31), #6255."
   },
   {
     "id": "fermentation",
@@ -65338,19 +65500,123 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que faire fermenter ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Pour créer des versions de meilleure qualité de ces produits, faites un Test de **Métier** approprié lorsque vous lancez le Sort."
+          "id": "biere",
+          "label": "De la bière",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "brasseur"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "biere-tonnelet"
+                      }
+                    }
+                  },
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "raffine",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
               }
-            ]
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "biere-tonnelet"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "fromage",
+          "label": "Un fromage",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "cuisinier"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "fromage"
+                      }
+                    }
+                  },
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "raffine",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "fromage"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -65369,7 +65635,12 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "cibleObjet": {
+      "dans": "possessions",
+      "nature": "aliment"
+    },
+    "maison": "Le Test de Métier est Intermédiaire (+0), de Brasseur ou de Cuisinier : réussi, le produit gagne l’Atout Raffiné (ISS 11 l.47), #6255."
   },
   {
     "id": "passe-de-la-piste",
@@ -66237,19 +66508,72 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que préserver ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "La nourriture et les boissons restent pures et saines pendant toute la durée du Sort, et les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc."
-              }
-            ]
+          "id": "vivres",
+          "label": "La nourriture",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": "conserve",
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "aliment",
+                    "nombre": "tous"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "boissons",
+          "label": "La boisson",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": "conserve",
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "liquide",
+                    "nombre": "tous"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "objet",
+          "label": "Un objet",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": "conserve"
+                },
+                {
+                  "op": "narrative",
+                  "text": "les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc."
+                }
+              ]
+            }
           }
         }
       ]
@@ -66267,7 +66591,10 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "cibleObjet": {
+      "dans": "possessions"
+    }
   },
   {
     "id": "suspendre-la-mort",
@@ -67497,25 +67824,67 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "horsDuMonde",
+            "fin": "rendu"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "op": "horsDuMonde"
-              },
-              {
-                "op": "narrative",
-                "text": "For every hour that an object remains hidden in this way there is a 1% chance that he takes a liking to a valuable and keeps it for himself."
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 60
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 100
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 1,
+                            "ops": [
+                              {
+                                "op": "objetPerdu",
+                                "tirage": "auHasard",
+                                "parmi": "gardes"
+                              }
+                            ]
+                          },
+                          {
+                            "min": 2,
+                            "max": 100,
+                            "ops": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
               }
             ]
+          },
+          {
+            "op": "narrative",
+            "text": "where once there were coins or other precious objects, there are now a few breadcrumbs or a pebble."
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "deft-steps-light-fingers",
@@ -67523,8 +67892,11 @@
       "note": "DSLF 018 l.43"
     },
     "cibleObjet": {
-      "dans": "possessions"
-    }
+      "dans": "possessions",
+      "deValeur": true,
+      "nombre": "tous"
+    },
+    "maison": "Le risque d’un pour cent se tire une fois par heure, et Ranald garde alors un objet au hasard (DSLF 018 l.51), #6255."
   },
   {
     "id": "s-en-sortir-a-la-parole",
@@ -73994,8 +74366,8 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "magic items temporarily lose their magical qualities"
+                "op": "suspendreLObjet",
+                "parmi": "magiques"
               }
             ]
           }
@@ -74050,8 +74422,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Stored food and uncooked ingredients slowly swell and divide in two, doubling everything you touch. Mould, vermin, insects, and other sources of spoilage disappear and old food becomes fresh once again."
+                "op": "poserLEtatDeLObjet",
+                "etat": "sain"
+              },
+              {
+                "op": "transformerLObjet",
+                "en": {
+                  "memeObjet": true
+                },
+                "quantite": 2
               }
             ]
           }
@@ -74062,6 +74441,11 @@
       "book": "archives-de-l-empire-3",
       "page": 74,
       "note": "ADE3 64 l.5"
+    },
+    "cibleObjet": {
+      "dans": "possessions",
+      "nature": "aliment",
+      "nombre": "tous"
     }
   },
   {
@@ -74083,15 +74467,27 @@
       },
       "excludesCaster": true,
       "affects": {
-        "kind": "not",
-        "of": {
-          "kind": "has",
-          "who": "target",
-          "what": "trait",
-          "ref": {
-            "id": "bestial"
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "bestial"
+              }
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "offrande-a-la-nature"
+            }
           }
-        }
+        ]
       }
     },
     "duration": {
@@ -74135,16 +74531,38 @@
                 "id": {
                   "id": "extenue"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "who have not made a sacrifice to Rhya (or another diety of nature or powerful nature spirit to whom the cult of Rhya are well disposed, such as Isha or Taal) since the last spring equinox"
-              },
-              {
-                "op": "narrative",
-                "text": "If five or more individuals are so affected then the ground within Fellowship Yards becomes infertile and nothing will grow there for d10 years from now."
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "touches",
+            "op": ">=",
+            "value": 5
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "poserLEtatDuLieu",
+                  "etat": "sterile",
+                  "duree": {
+                    "n": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "unite": "annees"
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -77188,8 +77606,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "poserLaTerre",
-                "terre": "garantie",
+                "op": "poserLEtatDuLieu",
+                "etat": "garantie",
                 "duree": {
                   "n": 1,
                   "unite": "saisons"
@@ -77529,6 +77947,27 @@
                 "amount": 20,
                 "characteristic": "endurance",
                 "contexte": "froid"
+              },
+              {
+                "op": "gesteOffert",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "poserLEtatDeLObjet",
+                        "etat": "sain",
+                        "cibleObjet": {
+                          "dans": "possessions",
+                          "nature": "aliment",
+                          "nombre": "tous"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -77548,10 +77987,6 @@
                     "id": "flamme"
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "even rancid or poisoned ingredients cooked over such a blaze will be rendered safe"
               }
             ]
           }
@@ -77563,7 +77998,7 @@
       "page": 121,
       "note": "RM 48 l.109"
     },
-    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas. Il éclaire à 10 mètres."
+    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas. Il éclaire à 10 mètres. Chacun autour du feu y cuit ses vivres, sans Test (RM 48 l.119), #6255."
   },
   {
     "id": "onirion",
@@ -77949,16 +78384,22 @@
                                 }
                               }
                             }
+                          },
+                          {
+                            "op": "poserLEtatDeLObjet",
+                            "etat": "gate",
+                            "nombre": 1,
+                            "cibleObjet": {
+                              "dans": "possessions",
+                              "nature": "aliment",
+                              "nombre": "tous"
+                            }
                           }
                         ]
                       }
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Their food spoils quickly"
               }
             ]
           }
@@ -77970,7 +78411,7 @@
       "page": 123,
       "note": "RM 48 l.169"
     },
-    "maison": "Valeur maison : la bourse trouée perd 1d10 sous par jour, que le livre ne chiffre pas (RM 48 l.181), #6255."
+    "maison": "Valeur maison : la bourse trouée perd 1d10 sous par jour, que le livre ne chiffre pas (RM 48 l.181) ; un vivre se gâte par jour (RM 48 l.179), #6255."
   },
   {
     "id": "pacte-des-dieux",

@@ -871,22 +871,22 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
-export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`) et celui que nul ne perçoit (`inapercu`). CRB 047 l.69 ; LDB 42 l.203 */
+export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !i.inapercu && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
 
-/** Les objets de `c` où tombe le tirage `auHasard` d'un `objetPerdu` : ses objets magiques, sinon ceux qui ont un prix. Lustria 53 l.73 ;
- *  CRB 047 l.69 */
-export const objetsAuTirage = (c: Combatant, parmi: 'magiques' | undefined, cat: Catalogue, encMax = Infinity): ItemInstance[] =>
-  (parmi ? (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat, encMax));
+/** Les objets de `c` où tombe le tirage `auHasard` d'un `objetPerdu` : ses objets magiques, ceux de prix qu'un sort garde hors du monde pour les lui
+ *  rendre, sinon ceux qui ont un prix. Lustria 53 l.73 ; CRB 047 l.69 ; DSLF 018 l.51 */
+export const objetsAuTirage = (c: Combatant, parmi: 'magiques' | 'gardes' | undefined, cat: Catalogue, encMax = Infinity): ItemInstance[] =>
+  (parmi === 'gardes' ? (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0) : parmi ? (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !i.inapercu && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat, encMax));
 
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
-/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
- *  LDB 66 l.20 */
-export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations');
+/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
+ *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.465 */
+export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations') && it.etat?.id !== 'gate' && it.etat?.id !== 'epice';
 
 /** Les objets que `c` abandonne pour ne garder que `encGarde` d'Encombrement (`totalEncumbrance`) : les plus lourds
  *  d'abord, ceux qu'il ne porte pas équipés avant les autres, un contenant avec ce qu'il contient. Lustria 83 l.120 */
@@ -956,13 +956,35 @@ export function retirerLesUnites(
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
 }
 
-/** L'objet `uid` de `c` seul de son lot : d'un paquet, une unité en sort, déposée, sous un `uid` neuf. Mute `c`. DPG 33 l.7 */
-export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance {
+/** `n` unités de l'objet `uid` de `c` seules de leur lot : d'un paquet plus gros, elles sortent, déposées, sous un `uid` neuf. Mute `c`.
+ *  DPG 33 l.7 ; LDB 47 l.97 */
+export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue, n = 1): ItemInstance {
   const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
-  if (unitesDeLObjet(lot) <= 1) return lot;
-  const unite = { ...partDuLot(lot, 1), uid: idNeuf('it'), equipped: false };
-  retirerLesUnites(c, { [uid]: 1 }, [], undefined, cat);
-  return recevoirLObjet(c, unite, cat);
+  if (unitesDeLObjet(lot) <= n) return lot;
+  const part = { ...partDuLot(lot, n), uid: idNeuf('it'), equipped: false };
+  retirerLesUnites(c, { [uid]: n }, [], undefined, cat);
+  return recevoirLObjet(c, part, cat);
+}
+
+/** Pose l'état `etat` (`ItemInstance.etat`) sur `nombre` unités au plus des objets `uids` de `c`, isolées de leur lot : ce qui est
+ *  préservé ne se gâte pas. Rend les objets touchés. Mute `c`. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.179 */
+export function poserLEtatDeLObjet(c: Combatant, uids: readonly string[], etat: NonNullable<ItemInstance['etat']>, nombre: number, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
+  let reste = nombre;
+  return uids.flatMap((uid) => {
+    const lot = c.items?.find((i) => i.uid === uid);
+    if (!lot || reste <= 0 || (etat.id === 'gate' && (lot.etat?.id === 'conserve' || lot.etat?.id === 'gate'))) return [];
+    const objet = isolerDuLot(c, uid, idNeuf, cat, reste);
+    reste -= unitesDeLObjet(objet);
+    objet.etat = { ...etat };
+    return [objet];
+  });
+}
+
+/** Multiplie par `facteur` le lot `uid` de `c`, un vivre compté à la pièce par autant de pièces. Mute `c`. ADE3 64 l.11 */
+export function multiplierLeLot(c: Combatant, uid: string, facteur: number, idNeuf: FabriqueDId, cat: Catalogue): void {
+  const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
+  if (lot.qty !== undefined) Object.assign(lot, partDuLot(lot, Math.floor(lot.qty * facteur)));
+  else for (let i = 1; i < facteur; i++) recevoirLObjet(c, { ...structuredClone(lot), uid: idNeuf('it'), equipped: false }, cat);
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
@@ -2285,8 +2307,13 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
  *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
+  prendreEnMain(c, it, mainLibrePour(c, it, cat), cat);
+}
+
+/** `c` prend dans sa main `libre` l'objet `it` de ses possessions, sorti de son contenant ; sans set ni main, il l'a sous la main, hors de
+ *  tout contenant. LDB 47 l.146 */
+export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | undefined, cat: Catalogue): void {
   const lo = activeLoadout(c);
-  const libre = mainLibrePour(c, it, cat);
   if (!lo || !libre) return;
   loadoutSetSlot(c, lo.id, libre, it.uid, cat);
   recomputeLoadout(c, cat);

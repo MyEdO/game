@@ -8,6 +8,9 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/polymorph';
 import { tailleCourante } from '../engine/size';
@@ -243,14 +246,14 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it('Riche, pauvre, mendiant, voleur : un effet de plus par prise, choisi à part, une fois pour tout le lancer', () => {
-    const { banc, qui } = auCombat({ id: 'c', x: 3 });
+    const { banc, qui } = auCombat({ id: 'c', x: 3, plus: { items: [{ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'dague' }] } });
     // LDB 42 l.191 : 1 mètre
     qui('c').pos = { x: 2, y: 4 };
     jeter({ banc, qui }, 'riche-pauvre-mendiant-voleur', 'c');
     prendre(banc, 'riche-pauvre-mendiant-voleur', 'effet', 'effet');
     valider(banc);
     repondre(banc, 'bourse-vide', 'tenue-riche', 'objet-cache');
-    for (const texte of ['semble vide', 'impossible à percevoir']) expect(dits(banc)).toContain(texte);
+    expect([skillDRBonus(qui('c'), { id: 'marchandage' }, {}, CAT), !!qui('c').items![0].inapercu]).toEqual([1, true]);
     expect(['c', 'l'].map((id) => actorStatus(qui(id), CAT).tier)).toEqual(['or', 'bronze']);
   });
 
