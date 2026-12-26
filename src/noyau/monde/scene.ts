@@ -48,7 +48,7 @@ import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/commun
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
-import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
+import type { entityKindSchema, lumiereDePoseSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
@@ -100,6 +100,8 @@ export interface SceneEntity {
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
   sur?: string;
+  /** Surélévation du décor au-dessus du sol ou de son support, en mètres. */
+  sureleveM?: number;
   label?: string;
   /** DÉCOR : son type au catalogue des décors (`props.json`). */
   decor?: { id: string };
@@ -167,7 +169,7 @@ export interface SceneEntity {
    *  (`props.json` `light`). Absent + type sans `light` = pas de lumière.
    *  `tone` (#1245, L4) : id d'un `lightTones` — APPARENCE seule (couleur/intensité/vacillement),
    *  résolue au bord du rendu, hérité du type de prop s'il n'est pas posé ici ; absent = `flamme`. */
-  light?: { radiusM: number; tone?: string };
+  light?: z.input<typeof lumiereDePoseSchema>;
   /** Marchand (#2) : ce PNJ ouvre un panneau d'achat/vente (référence un archétype de `MERCHANT_ARCHETYPES`, `data/index.ts`).
    *  `resaleRate`/`buyMarkup` surchargent l'archétype pour cette entité (prix paramétrables :
    *  resaleRate = rachat à la vente, buyMarkup = majoration à l'achat) ; `settlement` surcharge la colonne de

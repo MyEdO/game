@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { decorsPosesSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import type { PropData } from '../../data/schemas/props.types';
 import { calageDuDecalage, decalageDuCalage, dessusSous } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
@@ -114,6 +115,27 @@ describe('dessus d’un décor', () => {
 describe('appui d’un décor posé sur un autre', () => {
   const table = decor('table-1', 'table', 2, 1);
   const lettre = decor('lettre-1', 'lettre', 2, 1, { sur: 'table-1' });
+
+  it('à mi-chemin entre deux caps cardinaux, le biais vaut −45° depuis le cap suivant', () => {
+    const pose = { id: 'socle', kind: 'prop', pos: { x: 2, y: 1 }, facing: 'E' };
+    expect(decorsPosesSchema.safeParse([{ ...pose, biaisDeg: -45 }]).success).toBe(true);
+    for (const biaisDeg of [-45.01, 45]) expect(decorsPosesSchema.safeParse([{ ...pose, biaisDeg }]).success).toBe(false);
+  });
+
+  it('la surélévation est une distance finie et positive ou nulle, facultative sur la pose', () => {
+    const pose = { id: 'socle', kind: 'prop', pos: { x: 2, y: 1 } };
+    for (const d of [pose, { ...pose, sureleveM: 0 }, { ...pose, sureleveM: 2.45 }]) expect(decorsPosesSchema.parse([d])).toEqual([d]);
+    for (const sureleveM of [-0.1, Infinity, NaN]) expect(decorsPosesSchema.safeParse([{ ...pose, sureleveM }]).success).toBe(false);
+  });
+
+  it('chaque surélévation se transmet une seule fois aux objets portés', () => {
+    const socle = { ...table, sureleveM: 1.2 }, support = { ...lettre, sureleveM: 0.1 };
+    const pile = decor('pile', 'lettre', 2, 1, { sur: support.id });
+    const s = scene([socle, support, pile]);
+    expect(piedDuDecor(s, socle, cat)).toBeCloseTo(1.2);
+    expect(piedDuDecor(s, support, cat)).toBeCloseTo(2.08);
+    expect(piedDuDecor(s, pile, cat)).toBeCloseTo(2.102);
+  });
 
   it('le pied d’un objet posé est le dessus de son support ; sans appui, le sol de sa case', () => {
     const s = scene([table, lettre]);

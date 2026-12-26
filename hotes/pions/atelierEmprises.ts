@@ -293,6 +293,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <span class="ae-ronde">Chemin de ronde</span><span class="ae-barrage">Herses et chaînes</span>
           </small>
         </details>` : ''}
+        <details data-habitants hidden><summary>Habitants</summary></details>
         <details><summary>Image et calage</summary>
           <div class="ae-ligne"><button data-image>Charger…</button><button data-original>Plan initial</button></div>
           <input type="file" data-fond accept="image/*" hidden>
@@ -1496,6 +1497,23 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const [paire] = maisonsConfondues(emprises, repere.metresPerTile, new Set(emprises.filter((e) => !anciennes.has(e))));
     if (paire) throw new Error(`« ${nom(paire[0])} » et « ${nom(paire[1])} » occupent la même place.`);
   }
+  function verifierLesFixations(suite: Etat) {
+    const secteurs = new Map(suite.secteurs.map((s) => [s.id, s]));
+    for (const secteur of etat.secteurs) {
+      const suivant = secteurs.get(secteur.id);
+      if (!suivant?.decors.length || suivant.emprises === secteur.emprises) continue;
+      const gardees = new Set(suivant.emprises), anciennes = new Set(secteur.emprises);
+      const retirees = secteur.emprises.filter((e) => !gardees.has(e));
+      if (!retirees.length) continue;
+      const nouvelles = suivant.emprises.filter((e) => !anciennes.has(e));
+      for (const d of suivant.decors) {
+        const appui = (e: Emprise) => options.trace.surelevationMaximale(d, e, repere, options.catalogue);
+        const mur = retirees.find((e) => appui(e) !== undefined);
+        if (!mur || nouvelles.some((e) => (appui(e) ?? -1) >= (d.sureleveM ?? 0))) continue;
+        throw new Error(`Retirez d’abord le décor fixé en façade de « ${mur.label || mur.id} » dans le volet Intérieur.`);
+      }
+    }
+  }
   /** Le secteur du bâtiment `b` ; aucun si son emprise manque au tracé. */
   const secteurDuBatiment = (b: Batiment) => etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
   /** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
@@ -1516,6 +1534,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
    *  gardent le secteur ouvert ; l'outil devient `suivant`. */
   function poser(suite: Etat, mouvement: 'fait' | 'undo' | 'redo' = 'fait', suivant: Outil = 'choisir') {
     if (mouvement === 'fait') {
+      verifierLesFixations(suite);
       verifierLesInterieurs(suite);
       verifierLesPlaces(suite);
       apres.length = 0;
@@ -2179,7 +2198,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const modificateurs = new Set(['shift', ' ', 'p', 'r', 'd', 'a']);
   function clavier(ev: KeyboardEvent) {
     if (!cadre.isConnected || !cadre.getClientRects().length) return;
-    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications]')) return;
+    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications], [data-habitants]')) return;
     const touche = ev.key.toLowerCase();
     const commande = ev.ctrlKey || ev.metaKey;
     if (commande && (touche === 'z' || touche === 'y')) {

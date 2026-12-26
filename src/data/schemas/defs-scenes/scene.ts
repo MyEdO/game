@@ -84,7 +84,7 @@ import {
 } from './communs';
 import { sceneFlowSchema } from './effets';
 import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
-import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
+import { entityKindSchema, kindDEntite, lumiereDePoseSchema, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
 import { offreSchema } from '../grammaire/offre';
@@ -316,7 +316,7 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   tirage: tirageDuGenerateurSchema.optional(),
   /** Source de lumière : `radiusM` = rayon en MÈTRES (même unité qu'au catalogue, #1507) ;
    *  `tone` = id d'un `lightTones` (apparence seule). */
-  light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: "rayon en mètres" }, tone: { label: "ton" , texte: { regime: "technique"} } }).optional(),
+  light: lumiereDePoseSchema.optional(),
   merchant: marchandDeSceneSchema.optional(),
   /** L'établissement du lieu que cette entité tient ou affiche : l'aborder ouvre ce qu'on y fait. MyEdO/game#7827 */
   etablissement: ref(idDEtablissementSchema).optional(),

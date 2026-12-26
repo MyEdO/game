@@ -8,6 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { cell2Schema, deckCoverSchema, dir8Schema, exposureLevelSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, idDe, ref } from '../grammaire/ref';
+import { lumiereDuModeleSchema } from '../grammaire/entiteDeScene';
 import { document } from '../grammaire/document';
 import { entreeDe } from '../catalogue/catalogue';
 import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
@@ -111,7 +112,7 @@ const doc = document(
     cover: deckCoverSchema.optional(),
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
-    light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional(), feu: z.literal(true).optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' }, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' } }).optional(),
+    light: lumiereDuModeleSchema.optional(),
     corruptionExposure: exposureLevelSchema.optional(),
     profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */

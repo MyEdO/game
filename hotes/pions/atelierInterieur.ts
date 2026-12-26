@@ -44,6 +44,13 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <div class="ae-ligne">${outil('vide', 'Trou du plancher')}${outil('reunir', 'Réunir')}</div>
   <label class="ae-modele">Meuble à poser<select data-meuble-a-poser></select></label>
   <div class="ae-ligne">${outil('meuble', 'Poser ce meuble')}</div>
+  <fieldset class="ae-formulaire" data-pose-facade>
+    <legend>Fixation en façade</legend>
+    <label class="ae-modele">Côté<input data-cote-facade type="number" step="1" min="0" value="0" required></label>
+    <label class="ae-modele">Décalage depuis le milieu (m)<input data-decalage-facade type="number" step="any" value="0" required></label>
+    <label class="ae-modele">Surélévation du modèle (m)<input data-surelevation-facade type="number" min="0" step="any" value="0" required></label>
+    <button type="button" data-fixer-facade>Fixer en façade</button>
+  </fieldset>
   <fieldset class="ae-formulaire" data-choix-de-l-escalier></fieldset>
   <button data-fixer-les-volees>Reprendre l’escalier calculé</button>
   <ul class="ae-signalements" data-signalements aria-live="polite"></ul>
@@ -51,6 +58,12 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <fieldset class="ae-formulaire" data-formulaire-du-dedans></fieldset>
   <div data-cap-du-meuble hidden><label class="ae-modele">Cap (degrés)<input type="number" step="any" data-lacet></label>
     <div class="ae-ligne"><button type="button" data-quart-de-tour>Quart de tour</button></div></div>
+  <label class="ae-modele" data-hauteur-fixation hidden>Surélévation du modèle (m)<input data-surelevation-meuble type="number" min="0" step="any" required></label>
+  <fieldset class="ae-formulaire" data-lumiere-du-meuble hidden>
+    <legend>Lumière</legend>
+    <label class="ae-modele">Ton<select data-ton-du-meuble></select></label>
+    <label class="ae-modele">Rayon (m, 0 pour éteindre)<input type="number" step="any" min="0" data-rayon-du-meuble></label>
+  </fieldset>
   <button data-retirer-du-dedans hidden>Retirer</button>
   <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire" data-formulaire-du-batiment></fieldset></details>
 </details>`;
@@ -59,7 +72,7 @@ interface OptionsDInterieur {
   cadre: HTMLElement;
   repere: RepereTrace;
   catalogue: Parameters<FormulaireDuTrace['formulaireDeBatiment']>[1];
-  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'dansLeContour' | 'contourDuMeuble' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble'>;
+  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble'>;
   formulaire: Pick<FormulaireDuTrace, 'formulaireDeBatiment' | 'ecritureDeBatiment'>;
   dessins: Parameters<typeof dessinerLesElements>[1];
   emprises(): Emprise[];
@@ -106,6 +119,12 @@ export function monterLInterieur(options: OptionsDInterieur) {
   const formulaireOuvert = chercher<HTMLFieldSetElement>('[data-formulaire-du-dedans]'), formulaireDuBatiment = chercher<HTMLFieldSetElement>('[data-formulaire-du-batiment]');
   const retirer = chercher<HTMLButtonElement>('[data-retirer-du-dedans]'), fixer = chercher<HTMLButtonElement>('[data-fixer-les-volees]');
   const aPoser = chercher<HTMLSelectElement>('[data-meuble-a-poser]'), capDuMeuble = chercher('[data-cap-du-meuble]'), lacet = chercher<HTMLInputElement>('[data-lacet]');
+  const lumiere = chercher<HTMLFieldSetElement>('[data-lumiere-du-meuble]');
+  const fixation = chercher<HTMLFieldSetElement>('[data-pose-facade]'), hauteur = chercher<HTMLInputElement>('[data-surelevation-meuble]');
+  const cote = chercher<HTMLInputElement>('[data-cote-facade]'), decalage = chercher<HTMLInputElement>('[data-decalage-facade]'), elevation = chercher<HTMLInputElement>('[data-surelevation-facade]');
+  const ton = chercher<HTMLSelectElement>('[data-ton-du-meuble]'), rayon = chercher<HTMLInputElement>('[data-rayon-du-meuble]');
+  const tons = catalogue['lightTones.json'];
+  ton.innerHTML = '<option value="">Ton du modèle</option>' + tons.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
   aPoser.innerHTML = [...catalogue['props.json']].sort((p, q) => p.label.localeCompare(q.label, 'fr')).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
 
   const auReleve = (p: Point): AuReleve => ({ x: Math.round((p.x * m + o.x) * 1e3) / 1e3, z: Math.round((p.y * m + o.z) * 1e3) / 1e3 });
@@ -153,6 +172,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   const passageOuvert = (b: Batiment) => (ouverte?.liste === 'passages' ? b.passages?.find((p) => p.id === ouverte!.id) : undefined);
 
   const meubleOuvert = (b: Batiment) => (ouverte?.liste === 'meubles' ? options.decors(b).find((d) => d.id === ouverte!.id) : undefined);
+  const plafondDeFixation = (b: Batiment, d: Decor) => lire(b).meubles.find((q) => q.id === d.id)?.surelevationMaxM;
 
   /** Le mur du plan que vise `p` (cases) à moins de `porteeM`, et le point de son axe. */
   function murVise(p: Point, porteeM = PORTEE_DE_LA_PORTE_M) {
@@ -169,6 +189,14 @@ export function monterLInterieur(options: OptionsDInterieur) {
   }
 
   const propAPoser = () => aPoser.value as NonNullable<Decor['decor']>['id'];
+  function ajouterLeMeuble(b: Batiment, placer: (id: string) => Decor[]) {
+    const racine = `${emprise!.id}-${aPoser.value}`;
+    let n = 1;
+    while (options.estUnDecor(`${racine}-${n}`)) n++;
+    const id = `${racine}-${n}`, suite = placer(id);
+    ouverte = { liste: 'meubles', id };
+    options.ecrireLesDecors(b, suite);
+  }
   /** La pose du meuble à poser au point `p` (cases). */
   function poseVisee(p: Point) {
     const ici = auReleve(p), mur = murVise(p, Infinity);
@@ -226,11 +254,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     }
     if (outil === 'meuble') {
       verifierDedans(p);
-      const racine = `${emprise!.id}-${aPoser.value}`;
-      let n = 1;
-      while (options.estUnDecor(`${racine}-${n}`)) n++;
-      ouverte = { liste: 'meubles', id: `${racine}-${n}` };
-      return options.ecrireLesDecors(b, options.trace.poserLeMeuble(options.decors(b), ouverte.id, propAPoser(), poseVisee(p), repere, catalogue));
+      return ajouterLeMeuble(b, (id) => options.trace.poserLeMeuble(options.decors(b), id, propAPoser(), poseVisee(p), repere, catalogue));
     }
     const mur = murVise(p);
     if (!mur) throw new Error('Cliquez plus près d’un mur intérieur de ce niveau.');
@@ -258,7 +282,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   /** Les points à tirer de ce qui est ouvert, en cases. */
   function poignees(): Point[] {
     const b = batiment(), piece = pieceOuverte(b), passage = passageOuvert(b), meuble = meubleOuvert(b);
-    if (meuble) return (meuble.z ?? 0) === niveau ? brasDe(meuble) : [];
+    if (meuble) return (meuble.z ?? 0) === niveau && plafondDeFixation(b, meuble) === undefined ? brasDe(meuble) : [];
     if (piece?.niveau === niveau) return piece.contour.map(surLePlan);
     if (passage?.niveau === niveau) return passage.type === 'volee' ? passage.trajet.map(surLePlan) : [surLePlan(passage)];
     return [];
@@ -320,7 +344,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
       if (q.id === ouverte?.id) { const u = place(centreDe(q.contour)); formes.push(`<text x="${u.x}" y="${u.y - 10}">${esc(q.nom)}</text>`); }
     }
     const bras = meubleOuvert(b);
-    if (bras && (bras.z ?? 0) === niveau) { const [u, v] = brasDe(bras).map(ecran); formes.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" class="ae-montee"/>`); }
+    if (bras && (bras.z ?? 0) === niveau && plafondDeFixation(b, bras) === undefined) { const [u, v] = brasDe(bras).map(ecran); formes.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" class="ae-montee"/>`); }
     return formes;
   }
 
@@ -337,8 +361,20 @@ export function monterLInterieur(options: OptionsDInterieur) {
     formulaireOuvert.innerHTML = dessinerLesElements(siens, options.dessins);
     const meuble = meubleOuvert(b);
     retirer.hidden = !objet && !meuble;
-    capDuMeuble.hidden = !meuble;
-    if (meuble) lacet.value = String(options.trace.poseDuMeuble(meuble, repere, catalogue).lacet);
+    const plafond = meuble && plafondDeFixation(b, meuble);
+    capDuMeuble.hidden = !meuble || plafond !== undefined;
+    chercher('[data-hauteur-fixation]').hidden = plafond === undefined;
+    if (meuble && plafond !== undefined) {
+      hauteur.max = String(plafond);
+      hauteur.value = String(meuble.sureleveM ?? 0);
+    } else if (meuble) lacet.value = String(options.trace.poseDuMeuble(meuble, repere, catalogue).lacet);
+    const modele = meuble && catalogue['props.json'].find((p) => p.id === meuble.decor?.id)?.light;
+    lumiere.hidden = !modele;
+    if (modele) {
+      ton.value = meuble.light?.tone ?? '';
+      rayon.placeholder = `Modèle : ${modele.radiusM} m`;
+      rayon.value = String(meuble.light?.radiusM ?? '');
+    }
   }
 
   let montre: { batiment: Batiment; dedans: Interieur; emprises: Emprise[]; niveau: number; ouverte?: string } | undefined;
@@ -348,10 +384,12 @@ export function monterLInterieur(options: OptionsDInterieur) {
     emprise = e;
     const floors = floorsDe(e);
     volet.hidden = !floors;
-    formulaireOuvert.disabled = formulaireDuBatiment.disabled = retirer.disabled = fige;
+    fixation.disabled = hauteur.disabled = lumiere.disabled = formulaireOuvert.disabled = formulaireDuBatiment.disabled = retirer.disabled = fige;
     if (!actif()) { montre = undefined; return; }
     const b = batiment(), emprises = siennes(b), hauts = Math.max(...emprises.map(floorsDe));
     if (niveau > hauts) niveau = hauts;
+    fixation.hidden = niveau !== 0;
+    cote.max = String(emprise!.contour.length - 1);
     if (ouverte && !pieceOuverte(b) && !passageOuvert(b) && !meubleOuvert(b)) ouverte = undefined;
     const dedans = lire(b);
     if (montre?.batiment === b && montre.dedans === dedans && montre.niveau === niveau && montre.ouverte === ouverte?.id && montre.emprises.length === emprises.length && emprises.every((x, i) => x === montre!.emprises[i])) return;
@@ -368,7 +406,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
       ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.label)),
       ...(b.passages ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('passages', p.id, `${nomDuPassage(p)} · ${p.id}`)),
       ...calculees.filter((p) => p.niveau === niveau).map((p) => `<li class="ae-calcul">${esc(nomDuPassage(p))} · calculé</li>`),
-      ...dedans.meubles.filter((q) => q.niveau === niveau).map((q) => ligne('meubles', q.id, `${q.nom}${q.signale ? ' · mal placé' : ''}`)),
+      ...dedans.meubles.filter((q) => q.niveau === niveau).map((q) => ligne('meubles', q.id, `${q.nom}${q.surelevationMaxM !== undefined ? ' · façade' : ''}${q.signale ? ' · mal placé' : ''}`)),
     ].join('');
     montrerLesFormulaires(b);
   }
@@ -397,11 +435,42 @@ export function monterLInterieur(options: OptionsDInterieur) {
     ecrire(b, cle === 'passages' ? { ...b, passages: b.passages!.filter((p) => p.id !== id) }
       : { ...b, pieces: b.pieces!.filter((p) => p.id !== id), limites: b.limites?.filter((l) => !l.entre.includes(id)) });
   }));
+  chercher('[data-fixer-facade]').addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), pose = { cote: cote.valueAsNumber, x: decalage.valueAsNumber, sureleveM: elevation.valueAsNumber, niveau };
+    ajouterLeMeuble(b, (id) => [...options.decors(b), options.trace.fixerEnFacade(emprise!, id, propAPoser(), pose, repere, catalogue)]);
+  }));
+  hauteur.addEventListener('change', () => options.tenter(() => {
+    const b = batiment(), meuble = meubleOuvert(b)!;
+    if (!hauteur.checkValidity()) {
+      const depasse = hauteur.validity.rangeOverflow;
+      hauteur.value = String(meuble.sureleveM ?? 0);
+      throw new Error(depasse ? 'Le décor dépasserait la hauteur du mur.' : 'La surélévation doit être positive ou nulle.');
+    }
+    const suite = { ...meuble };
+    if (hauteur.valueAsNumber) suite.sureleveM = hauteur.valueAsNumber;
+    else delete suite.sureleveM;
+    options.ecrireLesDecors(b, options.decors(b).map((d) => d === meuble ? suite : d));
+  }));
   const tourner = (vers: (cap: number) => number) => options.tenter(() => {
     const b = batiment(), d = meubleOuvert(b)!;
     bouger(b, d, { lacet: vers(options.trace.poseDuMeuble(d, repere, catalogue).lacet) });
   });
   lacet.addEventListener('change', () => { if (lacet.value !== '') tourner(() => Number(lacet.value)); });
+  const reglerLaLumiere = () => options.tenter(() => {
+    const b = batiment(), meuble = meubleOuvert(b)!;
+    const tone = tons.find((t) => t.id === ton.value)?.id;
+    const radiusM = rayon.value === '' ? undefined : rayon.valueAsNumber;
+    if (rayon.validity.badInput || (radiusM !== undefined && (!Number.isFinite(radiusM) || radiusM < 0))) {
+      rayon.value = String(meuble.light?.radiusM ?? '');
+      throw new Error('Le rayon doit être un nombre positif ou nul.');
+    }
+    const suite = { ...meuble };
+    if (tone === undefined && radiusM === undefined) delete suite.light;
+    else suite.light = { ...(tone !== undefined && { tone }), ...(radiusM !== undefined && { radiusM }) };
+    options.ecrireLesDecors(b, options.decors(b).map((d) => d === meuble ? suite : d));
+  });
+  ton.addEventListener('change', reglerLaLumiere);
+  rayon.addEventListener('change', reglerLaLumiere);
   chercher('[data-quart-de-tour]').addEventListener('click', () => tourner((cap) => cap + 90));
   fixer.addEventListener('click', () => options.tenter(() => {
     const b = batiment(), propres = new Set((b.passages ?? []).map((p) => p.id));

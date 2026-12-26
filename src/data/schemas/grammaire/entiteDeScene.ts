@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { estIdDEtiquetteDObjet, sortDeLEtiquette } from '../../../lib/entityId';
 import { listeCle } from './collection-cle';
 import { nommerChamps, type MetaDesChamps } from './meta';
-import { ref } from './ref';
+import { idDe, ref } from './ref';
 import { cell2Schema, dir8Schema, enumNomme, pointDuPlanSchema } from './valeurs';
 
 /** Rôle d'une entité de scène. `personnage` = tout être animé (apparence libre via `ref` +
@@ -17,6 +17,14 @@ export const entityKindSchema = enumNomme({ heroStart: 'Départ héros', personn
 /** Le `kind` d'une branche d'entité : le littéral DISCRIMINE la branche, `entityKindSchema` en NOMME la valeur
  *  (vocabulaire à libellés). */
 export const kindDEntite = (kind: z.infer<typeof entityKindSchema>) => z.literal(kind).pipe(entityKindSchema);
+
+const champsDeLumiere = { radiusM: z.number().nonnegative(), tone: idDe('lightTone').optional() };
+const metaDeLumiere = { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton', texte: { regime: 'technique' } } } satisfies MetaDesChamps<typeof champsDeLumiere>;
+export const lumiereDuModeleSchema = nommerChamps(z.strictObject({ ...champsDeLumiere, feu: z.literal(true).optional() }), {
+  ...metaDeLumiere, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' },
+});
+export const lumiereDePoseSchema = nommerChamps(z.strictObject({ ...champsDeLumiere, radiusM: champsDeLumiere.radiusM.optional() })
+  .refine(({ radiusM, tone }) => radiusM !== undefined || tone !== undefined, 'Précisez le rayon ou le ton de la lumière.'), metaDeLumiere);
 
 /** Les champs de PLACE d'une entité : son id, sa case, sa couche d'empilement et son cap. */
 export const PLACE_D_ENTITE = {
@@ -37,16 +45,18 @@ export const META_DE_PLACE = {
  *  l'occupation de la grille, n'en dépend pas. */
 export const POSE_DU_DECOR = {
   decor: ref('prop').optional(),
-  biaisDeg: z.number().gt(-45).lt(45).optional(),
+  biaisDeg: z.number().gte(-45).lt(45).optional(),
   calage: pointDuPlanSchema.optional(),
   sur: z.string().optional(),
+  sureleveM: z.number().finite().nonnegative().optional(),
 };
 export const META_DE_POSE = {
+  sureleveM: { label: 'Surélévation en mètres' },
   decor: { label: 'décor', texte: { regime: 'technique' } }, biaisDeg: { label: 'biais en degrés au-delà du cap' }, calage: { label: 'calage dans la case' }, sur: { label: 'posé sur', texte: { regime: 'technique' } },
 } satisfies MetaDesChamps<typeof POSE_DU_DECOR>;
 
 /** Des décors posés hors d'une scène, sous leur id ; `sur` nomme un décor de la même liste. Un décor y porte sa PLACE et sa
  *  POSE, sans ce qu'une entité de scène tient de la scène qui la porte (inventaire, rôle au combat…). */
-export const decorsPosesSchema = listeCle(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR }),
-  { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE }), 'id');
+export const decorsPosesSchema = listeCle(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR, light: lumiereDePoseSchema.optional() }),
+  { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE, light: { label: 'lumière' } }), 'id');
 export type DecorPose = z.output<typeof decorsPosesSchema>[number];

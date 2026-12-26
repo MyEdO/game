@@ -1158,7 +1158,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
       types.map((o) => boutonDEdition(`entite/type/${o.id}`, o.label, { geste: 'entite', patch: { ref: o.id } }, idDuCorps(ent) === o.id)), 'liste')] : []),
     choix('entite/cap', t('ecran.editeur.entite.cap'), caps),
     choixDeLaCouche(s, 'entite/couche', ent.z ?? 0, (z) => ({ geste: 'entite', patch: { z } })),
-    ...(ent.kind === 'prop' ? [...lumiere(ent), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
+    ...(ent.kind === 'prop' ? [...lumiere(ent, s.catalogue), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
     ...(ent.postes?.length ? poste(s, ent, ent.postes[0]) : []),
     ...(ent.postes?.length || ent.vehicule
       ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
@@ -1174,10 +1174,11 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
 const PAS_DE_RAYON = 1;
 
 /** La lumière du décor `ent` : l'allumer ou l'éteindre ; allumée, son rayon et son ton. */
-function lumiere(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
-  const allumer = boutonDEdition('lumiere', t('ecran.editeur.lumiere'), { geste: 'entite', patch: { light: ent.light ? null : lumiereAllumee(ent) } }, !!ent.light);
-  const l = ent.light;
-  if (!l) return [allumer];
+function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne | Bouton)[] {
+  const l = lumiereAllumee(ent, cat);
+  const allumer = boutonDEdition('lumiere', t('ecran.editeur.lumiere'), { geste: 'entite', patch: { light: ent.light ? null : l } }, !!ent.light);
+  if (!ent.light) return [allumer];
+  const heritee = ent.light.radiusM === undefined ? null : { radiusM: ent.light.radiusM };
   const rayon = (r: number) => ({ geste: 'entite' as const, patch: { light: { ...l, radiusM: r } } });
   return [
     allumer,
@@ -1185,8 +1186,8 @@ function lumiere(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
     boutonDEdition('lumiere/moins', t('ecran.editeur.lumiere.moins'), rayon(l.radiusM - PAS_DE_RAYON), false, l.radiusM - PAS_DE_RAYON < PAS_DE_RAYON ? t('ecran.editeur.lumiere.plancher') : null),
     boutonDEdition('lumiere/plus', t('ecran.editeur.lumiere.plus'), rayon(l.radiusM + PAS_DE_RAYON)),
     choix('lumiere/ton', t('ecran.editeur.lumiere.ton'), [
-      boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: { radiusM: l.radiusM } } }, l.tone === undefined),
-      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...l, tone: ton.id } } }, l.tone === ton.id)),
+      boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: heritee } }, l.tone === undefined),
+      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: ton.id } } }, l.tone === ton.id)),
     ], 'liste'),
   ];
 }

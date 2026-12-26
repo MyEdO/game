@@ -15,18 +15,22 @@
 //
 //   node hotes/godot/servir.mjs --web <dossier de l'export> [--modeles <dossier> | --statique] [--depot <racine>]
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { dossierDesProjetsLivres, estManuscrit, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
 import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
 import { ecrireTexteAtomique } from '../../scripts/guards/lib/ecritureJsonAtomique.mjs'
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from './listage.mjs'
+import { lireConteneur } from './asset/glb.ts'
 import { DOSSIER_DES_TEXTURES } from './asset/dossierDeProduction.ts'
 import { ecouter, rendre, TYPES } from './statique.mjs'
+import { declarationsDeVille } from '../../scripts/web/declarationsDeVille.mjs'
+import { estPostureDebout, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants.ts'
+import { estFormeDeTete } from '../../src/lib/formesDeTete.ts'
 import { hash32 } from '../../src/lib/hash.ts'
 import { doublonDeVille } from '../../src/lib/doublonsDeVille.ts'
 import { prendreVerrouAsync } from '../../scripts/test/verrou.mjs'
@@ -167,7 +171,10 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
  * verrou de la ville : 409 `{ raison, secteurs }` si l'empreinte d'un de ces secteurs sur le disque n'est pas l'attendue,
  * 422 `{ raison }` un `apres` qui ne désigne aucun secteur placé avant, 422 `{ raison, secteur }` un id en double entre
  * secteurs après la fusion (`doublonDeVille`), `secteur` étant le secteur du corps qui le porte, et 503 `{ raison }` si
- * le verrou ne se prend pas. Un chemin plus profond sous `villes/` reste un fichier de l'export : les ressources d'une
+ * le verrou ne se prend pas. `GET villes/<id>/habitants` rend `{ habitants, empreinte }` du relevé du projet qui déclare
+ * ce document. `PUT villes/<id>/habitants` reçoit `{ habitant, empreinte }`, remplace la fiche de même id et rend
+ * `{ empreinte }` (hash32 du texte écrit). 409 si le relevé a changé, 422 pour une fiche invalide, 404 sans relevé.
+ * Tout autre chemin plus profond sous `villes/` reste un fichier de l'export : les ressources d'une
  * ville servie y vivent (`villes/<base>/`).
  */
 
@@ -225,10 +232,9 @@ function fusion(ville, { secteurs, retires }) {
 
 /** `GET villes/`, `GET villes/<id>` et `PUT villes/<id>` du dépôt `depot`, comme le dit le contrat ; une ville
  *  illisible sur le disque ou une écriture en erreur rejette (`ecouter` répond 500), et libère le verrou. */
-async function servirLesVilles(req, res, depot, id) {
+async function servirLesVilles(req, res, depot, id, json) {
   const dossier = dossierDesVilles(depot)
   const ids = readdirSync(dossier).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -'.json'.length)).sort()
-  const json = (statut, corps) => void res.writeHead(statut, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(corps))
   if (id === '') {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
     return json(200, ids)
@@ -244,9 +250,7 @@ async function servirLesVilles(req, res, depot, id) {
   if (texte === null) return void res.writeHead(413).end()
   const lu = corpsDeVille(texte, id)
   if (!lu.corps) return json(422, { raison: lu.raison })
-  const verrou = await prendreVerrouAsync({ chemin: verrouDeLaVille(cible), libelle: `ville ${id}`, attente: { echeanceMs: 10000, pasMs: 500 } })
-  if (verrou.etat !== 'pris') return json(503, { raison: verrou.message })
-  try {
+  return sousVerrouDeVille(cible, id, json, () => {
     const ville = JSON.parse(readFileSync(cible, 'utf8'))
     const disque = empreintesDe(ville)
     const { secteurs, retires, attendues } = lu.corps
@@ -262,9 +266,124 @@ async function servirLesVilles(req, res, depot, id) {
     }
     ecrireTexteAtomique(cible, JSON.stringify(fusionnee.ville, null, 1) + '\n')
     return json(200, { empreintes: Object.fromEntries(secteurs.map(({ secteur }) => [secteur.id, empreinteDuSecteur(secteur)])) })
+  })
+}
+
+async function sousVerrouDeVille(cible, id, json, ecrire) {
+  const verrou = await prendreVerrouAsync({ chemin: verrouDeLaVille(cible), libelle: `ville ${id}`, attente: { echeanceMs: 10000, pasMs: 500 } })
+  if (verrou.etat !== 'pris') return json(503, { raison: verrou.message })
+  try {
+    return ecrire()
   } finally {
     verrou.liberer()
   }
+}
+
+function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
+  const { modeles } = JSON.parse(readFileSync(join(releve, 'habitants/index.json'), 'utf8'))
+  const modele = modeles.find((m) => m.id === fiche.modele)
+  if (!modele) return `modèle inconnu : ${fiche.modele}`
+  const lignes = JSON.parse(readFileSync(join(depot, 'src/data/garde-robe.json'), 'utf8'))
+  const catalogue = new Map(lignes.map((ligne) => [ligne.id, ligne]))
+  if (fiche.coiffure && catalogue.get(fiche.coiffure.id)?.kind !== 'coiffure') return `coiffure inconnue : ${fiche.coiffure.id}`
+  const portees = []
+  for (const racine of fiche.pieces) {
+    if (catalogue.get(racine)?.kind !== 'piece') return `pièce inconnue : ${racine}`
+    const variante = fiche.variantesPieces?.[racine]?.id
+    if (variante) {
+      const ligne = catalogue.get(variante)
+      if (ligne?.kind !== 'variante' || ligne.piece.id !== racine) return `variante invalide pour ${racine} : ${variante}`
+    }
+    portees.push({ cle: { champ: 'piece', id: variante ?? racine, racine } })
+  }
+  const refus = incompatibiliteDuModele(fiche.id, modele, portees, fiche.formesDeTete)
+  if (refus) return refus
+  const { fichier } = modele
+  if (typeof fichier !== 'string' || !/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.glb$/.test(fichier)) return 'fichier de modèle invalide'
+  const dossiers = [releve]
+  if (web && typeof ville === 'string' && ville.split('/').every((partie) => /^[a-zA-Z0-9_-]+$/.test(partie))) {
+    dossiers.unshift(join(web, ville, 'releve'))
+  }
+  const glb = dossiers.map((d) => join(d, 'habitants', fichier)).find((f) => lstatSync(f, { throwIfNoEntry: false })?.isFile())
+  if (!glb) return tenueModifiee ? `modèle indisponible : ${fichier}` : undefined
+  const { materials } = lireConteneur(readFileSync(glb)).json
+  const disponibles = (materials ?? []).map((m) => m.extras?.portee).filter(Boolean)
+  if (fiche.coiffure) portees.push({ cle: { champ: 'coiffure', id: fiche.coiffure.id } })
+  for (const { cle } of portees) {
+    if (!disponibles.some((p) => p.champ === cle.champ && (p.id === cle.id || (cle.racine && p.id === cle.racine)))) {
+      return `élément absent du modèle ${modele.id} : ${cle.id}`
+    }
+  }
+}
+
+function modifierHabitant(fiche, saisie) {
+  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, horaires, repliques } = saisie
+  const texte = (s) => typeof s === 'string' && s.trim().length > 0
+  const identifiant = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]+$/.test(s)
+  if (saisie.modele !== fiche.modele) return 'modèle immuable'
+  if (!texte(nom)) return 'nom vide'
+  if (posture !== undefined && !estPostureDebout(posture)) return 'posture debout invalide'
+  if (!Array.isArray(pieces) || !pieces.length || !pieces.every(identifiant) || new Set(pieces).size !== pieces.length) return 'pièces invalides'
+  const reference = (r) => identifiant(r?.id) && Object.keys(r).length === 1
+  if (coiffure !== undefined && !reference(coiffure)) return 'coiffure invalide'
+  if (variantesPieces !== undefined && (!variantesPieces || typeof variantesPieces !== 'object' || Array.isArray(variantesPieces)
+    || Object.entries(variantesPieces).some(([piece, variante]) => !pieces.includes(piece) || !reference(variante)))) return 'variantes de pièces invalides'
+  if (formesDeTete !== undefined && (!formesDeTete || typeof formesDeTete !== 'object' || Array.isArray(formesDeTete)
+    || Object.entries(formesDeTete).some(([cle, poids]) => !estFormeDeTete(cle) || !Number.isFinite(poids) || poids < 0 || poids > 1))) return 'formes de tête invalides'
+  if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
+  if (!Array.isArray(horaires) || horaires.length !== fiche.horaires.length) return 'horaires invalides'
+  for (const [i, horaire] of fiche.horaires.entries()) {
+    for (const [j, etape] of horaire.tournee.entries()) {
+      if (etape.poste !== true) continue
+      const poste = horaires[i]?.tournee?.[j]
+      if (![poste?.x, poste?.z, poste?.lacet].every(Number.isFinite)) return `poste invalide (horaires ${i + 1}, étape ${j + 1})`
+      Object.assign(etape, { x: poste.x, z: poste.z, lacet: poste.lacet })
+    }
+  }
+  if (!isDeepStrictEqual(horaires, fiche.horaires)) return 'horaires ou étapes modifiés hors poste'
+  Object.assign(fiche, { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques })
+  for (const cle of Object.keys(saisie)) {
+    if (!isDeepStrictEqual(fiche[cle], saisie[cle])) return `champ immuable : ${cle}`
+  }
+}
+
+async function servirLesHabitants(req, res, depot, id, json, web) {
+  const projets = join(depot, 'projets')
+  if (!/^[a-zA-Z0-9_-]+$/.test(id) || !lstatSync(projets, { throwIfNoEntry: false })?.isDirectory()) return void res.writeHead(404).end()
+  const sources = declarationsDeVille(projets).filter(({ document }) => document === id)
+  if (sources.length !== 1) return void res.writeHead(404).end()
+  const releve = join(sources[0].source, 'releve')
+  const cible = join(releve, 'habitants.json')
+  if (!lstatSync(releve, { throwIfNoEntry: false })?.isDirectory() || !lstatSync(cible, { throwIfNoEntry: false })?.isFile()) return void res.writeHead(404).end()
+  if (req.method === 'GET') {
+    const texte = readFileSync(cible, 'utf8')
+    return json(200, { habitants: JSON.parse(texte), empreinte: hash32(texte) })
+  }
+  if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
+  const texte = await lireLeCorps(req)
+  if (texte === null) return void res.writeHead(413).end()
+  let corps
+  try {
+    corps = JSON.parse(texte)
+  } catch {
+    return json(422, { raison: 'JSON illisible' })
+  }
+  if (!Number.isInteger(corps?.empreinte) || corps.empreinte < 0 || corps.empreinte > 0xffffffff) return json(422, { raison: 'empreinte invalide' })
+  const { habitant } = corps
+  if (typeof habitant?.id !== 'string' || !habitant.id) return json(422, { raison: 'habitant sans id' })
+  return sousVerrouDeVille(cible, id, json, () => {
+    const disque = readFileSync(cible, 'utf8')
+    if (hash32(disque) !== corps.empreinte) return json(409, { raison: 'Habitants modifiés ailleurs : rechargez' })
+    const habitants = JSON.parse(disque)
+    const fiche = habitants.find((h) => h.id === habitant.id)
+    if (!fiche) return json(422, { raison: `Habitant inconnu : ${habitant.id}` })
+    const tenueModifiee = ['pieces', 'coiffure', 'variantesPieces'].some((cle) => !isDeepStrictEqual(fiche[cle], habitant[cle]))
+    const raison = modifierHabitant(fiche, habitant) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
+    if (raison) return json(422, { raison: `${habitant.id} : ${raison}` })
+    const resultat = `[\n  ${habitants.map((h) => JSON.stringify(h)).join(',\n  ')}\n]\n`
+    ecrireTexteAtomique(cible, resultat)
+    return json(200, { empreinte: hash32(resultat) })
+  })
 }
 
 /** L'empreinte du dossier `dossier` : le nom, la taille et la date de chacun de ses fichiers ; le code de l'erreur s'il ne
@@ -308,7 +427,13 @@ export async function servir({ web, modeles = DOSSIER_DES_MODELES, textures, dep
   const traiter = async (req, res, rel) => {
     if (depot && rel.startsWith('depot/')) return servirLeDepot(req, res, resolve(depot), rel.slice('depot/'.length), corpus)
     if (depot && rel.startsWith('donnees/')) return servirLesDonnees(req, res, resolve(depot), rel.slice('donnees/'.length), corpus)
-    if (depot && /^villes\/[^/]*$/.test(rel)) return servirLesVilles(req, res, resolve(depot), rel.slice('villes/'.length))
+    const ville = /^villes\/([^/]*)(\/habitants)?$/.exec(rel)
+    if (ville && (depot || ville[2])) {
+      if (!depot) return void res.writeHead(404).end()
+      const json = (statut, corps) => void res.writeHead(statut, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(corps))
+      if (ville[2]) return servirLesHabitants(req, res, resolve(depot), ville[1], json, racine)
+      return servirLesVilles(req, res, resolve(depot), ville[1], json)
+    }
     if (depot && rel.startsWith('source/')) return void (servirLaSource(`/${rel}`, res, corpus) || res.writeHead(404).end())
     if (lireLeListage && rel === `modeles/${LISTAGE}`) {
       const texte = await lireLeListage()

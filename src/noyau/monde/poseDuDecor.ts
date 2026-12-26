@@ -81,13 +81,13 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
 export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
   solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0));
 
-/** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
- *  sous lui (`solDuDecor`). */
+/** Le pied du décor au-dessus de son appui ou du sol, surélévation comprise. */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
   const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
-  if (!support) return solDuDecor(scene, ent, cat);
+  const hausse = ent.sureleveM ?? 0;
+  if (!support) return solDuDecor(scene, ent, cat) + hausse;
   const mpt = sceneMetresPerTile(scene);
-  return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)!;
+  return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)! + hausse;
 }
 
 /** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose` et de

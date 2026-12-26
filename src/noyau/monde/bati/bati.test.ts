@@ -183,6 +183,21 @@ describe('le dedans des façades', () => {
       [{ id: 'salle', emprises: ['salle'], pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(10, 10, 20, 18).map(([x, z]) => ({ x, z })) }], ...champs }]).lots;
   };
   const surface = (lots: BatiDUnMorceau['lots'], mat: string) => lots.filter((l) => l.mat === mat).reduce((s, l) => s + l.positions.length, 0);
+  it('garde la pierre nue au pied du mur, sous le plafond et dans les retours des fenêtres', () => {
+    const sallePercee = (matiere: NonNullable<Batiment['cloison']>['matiere'], baie: boolean) => {
+      const e = maison('salle', rectangle(10, 10, 20, 18), baie ? [{ type: 'fenetre', cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1 }] : []);
+      if (e.batisseur?.type === 'maisonMarchande') e.batisseur.fenetresManuelles = true;
+      return batir(30, [e], [], [{ id: 'salle', emprises: ['salle'], cloison: { matiere, epaisseurM: 0.3 }, dallage: true,
+        pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(10, 10, 20, 18).map(([x, z]) => ({ x, z })) }] }]).lots;
+    };
+    const ordinaire = sallePercee('mortar', false), vitree = sallePercee('mortar', true);
+    for (const matiere of ['stone', 'ashlar'] as const) {
+      const nue = sallePercee(matiere, false), percee = sallePercee(matiere, true);
+      for (const bois of ['oak', 'ash']) expect(surface(nue, bois), matiere).toBeLessThan(surface(ordinaire, bois));
+      expect(surface(percee, 'ash') - surface(nue, 'ash'), matiere).toBeLessThan(surface(vitree, 'ash') - surface(ordinaire, 'ash'));
+      expect(surface(percee, 'stone') - surface(nue, 'stone'), matiere).toBeGreaterThan(surface(vitree, 'stone') - surface(ordinaire, 'stone'));
+    }
+  });
   it('suit la cloison dite du bâtiment plutôt que son pan de bois, qu’il garde sans elle', () => {
     expect(surface(salle({}, 'fieldstone'), 'platre')).toBe(0);
     expect(surface(salle({ cloison: { matiere: 'platre', epaisseurM: 0.3 } }, 'fieldstone'), 'platre')).toBeGreaterThan(0);
