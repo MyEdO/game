@@ -53,7 +53,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const long = faites.reduce<(typeof faites)[number] | undefined>((p, q) => (p && p.l >= q.l ? p : q), undefined);
   const degre = maison.affaissement && AFFAISSEMENT[maison.affaissement], creux = degre && long ? Math.min(degre.max, long.l * degre.parM) : 0;
   const leLong = (p: Point) => (long ? ((p.x - long.a[0]) * (long.b[0] - long.a[0]) + (p.y - long.a[2]) * (long.b[2] - long.a[2])) / (long.l * long.l) : 0);
-  const montee = (p: Point) => borne((comble.hauteur(p.x, p.y) - h) / rise);
+  const montee = (p: Point) => (rise ? borne((comble.hauteur(p.x, p.y) - h) / rise) : 0);
 
   function affaisse(x: number, y: number, z: number) {
     if (!maison || y < plancher) return 0;

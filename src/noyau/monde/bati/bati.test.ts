@@ -418,6 +418,7 @@ describe('la silhouette d’une maison', () => {
     expect([Y, Z].map((v) => v.toFixed(2))).toEqual([y, z].map((v) => v.toFixed(2)));
     expect(pied(b)).toEqual(expect.arrayContaining(pied(droite)));
     expect(sousLEgout(batie({ ...penchee, niveauDeRonde: 1 }))).toEqual(expect.arrayContaining(sousLEgout(droite)));
+    expect(sommets(batie({ ...penchee, rise: 0, couronne: 'parapet' })).flat().every(Number.isFinite)).toBe(true);
   });
   it('n’ouvre pas de comble au-dessus d’une salle haute comme une nef', () => {
     const niveaux = (story: number) => batie({ floors: 1, story, h: story + 0.32, rise: 4 }).plans.flatMap((p) => p.planchers.map((c) => c.niveau));
