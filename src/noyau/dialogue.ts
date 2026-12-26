@@ -158,10 +158,10 @@ function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
   return !!branche && ouvreUnCombat(branche, ctx, cat);
 }
 
-/** Les gages d'une semaine du personnage de la scène que le Flow `flow` engage (`engagerAGages`) ; `undefined` sans lui. PUR. */
+/** Les gages d'une semaine du personnage de la scène que le Flow `flow` engage (`engagerAGages`) ; `undefined` sans lui, ou venu pour sa part du butin. PUR. */
 function gagesDeQuiEstEngage(s: Jeu, flow: Flow, cat: Catalogue): Money | undefined {
   if (flow.kind === 'sequence') return flow.etapes.reduce<Money | undefined>((gages, etape) => gages ?? gagesDeQuiEstEngage(s, etape, cat), undefined);
-  if (flow.kind !== 'effet' || flow.effet.type !== 'engagerAGages' || flow.effet.personne === 'expert' || !('entite' in flow.effet.personne)) return undefined;
+  if (flow.kind !== 'effet' || flow.effet.type !== 'engagerAGages' || flow.effet.personne === 'expert' || !('entite' in flow.effet.personne) || flow.effet.personne.sansGages) return undefined;
   const { id } = flow.effet.personne.entite;
   const personne = s.scene?.entities.find((x) => x.id === id);
   const engagement = personne && engagementDuPersonnage(personne, cat);

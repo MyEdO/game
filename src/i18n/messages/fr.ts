@@ -3561,6 +3561,7 @@ export const fr = {
   'refus.pose.occupee': '{navire} ne passe pas : quelqu’un ou quelque chose est sur sa route.',
   'refus.pose.collision': '{navire} ne vire pas : un autre navire est sur sa route.',
   'refus.absentDesEtals': 'Introuvable ici',
+  'refus.enVenteAilleurs': 'En vente : {lieu}',
   'refus.bourseInsuffisante': 'Pas assez d’argent : il faut {cout}.',
   'refus.prixSansPayeur': 'Aucun héros ne paie ce prix.',
   'refus.calePleine': 'La cale a atteint le maximum absolu (surcharge de 150 %) ou la cargaison est épuisée — rien à embarquer.',

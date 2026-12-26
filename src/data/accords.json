@@ -51,8 +51,8 @@
     "type": "accords",
     "label": "Contrat d’épée",
     "dit": {
-      "premiere": "On se bat, et il nous manque des bras. Venez, vous serez payés.",
-      "seconde": "Vous avez une guerre, nous avons des épées. Parlons argent."
+      "premiere": "On est en guerre et on manque de monde. Battez-vous avec nous, on vous paiera.",
+      "seconde": "Vous êtes en guerre, il paraît. Payez-nous, et on se battra pour vous."
     },
     "cran": "allie",
     "rupture": "guerre",

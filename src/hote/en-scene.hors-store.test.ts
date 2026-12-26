@@ -4,6 +4,7 @@
  * scène engagée à gages, la reprise d'une conversation, l'Ambition quittée pour une autre. Scène et carte CONSTRUITES.
  */
 import { describe, expect, it } from 'vitest';
+import { totalDesBourses } from '../noyau/bourseFlow';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
@@ -233,6 +234,18 @@ describe('la conversation', () => {
     expect(party.map((h) => h.label)).toEqual([party[0].label, 'Ada']);
     expect(scene!.entities.some((e) => e.id === 'ada')).toBe(false);
     expect([dialogue?.speakerId, enScene(partie(banc))!.conversation?.orateur?.nom]).toEqual([party[1].id, 'Ada']);
+  });
+
+  it('qui vient pour sa part du butin ne demande ni avance ni gages (MyEdO/game#7939)', () => {
+    const banc = enConversation(auPort(['h1'], (port) => {
+      port.dialogues = JSON.parse(JSON.stringify(port.dialogues).replace('"entite":{"id":"ada"}', '"entite":{"id":"ada"},"sansGages":true'));
+    }));
+    const bourse = totalDesBourses(banc.getState().party);
+    expect(enScene(partie(banc))!.conversation!.reponses.find((r) => r.id === 'engager')!.marques).toEqual([]);
+    repondre(banc, 'engager');
+    draineCascade(banc.getState);
+    const { party } = banc.getState();
+    expect([party.map((h) => h.gages), toBrass(totalDesBourses(banc.getState().party)) >= toBrass(bourse)]).toEqual([[undefined, undefined], true]);
   });
 
   it('un groupe complet n’engage personne : la réponse se voit, fermée', () => {

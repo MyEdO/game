@@ -153,6 +153,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
       bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
       bouton.style.setProperty('--vers', `${Math.atan2(dy, dx)}rad`);
+      // Une sortie sans place encore prend la sienne d'un coup, au lieu d'y glisser depuis le coin de l'écran.
+      bouton.style.transition = bouton.style.transform ? '' : 'none';
       bouton.style.transform = `translate(${ou.x}px, ${ou.y}px) translate(-50%, -50%)`;
     }
     return posees.map((p) => ({ x: p.x - p.large, y: p.y - 28 * u, l: 2 * p.large, h: 56 * u }));
@@ -197,25 +199,27 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const prises = poserLesSorties(x, y, k);
     if (!marche) degagerLesNoms(x, y, k, [...devant, ...prises]);
   };
+  /** L'id de la chose, de la personne ou du lieu que montre `el`. */
+  const idDe = (el: HTMLElement) => el.dataset.id ?? el.dataset.partir;
   let dite = '';
   /** Dit le nom de la chose, de la personne ou du lieu `id`, et tait celui d'avant. */
   const dire = (id: string) => {
     if (id === dite) return;
     dite = id;
-    for (const el of racine.querySelectorAll<HTMLElement>('.gs-nom, .gs-sortie, .pion')) el.classList.toggle('vise', id !== '' && (el.dataset.id ?? el.dataset.partir) === id);
+    for (const el of racine.querySelectorAll<HTMLElement>('.gs-nom, .gs-sortie, .pion')) el.classList.toggle('vise', id !== '' && idDe(el) === id);
     recadrer();
   };
   /** Vrai quand un doigt touche ce dont le nom est caché : ce toucher le dit, et rien d'autre. */
   const ditDAbord = (el: HTMLElement | null | undefined): boolean => {
     if (!auDoigt || !el || racine.matches('.noms') || el.matches('.vise, .pres, .cle')) return false;
-    dire(garanti(el.dataset.id ?? el.dataset.partir, el.className, 'nom de la scène'));
+    dire(garanti(idDe(el), el.className, 'nom de la scène'));
     return true;
   };
   const sortieDe = (cible: EventTarget | null) => (cible as Element | null)?.closest<HTMLElement>('.gs-sortie');
   sorties.addEventListener('click', (ev) => { if (ditDAbord(sortieDe(ev.target))) ev.stopImmediatePropagation(); }, true);
   sorties.addEventListener('pointerover', (ev) => {
     const el = sortieDe(ev.target);
-    if (el && ev.pointerType !== 'touch') dire(garanti(el.dataset.id ?? el.dataset.partir, el.className, 'nom de la scène'));
+    if (el && ev.pointerType !== 'touch') dire(garanti(idDe(el), el.className, 'nom de la scène'));
   });
   sorties.addEventListener('pointerout', (ev) => { if (ev.pointerType !== 'touch' && !sortieDe(ev.relatedTarget)) dire(''); });
   const marquerLesNoms = () => pose.querySelector('[data-noms]')?.setAttribute('aria-pressed', String(racine.classList.contains('noms')));
@@ -440,6 +444,9 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
           return { bouton, pos, px, py: py - SEUIL.auDessus, large: 0 };
         }),
       ];
+      // Une sortie déjà montrée part d'où elle est.
+      const posees = new Map([...sorties.children].map((el) => [idDe(el as HTMLElement), getComputedStyle(el).transform]));
+      for (const { bouton } of seuils) bouton.style.transform = posees.get(idDe(bouton)) ?? '';
       sorties.replaceChildren(...seuils.map((x) => x.bouton));
       const parti = figures;
       const groupe = new Set(etat.party.map((h) => h.id));

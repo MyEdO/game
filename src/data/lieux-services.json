@@ -656,6 +656,30 @@
     ]
   },
   {
+    "id": "materiel-d-explorateur",
+    "type": "lieux-services",
+    "label": "Matériel d’explorateur",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "materiel-d-explorateur"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
     "id": "magasin-de-luxe",
     "type": "lieux-services",
     "label": "Magasin de luxe",

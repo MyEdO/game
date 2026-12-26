@@ -645,7 +645,8 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
 /** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
- *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), dans la
+ *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), à gages
+ *  ou, `sansGages`, sans avance ni gages (MyEdO/game#7939), dans la
  *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
  *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
@@ -654,7 +655,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
   personne: z.union([
     executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
-    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional() }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } } }), { label: 'personnage de la scène' }),
+    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), sansGages: z.literal(true).optional() }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } }), { label: 'personnage de la scène' }),
   ]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
