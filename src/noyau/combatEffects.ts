@@ -82,6 +82,7 @@ import {
   type LigneDeModificateur,
   type ModificateursDuTest,
   type ModLine,
+  type ActiveEffect,
   type ContexteDeTest,
 } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -421,7 +422,11 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, seRetire } from '../engine/waterExposure';
-import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND, sortirDeLaRencontre } from '../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND, removeActiveEffects, sortirDeLaRencontre } from '../engine/conditions';
+import { flowPorteUneOp } from '../engine/flowCore';
+import { PSY } from '../engine/psych/registry';
+import { sourcePsyAuCombat } from './monde/porteurs';
+import { etiquetteDeLaZone, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -927,10 +932,32 @@ export function echoirLesReconstitutions(get: Get, set: SetFn): void {
   jouerEffetsProgrammes(get, set, dues);
 }
 
+/** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 08 l.372-374 */
+export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
+  !!e.flowAtExpiry && flowPorteUneOp(e.flowAtExpiry, (o) => o.op === 'endPsych' && o.sourceId === id);
+
+/** Remplace les zones du combat par `zones` ; la Peur d'un Sort dont aucune ne demeure finit sur tous ses porteurs, et rend ses
+ *  lignes. LDB 21 l.25-27 ; VDM 08 l.374 ; VDM 09 l.299-303 */
+export function changerLesZones(get: Get, set: SetFn, zones: BattleZone[]): EntreeDuJournal[] {
+  const { battle, catalogue: cat, forgerUnId: idNeuf } = get();
+  if (!battle) return [];
+  const demeurent = new Set(zones.map(etiquetteDeLaZone));
+  const finies = new Set((battle.zones ?? []).flatMap((z) => { const id = etiquetteDeLaZone(z); return id === undefined || demeurent.has(id) ? [] : [id]; }));
+  set({ battle: { ...battle, zones } });
+  const lignes: Applique = [];
+  for (const sourceId of finies) for (const c of battle.combatants) {
+    removeActiveEffects(c, estLaFinDeLaPeur(sourceId), lignes, cat);
+    if (c.psychState?.some((p) => p.type === PSY.peur && p.sourceId === sourceId))
+      lignes.push(...applyOps(c, [{ op: 'endPsych', type: { id: PSY.peur }, sourceId }], { idNeuf, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: sourcePsyAuCombat(battle, sourceId, cat).nom, catalogue: cat }));
+  }
+  return lignes;
+}
+
 /** Retire les zones que le défunt de `respawn` a posées par l'effet qui le reconstitue. SWC 06 l.89 */
-function eteindreLeFoyer(battle: Jeu['battle'], { caster, source }: ScheduledRespawn): void {
-  if (!battle?.zones || !source) return;
-  battle.zones = battle.zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id);
+function eteindreLeFoyer(get: Get, set: SetFn, { caster, source }: ScheduledRespawn): void {
+  const zones = get().battle?.zones;
+  if (!zones || !source) return;
+  for (const line of changerLesZones(get, set, zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id))) get().ecrireAuJournal(line);
 }
 
 /**
@@ -948,7 +975,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
     if (s.respawn) {
-      eteindreLeFoyer(get().battle, s.respawn);
+      eteindreLeFoyer(get, set, s.respawn);
       for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line);
       continue;
     }

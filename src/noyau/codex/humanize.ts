@@ -1076,7 +1076,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       pct: o.pct, achats: listeEt([...(o.sorts ? [t('codex.op.remiseEnPx.sorts')] : []), ...(o.talents ?? []).map((id) => refLabel('talents', { id }, undefined, cat))]),
     });
     case 'avantageCompte': return `${t('codex.op.avantageCompte', { n: o.amount })}${o.envers ? ',' : ''}${enversLisible(o.envers, cat)}`;
-    case 'martyr': return t('codex.op.martyr');
+    case 'martyr': return t('codex.op.martyr', { ajout: humanizeFormula(o.ajoutAuBE, cat) });
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
     case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
@@ -1378,14 +1378,15 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         + (blessures?.desParDR ? t('codex.op.reapparition.desParDR', { n: blessures.desParDR, s: plural(blessures.desParDR, '', 's') }) : '')
         + (foyer ? t('codex.op.reapparition.foyer', { n: foyer.radiusMeters, etat: refLabel('etats', foyer.etat, undefined, cat) }) : '');
     }
-    case 'zone': return o.vortex
+    case 'zone': return (o.vortex
       ? t(o.vortex.nombre ? 'codex.op.zone.vortex.nombre' : 'codex.op.zone.vortex', {
         n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).test, cat) ?? t('codex.flow.unTest'),
         petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
       }) + (o.vortex.duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(o.vortex.duree) }) : '')
       : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) }) + (o.expulse ? t('codex.op.zone.expulse') : '')
-        + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '') + (o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { qui: o.gate ? libelleDeValeur(gateDeZoneSchema, o.gate) : t('codex.op.zone.tous'), effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '')
-        + (o.passive ? t('codex.op.zone.passif', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '');
+        + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '')
+        + (o.passive ? t('codex.op.zone.passif', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : ''))
+      + (o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { qui: o.gate ? libelleDeValeur(gateDeZoneSchema, o.gate) : t('codex.op.zone.tous'), effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '');
     case 'polymorph': return t('codex.op.polymorphie', {
       nom: o.creatures.map((id) => refLabel('creatures', { id }, undefined, cat)).join(' / '),
       detail: [

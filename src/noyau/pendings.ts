@@ -1136,8 +1136,8 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
- *  contre la cible, sa marge, le Sort qu'elle délivre, et la sauvegarde et le Destin de la cible déjà décidés à leur
- *  fenêtre. LDB 85 l.98 ; LDB 47 l.509 ; CRB 025 l.25 ; #6166 */
+ *  contre la cible, sa marge, le Sort qu'elle délivre, et la sauvegarde, le Destin et l'absorption de la cible déjà décidés à
+ *  leur fenêtre. LDB 85 l.98 ; LDB 47 l.509 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
   attackerId: string;
   targetId: string;
@@ -1149,6 +1149,8 @@ export interface ToucheDeManoeuvre {
   /** La sauvegarde de la cible déjà tombée, jumelle d'`AttackResult.sauvegarde`. LDB 85 l.98 */
   sauvegarde?: AttackResult['sauvegarde'];
   destin?: AttackResult['destin'];
+  /** Les Blessures que l'objet porté de la cible retranche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
+  absorption?: AttackResult['absorption'];
 }
 
 /** CHARGE d'une étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils RESTANT à jouer (grappe
@@ -2325,7 +2327,7 @@ export interface CascadeStepMeta {
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `ciblesDeLEffet`, `testDeclenche`,
-   *  `choixDeclenche`, `personneChoisie`, `cibleRepartie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
+   *  `choixDeclenche`, `personneChoisie`, `cibleRepartie`, `piegeALame`, `crochetDeLaFrayeur`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;

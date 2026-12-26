@@ -1246,9 +1246,9 @@ export interface ActiveEffect {
    *  ou à distance provenant de l'EXTÉRIEUR du dôme. Le Trait et son Indice viennent de la DONNÉE du
    *  sort (op `domeWard`) — aucun seuil n'est écrit dans le code. */
   domeWard?: { radiusMeters: number; ward: import('./statEntry').TraitInstance };
-  /** Martyr (LDB 42 — L13) : « Vous recevez tous les Dégâts subis en principe par vos cibles »
-   *  — id du PRÊTRE qui encaisse à la place du porteur (BE doublé pour ces Dégâts). */
-  martyrGuard?: string;
+  /** L'id du prêtre qui reçoit les Dégâts à la place du porteur, et ce qu'il ajoute à son Bonus d'Endurance contre eux.
+   *  LDB 43 l.107 ; CRB 067 l.288 */
+  martyrGuard?: { pretre: string; ajoutAuBE: import('./ops').Formula };
   /** Points de Chance ACCORDÉS temporairement par un Sort (op `gainResource` — Signes d'Amul,
    *  Maître du Destin) : les points NON dépensés sont retirés à l'expiration de l'effet (rounds OU
    *  horloge), via `dropExpiredGrantedResources` (engine/grantedResources). */

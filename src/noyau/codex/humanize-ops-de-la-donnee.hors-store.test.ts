@@ -204,3 +204,12 @@ it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, 
   const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' } } };
   expect(humanizeFlowSentence(flow, [], CAT)).toBe(libelleEffet('givePossession'));
 });
+
+it.each([
+  ['horreurs-noires', /pour tous ceux qui la voient, .*6 DR, tombe sous Peur 4 .*4 DR, tombe sous Peur 3 .*2 DR, tombe sous Peur 2 .*tombe sous Peur 1/],
+  ['cendre-et-poussiere', /vortex.*pour tous ceux qui la voient, .*4 DR, tombe sous Peur 2/],
+])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 08 l.374 ; VDM 09 l.303)', (id, dite) => {
+  const lues: string[] = [];
+  walkFlow(spells.find((s) => s.id === id)!.effects as Flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') lues.push(...n.effet.ops.map((op) => humanizeOp(op, CAT))); });
+  expect(lues.join(' ')).toMatch(dite);
+});

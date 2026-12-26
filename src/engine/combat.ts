@@ -55,6 +55,7 @@ import {
   effectiveArmourAt,
 } from './characteristics';
 import { degatsDEnfoncement, mitigationDuCoup, woundsFromHit } from './woundsCalc';
+import { blessuresApresAbsorption } from './mitigation';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
 import { competencesTenues } from './competencesTenues';
@@ -1409,7 +1410,7 @@ export interface AttackOptions {
   bouclierDuBinome?: Weapon;
 }
 
-export { woundsFromHit };
+export { blessuresApresAbsorption, woundsFromHit };
 
 /** Atout Pistolet (LDB « Les armes » l.297-298 : « Vous pouvez utiliser cette arme pour attaquer
  *  en Combat rapproché »). Seule une arme à distance possédant cet Atout peut tirer en étant
@@ -2212,11 +2213,6 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
   if (relancee && jeuDeCritique(false, cat) === 'crb') return { lieu: location ?? 'corps', lieuDuDouble: relancee };
   return { lieu: relancee ?? location ?? 'corps' };
 }
-
-/** Les `blessures` d'un coup, moins le Bonus d'Endurance qu'un amorti compte une seconde fois, jusqu'à une, puis celles que
- *  l'objet de la cible en retranche. ADE II 04 l.481 ; LSS 42 l.65 */
-export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0 }: Pick<AttackResult, 'absorption' | 'amorti'>): number =>
-  Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);
 
 /** Le compte d'une touche d'arme après `n` Déviations (`usee` : `apresDeviations`), au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;

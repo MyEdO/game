@@ -1,6 +1,6 @@
 /**
  * POLARITÉ DES OPS ET DES SORTS, data-driven (jamais un nom) : une op est-elle de Dégâts, bénéfique ou hostile, et un sort
- * est-il une attaque contre sa cible (`spellIsOffensive`). Lue par l'IA (`noyau/monde/aiSpellValue`, `noyau/monde/ai`), le
+ * est-il hostile (`spellIsOffensive`), et par ce qu'il joue sur sa cible (`sortAttaqueSaCible`). Lue par l'IA (`noyau/monde/aiSpellValue`, `noyau/monde/ai`), le
  * ciblage du joueur (`noyau/targetingModes`) et le Destin avant les Dégâts d'un sort (`noyau/combatFlow`). CRB 025 l.25 ;
  * #6035 ; #6166
  */
@@ -12,7 +12,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { opsContreUnAdversaire, spellOps } from './flowCore';
+import { opsContreUnAdversaire, spellFlowFor, spellOps, type Flow } from './flowCore';
 import { psychResolution } from './psychology';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -118,15 +118,22 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
 /** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique ou un Souffle, OU si ses ops
  *  VISÉES (`opsContreUnAdversaire`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
  *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
-export function spellIsOffensive(spell: Pick<SpellData, 'missile' | 'effects'> & { breathAttack?: object }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function spellIsOffensive(spell: Pick<SpellData, 'missile'> & { effects?: Flow; breathAttack?: object }, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (spell.missile === true || spell.breathAttack) return true;
   return opsContreUnAdversaire(spell.effects).some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }
 
-/** Le sort tel que le vit qui se tient dans sa zone : les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
- *  effets à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
+/** Le sort s'en prend-il à sa cible par ce qu'il joue sur elle au lancer (`spellFlowFor`), hors ce que ses zones feront ensuite à
+ *  qui les voit ? CRB 025 l.25 ; ADE II 04 l.479 */
+export const sortAttaqueSaCible = (spell: Parameters<typeof spellIsOffensive>[0], cat: Catalogue): boolean =>
+  spellIsOffensive({ ...spell, effects: spellFlowFor(spell.effects, 'target') }, cat);
+
+/** Le sort tel que le vit qui se tient dans sa zone : ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit compte
+ *  comme un effet à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 ; VDM 08 l.374 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [...(o.onCross ?? []), ...spellOps(o.perRound, 'target')] : []));
-  if (!ops.length || !spell.effects) return spell;
-  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
+  const zones = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [o] : []));
+  const ops = zones.flatMap((o) => [...(o.onCross ?? []), ...spellOps(o.perRound, 'target')]);
+  const vues = zones.flatMap((o) => o.quiLaVoit ?? []);
+  if (!(ops.length || vues.length) || !spell.effects) return spell;
+  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...(ops.length ? [{ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } }] : []), ...vues] } };
 }

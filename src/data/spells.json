@@ -26449,7 +26449,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "martyr"
+                "op": "martyr",
+                "ajoutAuBE": {
+                  "bonusOf": "endurance"
+                }
               }
             ]
           }
@@ -26460,7 +26463,53 @@
       "book": "livre-de-base",
       "page": 226
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "martyr",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "63284e3eb6ffe159"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.284"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "martyr",
+                    "ajoutAuBE": {
+                      "bonusOf": "sociabilite"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "comete-a-deux-queues",
@@ -38207,102 +38256,106 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 6,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "beginPsych",
-                  "type": {
-                    "id": "peur"
-                  },
-                  "indice": 4
-                }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 3
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 2,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "beginPsych",
-                      "type": {
-                        "id": "peur"
-                      },
-                      "indice": 2
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "beginPsych",
-                      "type": {
-                        "id": "peur"
-                      },
-                      "indice": 1
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "caster",
             "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "quiLaVoit": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 6,
+                    "de": "option"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "beginPsych",
+                          "type": {
+                            "id": "peur"
+                          },
+                          "indice": 4
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 3
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2,
+                        "de": "option"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 2
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
               {
                 "op": "narrative",
                 "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité."
@@ -39472,31 +39525,6 @@
           }
         },
         {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "beginPsych",
-                  "type": {
-                    "id": "peur"
-                  },
-                  "indice": 2
-                }
-              ]
-            }
-          }
-        },
-        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -39516,6 +39544,31 @@
                         "durationRounds": 1
                       }
                     ]
+                  }
+                },
+                "quiLaVoit": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4,
+                    "de": "option"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "beginPsych",
+                          "type": {
+                            "id": "peur"
+                          },
+                          "indice": 2
+                        }
+                      ]
+                    }
                   }
                 },
                 "vortex": {

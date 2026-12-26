@@ -337,7 +337,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reduceToZero': return { op: 'reduceToZero' };
     case 'banish': return { op: 'banish' };
     case 'kill': return { op: 'kill' };
-    case 'martyr': return { op: 'martyr' };
+    case 'martyr': return { op: 'martyr', ajoutAuBE: { bonusOf: 'endurance' } };
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
     case 'oups': return { op: 'oups' };

@@ -110,7 +110,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combatFlow', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
   { file: 'combatFlow', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
   { file: 'combatFlow', fn: 'applySurprise', pred: /surfaceOf/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
-  { file: 'combatFlow', fn: 'approachFearTrigger', pred: /surfaceOf/ }, // #1262 V1 lot 5c : idem pour le craintif
+  { file: 'combatFlow', fn: 'eprouverLApproche', pred: /surfaceOf/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combatFlow', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceOf[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceOf/ }, // #5385 : la SURFACE, porteur en action

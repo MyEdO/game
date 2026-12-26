@@ -1226,6 +1226,7 @@ import {
   opIsDamage,
   opIsHostileControl,
   spellIsOffensive,
+  sortAttaqueSaCible,
   sortDansSaZone,
 } from '../engine/polariteDesOps';
 import {
@@ -1329,6 +1330,8 @@ import {
   adjacentAuMeneur,
   soutiensPossibles,
   type SignalDeSuite,
+  changerLesZones,
+  estLaFinDeLaPeur,
 } from './combatEffects';
 import { sonParvient } from '../engine/voix';
 import { noterLInfluence, passerLeRoundDesInfluences, type IssueDInfluence } from '../engine/influence';
@@ -1375,12 +1378,12 @@ import {
   destinEnAttente,
   issueNiee,
   ouvrirLaFenetreDuDestin,
+  pousserAbsorption,
   pousserSauvegarde,
   runHitModifiers,
   toucheAuJet,
   toucheSauvee,
   seuilsContreLeSort,
-  type AbsorptionDUnObjet,
 } from './combat/hitModifiers';
 import {
   bestDefenseMode,
@@ -3590,9 +3593,9 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   return (active.psychState ?? []).flatMap((p) => {
     if (!sousPeur(p) || p.sourceId === undefined) return [];
     const src = sourcePsyAuCombat(battle, p.sourceId, cat);
-    const ancre = src.ancre;
-    if (!ancre?.pos || isOutOfAction(ancre, cat) || distanceEntre(echelleDe(scene), dest, ancre.pos) >= distanceEntre(echelleDe(scene), pos, ancre.pos)) return [];
-    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, voileDuLieu(get(), active), active, (c) => c.id === ancre.id, objetDuNarratif(campaignNarratif, cat), cat)
+    const { ancre } = src;
+    if ((ancre && isOutOfAction(ancre, cat)) || !src.pos.some((p) => distanceEntre(echelleDe(scene), dest, p) < distanceEntre(echelleDe(scene), pos, p))) return [];
+    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, voileDuLieu(get(), active), active, (c) => c.id === ancre?.id, objetDuNarratif(campaignNarratif, cat), cat)
       .some((enVue) => idDeSource(enVue) === src.id))) return [];
     return [src];
   });
@@ -4770,19 +4773,9 @@ export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner:
   return Math.max(0, ...resolveQualities(eff, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire).map((r) => blastRadiusTiles(r, echelleDe(scene))));
 }
 
-/** POUSSE l'étape du dé que l'objet porté `absorption.objet` retranche des Blessures du coup de `suite`, tiré par son
- *  porteur. ADE II 04 l.481 */
-function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: AbsorptionDUnObjet, suite: SauvegardeSuite): void {
-  pushDie(set, {
-    id: `absorption-${porteurId}`, kind: 'absorption', icon: 'journal/critique',
-    label: tr('step.absorption', { objet: dataLabel(objet.label) }),
-    spec: dice, actorId: porteurId, absorption: { objet: objet.uid, suite },
-  }, revealPurpose('sequence', false));
-}
-
 /** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts, absorption) avait suspendu, avec sa
  *  décision. La décision voyage sur la TOUCHE elle-même (`AttackResult.sauvegarde`, `AttackResult.destin`, et leurs jumeaux
- *  `ToucheDeProjectile.sauvegarde`, `ToucheDeProjectile.destin`, `ToucheDeManoeuvre.sauvegarde`, jumeaux des
+ *  `ToucheDeProjectile.sauvegarde`, `ToucheDeProjectile.destin`, `ToucheDeManoeuvre.sauvegarde`, `ToucheDeManoeuvre.absorption`, jumeaux des
  *  `critiques: DecisionDeCritique[]` de la ré-entrée) : elle survit ainsi à la fenêtre SUIVANTE (Déviation Critique), qui
  *  repasse par le registre sans rejouer de dé ni de choix. */
 export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: SauvegardeSuite, decision: Pick<AttackResult, 'sauvegarde' | 'destin' | 'absorption'>): EntreeDuJournal[] {
@@ -4791,7 +4784,7 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
     if (!caster || !cible) return [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: suite.sort.spell.id } }, 'cible')];
     return appliquerLeSortSurCible(get, set, caster, cible, { ...suite.sort, ...(decision.sauvegarde ? { sauvegarde: decision.sauvegarde } : {}), ...(decision.destin ? { destin: decision.destin } : {}) });
   }
-  if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...(decision.sauvegarde ? { sauvegarde: decision.sauvegarde } : {}), ...(decision.destin ? { destin: decision.destin } : {}) });
+  if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...decision });
   if (suite.mode === 'sansJet') {
     const { sansJet } = suite;
     const cible = porteurParId(get(), sansJet.targetId);
@@ -5291,7 +5284,7 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
     const apresModifiers = runHitModifiers({
       get, set, attacker: frappeur, target: cible, weapon: touche.arme, res, differe: false,
       attaque: coup.mode === 'projectile' ? 'magique' : coup.weapon.type,
-      ...(spell ? { seuilsDuSort: seuilsContreLeSort(cible, spell, cat) } : {}),
+      ...(spell ? { spell } : {}),
       ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, cible.id, seuils, laSuite(courant)); },
       ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, cible.id, absorption, laSuite(courant)); },
       ouvrirLeDestin: (courant) => {
@@ -10902,10 +10895,9 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // emporte : aucun dé ni choix ne se rejoue à la reprise.
     const apresModifiers = runHitModifiers({
       get, set, attacker: caster, target: cible, attaque: 'magique', differe: false,
-      res: coup,
+      res: coup, spell,
       ouvrirSauvegarde: (seuils) => { pousserSauvegarde(set, cible.id, seuils, { mode: 'projectile', touche: ch }); },
       ouvrirAbsorption: (absorption) => { pousserAbsorption(set, cible.id, absorption, { mode: 'projectile', touche: ch }); },
-      seuilsDuSort: seuilsContreLeSort(cible, spell, get().catalogue),
       ouvrirLeDestin: () => {
         ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'projectile', touche: ch }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, mres.sl) } });
       },
@@ -11047,8 +11039,8 @@ function atteinteDuSort(
 /**
  * UN SORT NON PROJECTILE APPLIQUÉ À UNE CIBLE qu'il atteint (`atteinteDuSort`), jumeau d'`appliquerToucheDeProjectile` :
  * RÉ-ENTRANT, la reprise du dé qui le fait échouer (ADE II 04 l.479) et celle du Destin le rappellent avec leur décision
- * (`SortSurLaCible.sauvegarde`, `SortSurLaCible.destin`). Un sort offensif
- * (`spellIsOffensive`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
+ * (`SortSurLaCible.sauvegarde`, `SortSurLaCible.destin`). Un sort offensif sur elle
+ * (`sortAttaqueSaCible`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
  * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique, le rider de Domaine et le cœur du vortex.
  * CRB 025 l.25 ; CRB 071 l.153 ; CRB 067 l.13 ; LDB 46 l.30 ; LDB 18 l.21 ; #6166
  */
@@ -11060,7 +11052,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
     pousserSauvegarde(set, cible.id, seuils, { mode: 'sort', sort: s });
     return [];
   }
-  if (!cible.dead && spellIsOffensive(spell, get().catalogue)) {
+  if (!cible.dead && sortAttaqueSaCible(spell, get().catalogue)) {
     const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
     if (destin === 'offert') {
       ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, s.sl) } });
@@ -11665,7 +11657,7 @@ function faireTomberLImpact(get: Get, set: SetFn, zoneId: string, point: Pt, gui
   if (!battle || !zone?.impact) return;
   const { forme, lancer, centre } = zone.impact;
   const { spell } = lancer;
-  set({ battle: { ...battle, zones: battle.zones?.filter((z) => z !== zone) } });
+  journaliser(get, set, changerLesZones(get, set, (battle.zones ?? []).filter((z) => z !== zone)), 'sort');
   const caster = inBattleId(battle, lancer.casterId);
   if (!caster) { journaliser(get, set, [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: spell.id } }, 'cible')], 'sort'); return; }
   const cases = casesDeLaZdE(forme, centre, point, centre.z, echelleDe(scene));
@@ -11883,7 +11875,8 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
   return {
     label, tiles: pose.tiles, ...(pose.altitude ? { altitude: pose.altitude } : {}), rounds, casterId: caster.id,
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
-    ...(pz.duLanceur ? { duLanceur: pz.duLanceur, drDOption: drs.drDOption ?? 0 } : {}),
+    ...(pz.duLanceur || pz.quiLaVoit ? { drDOption: drs.drDOption ?? 0 } : {}),
+    ...(pz.duLanceur ? { duLanceur: pz.duLanceur } : {}),
     ...(location ? { location } : {}),
     ...(pz.blocksLoS ? { blocksLoS: true } : {}),
     ...(pz.vapeur ? { vapeur: true } : {}),
@@ -12245,7 +12238,7 @@ function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: stri
 }
 
 /** Le crochet d'`applyOps` qui fait éprouver à `cible` la Peur ou la Terreur qu'un effet lui inspire (`OpsCtx.onFrayeur`),
- *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round. Rien pour qui est
+ *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round, et la suite l'attend. Rien pour qui est
  *  hors d'action, immunisé, allié connu, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit
  *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.299-303 */
 export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onFrayeur'>> {
@@ -12261,7 +12254,7 @@ export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
       const lignes: EntreeDuJournal[] = [];
       if (ctx.source?.kind === 'sort') {
         const duree = durationFromCtx(ctx);
-        const estSaFin = (e: ActiveEffect): boolean => !!e.flowAtExpiry && flowPorteUneOp(e.flowAtExpiry, (o) => o.op === 'endPsych' && o.sourceId === id);
+        const estSaFin = estLaFinDeLaPeur(id);
         const finitPlusTard = cible.activeEffects?.some((e) => estSaFin(e)
           && ((e.duration.scale === 'rounds' && duree.scale === 'rounds' && e.duration.left > duree.left)
             || (e.duration.scale === 'clock' && duree.scale === 'clock' && e.duration.until > duree.until)));
@@ -12281,7 +12274,7 @@ export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
       const neuve: SourceNeuve = { source, id, label, ...subi };
       if (subi.kind === PSY.peur && !sansPeurVs(cible, source, cat)) return [...lignes, ...poserLesPeurs(get, cible, [neuve])];
       const dues = passeDePsy(get, set, (_get, c) => (c.id === cible.id ? [dueDeSource(c, neuve, cat)] : []), battle.round);
-      for (const etape of combatPsychBands(cat)(dues)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${cible.id}-${i}` }), revealPurpose('sequence', false));
+      for (const etape of combatPsychBands(cat)(dues)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${cible.id}-${i}`, meta: { ...etape.meta, differeLaSuite: true } }), revealPurpose('sequence', false));
       return lignes;
     },
   };
@@ -12448,9 +12441,8 @@ function rejeterLOccupant(get: Get, set: SetFn, id: string, t: Teleportation, la
 
 /** Les téléportations dues au franchissement : la zone épuisée (`decayZones`) rend qui l'attendait. LDB 48 l.725 ; CRB 071 l.319 */
 function arriveesDues(get: Get, set: SetFn): void {
-  const battle = get().battle;
-  for (const zone of (battle?.zones ?? []).filter((z) => z.arrivee && z.rounds <= 0)) {
-    battle!.zones = battle!.zones?.filter((z) => z !== zone);
+  for (const zone of (get().battle?.zones ?? []).filter((z) => z.arrivee && z.rounds <= 0)) {
+    journaliser(get, set, changerLesZones(get, set, (get().battle?.zones ?? []).filter((z) => z !== zone)), 'sort');
     faireArriver(get, set, garanti(zone.arrivee, zone.id, 'téléportation en attente'), zone.tiles[0]);
     set(touchActors(get()));
     bus.emit(EVT.SCENE_DIRTY);
@@ -13878,14 +13870,14 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     }
   for (const c of battle.combatants) c.gainedAdvThisRound = false;
   decayEngagement(battle.combatants);
+  // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
+  if (battle.domainCasts?.length) battle.domainCasts = undefined;
   // Zones persistantes (L11) : un Round de moins ; les zones épuisées se dissipent (fumée, Mur de feu…).
   if (battle.zones?.length) {
     const d = decayZones(battle.zones);
-    battle.zones = d.zones;
-    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, d.journal.map((e) => ev('information', e)));
+    const finies = changerLesZones(get, set, d.zones);
+    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [...d.journal, ...finies].map((e) => ev('information', e)));
   }
-  // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
-  if (battle.domainCasts?.length) battle.domainCasts = undefined;
   ouvrirLeRoundSuivant(get, set);
 }
 
@@ -14495,21 +14487,32 @@ export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur:
  *  résolus INLINE par le même Flow — patron EXACT de la Surprise (`resolveAmbush`). La conséquence PURE
  *  de l'échec (1 État Brisé) est une op `condition` portée par la branche `echec`. */
 export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, fromPos: Pt, toPos?: Pt): void {
-  const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const arrivee = toPos ?? mover.pos;
-  if (!battle || !arrivee) return;
-  const portees = etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif, cat), cat);
+  if (!arrivee || !eprouverLApproche(get, set, mover.id, fromPos, arrivee, mover)) return;
+  // Inline (mover ennemi → héros auto/ennemi craintif) : les lignes partent dans la file différée. Le héros
+  // manuel suspend (cascade) et n'en pousse aucune. On les folde dans le `battle.log` que le `move` réécrit.
+  const verses = drainPendingLog(get, set);
+  const vivante = get().battle;
+  if (vivante) vivante.log = prolonger(get(), vivante.log, verses);
+}
+
+/** Le Test de chacun de ceux que la source `sourceId`, venue de `fromPos` à `arrivee`, a fini par approcher, elle ou les objets
+ *  que porte `mover` ; les lignes des Tests joués sans fenêtre restent en file. Rend si un Test est dû. LDB 21 l.27 */
+export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPos: Pt, arrivee: Pt, mover?: Combatant): boolean {
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  if (!battle) return false;
+  const portees = mover ? etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif, cat), cat) : [];
   const objets = new Set(portees.map((s) => s.id));
   const dues: { c: Combatant; indice: number | undefined; sourceIds: readonly string[] }[] = [];
   for (const c of battle.combatants) {
     const pos = c.pos;
-    if (c.id === mover.id || isOutOfAction(c, cat) || !pos) continue;
+    if (c.id === sourceId || isOutOfAction(c, cat) || !pos) continue;
     if (distanceEntre(echelleDe(scene), arrivee, pos) >= distanceEntre(echelleDe(scene), fromPos, pos)) continue;
-    const peurs = (c.psychState ?? []).filter((p) => sousPeur(p) && (p.sourceId === mover.id
-      || (p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pointDeVueDe(c, pos), pointDeVueDe(mover, arrivee), voileDuLieu(get(), c), cat))));
+    const peurs = (c.psychState ?? []).filter((p) => sousPeur(p) && (p.sourceId === sourceId
+      || (mover && p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pointDeVueDe(c, pos), pointDeVueDe(mover, arrivee), voileDuLieu(get(), c), cat))));
     if (peurs.length) dues.push({ c, indice: indiceDePeur(peurs[0]), sourceIds: peurs.map((p) => p.sourceId!) });
   }
-  if (!dues.length) return;
+  if (!dues.length) return false;
   // Le foyer est l'ENTRÉE de psychologie affrontée (`peur`), qui porte déjà son enjeu et sa fiche — pas
   // un gabarit de `kind` : c'est la MÊME Peur que celle des Tests de Round. Sa source et son Indice font donc la
   // CLÉ de bande (deux sources ou deux Indices = deux règles en jeu, donc deux fenêtres).
@@ -14546,11 +14549,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
     const ft = testFor(d);
     runCombatFlow({ get, set, target: d.c, caster: d.c, label: ft.label, opsCtx }, testFlow<Effect>(ft, branches.onSuccess, branches.onFail));
   }
-  // Inline (mover ennemi → héros auto/ennemi craintif) : les lignes partent dans la file différée. Le héros
-  // manuel suspend (cascade) et n'en pousse aucune. On les folde dans le `battle.log` que le `move` réécrit.
-  const verses = drainPendingLog(get, set);
-  const vivante = get().battle;
-  if (vivante) vivante.log = prolonger(get(), vivante.log, verses);
+  return true;
 }
 
 /** Enregistre le déplacement COMPLET de `c` (`from` → sa position d'arrivée) comme événement d'approche
@@ -14887,8 +14886,8 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
     if (b) {
       const duSort = (z: BattleZone): boolean => isFromSpell(z, sort.spellId, sort.spellCasterId);
       portes.push(...(b.zones ?? []).filter(duSort).map((z) => entreeDeZone(z, 'dissipee')));
-      if (b.zones) b.zones = b.zones.filter((z) => !duSort(z));
-      portes.push(...retirerLesInvocations(get, set, b, (c) => c.summon?.spellId === sort.spellId && c.summon.byId === sort.spellCasterId));
+      portes.push(...changerLesZones(get, set, (b.zones ?? []).filter((z) => !duSort(z))));
+      portes.push(...retirerLesInvocations(get, set, garanti(get().battle, sort.spellId, 'combat du Sort dissipé'), (c) => c.summon?.spellId === sort.spellId && c.summon.byId === sort.spellCasterId));
     }
     lignes.push(...portes, { sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
     for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus));
@@ -15189,7 +15188,7 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   return { battle, sources, neuves };
 }
 
-/** La source `s` est un combattant du camp de `c`, que le `genre` de Psychologie épargne (`saufAllies`). CRB 041 l.23, l.43 ; lecture A32 de #6165 */
+/** La source `s` est un combattant du camp de `c`, que le `genre` de Psychologie excepte (`saufAllies`). CRB 041 l.23, l.43 ; lecture A32 de #6165 */
 const epargneParAlliance = (c: Combatant, s: SourceEnVue, genre: string, cat: Catalogue): boolean =>
   s.genre === 'combattant' && campOf(s.c) === campOf(c) && !!entreeDe('psychologies', genre, cat)?.saufAllies;
 
