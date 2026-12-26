@@ -262,9 +262,11 @@ const doc = document(
           }
         }
         refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
+        const { bords: aCharge, chargement } = v as { bords?: { chargement?: number }[]; chargement?: number };
+        if (chargement !== undefined && aCharge?.some((b) => b.chargement !== undefined)) ctx.addIssue({ code: 'custom', path: ['chargement'], message: `${id} : son chargement se dit une fois, au véhicule ou à ses bords` });
         const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
         if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
-        if (marche && propulsions) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’a pas d’autre propulsion` });
+        if (marche && (propulsions as { betes?: unknown }[] | undefined)?.some((p) => p.betes)) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’est tiré par aucune bête` });
         const { bords, defense, postes } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
         const declaree = (s: { id: string } | undefined) => !s || !!stations?.some(({ station }) => station.id === s.id);
         if (marche && (v as { choc?: unknown }).choc && !defense) ctx.addIssue({ code: 'custom', path: ['defense'], message: `${id} : un engin qui éperonne dit qui le conduit` });

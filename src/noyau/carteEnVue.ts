@@ -47,12 +47,12 @@ import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer,
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { sePrepare } from './previsionsDeTrajet';
-import { tractionDe, vehiculesDeRoute, vehiculeSurLaRoute } from './attelage';
+import { conduitesDeRoute, vehiculesDeRoute, vehiculeSurLaRoute, type ConduiteDeRoute } from './attelage';
 import type { Approche } from './approches';
 import { gesteDeMarcher, gestesDeLaRoute } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { availableAllures, partyFullyMounted, type Allure } from '../engine/mountTravel';
+import { partyFullyMounted, type Allure } from '../engine/mountTravel';
 import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
@@ -60,7 +60,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
@@ -79,8 +79,9 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
  *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne) ;
- *  d'un véhicule possédé, sa vitesse (`kmh`) et l'allure de son attelage (`allure`). #6875 */
-export interface ModeDuTrajet { mode: ModeEnVue; allure: Allure | null; kmh: number | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
+ *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine (`rythme`), et le Test qu'elle
+ *  demande (`epreuve`). #6875 ; #7491 */
+export interface ModeDuTrajet { mode: ModeEnVue; allure: Allure | null; rythme: number | null; epreuve: ConduiteDeRoute['epreuve'] | null; kmh: number | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
@@ -298,10 +299,9 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte, vehicules).flatMap((mode) => {
       const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
-      const allures = mene && regle('voyage-allures', cat) ? availableAllures(tractionDe(s, mene, cat).attelage.map((b) => b.profile)) : [];
-      return (allures.length ? allures : [undefined]).map((allure) => ({ mode, allure }));
-    }).map(({ mode, allure }) => {
-      const opts = allure && { allure };
+      return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite) => ({ mode, conduite }));
+    }).map(({ mode, conduite: { allure, rythme, epreuve } = {} }: { mode: TravelMode; conduite?: Partial<ConduiteDeRoute> }) => {
+      const opts = allure ? { allure } : rythme ? { rythme } : undefined;
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
       const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
       const { plan, passage, peages, contourne, hours, etapes, possede, kmh } = devisDeTrajet(s, voyageurs, route, ici.id, mode, opts);
@@ -309,8 +309,8 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
       const vivres = jours === null ? null : vivresDuTrajet(s, voyageurs, { route, jours, etapes }, mode, hours);
       const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
       return {
-        mode: modeEnVue(mode), allure: allure ?? null, kmh: possede ? kmh : null,
-        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: allure ? [route.id, mode, otherEnd(route, ici.id), allure] : [route.id, mode] }
+        mode: modeEnVue(mode), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null,
+        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici.id), opts] : [route.id, mode] }
           : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: opts ? [route.id, mode, opts] : [route.id, mode] },
         refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode, opts),
         jours,

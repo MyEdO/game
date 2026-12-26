@@ -96,6 +96,8 @@ import {
   etatDeLaBarre,
   allureLabel,
   jusquAuxPenitences,
+  difficultyText,
+  type TrajetEnVue,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
@@ -130,6 +132,10 @@ import {
   type Puce,
   type Ligne,
 } from './elements';
+
+/** Le Test que la machine d'un véhicule demande en route. EW 16 l.35-39 */
+export const epreuveDeRoute = ({ competence, difficulty, heures }: NonNullable<TrajetEnVue['modes'][number]['epreuve']>, cat: Catalogue): string =>
+  t(heures === 1 ? 'ecran.carte.epreuveHoraire' : 'ecran.carte.epreuve', { competence: refLabel('skills', competence, undefined, cat), difficulte: difficultyText(difficulty), heures });
 
 /**
  * @contrat Vue
@@ -1205,7 +1211,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (b.enRoute) {
     const { refus, vitesses, betes } = b.enRoute;
     if (refus) etatDuBien.push(ligne('arrete', humanizeRefus(refus, cat)!, 'alerte'));
-    else etatDuBien.push(...vitesses.map((x) => puce('vitesse/' + ('allure' in x ? x.allure : 'marche'), 'allure' in x ? allureLabel(x.allure) : t('ecran.bien.vitesse'), t('ecran.bien.kmh', { kmh: x.kmh.toLocaleString('fr') }))));
+    else etatDuBien.push(...vitesses.map((x) => puce('vitesse/' + (x.allure ?? x.rythme ?? 'marche'), x.allure ? allureLabel(x.allure) : t(x.rythme ? 'ecran.bien.vapeurForcee' : 'ecran.bien.vitesse'), [t('ecran.bien.kmh', { kmh: x.kmh.toLocaleString('fr') }), ...(x.epreuve ? [epreuveDeRoute(x.epreuve, cat)] : [])].join(' · '))));
     if (betes.length) etatDuBien.push(entite('attelage', t('ecran.bien.attelage'), betes.map((x, i) => entite('bete/' + i, x.nom, [
       ...pageDuPorteur(etat, 'bete/' + i, x.nom, { ...x, charge: Math.round(x.charge) }).elements,
       ...(x.palier ? [puce('palier', t('ecran.bien.surcharge'), String(x.palier))] : []),

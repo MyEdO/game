@@ -4258,6 +4258,12 @@
     "marqueCouleur": "#8fb0b8",
     "perStack": true,
     "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      }
+    ],
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -4315,6 +4321,10 @@
     "perStack": true,
     "persistsAfterCombat": true,
     "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      },
       {
         "op": "jaugeSurete",
         "jauge": {

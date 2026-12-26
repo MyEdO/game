@@ -25,9 +25,10 @@ import type { CodexTarget } from '../engine/ruleRefs';
 import { quitterLAbriDeLEtape } from '../engine/exposure';
 import { fatigueDuJour } from './journeeEnSelle';
 import {
-  attelageDuTrajet, attelageLoue, betesAttelees, coqueDuVehicule, naitreLAttelageLoue, refusDeRouler, tractionDe, vehiculeDuGroupeEnRoute, vehiculeSurLaRoute, vehiculesDeRoute, vitesseEnRoute,
+  attelageDuTrajet, attelageLoue, betesAttelees, coqueDuVehicule, machineDeRoute, naitreLAttelageLoue, refusDeRouler, rythmesDeRoute, tractionDe, vehiculeDuGroupeEnRoute, vehiculeSurLaRoute, vehiculesDeRoute, vitesseEnRoute,
   type Traction, type VehiculePossede,
 } from './attelage';
+import { marcherALaMachine, prendreLesStations, rythmeDuTrajet } from './machineEnRoute';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
@@ -96,7 +97,7 @@ import {
   vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, epreuveDeLaBete, blessuresDeLaBete, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
 } from '../engine/vehicle';
 import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
-import { nourrisAuSite } from './milieuxDeLaCarte';
+import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects } from '../engine/travelTables';
 import {
   jouerFlowEntier,
@@ -290,6 +291,8 @@ export interface TravelPlan {
   /** Allure EDOC (règle `voyage-allures`) : en selle ou à l'attelage possédé = pas/trot/galop (EDOC 07 l.140-144) ; sur tout
    *  attelage, `'galop'` = allure forcée (EDOC 07 l.229). Absent = cadence de base. */
   allure?: Allure;
+  /** Le Mouvement que gagne la machine poussée du véhicule possédé (`rythmesDeRoute`) ; absent : sa marche. EW 16 l.37-39 */
+  rythme?: number;
   /** Parti sans payer ses péages (`DevisDeTrajet.contourne`) : le trajet va à travers champs. MyEdO/game#7624 */
   contourne?: true;
   km: number;
@@ -399,6 +402,15 @@ export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: V
 /** La route `route` prise à travers champs. */
 const aTraversChamps = (route: MapRoute): MapRoute => ({ ...route, horsPiste: true });
 
+/** La route `route` telle que le groupe la parcourt : à travers champs quand il `contourne` ses postes, et sans rien qui
+ *  ralentisse le véhicule `possede` là où tous ses milieux lui laissent passage (`propulsions.json › passageLibre`). EW 16 l.41 */
+function solDeLaRoute(map: WorldMap | null, route: MapRoute, contourne: boolean | undefined, possede: VehiculePossede | null | undefined, cat: Catalogue): MapRoute {
+  if (contourne) return aTraversChamps(route);
+  const libres = possede && machineDeRoute(possede.vehicleId, cat)?.passageLibre;
+  const milieux = route.horsPiste && libres ? milieuxAuSite(map, { route: route.id }, cat) : [];
+  return milieux.length && milieux.every((m) => libres?.some((l) => l === m)) ? { ...route, horsPiste: false } : route;
+}
+
 /** Vitesse terrestre (km/h) du groupe sur `route`, et de ce qui l'y tire (`traction`) : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Un trajet dont l'Étape a une durée (`joursParEtapeDe`) va
  *  à la vitesse qui couvre ses km dans la durée de ses Étapes `etapes` à `heures` de marche par jour ; une marche
@@ -505,9 +517,9 @@ function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu['pendin
 }
 
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
- *  rythme forcé en mer, cadence du trajet, traversée rapide. */
+ *  rythme forcé en mer ou à la machine (`propulsions.json › forcerLeRythme`), cadence du trajet, traversée rapide. */
 export interface OptionsDeDepart {
-  classeId?: IdDeClasseDePassage; hoursPerDay?: number; allure?: Allure; seaPace?: number; fast?: boolean;
+  classeId?: IdDeClasseDePassage; hoursPerDay?: number; allure?: Allure; rythme?: number; fast?: boolean;
   cadence?: import('./voyageCadence').VoyageCadence;
 }
 
@@ -595,7 +607,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const vol = groupe ? devisDeVol(s, route, mode) : null;
   const possede = (groupe && vehiculeSurLaRoute(s, route, mode, cat)) || null;
   const horloge = possede ? 'monture' : mode;
-  const mene = possede ? tractionDe(s, possede, cat) : { attelage: opts.allure === 'galop' ? attelageLoue(naitreLAttelageLoue(mode, cat), cat) : [] };
+  const mene = possede ? tractionDe(s, possede, cat, opts.rythme) : { attelage: opts.allure === 'galop' ? attelageLoue(naitreLAttelageLoue(mode, cat), cat) : [] };
   const allures = regle('voyage-allures', cat) ? availableAllures(mene.attelage.map((b) => b.profile)) : [];
   const hours = vol ? vol.heures : mode === 'pied'
     ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), maxHoursPerDay(map))
@@ -617,7 +629,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 10 l.30
   const contourne = aSec && !attele && dus.postes > 0;
   const kmh = vol ? vol.kmh : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, contourne ? aTraversChamps(route) : route, marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
+    : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = travelDayBudget(horloge, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
@@ -652,6 +664,8 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   if (parLesAirs) return refusDePrendreLAir(s, route, fromId, mode);
   const arrete = possede && refusDeRouler(s, possede, cat);
   if (arrete) return arrete;
+  const { rythme } = opts;
+  if (possede && rythme && !rythmesDeRoute(s, possede.vehicleId, cat).some((r) => r.bonusM === rythme)) return { motif: 'rythmeIntenable', vehicule: dataLabel(possessionLabel(possede, cat)), m: tractionDe(s, possede, cat, rythme).marche };
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
   if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
@@ -736,7 +750,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `seaVoyageFlow` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
-    const seaOpts = { pace: opts.seaPace, cadence: opts.cadence };
+    const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
     const billetEnMain = billetApresDepart(get().billetEnMain, routeId, mode);
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
     // rations et les altérations du marché de l'escale sont levés. MDG 15 l.252, l.254, l.255, l.261, l.262
@@ -822,12 +836,13 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
+    ...(devis.possede && opts.rythme ? { rythme: opts.rythme } : {}),
     ...(devis.contourne ? { contourne: true as const } : {}),
     ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', routeId, devis.etapes, garanti(devis.plan, routeId, 'plan du voyage').days)),
     ...(vehicle ? { vehicle } : {}),
     ...(attelage.length ? { attelage } : {}),
   };
-  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
+  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...(devis.possede ? { party: prendreLesStations(get(), devis.possede) } : {}), ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
     moyen: allure ? { mode, allure } : { mode },
@@ -856,7 +871,11 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   // au log, et la suite part d'une journée neuve ou de la halte (`runTravelDays`, #2533).
   const interrompu = plan.recap?.days[plan.recap.days.length - 1];
   const logClos = interrompu ? { log: [...(plan.log ?? []), interrompu] } : {};
+  const possede = vehiculeDuGroupeEnRoute(get());
+  const rendue = possede && coqueDuVehicule(possede, get().catalogue);
+  if (rendue) vehicle = { ...rendue, kind: 'heros' };
   set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null });
+  finirAPied(get, set);
   log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'reprise' })]);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
@@ -878,6 +897,18 @@ export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | unde
   recap.status = status;
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
+}
+
+/** La vitesse (km/h) du trajet en cours, telle que le groupe la tient aujourd'hui : l'Encombrement et les États du moment à pied,
+ *  l'allure et les Incidents de la veille en selle ou à l'attelage, l'état et le rythme de la machine. EDOC 07 l.280 ; EW 16 l.35-41 */
+export function vitesseDuTrajet(s: Jeu & CatalogueDeLaPartie): number {
+  const { catalogue: cat, worldMap, party, possessions } = s;
+  const plan = garanti(s.travelPlan, 'vitesseDuTrajet', 'trajet en cours');
+  const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
+  const possede = vehiculeDuGroupeEnRoute(s);
+  const mene = possede ? tractionDe(s, possede, cat, rythmeDuTrajet(s, cat)?.bonusM) : { attelage: attelageDuTrajet(s, cat) };
+  return vitesseSurLaRoute(worldMap, solDeLaRoute(worldMap, route, plan.contourne, possede, cat), party, possessions, plan.mode, vehiculeAuPas(plan, cat) ? (possede && plan.allure && 'pas') : plan.allure, cat, mene,
+    plan.etapes === undefined ? undefined : { nombre: plan.etapes, heures: plan.hoursPerDay });
 }
 
 /** Boucle jour par jour jusqu'à l'arrivée (ou l'interruption par une péripétie). */
@@ -914,11 +945,8 @@ function runTravelDays(get: Get, set: Set): void {
     }
     const mene = possede ? tractionDe(get(), possede) : { attelage: attelageDuTrajet(get()) };
 
-    // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
-    // Incidents de monte de la veille — recalculée chaque jour). EDOC 07 l.280
     const auPas = vehiculeAuPas(plan, get().catalogue);
-    const kmh = vitesseSurLaRoute(worldMap, plan.contourne ? aTraversChamps(route) : route, party, get().possessions, plan.mode, auPas ? (possede && plan.allure && 'pas') : plan.allure, get().catalogue, mene,
-      plan.etapes === undefined ? undefined : { nombre: plan.etapes, heures: plan.hoursPerDay });
+    const kmh = vitesseDuTrajet(get());
     const arret = (possede && refusDeRouler(get(), possede)) || (kmh <= 0 ? { motif: 'surcharge' as const } : null);
     if (arret) {
       set({ travelPlan: { ...plan, interrupted: true } });
@@ -964,15 +992,16 @@ function runTravelDays(get: Get, set: Set): void {
     const forcedDriver = forcedEligible ? forcedPaceDriver(get) : null;
     // Chaque Test de Conduite d'attelage au km est une ÉTAPE de la cascade `travelDay`, chaînée par insertions
     // successives jusqu'au premier échec ; sans siège humain au conducteur, le pilote du jour la joue.
-    // `finalizeForcedPace` avance le temps et `continueTravelDayAfterCascade` reporte la progression et l'état de l'attelage.
+    // `finirLaChaine` avance le temps et `continueTravelDayAfterCascade` reporte la progression et l'état de l'attelage.
+    // EW 16 l.35-39
     const premierKm = forcedDriver
       ? buildForcedPaceStep(get(), undefined, kmLeft, 0, 0, 0)
-      : undefined;
+      : marcherALaMachine(get, set, { kmLeft, km: 0, hours: 0 }).etape;
     if (premierKm) {
       const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], ...meteoQuiTient(plan) };
       recap?.days.push(recapDay);
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
-      // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finalizeForcedPace`).
+      // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finirLaChaine`).
       const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
       jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
@@ -1187,7 +1216,7 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
  * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : les Étapes EDOC que le jour ouvre ou clôt
  * (`etapesDuJour`, jusqu'à `kmFin`, les km parcourus au soir ; `undefined` quand la chaîne de Conduite d'attelage les
- * ouvrira, `finalizeForcedPace`) ; puis les péripéties d'auteur et les rencontres du jour (`rencontresDuJour`).
+ * ouvrira, `finirLaChaine`) ; puis les péripéties d'auteur et les rencontres du jour (`rencontresDuJour`).
  * LDB 51 l.208 ; CRB 076 l.183. Le build ne consomme pas d'aléa (les jets vivent dans les étapes / appliers). Renvoie `[]`
  * s'il n'y a AUCUN jet : l'appelant finalise alors directement.
  */
@@ -1377,7 +1406,7 @@ function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<La
 /** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
  *  portait. EDOC 07 l.266-286 */
 function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { verbe: 'cloreLePasDeCourse' }>): void {
-  const { applique, insert } = finalizeForcedPace(get, set, journee, []);
+  const { applique, insert } = finirLaChaine(get, set, journee, []);
   applique.forEach((l) => get().ecrireAuJournal(l));
   insert?.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
 }
@@ -1463,9 +1492,9 @@ function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet
   return etapesDeContagion(get, set, dus);
 }
 
-/** Clôt la chaîne de Conduite d'attelage du jour : les km acquis, puis les Étapes que le jour ouvre et clôt
+/** Clôt la chaîne de Conduite d'attelage ou de la machine du jour : les km acquis, puis les Étapes que le jour ouvre et clôt
  *  (`etapesDuJour`) et la contagion de la route. */
-function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
+export function finirLaChaine(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
   const plan = get().travelPlan;
   const land = plan?.land;
   const applique: Applique = lines;
@@ -1691,7 +1720,7 @@ export const TABLES = {
           const suivant = buildForcedPaceStep(get(), driver.actor, kmLeft, galloped + 1, km, hours);
           if (suivant) return { applique: [], insert: [suivant] };
         }
-        return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours }, []);
+        return finirLaChaine(get, set, { km: Math.min(km, kmLeft), hours }, []);
       }
       const stupefiant = step.result.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
       const conducteur = garanti(hero, step.actorId, 'conducteur');
@@ -1708,7 +1737,7 @@ export const TABLES = {
         meta: { km: finalKm, hours: finalHours },
       });
       if (probleme) return { applique: j, insert: [...betes, probleme] };
-      const fin = finalizeForcedPace(get, set, { km: finalKm, hours: finalHours }, j);
+      const fin = finirLaChaine(get, set, { km: finalKm, hours: finalHours }, j);
       return { ...fin, insert: [...betes, ...(fin.insert ?? [])] };
     },
     /** EDOC 07 l.229, l.253 */
@@ -1748,7 +1777,7 @@ export const TABLES = {
       if (!step.result) return;
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
-        ? finalizeForcedPace(get, set, journee, [])
+        ? finirLaChaine(get, set, journee, [])
         : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? [], hero);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

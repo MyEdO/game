@@ -68,6 +68,13 @@ export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
 /** `c` est-il un véhicule attelé, ou une monture, en marche ? SWC 05 l.49, l.101 ; EDOC 07 l.314, l.330 */
 export const seDeplace = (c: Pick<Combatant, 'conduite'> | undefined): boolean => !!c?.conduite?.allure;
 
+/** Ce que contient le véhicule `v`, en Points d'Encombrement : son chargement, sinon la somme de ceux de ses bords. EDOC 07 l.231-243 ;
+ *  EW 16 l.17 */
+export function chargementDuVehicule(v: Pick<VehicleData, 'chargement' | 'bords'> | undefined): number | undefined {
+  const bords = v?.bords?.flatMap((b) => b.chargement ?? []) ?? [];
+  return v?.chargement ?? (bords.length ? bords.reduce((n, enc) => n + enc, 0) : undefined);
+}
+
 /** Comment le véhicule `c` se défend en mêlée (`vehicles.json › defense`) ; `undefined` : il ne se défend pas. EW 19 l.116 */
 export const defenseDuVehicule = (c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): VehicleData['defense'] =>
   (isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat)?.defense : undefined);

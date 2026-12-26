@@ -29908,6 +29908,7 @@
         "id": "percutante"
       }
     ],
+    "traverse": true,
     "price": {
       "gold": 0,
       "silver": 8,
@@ -29942,6 +29943,7 @@
         "id": "devastatrice"
       }
     ],
+    "traverse": true,
     "price": {
       "gold": 0,
       "silver": 8,

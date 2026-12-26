@@ -19,11 +19,11 @@
  *
  * APPLIQUE chaque touche secondaire par la porte des Blessures (`crochetsDeBlessure`) et renvoie les lignes de journal.
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { JeuAvecCatalogue } from './combatFlow';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { Combatant, Weapon, HitLocation } from '../engine/types';
+import type { Combatant, EffectSource, ItemInstance, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estNavire, isVehicle } from '../engine/coque';
 import { degatsAuDR, enJet, rangeBandId, woundsFromHit } from '../engine/combat';
@@ -68,6 +68,8 @@ import type { Pt } from './monde/path';
 import { bordQuiSepare } from './monde/shipPostes';
 
 const SOUFFLE = 'souffleDeCoque';
+/** La règle optionnelle du boulet qui traverse. EW 19 l.58 */
+const TRAVERSEE = 'boulet-traverse-une-file';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [SOUFFLE, 'esquiveDuJet'] as const;
@@ -91,6 +93,8 @@ export interface TirEnAire {
   center?: Pt;
   /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 08 l.80 */
   ciblesPayees?: number;
+  /** La munition tirée. EW 19 l.58 */
+  munition?: ItemInstance;
 }
 
 /** Sa touche. */
@@ -155,10 +159,9 @@ type ToucheTransmise = Pick<AreaHit, 'attacker' | 'weapon' | 'jet' | 'location' 
  *  EER 014 l.85 */
 export type SouffleDeCoque = Omit<ToucheTransmise, 'attacker'> & Pick<AreaHit, 'damage'> & { attaquantId: string; qualite: string };
 
-/** Les combattants que le jet tiré de `depuis` à `vers` traverse, `aire` déjà prise. EW 19 l.66 */
-function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEnAire, aire: readonly Combatant[], cat: Catalogue): Combatant[] {
-  const depuis = hit.attacker.pos;
-  const vers = hit.center ?? hit.primaryTarget?.pos;
+/** Les combattants que le tir de `hit` traverse de `depuis` à `vers`, `aire` déjà prise. EW 19 l.58, l.66 */
+function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEnAire, aire: readonly Combatant[], cat: Catalogue,
+  { depuis = hit.attacker.pos, vers = hit.center ?? hit.primaryTarget?.pos }: { depuis?: Pt; vers?: Pt } = {}): Combatant[] {
   if (!depuis || !vers) return [];
   const mpt = sceneMetresPerTile(scene);
   const demiCase = scene.deplacement === 'libre' ? porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene)) : 0.5;
@@ -186,7 +189,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
       },
     }));
   }
-  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), qualite);
+  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), parLaQualite(qualite));
   return reactions.flatMap(({ cible, reaction }) => {
     if (!reaction) return attaque.success ? toucher(cible, attaque.sl) : [];
     if (tenues.some((c) => c.cible === cible)) return [];
@@ -197,17 +200,60 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   });
 }
 
-/** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de la qualité `qualite` qui la prend, et les effets de
+/** Les Blessures que `damage` Dégâts de la touche ôtent à `victim`, au moins `minimum`. LDB 13 l.159 */
+const blessuresDeLaTouche = ({ attacker, weapon, location, jet }: ToucheTransmise, victim: Combatant, damage: number, minimum: 0 | 1, cat: Catalogue): number =>
+  woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), minimum, attacker, cat);
+
+/** Ceux qu'atteindrait le boulet de `tir` derrière sa cible, dans l'axe du tir et à portée, du plus proche au plus loin. EW 19 l.58 */
+function fileDuBoulet(get: Get<JeuAvecCatalogue>, { attacker, primaryTarget: cible, weapon, munition, ...tir }: TirEnAire): Combatant[] {
+  const s = get();
+  const { scene, battle, campaignNarratif } = s;
+  const cat = catalogueDu(s);
+  const depuis = attacker.pos, touche = cible?.pos;
+  if (!regle(TRAVERSEE, cat) || !entreeDe('trappings', munition?.trappingId, cat)?.traverse || !scene || !battle || !depuis || !touche) return [];
+  const portee = porteeDeTir(objetDuNarratif(campaignNarratif, cat), attacker, weapon, cat);
+  const parcouru = Math.hypot(touche.x - depuis.x, touche.y - depuis.y);
+  if (portee === null || !parcouru) return [];
+  const bout = Math.max(1, porteeEnCases(portee, echelleDe(scene)) / parcouru);
+  const vers = { ...touche, x: depuis.x + (touche.x - depuis.x) * bout, y: depuis.y + (touche.y - depuis.y) * bout };
+  const voit = makeLosMemo(scene, voileDuLieu(s, attacker), cat).clear, oeil = pointDeVueDe(attacker, depuis);
+  const distance = (c: Combatant) => Math.hypot(c.pos!.x - depuis.x, c.pos!.y - depuis.y);
+  return surLeTrajet(scene, battle.combatants, { ...tir, attacker, primaryTarget: cible, weapon }, [], cat, { depuis: touche, vers })
+    .filter((c) => distance(c) > parcouru && !bordQuiSepare(battle.combatants, undefined, c, cat) && cibleDegagee(scene, oeil, c, voit, cat))
+    .sort((a, b) => distance(a) - distance(b));
+}
+
+/** Le boulet de `hit` traverse sa file (`fileDuBoulet`) : chacun prend les Dégâts que le précédent n'a pas encaissés, sauf ceux
+ *  qu'a déjà pris `aire`, qui les encaissent aussi. EW 19 l.58 */
+function traverserLaFile(get: Get, set: SetFn, hit: AreaHit, aire: readonly Combatant[]): EntreeDuJournal[] {
+  const { primaryTarget: cible } = hit;
+  const { catalogue: cat } = get();
+  const file = fileDuBoulet(get, hit);
+  if (!cible || !file.length) return [];
+  const lines: EntreeDuJournal[] = [];
+  let reste = blessuresDeLaTouche(hit, cible, hit.damage, 0, cat);
+  for (const c of file) {
+    if (reste <= 0) break;
+    const suite = blessuresDeLaTouche(hit, c, reste, 0, cat);
+    if (!aire.includes(c)) lines.push(...hitSecondary(get, set, hit, c, reste, { kind: 'regleOptionnelle', id: TRAVERSEE }), ...jouerLAgression(get, set, hit.passe, hit.attacker, c));
+    reste = suite;
+  }
+  return lines;
+}
+
+const parLaQualite = (id: string): EffectSource => ({ kind: 'qualite', id });
+
+/** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de `entite` qui la prend, et les effets de
  *  touche de l'arme, dus à 0 Blessure compris (ADE II 08 l.243) ; rend leurs faits. LDB 62 l.254 ; AA 08 l.93 */
 function hitSecondary(
-  get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, qualite: string,
+  get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, entite: EffectSource,
 ): EntreeDuJournal[] {
   const { attacker, weapon, location, jet, margin } = hit;
   const cat = get().catalogue;
-  const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
+  const blessures = blessuresDeLaTouche(hit, victim, damage, 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
   const lines: EntreeDuJournal[] = [];
   crochetsDeBlessure(get, set).onPerteHorsCoup(victim, {
-    blessures, lieu: location, auteur: attacker.id, mitigation: null, source: { entite: { kind: 'qualite', id: qualite } },
+    blessures, lieu: location, auteur: attacker.id, mitigation: null, source: { entite },
     touche: { arme: weapon, degats: damage, jet, onHit: { margin } },
   }, lines);
   return lines;
@@ -240,7 +286,7 @@ function souffler(
     stake: combatStakeRef('souffle-a-bord', undefined, catalogue),
     meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite, ...(margin === undefined ? {} : { margin }) } },
   }));
-  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, qualite));
+  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, parLaQualite(qualite)));
 }
 
 /** Le Tir de zone de l'arme du tir : son Indice, sa bande de portée, et ceux qu'il prend, la cible primaire à part : aucun à
@@ -278,7 +324,7 @@ function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor
 
 /** Ceux que les effets d'aire du tir `tir` prendraient, la cible primaire à part, chacun une fois. */
 export const victimesDeLAire = (get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): Combatant[] =>
-  [...new Set([aireDuTirDeZone(get, tir, targetsFor), aireDeLExplosion(get, tir, targetsFor)].flatMap((aire) => (aire ? [...aire.victimes, ...('trajet' in aire ? aire.trajet : [])] : [])))];
+  [...new Set([...[aireDuTirDeZone(get, tir, targetsFor), aireDeLExplosion(get, tir, targetsFor)].flatMap((aire) => (aire ? [...aire.victimes, ...('trajet' in aire ? aire.trajet : [])] : [])), ...fileDuBoulet(get, tir)])];
 
 /**
  * Résout TOUS les effets d'aire d'une touche (Tir de zone ET Explosion cumulables), mutant les cibles et
@@ -298,7 +344,7 @@ export function resolveWeaponArea(
   const tz = aireDuTirDeZone(get, hit, targetsFor);
   if (tz) {
     const dmg = tz.bande === 'extreme' && !target ? hit.damage - tz.indice : hit.damage;
-    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
+    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, parLaQualite(tz.id)));
     lines.push(...agresser(tz.victimes));
   }
 
@@ -309,9 +355,10 @@ export function resolveWeaponArea(
     const pris = [...expl.victimes, ...expl.trajet];
     lines.push(...prendreDansLeJet(get, set, hit, pris, hit.attaque, expl.id), ...agresser(pris));
   } else if (expl) {
-    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
+    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, parLaQualite(expl.id)));
     lines.push(...agresser(expl.victimes));
   }
+  lines.push(...traverserLaFile(get, set, hit, expl?.victimes ?? []));
   return { lines };
 }
 
@@ -331,7 +378,7 @@ export const TABLES = {
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
         const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
         journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, ...(touche.margin != null ? { margin: touche.margin } : {}) },
-          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), touche.qualite));
+          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), parLaQualite(touche.qualite)));
       }
       set(touchActors(get()));
       return { applique: journal };
@@ -343,7 +390,7 @@ export const TABLES = {
       if (!attacker) return { applique: [entreeDeConsequencePerdue({ libelle: t('step.souffleDeCoque') }, 'cible')] };
       const applique = (step.participants ?? []).flatMap(({ id, result }) => {
         const victim = result?.success ? undefined : actorIn(get(), id);
-        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, qualite) : [];
+        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, parLaQualite(qualite)) : [];
       });
       set(touchActors(get()));
       return { applique };

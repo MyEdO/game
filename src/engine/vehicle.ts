@@ -36,7 +36,7 @@ export function vehicleCombatant(
     refId: v.id,
     bodyShape: v.hull.bodyShape,
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
-    traits: v.hull.traits,
+    traits: structuredClone(v.hull.traits),
     footprint: v.hull.footprint,
     size: v.hull.size, // DPG 28 l.23 ; EW 19 l.118 ; EDOC 07 l.332
   }, cat);

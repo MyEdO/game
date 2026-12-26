@@ -110,6 +110,7 @@ import type * as incendieDeCoque from './incendieDeCoque';
 import type * as reparationEnRoute from './reparationEnRoute';
 import type * as infraction from './infraction';
 import type * as integrite from './integrite';
+import type * as machineEnRoute from './machineEnRoute';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
@@ -223,6 +224,7 @@ export type GenreDEtape =
   | (typeof ecrasement.GENRES_D_ETAPE)[number]
   | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
   | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
+  | (typeof machineEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]

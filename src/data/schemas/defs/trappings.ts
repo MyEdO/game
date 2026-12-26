@@ -231,6 +231,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   gatedByRule?: { id: string };
   atoutsPayants?: readonly string[];
   qualitesHorsArme?: readonly unknown[];
+  traverse?: true;
   avantagesDuModele?: { usure?: { table: { id: string } } };
   specsSource?: string;
   remplace?: readonly string[];
@@ -263,7 +264,7 @@ export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix
 }
 
 function affinerLesQualites(
-  { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
+  { id, categorie, atoutsPayants, qualitesHorsArme, traverse }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
   ctx: z.RefinementCtx,
   chemin: (string | number)[] = [],
@@ -276,6 +277,7 @@ function affinerLesQualites(
   if (categorie !== 'ammunition' && (atoutsPayants || qualitesHorsArme)) {
     ctx.addIssue({ code: 'custom', path: [...chemin, atoutsPayants ? 'atoutsPayants' : 'qualitesHorsArme'], message: `${id} : seule une munition porte des Atouts payants ou des Qualités hors de ses armes` });
   }
+  if (categorie !== 'ammunition' && traverse) ctx.addIssue({ code: 'custom', path: [...chemin, 'traverse'], message: `${id} : seule une munition traverse une file` });
   atoutsPayants?.forEach((payant, i) => {
     if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
   });
@@ -297,6 +299,8 @@ const doc = document(
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 08 l.99 */
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),
+    /** EW 19 l.58 */
+    traverse: z.literal(true).optional(),
     packSize: z.number().optional(),
     /** CATÉGORIE de catalogue — vocabulaire FERMÉ de `trappingCategorieSchema`, obligatoire sur toute
      *  entrée. ≠ `Weapon.type` du moteur (`src/engine/types.ts`, `'melee' | 'distance'`, persisté) et
@@ -437,6 +441,7 @@ const doc = document(
     atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
+    traverse: { label: 'Traverse une file', hint: 'Sous la règle optionnelle « Un boulet traverse une file », la munition frappe qui se tient derrière sa cible' },
     packSize: { label: 'Taille du lot', hint: 'Nombre d’unités vendues ensemble (munitions groupées)' },
     categorie: {
       label: 'Catégorie',

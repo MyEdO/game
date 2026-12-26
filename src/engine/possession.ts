@@ -6,6 +6,7 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { chargementDuVehicule } from './coque';
 import { contenanceDuNavire } from './navalTraits';
 import type {
   Characteristics,
@@ -13,6 +14,7 @@ import type {
   ItemInstance,
   NavalTraitRef,
   QualityInstance,
+  ShipPoste,
 } from './types';
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
@@ -61,6 +63,9 @@ interface PossessionCommon {
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
 }
 
+/** L'état d'une pièce montée que garde le registre entre deux combats. MyEdO/game#7464 ; EW 17 l.32 */
+export type PieceGardee = Pick<ShipPoste, 'item' | 'ammo' | 'ammoUid' | 'horsService'>;
+
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
 export type Possession = PossessionCommon &
   (
@@ -93,6 +98,9 @@ export type Possession = PossessionCommon &
         vehicleId: string; // vehicles.json (catalogue UNIFIÉ post T0-a)
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         wounds?: { current: number; max: number };
+        conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
+        pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | {
         // T2 (#267/#250)
@@ -138,7 +146,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
+      return chargementDuVehicule(entreeDe('vehicles', p.vehicleId, cat));
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':
@@ -298,7 +306,7 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
 }
 
 /** Les exemplaires de la possession `p` : ce qu'elle porte, et la pièce qu'est un engin. PUR. MyEdO/game#7464 */
-export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.items);
+export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
 
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
 export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {

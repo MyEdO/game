@@ -125,6 +125,7 @@ import { postesDeLaCoque } from '../engine/vehicle';
 import { localisationDeLaCoque, tableDeLaCoque } from '../engine/shipBuild';
 import {
   estLeNavireDeCampagne,
+  garderLaCoque,
   rendreLesPieces,
 } from './monde/coqueDeCampagne';
 import {
@@ -4816,9 +4817,10 @@ export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant,
   const { battle } = s;
   const cat = catalogueDu(s);
   if (!battle || arme.type !== 'distance') return [cible];
+  const munition = loadedAmmo(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat);
   const aire = (primaire: Combatant | undefined): Combatant[] => victimesDeLAire(get, {
     attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat), center,
-    ...(primaire === cible && emplacement ? { emplacement: emplacement.id } : {}),
+    ...(primaire === cible && emplacement ? { emplacement: emplacement.id } : {}), ...(munition ? { munition } : {}),
   }, battleAreaTargets(get));
   const directs = dansLeTas ? [cible, ...crowdEligible(s.scene, battle, attaquant, cible, cat)] : [cible];
   const atteints = center ? aire(undefined) : directs.flatMap((c) => [c, ...aire(c)]);
@@ -5612,7 +5614,7 @@ const echangeDevie = ({ echangeVise, incidents }: Pick<AttackResult, 'echangeVis
 
 /** Fait encaisser à ceux que l'aire du tir `res` prend (`resolveWeaponArea`) ce qu'elle leur fait, sa cible `target` tombée ou non.
  *  Un projectile détruit n'a pas d'aire (LDB 47 l.24). LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93 ; EW 19 l.66 ; ADE I 08 l.80 */
-function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, ciblesPayees?: number): EntreeDuJournal[] {
+function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, { ciblesPayees, firedAmmo }: DepenseDuTir = {}): EntreeDuJournal[] {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || weapon.type !== 'distance' || !attacker.pos || !target.pos || res.sansPrise === 'bouclier-anti-fleches') return [];
   const devieDe = echangeDevie(res);
@@ -5621,7 +5623,7 @@ function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attacker: Co
   if (!jet && !(res.hit && res.damage != null)) return [];
   return resolveWeaponArea(get, set, {
     passe, attacker, primaryTarget: target, weapon, damage: res.damage ?? 0, ...(jet ? { attaque: jet } : {}), jet: jetPourToucherDe(res), location: res.location ?? 'corps', ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), distanceTiles: distanceDeCombat(scene, attacker, target, cat), margin: res.netSL,
-    ...(ciblesPayees !== undefined ? { ciblesPayees } : {}),
+    ...(ciblesPayees !== undefined ? { ciblesPayees } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}),
   }, battleAreaTargets(get)).lines;
 }
 
@@ -5697,7 +5699,7 @@ function appliquerLaTouche(
     const log = [
       ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
       ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
-      ...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }), 'tir', attacker.id, target.id),
+      ...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, suite.depense), 'tir', attacker.id, target.id),
       ...evLines(jouerLAgression(get, set, passe, attacker, target), 'etat', attacker.id),
     ];
     journaliserLeCoup(get, set, b, log, true);
@@ -5859,7 +5861,7 @@ function appliquerLaTouche(
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
-  log.push(...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, ciblesPayees), 'tir', attacker.id, target.id));
+  log.push(...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, { ciblesPayees, firedAmmo }), 'tir', attacker.id, target.id));
   // Interruption de Focalisation (LDB 46 l.144) : Dégâts subis pendant qu'on focalise
   // → Test de la fiche `interruption-de-focalisation`.
   if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target);
@@ -7880,7 +7882,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   if (isOutOfAction(cible, cat)) {
     // LDB 47 l.24
     const { sansPrise } = toucheAuJet(get(), { attacker: tireur, target: cible, weapon, attaque: 'distance', res, differe: false }).res;
-    journaliser(get, set, encaisserLAire(get, set, bordee.passe, tireur, cible, weapon, { ...res, ...(sansPrise ? { sansPrise } : {}) }, tir.depense?.ciblesPayees), 'tir', { actorId: tireur.id, targetId: cible.id });
+    journaliser(get, set, encaisserLAire(get, set, bordee.passe, tireur, cible, weapon, { ...res, ...(sansPrise ? { sansPrise } : {}) }, tir.depense), 'tir', { actorId: tireur.id, targetId: cible.id });
     checkBattleOver(get, set);
     return jouerLesTirsDeBordee(get, set, { ...bordee, tirs });
   }
@@ -13431,6 +13433,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
         return { ...p, ...(piece ? { exemplaire: piece } : {}), ...(c.dead || piece?.destroyed ? { destroyed: true } : {}) };
       }
       if (c.dead) { changed = true; return { ...p, destroyed: true }; }
+      if (p.nature === 'vehicule') { changed = true; return garderLaCoque(p, c, cat); }
       if ('wounds' in p && p.wounds) {
         const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
         if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }

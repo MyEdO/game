@@ -161,6 +161,7 @@
 | Lance-vapeur | 50 CO | 10 | Exotique | 20 | +6 | *Dangerous, Blast 5* |
 | Triple canon feu d’enfer | 500 CO | 75 | Exotique | 130 | +9 | *Blackpowder, Dangerous, Reload 4, Salvo 3* |
 
+- **Boulet** : il peut toucher plusieurs cibles alignées, au jugement du MJ (l.58) ; règle optionnelle « Un boulet traverse une file ».
 - **Lance-vapeur** : une cible à 20 yards au plus ; tous les Personnages à 5 yards d’elle, ou entre elle et le tank, sont frappés. Un seul jet de Projectiles (Ingénierie), opposé à l’Esquive de chacun ; qui n’esquive pas subit +6 et le DR, moins son Bonus d’Endurance, sans ses PA ; le tireur ne gagne ni ne perd d’Avantage (l.66).
 - ***Crewed*** : l’équipe possède la Compétence ; sous l’effectif, recharge doublée, puis *Imprecise*, puis *Dangerous* (l.68-89).
 - ***Salvo*** : autant de tirs que l’indice, −10 cumulé par tir de plus au même Tour ; elle n’a besoin de Recharge qu’à 0 (l.93, l.104, l.110). Son indice de Recharge atteint ne rend qu’un tir (l.34).

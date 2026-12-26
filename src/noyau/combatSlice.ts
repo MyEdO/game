@@ -57,7 +57,16 @@ import {
   continueAirDayAfterHealth,
   prendreLeMouvementDuPilote,
 } from './airVoyageFlow';
-import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type LigneDeDR, type RangRapide, type ShipPoste } from '../engine/types';
+import {
+  Combatant,
+  CHAR_LABELS,
+  DIFFICULTE_PAR_DEFAUT,
+  sommeDesModificateursDR,
+  type FireArc,
+  type LigneDeDR,
+  type RangRapide,
+  type ShipPoste,
+} from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -481,6 +490,7 @@ import type { TestDe } from '../engine/ruleRefs';
 import { monterSur, sauterEnSelle } from './combat/desarconnement';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { postesDeLaCoque } from '../engine/vehicle';
+import { vehiculeEnRencontre } from './attelage';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from './monde/coqueDeCampagne';
 import { chargeDuNavireDeCampagne } from './carriers';
 import { sceneZonesToBattle } from './monde/zones';
@@ -2672,6 +2682,9 @@ export function createCombatSlice(get: Get, set: Set) {
         const affut = ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), sourceSansDe, resolveTrapping, cat);
         return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), kind, pos };
       });
+      // Le véhicule du trajet entre sous l'uid de sa possession, que `finalizeBattle` rend au registre. EW 17 ; #7491
+      const vehiculeDuTrajet = camps ? undefined : vehiculeEnRencontre(get(), heroes, cat);
+      if (vehiculeDuTrajet) machines.push(vehiculeDuTrajet);
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -2753,7 +2766,7 @@ export function createCombatSlice(get: Get, set: Set) {
         })
         .filter((c): c is Combatant => !!c);
       // `heroesAlive` ne compte pas les bêtes possédées (`possessionEnJeu`, `checkBattleOver`).
-      const aLaPiece = new Set(batteries.flatMap(({ mise }) => mise.servants));
+      const aLaPiece = new Set([...batteries.flatMap(({ mise }) => mise.servants), ...(vehiculeDuTrajet?.crewIds ?? [])]);
       const { montures, compagnons } = betesDesHeros(get(), presents, { combatants: [...heroes, ...adverses, ...machines, ...enemies, ...structures], zones }, sortieALEntree, aLaPiece);
       // Les bêtes du groupe à l'attelage de son navire, à l'eau devant sa proue ; sans place, comme sur la scène du pont,
       // elles n'entrent pas en rencontre. TOS 24 l.9-19

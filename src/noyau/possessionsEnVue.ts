@@ -1,10 +1,9 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
 import { contenanceDuNavire } from '../engine/navalTraits';
-import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { palierAtteint } from '../engine/encumbrance';
-import { availableAllures } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
@@ -14,7 +13,7 @@ import { humanizeFormula } from './codex/humanize';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
-import { refusDeRouler, tractionDe, vehiculesDeRoute, vitesseEnRoute } from './attelage';
+import { conduitesDeRoute, refusDeRouler, tractionDe, vehiculesDeRoute } from './attelage';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -98,14 +97,13 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const ouvert = (x: Possession) => ({
     ...apercu(x.uid), modele: possessionLabel({ ...x, label: undefined }, cat), charge: possessionLoadEnc(x, s.possessions, cat), capacite: possessionCapacity(x, cat),
   });
-  /** Le véhicule `x` avec le groupe : pourquoi il ne roule pas (`refusDeRouler`), sa vitesse à chaque allure, et chaque bête
+  /** Le véhicule `x` avec le groupe : pourquoi il ne roule pas (`refusDeRouler`), ses façons de mener (`conduitesDeRoute`), et chaque bête
    *  attelée, sa charge, son palier et le geste qui la dételle. #6875 */
   const enRoute = (x: Possession & { nature: 'vehicule' }) => {
     const traction = tractionDe(s, x, cat);
-    const allures = regle('voyage-allures', cat) ? availableAllures(traction.attelage.map((b) => b.profile)) : [];
     return {
       refus: refusDeRouler(s, x, cat),
-      vitesses: allures.length ? allures.map((allure) => ({ allure, kmh: vitesseEnRoute(traction, allure, cat) })) : [{ kmh: traction.marche }],
+      vitesses: conduitesDeRoute(s, x, cat),
       betes: traction.attelage.flatMap(({ bete, charge }) => s.possessions.filter((y) => y.uid === bete.id).map((y) => ({
         nom: nomDe(bete), ...ouvert(y), charge: charge?.enc ?? 0, capacite: charge?.cap, palier: palierAtteint(bete, cat, charge),
         geste: { verbe: 'detelerLaBete', args: [y.uid] } satisfies GesteDuNoyau, refus: refusGestePossession(s, y.uid, { kind: 'deteler' }),
