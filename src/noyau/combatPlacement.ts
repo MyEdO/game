@@ -8,7 +8,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
-import { openWaterExposure, ouvrirChute } from './combatEffects';
+import { entreesDeLEmission, openWaterExposure, ouvrirChute } from './combatEffects';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
@@ -28,7 +28,6 @@ import {
 } from './monde/footprint';
 import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { emitCombatEvent } from './combatEvents';
-import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
@@ -267,13 +266,14 @@ function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
-/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et son couple viennent de se déplacer d'eux-mêmes. Rend si l'un de leurs effets a
- *  joué : le déplacement ne s'annule plus. LDB 48 l.647 */
+/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et ceux qu'il mène (`enMarche`) viennent de se déplacer d'eux-mêmes, ou d'arriver
+ *  hors combat en une scène, en un lieu ou sur une route. Rend si l'un de leurs effets a joué : le déplacement ne s'annule plus.
+ *  LDB 48 l.647 ; VDM 06 l.518 ; ISS 11 l.61 */
 export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): boolean {
-  const { battle } = get();
-  if (!battle) return false;
-  const lignes: EntreeDuJournal[] = [];
-  const joues = emitCombatEvent('onDeplacement', { get, set, battle, self: mobile, audience: corpsDuCouple(battle, mobile), sink: (entree) => lignes.push(entree) });
+  let joues = 0;
+  const lignes = entreesDeLEmission(get, set, (sink) => {
+    joues = emitCombatEvent('onDeplacement', { get, set, battle: get().battle, self: mobile, audience: enMarche(get(), mobile), sink });
+  });
   journaliser(get, set, lignes, 'etat', { actorId: mobile.id });
   return joues > 0;
 }

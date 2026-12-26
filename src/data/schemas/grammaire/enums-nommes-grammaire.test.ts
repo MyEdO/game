@@ -55,7 +55,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
-    woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
+    woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
     armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
     corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
   }],
@@ -89,6 +89,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
     onMiscast: 'Sur une Imparfaite', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
+    onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',

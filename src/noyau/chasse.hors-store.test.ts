@@ -21,11 +21,13 @@ import { setCadence } from '../engine/cadence';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fluxDerive, tirerUn } from '../engine/dice';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
+import { applyOps } from '../engine/ops';
 import { fromBrass, toBrass } from '../engine/money';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
@@ -441,6 +443,41 @@ describe('le recherché caché', () => {
     expect(recit()).not.toContain('Se cache à');
     jouerLeTour(banc);
     expect(issues()).toEqual(['piste', 'debusque', 'pris']);
+  });
+
+  // VDM 06 l.518
+  it('qui ne laisse aucune trace ne se piste pas, tant que l’effet dure', () => {
+    const { banc, larrons, issues } = traqueCachee();
+    const porter = (effectId?: 'sans-trace') => banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, activeEffects: effectId ? [{ label: fixtureText('Sort'), bonus: 0, duration: { scale: 'permanent' }, effectId }] : [] })));
+    porter('sans-trace');
+    poserLesDes({ ragot: [1, 1] });
+    jouerLeTour(banc);
+    expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['sansTrace'], true]);
+    porter();
+    jouerLeTour(banc);
+    expect(issues()).toEqual(['sansTrace', 'piste']);
+  });
+
+  // ISS 11 l.61 ; MDG 11 l.177
+  it('la piste d’un blessé se suit au contexte qui l’aide, et finit le Sort de qui débusque sa proie', () => {
+    const debusquer = (blessures: number, de: number) => {
+      const { banc, limiers, issues } = traqueCachee();
+      const sort = (id: string, op: GameOp) => banc.setState((s) => ecrireActeur(s, 'l1', (h) => {
+        const l1 = { ...structuredClone(h), skills: [{ id: 'pistage', characteristic: 'initiative' as const, advances: 10 }] };
+        applyOps(l1, [op], { idNeuf: idsDeTest, auteurId: 'l1', caster: l1, sourceSpellId: id, sourceSpell: { spellId: id, casterId: 'l1', label: id }, catalogue: CATALOGUE } as never);
+        return l1;
+      }));
+      sort('flair', { op: 'testMod', amount: 40, skills: [{ id: 'pistage' }], contexte: 'pisteDeBlesse' } as GameOp);
+      sort('piste', { op: 'effetsDeclenches', effects: [{ trigger: 'onProieTrouvee', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'leverLEffetDurable', sort: { id: 'piste' } }] } } }] } as unknown as GameOp);
+      banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.max - blessures } })));
+      poserLesDes({ ragot: [1] });
+      jouerLeTour(banc);
+      placer(banc, limiers, A);
+      poserLesDes({ pistage: [de], perception: [99] });
+      jouerLeTour(banc);
+      return [issues(), (heros(banc, 'l1').activeEffects ?? []).some((e) => e.effects)];
+    };
+    expect([debusquer(0, 1), debusquer(0, 60), debusquer(1, 60)]).toEqual([[['piste', 'debusque'], false], [['piste'], true], [['piste', 'debusque'], false]]);
   });
 
   it('se garde caché à la sauvegarde, avec sa piste', () => {

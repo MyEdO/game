@@ -1066,9 +1066,9 @@ export interface ActiveEffect {
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
   /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ; `tables` : elle vaut
-   *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ;
+   *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ; `restantes` : celles de sa réserve, DSLF 079 l.69 ;
    *  `jouee` : elle l'est à ce Round, jusqu'à sa frontière (`tickDurations`). PDTC 35 l.13 ; EDOC 13 l.481 */
-  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables'> & { jouee?: true };
+  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables' | 'enVoyage'> & { jouee?: true; restantes?: number };
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -2561,7 +2561,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite'
-  | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'magieLocalisee' | 'pisteDeBlesse' | 'veracite'
+  | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'magieLocalisee' | 'pisteDeBlesse' | 'veracite'
   | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique

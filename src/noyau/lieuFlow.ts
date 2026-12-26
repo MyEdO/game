@@ -29,6 +29,8 @@ import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { controlerALEntree } from './controleDeCargaison';
+import { emettreLeDeplacement } from './combatPlacement';
+import { meneurDuMonde } from './monde/combatants';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
@@ -104,6 +106,8 @@ import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandat
  *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  const meneur = meneurDuMonde(get());
+  if (meneur) emettreLeDeplacement(get, set, meneur);
   controlerALEntree(get, set);
 }
 

@@ -3278,6 +3278,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'freeReroll': {
+        const restantes = o.nombre === undefined ? undefined : formuleDuCtx(o.nombre, sujets, ctx);
+        if (restantes !== undefined && restantes <= 0) break;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -3288,10 +3290,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
           ...(o.psychologies ? { psychologiesDeRelance: [...o.psychologies] } : {}),
           ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
-          ...(o.attaque || o.cadence || o.cout ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout } } : {}),
+          ...(o.attaque || o.cadence || o.cout || o.enVoyage || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes } } : {}),
         });
-        const { trompeuse: _, ...montree } = o;
-        appliquer(montree, duree);
+        const { trompeuse: _t, nombre: _n, ...montree } = o;
+        appliquer(restantes === undefined ? montree : { ...montree, nombre: restantes }, duree);
         break;
       }
       case 'critTwice': {
@@ -4084,13 +4086,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'detourneDeLAuteur':
       case 'incomingAttackMod':
       case 'incomingTestMod': {
-        const duree = durationFromCtx(ctx);
+        const rejoint = o.op === 'tourImpose' && o.geste === 'rejoindre' ? o : undefined;
+        const duree = dureeDeclaree(rejoint ?? {}, ctx, sujets, durationFromCtx(ctx));
+        const pose = rejoint ? sansDuree(rejoint) : (o as Exclude<typeof o, NonNullable<typeof rejoint>>);
         const ordre = o.op === 'tourImpose' && o.geste === 'attaquer' && o.parmi === 'designee';
         target.activeEffects = (target.activeEffects ?? []).filter((e) => !ordre || e.cibleDesignee === undefined);
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o], ...(ordre ? { cibleDesignee: garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
           ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op') } } : {}) });
         if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
-        appliquer(o, duree);
+        appliquer(pose, duree);
         break;
       }
       case 'competenceALaPlace': {

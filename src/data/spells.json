@@ -17717,31 +17717,37 @@
                       "trigger": "onDeplacement",
                       "on": "soi",
                       "flow": {
-                        "kind": "test",
-                        "test": {
-                          "skill": {
-                            "id": "perception"
+                        "kind": "si",
+                        "condition": {
+                          "kind": "roundDeCombat"
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "perception"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "magie"
                           },
-                          "difficulty": "intermediaire",
-                          "menace": "magie"
-                        },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "a-terre"
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "a-terre"
+                                  }
                                 }
-                              }
-                            ]
+                              ]
+                            }
                           }
                         }
                       }
@@ -34541,7 +34547,7 @@
       "book": "livre-de-base",
       "page": 228
     },
-    "maison": "La recommandation révisable sur les formes admises pour cet enchantement est consignée au ticket #3077. Valeur maison : les criminels « déterminés par le MJ » sont les membres du Groupe Criminel, et l'État Inconscient dure exactement (Bonus de Sociabilité) Rounds, le minimum que le texte fixe (LDB 43 l.281), #5332.",
+    "maison": "La recommandation révisable sur les formes admises pour cet enchantement est consignée au ticket #3077. Valeur maison : les criminels « déterminés par le MJ » sont les membres du Groupe Criminel et quiconque répond d’un délit ou en a été condamné, et l'État Inconscient dure exactement (Bonus de Sociabilité) Rounds, le minimum que le texte fixe (LDB 43 l.281), #5332.",
     "family": "invocation",
     "variants": [
       {
@@ -36220,6 +36226,10 @@
                 }
               },
               {
+                "op": "castPenalty",
+                "blocked": true
+              },
+              {
                 "op": "effetsDeclenches",
                 "effects": [
                   {
@@ -37548,7 +37558,16 @@
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 20
+      "meters": 20,
+      "affects": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "altitude"
+        },
+        "op": "==",
+        "value": 0
+      }
     },
     "duration": {
       "kind": "instant"
@@ -43225,11 +43244,94 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "La Voie de Paranoth : Le Sort prend fin si votre groupe traverse un autre chemin ou blesse un arbre vivant."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onDeplacement",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "milieu",
+                            "est": [
+                              "route"
+                            ]
+                          },
+                          {
+                            "kind": "terrain",
+                            "who": "target",
+                            "est": [
+                              "route",
+                              "pave",
+                              "pave-de-ville"
+                            ]
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "la-voie-de-paranoth"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "group",
+                            "ref": {
+                              "id": "vegetal"
+                            }
+                          },
+                          {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "la-voie-de-paranoth"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -43247,11 +43349,11 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "caster",
+                "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "La Voie de Paranoth : votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
+                    "op": "effetDurable",
+                    "effet": "sans-trace"
                   }
                 ]
               }
@@ -55625,31 +55727,37 @@
                       "trigger": "onDeplacement",
                       "on": "soi",
                       "flow": {
-                        "kind": "test",
-                        "test": {
-                          "skill": {
-                            "id": "perception"
+                        "kind": "si",
+                        "condition": {
+                          "kind": "roundDeCombat"
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "perception"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "magie"
                           },
-                          "difficulty": "intermediaire",
-                          "menace": "magie"
-                        },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "a-terre"
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "a-terre"
+                                  }
                                 }
-                              }
-                            ]
+                              ]
+                            }
                           }
                         }
                       }
@@ -62400,11 +62508,34 @@
                       ]
                     }
                   }
+                },
+                "quiLaVoit": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "tourImpose",
+                          "geste": "rejoindre",
+                          "qui": "point",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "tous les ennemis qui la voient doivent réussir un Test de **Force Mentale Intermédiaire (+0)** à chaque nouveau Round, sans quoi ils sont forcés de se diriger vers elle le plus vite possible."
               }
             ]
           }
@@ -67428,8 +67559,76 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Il prend fin lorsque vous trouvez votre proie, ou lorsque sa piste croise une route artificielle ou entre dans un milieu urbain ou tout autre environnement artificiel."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onProieTrouvee",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "passe-de-la-piste"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onDeplacement",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "environnement",
+                            "est": "urbain"
+                          },
+                          {
+                            "kind": "milieu",
+                            "est": [
+                              "route",
+                              "village",
+                              "ville"
+                            ]
+                          },
+                          {
+                            "kind": "terrain",
+                            "who": "target",
+                            "est": [
+                              "route",
+                              "pave",
+                              "pave-de-ville"
+                            ]
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "passe-de-la-piste"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -70576,11 +70775,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "pari"
-                },
-                "bonus": 4
+                "op": "testMod",
+                "amount": 4,
+                "unite": "dr",
+                "contexte": "jeuDEsprit"
               }
             ]
           }
@@ -73224,8 +73422,54 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "These can be used to reroll the results of any Planning Endeavour, Travel Endeavour, or Camp Endeavour made in the following period of journey time."
+                "op": "freeReroll",
+                "nombre": {
+                  "sl": true
+                },
+                "enVoyage": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRencontre",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "voie-des-terres-sauvages"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "voie-des-terres-sauvages"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

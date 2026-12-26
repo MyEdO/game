@@ -9857,7 +9857,8 @@
         "skill": {
           "id": "pari"
         },
-        "difficulty": "difficile"
+        "difficulty": "difficile",
+        "contexte": "jeuDEsprit"
       },
       "reussite": {
         "kind": "effet",

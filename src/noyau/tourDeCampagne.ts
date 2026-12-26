@@ -125,6 +125,7 @@ import {
   baseHoursPerDay,
   declareArrivalDiseases,
   devisDeTrajet,
+  emettreLaFinDuVoyage,
   payerLesPeages,
   etapesDuJour,
   maxHoursPerDay,
@@ -1946,6 +1947,7 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
     const care = [...travelArrivalCare(get, set, voyageurs), ...declareArrivalDiseases(get, set, voyageurs, trajet.diseasesAtStart)];
     if (care.length) get().ecrireAuJournal(care);
   }
+  emettreLaFinDuVoyage(get, set, { compagnie: id });
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
   set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);

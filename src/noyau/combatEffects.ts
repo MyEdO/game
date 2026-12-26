@@ -600,6 +600,14 @@ export function entreesDe(get: Get, set: SetFn, jouer: () => readonly EntreeDuJo
   return [...rendues, ...file.filter((e) => !enAttente.has(e)).map((e) => e.entree)];
 }
 
+/** Les entrées (`entreesDe`) d'un événement que `emettre` diffuse à `emitCombatEvent`, dont il lui tend le `sink`. */
+export const entreesDeLEmission = (get: Get, set: SetFn, emettre: (sink: (entree: EntreeDuJournal) => void) => void): EntreeDuJournal[] =>
+  entreesDe(get, set, () => {
+    const dites: EntreeDuJournal[] = [];
+    emettre((entree) => dites.push(entree));
+    return dites;
+  });
+
 /** Pousse une ÉTAPE de séquence de combat déjà MINTÉE (`BuiltCascadeStep` — un constructeur de la
  *  porte `rollSeam`, ou `revealToStep`) : le cas `purpose:'combat'` de la primitive générique
  *  `pushStep` (noyau/cascade.ts). La variante FABRIQUE (`index` = position d'append) est celle de
@@ -1806,7 +1814,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
   sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }, { on: 'ciblesDuSort', label: libelleDeValeur(cibleDeFeuilleSchema, 'ciblesDuSort') }, { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') }],
-  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }],
+  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'groupe', label: 'La compagnie du porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }],
   critique: [{ on: 'target', label: 'La victime' }],
   maladie: [{ on: 'target', label: 'Le malade' }],
   consommable: [{ on: 'target', label: 'Le buveur' }],

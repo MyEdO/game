@@ -917,22 +917,28 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   }, get().catalogue);
 }
 
-/** Le Détroit de la route du trajet, que nul n'a apaisé aujourd'hui, et le sens de son courant le long du trajet. MDG 13 l.501-511 */
-function detroitTraverse(get: Get): { def: StraitDef; sens: -1 | 0 | 1 } | undefined {
-  const { travelPlan: plan, worldMap, catalogue } = get();
+/** Le Détroit de la route de `trajet`, à défaut celui en cours, que nul n'a apaisé aujourd'hui, et le sens de son courant le long du trajet. MDG 13 l.501-511 */
+function detroitTraverse(get: Get, trajet?: TravelPlan): { def: StraitDef; sens: -1 | 0 | 1 } | undefined {
+  const { travelPlan, worldMap, catalogue } = get();
+  const plan = trajet ?? travelPlan;
   const { detroit, courantDuDetroit } = worldMap?.routes.find((r) => r.id === plan?.routeId) ?? {};
   if (!detroit || !courantDuDetroit || !plan?.sea || plan.sea.detroitDuJour === 'apaise') return undefined;
   return { def: garanti(findStrait(detroit.id, catalogue), detroit.id, 'Détroit'), sens: DRIFT_ALONG_ROUTE[windAspect(plan.sea.heading, directionOpposee(courantDuDetroit))] };
 }
 
+/** Les milles qu'un jour de courant du Détroit donne (> 0) ou prend au trajet. MDG 13 l.507 */
+const millesDuCourant = (get: Get, trajet?: TravelPlan): number => {
+  const detroit = detroitTraverse(get, trajet);
+  return detroit ? detroit.sens * Math.round(seaMilesPerDay(detroit.def.m, true, 0, get().catalogue)) : 0;
+};
+
 /** Le courant du Détroit entraîne le navire au M du Détroit, une fois par jour, avant sa Progression. MDG 13 l.507 */
 function entrainerDansLeDetroit(get: Get, set: Set): void {
-  const { travelPlan: plan, catalogue } = get();
+  const { travelPlan: plan } = get();
   const detroit = detroitTraverse(get);
   if (!detroit || !plan?.sea || plan.sea.detroitDuJour) return;
-  const { def, sens } = detroit;
-  const milles = sens * Math.round(seaMilesPerDay(def.m, true, 0, catalogue));
-  const kmDone = Math.min(plan.km, Math.max(0, plan.kmDone + milles));
+  const { def } = detroit;
+  const kmDone = Math.min(plan.km, Math.max(0, plan.kmDone + millesDuCourant(get)));
   set({ travelPlan: { ...plan, kmDone } });
   patchSea(get, set, { detroitDuJour: 'entraine' });
   tell(get, set, [entreeDeJalon({ flux: 'detroit', moment: 'courant', detroit: { id: def.id, nom: def.label }, milles: Math.round(kmDone - plan.kmDone) })]);
@@ -1656,18 +1662,20 @@ export function millesDeCroisiere(m: number, cat: Catalogue = catalogueDuProcess
   return seaMilesPerDay(m, regle('mer-voguer-de-nuit', cat), 0, cat);
 }
 
-/** Jours de mer pour couvrir `milles` au M de croisière `m`. MDG 15 l.25. */
 const JOURS_DE_MER_INESTIMABLES = -1;
 
-export function joursDeMer(milles: number, m: number, cat: Catalogue = catalogueDuProcessus()): number {
+/** Jours de mer pour couvrir `milles` au M de croisière `m`, sous les milles par jour du `courant` ;
+ *  `JOURS_DE_MER_INESTIMABLES` : le navire n'avance pas. MDG 13 l.507 ; MDG 15 l.25. */
+export function joursDeMer(milles: number, m: number, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
   if (milles <= 0) return 0;
-  if (m <= 0) return JOURS_DE_MER_INESTIMABLES;
-  return Math.ceil(milles / millesDeCroisiere(m, cat));
+  const parJour = m <= 0 ? 0 : millesDeCroisiere(m, cat) + courant;
+  return parJour <= 0 ? JOURS_DE_MER_INESTIMABLES : Math.ceil(milles / parJour);
 }
 
-/** Durée d'une traversée de `km` milles au M de croisière `m` : un jour au moins. MDG 15 l.25. */
-export function dureeDeTraversee(km: number, m: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(1, joursDeMer(km, m, cat));
+/** Durée d'une traversée de `km` milles au M de croisière `m`, un jour au moins, sinon comme `joursDeMer`. MDG 15 l.25. */
+export function dureeDeTraversee(km: number, m: number, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
+  const jours = joursDeMer(km, m, cat, courant);
+  return jours === JOURS_DE_MER_INESTIMABLES ? jours : Math.max(1, jours);
 }
 
 /** Le Moral d'un Test d'équipage RÉSOLU : un type de Test dont le total négatif coûte du Moral (`moraleOnNegativeDR`,
@@ -1687,14 +1695,16 @@ const TEST_DU_VOYAGE_RAPIDE = 'rude-epreuve';
 /** Appareille en TRAVERSÉE RAPIDE (l.21-37) : construit un plan `sea.fast` (jamais la boucle jour par
  *  jour), estime la durée (distance / vitesse moyenne, l.25) puis ouvre l'UNIQUE Test d'équipage de
  *  Rude épreuve (modale existante). Sans équipage apte : palier au DR 0, résolution immédiate. `false`
- *  = aucun navire en état (l'appelant journalise). */
+ *  = aucun navire en état, ou un Détroit qu'il ne remonte pas (`JOURS_DE_MER_INESTIMABLES`) : l'appelant le joue au jour le jour. */
 export function startFastVoyage(
   get: Get, set: Set, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: Pick<MapRoute, 'km' | 'seaHeading' | 'voie'>, opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
-  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, get().catalogue), get().catalogue);
+  const cat = get().catalogue;
+  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, cat), cat, millesDuCourant(get, plan));
+  if (days === JOURS_DE_MER_INESTIMABLES) return false;
   const weeks = semainesCompletes(days, get().catalogue); // « par semaine passée en mer » (l.28)
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
@@ -2436,7 +2446,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
     morale: shipMoraleScore(get, hull), humeur: scoreDHumeur(get().vessel?.jauges, get().catalogue),
     waterLitres: get().vessel?.waterLitres,
-    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), get().catalogue),
+    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), get().catalogue, millesDuCourant(get)),
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
     ...(sea.panneDuJour ? { panne: sea.panneDuJour } : {}),
   };

@@ -588,7 +588,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   const second = combinedSecondRead(game, h, difficulty, 0, cat);
   const porteur = porteurDAvantage(get, p, h, h.id === p.challengerId ? CAMP_PLAYER : CAMP_OPPONENT);
   const surLaCible = avantageSurLaCible(opt, porteur, cat);
-  const oppose = seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
+  const enJeu = game.esprit ? { contexte: 'jeuDEsprit' as const } : seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
   const row: BatchParticipant = {
     id: h.id,
     label: testSkillLabel(test, cat) ?? game.label,
@@ -596,8 +596,8 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
     difficulty,
     result: null,
     interactive: true,
-    ...rollStep({ actor: h, test: { ...test, ...oppose }, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, porteur, cat) }, cat),
-    ...oppose,
+    ...rollStep({ actor: h, test: { ...test, ...enJeu }, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, porteur, cat) }, cat),
+    ...enJeu,
     ...(second ? { second } : {}),
   };
   if (!cadenceAuto() && jetSurfaced(get(), h)) return row;

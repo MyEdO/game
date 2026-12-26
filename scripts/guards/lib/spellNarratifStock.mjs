@@ -45,5 +45,4 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'que-d-eau-que-d-eau', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'seigneur-de-la-chasse', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'visage-oublie', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'voie-des-terres-sauvages', occurrence: 1 },
 ];

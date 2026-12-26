@@ -20,7 +20,7 @@ import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
-import { aPassifVisible } from './trauma';
+import { altitudeDe, aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { actorStatus } from './social';
 import { ECHELONS_DE_STATUT } from './money';
@@ -91,6 +91,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   }));
   champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
+  champParesseux(vue, 'altitude', () => altitudeDe(c, cat));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);

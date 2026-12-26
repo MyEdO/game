@@ -19,6 +19,7 @@ import { resoutEnEntree } from '../data/schemas/grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
+import { casierPorte, type Casier } from './justice';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
 export const GROUPE_DES_MUTANTS = 'mutants';
@@ -28,6 +29,9 @@ const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
 
 /** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 12 l.170-192 ; Q2 A, #3045 */
 const GROUPE_DES_MALADES = 'maladie';
+
+/** Groupe de qui répond d'un délit ou en a été condamné (`Combatant.casier`, `groups.json`). LDB 43 l.281 ; CRB 067 l.468 (maison) */
+const GROUPE_DES_CRIMINELS = 'criminel';
 
 /** Groupes DÉCLARÉS, posés une fois sur `Combatant.groups` : espèce (`SpeciesData.grantGroups`) ∪ entrée du
  *  bestiaire (`CreatureData.grantGroups`, puis ceux de son `genre`, de genre en genre) ∪ extras
@@ -60,6 +64,7 @@ export interface PorteurDeGroupes {
   diseases?: readonly Disease[];
   mutations?: readonly { readonly id?: string; readonly horsCompte?: true }[];
   mountId?: string;
+  casier?: Casier;
   activeEffects?: readonly ActiveEffect[];
 }
 
@@ -105,7 +110,7 @@ export function classesDeCarriere(
 /** Groupes EFFECTIFS d'un porteur, lus en direct : Groupes DÉCLARÉS (`Combatant.groups`) ∪ Traits portés
  *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ faction dont il est membre (`factionDe`, `grantGroups` de
  *  son entrée au catalogue de la partie) ∪ Talents (`TalentData.grantGroups`, et ceux de leur
- *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Mutants
+ *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Criminel pour qui a un casier ∪ Mutants
  *  pour le porteur d'au moins une mutation ∪ Cavalerie pour le combattant monté. Dédupliqué par id EXACT,
  *  ordre stable. */
 export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -129,15 +134,16 @@ export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProce
   for (const e of c.conditions ?? []) pushAll(entreeDe('etats', e.id, cat)?.grantGroups);
   if (c.diseases?.some(maladieDeclaree)) pushAll([GROUPE_DES_MALADES]);
   if (c.mutations?.some((m) => !m.horsCompte)) pushAll([GROUPE_DES_MUTANTS]); // HEPG 19 l.27
+  if (c.casier?.gravite || casierPorte(c.casier, { condamne: true })) pushAll([GROUPE_DES_CRIMINELS]);
   if (c.mountId) pushAll([GROUPE_DE_LA_CAVALERIE]);
   return out;
 }
 
 /** Vue PERÇUE des Groupes d'un porteur, celle que lit l'observateur : ses Groupes effectifs moins ceux de ses
- *  Traits dissimulés (`hiddenGroupsOf`). `groupesPercus ⊆ groupesDe`. */
+ *  Traits dissimulés (`hiddenGroupsOf`) et celui de son casier. `groupesPercus ⊆ groupesDe`. */
 export function groupesPercus(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
   const caches = hiddenGroupsOf(c, cat);
-  return groupesDe(c, cat).filter((g) => !caches.includes(g));
+  return groupesDe(c.casier ? { ...c, casier: undefined } : c, cat).filter((g) => !caches.includes(g));
 }
 
 /** Ids de Groupe accordés par un Trait porté DISSIMULÉ (`TraitInstance.hidden`, arbitrage `maison`

@@ -4892,31 +4892,37 @@
                         "trigger": "onDeplacement",
                         "on": "soi",
                         "flow": {
-                          "kind": "test",
-                          "test": {
-                            "skill": {
-                              "id": "perception"
+                          "kind": "si",
+                          "condition": {
+                            "kind": "roundDeCombat"
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "perception"
+                              },
+                              "difficulty": "intermediaire",
+                              "menace": "magie"
                             },
-                            "difficulty": "intermediaire",
-                            "menace": "magie"
-                          },
-                          "reussite": {
-                            "kind": "sequence",
-                            "etapes": []
-                          },
-                          "echec": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "a-terre"
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "a-terre"
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
                             }
                           }
                         }
@@ -11534,7 +11540,7 @@
           }
         ]
       },
-      "maison": "La recommandation révisable sur les formes admises pour cet enchantement est consignée au ticket #3077. Valeur maison : les criminels « déterminés par le MJ » sont les membres du Groupe Criminel, et l'État Inconscient dure exactement (Bonus de Sociabilité) Rounds, le minimum que le texte fixe (LDB 43 l.281), #5332.",
+      "maison": "La recommandation révisable sur les formes admises pour cet enchantement est consignée au ticket #3077. Valeur maison : les criminels « déterminés par le MJ » sont les membres du Groupe Criminel et quiconque répond d’un délit ou en a été condamné, et l'État Inconscient dure exactement (Bonus de Sociabilité) Rounds, le minimum que le texte fixe (LDB 43 l.281), #5332.",
       "desc": "Vous priez Verena de guider votre lame pour terrasser l'injustice. Si vous portez une épée, elle ignore les PA et est considérée comme Magique. De plus, si les adversaires frappés sont des criminels (ce qui est déterminé par le MJ), ils doivent réussir un Test de **Résistance Accessible (+20)** ou subir un État *Inconscient* qui dure pendant un nombre de Rounds au moins égal à votre Bonus de Sociabilité. Si n'importe quel crime est perpétré contre les adversaires inconscients, vous subissez +1 Point de Péché par crime."
     }
   },
@@ -12116,6 +12122,10 @@
                       "all"
                     ]
                   }
+                },
+                {
+                  "op": "castPenalty",
+                  "blocked": true
                 },
                 {
                   "op": "effetsDeclenches",
@@ -15614,11 +15624,94 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "La Voie de Paranoth : Le Sort prend fin si votre groupe traverse un autre chemin ou blesse un arbre vivant."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "milieu",
+                              "est": [
+                                "route"
+                              ]
+                            },
+                            {
+                              "kind": "terrain",
+                              "who": "target",
+                              "est": [
+                                "route",
+                                "pave",
+                                "pave-de-ville"
+                              ]
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "la-voie-de-paranoth"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onHit",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "group",
+                              "ref": {
+                                "id": "vegetal"
+                              }
+                            },
+                            {
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "groupe",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "la-voie-de-paranoth"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -22829,31 +22922,37 @@
                         "trigger": "onDeplacement",
                         "on": "soi",
                         "flow": {
-                          "kind": "test",
-                          "test": {
-                            "skill": {
-                              "id": "perception"
+                          "kind": "si",
+                          "condition": {
+                            "kind": "roundDeCombat"
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "perception"
+                              },
+                              "difficulty": "intermediaire",
+                              "menace": "magie"
                             },
-                            "difficulty": "intermediaire",
-                            "menace": "magie"
-                          },
-                          "reussite": {
-                            "kind": "sequence",
-                            "etapes": []
-                          },
-                          "echec": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "a-terre"
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "a-terre"
+                                    }
                                   }
-                                }
-                              ]
+                                ]
+                              }
                             }
                           }
                         }

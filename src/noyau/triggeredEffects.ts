@@ -810,14 +810,15 @@ function groupeAdverseDe({ battle, catalogue: cat }: ReturnType<Get>, porteur: C
 
 /** L'effet `eff` de `porteur`, ce que son Flow lit de l'événement FIGÉ, au moment où chaque émetteur le joue (le bus, le
  *  collecteur de fin de Round `collectRoundEndTestSteps`, `resolveFreeAttacks`) : chaque feuille `on:'compagnonsTemoins'` en une
- *  `sequence` d'une feuille par témoin (`temoinsDe`), son libellé au nom du porteur, `testMod.groupesAdverses` en les
+ *  `sequence` d'une feuille par témoin (`temoinsDe`), `on:'groupe'` en une par membre de son camp, leur libellé au nom du porteur, `testMod.groupesAdverses` en les
  *  Groupes perçus des adversaires en présence, et `grantPsychTrait.groupeAdverse` en la Cible `groupeAdverseDe`. Ce que l'événement n'a pas tombe ; `undefined` : il n'en reste aucune
  *  feuille. Immuable. GMB 23 l.23 ; HEPG 49 l.45 */
 export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: TriggeredEffect): TriggeredEffect | undefined {
   const { flow, source } = eff;
   const auxTemoins = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'compagnonsTemoins' ? 'stop' : undefined));
-  if (!auxTemoins && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
-  const temoins = temoinsDe(s, porteur);
+  const aLaCompagnie = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'groupe' ? 'stop' : undefined));
+  if (!auxTemoins && !aLaCompagnie && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
+  const designes = { compagnonsTemoins: auxTemoins ? temoinsDe(s, porteur) : [], groupe: aLaCompagnie ? (s.battle?.combatants ?? s.party).filter((c) => campOf(c) === campOf(porteur)) : [] };
   const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
   const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
   const adverse = groupeAdverseDe(s, porteur);
@@ -834,8 +835,8 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
       return groupes.length ? [{ ...op, groupes }] : [];
     }) };
     if (!effet.ops.length) return EMPTY_FLOW;
-    return effet.on === 'compagnonsTemoins'
-      ? { kind: 'sequence', etapes: temoins.map(({ id }): TriggeredEffect['flow'] => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
+    return effet.on === 'compagnonsTemoins' || effet.on === 'groupe'
+      ? { kind: 'sequence', etapes: designes[effet.on].map(({ id }): TriggeredEffect['flow'] => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
       : { ...n, effet };
   });
   return walkFlow(fige, (n) => (n.kind === 'effet' ? 'stop' : undefined)) ? undefined : { ...eff, flow: fige };

@@ -3251,9 +3251,16 @@ function tenantDeLObjetDuSort({ combatants }: Pick<BattleState, 'combatants'>, {
   return uid === undefined ? undefined : combatants.find((k) => k.items?.some((i) => i.uid === uid && !i.destroyed && !i.horsDuMonde));
 }
 
+/** Le milieu de la zone qu'a posée le lancer de `impose`, point qui se rejoint comme un corps ; `undefined` sans zone. PDTC 27 l.267 */
+function milieuDuSort(battle: BattleState, { lanceurId, sort }: NonNullable<ReturnType<typeof mouvementImpose>>): { pos: Pt } | undefined {
+  const zone = zonesEnJeu({ battle }).find((z) => z.casterId === lanceurId && z.source?.kind === 'sort' && z.source.id === sort);
+  const pos = zone && milieuDeLaZone(zone);
+  return pos && { pos };
+}
+
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible. Engagé, il ne bouge pas.
+ *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
  *  LDB 15 l.43-49, l.68 ; VDM 08 l.345 ; VDM 11 l.278 ; PDTC 27 l.192 */
 function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
@@ -3275,9 +3282,10 @@ function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
     : impose.op.geste === 'rejoindre' && impose.op.qui === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
       .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  if (!cible?.pos) return;
+  const but = impose.op.geste === 'rejoindre' && impose.op.qui === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
+  if (!but) return;
   const geom = mountOf(battle, c) ?? c;
-  const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, { ...cible, pos: cible.pos }, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
+  const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
   const reste = (k: string) => vers(k) ?? Infinity;
   const ici = tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0);
   const arrivee = [...cases.keys()].reduce((mieux, k) => (reste(k) < reste(mieux) ? k : mieux), ici);

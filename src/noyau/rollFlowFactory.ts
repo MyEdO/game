@@ -21,10 +21,11 @@
  */
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
+import { compagnieDeLaPlace, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, depenseOfferteDe, entreeDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { POLITIQUES_DU_COEUR } from '../engine/politiqueDuCoeur';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -173,10 +174,24 @@ export interface RollInfluenceView {
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
 /** Ce que la relance lit d'un jet : ce qu'il teste, et ce qu'en lit une relance gratuite. */
-type JetLuParLaRelance = Partial<Pick<JetDeTest, 'teste'>> & JetARelancer;
+type JetLuParLaRelance = Partial<Pick<JetDeTest, 'teste'>> & JetARelancer & { readonly compagnons?: readonly Combatant[] };
 
-const relanceDuJet = (actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean): ActiveEffect | undefined =>
-  relanceGratuite(actor, competenceDuTest(jet?.teste), echec, jet ?? undefined);
+/** La relance gratuite de `actor` pour `jet`, à défaut celle que porte un de ses `compagnons`. DSLF 079 l.69 */
+function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean): { porteur: Combatant; effet: ActiveEffect } | undefined {
+  for (const porteur of [actor, ...(jet?.compagnons ?? [])]) {
+    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste), echec, { ...jet, dAutrui: porteur !== actor });
+    if (effet) return { porteur, effet };
+  }
+  return undefined;
+}
+
+/** Ce que la relance du porteur `id` lit du cadre de `jet` : un Test d'Activité de voyage, et les compagnons qui l'y aident. */
+function voyageDuJet(s: Jeu & Partial<CatalogueDeLaPartie>, id: string | null | undefined, jet: Pick<JetDeTest, 'cadre'> | null | undefined): Pick<JetLuParLaRelance, 'enVoyage' | 'compagnons'> {
+  const activite = jet?.cadre?.activite && entreeDe('activities', jet.cadre.activite.id, catalogueDu(s));
+  const place = id == null ? undefined : placeDuHeros(s, id);
+  if (!place || !activite?.contexts?.includes('voyage')) return {};
+  return { enVoyage: true, compagnons: effectifDeLaCompagnie(s, compagnieDeLaPlace(s, place)).filter((h) => h.id !== id && !h.dead) };
+}
 
 /** Relance GRATUITE armée sur l'acteur pour le Test `jet` : celle d'un Test réussi comme raté, sinon celle d'un
  *  échec seulement. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 */
@@ -672,13 +687,14 @@ export function opReroll<P extends PendingBase>(
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, { fortune: chanceDisponible(actor, acteursEnJeu(get())) }, jet, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
   const gratuite = relanceDuJet(actor, jet, failed);
   const premier = reresolve();
-  const second = premier && gratuite?.relanceTrompeuse ? reresolve() : null;
+  const second = premier && gratuite?.effet.relanceTrompeuse ? reresolve() : null;
   const patch = premier && second ? pire(premier, second) : premier;
   if (!patch) return;
   if (gratuite) {
-    if (consommerLaRelance(actor, gratuite)) journaliser(get, set, [finDEffet(actor, gratuite)], 'information', { actorId: actor.id });
+    const { porteur, effet } = gratuite;
+    if (consommerLaRelance(porteur, effet)) journaliser(get, set, [finDEffet(porteur, effet)], 'information', { actorId: porteur.id });
     commit(patch, { rerolled: true, touch: true });
-    payerLaRelance(get, set, actor.id, gratuite);
+    payerLaRelance(get, set, porteur.id, effet);
     return;
   }
   depenserLaChance(actor, get, set, (depense) => commit(patch, { rerolled: true, touch: true, depense }));
@@ -702,12 +718,12 @@ export function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: 
   const s = get();
   const c = jet.porteur === null || rendu.forcee ? null : porteurParId(s, jet.porteur);
   if (!c || tenuParUnHumain(s, c.id)) return undefined;
-  const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true);
-  if (!gratuite || gratuite.regimeDeRelance?.cout) return undefined;
-  if (consommerLaRelance(c, gratuite)) journaliser(get, set, [finDEffet(c, gratuite)], 'information', { actorId: c.id });
+  const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, ...voyageDuJet(s, jet.porteur, jet), ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true);
+  if (!gratuite || gratuite.effet.regimeDeRelance?.cout) return undefined;
+  if (consommerLaRelance(gratuite.porteur, gratuite.effet)) journaliser(get, set, [finDEffet(gratuite.porteur, gratuite.effet)], 'information', { actorId: gratuite.porteur.id });
   const de = () => jeterLeD100(jet, cibleDe(rendu), battleRng(), s.catalogue);
   const premier = de();
-  return gratuite.relanceTrompeuse ? Math.max(premier, de()) : premier;
+  return gratuite.effet.relanceTrompeuse ? Math.max(premier, de()) : premier;
 }
 
 /** Chance « +1 DR » (LDB 17 l.24). */
@@ -1094,7 +1110,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const jetARelancer = (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P): JetLuParLaRelance =>
 {
     const jet = jetDuDe(s, slot, actor, p);
-    return { teste: jet?.teste, psych: jet?.psych, ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot) } } : {}), relance: slot.rerolled };
+    return { teste: jet?.teste, psych: jet?.psych, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot) } } : {}), relance: slot.rerolled };
   };
   /** La décision de `issue` offerte sur le slot, la première de ses sources qui soit ouverte, au DR qu'elle pose ; ou ce qui la
    *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */

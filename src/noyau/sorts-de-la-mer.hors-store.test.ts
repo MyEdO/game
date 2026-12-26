@@ -234,14 +234,14 @@ describe('les Tourbillons en combat naval', () => {
 
 describe('les Détroits et les Tourbillons en voyage', () => {
   const HEROS = pion('barreur', 'heros', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never });
-  const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0) => {
+  const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0, fast = false) => {
     const route = { ...carteDeMer.routes[0], ...detroit };
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {
       party: [{ ...HEROS, id: 'mage' }], scene: emptyScene('port-a', 2, 2), worldMap: { ...carteDeMer, routes: [route] },
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 160 * 1440 + 480, lastUpkeepDay: 160,
       vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), daysToEvent: 9 },
     } });
-    b.getState().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    b.getState().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour', fast });
     if (kmDone) b.setState((s) => ({ travelPlan: { ...s.travelPlan!, kmDone } }));
     return b;
   };
@@ -262,6 +262,15 @@ describe('les Détroits et les Tourbillons en voyage', () => {
     ['fort, en travers', { detroit: { id: 'fort' }, courantDuDetroit: 'nord' }, 300, [300, -3]],
   ])('Détroit %s : il entraîne le navire de son M avant la Progression et pèse sur la Navigation', (_nom, detroit, kmDone, attendu) => {
     expect(auTest(partir(detroit, kmDone))).toEqual(attendu);
+  });
+
+  // MDG 13 l.507 ; MDG 15 l.25
+  it.each<[string, Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, number | undefined]>([
+    ['sans Détroit', {}, 7], ['un Détroit moyen l’accélère', { detroit: { id: 'moyen' }, courantDuDetroit: 'est' }, 3],
+    ['un Détroit en travers ne la change pas', { detroit: { id: 'fort' }, courantDuDetroit: 'nord' }, 7], ['un Détroit que le navire ne remonte pas se joue au jour le jour', { detroit: { id: 'fort' }, courantDuDetroit: 'ouest' }, undefined],
+  ])('traversée rapide, %s', (_nom, detroit, jours) => {
+    const { sea } = partir(detroit, 0, true).getState().travelPlan!;
+    expect([!!sea, sea?.fast?.days]).toEqual([true, jours]);
   });
 
   it('un Détroit apaisé n’entraîne ni ne gêne, ce jour-là', () => {

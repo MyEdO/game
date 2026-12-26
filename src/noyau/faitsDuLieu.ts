@@ -28,7 +28,7 @@ import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase } from './monde/vision';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
-import { ouSeTient } from './worldMap';
+import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
 export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing' | 'vessel'>>;
@@ -51,7 +51,7 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
 }
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
- *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps. LDB 16 l.54-56 ;
+ *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
  *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
 export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
@@ -75,7 +75,9 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
-        return milieuxAuSite(s.worldMap, ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie), catalogueDu(s));
+        const cat = catalogueDu(s), ou = ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie);
+        const route = ou && 'route' in ou ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
+        return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
       },
       get enEspaceClos() {
         const s = get();

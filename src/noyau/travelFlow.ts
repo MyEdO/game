@@ -46,7 +46,9 @@ import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { betesHorsRencontre, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, meneurDuMonde, porteurParId } from './monde/combatants';
+import { emettreLeDeplacement } from './combatPlacement';
+import { emitCombatEvent } from './combatEvents';
 import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
@@ -97,6 +99,7 @@ import {
   applyEffectsLoot,
   MAIN_RENDUE,
   revealPurpose,
+  entreesDeLEmission,
 } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -728,9 +731,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       set({ vessel: enMer, alterationsDuMarche: get().alterationsDuMarche.filter((a) => a.jusqua !== 'escale') });
     }
     // Traversée RAPIDE (MDG 15 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
-    // Test quotidien (SWC 02 l.49).
-    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km)) {
-      startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts);
+    // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 13 l.507).
+    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) {
       set({ billetEnMain });
       return;
     }
@@ -813,6 +815,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
     moyen: allure ? { mode, allure } : { mode },
   })]);
+  const meneur = meneurDuMonde(get());
+  if (meneur) emettreLeDeplacement(get, set, meneur);
   runTravelDays(get, set);
 }
 
@@ -853,12 +857,19 @@ export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): Trave
   return { depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, mode: plan.mode, status: 'arrived', km: plan.km, kmDone: plan.kmDone, days };
 }
 
+/** ÉMETTEUR UNIQUE d'`onFinDuVoyage` : le trajet des `voyageurs` s'achève à son lieu d'arrivée. DSLF 079 l.69 */
+export function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
+  const audience = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
+  get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
+}
+
 /** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet. */
 export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
   if (!recap) return;
   recap.status = status;
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
+  if (status === 'arrived') emettreLaFinDuVoyage(get, set, 'groupe');
 }
 
 /** Boucle jour par jour jusqu'à l'arrivée (ou l'interruption par une péripétie). */
