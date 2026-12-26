@@ -9,7 +9,7 @@ import { actionDuVerbe, collectionDuCatalogue, entreeDe, type Catalogue } from '
 import { visuelDeLumiereSchema, type VisuelDeMarque } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { isVehicle } from '../engine/coque';
-import { isPsychAfflictionActive } from '../engine/psychology';
+import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
@@ -111,7 +111,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
   if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
-    ...(c.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
+    ...afflictionsDe(c, cat).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
     ...(c.activeEffects ?? []).flatMap((e) => {
       const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptomId } : e.source;
       return entite ? [marqueDeLEntite(entite, cat, { lanceur: e.spell && porteur(e.spell.casterId), lance: e.spell?.domaine })] : [];

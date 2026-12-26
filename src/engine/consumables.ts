@@ -19,7 +19,13 @@ import {
 } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
-import { ficheDObjetPorte, isWearable, unitesDeLObjet, type TrappingResolver } from './items';
+import {
+  ficheDObjetPorte,
+  isWearable,
+  refusHorsDuMonde,
+  type TrappingResolver,
+  unitesDeLObjet,
+} from './items';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -319,10 +325,12 @@ export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingReso
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
 }
 
-/** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+/** Refus d'user de `item` par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
  *  main principale n'y est pas (ADE II 04 l.442), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+  const hors = refusHorsDuMonde(item, cat);
+  if (hors) return hors;
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
@@ -406,7 +414,8 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return parOption(f, bake);
-      case 'pourChaque': return { ...f, faire: bake(f.faire) };
+      case 'pourChaque':
+      case 'repeter': return { ...f, faire: bake(f.faire) };
       case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };

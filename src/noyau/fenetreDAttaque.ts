@@ -10,6 +10,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { issuesDuTest } from '../engine/conditions';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { sansSesAcquis } from '../engine/suspension';
@@ -304,8 +305,11 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
+  // VDM 09 l.362
+  const plancher = apercu && pa.grapple
+    ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
-  const bloque = apercu && refusDeLApercu(apercu);
+  const bloque = apercu && refusDeLApercu(apercu, cible);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
@@ -391,7 +395,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
-              ...(apercu.sources ? { sources: apercu.sources } : {}),
+              ...(apercu.sources || plancher.length ? { sources: [...(apercu.sources ?? []), ...plancher] } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.91-96
               difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),
               ...(apercu.difficultyCombined != null ? { difficultyCombined: apercu.difficultyCombined } : {}),
@@ -421,6 +425,6 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     localisationAuPalier: localisationAuPalierOuverte(s, pa, attaquant, cible)
       ? choix('localisationAuPalier', pa.localisationAuPalier ?? lance?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
-    annulation: refusDAnnulerLAttaque(pa),
+    annulation: refusDAnnulerLAttaque(s, pa),
   };
 }

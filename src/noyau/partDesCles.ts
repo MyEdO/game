@@ -67,7 +67,7 @@ export const PART_DES_CLES = {
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', ententes: 'monde', reputations: 'monde', accords: 'monde', pourparlers: 'monde', affiches: 'monde', candidats: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
-  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde',
+  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde', terresDesLieux: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
 
@@ -80,7 +80,7 @@ export const PART_DES_CLES = {
   corruptionQueue: 'partie', expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingCorruption: 'partie', pendingAttack: 'partie',
-  pendingSiegeAim: 'partie', pendingDefense: 'partie', pendingRenounce: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
+  pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingDefense: 'partie', pendingRenounce: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
   pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie', pendingEtalLot: 'partie',
   pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingHeal: 'partie', pendingSurgery: 'partie', pendingRest: 'partie',
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',

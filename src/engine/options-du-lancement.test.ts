@@ -117,7 +117,7 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a')] }, { options: [option('a')] }], 'déjà dans un autre groupe');
   });
 
-  it('refuse une seconde zone, sauf celle d’une option qui remplace les effets du sort', () => {
+  it('refuse la zone d’une option qui s’ajoute à celle du sort, ou prise plusieurs fois', () => {
     const pose = (remplace?: true) => option('a', { effects: ops('caster', ZONE), ...(remplace ? { remplace } : {}) });
     expect(lire([{ options: [pose()] }])).toEqual([]);
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });

@@ -3,6 +3,7 @@
  * (`actionGate`, lu par l'hôte texte et par la console) le refuse lui-même. Sans store : la partie lance un scénario,
  * et l'État se pose par la couture que le jeu appelle (`poserLEtat`).
  */
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -110,7 +111,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'determination-critique': { brise: false, sonne: false },
   'determination-etat': { brise: false, sonne: false },
   'determination-ivresse': { brise: false, sonne: false },
-  'remise-d-un-effet': { brise: true, sonne: true },
+  'geste-offert': { brise: true, sonne: true },
   'usage-objet': { brise: false, sonne: false },
   'abandon-poste': { brise: false, sonne: false },
 };
@@ -135,7 +136,7 @@ function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<strin
 describe('Matrice des verrous d’État : le registre ferme ce que la console grisait, et rien d’autre', () => {
   const raisons: Record<'brise' | 'sonne', (c: Combatant) => RaisonDuRefus> = {
     brise: (c) => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } }),
-    sonne: () => ({ motif: 'unableToAct' }),
+    sonne: (c) => ({ motif: 'actionInterdite', qui: nomDe(c), source: refLabel('etats', { id: 'sonne' }, undefined, CAT) }),
   };
   for (const etat of ['brise', 'sonne'] as const) {
     it(`${etat} : chaque entrée se ferme ou reste ouverte selon son attendu`, () => {

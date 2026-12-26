@@ -24,7 +24,7 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
+import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { carrieresAtteintes } from './advancement';
@@ -397,10 +397,10 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
   return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
 }
 
-/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
+/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
  *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
-  return spell.ritual?.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
+  return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
@@ -583,15 +583,16 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
- *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
  *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 ; CRB 070 l.123 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
   const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
   if (!ecrits.size) return () => false;
   const disponibles = new Set(sortsDisponibles(c, cat));
+  const oublies = sortsOublies(c);
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat).filter((ct) => !ct.apprentissage?.domaines);
-  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 

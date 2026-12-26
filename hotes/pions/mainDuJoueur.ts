@@ -49,11 +49,15 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
   const cibles = casesDesCiblesDe(etat, projection.combat);
   const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c]));
+  const presences = new Map(projection.presences.map((p) => [cleDeLaCase(p.pos.x, p.pos.y, p.pos.z ?? 0), p.nom]));
   for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
+    const presence = presences.get(el.dataset.cle!);
     el.classList.toggle('jouable', !!c);
+    el.classList.toggle('presence', presence !== undefined);
     if (c) Object.assign(el.dataset, { jeu: JSON.stringify({ type: champ, args: [c.case, null, { confirm: true }] }), bulle: motsDeLaCase(etat, c) });
     else { delete el.dataset.jeu; delete el.dataset.bulle; }
+    if (presence !== undefined) el.dataset.bulle = [presence, el.dataset.bulle].filter(Boolean).join(' · ');
   }
   const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {

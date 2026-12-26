@@ -464,7 +464,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
           { optionsDeSurincantation: cle(s, 'fort') as never });
       }
       expect([effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force, effectiveTalents(acteur('cible')).find((t) => t.talentId === 'seigneur-de-guerre')?.times], s.id)
-        .toEqual([s === CUMUL ? 20 : 30, 2]);
+        .toEqual([20, 2]);
     }
   });
 });

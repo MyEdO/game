@@ -26,7 +26,7 @@ import type { BattleState } from './etat';
 import { expertDeTest, outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
-import { barrierTilesFor } from './monde/zones';
+import { casesBarrees } from './monde/zones';
 import { AILLEURS, CLAN, FORGE, monter, PATRON, VILLE } from './personnel.testkit';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -44,8 +44,8 @@ const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(
 const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { nombre } : {}) } });
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
 const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unit: 'minutes' }, effects: duLanceur({
-  op: 'zone', shape: 'disc', barrier: { blockGroups: ['demon'] },
-  onCross: [{ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, factor: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true }],
+  op: 'zone', shape: 'disc', barriere: { si: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
+  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, factor: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, degats: true }),
 }) });
 const DARDS = sort('dards', { target: { kind: 'count', n: 1 }, effects: surLaCible({ op: 'condition', id: { id: 'sonne' }, value: 1 }) });
 const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];
@@ -140,16 +140,16 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   });
 });
 
-it('la zone frappe six fois ses mutations qui la traverse, ni Bonus ni Armure n’y font, arrête le Démon, et dure ses minutes en Rounds (HEPG 47 l.212)', () => {
+it('la zone frappe six fois ses mutations qui la traverse, ni Bonus ni Armure n’y font, arrête le Démon, et dure ses dix minutes (HEPG 47 l.212)', () => {
   const mutant = (id: string, n: number) => pion(id, 14, { characteristics: { endurance: 50 }, armour: { corps: 5 }, mutations: Array.from({ length: n }, (_, i) => ({ id: `mutation-${i}`, uid: `m${i}`, label: 'Mutation', kind: 'physique' })) } as unknown as SurchargeDeCombattant);
   const { banc, acteur, aller } = combattre(lanceur(), mutant('double', 2), mutant('simple', 1), pion('sain', 14));
   repandre(banc, PURETE);
   const pertes = ['double', 'simple', 'sain'].map((id) => { aller(id, 7); return 60 - acteur(id).wounds.current; });
   expect(pertes).toEqual([12, 6, 0]);
   const { zones } = banc.getState().battle!;
-  const arretees = (groups: string[]) => barrierTilesFor(zones, pion('entrant', 14, { groups } as SurchargeDeCombattant)).length;
+  const arretees = (groups: string[]) => casesBarrees(zones, pion('entrant', 14, { groups } as SurchargeDeCombattant), banc.getState().battle!.combatants, banc.getState().scene, banc.getState().catalogue).length;
   expect([arretees(['demon']) > 0, arretees([])]).toEqual([true, 0]);
-  expect(zones!.map((z) => z.rounds)).toEqual([10]);
+  expect(zones!.map((z) => z.duration)).toEqual([{ scale: 'clock', until: banc.getState().gameTime + 10 }]);
 });
 
 it('chaque option remplace la zone du Sort par la sienne, plus nombreuse (HEPG 46 l.133)', () => {

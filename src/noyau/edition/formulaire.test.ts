@@ -88,7 +88,15 @@ import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
-import { estNomDAttaquesSubies, estNomDeMeteo, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, type GameOp } from '../../engine/ops';
+import {
+  estNomDAlteration,
+  estNomDAttaquesSubies,
+  estNomDOpACrochet,
+  estNomDOpDuMonde,
+  estNomDOpDuNavire,
+  type GameOp,
+  estNomDeMeteo,
+} from '../../engine/ops';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
@@ -162,17 +170,16 @@ function champ(champs: readonly FieldDesc[], donnee: unknown, cle: Segment, ...r
 describe('la description du formulaire d’une zone d’effet', () => {
   it('offre son Test de traversée, ses effets à la traversée et à chaque Round, chacun une liste d’ops, et son rendu ; absent, le Test s’ajoute vide', () => {
     const champs = formulaireDe('zone', zone(), CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true]]);
+    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['qui', 'ne concerne que', true]]);
     expect(valeurNeuveDe(champs[0].noeud)).toEqual({});
     for (const liste of champs.slice(1, 3)) expect(unionDuNoeud(elementDuNoeud(liste.noeud))?.discriminant, liste.key).toBe('op');
   });
 
-  it('barrée, elle offre aussi les groupes qu’elle bloque, chacun au catalogue des Groupes qu’une appartenance cible', () => {
-    const z = zone({ barrier: {} });
+  it('barrée, elle offre aussi de retenir qui veut sortir', () => {
+    const z = zone({ barriere: {} });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
-    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'barrier']);
-    const groupes = champ(champs, z, 'barrier', 'blockGroups');
-    expect(choixDuNoeud(elementDuNoeud(groupes.noeud))?.map((o) => o.valeur)).toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()));
+    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'qui', 'barriere']);
+    expect(champ(champs, z, 'barriere', 'deuxSens').nullable).toBe(true);
   });
 
   it('décrit le Test présent : la référence de Compétence au catalogue, la caractéristique et la difficulté au choix, les nombres bornés, sa garde en Condition, ses listes, son enjeu authoré (#4056)', () => {
@@ -216,7 +223,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni météo, ni op à crochet').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDeMeteo(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o) && !estNomDOpACrochet(o)).sort());
+    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni météo, ni op à crochet, ni altération d’un objet visé').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDeMeteo(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o) && !estNomDOpACrochet(o) && !estNomDAlteration(o)).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
     expect(variantes.find((v) => v.cle === 'corruption')!.valeur).toEqual(newOp('corruption'));

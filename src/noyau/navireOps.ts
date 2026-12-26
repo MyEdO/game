@@ -123,12 +123,9 @@ export function coqueEnBataille(s: Jeu & Partial<CatalogueDeLaPartie>, cible: Co
   return cible && estNavire(cible, catalogueDu(s)) ? cible : s.battle.combatants.find((c) => estLeNavireDeCampagne(c, s.vessel));
 }
 
-/** Le refus d'un geste sur le navire que vise `cible` : en bataille aucune coque visée (`coqueEnBataille`), hors d'elle ni
- *  voyage sur le navire de campagne ni escale où il est à quai (`refusAQuai`). PUR. HEPG 46 l.137, l.175 */
-export function refusDuNavireVise(s: Jeu & Partial<CatalogueDeLaPartie>, cible: Combatant): RaisonDuRefus | null {
-  if (s.battle) return coqueEnBataille(s, cible) ? null : { motif: 'sansNavire' };
-  return navireVise(s)?.enVoyage ? null : refusAQuai(s);
-}
+/** Le refus d'un geste sur le navire de campagne hors bataille : ni voyage à son bord ni escale où il est à quai
+ *  (`refusAQuai`). PUR. HEPG 46 l.137, l.175 */
+export const refusDuNavireVise = (s: Jeu): RaisonDuRefus | null => (navireVise(s)?.enVoyage ? null : refusAQuai(s));
 
 /** La coque `id` que vise un dé tombé, et l'écriture qui la persiste : celle du navire de campagne (`coqueVisee`), sinon le
  *  véhicule du trajet ; `null` quand elle n'est plus là. EDOC 07 l.268-286 */
@@ -181,7 +178,7 @@ const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): R
 export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined): EntreeDuJournal[] {
   const cat = catalogueDu(ctx);
   const ref = referentDeLaCoque(get, coque, cat);
-  const quantite = (formule: Formula) => resolveFormula(formule, ref, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  const quantite = (formule: Formula) => resolveFormula(formule, ref, undefined, undefined, undefined, undefined, undefined, ctx, cat);
   const joursTires = (duree: Formula) => Math.max(0, Math.round(quantite(duree)));
   const source = sourceDuLot(ctx);
   const poser = (op: OpAppliquee, detail: Pick<FaitDEffet, 'lieu'> = {}): EntreeDuJournal[] =>
@@ -519,8 +516,9 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
 }
 
 /** Les dés tombés pour la première op d'une feuille du navire, et l'ouverture de celui qui lui manque : la feuille `reste` se
- *  rejoue quand il tombe, dans la grappe des dés déjà tombés (`suite`) ou dans une neuve. #7587 */
+ *  rejoue quand il tombe, dans la grappe des dés déjà tombés (`suite`) ou dans une neuve, sous le Flow de `porteur`. #7587 */
 export interface PorteDuNavire {
+  porteur?: PorteurDuFlow;
   des: ReadonlyMap<string, number>;
   ouvrir: (demande: DemandeDe, reste: EffectOp, suite: boolean) => void;
 }
@@ -554,7 +552,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx,
   let pures: GameOp[] = [];
   const file = [...e.ops];
   const confierLeReste = (): void => {
-    if (file.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
+    if (file.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(porte?.porteur ? { porteur: porte.porteur } : {}), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
   };
   /** `false` : leurs dés sont à la porte, le reste de la file leur est confié. */
   const jouerLesPures = (): boolean => {
@@ -571,6 +569,11 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx,
     const table = estTableDuNavire(o);
     if (!table && !estOpABord(o) && o.op !== 'delayed') { pures.push(o); file.shift(); continue; }
     if (!jouerLesPures()) return lignes;
+    if (o.op === 'jauge' && enBataille && !estLeNavireDeCampagne(enBataille, get().vessel)) {
+      lignes.push(entreeDeConsequencePerdue(sourceDuLot(base) ?? { libelle: dataLabel(nomDeSource(base)) }, 'navire'));
+      file.shift();
+      continue;
+    }
     const posee = structuredClone(o);
     poserLesDes([posee], des);
     const depliee = table ? tablesDepliees([o], ctx, des) : undefined;
@@ -583,7 +586,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx,
     des = new Map();
     file.shift();
     if (depliee && !depliee.manque) { file.unshift(...depliee.ops); continue; }
-    if (posee.op === 'delayed') { scheduleDelayedOps(get, set, coque, posee, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
+    if (posee.op === 'delayed') { scheduleDelayedOps(get, set, coque, posee, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source, drs: ctx }, { on: 'navire' }); continue; }
     if (!estOpABord(posee)) continue;
     const avant = comptePorteursDeSuite(get());
     const dites = appliquerOpDuNavire(get, set, coque, posee, { ...ctx, des: tombes }, tombes.get(CLE_DES_POSTES));

@@ -209,11 +209,11 @@ describe('le tour de l’IA', () => {
 
   it('en Frénésie, vise l’ennemi que la porte du joueur impose, même dans le noir, et n’offre que les pas qu’elle accepte', () => {
     const { get, acteur } = enCombat(true), input = buildAiInput(acteur, get);
-    expect(input.cibleDeFrenesie?.id).toBe('pres');
+    expect(input.cibleImposee?.id).toBe('pres');
     expect(chooseEnemyAction({ ...input, perceived: () => new Set([`${PLUS_LOIN.x},${PLUS_LOIN.y},0`]) })).toMatchObject({ kind: 'deplacement', thenTargetId: 'pres' });
     const verdicts = [PRES, DERRIERE, { x: 30.5, y: 41 }, { x: 29.7, y: 43 }].map((p) => {
       const porte = resolveMovement(get, p, { courseArmee: true });
-      return [input.deplacementRetenu!(p), porte.status === 'bloque' && porte.reason === 'frenesieEloigne'];
+      return [input.deplacementRetenu!(p), porte.status === 'bloque' && porte.reason === 'cibleImposee'];
     });
     expect(verdicts.slice(1)).toEqual([[true, true], [false, false], [true, true]]);
     expect(buildAiInput(enCombat(false).acteur, get).deplacementRetenu!(DERRIERE)).toBe(false);

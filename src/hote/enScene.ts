@@ -16,7 +16,6 @@ import {
   conversationEnVue,
   dayPhase,
   departVers,
-  detenusDuGroupe,
   effetsDeLAppel,
   effectifDeLaCompagnie,
   employeurDuGroupe,
@@ -58,6 +57,7 @@ import {
   type MarcheurEnVue,
   type Pt,
   type TestAnnonce,
+  retenusDuGroupe,
 } from '../noyau/index';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
@@ -368,7 +368,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
   const but = objectifEnTete(pile.filter((o) => !etapes.has(o.id)));
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
-  const geole = libres.some((h) => !h.dead) ? undefined : detenusDuGroupe(s).find((d) => !d.heros.dead);
+  const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
     id, nom, role: genre === 'personnage' ? roleDe(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
@@ -399,7 +399,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }
         : entree && !entree.refus && but.vers?.lieu.id === ici?.id ? { geste: entree.nom, jeu: { type: entree.geste.verbe, args: entree.geste.args } } : null,
     } : null,
-    equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
+    equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
     conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },

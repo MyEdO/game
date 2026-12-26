@@ -5,7 +5,6 @@ import { z } from 'zod';
 import {
   couleurHexSchema,
   enumNomme,
-  missileBypassSchema,
   matiereDArmureSchema,
   sourceRefSchema,
   castingKindSchema,
@@ -26,6 +25,9 @@ export const famille = 'entite';
 
 /** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
+
+/** LDB 48. */
+export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
 
 /** VDM 04 ; VDM 11. */
 export const domainCircumstanceSchema = enumNomme({

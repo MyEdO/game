@@ -95,6 +95,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   const types = [...new Set(live.map((e) => e.removeType).filter((t): t is 'atout' | 'defaut' => t != null))];
   if (removed.size) out.removedQualities = [...removed];
   if (types.length) out.removedTypes = [...new Set([...(w.removedTypes ?? []), ...types])];
+  if (live.some((e) => e.empirerLesDefauts)) out.defautsEmpires = true;
   const severite = live.reduce((n, e) => n + (e.severiteDesCritiques ?? 0), 0);
   if (severite) out.severiteDesCritiques = severite;
   if (fixes !== undefined) out.damage = { plusBF: true, flat: fixes }; // CRB 071 l.195
@@ -181,12 +182,13 @@ export function sansEquipe(presents: number): boolean {
 
 /** Les retraits de qualités `o`, dits au joueur : « −Pointue », « tous ses Atouts disparaissent ». */
 export function retraitsDits(
-  o: Pick<WeaponEnchant, 'removeQualities' | 'removeType'>,
+  o: Pick<WeaponEnchant, 'removeQualities' | 'removeType' | 'empirerLesDefauts'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): string[] {
   return [
     ...(o.removeQualities ?? []).map((id) => `−${qualityRefLabel({ id }, cat)}`),
     ...(o.removeType ? [t(o.removeType === 'atout' ? 'op.frag.atoutsPerdus' : 'op.frag.defautsPerdus')] : []),
+    ...(o.empirerLesDefauts ? [t('op.frag.defautsEmpires')] : []),
   ];
 }
 

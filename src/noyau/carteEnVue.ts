@@ -62,7 +62,7 @@ import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: string }
@@ -789,7 +789,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
 /** Le nom de l'établissement `sv` du lieu `lieu`, et ceux des détenus qu'il garde (`EtatDeJeu.detenus`). PUR.
  *  MyEdO/game#7420 */
 const nomEtDetenus = (s: Pick<Jeu, 'detenus'>, lieu: IdDeLieu, sv: ResolvedPlaceService): string => {
-  const noms = s.detenus.filter((d) => d.lieu.lieu === lieu && d.lieu.etablissement === sv.id).map((d) => d.heros.label).join(', ');
+  const noms = s.detenus.filter(estDetention).filter((d) => d.lieu.lieu === lieu && d.lieu.etablissement === sv.id).map((d) => d.heros.label).join(', ');
   return noms ? t('justice.detenus', { geole: sv.label, noms }) : sv.label;
 };
 

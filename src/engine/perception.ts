@@ -1,0 +1,97 @@
+/** Ce qu'un corps aperçoit d'un autre, au-delà de la Ligne de Vue : invisibilité, travestissement, et ce qui les perce. */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { groupesDe, groupMatch } from './groups';
+import type { OpPassive } from './ops';
+import { campOf } from './relations';
+import { effetsAgissants } from './suspension';
+import { opsDuPorteur } from './trauma';
+import { effectiveTalents } from './talentsPossedes';
+import type { ActiveEffect, Combatant } from './types';
+
+type Cache = Extract<OpPassive, { op: 'inapercu' }>;
+type TestDeReperage = NonNullable<Cache['reperage']>;
+
+/** Ce que `percer` nomme pour chaque forme d'`inapercu`. */
+const PERCE = { invisible: 'invisible', leurre: 'illusion' } as const;
+
+/** Les ops `nom` de `c`, celles qu'une aura ou une zone lui projettent comprises. */
+const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] => [
+  ...opsDuPorteur(c, nom, cat),
+  ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : [])),
+];
+
+/** L'op `percer` vaut-elle pour `cible` (ses `groupes`) ? */
+const vautPour = (o: Extract<OpPassive, { op: 'percer' }>, cible: Combatant, cat: Catalogue): boolean =>
+  !o.groupes || o.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat));
+
+/** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises. */
+const cachesDeLEffet = (e: ActiveEffect) =>
+  (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' ? [o] : []));
+
+/** La marque que garde l'observateur d'avoir repéré `cible` sous un `cache` qu'aucun effet ne porte : un Trait, une aura, une zone. */
+const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-repere:${cible.id}:${cache.forme}`;
+
+/** Les caches de `cible` qu'aucun de ses effets ne porte : ceux d'un Trait, d'une aura ou d'une zone. */
+function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
+  const desEffets = new Set(effetsAgissants(cible).flatMap(cachesDeLEffet).map((o) => JSON.stringify(o)));
+  return ops(cible, 'inapercu', cat).filter((o) => !desEffets.has(JSON.stringify(o)));
+}
+
+/** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
+export type VapeursPercees = 'naturelles' | 'toutes';
+
+/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 04 l.434 ; MDG 06 l.261 ; DPG 34 l.183 */
+export function vapeursPercees(c: Combatant, cat: Catalogue): VapeursPercees | null {
+  const quoi = ops(c, 'percer', cat).flatMap((o) => (o.test ? [] : o.quoi));
+  return quoi.includes('vapeurMagique') ? 'toutes' : quoi.includes('fumee') ? 'naturelles' : null;
+}
+
+/** Ce qui cache `cible` et que `observateur` peut encore percer par un Test : un de ses effets (`ActiveEffect.repereePar`), ou ce
+ *  qu'elle tient d'un Trait, d'une aura ou d'une zone ; et les Tests que lui ouvrent leur op `inapercu` ou son op `percer`.
+ *  CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 ; ADE3 71 l.81 */
+export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: Catalogue): { effet?: ActiveEffect; tests: TestDeReperage[] }[] {
+  if (apercoit(observateur, cible, cat, 'adversaire')) return [];
+  const percants = ops(observateur, 'percer', cat).filter((o) => vautPour(o, cible, cat));
+  const testsDe = (caches: readonly Cache[]): TestDeReperage[] =>
+    caches.flatMap((o) => [...(o.reperage ? [o.reperage] : []), ...percants.flatMap((p) => (p.test && p.quoi.includes(PERCE[o.forme]) ? [p.test] : []))])
+      .filter((r) => !r.talent || effectiveTalents(observateur, cat).some((x) => x.talentId === r.talent!.id));
+  const sansEffet = cachesSansEffet(cible, cat);
+  return [
+    ...effetsAgissants(cible).filter((e) => !e.repereePar?.includes(observateur.id) && cachesDeLEffet(e).length)
+      .map((effet) => ({ effet, tests: testsDe(cachesDeLEffet(effet)) })),
+    ...(sansEffet.length ? [{ tests: testsDe(sansEffet) }] : []),
+  ];
+}
+
+/** `observateur` a repéré `cible` : chaque effet qui la cache le retient (`repereePar`), et lui-même, jusqu'à la fin de la rencontre,
+ *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 12 l.556 */
+export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue): void {
+  const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
+  for (const { effet } of reperagesOuverts(observateur, cible, cat)) {
+    if (effet) effet.repereePar = [...(effet.repereePar ?? []), observateur.id];
+    else {
+      const marques = new Set(cachesSansEffet(cible, cat).map((o) => marqueDeReperage(cible, o)));
+      observateur.activeEffects = [...(observateur.activeEffects ?? []).filter((e) => !marques.has(e.effectId ?? '')), ...[...marques].map((effectId): ActiveEffect => (
+        { effectId, label: garanti(entreeDe('regles', source.id, cat), source.id, 'règle').label, source, bonus: 0, duration: { scale: 'permanent' }, finDeRencontre: true }))];
+    }
+  }
+}
+
+/** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
+ *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.625-637 ;
+ *  VDM 04 l.434 ; VDM 08 l.259-272 ; VDM 12 l.556 */
+export function apercoit(
+  observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
+): boolean {
+  if (observateur.id === cible.id || campOf(observateur) === campOf(cible)) return true;
+  const caches = ops(cible, 'inapercu', cat).filter((o) => comme !== 'corps' || o.forme !== 'leurre');
+  if (!caches.length || ops(cible, 'revele', cat).length) return true;
+  const percants = ops(observateur, 'percer', cat).filter((o) => !o.test && vautPour(o, cible, cat));
+  const reperes = new Set(effetsAgissants(cible).flatMap((e) => (e.repereePar?.includes(observateur.id)
+    ? cachesDeLEffet(e).map((o) => JSON.stringify(o)) : [])));
+  for (const o of cachesSansEffet(cible, cat)) if (observateur.activeEffects?.some((e) => e.effectId === marqueDeReperage(cible, o))) reperes.add(JSON.stringify(o));
+  return caches.every((o) => percants.some((p) => p.quoi.includes(PERCE[o.forme]))
+    || (reperes.has(JSON.stringify(o)) && (comme !== 'net' || o.forme !== 'invisible')));
+}

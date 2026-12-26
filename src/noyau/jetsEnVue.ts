@@ -929,16 +929,16 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
 type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
 
 /** Les DR que la fiche de `qui` ajoute à son Test `x` (`drDuPorteur`). */
-function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, jete: boolean, cat: Catalogue): ReturnType<typeof drDuPorteur> {
+function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, cat: Catalogue): ReturnType<typeof drDuPorteur> {
   const c = porteurDuJet(s, { porteur: qui ?? null });
   const jet = x.teste && !('puissance' in x.teste) ? { ...x, teste: x.teste, cadre: x.cadreDuTest } : null;
-  return c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet, jete), cat) : { toute: [], reussite: [] };
+  return c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat) : { toute: [], reussite: [] };
 }
 
 /** Les DR que la fiche de `qui` a ajoutés à la réussite `r` de son Test `x`, tant qu'elle les donne encore. LDB 10 l.19 */
 function surLaReussite(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string, x: TestEnVue, r: ({ roll: number } & CibleMesuree) | null, cat: Catalogue): LigneDeDR[] {
   if (!r?.drDeReussite || !verdictNaturel(r)) return [];
-  const parts = partsDuPorteur(s, qui, x, true, cat).reussite;
+  const parts = partsDuPorteur(s, qui, x, cat).reussite;
   return sommeDesModificateursDR(parts) === r.drDeReussite ? parts : [];
 }
 
@@ -950,7 +950,7 @@ function surLeDR(
   x: TestEnVue & { difficulty?: Difficulty; modsDR?: LigneDeDR[] },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  const duPorteur = partsDuPorteur(s, qui, x, r !== null, cat).toute;
+  const duPorteur = partsDuPorteur(s, qui, x, cat).toute;
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
@@ -1448,22 +1448,20 @@ export function chancesDeLaLigne(l: Pick<Extract<LigneDeJet, { genre: 'test' }>,
 }
 
 /** Les lignes du jet `j`, celle où son porteur a pris une source avant le dé montrée telle que ce dé la comptera
- *  (`prisesEnAttente`) : ses malus levés, l'Avantage de sa Chance, chaque source dite. CRB 021 l.652 ; CRB 025 l.9 */
+ *  (`prisesEnAttente`) : ses malus levés, le bonus joué, l'Avantage de sa Chance, chaque source dite. CRB 021 l.652 ; CRB 025 l.9 ;
+ *  PDTC 27 l.363 */
 function lignesSousLesPrises(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
   const vues = new Set<string>();
   return j.lignes.map((l) => {
     if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
     vues.add(l.qui);
     const prises = FLOWS[j.flux].prisesEnAttente(() => s, l.id ?? l.qui);
-    if (prises?.porteur !== l.qui) return l;
-    const { levee, avantage } = prises;
-    const sources = [...(l.sources ?? []), ...(levee ? [levee] : []), ...(avantage ? [avantage] : [])];
-    if (!levee) return { ...l, sources };
+    if (prises?.porteur !== l.qui || !prises.sources.length) return l;
     const cat = catalogueDu(s);
     const policy = getTestPolicy(cat);
     const { target, drComptes } = l.annonce;
-    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee);
-    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources };
+    const cible = prises.sources.reduce(avecSource, cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes));
+    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), ...prises.sources] };
   });
 }
 

@@ -9,7 +9,8 @@ import { gacherLaVisee } from './visee';
 import { estIncessible } from '../engine/gages';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { OpsCtx } from '../engine/ops';
+import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { joueLObjetVise } from '../engine/faitsDOp';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -154,6 +155,26 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
   set(patch);
   removeEntity(get, set, entityId);
   return faits;
+}
+
+/** `c` les mains vides, pour seules possessions le lot `lot`. */
+export const porteurDuLot = (c: Combatant, lot: readonly ItemInstance[]): Combatant => ({ ...c, weapons: [], loadouts: [], items: structuredClone([...lot]) });
+
+/** Joue `ops` sur `c` (`applyOps`) : celles qui jouent un objet en jeu posé au sol (`joueLObjetVise`), sur son lot, qui y reste ; un
+ *  objet qui quitte le monde passe d'abord, avec son lot, aux possessions de `c`, qui l'en retirera. #6255 */
+export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameOp[], ctx: OpsCtx): Applique {
+  const uids = [ctx.objet ?? []].flat();
+  const [decor, lot] = Object.entries(get().objetsAuSol).find(([, l]) => l.some((i) => uids.includes(i.uid))) ?? [];
+  if (decor === undefined || !lot) return applyOps(c, ops, ctx);
+  if (ops.some((o) => o.op === 'horsDuMonde')) {
+    c.items = [...(c.items ?? []), ...structuredClone(lot)];
+    removeEntity(get, set, decor);
+    return applyOps(c, ops, ctx);
+  }
+  const auSol = porteurDuLot(c, lot);
+  const lignes = [...applyOps(auSol, ops.filter(joueLObjetVise), ctx), ...applyOps(c, ops.filter((o) => !joueLObjetVise(o)), ctx)];
+  set((e) => ({ objetsAuSol: { ...e.objetsAuSol, [decor]: auSol.items ?? [] } }));
+  return lignes;
 }
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le

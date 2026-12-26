@@ -34,7 +34,7 @@ import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } fr
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { estDetenu, herosDeLInterlude } from './compagnies';
+import { detentionDe, estDetenu, herosDeLInterlude } from './compagnies';
 import { autresCarrieres, buildAdvancementView, changementVers } from './monde/advancement';
 import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -218,7 +218,7 @@ function lieuDuService(id: string, cat: Catalogue): LieuDInterlude {
  *  `undefined` si elle n'en nomme aucun. DSLF 094 l.5-7 */
 export function lieuDeLActivite(s: Pick<Jeu, 'detenus'> & Partial<CatalogueDeLaPartie>, heroId: string, id: string): LieuDInterlude | undefined {
   const cat = catalogueDu(s);
-  const geole = s.detenus.find((d) => d.heros.id === heroId)?.geole;
+  const geole = detentionDe(s, heroId)?.geole;
   const service = geole ? garanti(collectionDuCatalogue('lieuxServices', cat).find((l) => l.geole === geole), geole, 'geôle du détenu').id
     : entreeDe('activities', id, cat)?.service?.id;
   return service ? lieuDuService(service, cat) : undefined;

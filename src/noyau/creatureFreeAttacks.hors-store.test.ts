@@ -178,16 +178,16 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const smoke = (banc.getState().battle!.zones ?? []).find((z) => z.blocksLoS)!;
     expect(smoke).toBeTruthy();
     expect(smoke.tiles.length).toBeGreaterThan(0);
-    expect(smoke.rounds).toBe(4); // durée = Bonus d'Endurance (40 → 4)
+    expect(smoke.duration).toEqual({ scale: 'rounds', left: 4 }); // durée = Bonus d'Endurance (40 → 4)
     expect(smoke.tiles.some((s) => s.x === H.pos!.x && s.y === H.pos!.y)).toBe(true); // la cible est dans la fumée
   });
 
   it('Fumée : −1 Round par frontière de Round, dissipation à 0, dite par la zone', () => {
     setup();
     const b0 = banc.getState().battle!;
-    banc.setState({ battle: { ...b0, zones: [{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 2, blocksLoS: true }] } });
+    banc.setState({ battle: { ...b0, zones: [{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } });
     resolveRoundBoundary(banc.getState, banc.setState);
-    expect(banc.getState().battle!.zones).toEqual([{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 1, blocksLoS: true }]);
+    expect(banc.getState().battle!.zones).toEqual([{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 1 }, blocksLoS: true }]);
     const l0 = banc.getState().battle!.log.length;
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.zones ?? []).toEqual([]); // épuisée → dissipée
@@ -205,7 +205,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const l0 = banc.getState().battle!.log.length;
     aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', rounds: 4, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
   });
 
   it('Regard pétrifiant, joué au tour de l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {

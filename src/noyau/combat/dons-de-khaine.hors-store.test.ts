@@ -10,7 +10,7 @@ import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
-import { drDesEffets, isOutOfAction } from '../../engine/conditions';
+import { drDesEffets, drPassifs, isOutOfAction } from '../../engine/conditions';
 import { evaluateMissile } from '../../engine/magic';
 import { drFixe } from '../../engine/tests.testkit';
 import type { SpellData } from '../../data';
@@ -110,7 +110,7 @@ const offertes = (): [string, string | null][] =>
     .map((k) => [k.nom, humanizeRefus(k.refus, cat())]);
 const chance = (): number => reluDans(g, H).fortune!;
 const etats = (c: Combatant): string[] => reluDans(g, c).conditions.map((x) => x.id);
-const drDe = (skill: string): number => drDesEffets(reluDans(g, H), { skill }, cat()).reduce((n, l) => n + l.dr, 0);
+const drDe = (skill: string, id = H): number => [...drDesEffets(reluDans(g, id), { skill }, cat()), ...drPassifs(reluDans(g, id), { skill }, cat())].reduce((n, l) => n + l.dr, 0);
 const armeEmpoisonnee = (): boolean => (reluDans(g, H).activeEffects ?? []).some((x) => JSON.stringify(x).includes('empoisonne'))
   || JSON.stringify(reluDans(g, H).weapons).includes('empoisonne');
 
@@ -328,7 +328,7 @@ it.each([[1, ['toucher-de-khaine'], 0, 2], [0, [], 0, 0]] as const)('en 4e, l’
   const verbe = g().manoeuvrerSurSoi;
   banc.setState({ battle: { ...g().battle! }, manoeuvrerSurSoi: (id) => {
     verbe(id);
-    joues.push([id, drDesEffets(reluDans(g, E), { skill: 'corps-a-corps' }, cat()).reduce((n, l) => n + l.dr, 0)]);
+    joues.push([id, drDe('corps-a-corps', E)]);
   } });
   lesDesA(5, 20, () => jouerLeTourDeLIA(banc, 'H', 'E'));
   expect([joues.map(([id]) => id), reluDans(g, E).fortune, joues[0]?.[1] ?? 0]).toEqual([attendus, reste, dr]);

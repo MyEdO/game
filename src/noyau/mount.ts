@@ -7,7 +7,7 @@
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
+import { armeTientUnPion, conditionGating, isOutOfAction, peutPrendrePourCible } from '../engine/conditions';
 import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { hasSkillAdvance, possesses } from '../engine/skills';
@@ -19,6 +19,7 @@ import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
+import { passiveMods } from '../engine/trauma';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
@@ -110,7 +111,7 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
  *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 ; LDB 09 l.219 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
-  const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
+  const aPortee = battle.combatants.filter((c) => peutPrendrePourCible(monture, c, cat) && !!c.pos && !exclus.includes(c.id)
     && !detourneDe(monture, c, battle.combatants, cat) && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
   if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
@@ -434,10 +435,11 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
 /** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
- *  2 m), #4127. */
+ *  2 m), #4127. Les mètres accordés à qui agit (`actionSupplementaire`) l'emportent s'ils portent plus loin. VDM 09 l.501 */
 export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
-  return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
+  const accordes = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'actionSupplementaire' && (op.round ?? battle.round) === battle.round ? op.metres ?? [] : []));
+  return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle), ...accordes.map((m) => casesDansLaPortee(m, echelle)));
 }
 
 /** Ce qu'écrit le Mouvement du Tour de `c`, perdu tout entier (`mountMovement`) ; un geste qui le prend passe par
