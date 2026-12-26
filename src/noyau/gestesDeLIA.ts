@@ -6,8 +6,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { spellEffectOps } from '../engine/flowCore';
-import { bonusDe } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue } from '../engine/combat';
+import { bonusDe, forceDuPorteur } from '../engine/characteristics';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -17,6 +17,7 @@ import {
   pionsQuiBlessent,
   poseDeterminationCanceller,
   recoveredStacks,
+  regleDeLaPose,
   retirerLEtat,
   retirerLesPions,
   stacks,
@@ -47,14 +48,16 @@ import { testValue, type TestDesigne } from '../engine/skills';
 import { suffocationTick } from '../engine/suffocation';
 import { effetsAgissants, suspendSource } from '../engine/suspension';
 import { traitsPortes } from '../engine/talentsPossedes';
-import { cibleDe, cibleDuTest, probabiliteDeReussite } from '../engine/tests';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
+import { cibleDe, cibleDuTest, probabiliteDeReussite, reverseRoll } from '../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type Weapon } from '../engine/types';
+import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif, actionGate, type Offre } from './actionRegistry';
 import type { ActionsDuNoyau, GesteDuNoyau } from './actionsDuNoyau';
 import { jetDeLEtape } from './cascade';
 import { resolveRecoverTest } from './combat/recover';
+import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
@@ -83,7 +86,7 @@ import { alliesAEncourager, teamCommandTargets } from './monde/commandTeam';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
-import { chevaucher, dismount, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
+import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
 import { budgetsDAllure, cibleImposee, courseGratuite } from './refusDuTour';
 import { estSoignable, ouvertureDuSoin, estUneOuverture, soinDuTest } from './soin';
 import { chancesDuJet } from './soldeDuJet';
@@ -178,6 +181,8 @@ const chanceDuSien = (x: Plateau, test: TestDesigne, difficulty: Difficulty = DI
 const armeDeMelee = (c: Combatant) => c.weapons.find((w) => w.type === 'melee');
 /** L'élan que `sujet` ne peut plus dépenser. */
 const sansElan = (perdu: number) => (clone: Combatant): void => poserLElan(clone, Math.max(0, elanDe(clone) - perdu));
+/** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.215 ; AA 13 l.17 */
+const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
 /** La réserve d'un héros est à son joueur. */
 const reserveALIA = (c: Combatant): boolean => c.kind !== 'heros' || !!c.aiControlled;
 
@@ -361,6 +366,10 @@ const seRemettre: ValeurDuGeste = (x, { def: { rule } }) => {
   return [{ valeur: chance * (epargne + libre), ...(epargne > 0 ? { urgent: true } : {}) }];
 };
 
+/** Debout pour l'horizon, hors du passage qui le tient couché (`prendreSaPosture`). LDB 16 l.35, l.39 ; LSS 38 l.15, l.25 */
+const seRelever: ValeurDuGeste = (x) => (regleDeLaPose(x.moi.conditions.find((c) => c.id === COND.aTerre), x.cat)?.passage ? []
+  : [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => { retirerLEtat(c, COND.aTerre, 'tous', x.cat); }) }]);
+
 /** Ce que coûterait à la cible son Round de suffocation (`pertesDe`). MDG 16 l.19 ; LDB 18 l.346 */
 const asperger: ValeurDuGeste = (x, { args: { targetId } }) => {
   const cible = garanti(inBattleId(x.battle, targetId), 'aspersion', 'cible offerte');
@@ -436,7 +445,7 @@ const battre: ValeurDuGeste = (x) => {
   const retire = battementRemoval(drsMedians(x.cat).drDOption, x.cat);
   return battementFoes(x.moi, x.battle, x.cat).filter((c) => spendableAdvantage(x.battle, c) > 0).map((c) => ({
     cible: c, geste: { verbe: 'faireUnBattement', args: [c.id] },
-    valeur: hitProbability(x.moi, c, arme, { kind: 'melee' }, x.cat) * -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansElan(retire)),
+    valeur: hitProbability(x.moi, c, arme, { kind: 'melee' }, x.cat) * -gainDuClone(x, deSaReserve(x, c), HORIZON_DE_BENEFICE, sansElan(retire)),
   }));
 };
 
@@ -557,6 +566,10 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   repousse: (x, c) => opValue({ op: 'push', meters: drsMedians(x.cat).drDOption }, x.moi, c, x.ops),
 };
 
+/** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
+const chanceDeDesarmer = (x: Plateau, c: Combatant, arme: Weapon): number =>
+  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, defenseValue(c, bestDefenseMode(c, x.cat), undefined, undefined, x.cat));
+
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const { action } = x.decision;
   if (!mode || action.kind !== 'melee' || x.moi.modeDeTouche === mode) return [];
@@ -565,7 +578,10 @@ const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   if (!cible || !arme) return [];
   // La frappe rendue, sa mise hors de combat comprise.
   const frappe = Math.max(frappeEsperee(x.input, action), x.decision.utilite - x.decision.peser(cible, 0));
-  return [{ cible, valeur: hitProbability(x.moi, cible, arme, { kind: 'melee' }, x.cat) * EFFET_DU_MODE[mode](x, cible) - frappe }];
+  const touche = hitProbability(x.moi, cible, arme, { kind: 'melee' }, x.cat);
+  // Sous le seuil du Désarmement, la touche garde ses Dégâts. CRB 021 l.195
+  const chance = mode === 'desarmement' ? Math.min(touche, chanceDeDesarmer(x, cible, arme)) : touche;
+  return [{ cible, valeur: chance * EFFET_DU_MODE[mode](x, cible) - (touche > 0 ? frappe * chance / touche : 0) }];
 };
 
 /** Le tir décidé, sous la posture et sans elle ; les siens que la foule expose comptés à charge. LDB 14 l.70, l.106, l.116 */
@@ -585,10 +601,26 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
 
 const prendreLaDefensive: ValeurDuGeste = (x) => (!unDesSiensAgit(x) ? [] : [{ valeur: gainDuClone(x, x.moi, 1, (c) => { c.defensiveStance = true; }) }]);
 
+/** Les Blessures que `c` attend de `foe` à la tête, là où les PA dépendent du dé (`paIgnoresParLaTouche`), en moyenne des cent
+ *  dés. LDB 14 l.30 ; LDB 63 l.86 */
+function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
+  const arme = armeDeMelee(foe);
+  if (!arme) return 0;
+  const touche = Math.round(100 * hitProbability(foe, c, arme, { kind: 'melee' }, x.cat));
+  const degats = effectiveWeaponDamage(arme, forceDuPorteur(foe, x.cat), x.cat);
+  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => hitLocation(reverseRoll(de), x.cat) === 'tete')
+    .reduce((n, de) => n + coupSansJet(arme, foe, c, 'tete', degats, { roll: de, critical: false }, x.cat).blessures, 0) / 100;
+}
+
 /** ADE3 25 l.34 */
-const basculerLaVisiere: ValeurDuGeste = (x, { geste }) => [{
-  valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => { c.items = c.items?.map((i) => (i.uid === geste?.args[0] ? { ...i, visiereOuverte: i.visiereOuverte ? undefined : true } : i)); }),
-}];
+const basculerLaVisiere: ValeurDuGeste = (x, { geste }) => {
+  const bascule = (c: Combatant): void => { c.items = c.items?.map((i) => (i.uid === geste?.args[0] ? { ...i, visiereOuverte: i.visiereOuverte ? undefined : true } : i)); };
+  const apres = structuredClone(x.moi);
+  bascule(apres);
+  const engages = adversairesEngages({ active: x.moi, battle: x.battle }, x.cat);
+  const tete = (engages.length ? engages : x.foe ? [x.foe] : []).reduce((n, foe) => n + coupsALaTete(x, foe, x.moi) - coupsALaTete(x, foe, apres), 0);
+  return [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, bascule) + HORIZON_DE_BENEFICE * tete }];
+};
 
 /** Une munition qui frappe mieux, dans l'arme vide seulement. LDB 62 l.335 */
 const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
@@ -639,6 +671,15 @@ const dissiper: ValeurDuGeste = (x, { args: { spellId, casterId } }) => {
 /** Un Point de Détermination contre ce que la décision y gagne ; celui d'un héros reste à son joueur. LDB 17 l.59-61 */
 const depenserLaDetermination = (atteint: (c: Combatant) => boolean, changer: (c: Combatant, cat: Catalogue) => void): ValeurDuGeste => (x) => (reserveALIA(x.moi) && atteint(x.moi)
   ? [{ valeur: noteApres(x, (_, moi) => changer(moi, x.cat)) - noteDe(x.decision, x.moi, x.foe, x.cat) }] : []);
+
+/** La frappe de la monture, son Test réussi si elle n'est pas dressée. AA 09 l.30, l.44-53 */
+const dirigerLaMonture: ValeurDuGeste = (x, { args: { targetId } }) => {
+  const monture = mountOf(x.battle, x.moi);
+  const cible = inBattleId(x.battle, targetId);
+  if (!monture || !cible) return [];
+  const chance = montureNonDressee(monture, x.cat) ? chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, testDeRegle(DIRIGER, 'diriger', x.cat).difficulty) : 1;
+  return [{ cible, valeur: chance * bestAttackEV(monture, cible, x.cat) }];
+};
 
 /** Les Rounds de l'horizon où l'acteur monte une bête calmée, au rythme que son Test en retire les pions. AA 09 l.63 */
 const calmerLaMonture: ValeurDuGeste = (x, { geste }) => {
@@ -710,7 +751,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   dissipation: { horsDeLIA: 'arme un mode ; le Sort se dissipe par dissipation-sort' },
   'dissipation-sort': dissiper,
   avantage: gagnerLAvantage,
-  relevement: { decision: 'prendreSaPosture' },
+  relevement: seRelever,
   'mise-a-terre': { decision: 'prendreSaPosture' },
   roulade: seRemettre,
   liberation: seRemettre,
@@ -731,7 +772,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'determination-etat': LECTURE,
   'mise-en-selle': DE_L_ENTREE,
   'pied-a-terre': mettrePiedATerre,
-  'diriger-la-monture': { decision: 'faireAttaquerLaMonture' },
+  'diriger-la-monture': dirigerLaMonture,
   'diriger-la-monture-gratuite': { decision: 'faireAttaquerLaMonture' },
   'calmer-la-monture': calmerLaMonture,
   'prise-de-station': { horsDeLIA: 'les stations d’un bord sont au groupe' },
@@ -798,31 +839,50 @@ function retenir(x: Plateau, offre: Offre, e: Evaluation): GesteRetenu | null {
   };
 }
 
-/** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
- *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
- *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose ; l'`urgent` passe avant tous. #5042 */
-export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
+/** Le plateau que lisent les notes de ce moment. */
+function plateauDe(moment: MomentDeLIA): Plateau {
   const { get, moi, input, decision } = moment;
   const s = get();
   const battle = garanti(s.battle, moi.id, 'combat du tour');
-  const cat = s.catalogue;
   const { action } = decision;
   const visee = 'targetId' in action ? action.targetId : 'thenTargetId' in action ? action.thenTargetId : undefined;
   const foe = inBattleId(battle, visee) ?? adversairesDe(input)[0] ?? null;
   const adverse = foe && effectivelyHostile(moi, foe) ? foe : null;
-  const x: Plateau = {
-    ...moment, s, battle, cat, foe: adverse,
-    ops: { elan: spendableAdvantage(battle, moi), refEnemy: adverse, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene: s.scene, lieu: input.lieu },
+  return {
+    ...moment, s, battle, cat: s.catalogue, foe: adverse,
+    ops: { elan: spendableAdvantage(battle, moi), refEnemy: adverse, horizon: HORIZON_DE_BENEFICE, catalogue: s.catalogue, combatants: battle.combatants, scene: s.scene, lieu: input.lieu },
   };
+}
+
+/** Une offre ouverte de la barre que l'IA note au-dessus de 0, et son utilité à l'échelle de la décision. */
+interface NoteDuGeste { offre: Offre; geste: GesteRetenu; e: Evaluation; utilite: number }
+
+/** Les notes des offres ouvertes sur le plateau `x`, celles des gestes déjà joués ce tour tues. */
+function noter(x: Plateau): NoteDuGeste[] {
+  const { s, battle, moi, decision } = x;
   const joues = new Set(tourEnCoursDe(battle, moi.id)?.gestesJoues);
-  const notes = offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
+  return offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
     const classement = CLASSEMENT[offre.actionId as ActionId];
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {
       const geste = e.valeur > 0 ? retenir(x, offre, e) : null;
-      return geste && !joues.has(geste.cle) ? [{ geste, e, utilite: decision.peser(e.cible ?? moi, e.valeur) }] : [];
+      return geste && !joues.has(geste.cle) ? [{ offre, geste, e, utilite: decision.peser(e.cible ?? moi, e.valeur) }] : [];
     });
   });
+}
+
+/** Les offres que l'IA note au-dessus de 0 à ce moment et leur valeur, qu'elles l'emportent ou non sur la décision. #5042 */
+export const offresNotees = (moment: MomentDeLIA): { offre: Offre; valeur: number }[] => noter(plateauDe(moment)).map(({ offre, e }) => ({ offre, valeur: e.valeur }));
+
+/** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
+ *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
+ *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose ; l'`urgent` passe avant tous. #5042 */
+export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
+  const { moi, decision } = moment;
+  const { action } = decision;
+  const x = plateauDe(moment);
+  const { s, cat } = x;
+  const notes = noter(x);
   if (!notes.length) return undefined;
   // À valeur égale, le plus proche.
   const ecart = (c: Combatant | undefined): number => (c ? distanceDeContact(s.scene, moi, c, cat) : 0);
@@ -832,12 +892,11 @@ export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   if (leve) return leve.item.geste;
   const urgent = maxBy(notes.filter(({ e }) => e.urgent && !decision.imposee), ({ e }) => e.valeur);
   if (urgent) return urgent.item.geste;
-  type Note = (typeof notes)[number];
-  const remplace = ({ geste, e }: Note): boolean => (geste.economie === 'action'
+  const remplace = ({ geste, e }: NoteDuGeste): boolean => (geste.economie === 'action'
     ? pris.action || (!!e.marche && pris.mouvement) || (decision.imposee && action.kind === 'deplacement')
     : geste.economie === 'mouvement' && pris.mouvement);
   // L'Action que la marche laisse se joue après elle, hors le geste sur l'allié au contact, qu'elle éloignerait.
-  const apresLaMarche = ({ geste, e }: Note): boolean => geste.economie === 'action' && pris.mouvement
+  const apresLaMarche = ({ geste, e }: NoteDuGeste): boolean => geste.economie === 'action' && pris.mouvement
     && !(e.cible && e.cible.id !== moi.id && !effectivelyHostile(moi, e.cible) && auContact(s.scene, moi, e.cible, cat));
   const enPlus = maxBy(notes.filter((n) => !remplace(n) && !apresLaMarche(n)), ({ e }) => e.valeur);
   if (enPlus) return enPlus.item.geste;

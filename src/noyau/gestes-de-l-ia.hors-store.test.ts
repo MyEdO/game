@@ -5,19 +5,24 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueAvec, remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, recomputeLoadout, unloadWeapon } from '../engine/items';
 import { testScene } from '../scenes/test-fixture';
+import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
+import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
+import { draineCascade } from './cascade.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { COND, poserLEtat, stacks } from '../engine/conditions';
+import { COND, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import { setEngaged } from '../engine/engagement';
 import { echelleDe } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
 import { placeCombatant, spawnEnemy } from './monde/spawn';
-import { buildAiInput, runEnemyAI } from './combatFlow';
+import { applyCast, buildAiInput, runEnemyAI } from './combatFlow';
 import { offresDeLActif } from './actionRegistry';
-import { decisionNotee } from './monde/ai';
-import { CLASSEMENT, gesteVoulu } from './gestesDeLIA';
+import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
+import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -316,6 +321,92 @@ describe('Les gestes de l’IA (#5042)', () => {
       porteur({ conditions: [{ id: GEL as never, value: 1 }] }, 8);
       expect(joues()).toContain('roulade');
     });
+  });
+
+  /** Les gestes que l'IA note au-dessus de 0 pour `id`, qu'ils l'emportent ou non. */
+  const notes = (id: string): ReturnType<typeof offresNotees> => {
+    const moi = vif(id);
+    const input = buildAiInput(moi, banc.getState);
+    return offresNotees({ get: banc.getState, moi, input, decision: decisionNotee(input) });
+  };
+  const gestesNotes = (id: string): string[] => notes(id).map(({ offre: o }) => o.actionId);
+  const offre = (id: string, actionId: ActionId): boolean | undefined => {
+    const s = banc.getState();
+    return offresDeLActif({ active: vif(id), battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === actionId)?.gate.ok;
+  };
+
+  it('À Terre au contact, il se relève avant de frapper (LDB 16 l.35)', () => {
+    bataille(soigneur({ weapons: [EPEE], conditions: [{ id: COND.aTerre, value: 1 }] }), fiche('heros', 'heros', ICI.x + 1));
+    setEngaged(vif('soigneur'), vif('heros'));
+    deDeCombat(50);
+    jouer('soigneur');
+    expect(stacks(vif('soigneur'), COND.aTerre, cat)).toBe(0);
+  });
+
+  it.each([['ouverte, elle se ferme', true], ['fermée, elle le reste', false]])('la visière %s devant l’épée (ADE3 25 l.34)', (_cas, ouverte) => {
+    const casque = collectionDuCatalogue('trappings', cat).find((o) => o.categorie === 'armor' && o.qualities?.some((q) => q.id === 'visiere'))!;
+    const porteur = soigneur({ weapons: [EPEE] });
+    porteur.items = [{ ...itemFromTrappingById(casque.id, idsDeTest, undefined, undefined, cat)!, equipped: true, ...(ouverte ? { visiereOuverte: true as const } : {}) }];
+    recomputeLoadout(porteur, cat);
+    bataille(porteur, fiche('heros', 'heros', ICI.x + 1));
+    setEngaged(vif('soigneur'), vif('heros'));
+    expect(offre('soigneur', 'visiere'), 'prémisse : la barre l’offre').toBe(true);
+    expect(gestesNotes('soigneur').includes('visiere')).toBe(ouverte);
+  });
+
+  it.each([['intact', undefined, true], ['sans incidence', 'sansIncidence', false]] as const)('l’essai d’Intimider %s : la barre l’offre, l’IA le note, ou aucun des deux (LDB 12 l.160)', (_cas, essai, ouvert) => {
+    bataille(soigneur({ weapons: [EPEE], ...(essai ? { influencesDeRencontre: { intimider: essai } } : {}) }), fiche('heros', 'heros', ICI.x + 1), fiche('allie', 'ennemi', ICI.x + 2));
+    setEngaged(vif('soigneur'), vif('heros'));
+    expect(offre('soigneur', 'intimider')).toBe(ouvert);
+    expect(gestesNotes('soigneur').includes('intimider')).toBe(ouvert);
+  });
+
+  it('désarmé sur sa monture sans tour à elle, il la fait attaquer (AA 09 l.44-53)', () => {
+    const cavalier = soigneur({ weapons: [], skills: [] });
+    const monture = fiche('monture', 'ennemi', ICI.x, { mountable: true, traits: [{ id: 'nerveux' }] as never });
+    bataille(cavalier, monture, fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    mountUp(vif('soigneur'), vif('monture'), [], cat);
+    for (const id of ['soigneur', 'monture']) setEngaged(vif(id), vif('heros'));
+    expect(offre('soigneur', 'diriger-la-monture'), 'prémisse : la barre l’offre').toBe(true);
+    expect(voulu('soigneur')).toBe('diriger-la-monture');
+  });
+
+  it('le navire que mène l’IA recharge ses pièces par leurs chefs sans tour propre, puis manœuvre (MDG 14 l.37)', () => {
+    const { party, scene } = duelNaval.construire(idsDeTest, cat);
+    ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
+    const [piece] = vif('cogue-duel').postes!;
+    piece.crewIds = ['cogue-gun'];
+    applyShipPostes(banc.getState().battle!.combatants, cat);
+    unloadWeapon(vif('cogue-gun'), vif('cogue-gun').weapons.find((w) => w.uid === piece.item.uid), piece);
+    const { order } = banc.getState().battle!;
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') } }));
+    expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
+    jouer('cogue-duel');
+    expect(banc.getState().battle!.log.some((l) => entiteDeLaLigne(l)?.id === 'rechargement-piece')).toBe(true);
+  });
+
+  it('le geste qu’offre un Sort vaut le mal fait aux cibles de ce Sort (LDB 49 l.43)', () => {
+    bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
+    applyCast(banc.getState, banc.setState, vif('soigneur'), [vif('heros')], entreeDe('spells', 'malediction-de-douleur-paralysante', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
+    draineCascade(banc.getState);
+    donnerUnTourNeuf(banc, 'soigneur');
+    for (const { id } of [...vif('heros').conditions]) retirerLEtat(vif('heros'), id, 'tous', cat);
+    setAiTrace(true);
+    try {
+      decisionNotee(buildAiInput(vif('soigneur'), banc.getState));
+      expect(consumeAiRanking().filter((c) => c.kind === 'gesteOffert' && c.utility > 0)).toHaveLength(1);
+    } finally { setAiTrace(false); }
+  });
+
+  it('viser le Désarmement vaut moins contre qui esquive bien : ses 4 DR s’éloignent (CRB 021 l.195)', () => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    const agile = { characteristics: { ...fiche('modele', 'heros', ICI.x).characteristics, 'capacite-de-combat': 10, agilite: 10 } };
+    const contre = (esquive: number): number => {
+      bataille(soigneur({ skills: [], talents: [{ talentId: 'desarmer', times: 1 }] }), fiche('heros', 'heros', ICI.x + 1, { ...agile, skills: [{ id: 'esquive', advances: esquive }] as never }));
+      setEngaged(vif('soigneur'), vif('heros'));
+      return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.valeur;
+    };
+    expect(contre(60)).toBeLessThan(contre(0));
   });
 
   it('la décision ne change rien à l’état et ne tire aucun dé', () => {

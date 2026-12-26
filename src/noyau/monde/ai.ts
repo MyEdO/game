@@ -93,6 +93,7 @@ import {
   type Flow,
   spellOps,
   spellOpsVisees,
+  reecrireFlow,
 } from '../../engine/flowCore';
 import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { GameOp } from '../../engine/ops';
@@ -141,7 +142,7 @@ import { determinationDe } from '../../engine/talentEffects';
 // écrit ⇒ l'IA pure reste pure (zéro effet en prod ET dans les tests). Activée par les devtools (DEV).
 let AI_TRACE = false;
 export function setAiTrace(on: boolean) { AI_TRACE = on; }
-export interface AiCandTrace { kind: string; spell?: string; targetId?: string; utility: number; }
+export interface AiCandTrace { kind: keyof typeof TIER; action: EnemyAction; targetId?: string; utility: number; }
 let _lastRanking: AiCandTrace[] = [];
 /** Récupère ET vide le classement du dernier choix (consommateur UNIQUE = `runEnemyAI`). */
 export function consumeAiRanking(): AiCandTrace[] { const r = _lastRanking; _lastRanking = []; return r; }
@@ -725,6 +726,12 @@ export interface DecisionDeLIA {
   peser: (cible: Combatant, valeur: number) => number;
 }
 
+/** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
+ *  sont à l'auteur du geste. LDB 49 l.43 */
+const surLesCiblesDuSort = (flow: Flow): Flow => reecrireFlow(flow, (n): Flow =>
+  n.kind === 'test' ? { ...n, test: { jeteur: 'auteur', ...n.test } }
+    : n.kind === 'effet' && n.effet.on === 'ciblesDuSort' ? { ...n, effet: { ...n.effet, on: 'target' } } : n);
+
 /** La décision d'un ennemi pour son tour (`DecisionDeLIA`). Pure et déterministe. */
 export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   const resolveTrapping = input.resolveTrapping ?? findTrappingById;
@@ -1304,7 +1311,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
   let fauteDeMieux: EnemyAction | undefined;
   for (const { gesteId, cibleId, zone } of input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
-    const { flow, cout } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
+    const { flow, cout, cibles } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat, input.lieu) : 0;
@@ -1312,7 +1319,12 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
       : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
     const parLaZone = zone ? adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
       somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? harmOfOps(enemy, c, spellOpsVisees(zone.flow, 'target'), cat, input.lieu) : 0) }), 0) : 0;
-    const v = gain + parLaZone + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
+    // Celles du Sort qui l'offre en sont les victimes, son Test à l'ennemi. LDB 49 l.43
+    const parLeSort = adversaires.filter((c) => cibles?.includes(c.id)).reduce((somme, c) => {
+      const subi = valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: surLesCiblesDuSort(flow) }] }, enemy, [c], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu });
+      return somme + (subi > 0 ? attackUtility(c, { kind: 'spell', value: subi }) : 0);
+    }, 0);
+    const v = gain + parLaZone + parLeSort + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
     else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };
   }
@@ -1583,7 +1595,7 @@ export function decisionNotee(input: EnemyTurnInput): DecisionDeLIA {
 
   // --- ARGMAX : meilleur candidat (utilité pondérée + tie-break déterministe) ----------------
   // TRACE (DEV gated) : classement des candidats par utilité décroissante = l'« intention » du tour.
-  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
+  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).map((c) => ({ kind: c.kind, action: c.action, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;
