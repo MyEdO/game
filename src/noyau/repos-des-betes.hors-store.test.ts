@@ -140,11 +140,11 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
   };
 
   it('une Hémorragie portée coule hors combat comme celle d’un héros (LDB 16 l.105)', () => {
-    const h = heros();
+    const h = combattantDeTest({ id: 'soigneur-de-la-fixture', kind: 'heros', label: 'A', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }] });
     const blessee = bete(h.id, { blessures: 5, corps: { conditions: [{ id: 'hemorragique', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [blessee] } });
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2, banc.getState().gameTime + 2);
-    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.actorId]), 'son maître peut la soigner à chaque Round').toEqual([['soinDuRound', 'pos-mule'], ['soinDuRound', 'pos-mule']]);
+    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.actorId]), 'son maître peut la soigner à chaque Round').toEqual([['soinDuRound', 'pos-fixture'], ['soinDuRound', 'pos-fixture']]);
     expect(corpsDe(banc.getState().possessions)?.blessures).toBe(3);
   });
 
