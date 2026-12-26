@@ -25,7 +25,8 @@ import { emptyScene, type Scene } from './monde/scene';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { lieuEnVue } from './lieuEnVue';
 import { itemFromTrappingById } from '../engine/items';
-import { marquesDuCombattant } from './marquesDesEtats';
+import { zonesDeLaFiche } from '../hote/fiche';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { WorldMap } from './worldMap';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
@@ -85,6 +86,9 @@ const repartir = (banc: Banc): void => {
 };
 const lui = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
 const effets = (banc: Banc, id: string) => (lui(banc, id).activeEffects ?? []).filter((e) => e.duration.scale === 'adventure');
+/** Ce que la fiche du héros `id` montre qu'il porte jusqu'à la fin de l'aventure. */
+const surLaFiche = (banc: Banc, id: string) => zonesDeLaFiche(banc.getState(), { porteur: id })['fiche.porteur']
+  .flatMap((e) => e.elements.flatMap((x) => (x.type === 'puce' && x.id.startsWith('aventure/') ? [[x.libelle, x.valeur]] : [])));
 const dit = (banc: Banc, depuis: number) => banc.getState().journal.slice(depuis).map((e) => texteRedige(e)).join(' / ');
 
 describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 048 l.208-212)', (coeur) => {
@@ -111,8 +115,7 @@ describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 04
   it('le bénéfice en attente se lit sur la fiche du héros, et de lui seul', () => {
     pratiquer(banc.getState, 'a', ACTIVITE, { cible: OTTO });
     confirmerLeTestDuFlow(banc, true, 0);
-    const marques = (id: string) => marquesDuCombattant(lui(banc, id), null, () => undefined, banc.getState().catalogue).map((m) => m.id.id);
-    expect([marques('a'), marques('b')]).toEqual([[ACTIVITE], []]);
+    expect([surLaFiche(banc, 'a'), surLaFiche(banc, 'b')]).toEqual([[['Observer une cible', 'Otto']], []]);
   });
 
   it('un Test hors cible ne l’offre pas ; un Test contre elle l’offre une fois, puis plus', () => {
@@ -188,6 +191,7 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 0
     semer(true);
     expect(foules()).toEqual([]);
     repartir(banc);
+    expect(surLaFiche(banc, 'a')).toEqual([['Foule acquise : Otto', null], ['Oreille d’une foule : Otto', null]]);
     banc.getState().ouvrirLeLieu();
     expect(foules()).toEqual([`rassembler-la-foule:a:${OTTO}`, 'detourner-la-foule:a:personne:halle/hilda']);
   });
@@ -254,7 +258,9 @@ describe('Méthode Alcatani (AA 12 l.33-43)', () => {
   });
 
   it('un rang par DR, à chaque Personnage sous le rang de l’enseignant', () => {
-    expect(niveaux(enseigner(quatre(rang(2)), true, 3)), 'd a déjà le rang de l’enseignant').toEqual([2, 1, 2, 2]);
+    const banc = enseigner(quatre(rang(2)), true, 3);
+    expect(niveaux(banc), 'd a déjà le rang de l’enseignant').toEqual([2, 1, 2, 2]);
+    expect(['a', 'b', 'c', 'd'].map((id) => surLaFiche(banc, id))).toEqual([[], [['Méthode Alcatani', null]], [['Méthode Alcatani', null]], []]);
     expect(niveaux(enseigner(quatre(rang(2)), false, -3))).toEqual([2, 0, 1, 2]);
   });
 
@@ -295,9 +301,17 @@ describe.each([
   it.each(COEURS)('au cœur %s : portée toute l’aventure suivante, lue sur la fiche, perdue à sa fin', (coeur) => {
     const banc = pratiquee(coeur, true);
     repartir(banc);
-    expect([porte(banc), marquesDuCombattant(lui(banc, 'a'), null, () => undefined, banc.getState().catalogue).map((m) => m.id.id)]).toEqual([true, [activite]]);
+    expect([porte(banc), surLaFiche(banc, 'a')]).toEqual([true, [[entreeDe('activities', activite, banc.getState().catalogue)!.label, null]]]);
     banc.actions.ouvrirLInterlude(1);
-    expect([porte(banc), effets(banc, 'a')]).toEqual([false, []]);
+    expect([porte(banc), surLaFiche(banc, 'a')]).toEqual([false, []]);
+  });
+
+  it('gagnée deux fois, la fiche en compte deux', () => {
+    const banc = pratiquee('4e', true);
+    pratiquer(banc.getState, 'a', activite);
+    confirmerLeTestDuFlow(banc, true, 1);
+    repartir(banc);
+    expect(surLaFiche(banc, 'a').map(([, valeur]) => valeur)).toEqual(['×2']);
   });
 
   it('un Test raté ne donne rien', () => {

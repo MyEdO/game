@@ -117,6 +117,7 @@ import {
   type ReliefDefaults,
   POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
+import { ZONES_DE_LA_SCENE } from '../data/schemas/grammaire/objectif';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import {
@@ -872,7 +873,7 @@ export function deleteSel(scene: Scene, sel: Sel, cat: Catalogue = catalogueDuPr
   };
   if (sel?.type === 'restZone') return { ...scene, restZones: (scene.restZones ?? []).filter((_, i) => i !== sel.idx) };
   if (sel?.type === 'effectZone') {
-    return sansLiensDePiece({ ...scene, effectZones: (scene.effectZones ?? []).filter((z) => z.id !== sel.id) }, sel.id);
+    return sansLaZoneDesObjectifs(sansLiensDePiece({ ...scene, effectZones: (scene.effectZones ?? []).filter((z) => z.id !== sel.id) }, sel.id), sel.id);
   }
   if (sel?.type === 'wall') {
     const others = (scene.walls ?? []).filter((w) => !(w.x === sel.x && w.y === sel.y && w.side === sel.side && (w.z ?? 0) === sel.z));
@@ -1880,6 +1881,14 @@ export function patchZone(scene: Scene, sel: Sel, patch: PatchDeZone): Scene {
  *  barrière…). `id`, `area` et `z` restent au créateur — ils viennent du geste, pas de l'appelant. */
 export type EffectZoneSeed = Partial<Omit<SceneEffectZone, 'id' | 'area' | 'z'>>;
 
+/** La scène `scene` dont aucun objectif de rencontre ne fait plus tenir la zone `id` (`tenirLesZones`). MyEdO/game#5215 */
+const sansLaZoneDesObjectifs = (scene: Scene, id: string): Scene => ({
+  ...scene,
+  encounters: scene.encounters.map((e) => (e.victoryCondition?.type === 'tenirLesZones' && e.victoryCondition.zones.includes(id)
+    ? { ...e, victoryCondition: { ...e.victoryCondition, zones: e.victoryCondition.zones.filter((z) => z !== id) } }
+    : e)),
+});
+
 function sansLiensDePiece(scene: Scene, id: string, etage?: number): Scene {
   const detacher = <A extends { z: number; roomZoneIds?: string[] }>(partie: A): A => (
     partie.z !== etage && partie.roomZoneIds?.includes(id)
@@ -1917,13 +1926,13 @@ export function addEffectZone(scene: Scene, rect: RectDeCases, z = 0, seed: Effe
   return { scene: { ...scene, effectZones: zones }, id };
 }
 
-/** Renomme une zone d'effet et les références de pièce des étages et façades, jugées sous `cat`.
+/** Renomme une zone d'effet et ses références, celles de pièce des étages et façades et celles des objectifs de rencontre, jugées sous `cat`.
  *  Renvoie la scène inchangée si `from` absent, `to` vide/identique, ou collision d'id. */
 export function renameEffectZone(scene: Scene, from: string, to: string, cat: Catalogue): Scene {
   const next = to.trim();
   const zones = scene.effectZones ?? [];
   if (!next || next === from || zones.some((z) => z.id === next) || !zones.some((z) => z.id === from)) return scene;
-  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, PIECES_DE_LA_SCENE)).filter((site) => site.id === from);
+  const sites = jugerSousCatalogue(cat, () => [PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE].flatMap((portee) => sitesDeLaPortee(sceneSchema, scene, portee))).filter((site) => site.id === from);
   const copie = reecritSites(scene, sites, next);
   return { ...copie, effectZones: zones.map((zone) => zone.id === from ? { ...zone, id: next } : zone) };
 }

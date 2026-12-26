@@ -37,8 +37,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
-import { souffleDuType } from '../engine/creatureAttacks';
+import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
   profilsDeVoyage,
@@ -119,14 +118,12 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
         .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
     ]);
   },
-  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le
-  // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
-  'breath-types.json': () => {
-    const souffle = findManeuverById('souffle')!;
-    return breathTypes.filter((ty) => ty.effets || ty.testDesDegats).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
-      .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
-      .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
-  },
+  // `effets` et `testDesDegats` d'un Type de Souffle, à l'ancre et à chaque variante, Tests qu'ils arment compris (LDB 51 l.17 ; ZI 02 l.60 ;
+  // ZI 03 l.27 ; ZI 13 l.128 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le Type pour argument, dont la
+  // fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
+  'breath-types.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/breath-types.json', import.meta.url)), 'utf8')) as TypeDeSouffleLu[])
+    .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effets, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
+    .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
   // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
   // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
   'mass-battle.json': () => massBattleHazards.flatMap((h) => [
@@ -139,6 +136,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
       .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
+
+/** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
+interface TypeDeSouffleLu {
+  effets?: Flow;
+  testDesDegats?: Flow;
+  variants?: Omit<TypeDeSouffleLu, 'variants'>[];
+}
 
 /** Une table de contrecoup telle que son fichier l'écrit : ses rangées, à l'ancre et à chaque variante. */
 interface TableDeContrecoupLue {

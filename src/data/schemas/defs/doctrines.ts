@@ -22,6 +22,7 @@ const grandeurSchema = enumNomme({
   approachDist: 'Distance d’approche',
   dangerAvoid: 'Évitement du danger',
   cohesion: 'Cohésion',
+  objectif: 'Objectif de la bataille',
 }, {
   damageDealt: 'Par Blessure espérée infligée à la cible ce tour',
   threat: 'Dégâts que la cible peut infliger, pondérés par sa portée et sa fragilité',
@@ -33,6 +34,7 @@ const grandeurSchema = enumNomme({
   approachDist: 'Malus par case qui reste à fermer après un déplacement',
   dangerAvoid: 'Malus par Blessure espérée que les héros infligeraient depuis la case d’arrivée',
   cohesion: 'Malus quand la case d’arrivée isole de l’escouade',
+  objectif: 'Par case de route gagnée vers le but au sol de l’objectif, ou qu’un départ en ferait perdre',
 });
 
 const poidsSchema = z.record(grandeurSchema, z.number());

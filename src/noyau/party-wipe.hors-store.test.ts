@@ -100,7 +100,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     expect(s.party.map((h) => h.id)).toEqual(['h1']);
     expect(s.possessions.map((p) => p.ownerId)).toEqual(['h1']);
     expect(s.succession.retires).toEqual({ h2: { sortie: 'damne' } });
-    expect(refusDEntree(s, 'h2')).toEqual({ motif: 'herosDamne' });
+    expect(refusDEntree(s, 'h2', undefined)).toEqual({ motif: 'herosDamne' });
   });
 
   it('une séquence ouverte retient le départ du damné jusqu’à sa clôture', () => {

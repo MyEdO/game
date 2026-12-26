@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "eclats-de-malepierre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "malepierre",
+      "palette": "accent",
+      "matiere": "prop--malepierre"
+    }
+  ],
+  "glb": {
+    "sha256": "0144dd109ef44a9e73b1de50a94062dcdfc69ae4476a2fa284dc7106cbf2a532",
+    "octets": 22316
+  }
+}

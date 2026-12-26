@@ -67,7 +67,7 @@ import { poserLAltitude } from './monde/shipPostes';
 import { canMount, nearestFreeFoot } from './mount';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { monterLesVagues } from './shipCrew';
+import { faireEntrerLesRenforts } from './shipCrew';
 import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
@@ -293,7 +293,7 @@ describe('la vague qui monte à bord', () => {
     lancer(90);
     Object.assign(lu('ballon'), { crewIds: ['p'], reserveDAbordage: { ref: 'humain', vague: 1, restant: 1 } });
     poserLEtat(lu('p'), 'inconscient', 1, cat(), { auteur: null });
-    monterLesVagues(g().battle!, g().scene!, cat());
+    faireEntrerLesRenforts(g, g().battle!, g().scene!);
     const montes = lu('ballon').crewIds!.filter((id) => id !== 'p');
     expect([montes.length, ...altitudes(...montes)]).toEqual([1, 90]);
   });

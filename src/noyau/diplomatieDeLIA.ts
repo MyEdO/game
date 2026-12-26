@@ -14,6 +14,7 @@ import { nombreDHommes } from '../engine/effectifs';
 import { cranEntre, relationsDe } from '../engine/factions';
 import { garanti } from '../lib/garanti';
 import {
+  ceQueSait,
   deLaCompagnie,
   deLaFaction,
   forceDe,
@@ -73,14 +74,15 @@ export function menerLaDiplomatie(get: Get, set: Ecrire): void {
   const semaine = minutesParSemaine(catalogue);
   if (!regle('diplomatie', catalogue) || !tourDeCampagne || Math.floor(tourDeCampagne.debut / semaine) === Math.floor(gameTime / semaine)) return;
   const enJeu = collectionDuCatalogue('factions', catalogue).filter((f) => traite(get(), f.id)).map((f) => f.id);
-  const forces = new Map<string, number>();
   const cle = (p: PartieDAccord) => ('faction' in p ? `faction:${p.faction.id}` : `compagnie:${p.compagnie.id}`);
-  const force = (p: PartieDAccord): number => {
-    if (!forces.has(cle(p))) forces.set(cle(p), forceDe(get(), p));
-    return forces.get(cle(p))!;
-  };
   for (const id of enJeu) {
     const s = get();
+    const forces = new Map<string, number>();
+    const sait = ceQueSait(s, deLaFaction(id));
+    const force = (p: PartieDAccord): number => {
+      if (!forces.has(cle(p))) forces.set(cle(p), forceDe(s, p, sait));
+      return forces.get(cle(p))!;
+    };
     const trahi = aTrahir(s, id, force);
     if (trahi) {
       trahir(get, set, trahi, rangDansLAccord(trahi.entre, deLaFaction(id))!);

@@ -3,7 +3,7 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
-import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene, Sexe } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
@@ -12,6 +12,9 @@ import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { francTireur } from './gages';
+import type { RaisonDuRefus } from './journal';
+import type { Combatant } from './types';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
@@ -46,8 +49,8 @@ export interface Partie { readonly id?: string; readonly sert?: string; readonly
 export type MondeDesRelations = Pick<MondeEnLecture, 'ententes' | 'reputations' | 'accords' | 'cat'>;
 
 /** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte), sa
- *  faction, et si elle se cache. */
-interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'>; readonly cachee?: true }
+ *  faction, si elle se cache, et si elle ne fait que garder son lieu (`gardienne`, un profil sans `ordres`). */
+interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'>; readonly cachee?: true; readonly gardienne?: boolean }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
  *  ententes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
@@ -322,14 +325,65 @@ export function memeTenant(a: Tenant | null, b: Tenant): boolean {
   return 'heros' in b && a.heros.id === b.heros.id;
 }
 
+/** La faction de la compagnie du groupe, celle dont le monde `monde` se lit (`compagnieDuGroupe`) ; `undefined` : aucune. */
+export const factionDuGroupe = (monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): Id<'faction'> | undefined =>
+  monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
+
+/** Les factions des compagnies du monde `monde` autres que celle de la compagnie du groupe, hors gardiennes, chacune une
+ *  fois. MyEdO/game#5325 ; MyEdO/game#5215 */
+export const factionsRivales = (monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): readonly Id<'faction'>[] => {
+  const sienne = factionDuGroupe(monde);
+  return [...new Set(monde.compagnies.flatMap((c) => (c.faction !== undefined && c.faction !== sienne && !c.gardienne ? [c.faction] : [])))];
+};
+
 /** Le tenant que désigne `d` : la faction, le héros posé à son état de campagne (`etats`), la compagnie du groupe
- *  (`compagnieDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé. */
-export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>>; readonly compagnieDuGroupe: string }): Tenant | undefined {
+ *  (`compagnieDuGroupe`) ou sa faction (`factionDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé, ou le groupe
+ *  n'a pas de faction. */
+export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>> } & Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): Tenant | undefined {
   if ('faction' in d) return { faction: { id: d.faction.id } };
   if ('pnj' in d) return { pnj: { id: d.pnj.id } };
   if ('heros' in d) {
     const id = ctx.etats?.[d.heros.etat];
     return id === undefined ? undefined : { heros: { id } };
   }
+  if ('factionDuGroupe' in d) {
+    const id = factionDuGroupe(ctx);
+    return id === undefined ? undefined : { faction: { id } };
+  }
   return { compagnie: { id: ctx.compagnieDuGroupe } };
+}
+
+/** La faction `faction` admet-elle l'espèce `espece` (`species` ou `especesCrb`, lue à sa race) : sans faction, sans
+ *  `especes` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
+export function admetLEspece(faction: string | undefined, espece: string | undefined, cat: Catalogue): boolean {
+  const admises: readonly string[] | undefined = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.especes;
+  const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar;
+  return admises === undefined || race === undefined || admises.includes(race);
+}
+
+/** La faction `faction` engage-t-elle un héros du sexe `sexe` : sans faction ou sans `sexe` déclaré, oui. MyEdO/game#5215 */
+export function admetLeSexe(faction: string | undefined, sexe: Sexe, cat: Catalogue): boolean {
+  return (entreeDe('factions', faction, cat)?.sexe ?? sexe) === sexe;
+}
+
+/** Le refus du franc-tireur né de la créature `creature` de servir la faction `faction` ; `null` : il la sert, ou n'est pas un
+ *  franc-tireur (`francTireur`). MyEdO/game#5215 */
+export function refusDuFrancTireur(faction: string, creature: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+  return francTireur({ creatureId: creature }, cat)?.refuse.some((f) => f === faction)
+    ? { motif: 'francTireurRefuse', faction: { id: faction }, creature: { id: creature! } }
+    : null;
+}
+
+/** Le refus de la faction `faction` d'une compagnie faite des membres `membres` : le premier franc-tireur qui ne la sert pas
+ *  (`refusDuFrancTireur`), le premier autre membre d'une espèce qu'elle n'admet pas (`admetLEspece`), puis ses vivants au-delà
+ *  de l'effectif maximal de la faction, les francs-tireurs hors du compte ; `null` : elle les admet. MyEdO/game#5215 */
+export function refusDeLaBande(faction: string | undefined, membres: readonly Pick<Combatant, 'species' | 'dead' | 'creatureId'>[], cat: Catalogue): RaisonDuRefus | null {
+  if (faction === undefined) return null;
+  const refus = membres.map((h) => refusDuFrancTireur(faction, h.creatureId, cat)).find((r) => r !== null);
+  if (refus) return refus;
+  const siens = membres.filter((h) => !francTireur(h, cat));
+  const etranger = siens.find((h) => !admetLEspece(faction, h.species, cat));
+  if (etranger) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: etranger.species! } };
+  const max = entreeDe('factions', faction, cat)?.effectifMax;
+  return max !== undefined && siens.filter((h) => !h.dead).length > max ? { motif: 'effectifComplet', faction: { id: faction }, max } : null;
 }

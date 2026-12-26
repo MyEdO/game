@@ -138,6 +138,12 @@ persistance — chaque combat spawn une coque fraîche.
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
   la scène d'entrée n'est la scène d'aucun lieu ; les compagnies de départ s'y posent une fois (`poserLeDepart`).
+- La faction d'une compagnie de départ (`places[].compagnies`) dit qui elle engage : `especes`, ses races, et `effectifMax`,
+  ses vivants au plus (`refusDeLaBande`, `src/engine/factions.ts`), jugés à toute porte d'entrée et à l'ouverture ; `sexe`, celui
+  de ses recrues (`withFaction`), et `tenues`, leur tenue par carrière (`porteeDuCombattant`), qu'une recrue de son profil
+  remplace par son `apparence` (`RecrueDeCarriere`). Un joueur
+  qui prend cette faction y remplace l'IA (`humaines`, `ouvrirAuGroupe`), et le groupe part de ce lieu. La Condition
+  `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
 - `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
@@ -226,8 +232,12 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 ## 8. Objectifs de victoire (`EncounterDef.victoryCondition`)
 
-Six formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
-`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (rect) · `woundsThreshold`
+Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
+`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
+`nombre` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
+du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
+`effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
+égalité) · `woundsThreshold`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
@@ -497,6 +507,11 @@ Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` ave
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
 
+Un `delayedEffect` programmé avant que d'autres joueurs tiennent une bande est à toutes les bandes ; programmé ensuite, il
+n'est qu'à la bande qui l'a posé, et joue pour elle à son heure (`avecLaMinuterie`, `src/noyau/bandesDeJoueurs.ts`).
+Une op `delayed` vise son héros et joue à son heure (`scheduleDelayedOps`,
+`src/noyau/combatEffects.ts`).
+
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
 Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireAider { carriere, aide }`, dont l'`aide` joue l'op
@@ -740,14 +755,16 @@ Deux clés du bloc narratif encadrent un chapitre. Sans `ouverture`, la campagne
 sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 
 - **`ouverture`** (`OuvertureBlock`, `src/data/schemas/defs-scenes/narratif.ts`) : `surtitre?`, `titre`,
-  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`, `ambiance?` (`veillee` | `parchemin`,
-  défaut `veillee`). `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
+  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`. `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
   l'état à l'init), que tient la fenêtre `ouverture` (`src/noyau/modalArbiter.ts`). Le `pitch`
   est verbatim quand `source` est posé (règle stricte 5) ; sans `source`, texte maison (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`) ;
   affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
 - **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
-  `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`clotureDue`). À `pendantJours`, le `when`
+  `perdue?`, `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`termeDUneBande`).
+  À plusieurs joueurs, chaque fin se juge pour chaque bande : une fin `perdue` fait quitter la partie à la sienne,
+  toute autre la ferme à tous, chaque bande gagnante ayant lu son récap. Elle se dit au point de vue de la bande par `lieuxTenus` et `membresVivants` sans
+  `faction`, `membresVivants` à `rivales` (sans les compagnies qui gardent leur lieu, au profil sans `ordres`), et le tenant `factionDuGroupe`. À `pendantJours`, le `when`
   reste vrai à chaque relecture tout ce temps, sinon sa tenue repart de zéro (`relireLaTenue`, la règle des objectifs).
   Une fin due ou consommée arrête la partie : résoudre un tour de campagne se refuse. Le `when` est ÉVALUÉ
   au contexte HORS COMBAT (`condCtx`, `src/noyau/bourseFlow.ts`) — même sous-ensemble borné qu'un

@@ -310,6 +310,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
+    case 'fouillerLeLieu': return g.trouves.length
+      ? t('journal.geste.fouillerLeLieu', { name, lieu: g.lieu.nom, objets: listeEt(g.trouves.map((o) => o.nom)) })
+      : t('journal.geste.fouillerLeLieu.rien', { name, lieu: g.lieu.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
@@ -356,6 +359,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
+        case 'reserve': return t(`journal.jalon.combat.reserve.${j.camp}`, { noms: listeEt(j.membres.map((m) => m.nom)) });
         case 'bilan': return [
           t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }),
           ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),
@@ -641,10 +645,15 @@ function texteDuGrappin(f: FaitDuGrappin): string {
 /** Ce que dit une rumeur qui voyage. MyEdO/game#7128 */
 export const texteDuSujetDeRumeur = (sujet: SujetDeRumeur): string => ('site' in sujet
   ? t('rumeur.site', { site: sujet.site.nom })
+  : 'garnison' in sujet ? t(sujet.hommes ? 'rumeur.garnison' : 'rumeur.garnison.vide', { lieu: sujet.garnison.nom, n: sujet.hommes })
   : t('rumeur.detenteur', { objet: sujet.objet.nom, compagnie: sujet.detenteur.nom, lieu: sujet.lieu.nom }));
 /** Un chef et où il commande : « {chef}, qui commande le Guet de {lieu} ». MyEdO/game#7711 */
 const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defection' }>): string =>
   ('compagnie' in f ? t('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : t('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
+
+/** Un mouvement de garnison, chiffré si le groupe en a vu les hommes. MyEdO/game#7710 */
+const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve', qui: Record<string, string>, n: number | undefined): string =>
+  (n === undefined ? t(`${cle}.sansCompte`, qui) : t(cle, { ...qui, n }));
 
 /** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
 function texteDuTour(f: FaitDuTour): string {
@@ -654,6 +663,7 @@ function texteDuTour(f: FaitDuTour): string {
     case 'ordre':
       if (f.travail) return t('tour.journal.travaille', { numero: f.numero, compagnie: f.compagnie.nom });
       if (f.assaut) return t('tour.journal.assaille', { numero: f.numero, compagnie: f.compagnie.nom });
+      if (f.approche) return t(`tour.journal.ordre.${f.approche.verbe}`, { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.approche.lieu.nom });
       if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
       if (f.guet) return t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
       return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
@@ -661,6 +671,8 @@ function texteDuTour(f: FaitDuTour): string {
       const date = jourImperial(toDate(f.arrivee));
       return t('tour.journal.depart', { compagnie: f.compagnie.nom, mode: f.mode.nom.toLowerCase(), le: elision('le', date), date });
     }
+    case 'approche': return f.issue === 'compte' ? t(f.hommes ? 'tour.journal.approche.compte' : 'tour.journal.approche.compte.vide', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, n: f.hommes })
+      : t(`tour.journal.approche.${f.issue}`, { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]) };
@@ -702,11 +714,11 @@ function texteDuTour(f: FaitDuTour): string {
     case 'embuscade': return t(`tour.journal.embuscade.${f.issue}`, { de: deElide(f.route[0].nom), a: f.route[1].nom, bande: f.bande.nom, proie: f.proie.nom });
     case 'reponse-rentree': return t('tour.journal.reponseRentree', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'pertes': return t('tour.journal.pertes', { compagnie: f.compagnie.nom, n: f.hommes });
-    case 'equipe-rentree': return t('tour.journal.equipeRentree', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
-    case 'garnison-rejointe': return t('tour.journal.garnisonRejointe', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
+    case 'equipe-rentree': return phraseDesHommes('tour.journal.equipeRentree', { lieu: f.lieu.nom, compagnie: f.compagnie.nom }, f.hommes);
+    case 'garnison-rejointe': return phraseDesHommes('tour.journal.garnisonRejointe', { lieu: f.lieu.nom, compagnie: f.compagnie.nom }, f.hommes);
     case 'garnison-repliee':
-      return f.refuge ? t('tour.journal.garnisonRepliee', { lieu: f.lieu.nom, n: f.hommes, refuge: f.refuge.nom })
-        : t('tour.journal.garnisonDispersee', { lieu: f.lieu.nom, n: f.hommes });
+      return f.refuge ? phraseDesHommes('tour.journal.garnisonRepliee', { lieu: f.lieu.nom, refuge: f.refuge.nom }, f.hommes)
+        : phraseDesHommes('tour.journal.garnisonDispersee', { lieu: f.lieu.nom }, f.hommes);
     case 'poste-vacant': {
       const ou = { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) };
       return f.chef === undefined ? t('tour.journal.posteVacant', ou) : t('tour.journal.posteVacantDe', { ...ou, chef: f.chef });
@@ -716,7 +728,7 @@ function texteDuTour(f: FaitDuTour): string {
       const heros = f.heros?.nom ?? f.chef;
       return heros === undefined ? t('tour.journal.postePris', ou) : t('tour.journal.postePrisPar', { ...ou, heros });
     }
-    case 'releve': return t('tour.journal.releve', { lieu: f.lieu.nom, n: f.hommes });
+    case 'releve': return phraseDesHommes('tour.journal.releve', { lieu: f.lieu.nom }, f.hommes);
     case 'aguerris': return t('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
     case 'recrues-formees': return t('tour.journal.recruesFormees', { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) });
     case 'travail-fini': return t('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
@@ -730,6 +742,11 @@ function texteDuTour(f: FaitDuTour): string {
     case 'deserteurs': return t(f.neuve ? 'tour.journal.deserteursEnBande' : 'tour.journal.deserteurs', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
     case 'humeur-du-lieu': return t('tour.journal.humeurDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
     case 'accord': return t(`tour.journal.accord.${f.suite}`, { accord: f.accord.nom, par: f.par.nom, envers: f.envers.nom, ...(f.suite === 'fief' ? { lieu: f.lieu.nom } : {}) });
+    case 'franche': {
+      const compagnie = f.compagnie.nom;
+      if (f.suite === 'libre') return t('tour.journal.franche.libre', { compagnie });
+      return f.suite === 'engagee' ? t('tour.journal.franche.engagee', { compagnie, employeur: f.employeur.nom }) : t(`tour.journal.franche.${f.suite}`, { compagnie, capitaine: f.capitaine });
+    }
     case 'entente': return t('tour.journal.entente', { faction: f.faction.nom, envers: f.envers.nom, palier: f.palier.nom });
     case 'loyaute-d-un-chef': return t('tour.journal.loyauteDUnChef', { qui: chefDit(f), palier: f.palier.nom });
     case 'defection': {
@@ -771,6 +788,7 @@ function texteDuTour(f: FaitDuTour): string {
       return t('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), ntDuPerdant: nt(perdant) });
     }
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
+    case 'bande-partie': return t('tour.journal.bandePartie', { compagnie: f.compagnie.nom });
     case 'oubli': {
       const oubli = 'lieu' in f ? t('tour.journal.oubli', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
         : 'route' in f ? t('tour.journal.oubliEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom })
@@ -1038,13 +1056,14 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
   const nomme = chiffres.emplacement ? refLabel('localisationsDeCoque', { id: chiffres.emplacement }) : chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
+  const { blessures } = chiffres;
   const aTirer = chiffres.relance === 'aTirer';
   const lieu = aTirer ? t('touche.nouvelleLocalisationATirer') : nomme && chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme;
   const localisee = lieu ? t('touche.localisee', { tete, lieu }) : tete;
   if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete: localisee });
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
-  const phrase = sansPrise || transferee ? localisee : aTirer ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
+  const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.159
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;

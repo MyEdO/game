@@ -339,7 +339,7 @@ describe('resolveWeaponArea — arme en jet (EW 19 l.66)', () => {
     const [atk, entre, cible, voisin, loin] = [shooter(), foe('entre', 3, 0), foe('cible', 6, 0), foe('voisin', 7, 0), foe('loin', 3, 2)];
     const { get, set } = mountBattle([atk, entre, cible, voisin, loin]);
     const partie = () => ({ ...get(), catalogue });
-    const hit: AreaHit = { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque: rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31)) };
+    const hit: AreaHit = { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque: { test: rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31)), compares: new Set([cible.id]) } };
     poserBattleRng({ ...makeRNG(1), int: desEnSuite([95, 1]).int });
     resolveWeaponArea(partie, set, hit, battleAreaTargets(partie));
     expect([entre, voisin, cible, loin].map((c) => c.wounds.current < 20)).toEqual([false, true, false, false]);
@@ -349,7 +349,7 @@ describe('resolveWeaponArea — arme en jet (EW 19 l.66)', () => {
     banc = ouvrirLeBanc({ catalogue });
     const [atk, cible, tenu] = [foe('tireur', 0, 0), foe('cible', 6, 0), shooter('tenu', 7, 0)];
     const { get, set } = mountBattle([atk, cible, tenu]);
-    const attaque = rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31));
+    const attaque = { test: rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31)), compares: new Set([cible.id]) };
     resolveWeaponArea(get, set, { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque }, battleAreaTargets(get));
     expect(get().pendingCascade?.participants.map((e) => [e.kind, e.actorId])).toEqual([['esquiveDuJet', 'tenu']]);
     const vie = () => get().battle!.combatants.find((c) => c.id === 'tenu')!.wounds.current;

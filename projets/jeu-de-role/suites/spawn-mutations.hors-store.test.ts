@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { mutationById } from '../../../src/data/mutations';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -10,7 +11,7 @@ import { attacherLaMutation, effectiveChar, weaponFromTrait } from '../../../src
 import { fautesDuPorteur, porteursDuPaquet } from '../../../src/noyau/spawnMutations.testkit';
 
 describe('mutations au spawn — garde de propriété sur les paquets livrés (#1853)', () => {
-  const porteurs = listerProjetsLivres().flatMap((rel) => porteursDuPaquet(rel, parseProject(lireProjetLivre(rel))));
+  const porteurs = listerProjetsLivres().flatMap((rel) => porteursDuPaquet(rel, parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel))));
 
   it('chaque porteur : arg résolu, nombre = indice, acquisitions uniques et provenancées, armes, Blessures', () => {
     expect(porteurs.some((p) => p.ou.includes('-projet.json › preset')), 'aucun preset porteur : la propriété serait vraie à vide').toBe(true);

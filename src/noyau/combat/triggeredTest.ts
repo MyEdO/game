@@ -183,6 +183,7 @@ import {
   candidatsDuTest,
   entreeDOppositionFigee,
   rollStep,
+  surfaceDuChoix,
   surfaceOf,
   bandStep,
   monoStep,
@@ -718,8 +719,8 @@ function faitsDeLaGratuite(ctx: Pick<ExecCtx, 'get' | 'freeAttack'>, flow: Flow 
   return cible ? [agressionDe(cible)] : [];
 }
 
-/** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (`surfaceOf` — un
- *  siège humain QUELCONQUE le tient, cadence manuelle) : pour chaque SOURCE d'effets déclenchés
+/** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (un siège humain QUELCONQUE le
+ *  tient ; la cadence se juge à l'appelant, `collectHeroRoundEndUpkeep`) : pour chaque SOURCE d'effets déclenchés
  *  (États : récupération d'Empoisonné/Brisé LDB 16 ; TALENTS : Contrôle de la
  *  Frénésie LDB 10 ; Traits/psy demain) dont un `effects: onRoundEnd` porte un nœud `test`, une étape
  *  INFLUENÇABLE bâtie depuis la MÊME donnée (`simpleTriggeredTestStep`) que la voie inline (ennemi/auto)
@@ -1010,7 +1011,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
     { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene });
   const nombre = quantite(qui.nombre);
-  if (candidats.length <= nombre || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }
+  if (candidats.length <= nombre || nombre === 0 || !surfaceDuChoix(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }
   ouvrirLaDesignation(ctx.set, auteur, candidats, {
     designation: { faire, choisis: [], reste: nombre }, after, opsDeCtx: porterOpsCtx(oc), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), differeLaSuite: true,
   }, nomDeSource(oc));
@@ -1252,7 +1253,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
       ? meilleureOption(decider, payables, ({ option }) => option.flow, [ctx.target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat })
       : payables[0];
   };
-  const surface = !!decider && surfaceOf(ctx.get, decider.id);
+  const surface = !!decider && surfaceDuChoix(ctx.get, decider.id);
   if (decider && (surface || (ctx.freeAttack && 'auGain' in ctx.freeAttack && ctx.freeAttack.auGain))) {
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
@@ -1289,7 +1290,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     }), ancreDuDeclencheur);
     return;
   }
-  // Ennemi / héros rapide-auto : décision INLINE. Dépense le coût puis joue l'option.
+  // Ennemi / héros en Auto : décision INLINE. Dépense le coût puis joue l'option.
   const prise = priseDOffice();
   if (!prise || (prise.prix && payerLePrix(ctx.get, ctx.set, prise.prix, sourceDuLot(ctx.opsCtx ?? {})))) return jouer(derniere.flow);
   if (acte && decider && prise.option !== derniere && !prendreLActe(ctx.get, decider, acte)) return jouer(derniere.flow);
@@ -1308,7 +1309,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
 function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc: OpsCtx, reste: ResteDuFlow<Effect>): PasDeFlow<Effect, void> {
   const decideur = ctx.caster ?? cible;
   const etat = ctx.get();
-  const surface = surfaceOf(ctx.get, decideur.id);
+  const surface = surfaceDuChoix(ctx.get, decideur.id);
   const choix = surface ? choixDesPersonnesConnues(etat, cible) : undefined;
   if (choix) {
     const after = reste();
@@ -1392,7 +1393,7 @@ export function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, aft
     const enCours = e;
     const cibles = ciblesADesigner(ctx, e);
     if (!cibles.length) break;
-    if (surfaceOf(ctx.get, lanceur.id)) {
+    if (surfaceDuChoix(ctx.get, lanceur.id)) {
       const oc: OpsCtx = { idNeuf: ctx.get().forgerUnId, caster: lanceur, ...ctx.opsCtx, auteurId: auteurDuFlow(ctx.opsCtx, lanceur) };
       pushChoice(ctx.set, (i) => ({
         id: `cibleRepartie-${lanceur.id}-${i}`,

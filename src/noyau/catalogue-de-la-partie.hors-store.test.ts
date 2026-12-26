@@ -61,7 +61,7 @@ describe('le catalogue de la partie', () => {
       const save = snapshotSave(etat, '2026-12-01T00:00:00Z');
       const instantane = instantaneDeLaCoop(etat);
       expect(save.gameTime).toBe(debut);
-      expect(save.data).toMatchObject({ gameTime: debut, lastUpkeepDay: 8, derniereAubeDeLaReserve: 7 });
+      expect(save.data).toMatchObject({ gameTime: debut, lastUpkeepDay: 8, derniereAubeDeLaReserve: 8 });
       expect(chargerLaSave(save, catalogue).etat.gameTime).toBe(debut);
       expect(instantane).toMatchObject({ gameTime: debut, lastNightDay: 8, travelDayHours: { day: 8 } });
       expect(appliquerLInstantane(instantane, etatInitialDuJeu(0)).etat.gameTime).toBe(debut);

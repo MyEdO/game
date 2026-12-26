@@ -103,7 +103,7 @@ export const CREATION: Parcours<PageDeCreation> = {
     trappings: {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['bourse'], piece: 'bourse' },
-        'rangee-2': { zone: CORPS, piece: 'options', rubrique: 'Au choix', note: 'un seul', classe: 'trois auto' },
+        'rangee-2': { zone: CORPS, piece: 'emplacements', rubrique: 'Au choix', note: 'un seul', classe: 'trois auto' },
         'rangee-3': { zone: CORPS, ids: ['dotations/'], rang: 0, piece: 'dotations', filet: true },
         'rangee-4': { zone: CORPS, ids: ['dotations/'], rang: 1, suite: true, piece: 'dotations', filet: true },
       },

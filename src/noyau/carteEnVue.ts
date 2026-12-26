@@ -47,7 +47,8 @@ import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer,
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { sePrepare } from './previsionsDeTrajet';
-import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
+import type { Approche } from './approches';
+import { gesteDeMarcher, gestesDeLaRoute } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
@@ -81,14 +82,14 @@ export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: Rai
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
-/** Le guet d'une route sous un tour de campagne : le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se donne pas
- *  maintenant (`refus`), l'ordre déjà reçu (`donne`). DSLF 099 l.7 ; MyEdO/game#7467 */
-export interface GuetDuTrajet { geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
+/** Un ordre qui se donne au bout d'une route sans la prendre, sous un tour de campagne : la guetter, repérer ou infiltrer la place où elle mène ; le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se
+ *  donne pas maintenant (`refus`), l'ordre déjà reçu (`donne`). DSLF 099 l.7 ; MyEdO/game#7467 ; MyEdO/game#7710 */
+export interface OrdreDuTrajet { ordre: 'embusquer' | Approche; geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
- *  longueur (`distanceDeRoute`), si l'on y dort à l'auberge (`auberges`), chacun de ses modes, et le guet de sa route
- *  (`guet`, `null` : elle ne se guette pas). */
-export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; auberges: boolean; modes: ModeDuTrajet[]; guet: GuetDuTrajet | null }
+ *  longueur (`distanceDeRoute`), si l'on y dort à l'auberge (`auberges`), chacun de ses modes, et les ordres
+ *  qui s'y donnent sans partir (`ordres`). */
+export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; auberges: boolean; modes: ModeDuTrajet[]; ordres: OrdreDuTrajet[] }
 
 /** Le rang du cartouche d'un nom : celui d'une ville, ou celui, plus riche, d'une capitale. */
 type RangDuCartouche = 'ville' | 'capitale';
@@ -283,7 +284,7 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
+ *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et ceux qui se donnent au bout de sa route (`gestesDeLaRoute`). PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   const cat = catalogueDu(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
@@ -313,7 +314,7 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
         classes: ordre ? [] : classesDuPassage(s, route, mode, passage),
       };
     }),
-    guet: s.tourDeCampagne ? gesteDeGuetter(s, s.compagnieDuGroupe, route) : null,
+    ordres: s.tourDeCampagne ? gestesDeLaRoute(s, s.compagnieDuGroupe, route, ici.id) : [],
   }));
 }
 

@@ -128,7 +128,7 @@ import {
   MERCHANT_ARCHETYPES,
   TAVERN_GAMES,
   ACTIVITIES,
-  rangeesDesSites,
+  tablesDeSites,
   doctrines,
   lieuxServices,
   croissances,
@@ -316,7 +316,7 @@ const ARRAYS = {
   encumbranceTiers: encumbranceTiersRawJson,
   // Les tables d'Incantations Imparfaites et de Colère des dieux (`miscast.json`, tableau RACINE). LDB 46 ; VDM 02 l.218-263 ; LDB 40 ; CRB 070 l.161-209
   imparfaites: datasetDe<typeof imparfaites>(miscastRawJson),
-  citesTemples: rangeesDesSites,
+  tablesDeSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,

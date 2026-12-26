@@ -41,6 +41,7 @@ import {
   opposantMaritime,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   prixDeCargaisonLocale,
   refusDuNegoce,
@@ -55,7 +56,7 @@ import {
 import { toBrass, fromBrass, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
 import {
   payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, perHead,
-  porteursDeLaCotisation, type EtatDesConditions,
+  beneficiairesDeLaCotisation, porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
@@ -402,8 +403,8 @@ function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: Achat
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
     const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label) };
     const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor));
-    ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), meta)
-      : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -449,7 +450,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = perHead(s.party, prix);
+  const credits = perHead(beneficiairesDeLaCotisation(s), prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, vessel, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -493,7 +494,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   const cale = lotALaCale(s, lotId);
   if (!cale) return;
   if (!marchandeurDuGroupe(s.party, s.catalogue)) {
-    ouvrirLEtape(get, set, conclusionDeVenteAuPort(s, venteALOffre(s, cale, sellEnc), sansMarchandeur()), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(s, venteALOffre(s, cale, sellEnc), sansMarchandeur()), t('cargo.conclusionDeVente'));
     return;
   }
   ouvrirLeLot(get, set, { cible: 'venteAuPort', lotId, sellEnc }, t('cargo.lAcheteur'));
@@ -514,7 +515,7 @@ function genererLaVenteAuPort(s: EtatDeLEtal, { lotId, sellEnc }: ContextesDeLot
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lotId, 'marchandeur de la vente');
     const opposition = { merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(jet, label, drDuVendeur) };
-    ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
   } };
 }
 
@@ -916,7 +917,7 @@ export const TABLES = {
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
-        chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
+        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
       }
       return {};
     },

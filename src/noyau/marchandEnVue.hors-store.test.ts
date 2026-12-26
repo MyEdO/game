@@ -43,10 +43,22 @@ describe('l’échoppe en vue, en données (#4574)', () => {
     expect(m.panier.total).toEqual({ gold: 1, silver: 12, brass: 0 });
     expect(m.vente.heros.flatMap((h) => h.possessions.map(({ basculer: _, ...p }) => p))).toEqual([
       { uid: dague.uid, objet: 'dague', nom: 'Dague', nombre: 1, gain: { gold: 0, silver: 4, brass: 0 }, refus: null, auLot: true },
-      { uid: bibelot.uid, objet: null, nom: 'Bibelot', nombre: 1, gain: { gold: 0, silver: 0, brass: 0 }, refus: null, auLot: false },
+      { uid: bibelot.uid, objet: null, nom: 'Bibelot', nombre: 1, gain: { gold: 0, silver: 0, brass: 0 }, refus: { motif: 'sansPrix', objet: 'Bibelot' }, auLot: false },
       { uid: bourse.uid, objet: 'bourse', nom: 'Bourse', nombre: 1, gain: { gold: 0, silver: 0, brass: 1 }, refus: null, auLot: false },
     ]);
     expect(m.vente.total).toEqual({ gold: 0, silver: 4, brass: 0 });
+  });
+
+  it('un objet hors catalogue sans prix se refuse à la vente et reste à son porteur ; coté, il se vend (LDB 59 l.54, #4867)', () => {
+    const cote = { ...customTrapping('Statuette', idsDeTest), valeurDeMarche: { gold: 1, silver: 0, brass: 0 } };
+    const { get, bibelot } = echoppe([cote]);
+    get().fenetreChoisir('marchand', 'ajouterALaVente', bibelot.uid);
+    expect([get().refus?.raison, get().merchant!.sellCart ?? []]).toEqual([{ motif: 'sellRefused', raison: { motif: 'sansPrix', objet: 'Bibelot' } }, []]);
+    get().fenetreChoisir('marchand', 'ajouterALaVente', cote.uid);
+    expect(marchandEnVue(get())!.vente.total).toEqual({ gold: 1, silver: 0, brass: 0 });
+    get().fenetreChoisir('marchand', 'vendre', true);
+    const restants = get().party[0].items!.map((it) => it.uid);
+    expect([restants.includes(bibelot.uid), restants.includes(cote.uid)]).toEqual([true, false]);
   });
 
   it('les possessions pareilles d’un héros se comptent ensemble, à part au lot ; chaque geste en met une ou en retire une (#7515)', () => {

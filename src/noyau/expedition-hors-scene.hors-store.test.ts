@@ -29,7 +29,7 @@ import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
 import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
@@ -147,7 +147,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   }, 60_000);
 
   it('deux compagnies au même site inconnu à la même minute : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
-    const o = lancer(carteAuSite({}), jeuDeLExpedition());
+    const o = lancer(carteAuSite({}), jeuDeLExpedition(), {}, { graine: 7 });
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], COMPTOIR, GUILDE, 'explorateurs');
@@ -198,7 +198,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   it('trois compagnies de l’IA posées sur deux sites inconnus, au même tour, le dé de la table à 10 : une rangée tirée d’office par site, la seconde visite d’un site sur la rangée de la première, le butin jamais en double (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const base = carteAuSite({});
     const autre = lieuDeTest('expedition-tertre');
-    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: {} }] }, jeuDeLExpedition());
+    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: { table: { id: TABLE_DES_RUINES } } }] }, jeuDeLExpedition());
     try {
       const x = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const y = poserSous(o, 'Arpenteurs', ['d2'], autre, GUILDE, 'explorateurs');

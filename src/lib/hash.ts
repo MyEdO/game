@@ -52,3 +52,9 @@ export function seedStream(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** L'entrée de `liste`, non vide, tirée à son `poids` (positif) par UN nombre du flux `tirage` (`seedStream`). */
+export function tirerAuPoids<T extends { poids: number }>(liste: readonly T[], tirage: () => number): T {
+  let reste = tirage() * liste.reduce((n, { poids }) => n + poids, 0);
+  return liste.find(({ poids }) => (reste -= poids) < 0) ?? liste[liste.length - 1];
+}

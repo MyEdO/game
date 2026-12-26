@@ -8,26 +8,38 @@
  * CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#7018
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import { semainesCompletes } from '../engine/clock';
 import {
-  gagesConvenus,
+  contratDe,
+  francTireur,
   conscienceDe,
 } from '../engine/gages';
 import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { faitsDesGagesPayes, payerUnHerosDeLaCompagnie } from './bourseFlow';
-import { compagnieDeLaPlace, effectifDesVoyageurs, herosPlaces, placeDuHeros, sedentairesParmi, type VoyageursDuTrajet } from './compagnies';
+import {
+  compagnieDeLaPlace,
+  herosPlaces,
+  membresDeLaCompagnieDuGroupe,
+  placeDuHeros,
+  sedentairesParmi,
+  type VoyageursDuTrajet,
+} from './compagnies';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CombatHook } from './combatHooks';
+import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
 import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
 import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
@@ -40,8 +52,23 @@ const ORDRE_A_L_ENGAGE = 'ordreALEngage';
 /** LDB 75 l.7 ; AA 09 l.467 */
 export const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
 
-/** Les membres vivants du groupe engagé qui sont à gages. */
-const aGagesEngages = (party: readonly Combatant[]): Combatant[] => party.filter((h) => h.gages && !h.dead);
+/** Les vivants à gages parmi `heros`. */
+const vivantsAGages = (heros: readonly Combatant[]): Combatant[] => heros.filter((h) => h.gages && !h.dead);
+
+/** La semaine de gages de `h` à son contrat (`contratDe`), et à ce qu'on lui a promis (`Combatant.gages`). PUR. LDB 75 l.5 ; CRB 101 l.13 */
+export const semaineDeGages = (h: Combatant, cat: Catalogue): Money => contratDe(h, actorStatus(h, cat), cat, h.gages?.promis).semaine;
+
+/** Les gages d'une semaine que la compagnie du groupe de `s` doit à ses membres vivants à gages, réserve comprise. PUR.
+ *  LDB 75 l.5 */
+export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>[0] & Partial<CatalogueDeLaPartie>): Money {
+  const cat = catalogueDu(s);
+  return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(semaineDeGages(h, cat)), 0));
+}
+
+/** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue
+ *  depuis son engagement (fait `issue`, `engages`). PUR. MyEdO/game#5215 */
+const auTermeDeSonService = (s: Pick<JeuDuNoyau, 'faitsDuTour' | 'catalogue'>, h: Combatant): boolean =>
+  !!francTireur(h, s.catalogue)?.sansRenouvellement && s.faitsDuTour.some(({ fait }) => fait.genre === 'issue' && !!fait.engages?.some((e) => e.id === h.id));
 
 /** L'employeur debout du groupe engagé : son meneur parmi les membres qui ne sont pas à gages. */
 const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurChoisi'>): Combatant | undefined =>
@@ -49,35 +76,32 @@ const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurCho
 
 /** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 09 l.461 */
 export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
-  const partis = sedentairesParmi(effectifDesVoyageurs(get(), voyageurs), get().catalogue).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
-  if (partis.length) get().ecrireAuJournal(partis);
+  const partis = sedentairesParmi(get(), voyageurs).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
+  if (partis.length) get().ecrireAuJournal(partis, voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie);
 }
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
  *  qui le paie (`payerUnHerosDeLaCompagnie`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
- *  impayé, sans succession. Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
+ *  impayé, sans succession, comme le franc-tireur au terme de son service (`auTermeDeSonService`). Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
- *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du groupe, ceux que sa compagnie paie et
- *  ceux de ses détachés ; ceux des autres compagnies s'écrivent au journal, portés par l'engagé.
+ *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal, chacun de la compagnie qui paie,
+ *  ou de celle du groupe pour un de ses détachés.
  *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 (maison) */
-export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJournal[] {
+export function reglerLesGages(get: Get, set: Set, jour: number): { entree: EntreeDuJournal; compagnie: IdDeCompagnie }[] {
   if (get().battle) return [];
   const semaine = semainesCompletes(jour, get().catalogue);
-  const duGroupe: EntreeDuJournal[] = [];
+  const faits: { entree: EntreeDuJournal; compagnie: IdDeCompagnie }[] = [];
   for (const { id } of herosPlaces(get())) {
     const place = placeDuHeros(get(), id);
     const gages = place?.heros.gages;
     if (!place || !gages || place.heros.dead) continue;
     if (semaine <= gages.payeeJusqua) continue;
+    const compagnie = compagnieDeLaPlace(get(), place), duGroupe = get().compagnieDuGroupe;
+    const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesConvenus(actorStatus(place.heros, get().catalogue), gages.promis, get().catalogue, place.heros.conscience)) * semaines);
-    const compagnie = compagnieDeLaPlace(get(), place);
-    const dire = (...faits: EntreeDuJournal[]) => {
-      if ([compagnie, gages.detacheDe].includes(get().compagnieDuGroupe)) duGroupe.push(...faits);
-      else get().ecrireAuJournal(faits, id);
-    };
-    const debits = payerUnHerosDeLaCompagnie(get, set, compagnie, id, montant, 'gages');
+    const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
+    const debits = auTermeDeSonService(get(), place.heros) ? null : payerUnHerosDeLaCompagnie(get, set, compagnie, id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
@@ -88,12 +112,12 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
     set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
     dire(...faitsDesGagesPayes(get(), debits, place.heros, montant));
   }
-  return duGroupe;
+  return faits;
 }
 
 /** Marque la semaine dangereuse pour les membres à gages du groupe engagé. LDB 75 l.7 */
 const marquerLaSemaine = (get: Get, set: Set): void => {
-  const ids = aGagesEngages(get().party).map((h) => h.id);
+  const ids = vivantsAGages(get().party).map((h) => h.id);
   set((s) => ecrireActeur(s, ids, (h) => (h.gages ? { ...h, gages: { ...h.gages, dangereuse: true } } : h)));
 };
 
@@ -103,7 +127,7 @@ const testDuDanger: CombatHook = {
   id: 'gages-rencontre-dangereuse',
   phase: 'onCombatStart',
   run: ({ get, set, battle }) => {
-    if (!battle.dangereuse || !aGagesEngages(get().party).length) return;
+    if (!battle.dangereuse || !vivantsAGages(get().party).length) return;
     const meneur = employeurDebout(get());
     if (!meneur) return marquerLaSemaine(get, set);
     openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger', undefined, get().catalogue) }, PAIE_DOUBLE);

@@ -47,7 +47,7 @@ const TOUT_POSITIONNE: Scene = {
   }],
   encounters: [
     { id: 'siege', members: [], victoryCondition: { type: 'destroyStructure', edge: { x: 3, y: 1, side: 'E' } } },
-    { id: 'course', members: [], victoryCondition: { type: 'reachZone', rect: { x: 8, y: 2, w: 2, h: 2 } } },
+    { id: 'course', members: [], victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 8, y: 2, w: 2, h: 2 }, nombre: 1 }] } },
   ],
   architecture: [{
     id: 'maison',
@@ -93,7 +93,7 @@ const DECALES: readonly (readonly [string, string])[] = [
   ['.triggers.0.flow.etapes.2.effet.to.x', '.triggers.0.flow.etapes.2.effet.to.y'],
   ['.triggers.0.flow.etapes.3.effet.center.x', '.triggers.0.flow.etapes.3.effet.center.y'],
   ['.encounters.0.victoryCondition.edge.x', '.encounters.0.victoryCondition.edge.y'],
-  ['.encounters.1.victoryCondition.rect.x', '.encounters.1.victoryCondition.rect.y'],
+  ['.encounters.1.victoryCondition.arrivees.0.rect.x', '.encounters.1.victoryCondition.arrivees.0.rect.y'],
   ['.architecture.0.storeys.0.parts.0.foot.x', '.architecture.0.storeys.0.parts.0.foot.y'],
   ['.architecture.0.facades.0.edges.0.x', '.architecture.0.facades.0.edges.0.y'],
   ['.architecture.0.facades.0.features.0.edge.x', '.architecture.0.facades.0.features.0.edge.y'],

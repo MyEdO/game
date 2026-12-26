@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "ronces-noires"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "ecorce",
+      "palette": "bois",
+      "matiere": "prop--pierre-chaos"
+    },
+    {
+      "nom": "ombre",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "epine",
+      "palette": "accent",
+      "matiere": "prop--corne"
+    },
+    {
+      "nom": "baie",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    }
+  ],
+  "glb": {
+    "sha256": "bb7199a12a294865bc2ea34ea6c540f6725e4436ee8d6a0e765eec189c4d0f2a",
+    "octets": 108696
+  }
+}

@@ -106,7 +106,7 @@ export function reprendreLeHeros(
   return { heros: { ...heros, ...retire }, succession: { ...s, retires } };
 }
 
-type CampagneDesSuccessions = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'succession'>;
+type CampagneDesSuccessions = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'joueurLocal' | 'succession'>;
 
 /** Au premier jeu de `heros` par le siège `siege`, son joueur s'inscrit (`titulaireParHeros`) et `heros` reçoit chaque droit
  *  que ce joueur tient encore (`DroitDeSuccession`). CRB 021 l.203 ; LDB 05 l.800 ; DPG 22 l.73 */
@@ -115,8 +115,8 @@ export function premierJeuDuHeros(
   heros: Combatant,
   siege: number,
 ): { heros: Combatant; etat: CampagneDesSuccessions } {
-  const { net, participantsDeCampagne, succession } = s;
-  const etat = { net, participantsDeCampagne, succession };
+  const { net, participantsDeCampagne, joueurLocal, succession } = s;
+  const etat = { net, participantsDeCampagne, joueurLocal, succession };
   const { titulaireParHeros, droits } = succession;
   if (heros.dead || heros.kind !== 'heros' || heros.aiControlled || heros.patron !== undefined
     || !estUnHeros(heros) || Object.prototype.hasOwnProperty.call(titulaireParHeros, heros.id)) {
@@ -153,8 +153,8 @@ export function premierJeuDuHeros(
 export function premierJeuDuGroupe(
   s: CampagneDesSuccessions, groupe: Combatant[],
 ): CampagneDesSuccessions & { party: Combatant[] } {
-  const { net, participantsDeCampagne, succession } = s;
-  let etat = { net, participantsDeCampagne, succession };
+  const { net, participantsDeCampagne, joueurLocal, succession } = s;
+  let etat = { net, participantsDeCampagne, joueurLocal, succession };
   const party = groupe.map((heros) => {
     const premierJeu = premierJeuDuHeros(etat, heros, siegeDuHeros(net, heros));
     etat = premierJeu.etat;

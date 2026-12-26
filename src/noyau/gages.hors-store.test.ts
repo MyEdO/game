@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
 import { CONSCIENCE_PROFESSIONNELLE, gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
-import { bourseOf } from '../engine/bourse';
+import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -43,6 +43,7 @@ import {
 } from './cascade.testkit';
 import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
+import { runDailyUpkeep } from './upkeep';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -199,6 +200,20 @@ describe('la semaine des gages', () => {
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
     expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(avant - sienne);
     expect(dernier(faitsDeGages(banc))).toEqual(expect.objectContaining({ cible: 'm', valeur: 0, depart: 'impaye' }));
+  });
+
+  it.each(['payé', 'impayé'])('le salarié %s d’une autre compagnie n’est pas à la fenêtre d’entretien du groupe, qui ne dit que le sien (MyEdO/game#5325)', (sort) => {
+    const { banc, candidats } = partie();
+    avecMercenaire(banc, ['b1'], 'g');
+    banc.getState().recruterLeHeros(engage('c1'), candidats);
+    enrichir(banc, 'c1');
+    banc.getState().recruterLeHeros(engage('m'), candidats, { aGages: true });
+    if (sort === 'impayé') setBourseBrass(heros(banc, 'c1'), 0, banc.getState().forgerUnId, banc.getState().catalogue);
+    const captees = capterLesEntrees(banc);
+    banc.setState({ gameTime: joursParSemaine() * MINUTES_PER_DAY });
+    const vues = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree);
+    expect(faitsDe(captees).filter((f) => f.genre === 'gages').map((f) => f.cible)).toEqual(['g', 'm']);
+    expect(faitsDe(vues).filter((f) => f.genre === 'gages' || f.genre === 'argent').map((f) => f.cible)).toEqual(['b1', 'g', 'g']);
   });
 
   it('une promotion : la solde suit le Statut du moment', () => {
@@ -397,7 +412,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
 
 describe('le navire paie son équipage par la même primitive', () => {
   it('la solde de l’équipage passe par `payerLesGages`', () => {
-    const banc = ouvrirLeBanc({ cadence: 'rapide', etat: { gameTime: 0, lastUpkeepDay: 0 } });
+    const banc = ouvrirLeBanc({ cadence: 'auto', etat: { gameTime: 0, lastUpkeepDay: 0 } });
     banc.getState().recruterLeHeros(engage('b1'));
     enrichir(banc, 'b1');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
@@ -653,6 +668,11 @@ describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-47
 
   it('le membre attaché à sa région laisse la bande prendre la route sans lui', () => {
     const { banc, pillards } = bandeDeLIA(26);
+    const { reglageDuTour } = banc.getState();
+    banc.setState({ reglageDuTour: { ...reglageDuTour!, trajets: 'locaux' } });
+    laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
+    expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id), 'sur la carte d’une seule région, il suit').toEqual(['chef', 'm']);
+    banc.setState({ reglageDuTour });
     laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
     expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id)).toEqual(['chef']);
   });
