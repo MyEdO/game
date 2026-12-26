@@ -466,7 +466,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -1266,7 +1267,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -2642,7 +2644,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -3291,7 +3294,8 @@
               }
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           },
           {
             "op": "condition",
@@ -3677,7 +3681,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -4049,7 +4054,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -4126,7 +4132,8 @@
               ]
             },
             "ignoreTB": true,
-            "ignoreAP": true
+            "ignoreAP": true,
+            "degats": true
           }
         ],
         "test": {
@@ -5040,7 +5047,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {
@@ -5434,7 +5442,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {
@@ -5511,7 +5520,8 @@
                   ]
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "degats": true
               }
             ],
             "test": {

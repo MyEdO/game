@@ -32,8 +32,17 @@ import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
 import { battleRng } from '../battleRng';
-import { revealPurpose } from '../combatEffects';
-import { choixDUneIssue, cleDuPoint, collapseStructure, domaineDe, issuesDImpact, markActed, toucherLesCouverts } from '../combatFlow';
+import { changerLesZones, revealPurpose } from '../combatEffects';
+import {
+  choixDUneIssue,
+  cleDuPoint,
+  collapseStructure,
+  domaineDe,
+  issuesDImpact,
+  markActed,
+  toucherLesCouverts,
+  eprouverLApproche,
+} from '../combatFlow';
 import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
@@ -61,6 +70,7 @@ import {
   discTiles,
   entreeDeDeplacement,
   entreeDeZone,
+  etiquetteDeLaZone,
   inMapBounds,
   semisDeLaPart,
   trajetDuVortex,
@@ -92,9 +102,9 @@ function vortexDe(get: Get, id: string): { zone: ZoneVortex; lanceur: Combatant 
 
 /** Remplace la zone `zone` du combat, ou la retire et le dit quand `suivante` est `null`. */
 export function changerLaZone(get: Get, set: SetFn, zone: BattleZone & { id: string }, suivante: BattleZone | null): EntreeDuJournal[] {
-  const battle = garanti(get().battle, zone.id, 'combat de la zone');
-  set({ battle: { ...battle, zones: (battle.zones ?? []).flatMap((z) => (z.id !== zone.id ? [z] : suivante ? [suivante] : [])) } });
-  return suivante ? [] : [entreeDeZone(zone, 'dissipee')];
+  const { zones = [] } = garanti(get().battle, zone.id, 'combat de la zone');
+  const finies = changerLesZones(get, set, zones.flatMap((z) => (z.id !== zone.id ? [z] : suivante ? [suivante] : [])));
+  return suivante ? finies : [entreeDeZone(zone, 'dissipee'), ...finies];
 }
 
 /** Le centre où naît le vortex `zone` de `lanceur` vers `cap`, et ceux qu'il couvre là et à qui son Sort s'en prend. VDM 02 l.78 ; LDB 40 l.25-31 */
@@ -250,10 +260,14 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const couverts = balayes(scene, presents, trajet, rayon, cat);
   const coeur = mouvement.coeur && { effets: mouvement.coeur.effets, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };
-  const lignes = [entreeDeDeplacement(zone, cap, metres), ...changerLaZone(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
+  const demeure = tiles.length > 0 && !ephemere;
+  const etiquette = etiquetteDeLaZone(zone);
+  const lignes = [entreeDeDeplacement(zone, cap, metres), ...changerLaZone(get, set, zone, arrivee)];
+  if (demeure && etiquette) eprouverLApproche(get, set, etiquette, zone.vortex.centre, centre);
   bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(trajet), sort: lancer.spell.id, ...domaineDe(lancer.spell) });
   lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, couverts, coeur));
   for (const o of obstacles.filter((x) => x.effondree)) collapseStructure(get, set, o);
+  if (!demeure) lignes.push(...changerLaZone(get, set, arrivee, null));
   const petits = mouvement.petits;
   if (petits && cap && metres <= petits.jusquA && tiles.length) {
     const nombre = Math.min(petits.max, quantiteParDR(petits.nombre, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));

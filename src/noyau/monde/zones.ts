@@ -42,6 +42,7 @@ import type { VapeursPercees } from '../../engine/vapeurs';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
+import { idDEtiquetteDeSort } from '../../lib/entityId';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`). */
@@ -97,7 +98,7 @@ export interface BattleZone {
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
    *  absent d'une zone de scène. VDM 10 l.278 ; LDB 48 l.286 ; LDB 85 l.302 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
-  /** DR que son lancer a alloués à l'option du Sort, que lit `duLanceur`. EDOC 13 l.323 */
+  /** DR que son lancer a alloués à l'option du Sort, que lisent `duLanceur` et `quiLaVoit`. EDOC 13 l.323 ; VDM 08 l.374 ; VDM 09 l.303 */
   drDOption?: DrsDuCtx['drDOption'];
   /** Localisation du Test d'Incantation inversé qui a posé la zone, la même pour chaque visé. LDB 46 l.101 ; LDB 48 l.286 */
   location?: HitLocation;
@@ -540,6 +541,10 @@ export function priseDeLaTraversee(
   };
 }
 
+/** L'étiquette du Sort lancé qui a posé la zone `z` ; `undefined` pour toute autre. VDM 08 l.374 ; VDM 09 l.303 */
+export const etiquetteDeLaZone = ({ source }: Pick<BattleZone, 'source'>): string | undefined =>
+  (source?.kind === 'sort' && source.lancer ? idDEtiquetteDeSort(source.lancer.parId, source.id) : undefined);
+
 /** Le milieu de la zone `z`, à son altitude : sa case la plus proche du centre de ses cases, ou l'ancre de sa forme ; `undefined` sans case. */
 export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseDeZone['centre'] | undefined {
   const n = z.tiles.length;
@@ -551,12 +556,13 @@ export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseD
 
 /** Franchissement de Round : ce que la zone `z` fait à son lanceur (`duLanceur`), à chaque combattant qui s'y trouve
  *  (`perRound`) et à chacun de ceux qui en voient le milieu (`quiLaVoit`, `voit`). PUR.
- *  LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 */
+ *  LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.303 */
 export function prisesDuRound(
   z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
   voit: (c: Combatant, p: PoseDeZone['centre']) => boolean = () => false,
 ): PriseDeZone[] {
   const { perRound, duLanceur, quiLaVoit } = z;
+  const option = z.drDOption !== undefined ? { drDOption: z.drDOption } : {};
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const milieu = duLanceur || quiLaVoit ? milieuDeLaZone(z) : undefined;
   const prises = (flow: Flow, vises: Combatant[], plus: Partial<PriseDeZone['ctx']> = {}): PriseDeZone[] =>
@@ -565,11 +571,11 @@ export function prisesDuRound(
     !c.dead && !isOutOfAction(c, cat) && dedans(c) && zoneTargets(z, c, cat, caster) && !zoneSansEffetSur(z, c, cat));
   return [
     ...(duLanceur && caster ? prises(duLanceur, [caster], {
-      ...(milieu ? { centreDeZone: milieu } : {}), defaultDurationRounds: z.rounds, ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
+      ...(milieu ? { centreDeZone: milieu } : {}), defaultDurationRounds: z.rounds, ...option,
       ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}),
     }) : []),
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat))) : []),
-    ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => voit(c, milieu))) : []),
+    ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => voit(c, milieu)), option) : []),
   ];
 }
 

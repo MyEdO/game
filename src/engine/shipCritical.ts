@@ -391,7 +391,7 @@ export function applyCrewHit(
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup'> } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup' | 'martyrDe'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);

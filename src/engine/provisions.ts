@@ -45,7 +45,7 @@ import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
+import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
@@ -236,10 +236,11 @@ export const deDuProchainEchec = (c: Combatant, besoin: Besoin): DiceSpec | null
 
 /** Un Test de `besoin` de `c` à son issue : `true` réussi, `false` raté, `impose` pour l'échec d'un jour que l'aventure
  *  impose. `de` est le dé que l'échec demande (`deDuProchainEchec`), déjà tombé. La pénalité et la chute sont celles de la
- *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures. Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
- *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 */
+ *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures, que `martyr` reçoit à la place de `c` (`OpsCtx.martyrDe`). Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
+ *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 ; LDB 43 l.107 */
 export function appliquerLeTestDePrivation(
   c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
+  martyr: ReturnType<NonNullable<OpsCtx['martyrDe']>> = null,
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
@@ -258,14 +259,15 @@ export function appliquerLeTestDePrivation(
     return { log };
   }
   etat.failures++;
-  const degats = deDePrivation(etat.failures) ? degatsDePrivation(be, garanti(de, besoin, 'dé de la privation')) : 0;
+  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonus(effectiveChar(martyr.pretre, 'endurance', cat)) + martyr.ajoutAuBE : be, garanti(de, besoin, 'dé de la privation')) : 0;
   const consequences: Applique = [];
   reconcilierLesBlessures(c, consequences, cat);
   const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
   if (penaliteDEchec('faim-et-soif', cat) === 'desavantage') fait.desavantage = true;
   const sansCritique = chuteSansCritique('faim-et-soif', cat);
-  const perte = degats ? (sansCritique ? perteSansCritique(cat) : perdre)(c, { blessures: degats, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' } }, consequences) : 0;
-  const aZero = sansCritique && perte > 0 && !c.wounds.current && !c.dead;
+  if (martyr && degats) consequences.push(entreeDeFait(c, faitDeMartyr(c, martyr.pretre)));
+  const perte = degats ? (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: degats, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' } }, consequences) : 0;
+  const aZero = sansCritique && !martyr && perte > 0 && !c.wounds.current && !c.dead;
   if (aZero && besoin === 'soif' && c.thirst && c.thirst.joursAvantMort == null) {
     fait.joursAvantMort = c.thirst.joursAvantMort = be;
     if (!be) mourirDeSoif(c, consequences, cat);

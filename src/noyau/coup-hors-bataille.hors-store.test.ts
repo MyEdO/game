@@ -97,7 +97,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     pretre.id = 'pretre';
     pretre.label = 'Prêtre';
     banc.setState({ party: [H, pretre] });
-    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
+    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
     const hAvant = H.wounds.current;
     const pAvant = pretre.wounds.current;
     const { res, prevu } = frapperEnPrevoyant(banc, E, H, [23, 95]);

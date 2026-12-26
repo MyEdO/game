@@ -301,7 +301,7 @@ describe('un coup mortel dans la file du Destin, son porteur sans Point (LDB 17 
 
 describe('le Martyr d’une touche sans jet propre (LDB 43 l.107)', () => {
   it('le journal dit le coup et qui en a souffert', () => {
-    const b = exploser({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'cible' }] as unknown as Combatant['activeEffects'] });
+    const b = exploser({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: { pretre: 'cible', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects'] });
     drainer(b);
     expect([perdues(b, 'v'), perdues(b, 'cible') > 0]).toEqual([0, true]);
     const coups = [...journal(b), ...b.getState().journal].filter((e) => e.sorte === 'coup');

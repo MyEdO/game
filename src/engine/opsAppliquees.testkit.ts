@@ -220,7 +220,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     nom: 'domeWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'domeWard', trait: { id: 'protection', value: 6 } }],
     attendus: () => unique({ op: 'domeWard', trait: { id: 'protection', value: 6 } }, { rounds: 3 }),
   },
-  { nom: 'martyr', ctx: { ...PENDANT_3_ROUNDS, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'martyr' }], attendus: () => unique({ op: 'martyr' }, { rounds: 3 }) },
+  { nom: 'martyr', ctx: { ...PENDANT_3_ROUNDS, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'martyr', ajoutAuBE: { bonusOf: 'endurance' } }], attendus: () => unique({ op: 'martyr', ajoutAuBE: 3 }, { rounds: 3 }) },
   {
     nom: 'deityBan', ctx: { caster: PRETRESSE_BENIE },
     ops: [{ op: 'deityBan', durationDays: 2 }], attendus: () => unique({ op: 'deityBan' }, { minutes: 2 * 24 * 60 }),

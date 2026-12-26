@@ -337,7 +337,8 @@
                     "bonusOf": "intelligence"
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -947,7 +948,8 @@
                     "bonusOf": "force-mentale"
                   },
                   "ignoreTB": true,
-                  "ignoreAP": true
+                  "ignoreAP": true,
+                  "degats": true
                 }
               ]
             }
@@ -1215,7 +1217,8 @@
                         "bonusOf": "force-mentale"
                       },
                       "ignoreTB": true,
-                      "ignoreAP": true
+                      "ignoreAP": true,
+                      "degats": true
                     }
                   ]
                 }

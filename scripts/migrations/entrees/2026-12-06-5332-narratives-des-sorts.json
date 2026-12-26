@@ -4472,7 +4472,8 @@
                         "ignoreAP": true,
                         "amount": {
                           "bonusOf": "force-mentale"
-                        }
+                        },
+                        "degats": true
                       }
                     ]
                   }
@@ -6920,7 +6921,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -6985,7 +6987,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -7127,7 +7130,8 @@
                     },
                     "typeDeDegats": {
                       "id": "feu"
-                    }
+                    },
+                    "degats": true
                   },
                   {
                     "op": "condition",
@@ -7183,7 +7187,8 @@
                   },
                   "typeDeDegats": {
                     "id": "feu"
-                  }
+                  },
+                  "degats": true
                 },
                 {
                   "op": "condition",
@@ -7573,7 +7578,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -7593,7 +7599,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -12230,102 +12237,106 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 6,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 4
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 4,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "beginPsych",
-                      "type": {
-                        "id": "peur"
-                      },
-                      "indice": 3
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 2,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "peur"
-                        },
-                        "indice": 2
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "peur"
-                        },
-                        "indice": 1
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "caster",
               "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "quiLaVoit": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 6,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 4
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4,
+                        "de": "option"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 3
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 2,
+                          "de": "option"
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "beginPsych",
+                                "type": {
+                                  "id": "peur"
+                                },
+                                "indice": 2
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "beginPsych",
+                                "type": {
+                                  "id": "peur"
+                                },
+                                "indice": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
                 {
                   "op": "narrative",
                   "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité."
@@ -12855,31 +12866,6 @@
             }
           },
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 2
-                  }
-                ]
-              }
-            }
-          },
-          {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -12899,6 +12885,31 @@
                           "durationRounds": 1
                         }
                       ]
+                    }
+                  },
+                  "quiLaVoit": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 2
+                          }
+                        ]
+                      }
                     }
                   },
                   "vortex": {

@@ -1138,7 +1138,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       pct: o.pct, achats: listeEt([...(o.sorts ? [t('codex.op.remiseEnPx.sorts')] : []), ...(o.talents ?? []).map((id) => refLabel('talents', { id }, undefined, cat))]),
     });
     case 'avantageCompte': return o.attaque ? t('codex.op.avantageCompte.attaque', { n: o.amount, portee: t(`codex.op.avantageCompte.attaque.${o.attaque === 'all' ? 'tout' : o.attaque}`) }) + (o.auProchainTour ? t('codex.op.avantageCompte.auProchainTour') : '') : `${t('codex.op.avantageCompte', { n: o.amount })}${o.envers ? ',' : ''}${enversLisible(o.envers, cat)}`;
-    case 'martyr': return t('codex.op.martyr');
+    case 'martyr': return t('codex.op.martyr', { ajout: humanizeFormula(o.ajoutAuBE, cat) });
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
     case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
@@ -1464,15 +1464,16 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const { mouvements, dirige, auPoint, nombre, petits, duree } = o.vortex ?? {};
       const dirigee = dirige ? zoneDirigee(dirige, !!mouvements, cat) : '';
       const ciel = o.cielAlentour ? cielAlentourDit(o.cielAlentour) : '';
+      const deVue = o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { qui: o.gate ? libelleDeValeur(gateDeZoneSchema, o.gate) : t('codex.op.zone.tous'), effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '';
       if (mouvements) {
         const { distance, test } = deplacementDuVortex(mouvements, cat);
         return t(`codex.op.zone.vortex${auPoint ? '.auPoint' : ''}${nombre ? '.nombre' : ''}`, {
           n: nombre ?? 1, des: formatDice(distance), test: testSkillLabel(test, cat) ?? t('codex.flow.unTest'),
           petits: petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(petits.nombre, cat), max: petits.max, metres: petits.jusquA, degats: petits.degats }) : '',
-        }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree) }) : '') + ciel;
+        }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree) }) : '') + deVue + ciel;
       }
       return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) }) + dirigee + (o.expulse ? t('codex.op.zone.expulse') : '')
-        + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '') + (o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { qui: o.gate ? libelleDeValeur(gateDeZoneSchema, o.gate) : t('codex.op.zone.tous'), effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '')
+        + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '') + deVue
         + (o.jumelle ? t('codex.op.zone.jumelle') : '') + (o.passive ? t('codex.op.zone.passif', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '') + ciel;
     }
     case 'polymorph': return t('codex.op.polymorphie', {

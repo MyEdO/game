@@ -382,11 +382,14 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
   });
 
-  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, ceux que couvre le nuage subissent %j (VDM 09 l.303)', (dr, attendu) => {
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.303)', (dr, attendu) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
     lancer(banc, CENDRE, dr);
     jouer(banc);
-    expect([lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]))).toEqual([attendu, []]);
+    const peurs = () => [lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]));
+    expect(peurs()).toEqual([[], []]);
+    runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} } as never);
+    expect(peurs()).toEqual([attendu, attendu]);
   });
 
   it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.303)', (dr, tombe) => {

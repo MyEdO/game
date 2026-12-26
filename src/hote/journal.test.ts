@@ -275,6 +275,13 @@ describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
   });
 });
 
+describe('le journal rédige le Martyr hors d’un coup (LDB 43 l.107 ; CRB 067 l.288)', () => {
+  it('le prêtre, et celui dont il reçoit les Dégâts', () => {
+    expect(redigerLEntree(entreeDeFait(heros(), { genre: 'martyr', cible: 'h', camp: 'groupe', pretre: fixtureText('Prêtre'), valeur: 0 })))
+      .toBe('Martyr : Prêtre reçoit les Dégâts à la place de Cobaye.');
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
@@ -417,7 +424,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (BE doublé).');
+    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });
 

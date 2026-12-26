@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
 import { spellActionValue, type SpellPlacement } from '../noyau/monde/aiSpellValue';
-import { spellIsOffensive } from '../engine/polariteDesOps';
+import { sortDansSaZone, spellIsOffensive } from '../engine/polariteDesOps';
 import { spellOps } from '../engine/flowCore';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -75,7 +75,7 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       if (tOps.some((o) => o.op === 'kill')) placements.push({ kind: 'unit', subject: { ...foe, wounds: { ...foe.wounds, current: 0 }, criticalWounds: 2, traits: [{ id: 'mort-vivant' }] } });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
-      const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));
+      const best = Math.max(...placements.map((p) => spellActionValue(c, sortDansSaZone(sp), p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));
       if (!(best > 1e-6)) dead.push(`${sp.id} — « ${sp.label} » (offensif=${offensive}, heal=${hasHeal}, summon=${hasSummon})`);
     }
     expect(dead, `Sorts « invisibles » (valeur 0 malgré un effet de combat) :\n${dead.join('\n')}`).toEqual([]);

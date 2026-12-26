@@ -1085,9 +1085,13 @@ const refuseLAdversaire = (c: Condition): boolean =>
       : c.kind === 'all' && c.of.some(refuseLAdversaire);
 
 /** Celles de `spellOpsVisees` à la cible, hors des branches qu'aucun adversaire n'ouvre : une op hostile n'y rend pas le
- *  sort offensif. LDB 42 l.94 ; CRB 067 l.107 */
-export const opsContreUnAdversaire = (flow: Flow | undefined): GameOp[] =>
-  flow ? spellOpsVisees(reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n)), 'target') : [];
+ *  sort offensif. LDB 42 l.94 ; CRB 067 l.107. Celles que ses zones jouent sur qui les voit (`quiLaVoit`) en sont, sauf d'une zone qui
+ *  trie qui elle gêne (`barrier`, `gate`). VDM 08 l.374 ; EDOC 13 l.325 */
+export function opsContreUnAdversaire(flow: Flow | undefined): GameOp[] {
+  if (!flow) return [];
+  const ouvert = reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n));
+  return [...spellOpsVisees(ouvert, 'target'), ...spellOps(ouvert, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? opsContreUnAdversaire(o.quiLaVoit) : []))];
+}
 
 function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
