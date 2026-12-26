@@ -263,11 +263,11 @@ const REGLES = {
 
 /** Les dépenses de Chance et de Résilience du cœur 5e, dites à la bulle d'un jet. CRB 025 l.9-10, l.32 */
 const DEPENSES_DE_CHANCE = [
-  { id: 'relancer', label: 'Relancer un Test', desc: 'Vous relancez les dés et vous gardez le nouveau résultat.', source: { book: 'core-rulebook-5e', page: 133, note: 'CRB 025 l.10' }, surEchecSeulement: false },
-  { id: 'gagnerUnAvantage', label: 'Gagner un Avantage', desc: 'Ce jet se fait avec Avantage : si cela vous arrange, vous inversez les deux chiffres du dé. Un 71 devient un 17.', source: { book: 'core-rulebook-5e', page: 133, note: 'CRB 025 l.9' } },
+  { id: 'relancer', label: 'Relancer un Test', desc: 'Vous relancez les dés et vous gardez le nouveau résultat.', source: { book: 'core-rulebook-5e', page: 133 }, surEchecSeulement: false },
+  { id: 'gagnerUnAvantage', label: 'Gagner un Avantage', desc: 'Ce jet se fait avec Avantage : si cela vous arrange, vous inversez les deux chiffres du dé. Un 71 devient un 17.', source: { book: 'core-rulebook-5e', page: 133 } },
 ];
 const DEPENSES_DE_RESILIENCE = [
-  { id: 'je-ne-faillirai-pas', label: 'Je ne faillirai pas !', desc: 'Vous ne lancez pas le dé : vous réussissez, à coup sûr. Si quelqu’un s’oppose à vous, vous l’emportez d’au moins 1 DR.', source: { book: 'core-rulebook-5e', page: 133, note: 'CRB 025 l.32' }, reserve: 'fate' as const, apresLeJet: false },
+  { id: 'je-ne-faillirai-pas', label: 'Je ne faillirai pas !', desc: 'Vous ne lancez pas le dé : vous réussissez, à coup sûr. Si quelqu’un s’oppose à vous, vous l’emportez d’au moins 1 DR.', source: { book: 'core-rulebook-5e', page: 133 }, reserve: 'fate' as const, apresLeJet: false },
 ];
 
 export const TEXTES_COURTS: Modifications = {
