@@ -22,7 +22,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competencesLuesSous } from '../data/schemas/catalogue/ids';
 import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { nomAuDeDeLaDotation } from '../data/schemas/catalogue/libelles';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -315,7 +315,7 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, des: Sou
   const contexte = contexteDeNaissanceDObjet(porteur, cat);
   let n = 0;
   const uidNeuf = () => `${bete.uid}-depart-${++n}`;
-  const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), uidNeuf, contexte, undefined, cat).items
+  const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), uidNeuf, contexte, undefined, cat).items
     .filter((i) => !espece.armesDeNaissance || (i.kind !== 'melee' && i.kind !== 'distance'));
   const armes = (choix.armes ?? []).map((id) => garanti(itemFromTrappingById(id, uidNeuf, undefined, contexte, cat), id, 'arme de naissance'));
   const recus = [...dotees, ...armes].map((i) => ({ ...i, possessionDeDepart: bete.uid }));

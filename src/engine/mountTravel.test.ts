@@ -7,12 +7,12 @@ import { elanFixe } from './elan.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import type { Possession } from './possession';
+import { possessionCapacity, type Possession } from './possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   ALLURE_KMH_PER_M, mountProfileById, mountProfileForCreature, mountBE,
   heroMount, heroCombatMount, partyMounts, partyFullyMounted, availableAllures, mountedSpeedKmh,
-  allureEnduranceHours, lameLedCapKmh, heuresDeSurEndurance, ligneDeLaSequelle,
+  allureEnduranceHours, lameLedCapKmh, heuresDeSurEndurance, lignesDesSequelles, sequellesPrisesAForcer,
   type PartyMount, type MountInjury,
 } from './mountTravel';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -32,8 +32,12 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 
 const beast = (ownerId: string, creatureId: string, injury?: MountInjury): Possession => ({
   uid: `pos-${ownerId}-${creatureId}`, ownerId, nature: 'bete', ref: { id: creatureId },
-  location: { kind: 'avec-son-proprietaire' }, items: [], mountInjury: injury,
+  location: { kind: 'avec-son-proprietaire' }, items: [], mountInjuries: injury && [injury],
 });
+
+type Bete = Possession & { nature: 'bete' };
+/** Le Palefroi de `hero()` aux séquelles `mountInjuries`, forcé ou non. */
+const blessee = (mountInjuries: MountInjury[], forcage?: Bete['forcage']): Bete => ({ ...beast('h', 'cheval-de-monte'), mountInjuries, forcage }) as Bete;
 
 const mountOf = (creatureId: string, injury?: MountInjury): PartyMount => {
   const h = hero();
@@ -147,16 +151,45 @@ describe('montures du groupe (bêtes possédées)', () => {
   });
 });
 
-describe('ligneDeLaSequelle (EDOC 07 l.174 ; CRB 116 l.17-19)', () => {
+describe('lignesDesSequelles (EDOC 07 l.174 ; CRB 116 l.17-19)', () => {
   const SANGLE = { famille: 'circonstance', ref: { category: 'incidentsMonture', id: 'sangle-cassee' } };
 
   it('seule la Sangle cassée pèse sur Chevaucher, −20 en 4e, le même malus en DR au cœur 5e', () => {
-    expect(ligneDeLaSequelle('sangle-cassee')).toMatchObject({ ...SANGLE, value: -20 });
-    expect(ligneDeLaSequelle('sangle-cassee', catalogueDeTest({ ...livreDe(catalogueDuProcessus()), coeur: '5e' }))).toMatchObject({ ...SANGLE, dr: -2 });
+    const sanglee = blessee(['boiteux', 'sangle-cassee', 'perte-d-un-fer']);
+    expect(lignesDesSequelles(sanglee)).toEqual([expect.objectContaining({ ...SANGLE, value: -20 })]);
+    expect(lignesDesSequelles(sanglee, catalogueDeTest({ ...livreDe(catalogueDuProcessus()), coeur: '5e' }))).toEqual([expect.objectContaining({ ...SANGLE, dr: -2 })]);
   });
 
   it('sans séquelle, ou sans malus : aucune ligne', () => {
-    for (const sequelle of [undefined, 'perte-d-un-fer', 'boiteux', 'patte-brisee'] as (MountInjury | undefined)[]) expect(ligneDeLaSequelle(sequelle), sequelle).toBeNull();
+    expect(lignesDesSequelles(blessee([]))).toEqual([]);
+    expect(lignesDesSequelles(blessee(['perte-d-un-fer', 'boiteux', 'patte-brisee']))).toEqual([]);
+  });
+});
+
+describe('la bête forcée malgré ses séquelles (EDOC 07 l.159, l.167)', () => {
+  const deferree = (ordre?: true): PartyMount => ({ ...mountOf('cheval-de-monte'), possession: blessee(['perte-d-un-fer'], ordre && { ordre }) });
+
+  it('déferrée : au pas quoi que veuille le groupe ; forcée, à son allure', () => {
+    expect(mountedSpeedKmh([deferree()], 'trot')).toBe(mountedSpeedKmh([deferree()], 'pas'));
+    expect(mountedSpeedKmh([deferree(true)], 'trot')).toBe(mountedSpeedKmh([mountOf('cheval-de-monte')], 'trot'));
+  });
+
+  it('elle boite dès qu’on la force au-delà du pas, jamais au pas ni sans ordre', () => {
+    expect(sequellesPrisesAForcer(deferree(true), 'trot')).toEqual(['boiteux']);
+    expect(sequellesPrisesAForcer(deferree(true), 'pas')).toEqual([]);
+    expect(sequellesPrisesAForcer(deferree(), 'trot')).toEqual([]);
+  });
+
+  it('boiteuse et déferrée : ni cavalier, ni charge, à la moitié du pas ; forcée, rien de cela', () => {
+    const h = hero();
+    const [calme, forcee] = [undefined, { ordre: true } as const].map((f) => blessee(['perte-d-un-fer', 'boiteux'], f));
+    expect([heroMount(h, [calme]), possessionCapacity(calme), lameLedCapKmh([h], [calme])]).toEqual([undefined, 0, (7 * 1.5) / 2]);
+    expect(heroMount(h, [forcee])?.possession).toBe(forcee);
+    expect([possessionCapacity(forcee), lameLedCapKmh([h], [forcee])]).toEqual([mountProfileForCreature('cheval-de-monte')!.encPortee, null]);
+  });
+
+  it('une patte brisée ne se force pas', () => {
+    expect(heroMount(hero(), [blessee(['patte-brisee', 'boiteux'], { ordre: true })])).toBeUndefined();
   });
 });
 
@@ -222,7 +255,7 @@ describe('sans choix, la monture reste la première bête qui porte le héros (#
     ['deux chevaux, A intact', [b('A'), b('B')], 'A'],
     ['A détruit', [b('A', { destroyed: true }), b('B')], 'B'],
     ['A laissé au lieu', [b('A', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('x') } } }), b('B')], 'B'],
-    ['A Boiteux', [b('A', { mountInjury: 'boiteux' } as Partial<Possession>), b('B')], 'B'],
+    ['A Boiteux', [b('A', { mountInjuries: ['boiteux'] } as Partial<Possession>), b('B')], 'B'],
     ['A embarqué', [b('A', { location: { kind: 'embarquee', hostUid: 'N' } }), b('B')], 'B'],
   ])('%s', (_cas, possessions, monture) => {
     expect(heroMount(h, possessions)?.possession.uid).toBe(monture);

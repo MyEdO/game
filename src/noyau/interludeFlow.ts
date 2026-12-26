@@ -140,6 +140,7 @@ import {
   EMPTY_FLOW,
   evalCondition,
   lierLesTirages,
+  reecrireFlow,
   tableQuiRemplace,
 } from '../engine/flowCore';
 import {
@@ -347,6 +348,9 @@ import { ecrireLeGrimoire, jetsDeLIdentite, ecrireLesGrimoires } from '../engine
 import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
 import { franchirLaPorte } from './infraction';
 import type { FaitAccompli } from '../engine/actesReconnus';
+import { subirLEnergieEtrangere } from './combatFlow';
+import { energieDe } from '../engine/energieEtrangere';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import { cleDuTeste, peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -1321,6 +1325,8 @@ export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   /** Son Test étendu : progression (avant ce jet) et cible. */
   drBefore?: number;
   drTarget?: number;
+  /** Le héros y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
+  critiquesIgnorees?: true;
   /** Apprentissage particulier (LDB 23 l.66-72) : clé du Talent visé (`cleDuTalentAApprendre`) + coûts (débités MÊME sur échec), le prix
    *  du tuteur porté en `MetaDuPrix`. */
   talent?: IdDeTalentAApprendre;
@@ -1569,13 +1575,14 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
  *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.448-467, l.805 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
-  const { id, spec, atouts, defauts, composant, concoction } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
+  const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
   const t = entreeDe('trappings', id, cat);
   const deForce = composant?.prisDeForce ? t?.fabrication?.composant?.prisDeForce ?? [] : [];
   const ne = objetDeLOuvrage({ id, spec, qualities: qualitesALaNaissance([...atouts, ...defauts, ...deForce], cat) }, h, get().forgerUnId, cat);
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   if (!ne) return undefined;
   const objet = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
+  if (enc) objet.enc = Math.max(0, (objet.enc ?? 0) + enc);
   const doses = t && metier ? dosesEnPlusDeLOuvrage(h, metier, t, cat) : 0;
   if (doses) objet.qty = unitesDeLObjet(objet) + doses;
   if (concoction !== undefined) objet.concoction = concoction;
@@ -1747,6 +1754,10 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   return { applique, insert };
 };
 
+/** La feuille `n` sans les ops qui tirent une Particularité ou une Malédiction, ou posent un Défaut. HEPG 45 l.195 */
+const sansLesAleas = (n: Flow): Flow => (n.kind === 'effet' && n.effet.type === 'ops'
+  ? { ...n, effet: { ...n.effet, ops: n.effet.ops.filter((o) => o.op !== 'rollTable' && !(o.op === 'poserDesQualites' && o.auChoix === 'defaut')) } } : n);
+
 /** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet ou livré à qui l'a
  *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
 const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => {
@@ -1759,7 +1770,9 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
   const def = garanti(activityById(produitFini.id, cat), produitFini.id, 'Activité du produit fini');
   const activite = { kind: 'activite', id: def.id } as const;
   const commandeDe = step.meta?.objetCommande;
-  const ne = commandeDe === undefined ? { commande: undefined, ...garanti(naitreLOuvrage(get, chantierDe(get, { heroId: h.id, uid: garanti(step.meta?.chantier, step.id, 'artefact achevé') }), activite, undefined), h.id, 'artefact achevé') } : livrerLOuvrage(get, set, h, commandeDe, activite);
+  const chantier = commandeDe === undefined ? chantierDe(get, { heroId: h.id, uid: garanti(step.meta?.chantier, step.id, 'artefact achevé') }) : undefined;
+  const sansAleas = chantier?.ouvrage.objet?.sansAleas;
+  const ne = chantier ? { commande: undefined, ...garanti(naitreLOuvrage(get, chantier, activite, undefined), h.id, 'artefact achevé') } : livrerLOuvrage(get, set, h, garanti(commandeDe, step.id, 'artefact commandé'), activite);
   set(touchActors(get()));
   const applique = [ne.ligne];
   get().ecrireAuJournal(applique);
@@ -1772,7 +1785,8 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
     ...(consequence ? [consequence] : []),
     ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
   ]);
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
+  const voulues = sansAleas ? etapes.map((e) => reecrireFlow(e, sansLesAleas)) : etapes;
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: voulues }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
   return { applique, dejaDites: true };
 };
 
@@ -2406,6 +2420,13 @@ function appliquerLActivite(get: Get, set: Set): void {
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
   const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
+  // TT 11 l.114-120
+  if (!pa.success) {
+    const { artefacts, sorts } = ciblesDActivite(get(), h, def);
+    const etudie = artefacts.find((i) => i.uid === pa.itemUid);
+    const appris = sorts.find((x) => cleDuSortAApprendre(x) === pa.spellId);
+    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domainId?.id]));
+  }
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const seance = pa.chantier && def.ouvrage ? seanceDeLOuvrage(get, set, pa, h, def) : undefined;
   if (seance) lines.push(...seance.lines);

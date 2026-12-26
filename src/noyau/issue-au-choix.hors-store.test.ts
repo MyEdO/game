@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -20,6 +21,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { applyEffects, runFlow } from './combatEffects';
+import { libelleDuGeste } from './libelles';
 import { cleDuGeste, MODAL_DEFS, type ModalDef } from './modalArbiter';
 import type { Flow } from '../engine/flowCore';
 import { testFlow } from './monde/flow';
@@ -223,8 +225,9 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect(dits()).toEqual([expect.objectContaining({ source: { category: 'talents', id: DECIDEUR } })]);
   });
 
-  it('un geste par issue', () => {
-    expect(gestesDeLaFenetre(garanti((MODAL_DEFS as readonly ModalDef[]).find((m) => m.key === 'corruption'), 'corruption', 'fenêtre')).map(cleDuGeste).filter((c) => c.startsWith('jetDeciderLIssue'))).toEqual(['jetDeciderLIssue@corruption#reussite', 'jetDeciderLIssue@corruption#echec']);
+  it('un geste par issue, la réussite d’un Test de Corruption nommée comme à sa maquette validée', () => {
+    const gestes = gestesDeLaFenetre(garanti((MODAL_DEFS as readonly ModalDef[]).find((m) => m.key === 'corruption'), 'corruption', 'fenêtre')).filter((g) => g.verbe === 'jetDeciderLIssue');
+    expect(gestes.map((g) => [cleDuGeste(g), libelleDuGeste(g, catalogueDuProcessus())])).toEqual([['jetDeciderLIssue@corruption#reussite', 'Résistance'], ['jetDeciderLIssue@corruption#echec', 'Échouer d’office']]);
   });
 
   it.each([

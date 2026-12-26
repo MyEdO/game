@@ -50,10 +50,10 @@ import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { spawnEnemy } from './monde/spawn';
+import { ficheDuVivant } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory, sourceSansDe } from './rollSeam';
+import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome,
@@ -100,7 +100,7 @@ export interface PursuitSpec {
   /** Compétence de Mouvement testée par le groupe (id STABLE : Athlétisme à pied / Chevaucher / Conduite d'attelages). */
   skill: string;
   /** Adversaires du groupe — des RÉFÉRENCES de vivant (bestiaire ou statbloc d'éditeur), résolues sur leur
-   *  fiche par `resolvePursuitFoe`, qui leur pose leur identité de course. */
+   *  fiche par `ficheDuVivant`, qui leur pose leur identité de course. */
   foes: LivingRef[];
   /** Rencontre ouverte au RATTRAPAGE (Distance ≤ 0) — combat. Absente : la poursuite se dénoue au récit. */
   encounter?: string;
@@ -235,11 +235,6 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
   }, participants);
 }
 
-/** La fiche d'un adversaire authoré, sans case, projetée par la couture UNIQUE de spawn (bestiaire ou statbloc — les deux
- *  canaux de `spawnEnemy`). */
-const resolvePursuitFoe = (ref: LivingRef, index: number, cat: Catalogue): Combatant =>
-  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, `foe-${index + 1}`, undefined, sourceSansDe, undefined, cat);
-
 /** Le héros `h` peut-il courir ? */
 const peutCourir = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
@@ -253,7 +248,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros:
   const refus = refusDeLaPoursuite(heros, spec.foes);
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
   const groupe = heros.filter(peutCourir).map((h) => ({ id: h.id }));
-  const fiches = spec.foes.map((f, i) => resolvePursuitFoe(f, i, s.catalogue));
+  const fiches = spec.foes.map((f, i) => ficheDuVivant(f, `foe-${i + 1}`, s.catalogue));
   const adversaires = fiches.map(({ id }) => ({ id }));
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [adversaires, groupe] : [groupe, adversaires];
   ouvrirLaPoursuite(get, set, {

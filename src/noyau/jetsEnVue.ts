@@ -21,7 +21,7 @@ import type {
   ShipManeuverParticipant,
 } from './pendings';
 import { crewRoleValue } from '../engine/crewMorale';
-import { ligneDuRole } from './shipManeuver';
+import { ligneDuRole, manoeuvreSansTest } from './shipManeuver';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
   attackTestOf,
@@ -138,6 +138,7 @@ import {
   type PrixDuNegoce,
   type RaisonDEquipage,
   type FaitDeChute,
+  type FaitDeMartyr,
   type EtapeDeConvalescence,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
@@ -584,6 +585,15 @@ export interface DetailDeChute {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `martyr`. LDB 43 l.107 ; CRB 067 l.288
+ */
+export interface DetailDeMartyr {
+  /** Le nom de qui reçoit les Dégâts à la place de la cible. */
+  pretre: FaitDeMartyr['pretre'];
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -677,6 +687,8 @@ export type DetailDeConsequence =
   | DetailDeDesignation
   /** Genre `chute`. */
   | DetailDeChute
+  /** Genre `martyr`. */
+  | DetailDeMartyr
   /** Genre `acquis`. */
   | DetailDAcquis;
 
@@ -1202,7 +1214,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       { reference: referenceDuSujet(pa.teste), mods: pa.ligne.mods, modsDR: surLeDR(s, pa.heroId, { ...pa, modsDR: pa.ligne.modsDR }, pa.roll != null ? pa : null, cat) }, cat)]);
   },
   chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
-  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
+  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(manoeuvreSansTest(s) ? [] : s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
   tirDeBatterie: (s, cat) => {
     const p = s.pendingShipBattery;
     return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);

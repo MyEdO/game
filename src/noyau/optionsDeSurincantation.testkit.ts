@@ -90,7 +90,7 @@ function jeterLesDes(banc: Banc): void {
 export function valider(banc: Banc, flux: 'incantation' | 'opposition' = 'incantation'): void {
   banc.getState().jetValider(flux);
   const suite = banc.getState().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'dureeDuSort') { // VDM 05 l.302
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(banc.getState);
     banc.getState().jetValider(flux);
   }

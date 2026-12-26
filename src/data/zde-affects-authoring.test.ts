@@ -59,7 +59,6 @@ const ALLIES_SEULS = [
   'en-terrain-dangereux', // AA 06 l.513-519
   'distorsion-temporelle', // VDM 04 l.349
   'courage-du-loup', // PDTC 35 l.19
-  'waaagh', // HCVM p.481
 ];
 
 /** ZdE dont la source réserve le ciblage aux ENNEMIS du lanceur. */
@@ -116,6 +115,12 @@ describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
     const pyromancien = actor({ id: 'pyro', camp: 'groupe', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }] });
     expect(retient(area.affects, celeste)).toBe(false);
     expect(retient(area.affects, pyromancien)).toBe(true);
+  });
+
+  it("waaagh : « all Orcs, Goblins, and Related Creatures within range — not just allies » (TT 11 l.438)", () => {
+    const area = areaOf('waaagh');
+    const orc = (camp: Camp): ActorView => ({ ...actor({ id: 'orc', camp }), groups: ['orcs'] });
+    expect([retient(area.affects, orc('groupe')), retient(area.affects, orc('hostile')), retient(area.affects, ALLY)]).toEqual([true, true, false]);
   });
 
   it("regiment-monstrueux-de-merciw : « Ce Sort ne vous affecte pas » garde son `excludesCaster`", () => {

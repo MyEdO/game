@@ -347,7 +347,7 @@ export function stationOuverte(vehicleId: string | undefined, traits: NavalTrait
  * sur une inférence par Compétence (le livre demande qui « se trouve » à un poste, pas qui SAIT y
  * servir) :
  *  - `{poste}` : l'équipage d'un poste d'une famille d'engins (`MDG 13 l.763`), celui que le dé `de` désigne ;
- *  - `{stations}` : `Combatant.station` STRICTEMENT égal à l'une des stations OUVERTES à bord
+ *  - `{stations}` : `Combatant.station`, ou la station que donne `stationDe`, STRICTEMENT égal à l'une des stations OUVERTES à bord
  *    (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) ;
  *  - `{role}` : `Combatant.shipRole` STRICTEMENT égal (`MSRC 07 l.86` « au timonier », singulier) — une
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
@@ -355,7 +355,7 @@ export function stationOuverte(vehicleId: string | undefined, traits: NavalTrait
  *  - `{occupants}` : tous ceux que porte la coque, ou celui que le dé désigne (`EDOC 07 l.343, l.347`).
  * PUR.
  */
-function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
+function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue, stationDe: (c: Combatant) => string | undefined): { victims: Combatant[]; fermees: string[] } {
   if ('poste' in crewTarget) return { victims: posteCrew(hull, crew, crewTarget.poste.familles, des?.get(DE_DU_POSTE), cat), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposedCrew(crew), crewTarget.role.id), fermees: [] };
   if ('occupants' in crewTarget) {
@@ -365,7 +365,7 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
   }
   const ouvertes: string[] = crewTarget.stations.filter((id) => stationOuverte(hull.creatureId, hullNavalTraits(hull, cat), id, cat));
   return {
-    victims: exposedCrew(crew).filter((c) => c.station !== undefined && ouvertes.includes(c.station)),
+    victims: exposedCrew(crew).filter((c) => ouvertes.some((id) => id === stationDe(c))),
     fermees: crewTarget.stations.filter((id) => !ouvertes.includes(id)),
   };
 }
@@ -380,9 +380,9 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
  * parmi plusieurs (MDG 13 l.763 ; EDOC 07 l.347).
  */
 export function applyCrewHit(
-  hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(),
+  hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(), stationDe: (c: Combatant) => string | undefined = (c) => c.station,
 ): CrewHitOutcome {
-  const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, des, cat);
+  const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, des, cat, stationDe);
   return { victims: victims.map((c) => c.id), ...(crewHit.test ? { testFlow: crewHit.test } : {}), ops: crewHit.ops ?? [], stationsFermees: fermees };
 }
 
@@ -391,14 +391,14 @@ export function applyCrewHit(
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup'> } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup' | 'martyrDe'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
   memoriserLeCritique(hull, crit, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
   const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat) : undefined;
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat, stationDe) : undefined;
   const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {

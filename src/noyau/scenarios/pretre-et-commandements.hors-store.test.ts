@@ -95,7 +95,7 @@ it('en trois Rounds, une Action par prêtre : chaque avertissement, son Péché,
         mener();
         expect(etape()).toMatchObject({ kind: 'choixDeclenche', actorId: HEROS.sigmar });
         expect(etape()!.options!.map((o) => o.detail)).toEqual([
-          'Test de Prière Accessible (+20). Réussi : Si la marge est au moins 4 DR, perd 2 points de Péché ; sinon perd 1 point de Péché. Raté : rien. Avec 2 Points de Péché, un Test de Prière dont le dé des unités vaut 2 ou moins appelle la Colère des dieux. La pénitence de la semaine est dépensée, le Test réussi ou raté.',
+          'Test de Prière Accessible (+20). Réussi : Si la marge est au moins 4 DR, perd 2 points de Péché ; sinon perd 1 point de Péché. Raté : rien. Avec 2 Points de Péché, un dé des unités à 2 ou moins appelle la Colère des dieux. Réussi ou raté, la pénitence de la semaine est dépensée.',
           'La pénitence de la semaine n’est pas dépensée.',
         ]);
         avanceEtapeCascade(g, undefined, () => 'oui');

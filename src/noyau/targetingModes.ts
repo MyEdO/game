@@ -208,11 +208,10 @@ export interface TargetingMode {
   id: IdDeModeDeCiblage;
   /** Nom d'AFFICHAGE de la phase de ciblage, quand ce mode est un INTERLUDE (ciblage par la carte
    *  sans modale : Frappe Mortelle, 2ᵉ frappe, Surincantation, pose de zone, bordée, téléportation).
-   *  Rendu par le bandeau de phase de la console — la SORTIE, elle, vit au registre des actions
+   *  Rendu avec sa consigne (`consigneDuCiblage`) — la SORTIE, elle, vit au registre des actions
    *  (`surface: 'interlude'`). Absent = mode ordinaire, aucun bandeau. */
   label?: string;
-  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`), rendue par
-   *  le MÊME bandeau que `label`. Absente = mode sans bandeau. */
+  /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`). Absente = mode ordinaire. */
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
@@ -346,8 +345,9 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 
-/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 */
-const viseLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target'>): boolean => spell.target?.kind === 'count' && spell.target.morts === true;
+/** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
+const viseLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'surincantation'>): boolean =>
+  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.sort?.target))].some((t) => t?.kind === 'count' && t.morts === true);
 
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
  *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
@@ -381,7 +381,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
   const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
-  const dmg = missile ? missileDamage(spell) : null;
+  const dmg = missile ? missileDamage(spell, { caster: active, target, cat }) : null;
   return {
     kind: 'ok',
     line: 'dashed',
@@ -1068,6 +1068,12 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
   if (action === 'teleportation') return TELEPORT_MODE;
   if (action === 'poussee') return PUSH_MODE;
   return ATTACK_MODE;
+}
+
+/** Ce que la carte attend du joueur sous le mode de ciblage en cours : la phase et sa consigne ; `null` sous un mode ordinaire. */
+export function consigneDuCiblage(get: Get<Jeu>): { phase: string; consigne: MsgKey } | null {
+  const { label, consigne } = currentTargetingMode(get);
+  return label && consigne ? { phase: label, consigne } : null;
 }
 
 /**

@@ -710,14 +710,14 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
- *  libellé et sa valeur), sa `marque` ; son détail entier en bulle ; funeste quand ce qu'elle désigne alerte. */
-export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
+ *  libellé et sa valeur), sa `marque` ; son détail entier en bulle, sauf quand la carte le montre tout (`entiere`) ; funeste quand ce qu'elle désigne alerte. */
+export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote, entiere = false): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: entiere && !lignes.length ? '' : esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
@@ -805,7 +805,8 @@ function choixEnCartes(gauche: string, droite: readonly Element[], choisis: read
   const premieres = choisis.flatMap((c) => (c.type === 'choix' ? c.valeurs.map((_, k) => (k ? '' : c.libelle)) : ['']));
   const longue = choisis.some((c) => c.type === 'choix' && c.valeurs.some((v) => !v.page && (v.detail ?? '').length > LETTRES_DE_LA_CARTE));
   if (longue && vise?.type !== 'entite') {
-    return { gauche, [large]: defile(`<div class="cartes liste longues">${cartes.map((html, k) => (premieres[k] ? rubrique({ texte: esc(premieres[k]) }) : '') + html).join('')}</div>`) };
+    const entieres = choisis.flatMap((c) => (c.type === 'choix' ? c.valeurs.map((v) => carteDeLaValeur(v, d, true)) : []));
+    return { gauche, [large]: defile(`<div class="cartes liste longues">${entieres.map((html, k) => (premieres[k] ? rubrique({ texte: esc(premieres[k]) }) : '') + html).join('')}</div>`) };
   }
   return {
     gauche, ...(vise?.type === 'entite' ? { cible: autre(vise, d, 'cible') } : {}),

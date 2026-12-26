@@ -23,6 +23,7 @@ import { draineCascade } from './cascade.testkit';
 import { runCombatHooks } from './combatHooks';
 import { wardedAgainst } from './combat/hitModifiers';
 import { areaTargets } from './combatArea';
+import { apportDeLaFoule } from './fouleDuDomaine';
 import { armeALaBandeDuTir } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
@@ -34,7 +35,6 @@ import {
   castWardLine,
   finalizeBattle,
   inFiringBand,
-  domainCastBonus,
   overcastTargetCandidates,
   placedZoneValidAt,
   previewAttack,
@@ -696,7 +696,7 @@ describe('ce qui se compte à une altitude', () => {
     lancer(90);
     for (const id of ['q', 's']) poserLEtat(lu(id), 'en-flammes', id === 'q' ? 1 : 2, cat(), { auteur: null });
     lu('p').characteristics['force-mentale'] = lu('s').characteristics['force-mentale'] = 60;
-    const bonus = (id: string) => domainCastBonus(g(), lu(id), { domainId: { id: 'feu' } }, cat());
+    const bonus = (id: string) => apportDeLaFoule(g(), lu(id), 'feu', 'incantation', cat()).mod;
     expect([bonus('p'), bonus('s')]).toEqual([10, 20]);
   });
 

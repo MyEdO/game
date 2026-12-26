@@ -235,10 +235,11 @@ export const aLaPlace = (cadre: string, nom: string, primitive: string, [ox, oy]
   return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${avecSaPart(y - oy, descend)};width:${l}px;height:${avecSaPart(h, grandit)}"`;
 };
 
-/** Le refus d'un geste sur la scène, dit en bulle au-dessus de la fenêtre et du socle, au milieu ; `texte` : HTML déjà rendu. */
-export const avisDeLaScene = (texte: string): string => {
+/** Le refus d'un geste sur la scène, ou ce qu'elle attend du joueur (`consigne`), dit en bulle au-dessus de la fenêtre et du
+ *  socle, au milieu ; `texte` : HTML déjà rendu. */
+export const avisDeLaScene = (texte: string, { consigne = false }: { consigne?: boolean } = {}): string => {
   const [x, y, l] = CADRES.fenetre;
-  return `<div class="avis-de-la-scene" role="alert" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
+  return `<div class="avis-de-la-scene${consigne ? ' consigne' : ''}" role="${consigne ? 'status' : 'alert'}" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
 };
 
 /** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */

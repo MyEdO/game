@@ -156,7 +156,7 @@ describe('Mouvement, Compétence et Test pour agir posés en effet actif (LDB 71
     drinkPure(c, 'drogue-au-mouvement');
     expect(c.activeEffects!.some((e) => e.passive?.some((op) => op.op === 'moveScale' && op.num === 1 && op.den === 2))).toBe(true);
     expect(c.activeEffects!.some((e) => e.passive?.some((op) => op.op === 'skillMod' && op.skill.id === 'calme' && op.mod === 20))).toBe(true);
-    expect(c.activeEffects!.some((e) => e.testDAgir?.characteristic === 'force-mentale')).toBe(true);
+    expect(c.activeEffects!.some((e) => e.testDAgir?.teste.characteristic === 'force-mentale')).toBe(true);
   });
 });
 

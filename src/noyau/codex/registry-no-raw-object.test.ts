@@ -82,7 +82,7 @@ describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {
     const porteurs = new Map(MITIGATIONS.map((m) => [m.champ, new Set<string>()]));
     for (const doc of catalogueDuProcessus()['miscast.json']) {
       for (const e of doc.entries) {
-        for (const o of e.ops ?? []) {
+        for (const o of [...(e.ops ?? []), ...(e.autour?.auLanceur ?? [])]) {
           if (o.op !== 'wounds') continue;
           for (const m of MITIGATIONS) if (o[m.champ] === true) porteurs.get(m.champ)!.add(e.id);
         }

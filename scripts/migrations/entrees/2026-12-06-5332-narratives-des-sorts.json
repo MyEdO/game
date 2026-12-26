@@ -4472,7 +4472,8 @@
                         "ignoreAP": true,
                         "amount": {
                           "bonusOf": "force-mentale"
-                        }
+                        },
+                        "degats": true
                       }
                     ]
                   }
@@ -5355,12 +5356,43 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Avantage de Tzeentch : Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
+                  "op": "sortOuvert",
+                  "auChoix": true,
+                  "canal": {
+                    "id": "dhar"
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Avantage de Tzeentch : Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onMiscast",
+                      "on": "soi",
+                      "surLeSortOuvert": true,
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "avantage-de-tzeentch"
+                              }
+                            },
+                            {
+                              "op": "oublierLeSort",
+                              "sort": {
+                                "id": "avantage-de-tzeentch"
+                              },
+                              "ecrits": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -6355,8 +6387,10 @@
                   "text": "Fureur Vengeresse : Tant que le Miracle est actif, vous devez Charger et attaquer l'ennemi impénitent le plus proche."
                 },
                 {
-                  "op": "narrative",
-                  "text": "Fureur Vengeresse : Vous pouvez relancer tous les jets de Compétence Corps à Corps que vous effectuez tant que le Miracle est actif."
+                  "op": "freeReroll",
+                  "competences": [
+                    "corps-a-corps"
+                  ]
                 }
               ]
             }
@@ -6887,7 +6921,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -6952,7 +6987,8 @@
                               }
                             },
                             "ignoreTB": true,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "degats": true
                           }
                         ]
                       }
@@ -7094,7 +7130,8 @@
                     },
                     "typeDeDegats": {
                       "id": "feu"
-                    }
+                    },
+                    "degats": true
                   },
                   {
                     "op": "condition",
@@ -7150,7 +7187,8 @@
                   },
                   "typeDeDegats": {
                     "id": "feu"
-                  }
+                  },
+                  "degats": true
                 },
                 {
                   "op": "condition",
@@ -7540,7 +7578,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -7560,7 +7599,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "degats": true
                   }
                 ]
               }
@@ -12105,8 +12145,38 @@
                         "max": 4,
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Désorientation : Erre : La cible peut agir normalement, mais elle se déplace dans une direction aléatoire."
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onTurnStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "push",
+                                        "meters": {
+                                          "times": {
+                                            "of": {
+                                              "mouvement": true
+                                            },
+                                            "factor": 2
+                                          }
+                                        },
+                                        "direction": "auHasard"
+                                      },
+                                      {
+                                        "op": "loseTurn",
+                                        "what": "movement"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
@@ -12167,102 +12237,106 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 6,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 4
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 4,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "beginPsych",
-                      "type": {
-                        "id": "peur"
-                      },
-                      "indice": 3
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 2,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "peur"
-                        },
-                        "indice": 2
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "peur"
-                        },
-                        "indice": 1
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "caster",
               "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "quiLaVoit": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 6,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 4
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4,
+                        "de": "option"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "peur"
+                              },
+                              "indice": 3
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 2,
+                          "de": "option"
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "beginPsych",
+                                "type": {
+                                  "id": "peur"
+                                },
+                                "indice": 2
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "beginPsych",
+                                "type": {
+                                  "id": "peur"
+                                },
+                                "indice": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
                 {
                   "op": "narrative",
                   "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité."
@@ -12792,31 +12866,6 @@
             }
           },
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "beginPsych",
-                    "type": {
-                      "id": "peur"
-                    },
-                    "indice": 2
-                  }
-                ]
-              }
-            }
-          },
-          {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -12836,6 +12885,31 @@
                           "durationRounds": 1
                         }
                       ]
+                    }
+                  },
+                  "quiLaVoit": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4,
+                      "de": "option"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "peur"
+                            },
+                            "indice": 2
+                          }
+                        ]
+                      }
                     }
                   },
                   "vortex": {
@@ -14523,7 +14597,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "barrier": true,
+                  "barrier": {},
                   "expulse": true
                 }
               ]
@@ -16826,38 +16900,41 @@
     "avant": "d9057a78cf9974db",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "calme"
-              },
-              "difficulty": "intermediaire",
-              "menace": "magie"
+        "kind": "si",
+        "condition": {
+          "kind": "woundsDealt",
+          "op": ">",
+          "value": 0
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
             },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "sonne"
-                    }
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
                   }
-                ]
-              }
+                }
+              ]
             }
           }
-        ]
+        }
       }
     }
   },
@@ -16888,7 +16965,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 1,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "incantation"
                   }
                 }
               ]
@@ -16929,8 +17007,8 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "En cas d’échec, la cible encaisse un Coup Critique à la Tête."
+                      "op": "blessureCritique",
+                      "lieu": "tete"
                     }
                   ]
                 }
@@ -16974,12 +17052,45 @@
                     "id": "resistance"
                   },
                   "bonus": 2
-                },
-                {
-                  "op": "gainAdvantage",
-                  "amount": 1
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "combat-aa-avantage-groupe"
+              },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "gainAdvantage",
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avantageCompte",
+                    "amount": 1,
+                    "attaque": "all"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -17448,12 +17559,76 @@
                   },
                   "ignoreTB": false,
                   "ignoreAP": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
                 }
               ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "damageArmour",
+                  "auHasard": {
+                    "parTranche": 1,
+                    "of": {
+                      "sl": "option"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation",
+                "spec": "haute-magie"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "si",
+              "condition": {
+                "kind": "effetDurable",
+                "id": "objets-magiques-reveles"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auChoix",
+                      "magiques": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auHasard",
+                      "magiques": true
+                    }
+                  ]
+                }
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
             }
           }
         ]
@@ -17484,7 +17659,7 @@
               "who": "target",
               "what": "group",
               "ref": {
-                "id": "peau-verte"
+                "id": "orcs-et-gobelins"
               }
             }
           ]
@@ -17529,7 +17704,7 @@
               "who": "target",
               "what": "group",
               "ref": {
-                "id": "peau-verte"
+                "id": "orcs-et-gobelins"
               }
             }
           ]

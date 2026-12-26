@@ -7,6 +7,7 @@
  *  MyEdO/game#6016. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
+import { domaineOuvertAuxGroupes, groupsFor } from '../../../src/engine/groups';
 import { entreesDuCodex, gabaritsDuPersonnage, personnageDuProfil, profilsDuBestiaire, sortsDuPersonnage } from '../atelier';
 import { cat, choisir, cles, ecrite, gardes, montreLaFiche, page, presser } from './page.testkit';
 
@@ -21,14 +22,18 @@ const lanceur = gabarits.find((g) => g.sorts)!;
 
 /** Un gabarit dont une option en requiert une autre. */
 const aOptions = gabarits.find((g) => g.options?.some((o) => o.requiert))!;
+/** Le profil `id` pratique-t-il l'un des Domaines que chaque Talent du gabarit `g` donne à choisir (TT 11 l.25-57) ? */
+const pratique = (id: string, g: (typeof gabarits)[number]): boolean => (g.talents ?? []).every((x) => !('choix' in x) || !Array.isArray(x.choix)
+  || x.choix.some((d) => domaineOuvertAuxGroupes(d, groupsFor({ creature: entreeDe('creatures', id, cat)! }, cat), cat)));
 /** Le profil du bestiaire auquel le gabarit `g` s'applique : le premier qu'il nomme, le premier de Taille moyenne ou moindre qui
- *  porte l'un des Traits qu'il admet (TNP 12 l.7), sinon `libre`. */
+ *  porte l'un des Traits qu'il admet (TNP 12 l.7), `libre`, sinon le premier qui pratique son Domaine. */
 const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0]
   ?? (g.admet && profilsDuBestiaire().find((p) => {
     const { traits } = entreeDe('creatures', p.id, cat)!;
     return traits.some((x) => g.admet!.traits.some((a) => a === x.id)) && !traits.some((x) => x.id === 'taille')
       && !fautesDeLEntite(personnageDuProfil(p.id, 'pnj-0'), cat).length;
-  })!.id) ?? libre.id;
+  })!.id) ?? (pratique(libre.id, g) ? libre : profilsDuBestiaire().find((p) => pratique(p.id, g) && !g.exclut?.some((x) => x === p.id)
+    && !fautesDeLEntite(personnageDuProfil(p.id, 'pnj-0'), cat).length)!).id;
 /** Le gabarit qu'un gabarit de type de Troll offre après lui (TT 10 l.111), et ce type. */
 const [requis, requerant] = gabarits.flatMap((g) => (g.requiert ? [[g.requiert, g.id] as const] : []))[0];
 

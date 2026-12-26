@@ -219,7 +219,7 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     const scene = emptyScene('halte', 2, 2);
     const h = combattantDeTest({ id: 'mara', kind: 'heros' });
     const avecBourse = (brass: number) => withBourseMoney(h, fromBrass(brass), idsDeTest);
-    const etatAvantLaNuit = { party: [avecBourse(50)], gameTime: 30, lastUpkeepDay: 0, derniereAubeDeLaReserve: 0 };
+    const etatAvantLaNuit = { party: [avecBourse(50)], gameTime: 30, lastUpkeepDay: 0, derniereAubeDeLaReserve: 0, pendingCascade: null };
     const cible = ouvrirLeBanc({ etat: {
       ...etatAvantLaNuit, scene,
       ...(ouverture === 'établissement du lieu' ? {
