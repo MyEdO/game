@@ -27,7 +27,7 @@ import {
   type IssueDePrivation,
 } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
-import { formatMoney, fromBrass } from '../engine/money';
+import { argentEnMots, formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -35,7 +35,6 @@ import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
-import { makeRNG } from '../engine/dice';
 import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
@@ -381,7 +380,7 @@ describe('le journal rédige un coup (#4574)', () => {
   it('un coup sans touche se dit par son issue', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Momentum.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
     // LDB 62 l.272
@@ -642,7 +641,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     const cible = combattantDeTest({ id: 'c', label: 'Cible' });
     const rangees = critTableRows('aa', 'corps');
     const derniere = rangees[rangees.length - 1];
-    const aa = resolveCritique('aa', cible, 'corps', makeRNG(1), { forcedRoll: derniere.min });
+    const aa = resolveCritique('aa', cible, 'corps', { forcedRoll: derniere.min });
     expect(redigerLEntree({ sorte: 'critique', critique: aa.critique })).toBe(`Blessure critique (Corps) — ${derniere.label} — MORT !`);
   });
 
@@ -653,7 +652,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     expect(premiere.lethal, 'la première rangée du Corps n’est pas mortelle dans la donnée livrée').toBeFalsy();
     const mortelle = catalogueDeTest({ ...livre, 'criticals.json': (livre['criticals.json'] ?? []).map((d) =>
       d.id === docCorps.id ? { ...d, entries: d.entries.map((e) => (e.id === premiere.id ? { ...e, lethal: true } : e)) } : d) });
-    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', makeRNG(1), { forcedRoll: premiere.min }, mortelle);
+    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', { forcedRoll: premiere.min }, mortelle);
     expect(redigerLEntree({ sorte: 'critique', critique: tire.critique })).toBe(`Blessure critique (Corps) — ${premiere.label} — MORT !`);
   });
 
@@ -1014,7 +1013,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
     ['Mécénat perdu', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: -1 }), `Cobaye perd son investissement de mécène (${M}).`],
     ['argent à la clôture', { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') },
-      `À la clôture de l’interlude : Cobaye gagne ${formatMoney(fromBrass(240))} (Effet).`],
+      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))} (Effet).`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },

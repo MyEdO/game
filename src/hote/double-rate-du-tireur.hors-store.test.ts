@@ -27,9 +27,10 @@ it('au 5e, la Maladresse d’un tir dévié dit le 91 du Test joué, pas le 19 d
   openAttackCascade(getState, setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: ARC.uid, tirImmobile: true }, 'Attaque', 'action/attaquer');
   imposerLesD100(19);
   getState().jetLancer('attaque');
-  expect(getState().pendingAttack, 'prémisse : dévié').toMatchObject({ victimId: 'C', result: { attackerRoll: 19, echangeVise: { attackerRoll: 91 } } });
+  expect(getState().pendingAttack, 'prémisse : un double raté').toMatchObject({ targetId: 'B', result: { attackerRoll: 91 } });
   getState().jetValider('attaque');
   const courante = () => { const pc = getState().pendingCascade; return pc?.participants[pc.cursor]?.kind; };
+  expect(getState().battle!.log, 'prémisse : dévié sur C').toContainEqual(expect.objectContaining({ kind: 'tir', targetId: 'C', entree: expect.objectContaining({ incidents: [{ id: 'tirDevieDansLaMelee' }] }) }));
   for (let k = 0; k < 10 && courante() && courante() !== 'jetDeMaladresse'; k++) avanceEtapeCascade(getState, poseSurDeNonTombe(1));
   expect(courante(), 'prémisse').toBe('jetDeMaladresse');
   const s = getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;

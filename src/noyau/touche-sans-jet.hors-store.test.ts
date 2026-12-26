@@ -14,7 +14,6 @@ import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { findTrappingById } from '../data';
-import type { JetDePiece } from '../engine/combat';
 import { applyOps } from '../engine/ops';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -198,13 +197,13 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
     expect(firedWeapon(findTrappingById, s.scene, a, v, undefined, s.battle!.combatants, undefined, undefined, s.catalogue, true).damage, 'une case visée').toEqual({ flat: 6, plusBF: false });
   });
 
-  const JET: JetDePiece = { piece: true, label: 'Tir', base: 0, modifier: 0, target: 0, roll: 74, success: verdictFixe(true), sl: drFixe(2) };
+  const JET = { issue: { success: verdictFixe(true), sl: drFixe(2) }, de: 74 };
   it.each([['cœur 4e', {}, 10, 0], ['cœur 4e', {}, 7, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 8, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 7, 1]] as const)('%s : le coup complet compte un seul Critique et une seule perte', (_n, regles, pb, attendu) => {
     const b = face(6, regles);
     relu(b, 'v').wounds.current = pb;
-    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, jet: JET }] });
+    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, ...JET }] });
     drainer(b);
-    expect(critiques(relu(b, 'v'))).toBe(attendu);
+    expect(dites(b)).toBe(attendu);
     const coup = b.getState().battle!.log.map((l) => l.entree).find((e) => e.sorte === 'coup');
     expect(coup).toMatchObject({ chiffres: { degats: 6 + 3 + 2, blessures: 6 + 3 + 2 - BE } });
     expect(b.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures'), 'aucune perte hors du coup').toEqual([]);
@@ -218,7 +217,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
       aPlat({ id: 'w', kind: 'ennemi', important: true, pos: { x, y: 6 } }),
     ]);
     const avant = ['v', 'w'].map((id) => relu(b, id).wounds.current);
-    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, jet: JET }] });
+    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, ...JET }] });
     drainer(b);
     return { b, perdues: ['v', 'w'].map((id, i) => avant[i]! - relu(b, id).wounds.current) };
   };

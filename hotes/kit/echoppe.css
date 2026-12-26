@@ -5,6 +5,8 @@
 .echoppe .ligne-de-liste { height:auto; min-height:28px; padding-block:2px; }
 .echoppe .ligne-de-liste.a-precision { min-height:44px; }
 .echoppe .ligne-de-liste > .n, .echoppe .ligne-de-liste > .n > .precision { white-space:normal; text-wrap:pretty; }
+.echoppe .negociants .ligne-de-liste:has(button) { min-height:46px; }
+.echoppe .negociants .ligne-de-liste:has(button) > .n > .precision { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .echoppe .services .plaque { width:100%; }
 .echoppe .services [aria-pressed=true] { color:var(--trait-encre); }
 .echoppe .plaque { height:auto; max-width:100%; }
@@ -21,7 +23,6 @@
   .echoppe .place-cadre { min-width:0; }
   .echoppe .place-cadre > .cadre.pan > .fond { max-height:58vh; }
   .echoppe .place-cadre:has(> .compte) > .cadre.pan > .fond { max-height:none; }
-  .echoppe .retour { position:static; order:-1; align-self:flex-end; flex-direction:row; align-items:center; margin-inline:16px; }
   .echoppe .place-cadre .ruban { max-width:90%; }
   .echoppe .plaque > div { min-height:40px; }
   .echoppe .compte .libelle-valeur.courante > .valeur { max-width:32vw; }

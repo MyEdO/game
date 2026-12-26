@@ -2,7 +2,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult, resolveAttack } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -14,13 +14,12 @@ import {
   compteDuCoup,
   woundsAtCritLocation,
   apresDeviations,
-  resolveStrayRangedHit,
   coupAApplique,
   coupApplique,
   localisationATirer,
   type AttackResult,
 } from '../engine/combat';
-import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
+import { reverseRoll } from '../engine/tests';
 import { recomputeLoadout } from '../engine/items';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -29,7 +28,6 @@ import { locationLabel, type Combatant, type HitLocation, type ItemInstance, typ
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { texteRedige } from '../hote/journal.testkit';
-import { tirDOrigine } from '../engine/tests.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
@@ -214,7 +212,8 @@ describe('le verdict de relance naît sur la cible au compte', () => {
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], range: 50 } as unknown as Weapon;
 
-// LDB 14 l.106, l.116 ; LDB 13 l.183 ; LDB 18 l.53, l.55
+/** Le tir du héros au d100 44 qui frappe un autre que sa cible : au cœur du tas, ou manqué par le seul −20 de la mêlée,
+ *  l'allié engagé avec elle. LDB 14 l.106, l.116 ; LDB 13 l.183 ; LDB 18 l.53, l.55 */
 function devieePuisApplication(cas: 'tas' | 'melee') {
   banc.getState().ensemencerLeTirage(3);
   const tireur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Tireur', seed: 7 });
@@ -229,19 +228,26 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const [H, A] = b.combatants.filter((c) => c.kind === 'heros');
   const [e1, e2] = b.combatants.filter((c) => c.kind === 'ennemi');
   for (const c of [A, e1, e2]) c.wounds = blessuresDeBase(20, 20, c);
-  e1.important = cas === 'tas';
-  e2.important = false;
+  e2.important = true;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
-  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { deFace: false }, tirDOrigine(44, 90));
-  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
-  const apercu = fenetreDAttaque(banc.getState())?.issue;
+  b.combatants.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
+  H.pos = { x: 10, y: 10 };
+  cible.pos = { x: 13, y: 10 };
+  victime.pos = { x: 13, y: 11 };
+  const dansLeTas = cas === 'tas';
+  if (!dansLeTas) { cible.engagedWith = [A.id]; A.engagedWith = [cible.id]; }
+  const tirer = () => resolveAttack(banc.getState, H, cible, arc, () => 44, undefined, false, dansLeTas)!;
+  H.characteristics['capacite-de-tir'] += (dansLeTas ? 90 : 30) - tirer().res.attackerDetail!.target;
+  const { res: jet, defenseEnv } = tirer();
+  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas } });
+  const fenetre = fenetreDAttaque(banc.getState());
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);
   const visee = structuredClone(cible);
-  let appliquee = res;
+  let appliquee = jet;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'distance' && p.to === victime.id) appliquee = p.result; });
   banc.getState().jetValider('attaque');
-  draineCascade(banc.getState, 200, () => 1);
+  const etapes = draineCascade(banc.getState, 200, (e) => (e.kind === 'victimeDuTir' ? e.meta!.tirAuHasard!.parmi.indexOf(victime.id) + 1 : 1));
   lache();
   const bataille = banc.getState().battle!;
   const victimeApres = inBattleId(bataille, victime.id)!;
@@ -259,7 +265,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
     blessures: visee.wounds.current - viseeApres.wounds.current,
     critiques: (viseeApres.criticalWounds ?? 0) - (visee.criticalWounds ?? 0),
   };
-  return { apercu, ligneAppliquee, applique, surLaCibleVisee, res };
+  return { fenetre, etapes, ligneAppliquee, applique, surLaCibleVisee, res: appliquee };
 }
 
 describe('aperçu au jet = application, Déviation au défaut (LDB 63 l.30)', () => {
@@ -276,21 +282,19 @@ describe("aperçu au jet = application : la touche déviée se compte sur celui 
   beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it.each([
-    { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 } },
-    { cas: 'melee', genre: 'critique', attendu: { blessures: 8, perdues: 9, critiques: 1 } },
+    { cas: 'tas', genre: null, attendu: { blessures: 9, perdues: 13, critiques: 1 } },
+    { cas: 'melee', genre: 'degats', attendu: { blessures: 4, perdues: 4, critiques: 0 } },
   ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu }) => {
-    const { apercu, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
-    expect(res).toMatchObject({ attackerRoll: 44, critical: true });
+    const { fenetre, etapes, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
+    expect(etapes.filter((k) => k === 'victimeDuTir'), 'un dé entre deux éligibles, aucun pour un seul').toHaveLength(cas === 'tas' ? 1 : 0);
+    expect(res, 'le double d’un Test raté n’est pas un Coup Critique').toMatchObject({ attackerRoll: 44, critical: cas === 'tas' });
     expect(applique).toEqual(attendu);
     expect(surLaCibleVisee).toEqual({ blessures: 0, critiques: 0 });
     expect(ligneAppliquee).toBeTruthy();
-    expect(apercu?.genre).toBe(genre);
-    const ligne = apercu && redigerLEntree(apercu.coup);
-    // LDB 18 l.53 : seul le Coup Critique attend sa nouvelle Localisation.
-    if (cas === 'tas') expect(ligneAppliquee).toBe(ligne);
-    else {
-      expect(ligne).toContain(t('touche.nouvelleLocalisationATirer'));
-      expect(ligneAppliquee).toContain(t('touche.nouvelleLocalisation', { lieu: locationLabel(hitLocationByShape(1, 'humanoide'), 'humanoide') }));
-    }
+    expect(fenetre?.issue?.genre ?? null).toBe(genre);
+    if (cas === 'tas') {
+      expect(fenetre?.attente).toMatch(/^Le tir touche au hasard : .+, .+\.$/);
+      expect(ligneAppliquee).toContain(t('touche.nouvelleLocalisation', { lieu: locationLabel(hitLocationByShape(1, 'humanoide'), 'humanoide') })); // LDB 18 l.53
+    } else expect(ligneAppliquee).toBe(fenetre?.issue && redigerLEntree(fenetre.issue.coup));
   });
 });

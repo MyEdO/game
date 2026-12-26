@@ -20,9 +20,10 @@ export function relanceTenueDe(c: Combatant, jet: JetRelance, competence: string
   return undefined;
 }
 
-/** Le jet que joue `jeter` pour `c`, que nulle fenêtre ne relancera : relancé d'office s'il échoue et que `c` garde cette relance. */
-export function jeterDOffice(c: Combatant, jet: JetRelance, competence: string | undefined, cat: Catalogue, jeter: () => TestResult): TestResult {
-  const premier = jeter();
-  const garde = premier.success ? undefined : relanceTenueDe(c, jet, competence, cat);
-  return garde && garde.offerte.apres !== 'reussite' ? relancer(jeter) : premier;
+/** Le jet de `c` que `lire` lit au dé `de`, relancé d'office au dé de `relance` s'il échoue et que `c` garde cette relance ;
+ *  sans `relance`, la fenêtre qui tient le jet l'offre. */
+export function jeterDOffice(c: Combatant, jet: JetRelance, competence: string | undefined, cat: Catalogue, de: number, relance: (() => number) | undefined, lire: (de: number) => TestResult): TestResult {
+  const premier = lire(de);
+  const garde = premier.success || !relance ? undefined : relanceTenueDe(c, jet, competence, cat);
+  return relance && garde && garde.offerte.apres !== 'reussite' ? relancer(() => lire(relance())) : premier;
 }

@@ -6,6 +6,7 @@
 import {
   advancementLabel,
   ambitionsDuPorteur,
+  argentEnMots,
   autresCarrieres,
   buildAdvancementView,
   carriereSousLEdition,
@@ -512,7 +513,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(f.conscience ? [ouvrir(terme(puce('conscience', t('ecran.fiche.conscience'), f.conscience.libelle), f.conscience, cat), () => voletDuTerme('conscience', f.conscience!, ICONE_DE_REGLE, cat))] : []),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche'),
-      ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),
+      ...(etat.party.some((h) => h.id === f.id) ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...f.gardes.map((g, i) => {
@@ -1061,9 +1062,9 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
 /** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.315 */
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
-  const { prediction, proposer, tirer, decision } = destinee;
+  const { succession, prediction, proposer, tirer, decision } = destinee;
   return [
-    ligne('destinee/aide', t('ecran.destinee.aide')),
+    ...(succession ? [ligne('destinee/aide', t(`ecran.destinee.aide.${succession}`))] : []),
     ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
     ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
     ...(prediction?.texte ? [ligne('destinee/prediction', prediction.texte)] : []),

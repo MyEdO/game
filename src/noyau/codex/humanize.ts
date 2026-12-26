@@ -1108,7 +1108,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.psychologies ? t('codex.op.relanceGratuite.contre', { psychologies: o.psychologies.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) : '')
       + (o.aVolonte ? t('codex.op.relanceGratuite.aVolonte') : '')
       + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'critTwice': return t('codex.op.critiqueDouble');
+    case 'critTwice': return t(o.auProchain ? 'codex.op.critiqueDouble.auProchain' : 'codex.op.critiqueDouble');
     case 'damageArmour': return o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(missileBypassSchema, o.bypass) })
       : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat) })
       : o.objet

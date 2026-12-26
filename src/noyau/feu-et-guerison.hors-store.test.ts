@@ -24,11 +24,12 @@ import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/ca
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCast, applyCriticalToTarget, frapperLeMarin, resolveCritSeverity } from './combatFlow';
+import { applyAttackResult, applyCast, applyCriticalToTarget, frapperLeMarin } from './combatFlow';
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { jeuDeCritique, resolveCritique } from '../engine/critical';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
 const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: {
@@ -118,7 +119,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it.each([[true, 1], [false, 0]] as const)('une Blessure critique (de feu : %s) laisse %i lésion à la régénération', (deFeu, restantes) => {
     const { banc, cible, cat, lu } = duel();
-    const { crit } = resolveCritSeverity(cible, 'brasD', 0, undefined, 1, { get: banc.getState });
+    const crit = resolveCritique(jeuDeCritique(false, cat), cible, 'brasD', { forcedRoll: 1 }, cat);
     crit.ops = [];
     crit.testFlow = undefined;
     crit.traumas = [{ label: 'Fracture', location: 'brasD', kind: 'fracture', severity: 'mineur', recoveryDays: 30 }];
@@ -143,7 +144,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   /** `ops` jouées par une Blessure critique au `lieu`, d'une lame de feu ou non. */
   function blesserAuCritique(d: ReturnType<typeof duel>, lieu: HitLocation, ops: GameOp[], deFeu = false) {
-    const { crit } = resolveCritSeverity(d.lu(), lieu, 0, undefined, 1, { get: d.banc.getState });
+    const crit = resolveCritique(jeuDeCritique(false, d.cat), d.lu(), lieu, { forcedRoll: 1 }, d.cat);
     Object.assign(crit, { ops, testFlow: undefined, traumas: [] });
     applyCriticalToTarget(d.lu(), lieu, 0, [], d.banc.setState, { get: d.banc.getState, ctx: { attackerId: 'a', weaponObj: lame(deFeu) }, prerolled: crit, suppressReveal: true });
   }

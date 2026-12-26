@@ -73,6 +73,7 @@ const catalogue = catalogueDeTest({
   'stakes.json': [
     { id: 'course-test', type: 'stakes', cascade: 'flux', label: 'Course', template: 'Course de fixture.', form: 'descripteur', rule: { id: 'course', type: 'regle' }, source: SOURCE },
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
+    { id: 'critique-severite', type: 'stakes', cascade: 'combat', label: 'Sévérité', template: 'Sévérité de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
   'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },

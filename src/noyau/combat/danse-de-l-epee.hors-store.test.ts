@@ -264,7 +264,7 @@ describe('ce que fait chaque technique', () => {
     const [H, E, N] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5), de('N', 'ennemi', 5, 6)];
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
     combattre([H, E, N], [E, N]);
-    expect(frappes(() => tenter(H, 'voie-des-eaux-vives', 35))).toEqual([['H', 'E'], ['H', 'N'], ['H', 'N'], ['H', 'N']]);
+    expect(frappes(() => { tenter(H, 'voie-des-eaux-vives', 35); finir(35); })).toEqual([['H', 'E'], ['H', 'N'], ['H', 'N'], ['H', 'N']]);
   });
 });
 

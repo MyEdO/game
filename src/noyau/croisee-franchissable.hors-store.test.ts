@@ -262,6 +262,12 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     return (p?.participants ?? []).filter((e) => e.kind === 'chuteDe').map((e) => [e.actorId, e.meta?.chuteMetres, p!.purpose]);
   };
 
+  /** Joue la séquence jusqu'au dernier dé de chute, sans entamer le combat qui la suit. */
+  const tomber = () => {
+    const due = () => banc.getState().pendingCascade?.participants.some((e) => e.kind === 'chuteDe' && !e.committed);
+    for (let i = 0; i < 20 && due(); i++) avanceEtapeCascade(banc.getState);
+  };
+
   it('la rencontre s’ouvre AVANT le dé de chute : la perte frappe le combattant, reportée au groupe en fin de combat', () => {
     const sc = avecRencontres(etage(), [{ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] }]);
     sc.triggers = [{ ...piege(2, 1), flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-rue' } }]) }];
@@ -273,7 +279,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     expect(banc.getState().battle, 'la rencontre est ouverte').not.toBeNull();
     expect(desChute(), 'le dé de chute attend, dans la séquence du combat').toEqual([[hero.id, 4, 'combat']]);
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.wounds.current, 'rien n’est encaissé avant le dé').toBe(avant);
-    draineCascade(banc.getState);
+    tomber();
     const s = banc.getState();
     expect(s.battle).not.toBeNull();
     const enBataille = s.battle!.combatants.find((c) => c.id === hero.id)!.wounds.current;
@@ -296,7 +302,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
     expect(banc.getState().battle, 'la rencontre est ouverte').not.toBeNull();
     expect(desChute(), 'les deux dés de chute attendent, dans la séquence du combat').toEqual([[a.id, 4, 'combat'], [b.id, 4, 'combat']]);
-    draineCascade(banc.getState);
+    tomber();
     const s = banc.getState();
     expect(s.battle).not.toBeNull();
     for (const h of [a, b]) {

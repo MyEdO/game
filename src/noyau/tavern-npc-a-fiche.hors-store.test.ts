@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
-import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, type TavernPayload } from './tavernFlow';
+import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue, type TavernPayload } from './tavernFlow';
 import { creditBourse } from './bourseFlow';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
@@ -326,6 +326,17 @@ describe('#1279 — la table s’ouvre sur l’offre du PROPOSEUR', () => {
 
     expect(get().tavernGames, 'la table est ouverte').toBeTruthy();
     expect(get().tavernGames!.npcId, 'sur l’offre de CELUI QUI PARLE').toBe('pnj-plantule');
+  });
+
+  it('sa table se joue contre lui seul ; les autres tables gardent leurs profils', () => {
+    poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 })]);
+    set({ dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [] }, nodeId: 'n1', speakerId: 'pnj-plantule' } as never });
+
+    applyEffects(get, set, [{ type: 'openTavernGames' }]);
+
+    const adversaires = (jeu: string) => taverneEnVue(get(), get().catalogue)!.tables.find((x) => x.id === jeu)!.joueurs[0].options.map((o) => o.valeur);
+    expect(adversaires('dominos')).toEqual([{ kind: 'pnj', id: 'pnj-plantule' }]);
+    expect(adversaires('al-zahr').some((v) => v.kind === 'profil')).toBe(true);
   });
 
   it('hors dialogue (affordance du lieu), l’ouverture reste GÉNÉRIQUE : aucun PNJ imposé', () => {

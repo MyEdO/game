@@ -25,7 +25,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
    *  qu'aucun des `autres` ne lit au sien, puis la ferme. */
   const lireSaFin = async (texte: string, lui: Joueur, ...autres: Joueur[]) => {
     for (let n = 0; n < 60 && !lui.dit().includes(texte); n++) {
-      if (!lui.$('.table-en-ligne')) await lui.pas();
+      if (lui.$('[data-tour]:enabled')) await lui.ordonner();
+      else if (!lui.$('.table-en-ligne')) await lui.pas();
       else for (const j of autres) await j.mener();
     }
     expect(lui.dit(), `${lui.nom} lit sa fin`).toContain(texte);

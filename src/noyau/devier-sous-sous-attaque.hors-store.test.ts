@@ -75,7 +75,7 @@ const totalPA = (c: Combatant): number => Object.values(c.armour).reduce((n, pa)
 const bordee = (cible: Combatant, tirs: JetDePiece[], gmSeat?: number): boolean => {
   seedBattleRng(424242);
   poser([mk('heros', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
-  return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, jet })) });
+  return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, issue: { success: jet.success, sl: jet.sl }, de: jet.roll })) });
 };
 const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemi', 'brute', { armour: { ...PA3 }, ...p });
 const LIEU: HitLocation = 'brasD';

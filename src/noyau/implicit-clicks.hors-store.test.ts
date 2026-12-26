@@ -236,7 +236,7 @@ describe('clic-ennemi implicite', () => {
     cliquerSurLeCombattant(banc.getState, e.id, { intentionId: 'charge' });
     expect(banc.getState().battle!.preview, 'témoin : l’aperçu d’une Charge').toMatchObject({ kind: 'charge', targetId: e.id, adv: 1 });
     const apercu = zonesDeLEtat(banc.getState())['combat.apercu'][0]?.page?.elements ?? [];
-    expect(apercu.find((x) => x.id === 'note')).toMatchObject({ type: 'ligne', texte: 'Charge : +1 Momentum' });
+    expect(apercu.find((x) => x.id === 'note')).toMatchObject({ type: 'ligne', texte: 'Charge : +1 Élan' });
   });
 
   it('Mouvement entamé, Charge demandée : son offre est refusée (`refusDeCharge`) — le clic le dit, rien ne bouge', () => {
