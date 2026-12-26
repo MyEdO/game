@@ -22,6 +22,7 @@ import { carteEcrite } from './worldMap';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { penaliteDeLocalisationVisee } from '../engine/combatFeatures/dispatch';
+import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, removeActiveEffects, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
@@ -153,6 +154,17 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
       draineCascade(b.getState, 40, () => 50);
       expect(cache()).toEqual([]);
     }
+  });
+  it('Visage du pauvre cache aussi l’argent : la bourse semble vide, et rend son compte, avec ce qu’il a reçu depuis', () => {
+    const b = ouvrir('4e', [withBourseMoney(mage({ items: [objet('dague')] }), { gold: 3, silver: 0, brass: 0 }, idsDeTest)], {}, false);
+    const pleine = bourseBrass(lu(b, 'mage'));
+    lancer(b, 'visage-du-pauvre', { dr: 0 });
+    expect([pleine > 0, bourseBrass(lu(b, 'mage'))]).toEqual([true, 0]);
+    applyOps(lu(b, 'mage'), [{ op: 'money', montant: { brass: 5 } }], { catalogue: b.getState().catalogue, idNeuf: idsDeTest, auteurId: null });
+    expect(bourseBrass(lu(b, 'mage'))).toBe(5);
+    b.getState().avancerLHorloge(61);
+    draineCascade(b.getState, 40, () => 50);
+    expect([bourseBrass(lu(b, 'mage')), lu(b, 'mage').items!.filter((i) => i.money).length]).toEqual([pleine + 5, 1]);
   });
   it('S’en sortir à la parole : +8 DR à un seul Test de Charme, au choix', () => {
     const nu = tester(scene(), 'charme', 60), b = scene();

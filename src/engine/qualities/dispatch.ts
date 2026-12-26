@@ -45,7 +45,7 @@ type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
   removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; defautsEmpires?: true; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
   /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
-  magieEndormie?: string
+  magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
@@ -125,9 +125,9 @@ const reveillee = (q: QualityInstance): QualityInstance => (q.rune?.dort ? { ...
 export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
   it.artefact !== undefined && it.magieEndormie !== undefined;
 
-/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : sa Particularité, sinon le sommeil d'une de ses runes. */
-export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): { id: string } | SommeilDeRune | null =>
-  (it.identified === false ? null : it.magieEndormie !== undefined ? { id: it.magieEndormie } : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
+/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : ce qui l'endort tout entière, sinon le sommeil d'une de ses runes. */
+export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): NonNullable<ItemInstance['magieEndormie']> | SommeilDeRune | null =>
+  (it.identified === false ? null : it.magieEndormie !== undefined ? it.magieEndormie : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
 
 /** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
  *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */

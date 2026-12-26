@@ -553,6 +553,8 @@ export interface WeaponEnchant {
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('./ops').OpPassive[];
+  /** Ce qu'était l'objet dont l'altération a changé la matière, rendu à son retrait (`dropExpiredGrantedWeapons`). ISS 10 l.31-35 */
+  origine?: Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>;
 }
 
 /** Points d'Armure par localisation. */
@@ -931,6 +933,9 @@ export interface ActiveEffect {
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`), Dissipation (`dissipateSpell`) ou levée (`leverLEffetDurable`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
+  /** L'objet en jeu à la pose, que le `flowAtExpiry` retrouve (`OpsCtx.objet`) et que rejoint qui en est tenté (`tourImpose`). ISS 10 l.35 ;
+   *  PDTC 27 l.15 */
+  objetUid?: string;
   /** Le `flowAtExpiry` ne se joue qu'à la Dissipation du Sort. LDB 48 l.649 */
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
@@ -1060,9 +1065,10 @@ export interface ActiveEffect {
   psychologiesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
-  /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ;
+  /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ; `tables` : elle vaut
+   *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ;
    *  `jouee` : elle l'est à ce Round, jusqu'à sa frontière (`tickDurations`). PDTC 35 l.13 ; EDOC 13 l.481 */
-  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout'> & { jouee?: true };
+  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables'> & { jouee?: true };
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -1589,9 +1595,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
    *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
   jourDuSujet?: number;
-  /** L'id de la Particularité (`qualities.json`) qui endort la magie de l'objet, écrit par le seul
-   *  `synchroniserLaMagieDesObjets` ; absent, elle est éveillée. ADE II 04 l.159-172 */
-  magieEndormie?: string;
+  /** Ce qui endort la magie de l'objet, sa Particularité ou l'effet qui tait tous ceux du porteur, écrit par le seul
+   *  `synchroniserLaMagieDesObjets` ; absent, elle est éveillée. ADE II 04 l.159-172 ; ADE3 47 l.67 */
+  magieEndormie?: import('./ruleRefs').CodexTarget;
   /** Qui a l'objet, et depuis quel jour de jeu, pour un objet dont l'éveil dépend de son porteur (`magieSi`). ADE II 04 l.159 */
   tenuDepuis?: { porteur: string; jour: number };
   /** Le porteur nourrit l'objet chaque matin (`nourrirLObjet`). ADE II 04 l.172 */
@@ -1632,10 +1638,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
    *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 08 l.482 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
-  /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
-  inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet, jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
-  etat?: { id: import('../data/schemas/grammaire/valeurs').EtatDeLObjet; jusquA?: number };
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
+  etat?: { id: string; jusquA?: number };
   /** Le combattant (`Combatant.id`) au corps duquel l'objet fut pris. EDOC 13 l.493 */
   provenance?: string;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
@@ -2255,9 +2259,9 @@ export interface Combatant {
   nextActionPenalty?: number;
   /** L'entité qui lui retire sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide,
    *  Soutien), et si cette Action est prise par un autre geste ou perdue. VDM 02 l.139 */
-  loseNextAction?: EffectSource & { cause: 'prise' | 'perdue' };
+  loseNextAction?: EffectSource & { cause: 'prise' | 'perdue'; tours?: number };
   /** L'entité qui lui fait perdre son prochain Mouvement, consommée à l'ouverture de son tour (Oups! 61-70, op `loseTurn`, Tir rapide, poussée d'engin). */
-  loseNextMovement?: EffectSource;
+  loseNextMovement?: EffectSource & { tours?: number };
   /** Agira en dernier au prochain Round (Oups! 21-40). */
   actLastNextRound?: boolean;
   /** Rounds consécutifs passés à 0 PB sans soin (→ Inconscient après BE rounds). */

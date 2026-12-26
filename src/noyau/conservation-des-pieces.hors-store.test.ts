@@ -218,6 +218,6 @@ describe('le sort Conservation (l.407 ; LDB 47 l.89-97)', () => {
     expect(pieces(lancer([lot('a', 'griffon', 5, 10, 'frais')], 2)).filter((p) => p[3])).toEqual([['griffon', 2, 'conserve', true, 20]]);
   });
   it('il préserve toujours les vivres', () => {
-    expect(JSON.stringify(entreeDe('spells', 'conservation', cat)!.effects)).toContain('"op":"poserLEtatDeLObjet","etat":"conserve","nombre":1');
+    expect(JSON.stringify(entreeDe('spells', 'conservation', cat)!.effects)).toContain('"op":"poserLEtatDeLObjet","etat":{"id":"conserve"},"nombre":1');
   });
 });

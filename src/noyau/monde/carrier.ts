@@ -18,7 +18,7 @@ import {
   refusHorsDuMonde,
   unitesDeLObjet,
 } from '../../engine/items';
-import { BOURSE_TRAPPING_ID, bourseOf } from '../../engine/bourse';
+import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -139,7 +139,7 @@ const arrive = ({ tenuDepuis: _, ...objet }: ItemInstance): ItemInstance => ({ .
  *  passe, car seule la première Bourse d'un porteur se lit (`bourseOf`, LDB 61 l.29). */
 function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
   const [objet, ...contenu] = lot;
-  const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? items.find((i) => i.trappingId === BOURSE_TRAPPING_ID) : undefined;
+  const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? bourseInstanceOf({ items: [...items] }) : undefined;
   if (!bourse) return [...items, { ...arrive(objet), inside: undefined }, ...contenu.map(arrive)];
   const brass = toBrass(bourse.money ?? fromBrass(0)) + toBrass(objet.money ?? fromBrass(0));
   return [...items.map((i) => (i === bourse ? { ...i, money: fromBrass(brass) } : i)), ...contenu.map((i) => ({ ...arrive(i), inside: bourse.uid }))];

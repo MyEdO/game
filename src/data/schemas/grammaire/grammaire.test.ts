@@ -823,6 +823,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'miscast.json · source',
     // accords entre factions, MyEdO/game#7712
     'accords.json · source',
+    // états d’un vivre ou d’un objet, LDB 47 l.97 ; RM 48 l.179
+    'etats-d-objet.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

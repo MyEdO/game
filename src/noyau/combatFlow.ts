@@ -550,6 +550,7 @@ import {
   type Formula,
   type SortDeLIllusion,
   type ReconstitutionTiree,
+  unTourDeMoins,
 } from '../engine/ops';
 import {
   applySummon,
@@ -2046,10 +2047,14 @@ export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
   set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
 }
 
-/** Le temps `temps` rend-il l'arme à distance `arme` inutilisable : toute arme (`weatherRangedUseless`), ou la poudre
- *  (`weatherPowderUseless`). EDOC 08 l.76, l.82, l.127 */
-function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemInstance, cat: Catalogue): boolean {
-  return temps !== undefined && (weatherRangedUseless(temps, cat) || (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(arme, cat), cat) && !enJet(arme, cat)));
+/** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 08 l.82 ; ISS 14 l.19 */
+const poudreGateeParLeTemps = (temps: NonNullable<MeteoDuLieu['temps']>, objet: Pick<ItemInstance, 'etat'> | undefined, cat: Catalogue): boolean =>
+  weatherPowderUseless(temps, cat) && !entreeDe('etatsDObjet', objet?.etat?.id, cat)?.aLAbri;
+
+/** Le temps `temps` rend-il l'arme à distance `arme`, faite de `objet`, inutilisable : toute arme (`weatherRangedUseless`), ou la poudre
+ *  (`poudreGateeParLeTemps`). EDOC 08 l.76, l.82, l.127 */
+function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemInstance, objet: ItemInstance | undefined, cat: Catalogue): boolean {
+  return temps !== undefined && (weatherRangedUseless(temps, cat) || (poudreGateeParLeTemps(temps, objet, cat) && groupeAPoudre(groupeDeLArme(arme, cat), cat) && !enJet(arme, cat)));
 }
 
 /** Les pièces du navire `ship` prêtes à faire feu, celles du bord `side` s'il est dit (`bearingPostes`), que le temps du lieu
@@ -2057,10 +2062,10 @@ function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemIn
 export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['side']): ShipPoste[] {
   const cat = catalogueDu(get());
   const { temps } = meteoDuLieu(get());
-  return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, cat));
+  return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, p.item, cat));
 }
 
-/** À l'ouverture d'un combat, le temps du lieu gâte la poudre exposée (`weatherPowderUseless`) : la charge de chaque arme à
+/** À l'ouverture d'un combat, le temps du lieu gâte la poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
  *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 08 l.82 ; Lustria 83 l.56 */
 export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn): void {
   const { battle, campaignNarratif } = get();
@@ -2069,7 +2074,7 @@ export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: Se
   if (!battle || !temps || !weatherPowderUseless(temps, cat)) return;
   const lignes: { entree: EntreeDuJournal; id: string }[] = [];
   for (const c of battle.combatants) for (const arme of c.weapons ?? []) {
-    if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme)) continue;
+    if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme) || !poudreGateeParLeTemps(temps, objetSourceDeLArme(c, arme), cat)) continue;
     const coups = loadRegister(c, arme).chambered ?? 1;
     const charge = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat) : undefined;
     unloadWeapon(c, arme);
@@ -2207,7 +2212,7 @@ export function attackEnv(
     const depuis = pointDeVueDe(attacker, attacker.pos!);
     const los = lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat);
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
-    if (tirEmpecheParLeTemps(temps, weapon, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
+    if (tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // LDB 13 l.114 ; DPG 27 l.38
     lignesDeLaVisee(battle, attacker, target, weapon, los.blocked, (oeil) => voit(oeil, viseeDe(oeil)), cat).forEach(poser);
     // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
@@ -3236,6 +3241,15 @@ function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combatant): v
   if (foe && peutFuir(ctx)) fuirDevant(get, set, monture, foe, (suite) => suite());
 }
 
+/** Qui tient l'objet que désigne l'effet posé par le lancer de `impose` (`ActiveEffect.objetUid`) ; `undefined` sans lui. PDTC 27 l.15 */
+function tenantDeLObjetDuSort({ combatants }: Pick<BattleState, 'combatants'>, { lanceurId, sort }: NonNullable<ReturnType<typeof mouvementImpose>>): Combatant | undefined {
+  const uid = combatants.flatMap((k) => (k.activeEffects ?? []).filter((e) => {
+    const lancer = lancerDe(e);
+    return e.objetUid !== undefined && lancer?.spellId === sort && lancer?.casterId === lanceurId;
+  }))[0]?.objetUid;
+  return uid === undefined ? undefined : combatants.find((k) => k.items?.some((i) => i.uid === uid && !i.destroyed && !i.horsDuMonde));
+}
+
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
  *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible. Engagé, il ne bouge pas.
@@ -3256,8 +3270,8 @@ function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   }
   const couple = corpsDuCouple(battle, c);
   const lanceur = inBattleId(battle, impose.lanceurId);
-  const cible = impose.op.geste === 'rejoindre' && impose.op.qui === 'lanceur'
-    ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
+  const cible = impose.op.geste === 'rejoindre' && impose.op.qui === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
+    : impose.op.geste === 'rejoindre' && impose.op.qui === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
       .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
   if (!cible?.pos) return;
@@ -6413,9 +6427,9 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     actif.aCouru = undefined;
     const monture = mountOf(battle, actif);
     if (monture) monture.aCouru = undefined;
-    if (actif.loseNextMovement) { ({ movementUsed } = mouvementDonne(get().scene, battle, actif, get().catalogue)); actif.loseNextMovement = undefined; }
+    if (actif.loseNextMovement) { ({ movementUsed } = mouvementDonne(get().scene, battle, actif, get().catalogue)); actif.loseNextMovement = unTourDeMoins(actif.loseNextMovement); }
     // VDM 02 l.139
-    if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? 'actionPerdue' : undefined; actif.loseNextAction = undefined; }
+    if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? 'actionPerdue' : undefined; actif.loseNextAction = unTourDeMoins(actif.loseNextAction); }
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 09 l.27
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
@@ -7390,7 +7404,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   }
   const { assaillant } = serie;
   if (assaillant.loseNextAction) {
-    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: undefined } } });
+    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: unTourDeMoins(assaillant.loseNextAction) } } });
     return poursuivreLaSerie(get, set);
   }
   set({ serieSubie: { ...serie, restantes } });
@@ -8379,7 +8393,7 @@ function coutDuLancement(get: Get, set: SetFn, caster: Combatant, ops: GameOp[],
 function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (spell.cn == null) return;
   const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
-  if (!faim || (caster.items ?? []).some(isRation)) return;
+  if (!faim || (caster.items ?? []).some((i) => isRation(i, get().catalogue))) return;
   lines.push(...coutDuLancement(get, set, caster, [{ op: 'wounds', amount: spell.cn }], faim));
 }
 

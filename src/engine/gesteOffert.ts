@@ -5,16 +5,17 @@
 import { walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { CodexTarget } from './ruleRefs';
-import { memeSource } from './suspension';
+import { memeSource, passifsRecus } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
 import { getTestPolicy } from './testPolicy';
 import { extendedTestStep } from './tests';
+import type { PassiveMod } from './ops';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effectRef, type ActiveEffect, type Combatant } from './types';
+import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
- *  geste résolu le laisse rejouer (`rouvre`). */
-export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
+ *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura. VDM 06 l.391 */
+export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
 export const viseLesCiblesDuSort = (flow: Flow): boolean =>
@@ -28,8 +29,19 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
-/** Les gestes qu'offrent les effets de `c`, un par source : celui de l'effet qui dure le plus longtemps. */
-export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffertPorte[] {
+/** Le geste du passif `m` que `c` reçoit d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 */
+function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
+  if (op.op !== 'gesteOffert' || !src) return [];
+  const { flow, cout, viseUnAdversaire } = op, source = sourceDuCodex(src);
+  return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
+    label, bonus: 0, duration, gesteOffert: { flow, ...(cout ? { cout } : {}), ...(viseUnAdversaire ? { viseUnAdversaire } : {}) }, ...(source ? { source } : {}),
+    ...(src.category === 'spells' ? { sourceSpellId: src.id, ...(de === undefined ? {} : { spell: { spellId: src.id, casterId: de, label } }) } : {}),
+  } }];
+}
+
+/** Les gestes qu'offrent à `c` ses effets, un par source, celui de l'effet qui dure le plus longtemps, puis ceux des passifs qu'il reçoit d'une autre
+ *  source (`passifsRecus`). */
+export function gestesDesEffets(c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
     const ref = effectRef(e);
@@ -40,6 +52,7 @@ export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffer
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
+  for (const geste of passifsRecus(c).flatMap(gesteRecu)) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 
@@ -69,7 +82,7 @@ export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref
 
 /** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
  *  le peut. MSRC 04 l.211 ; LDB 13 l.106 */
-export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
+export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
   const porte = gestesDesEffets(c).find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
   if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'gesteOffertFerme', rouvre: porte.rouvre };

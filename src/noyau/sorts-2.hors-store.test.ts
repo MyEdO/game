@@ -290,7 +290,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
   it('Substance de l’Ombre : invisible et Éthéré dans la pénombre, jusqu’à ce qu’il en sorte (VDM 08 l.530-534)', () => {
     const combat = auCombat(E('c', 3, {}, 'heros'), E('e', 12));
     combat.banc.setState({ lightLevel: 0.2 });
-    lancer(combat, 'substance-de-l-ombre', { cible: 'c' });
+    lancer(combat, 'substance-de-l-ombre', { cible: 'c', choix: 'cible' });
     const lu = () => [hasTrait(combat.qui('c').traits, 'ethere', CAT), apercoit(combat.qui('e'), combat.qui('c'), CAT)];
     expect(lu()).toEqual([true, false]);
     combat.banc.setState({ lightLevel: 1 });

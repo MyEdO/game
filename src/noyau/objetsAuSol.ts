@@ -14,7 +14,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
+import { allongeDeLaPrise, itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -162,13 +162,18 @@ export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameO
   return lignes;
 }
 
+/** Le groupe atteint-il l'entité `ent` : à sa portée (`aPorteeDe`), ou à celle de la plus longue main des siens (`allongeDeLaPrise`), pour ce
+ *  que pèse l'objet qu'elle garde au sol. DSLF 018 l.23 */
+export const aPorteeDuGroupe = (s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, ent: SceneEntity): boolean =>
+  aPorteeDe(s.scene, s.partyPos, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
+
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est
- *  pas à sa portée (`aPorteeDe`) ; le receveur n'est pas un héros du groupe. */
+ *  pas à sa portée (`aPorteeDuGroupe`) ; le receveur n'est pas un héros du groupe. */
 export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
-  if (!aPorteeDe(s.scene, s.partyPos, ent, s.catalogue)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
+  if (!aPorteeDuGroupe(s, ent)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
   if (!s.party.some((h) => h.id === receveurId)) return { motif: 'ramasserSansHeros' };
   return null;
 }

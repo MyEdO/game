@@ -189,11 +189,11 @@ export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = cat
     }));
 }
 
-/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos` ; aucune sur une grille.
+/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos`, ou à son `allonge` (m) ; aucune sur une grille.
  *  LDB 62 l.163-164 */
-export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): PorteBatie[] {
+export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus(), allonge = 0): PorteBatie[] {
   if (scene.deplacement !== 'libre') return [];
-  return espaceDeLaScene(scene, cat).portesAPortee(pos, porteeDuContact(scene) * sceneMetresPerTile(scene))
+  return espaceDeLaScene(scene, cat).portesAPortee(pos, Math.max(allonge, porteeDuContact(scene) * sceneMetresPerTile(scene)))
     .map((porte) => {
       const kind = porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed';
       return { id: porte.id, kind, ...tenueFermee(scene, kind, verrousDe(porte)), porte };

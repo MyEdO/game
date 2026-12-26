@@ -132,7 +132,7 @@ describe('Solkan', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), loin()]);
     lancer(b, 'revigorer', { sur: ['e'] });
     expect(effetsDe(lu(b, 'e'), 'revigorer').length).toBeGreaterThan(0);
-    lancer(b, 'apaiser-les-vents', { sur: ['e'] });
+    lancer(b, 'apaiser-les-vents', { sur: ['e'], centre: { x: 8, y: 5 } });
     expect([effetsDe(lu(b, 'e'), 'revigorer').length, !!castBlockedBy(lu(b, 'e'), 'langue', cat(b)), !!castBlockedBy(lu(b, 'loin'), 'langue', cat(b))]).toEqual([0, true, false]);
   });
 });

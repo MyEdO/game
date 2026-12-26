@@ -36,6 +36,7 @@
  * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), les exploitations (`exploitations`), le travail des compagnies (`travailDesCompagnies`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
+import { reunirLesBourses } from '../engine/bourse';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
 import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
@@ -341,14 +342,14 @@ const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime !
 /** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 08 l.484 */
 const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
 
-/** Ce qu'un sort a posé sur l'objet (`ItemInstance.etat`, `inapercu`) et qui échoit à la minute `a`. LDB 47 l.97 ; ISS 14 l.19 ; LDB 42 l.203 */
-const marquesEchues = (a: number) => (i: ItemInstance): ('etat' | 'inapercu')[] => (['etat', 'inapercu'] as const).filter((k) => (i[k]?.jusquA ?? Infinity) <= a);
+/** L'état qu'un sort a posé sur l'objet (`ItemInstance.etat`) échoit-il à la minute `a` ? LDB 47 l.97 ; ISS 14 l.19 */
+const etatDObjetEchu = (a: number) => (i: ItemInstance): boolean => (i.etat?.jusquA ?? Infinity) <= a;
 
 /** Une purge d'horloge est-elle due chez `h` d'ici la minute `a` (`purgerLHorlogeDuPorteur`), lue sur ses prédicats
  *  d'échéance : contrecoup, effet, État ou pion lié échu, objet perdu hors du monde (`horsDuMondeEchu`), ou péril d'exposition à rejuger. #6400 */
 export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
   return (h.castPenalties ?? []).some(contrecoupEchu(a))
-    || (h.items ?? []).some((i) => horsDuMondeEchu(a)(i) || marquesEchues(a)(i).length > 0)
+    || (h.items ?? []).some((i) => horsDuMondeEchu(a)(i) || etatDObjetEchu(a)(i))
     || (h.activeEffects ?? []).some((e) => echuAHorloge(a)(e) || perilDExposition(e))
     || h.conditions.some((x) => etatEchu(a)(x) || !!x.pionsLies?.some(pionLieEchu(a)));
 }
@@ -392,12 +393,13 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   // DSLF 018 l.51
   const rendus = (h.items ?? []).filter((i) => i.horsDuMonde?.rendu && horsDuMondeEchu(a)(i));
   for (const it of rendus) delete it.horsDuMonde;
+  if (rendus.length) reunirLesBourses(h);
   if (rendus.length) recomputeLoadout(h, cat);
   for (const it of (h.items ?? []).filter(horsDuMondeEchu(a))) {
     if (h.items!.includes(it)) retirerLesUnites(h, prisesEntieres(h, [it]), lignes, { entite: { kind: 'sort', id: it.horsDuMonde!.sort } }, cat);
   }
-  const libres = (h.items ?? []).filter((i) => marquesEchues(a)(i).length > 0);
-  for (const it of libres) for (const k of marquesEchues(a)(it)) delete it[k];
+  const libres = (h.items ?? []).filter(etatDObjetEchu(a));
+  for (const it of libres) delete it.etat;
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 || rendus.length > 0 || libres.length > 0 };

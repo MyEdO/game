@@ -36,7 +36,7 @@ import {
   caracDeProfil,
   effectiveChar,
 } from './characteristics';
-import { lectureDuProfil } from './formule';
+import { lectureDuProfil, valeurSansTirage } from './formule';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { talentFormule } from './combatFeatures/talents';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
@@ -46,7 +46,7 @@ import { caracDuCombattant, evaluer } from './formule';
 import type { Formula, GameOp, OpPassive } from './ops';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
-import { armureOtee } from './suspension';
+import { armureOtee, passifsPosesSur } from './suspension';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
@@ -872,13 +872,19 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`) et celui que nul ne perçoit (`inapercu`). CRB 047 l.69 ; LDB 42 l.203 */
-export const objetsAPrix = (c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] => (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !i.inapercu && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+/** Les uids des objets de `c` que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
+const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
+
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`) et celui que nul ne perçoit (`objetsInapercus`). CRB 047 l.69 ; LDB 42 l.203 */
+export function objetsAPrix(c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] {
+  const caches = objetsInapercus(c);
+  return (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !caches.has(i.uid) && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+}
 
 /** Les objets de `c` où tombe le tirage `auHasard` d'un `objetPerdu` : ses objets magiques, ceux de prix qu'un sort garde hors du monde pour les lui
  *  rendre, sinon ceux qui ont un prix. Lustria 53 l.73 ; CRB 047 l.69 ; DSLF 018 l.51 */
 export const objetsAuTirage = (c: Combatant, parmi: 'magiques' | 'gardes' | undefined, cat: Catalogue, encMax = Infinity): ItemInstance[] =>
-  (parmi === 'gardes' ? (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0) : parmi ? (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !i.inapercu && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat, encMax));
+  (parmi === 'gardes' ? (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0) : parmi ? (c.items ?? []).filter((i) => i.enc <= encMax && !i.destroyed && !objetsInapercus(c).has(i.uid) && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat, encMax));
 
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
@@ -887,7 +893,8 @@ export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
  *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.465 */
-export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations') && it.etat?.id !== 'gate' && it.etat?.id !== 'epice';
+export const isRation = (it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde' | 'etat'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  itemCapability(it, 'isRations') && !(it.etat && entreeDe('etatsDObjet', it.etat.id, cat)?.repas);
 
 /** Les objets que `c` abandonne pour ne garder que `encGarde` d'Encombrement (`totalEncumbrance`) : les plus lourds
  *  d'abord, ceux qu'il ne porte pas équipés avant les autres, un contenant avec ce qu'il contient. Lustria 83 l.120 */
@@ -967,13 +974,15 @@ export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat:
   return recevoirLObjet(c, part, cat);
 }
 
-/** Pose l'état `etat` (`ItemInstance.etat`) sur `nombre` unités au plus des objets `uids` de `c`, isolées de leur lot : ce qui est
- *  préservé ne se gâte pas. Rend les objets touchés. Mute `c`. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.179 */
+/** Pose l'état `etat` (`ItemInstance.etat`) sur `nombre` unités au plus des objets `uids` de `c`, isolées de leur lot, hors celles qui le
+ *  portent à demeure ou dont l'état l'`empeche`. Rend les objets touchés. Mute `c`. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.179 */
 export function poserLEtatDeLObjet(c: Combatant, uids: readonly string[], etat: NonNullable<ItemInstance['etat']>, nombre: number, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
   let reste = nombre;
   return uids.flatMap((uid) => {
     const lot = c.items?.find((i) => i.uid === uid);
-    if (!lot || reste <= 0 || (etat.id === 'gate' && (lot.etat?.id === 'conserve' || lot.etat?.id === 'gate'))) return [];
+    const porte = lot?.etat;
+    if (!lot || reste <= 0 || (porte?.id === etat.id && porte.jusquA === undefined)
+      || (porte && entreeDe('etatsDObjet', porte.id, cat)?.empeche?.some((id) => id === etat.id))) return [];
     const objet = isolerDuLot(c, uid, idNeuf, cat, reste);
     reste -= unitesDeLObjet(objet);
     objet.etat = { ...etat };
@@ -2320,6 +2329,10 @@ export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | unde
   recomputeLoadout(c, cat);
 }
 
+/** À combien de mètres la main de `c` atteint un objet d'Encombrement `enc`, 0 sans op `prendreEnMain` de `sol`. DSLF 018 l.23 */
+export const allongeDeLaPrise = (c: Combatant, enc: number, cat: Catalogue): number =>
+  Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.porteeM!, c, cat)] : [])));
+
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
  *  (`ecrireActeur`, #2312). */
 export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -2702,15 +2715,32 @@ export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemIn
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
 }
 
+/** Ce que l'objet `it` tient de sa version métallique : celle d'une armure est la pièce de sa couverture, de plate si elle avait une matière, sinon de
+ *  mailles, la plus proche par ses Qualités ; hors armure, sa matière seule. ISS 10 l.31-33 */
+export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>> {
+  if (it.kind !== 'armor') return { matiere: 'metal' };
+  const groupes = collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === 'metal' ? [{ id: g.id as string, couche: g.couche ?? 0 }] : [])).sort((a, b) => a.couche - b.couche);
+  const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes.at(-1), it.uid, 'Groupe d’armure métallique');
+  const couvre = new Set(it.locs);
+  const note = (p: GabaritDObjet): number[] => {
+    const communs = (p.locs ?? []).filter((l) => couvre.has(l)).length;
+    return [communs ? 1 : 0, communs - (p.locs ?? []).length, communs, (p.qualities ?? []).filter((q) => it.qualities?.some((x) => x.id === q.id)).length - Math.abs((p.qualities?.length ?? 0) - (it.qualities?.length ?? 0))];
+  };
+  const [piece] = collectionDuCatalogue('trappings', cat)
+    .flatMap((f) => (f.subType && 'id' in f.subType && f.subType.id === groupe.id ? [gabaritDObjet(f.id, resolveTrapping, undefined, cat)].flatMap((g) => (g ? [{ g, rang: note(g) }] : [])) : []))
+    .sort((a, b) => a.rang.reduce((d, n, i) => d || b.rang[i] - n, 0));
+  return { matiere: 'metal', subType: groupe.id, ...(piece ? { pa: piece.g.pa, qualities: piece.g.qualities, enc: piece.g.enc } : {}) };
+}
+
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
+ *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && it.money === undefined && !it.horsDuMonde
+  const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
     && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
-    && (!vise.deValeur || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
+    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;

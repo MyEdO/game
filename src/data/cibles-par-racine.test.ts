@@ -23,6 +23,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
+  { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\])?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.faveurDuPacte)?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },

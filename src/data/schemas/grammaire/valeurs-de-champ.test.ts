@@ -115,10 +115,12 @@ const NOMMES = [
   'negatif|signe',
   // `magieDeLArmeSchema`. RM 48 l.105
   'requise|absente',
-  // `etatDeLObjetSchema`, `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. LDB 47 l.97 ; ISS 11 l.31 ; DSLF 018 l.51
-  'gate|sain|conserve|epice',
+  // `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. ISS 11 l.31 ; DSLF 018 l.51
   'rendu',
-  'sort',
+  // `prendreEnMain.de`, `altitude.comme`, `transformerLObjet.en.matiere` : DSLF 018 l.23 ; VDM 06 l.324-326 ; ISS 10 l.31
+  'sol|cible',
+  'lanceur',
+  'metal',
   'magiques|gardes',
   // `etatPoseAuLieuSchema` et `poserLEtatDuLieu.duree.unite`. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21
   'garantie|pourrie|sterile|eau-saine|eau-croupie|vivres-gates',
@@ -131,7 +133,8 @@ const NOMMES = [
   // `domains.environmentBonus` : ce que donne un lieu, et à quel Test. CRB 070 l.71
   'avantage',
   'incantation|focalisation',
-  // `suspendreLObjet.parmi` : VDM 10 l.453
+  // `suspendreLObjet.parmi` : ADE3 47 l.67 ; VDM 10 l.453
+  'magiques|armure',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'fleeing|pursuing',
   'planned|scouted',
@@ -147,7 +150,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
+  'acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -611,7 +614,7 @@ const NOMMES = [
   'adversaires|tous|designee',
   'arrivee|lanceur|feu',
   'cible|lanceur',
-  'plusProche|lanceur',
+  'plusProche|lanceur|objet',
   // `armourBypassCategorieSchema` (`grammaire/valeurs.ts`) : l'armure qu'une frappe ignore.
   'all|metal|nonMagic|nonMetal|magic|pointsFaibles',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
@@ -725,7 +728,6 @@ const NOMMES = [
   // `choix.par` et `objetPerdu.parmi` : la cible qui tranche à la place du lanceur, le tirage parmi les objets magiques, ADE2 02
   // l.808, Lustria 53 l.73.
   'cible',
-  'magiques|armure',
   // `cleDeTableDuDomaineSchema` (`defs/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
   // `domainTable` d'une rangée de miscast, VDM 02 l.238.
   'arcaneMark',

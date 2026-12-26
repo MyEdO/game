@@ -5,12 +5,15 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
+import { walkFlow, type Flow } from '../engine/flowCore';
+import { valeurSansTirage } from '../engine/formule';
 import type { GesteOffertPorte } from '../engine/gesteOffert';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { sceneMetresPerTile } from '../geometry/grid';
 import type { BattleState } from './etat';
 import { inBattleId } from './monde/combatants';
-import type { VoileDeVue } from './monde/lineOfSight';
+import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import type { Scene } from './monde/scene';
 
@@ -45,9 +48,20 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
 export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
   [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
 
+/** À combien de mètres `porteur` joue le geste `flow` sur un adversaire : la portée de ce qu'il lui prend (op `prendreEnMain`). DSLF 018 l.23 */
+function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
+  let portee = Infinity;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'prendreEnMain' && o.porteeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.porteeM, porteur, cat));
+    return undefined;
+  });
+  return portee;
+}
+
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
- *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue quand il en vise un, aucune hors combat ; lui seul
+ *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
  *  (`undefined`) sinon. VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
   offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id); return c && !c.dead && !c.exitReason ? [c] : []; })
-    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat) : [];
+    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
+      .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];

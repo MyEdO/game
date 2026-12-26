@@ -38,6 +38,7 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
+import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';
 import { meleeReachRank } from './engagement';
@@ -76,6 +77,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
+  champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));

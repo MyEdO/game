@@ -316,7 +316,7 @@ const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['r
 /** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   const raison = raisonDuSommeil(it);
-  return raison && ('id' in raison ? refLabel('qualities', raison, undefined, cat) : humanizeSommeil(raison));
+  return raison && ('id' in raison ? refLabel(raison.category, raison, undefined, cat) : humanizeSommeil(raison));
 };
 
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */

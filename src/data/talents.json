@@ -8365,7 +8365,58 @@
           }
         }
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "sort",
+                "ref": {
+                  "id": "la-main-pourpre"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "meche-de-cheveux"
+                  },
+                  "provenance": "target"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "meche-de-cheveux"
+                  },
+                  "provenance": "target"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null,
+    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Valeur maison révisable (#6255)."
   },
   {
     "id": "magie-mineure",

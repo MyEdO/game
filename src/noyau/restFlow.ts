@@ -957,7 +957,7 @@ export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Ex
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
  *  « ration » seulement si le héros en a une. */
 export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant): RestFood[] {
-  return [...pitancesDuLieu(p), ...((hero.items ?? []).some(isRation) ? ['ration' as const] : []), 'rien'];
+  return [...pitancesDuLieu(p), ...((hero.items ?? []).some((i) => isRation(i)) ? ['ration' as const] : []), 'rien'];
 }
 
 /** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du sac de chacun. */

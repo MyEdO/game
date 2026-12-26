@@ -232,7 +232,7 @@ import {
   type FaitDAcquis,
   faitDeConnaissance,
 } from '../engine/faits';
-import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
+import { ensureBourse, bourseOf, reunirLesBourses, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { patchAvecIdsNeufs } from './idsDuMonde';
@@ -527,6 +527,7 @@ function retirerDuHorsDuMonde(get: Get, set: Set, uid: string, porteurId: string
     const clone: Combatant = structuredClone(h);
     const it = clone.items?.find((i) => i.uid === uid);
     if (it) for (const i of objetEtContenu(clone, it)) delete i.horsDuMonde;
+    reunirLesBourses(clone);
     if (it) msg = entreeDeGeste({ id: clone.id, nom: nomDe(clone) }, { verbe: 'sortir', objet: objetTenu(it) });
     recomputeLoadout(clone, catalogueDu(s));
     return clone;

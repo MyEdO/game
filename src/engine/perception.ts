@@ -26,9 +26,9 @@ const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): E
 const vautPour = (o: Extract<OpPassive, { op: 'percer' }>, cible: Combatant, cat: Catalogue): boolean =>
   !o.groupes || o.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat));
 
-/** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises. */
+/** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises, hors celles qui cachent un de ses objets. */
 const cachesDeLEffet = (e: ActiveEffect) =>
-  (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' ? [o] : []));
+  (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' && o.objet === undefined ? [o] : []));
 
 /** La marque que garde l'observateur d'avoir repéré `cible` sous un `cache` qu'aucun effet ne porte : un Trait, une aura, une zone. */
 const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-repere:${cible.id}:${cache.forme}`;
@@ -36,7 +36,7 @@ const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-r
 /** Les caches de `cible` qu'aucun de ses effets ne porte : ceux d'un Trait, d'une aura ou d'une zone. */
 function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
   const desEffets = new Set(effetsAgissants(cible).flatMap(cachesDeLEffet).map((o) => JSON.stringify(o)));
-  return ops(cible, 'inapercu', cat).filter((o) => !desEffets.has(JSON.stringify(o)));
+  return ops(cible, 'inapercu', cat).filter((o) => o.objet === undefined && !desEffets.has(JSON.stringify(o)));
 }
 
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
@@ -86,7 +86,7 @@ export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {
   if (observateur.id === cible.id || campOf(observateur) === campOf(cible)) return true;
-  const caches = ops(cible, 'inapercu', cat).filter((o) => comme !== 'corps' || o.forme !== 'leurre');
+  const caches = ops(cible, 'inapercu', cat).filter((o) => o.objet === undefined && (comme !== 'corps' || o.forme !== 'leurre'));
   if (!caches.length || ops(cible, 'revele', cat).length) return true;
   const percants = ops(observateur, 'percer', cat).filter((o) => !o.test && vautPour(o, cible, cat));
   const reperes = new Set(effetsAgissants(cible).flatMap((e) => (e.repereePar?.includes(observateur.id)

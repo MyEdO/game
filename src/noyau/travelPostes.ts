@@ -706,7 +706,7 @@ function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Appliqu
 }
 
 /** Les rations que porte `h`, par `uid`. */
-const rationsDe = (h: Combatant): string[] => (h.items ?? []).filter(isRation).map((i) => i.uid);
+const rationsDe = (h: Combatant): string[] => (h.items ?? []).filter((i) => isRation(i)).map((i) => i.uid);
 
 /** Les `ravitailles` de l'Étape, augmentés de ceux de `vivants` que le fourrage vient de nourrir : ses rations reçues, hors
  *  de celles d'`avant`, ou le repas qu'il en tire (`estNourriParLeFourrage`). Lustria 83 l.76, l.119 */
@@ -726,7 +726,7 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
   const { ravitailles } = garanti(trajetDEtape(get(), voyageurs)?.stage, 'vivresGates', 'Étape en cours');
   const pertes: Applique = [];
   for (const h of voyageursEnRoute(get(), voyageurs)) {
-    const gatees = (h.items ?? []).filter((i) => isRation(i) && !ravitailles[h.id]?.includes(i.uid));
+    const gatees = (h.items ?? []).filter((i) => isRation(i, catalogue) && !ravitailles[h.id]?.includes(i.uid));
     if (gatees.length) retirerLesUnites(h, Object.fromEntries(gatees.map((i) => [i.uid, unitesDeLObjet(i)])), pertes, source, catalogue);
     removeActiveEffects(h, (e) => e.vivresAssures !== undefined, pertes, catalogue);
   }

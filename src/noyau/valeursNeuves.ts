@@ -249,7 +249,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'prixFeint': return { op: 'prixFeint', facteur: 2 };
     case 'horsDuMonde': return { op: 'horsDuMonde' };
     case 'prendreEnMain': return { op: 'prendreEnMain', cibleObjet: { dans: 'possessions' } };
-    case 'poserLEtatDeLObjet': return { op: 'poserLEtatDeLObjet', etat: 'sain' };
+    case 'poserLEtatDeLObjet': return { op: 'poserLEtatDeLObjet', etat: { id: '' } };
     case 'transformerLObjet': return { op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 };
     case 'vent': return { op: 'vent', cran: 1 };
     case 'tantQue': return { op: 'tantQue', si: { kind: 'pleinAir' }, passive: [] };
@@ -338,7 +338,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'assiseFerme': return { op: 'assiseFerme' };
     case 'deathWard': return { op: 'deathWard' };
     case 'disponibiliteAuTroc': return { op: 'disponibiliteAuTroc', crans: -1 };
-    case 'poserLEtatDuLieu': return { op: 'poserLEtatDuLieu', etat: 'garantie', duree: { n: 1, unite: 'saisons' } };
+    case 'poserLEtatDuLieu': return { op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duree: { n: 1, unite: 'saisons' } };
     case 'concevoir': return { op: 'concevoir' };
     case 'reportDesBlessures': return { op: 'reportDesBlessures' };
     case 'auCavalier': return { op: 'auCavalier', flow: { kind: 'sequence', etapes: [] } };

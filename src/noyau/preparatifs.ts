@@ -89,7 +89,7 @@ const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items
 /** Les vivres des `jours` jours de route, chaque sac le sien ; aucun quand ils sont tous assurés. LDB 18 l.338 */
 function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
   if (jours <= 0) return [];
-  const compte = voyageurs.map((h) => ({ id: h.id, requis: rationsPour(h, jours, cat), porte: rationCount(h) }));
+  const compte = voyageurs.map((h) => ({ id: h.id, requis: rationsPour(h, jours, cat), porte: rationCount(h, cat) }));
   return [{
     sorte: 'vivres', voies: voiesDuCommerce(cat, (o) => o.capabilities?.isRations === true), duGroupe: false,
     requis: compte.reduce((n, c) => n + c.requis, 0), present: compte.reduce((n, c) => n + Math.min(c.porte, c.requis), 0),

@@ -1991,7 +1991,9 @@
             "ops": [
               {
                 "op": "poserLEtatDeLObjet",
-                "etat": "conserve",
+                "etat": {
+                  "id": "conserve"
+                },
                 "nombre": 1,
                 "cibleObjet": {
                   "dans": "possessions",
@@ -2051,7 +2053,9 @@
                 "ops": [
                   {
                     "op": "poserLEtatDeLObjet",
-                    "etat": "conserve",
+                    "etat": {
+                      "id": "conserve"
+                    },
                     "nombre": 1,
                     "cibleObjet": {
                       "dans": "possessions",
@@ -18152,7 +18156,7 @@
               "ops": [
                 {
                   "op": "poserLEtatDuLieu",
-                  "etat": "garantie",
+                  "etatDuLieu": "garantie",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -18214,7 +18218,7 @@
               "ops": [
                 {
                   "op": "poserLEtatDuLieu",
-                  "etat": "eau-saine",
+                  "etatDuLieu": "eau-saine",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -18279,7 +18283,7 @@
                   "ops": [
                     {
                       "op": "poserLEtatDuLieu",
-                      "etat": "garantie",
+                      "etatDuLieu": "garantie",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -18341,7 +18345,7 @@
                   "ops": [
                     {
                       "op": "poserLEtatDuLieu",
-                      "etat": "eau-saine",
+                      "etatDuLieu": "eau-saine",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -20033,7 +20037,7 @@
               "ops": [
                 {
                   "op": "poserLEtatDuLieu",
-                  "etat": "pourrie",
+                  "etatDuLieu": "pourrie",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -20112,7 +20116,7 @@
               "ops": [
                 {
                   "op": "poserLEtatDuLieu",
-                  "etat": "eau-croupie",
+                  "etatDuLieu": "eau-croupie",
                   "duree": {
                     "n": 0,
                     "unite": "saisons"
@@ -20171,7 +20175,7 @@
                   "ops": [
                     {
                       "op": "poserLEtatDuLieu",
-                      "etat": "pourrie",
+                      "etatDuLieu": "pourrie",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -20250,7 +20254,7 @@
                   "ops": [
                     {
                       "op": "poserLEtatDuLieu",
-                      "etat": "eau-croupie",
+                      "etatDuLieu": "eau-croupie",
                       "duree": {
                         "n": 0,
                         "unite": "saisons"
@@ -20271,7 +20275,7 @@
                   "ops": [
                     {
                       "op": "poserLEtatDuLieu",
-                      "etat": "vivres-gates",
+                      "etatDuLieu": "vivres-gates",
                       "duree": {
                         "n": 1,
                         "unite": "jours"
@@ -37492,6 +37496,21 @@
             "chaque": true,
             "ajoute": {
               "longueurM": 5
+            },
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "loseTurn",
+                    "what": "action",
+                    "cause": "prise",
+                    "nombre": 1
+                  }
+                ]
+              }
             }
           },
           {
@@ -37501,11 +37520,27 @@
             "chaque": true,
             "ajoute": {
               "hauteurM": 1
+            },
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "loseTurn",
+                    "what": "action",
+                    "cause": "prise",
+                    "nombre": 1
+                  }
+                ]
+              }
             }
           }
         ]
       }
-    ]
+    ],
+    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer. Valeur maison révisable (#6255)."
   },
   {
     "id": "edifice-illumine",
@@ -38613,6 +38648,14 @@
             {
               "op": "ap",
               "amount": 4
+            },
+            {
+              "op": "mitigateIncoming",
+              "mode": "nullify",
+              "contre": {
+                "magique": false,
+                "provenance": "autre"
+              }
             }
           ]
         }
@@ -38650,10 +38693,6 @@
             "easeSteps": 2
           },
           {
-            "op": "narrative",
-            "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans"
-          },
-          {
             "op": "testMod",
             "amount": 1,
             "unite": "dr",
@@ -38671,7 +38710,8 @@
       "id": "metal"
     },
     "family": "arcane",
-    "plusieursExemplaires": true
+    "plusieursExemplaires": true,
+    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255)."
   },
   {
     "id": "boussole-d-argent-de-puchta",
@@ -41405,8 +41445,75 @@
             }
           },
           {
-            "op": "narrative",
-            "text": "Escalier en colimaçon : Les autres sorciers de Jade qui connaissent ce Sort peuvent gravir l'escalier en réussissant un Test de **Savoir (Magie) Intermédiaire (+0)**"
+            "op": "zone",
+            "shape": "disc",
+            "radiusMeters": 10,
+            "qui": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "allie"
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "sort",
+                  "ref": {
+                    "id": "escalier-en-colimacon"
+                  }
+                }
+              ]
+            },
+            "passive": [
+              {
+                "op": "tantQue",
+                "si": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "effetDurable",
+                    "sort": {
+                      "id": "escalier-en-colimacon"
+                    }
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "gesteOffert",
+                    "cout": "mouvement",
+                    "sansEcheance": true,
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "savoir",
+                          "spec": "magie"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "altitude",
+                              "comme": "lanceur"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -41616,7 +41723,8 @@
           }
         ]
       }
-    ]
+    ],
+    "maison": "L’escalier demeure où le Sort l’a dressé, son pied à 10 mètres au plus, mesurés au sol. Le gravir prend un Mouvement et mène à la hauteur du lanceur. Valeurs maison révisables (#6255)."
   },
   {
     "id": "etres-du-dessous",
@@ -46460,97 +46568,193 @@
       ]
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
-          {
-            "op": "grantTrait",
-            "trait": {
-              "id": "ethere"
+      "kind": "choix",
+      "invite": "Que fondre dans l’ombre ?",
+      "options": [
+        {
+          "id": "cible",
+          "label": "La cible",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "ethere"
+                  }
+                },
+                {
+                  "op": "inapercu",
+                  "forme": "invisible"
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onRoundEnd",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
-          },
-          {
-            "op": "inapercu",
-            "forme": "invisible"
-          },
-          {
-            "op": "effetsDeclenches",
-            "sansEcheance": true,
-            "effects": [
-              {
-                "trigger": "onDeplacement",
-                "on": "soi",
-                "flow": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "eclairage",
-                      "who": "target",
-                      "est": [
-                        "penombre"
-                      ]
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "leverLEffetDurable",
-                          "sort": {
-                            "id": "substance-de-l-ombre"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "trigger": "onRoundEnd",
-                "on": "soi",
-                "flow": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "eclairage",
-                      "who": "target",
-                      "est": [
-                        "penombre"
-                      ]
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "leverLEffetDurable",
-                          "sort": {
-                            "id": "substance-de-l-ombre"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "op": "narrative",
-            "text": "Substance de l'Ombre : Ce Sort peut être lancé sur des objets inanimés."
           }
-        ]
-      }
+        },
+        {
+          "id": "objet",
+          "label": "Un objet qu’elle porte",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "inapercu",
+                  "forme": "invisible",
+                  "cibleObjet": {
+                    "dans": "possessions"
+                  }
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onRoundEnd",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -50670,6 +50874,97 @@
                       }
                     ]
                   }
+                },
+                "franchit": "entree",
+                "onCross": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "sort": {
+                        "id": "fournaise-fletrissante"
+                      }
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onWoundLoss",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "typeDesDegats",
+                                  "is": {
+                                    "id": "feu"
+                                  }
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "en-flammes"
+                                        }
+                                      },
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sl": "incantation"
+                                        },
+                                        "ignoreTB": true,
+                                        "ignoreAP": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "gesteOffert",
+                          "effet": "fievre-dessechante",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "suspendreLObjet",
+                                  "parmi": "armure"
+                                },
+                                {
+                                  "op": "removeCondition",
+                                  "id": {
+                                    "id": "extenue"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "fievre-dessechante"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             ]
@@ -50763,7 +51058,7 @@
       "id": "feu"
     },
     "family": "arcane",
-    "maison": "Est touché par le feu qui en perd des Blessures. L’Exténuation se prend à la fin de chaque Round, dès celui du lancer. Se dévêtir prend l’Action, une fois ; l’armure ôtée ne se remet qu’à la fin du Sort. Valeurs maison révisables (#6255)."
+    "maison": "Est touché par le feu qui en perd des Blessures. L’Exténuation se prend à la fin de chaque Round, dès celui du lancer. Se dévêtir prend l’Action, une fois ; l’armure ôtée ne se remet qu’à la fin du Sort. Qui entre en cours de Sort prend la fièvre une seule fois. Valeurs maison révisables (#6255)."
   },
   {
     "id": "gout-du-feu",
@@ -50815,7 +51110,9 @@
               "ops": [
                 {
                   "op": "poserLEtatDeLObjet",
-                  "etat": "epice",
+                  "etat": {
+                    "id": "epice"
+                  },
                   "nombre": 1,
                   "cibleObjet": {
                     "dans": "possessions",
@@ -59021,28 +59318,108 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "op": "narrative",
-                "text": "Toute personne qui serait normalement attirée par ce genre d'objet ne peut pas s'empêcher de le trouver incroyablement tentant."
+                "trigger": "onRoundStart",
+                "on": {
+                  "near": "soi",
+                  "radiusMeters": 10,
+                  "parmi": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "bestial"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "fabrique"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "tente-par-un-appat",
+                          "durationRounds": 1,
+                          "passive": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "rejoindre",
+                              "qui": "objet"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 36,
       "note": "PDTC 27 l.9"
-    }
+    },
+    "cibleObjet": {
+      "dans": "possessions"
+    },
+    "maison": "Le livre ne dit ni qui l’objet attire, ni comment y résister : à chaque Round, toute créature à 10 mètres de qui le tient, hors bêtes, créatures fabriquées et morts-vivants, fait un Test de Calme Intermédiaire (+0) ; raté, elle va vers lui à son tour."
   },
   {
     "id": "benediction-de-slaanesh",
@@ -65507,26 +65884,69 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Les objets ainsi modifiés acquièrent tous les Atouts et Défauts d'un objet métallique de ce type."
-              },
-              {
-                "op": "narrative",
-                "text": "À la fin de la durée du Sort, lancez 1d10. Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme."
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "transformerLObjet",
+            "en": {
+              "matiere": "metal"
+            }
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "die": {
+                      "n": 1,
+                      "sides": 10
+                    },
+                    "entries": [
+                      {
+                        "min": 1,
+                        "max": 1,
+                        "ops": [
+                          {
+                            "op": "objetPerdu",
+                            "tirage": "vise"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 2,
+                        "max": 3,
+                        "ops": [
+                          {
+                            "op": "narrative",
+                            "text": "Sur un résultat de 2-3, l'objet est dégradé, il se déchire et s'abîme. Si l'objet est à nouveau sujet à ce Sort, il fonctionnera, mais à la fin de cette durée, l'objet sera détruit."
+                          }
+                        ]
+                      },
+                      {
+                        "min": 4,
+                        "max": 10,
+                        "ops": []
+                      }
+                    ]
+                  }
+                ]
               }
-            ]
+            }
+          },
+          {
+            "op": "narrative",
+            "text": "Vous pouvez choisir les autres propriétés du métal que l'objet acquiert lorsque vous lancez ce Sort."
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "indispensables-sorts-de-sullasara",
@@ -65547,7 +65967,8 @@
       "dans": "possessions",
       "matiere": "nonMetal",
       "magique": false
-    }
+    },
+    "maison": "La pièce métallique dont une armure prend les Points d’Armure, les Qualités et l’Encombrement est celle du catalogue qui couvre les mêmes Emplacements, la plus proche par ses Qualités ; hors armure, l’Encombrement de l’objet ne change pas, faute de chiffre au livre."
   },
   {
     "id": "sentir-le-metal",
@@ -66801,7 +67222,9 @@
               "ops": [
                 {
                   "op": "poserLEtatDeLObjet",
-                  "etat": "conserve",
+                  "etat": {
+                    "id": "conserve"
+                  },
                   "cibleObjet": {
                     "dans": "possessions",
                     "nature": "aliment",
@@ -66823,7 +67246,9 @@
               "ops": [
                 {
                   "op": "poserLEtatDeLObjet",
-                  "etat": "conserve",
+                  "etat": {
+                    "id": "conserve"
+                  },
                   "cibleObjet": {
                     "dans": "possessions",
                     "nature": "liquide",
@@ -66845,11 +67270,9 @@
               "ops": [
                 {
                   "op": "poserLEtatDeLObjet",
-                  "etat": "conserve"
-                },
-                {
-                  "op": "narrative",
-                  "text": "les objets sont protégés des dégâts de l'environnement tels que la pluie, la grêle, le soleil brûlant, les vents violents, etc."
+                  "etat": {
+                    "id": "conserve"
+                  }
                 }
               ]
             }
@@ -66873,7 +67296,8 @@
     "family": "arcane",
     "cibleObjet": {
       "dans": "possessions"
-    }
+    },
+    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 08 l.82). Valeur maison révisable (#6255)."
   },
   {
     "id": "suspendre-la-mort",
@@ -67899,28 +68323,78 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Your reach is extended by the Range as invisible arms stretch towards whatever is out of your grasp."
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "prendreEnMain",
+            "de": "sol",
+            "encMax": 2,
+            "porteeM": {
+              "bonusOf": "sociabilite"
+            }
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "escalade"
+            },
+            "bonus": 1
+          },
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "dexterite",
+                  "attackerSkill": {
+                    "id": "escamotage"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "prendreEnMain",
+                      "de": "cible",
+                      "porteeM": {
+                        "bonusOf": "sociabilite"
+                      },
+                      "cibleObjet": {
+                        "dans": "possessions",
+                        "encMax": 2
+                      }
+                    }
+                  ]
+                }
               }
-            ]
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 18,
       "note": "DSLF 018 l.15"
-    }
+    },
+    "maison": "La poigne lointaine sur une échelle ou un rebord vaut +1 DR en Escalade ; l’Escamotage s’oppose à la Perception de la victime. Valeurs maison révisables (#6255)."
   },
   {
     "id": "ecouler-le-butin",
@@ -68157,10 +68631,6 @@
                 }
               }
             ]
-          },
-          {
-            "op": "narrative",
-            "text": "where once there were coins or other precious objects, there are now a few breadcrumbs or a pebble."
           }
         ]
       }
@@ -69222,22 +69692,20 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Whilst the miracle is in effect the Character may reroll any results on the Contents of a Purse Table (page 28) and the Victim Quirk Table (page 29)."
-              }
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "freeReroll",
+            "tables": [
+              "contenu-d-une-bourse",
+              "manies-d-une-victime"
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "deft-steps-light-fingers",
@@ -74632,21 +75100,43 @@
               {
                 "op": "dissiperLesMalefices",
                 "portee": "tous"
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
-                "op": "castPenalty",
-                "blocked": true
-              },
-              {
-                "op": "augmentWeapon",
-                "suppressEnchants": true,
-                "removeQualities": [
-                  "magique"
+                "op": "zone",
+                "shape": "disc",
+                "onCross": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "dissiperLesMalefices",
+                        "portee": "tous"
+                      }
+                    ]
+                  }
+                },
+                "franchit": "entree",
+                "passive": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true
+                  },
+                  {
+                    "op": "suspendreLObjet",
+                    "parmi": "magiques"
+                  }
                 ]
-              },
-              {
-                "op": "suspendreLObjet",
-                "parmi": "magiques"
               }
             ]
           }
@@ -74702,7 +75192,9 @@
             "ops": [
               {
                 "op": "poserLEtatDeLObjet",
-                "etat": "sain"
+                "etat": {
+                  "id": "sain"
+                }
               },
               {
                 "op": "transformerLObjet",
@@ -74829,7 +75321,7 @@
               "ops": [
                 {
                   "op": "poserLEtatDuLieu",
-                  "etat": "sterile",
+                  "etatDuLieu": "sterile",
                   "duree": {
                     "n": {
                       "dice": {
@@ -74851,7 +75343,7 @@
       "page": 74,
       "note": "ADE3 64 l.13"
     },
-    "maison": "Valeur maison : une créature humanoïde est ici toute créature sans le Trait Bestial, et la prêtresse, qui honore Rhya, s’excepte (ADE3 64 l.19), #6255."
+    "maison": "Valeur maison : une créature humanoïde est ici toute créature sans le Trait Bestial, et la prêtresse, qui honore Rhya, s’excepte (ADE3 64 l.19) ; l’offrande se fait dans un temple et vaut un an, #6255."
   },
   {
     "id": "domination-de-rhya",
@@ -77890,7 +78382,7 @@
             "ops": [
               {
                 "op": "poserLEtatDuLieu",
-                "etat": "garantie",
+                "etatDuLieu": "garantie",
                 "duree": {
                   "n": 1,
                   "unite": "saisons"
@@ -78241,7 +78733,9 @@
                     "ops": [
                       {
                         "op": "poserLEtatDeLObjet",
-                        "etat": "sain",
+                        "etat": {
+                          "id": "sain"
+                        },
                         "cibleObjet": {
                           "dans": "possessions",
                           "nature": "aliment",
@@ -78670,7 +79164,9 @@
                           },
                           {
                             "op": "poserLEtatDeLObjet",
-                            "etat": "gate",
+                            "etat": {
+                              "id": "gate"
+                            },
                             "nombre": 1,
                             "cibleObjet": {
                               "dans": "possessions",
