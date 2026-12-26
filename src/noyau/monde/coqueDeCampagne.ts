@@ -5,7 +5,7 @@ import type { QuantitesDeVivres } from '../../engine/provisions';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
 import { hydratePoste } from '../../engine/items';
-import type { AuthoredShipPoste, Combatant } from '../../engine/types';
+import type { AuthoredShipPoste, Combatant, ShipPoste } from '../../engine/types';
 
 export type CombattantDeRencontreOuTrajet = CombatantEnVoie & {
   /** Identité du navire de campagne représenté par la coque. */
@@ -51,6 +51,25 @@ export function prendreLesPieces(coque: Combatant, vessel: CampaignVessel, poste
     const piece = vessel.pieces?.find((p) => p.item.uid === uids[i]);
     return piece?.item.destroyed ? [] : [{ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(piece) }];
   });
+}
+
+/** Les pièces en état que le navire `vessel` a à bord sans sa scène : celles de sa fiche, et celles que d'autres postes lui ont
+ *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.410-424 */
+export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[] {
+  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const uids = uidsDesPieces(vessel, serie);
+  const siennes = serie.map((auteur, i) => ({ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(vessel.pieces?.find((p) => p.item.uid === uids[i])) }));
+  const autres = (vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid));
+  return [...siennes, ...structuredClone(autres)].filter((p) => !p.item.destroyed);
+}
+
+/** Les pièces du navire `vessel` après la perte de celles d'`avant` que `restent` ne compte plus. PUR. MDG 13 l.765 */
+export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPoste[], restent: readonly ShipPoste[]): NonNullable<CampaignVessel['pieces']> {
+  const perdues = avant.filter((p) => !restent.some((r) => r.item.uid === p.item.uid));
+  return [
+    ...(vessel.pieces ?? []).filter((p) => !perdues.some((x) => x.item.uid === p.item.uid)),
+    ...perdues.map(({ item }) => ({ item: { ...item, destroyed: true as const } })),
+  ];
 }
 
 /** Les pièces du navire `vessel` après le combat de sa coque `coque`, armée aux `postes` : celles qu'elle tient encore, dans leur

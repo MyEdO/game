@@ -206,6 +206,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/shipBuild.ts', 'Construction de navire'],
   ['src/engine/feuDeCoque.ts', 'Feu à bord'],
   ['src/engine/shipCritical.ts', 'Coups Critiques de navire'],
+  ['src/engine/critiquesAuRegistre.ts', 'Critiques de navire au registre'],
   ['src/engine/shipMelee.ts', 'Combat naval au contact'],
   ['src/engine/shipNavigation.ts', 'Navigation de navire'],
   ['src/engine/ruleRefs.ts', 'Références Codex des règles (modificateurs de jet)'],

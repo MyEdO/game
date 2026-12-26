@@ -58,7 +58,7 @@ const CAT = (() => {
     'localisations-de-coque.json': [...base['localisations-de-coque.json']!, { id: TOURNIQUET, type: 'localisations-de-coque', label: 'Tourniquet', source: SOURCE }],
     'propulsions.json': [...base['propulsions.json']!, {
       id: TOURNIQUET, type: 'propulsions', label: 'Tourniquet', icon: 'action/course', source: SOURCE, competence: { id: 'athletisme' },
-      colonne: 'avirons', localisations: [], moteur: { id: TOURNIQUET },
+      colonne: 'avirons', localisations: [], moteur: { id: TOURNIQUET, competence: { id: 'athletisme' } },
     }],
     'critiques-de-coque.json': [...base['critiques-de-coque.json']!, {
       id: TOURNIQUET, type: 'critiques-de-coque', label: 'Critiques — Tourniquet', die: { n: 1, sides: 100 }, source: SOURCE,

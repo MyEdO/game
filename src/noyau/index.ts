@@ -121,7 +121,8 @@ export {
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
-export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole, type CritiqueDuNavire } from '../engine/shipCritical';
+export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../engine/critiquesAuRegistre';
+export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';

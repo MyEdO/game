@@ -118,7 +118,7 @@ export function propulsionsDuNavire(
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
     return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
   });
-  const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
+  const apportees = navalTraitsDe(vehicleId, upgrades, undefined, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
     if (!apport) return [];
     const propulsion = garanti(entreeDe('propulsions', apport.propulsion.id, cat), apport.propulsion.id, 'propulsion');

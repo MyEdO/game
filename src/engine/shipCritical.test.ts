@@ -9,16 +9,17 @@ import {
   encPerduParRound,
   plafondEnVigueur,
   type ShipCriticalResolved,
-  marquerLaVoileImprovisee,
   noteDuCritiqueDeNavire,
   reparationDeVoile,
   voileImproviseeDuNavire,
   synchroniserLesEtatsNavals,
   demandesDuCritique,
 } from './shipCritical';
+import { marquerLaVoileImprovisee } from './critiquesAuRegistre';
 import { critiqueLu, critiquesDe, documentDeCritiques } from './shipCritical.testkit';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { hydratePoste } from './items';
 import { applyOps } from './ops';
 import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
 import { inanimateCombatant } from './inanimate';
@@ -76,7 +77,8 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
     const boom = critiqueLu('navire', 'cargaison', 10);
     expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
     expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3, emplacement: { id: 'cargaison' } }]);
-    expect(demandesDuCritique(boom, ship(), undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec), 'MDG 13 l.702 : 1d10 Critiques de Coque').toEqual([{ n: 1, sides: 10 }]);
+    const demandes = (engin?: string) => demandesDuCritique(boom, { ...ship(), postes: engin ? [hydratePoste({ engin: { id: engin } }, 'piece', catalogueDuProcessus())] : [] }, undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec);
+    expect([demandes('canon-petit'), demandes('baliste'), demandes()], 'MDG 13 l.702 : 1d10 Critiques de Coque quand le navire a des canons').toEqual([[{ n: 1, sides: 10 }], [], []]);
   });
 
   it('Gréement 10 → Mât brisé, Éclats 10 (rendu pour l’équipage, pas appliqué au navire)', () => {

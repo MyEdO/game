@@ -2,7 +2,7 @@
  *  l.95-107, l.274-298, l.568-582, l.700-756 ; MSRC 12 l.255 ; SWC 05 l.161. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { rythmeForceSchema } from '../grammaire/deplacement';
+import { moteurDePropulsionSchema, rythmeForceSchema } from '../grammaire/deplacement';
 import { ref, refOuSpec, refs } from '../grammaire/ref';
 import { enumNomme } from '../grammaire/valeurs';
 
@@ -21,8 +21,8 @@ const doc = document(
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
     /** MDG 13 l.700-756 */
     localisations: refs('localisationDeCoque'),
-    /** MDG 12 l.313-352 ; MSRC 12 l.255-265 */
-    moteur: ref('localisationDeCoque').optional(),
+    /** MDG 12 l.313-352 ; MSRC 12 l.255-265 ; DPG 28 l.27 */
+    moteur: moteurDePropulsionSchema.optional(),
     /** MDG 13 l.95-107 */
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),
     /** MDG 13 l.62 */
@@ -35,7 +35,7 @@ const doc = document(
     vent: { label: 'Prise au vent', hint: 'La colonne du tableau d’effet du vent ; vide : le vent ne change rien' },
     colonne: { label: 'Colonne de Localisation', hint: 'La colonne du tirage des localisations de coque ; vide : aucune' },
     localisations: { label: 'Localisations', hint: 'Les localisations de coque dont une Blessure critique l’abîme' },
-    moteur: { label: 'Moteur', hint: 'La localisation de coque dont les Critiques sont les pannes de son moteur : un Test de sa Compétence manqué sur un double ou un Échec Stupéfiant en tire un ; vide : pas de moteur' },
+    moteur: { label: 'Moteur', hint: 'La localisation de coque dont les Critiques sont les pannes de son moteur : un Test de la Compétence de son mécanicien manqué sur un double ou un Échec Stupéfiant en tire un ; vide : pas de moteur' },
     forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test qui gagne chaque bonus de Mouvement ; vide : impossible' },
     periodeDeTravail: { label: 'Période de travail (heures)', hint: 'Durée de travail avant l’Épuisement ; vide : elle n’épuise personne' },
     station: { label: 'Station des bêtes', hint: 'La station que tiennent les bêtes qui tirent le véhicule ; vide : un équipage le meut' },

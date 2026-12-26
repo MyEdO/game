@@ -42,7 +42,7 @@ import { attendSonDestin } from './combat/hitModifiers';
 import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
-import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { engagerLesRecueillis, porteursABord, reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
 import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
@@ -1307,6 +1307,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
+    lines.push(...lignesDEntretien(reposerLesBlesses(get, set, today - last)));
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     suivreLesAffiches(get, set, today);

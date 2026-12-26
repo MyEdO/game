@@ -1239,6 +1239,8 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
       fact(tr('codex.fiche.critiquesA'), e.critiquesA?.map((id) => refLabelAuCatalogue('localisationsDeCoque', { id }, undefined, cat)).join(', ')),
       fact(tr('codex.fiche.moteurDetruit'), e.detruitLeMoteur ? tr('codex.fiche.oui') : null),
+      fact(tr('codex.fiche.critiqueExige'), e.exige?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
+      fact(tr('codex.fiche.critiquePrive'), e.prive?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
       e.problemeEnMarche ? fact(tr('codex.fiche.problemeEnMarche'), refLabelAuCatalogue('problemesVehicule', e.problemeEnMarche, undefined, cat)) : null,
     ),
     sections: sections(

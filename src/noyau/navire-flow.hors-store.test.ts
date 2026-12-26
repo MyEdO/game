@@ -196,7 +196,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
       { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
       { op: 'shipCritical', location: { id: 'coque' }, count: 1 },
     ])]);
-    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
+    expect(jouerLaFile(get, { critique: 1 })).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
     expect(v.wounds!.max - v.wounds!.current).toBe(5);
     expect(moralDe(v).score).toBe(72);

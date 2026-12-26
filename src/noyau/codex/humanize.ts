@@ -1948,6 +1948,9 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'relance' ? t('cf.critiqueRelance', { name, critique: refLabel('rangeesDeCritiqueDeCoque', { id: r.rangee }, undefined, cat) })
       : r.cause === 'visee' ? t('cf.critiqueVise', { name, critique: refLabel('rangeesDeCritiqueDeCoque', { id: r.rangee }, undefined, cat) })
+      : r.cause === 'inapplicable' ? ('rangee' in r
+        ? t('cf.critiqueSansObjet', { name, critique: refLabel('rangeesDeCritiqueDeCoque', { id: r.rangee }, undefined, cat), par: refLabel('rangeesDeCritiqueDeCoque', { id: r.par }, undefined, cat) })
+        : t('cf.localisationSansObjet', { name, loc: refLabel('localisationsDeCoque', { id: r.localisation }, undefined, cat), vers: refLabel('localisationsDeCoque', { id: r.vers }, undefined, cat) }))
       : r.cause === 'armure' ? t('cf.critiqueIgnoreParLArmure', { name, loc: locationLabel(r.localisation, r.forme) })
       : t(r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
     case 'vapeurPercee': return t('cf.vapeurPercee', { name, etat: refLabel('etats', { id: r.etat }, undefined, cat) });

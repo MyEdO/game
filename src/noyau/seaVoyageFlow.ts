@@ -241,9 +241,9 @@ import {
   type PropulsionEnVigueur,
   reparationDeVoile,
   voileImproviseeDuNavire,
-  marquerLaVoileImprovisee,
   navigationSousSesEtats,
 } from '../engine/shipCritical';
+import { marquerLaVoileImprovisee, traitsPrives } from '../engine/critiquesAuRegistre';
 import { issueDeLEtape } from './combat/triggeredTest';
 import {
   jouerFlowEntier,
@@ -733,7 +733,7 @@ function navireDeLaCoque(hull: Combatant): NavireEnRoute {
  *  restants et de l'estimation de la carte du monde (#3059). MDG 12 l.70-75, l.293 ; MDG 13 l.17-19, l.710-718, l.751-756. PUR. */
 export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
   const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions }, undefined, cat), vehicleId, 'propulsion du navire');
-  return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, cat), cat), avarie);
+  return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, criticals, cat), cat), avarie);
 }
 
 /** Refus d'appareiller du navire sous sa `charge`, sur la voie `voie` (`null` : en état) : aucun Mouvement de croisière (MDG 15 l.57-70), ou
@@ -2877,7 +2877,7 @@ function passerLesTravaux(get: Get, minutes: number): EntreeDuJournal {
 /** Les jours `jours` du travail `label` du chantier, réparation ou pose : leurs dés tirés à la porte, ils passent
  *  (`passerLesTravaux`). MDG 15 l.254 ; MDG 12 l.230, l.293 */
 function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: PlayerText): void {
-  const lie = lierLaSuite(get, set, { verbe: 'passerLesTravaux', duree: { tire: 'duree-des-travaux', de: jours }, label });
+  const lie = lierLaSuite(get, set, { verbe: 'passerLesTravaux', duree: { tire: 'duree-des-travaux', de: structuredClone(jours) }, label }); // #2097
   if (lie !== MAIN_RENDUE) cloreLesTravaux(get, set, lie);
 }
 
@@ -3381,10 +3381,11 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
   return refus ? { traitId, label, gold, enc, duree, refus } : { traitId, label, gold, enc, duree, refus: null };
 }
 
-/** Améliorations proposées au chantier : celles à pose chiffrée que le navire ne porte pas encore, chacune
- *  avec son devis (une unité). */
+/** Améliorations proposées au chantier : celles à pose chiffrée que le navire ne porte pas encore, ou dont un Critique le prive
+ *  (`traitsPrives`), chacune avec son devis (une unité). MDG 13 l.713, l.726, l.764, l.766 */
 export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
-  const owned = new Set((vessel.upgrades ?? []).map((u) => u.id));
+  const prives = traitsPrives(vessel.criticals, cat);
+  const owned = new Set((vessel.upgrades ?? []).map((u) => u.id).filter((id) => !prives.has(id)));
   return collectionDuCatalogue('navalTraits', cat)
     .filter((tr) => tr.kind === 'amelioration' && tr.install && !owned.has(tr.id))
     .map((tr) => devisDAmelioration(vessel, tr.id, 1, porteurs, refusDuQuai, portRef, cat))
@@ -3392,7 +3393,7 @@ export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readon
 }
 
 /** POSE d'une Amélioration navale : le refus de `devisDAmelioration` tombe avant tout débit ; la réf rejoint
- *  `vessel.upgrades` (recopiée sur la coque à chaque départ), et les jours de la pose passent. `units` = cabines
+ *  `vessel.upgrades` (recopiée sur la coque à chaque départ), un Critique qui en privait le navire la lui rend, et les jours de la pose passent. `units` = cabines
  *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 12 l.230 ; MDG 12 l.293 ; MDG 15 l.254 */
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1): void {
   const s = get();
@@ -3405,9 +3406,14 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;
   const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
-  set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
+  const cles = navire.criticals ?? [];
+  const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
+  const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
+  if (restent.length === cles.length || !possede) set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
+  const leves = restent.length === cles.length ? [] : fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, navire.uid, 'navire amélioré'), restent);
   const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
   get().ecrireAuJournal([
+    ...leves,
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
     ...faitsDuMouvement(get(), debits, -1, { libelle: dataLabel(label) }),
   ]);

@@ -73,7 +73,11 @@
     "colonne": "avirons",
     "localisations": [],
     "moteur": {
-      "id": "moteur"
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
     }
   },
   {
@@ -181,12 +185,19 @@
       "page": 112,
       "note": "DPG 30 l.27, l.37"
     },
-    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement.",
+    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement. DPG 28 l.27 renvoie ces bateaux à MDG, dont l.313 donne au moteur la Compétence de son ingénieur : ses pannes suivent les Critiques à la Coque, jamais un Test de Voile. #7581",
     "competence": {
       "id": "voile"
     },
     "colonne": "avirons",
-    "localisations": []
+    "localisations": [],
+    "moteur": {
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
+    }
   },
   {
     "id": "machine-a-vapeur-roulante",

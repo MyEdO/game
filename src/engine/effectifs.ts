@@ -13,8 +13,16 @@ export type PosteDuLieu = keyof EffectifDuLieu;
 export const POSTES_DU_LIEU = ['garnison', 'guet', 'milice'] as const satisfies readonly PosteDuLieu[];
 /** Des hommes d'un même profil. */
 export type Troupe = NonNullable<EffectifDuLieu['garnison']>[number];
-/** Ce qu'est un homme dans l'effectif d'un lieu : son poste et son profil. */
-export interface HommeDuLieu { readonly poste: PosteDuLieu; readonly id: Troupe['id'] }
+/** Ce qu'est un homme dans l'effectif d'un lieu : son poste et son profil, et ce qu'il reste de Blessures à un blessé. */
+export interface HommeDuLieu { readonly poste: PosteDuLieu; readonly id: Troupe['id']; readonly blessure?: number }
+
+/** Les blessés d'une ligne de `nombre` gens, `blessures` avant elle : celui que `sorti` désigne la quitte, `entres` y entrent, et
+ *  les gens valides en partent les premiers. LDB 18 l.294-296. PUR. */
+export function blessesDUneLigne(blessures: readonly number[] | undefined, nombre: number, sorti?: number, entres: readonly number[] = []): { blessures?: number[] } {
+  const rang = sorti === undefined ? -1 : (blessures ?? []).indexOf(sorti);
+  const restent = [...(blessures ?? []).filter((_, i) => i !== rang), ...entres].slice(0, Math.max(0, nombre));
+  return restent.length ? { blessures: restent } : {};
+}
 
 /** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 13 l.276 */
 const SAISONS_DE_LA_MILICE: readonly Season[] = ['ete', 'hiver'];
@@ -29,13 +37,18 @@ export const nombreDHommes = (e: EffectifDuLieu | undefined, poste?: PosteDuLieu
 
 /** L'effectif `e` où `nombre` hommes de plus (de moins, négatif) tiennent le rôle `homme` ; une troupe vide en sort, son poste
  *  y reste. Retirer plus d'hommes qu'il n'en a est une faute de l'appelant. */
-export function avecLesHommes(e: EffectifDuLieu, { poste, id }: HommeDuLieu, nombre: number): EffectifDuLieu {
+export function avecLesHommes(e: EffectifDuLieu, { poste, id, blessure }: HommeDuLieu, nombre: number): EffectifDuLieu {
   const troupes = e[poste] ?? [];
   const avant = troupes.find((t) => t.id === id)?.nombre ?? 0;
   const apres = garanti(avant + nombre >= 0 ? avant + nombre : undefined, id, 'hommes à retirer de l’effectif');
-  const autres = troupes.map((t) => (t.id === id ? { ...t, nombre: apres } : t)).filter((t) => t.nombre > 0);
+  const autres = troupes.map((t) => (t.id === id ? { id, nombre: apres, ...blessesDUneLigne(t.blessures, apres, blessure) } : t)).filter((t) => t.nombre > 0);
   return { ...e, [poste]: avant === 0 && apres > 0 ? [...autres, { id, nombre: apres }] : autres };
 }
+
+/** L'effectif `e` où il reste `reste` Blessures à l'homme `homme`, `undefined` : aucune ne lui manque. LDB 18 l.294-296 */
+export const avecLeBlesse = (e: EffectifDuLieu, { poste, id, blessure }: HommeDuLieu, reste: number | undefined): EffectifDuLieu => ({
+  ...e, [poste]: e[poste]?.map((t) => (t.id === id ? { id, nombre: t.nombre, ...blessesDUneLigne(t.blessures, t.nombre, blessure, reste === undefined ? [] : [reste]) } : t)),
+});
 
 /** Chaque troupe de l'effectif `e`, sous son poste. */
 export const troupesDe = (e: EffectifDuLieu | undefined): (HommeDuLieu & { readonly nombre: number })[] =>
@@ -57,9 +70,13 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
   return parts.reduce((apres, p) => avecLesHommes(apres, p, -(p.morts + (enPlus.has(p) ? 1 : 0))), e);
 }
 
+/** L'effectif `e`, ses hommes comptés sans leurs Blessures. */
+const sansBlesses = (e: EffectifDuLieu): EffectifDuLieu =>
+  tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined), (p) => e[p]?.map(({ id, nombre }) => ({ id, nombre })));
+
 /** Les hommes de l'effectif `avant` qui ne sont plus dans `apres`, où nul n'est entré. */
 export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): EffectifDuLieu =>
-  troupesDe(apres).reduce((x, { nombre, ...homme }) => avecLesHommes(x, homme, -nombre), avant);
+  troupesDe(apres).reduce((x, { nombre, ...homme }) => avecLesHommes(x, homme, -nombre), sansBlesses(avant));
 
 /** Les hommes de l'effectif `e` que `borne` compte aussi, au même rôle. */
 export const communs = (e: EffectifDuLieu, borne: EffectifDuLieu | undefined): EffectifDuLieu =>

@@ -223,6 +223,9 @@
         "id": "beaupre-brise",
         "label": "Beaupré brisé",
         "shrapnel": 2,
+        "prive": [
+          "clinfoc"
+        ],
         "note": "Le vaisseau ne peut plus utiliser son Clinfoc s'il en a un. Éclats 2. Réparation : Test étendu de Métier (Constructeur de navires) Intermédiaire (+0) pour un total de 40 DR."
       },
       {
@@ -487,6 +490,9 @@
         "max": 1,
         "id": "coque-abimee",
         "label": "Coque abîmée",
+        "prive": [
+          "lissage"
+        ],
         "note": "La coque est criblée de petits trous et de brûlures de poudre. Cela la rend disgracieuse et retire les avantages de l'Amélioration Lissage si le bateau en est doté. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 10 DR afin de nettoyer et de reboucher la coque."
       },
       {
@@ -1007,6 +1013,9 @@
         "max": 2,
         "id": "cabestan-bloque",
         "label": "Cabestan bloqué",
+        "exige": [
+          "ancre"
+        ],
         "note": "L'ancre du navire plonge dans les profondeurs et ne peut plus être relevée jusqu'à ce que le cabestan soit réparé. À chaque Tour, l'ancre a 10 % de chances de se prendre dans quelque chose sous l'eau et d'empêcher le bateau de se déplacer. Réparation : Test étendu de Métier (Ingénieur) Facile (+40) pour un total de 10 DR afin de remettre en état le cabestan, ou bien l'ancre peut être levée en réussissant un Test étendu de Force Très Difficile (–30) pour un total de 20 DR."
       },
       {
@@ -1058,6 +1067,12 @@
         "max": 6,
         "id": "ancre-perdue",
         "label": "Ancre perdue",
+        "exige": [
+          "ancre"
+        ],
+        "prive": [
+          "ancre"
+        ],
         "note": "Le vaisseau ne peut plus jeter son ancre. Réparation : impossible, l'objet doit être récupéré ou remplacé. Si des objets lourds adaptés se trouvent à bord du navire, le MJ peut décider qu'une ancre improvisée peut être bricolée."
       },
       {
@@ -1065,6 +1080,7 @@
         "max": 8,
         "id": "canon-perdu",
         "label": "Canon perdu",
+        "sansAvarie": true,
         "note": "L'un des gros canons, ou un pierrier si le bateau n'en comporte pas, passe par dessus bord et est perdu. Réparation : impossible, l'objet doit être récupéré ou remplacé.",
         "ops": [
           {
@@ -1081,6 +1097,12 @@
         "max": 10,
         "id": "embarcation-de-bord-perdue",
         "label": "Embarcation de bord perdue",
+        "exige": [
+          "embarcation-de-bord"
+        ],
+        "prive": [
+          "embarcation-de-bord"
+        ],
         "note": "Qu'elle soit stockée sur le pont ou remorquée, l'Embarcation de bord est perdue. La prochaine fois que l'équipage doit descendre à terre, cela pourrait causer des problèmes. Réparation : impossible, l'objet doit être récupéré ou remplacé."
       }
     ]
@@ -1236,6 +1258,13 @@
           "coque"
         ],
         "detruitLeMoteur": true,
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "crewHit": {
           "crewTarget": {
             "occupants": "tous"
@@ -1251,7 +1280,6 @@
             }
           ]
         },
-        "sansAvarie": true,
         "note": "Explosion : la chaudière explose, détruisant le moteur et infligeant un Coup Critique à la Coque (voir page 119). Quiconque se trouve dans le même compartiment que le moteur prend un coup lui faisant subir 12 Dégâts avec l'Atout d'arme Perforante."
       }
     ]
@@ -1687,6 +1715,13 @@
           "superstructure"
         ],
         "detruitLeMoteur": true,
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "crewHit": {
           "crewTarget": {
             "occupants": "tous"
@@ -1700,7 +1735,6 @@
             }
           ]
         },
-        "sansAvarie": true,
         "note": "Explosion : la chaudière explose, causant la destruction du moteur et infligeant des Coups Critiques à la coque et à la superstructure (voir p. 29). Toutes les personnes se trouvant dans le même compartiment subissent 12 points de Dégâts à cause de l'explosion et du souffle."
       }
     ]

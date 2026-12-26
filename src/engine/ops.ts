@@ -1755,6 +1755,10 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'relance'; rangee: string }
   /** La rangée `rangee` qu'une visée remplace (`siVise`). EW 19 l.128-129 */
   | { motif: 'critiqueEcartee'; cause: 'visee'; rangee: string }
+  /** La rangée `rangee`, ou la localisation `localisation`, sans objet sur cette coque : la rangée `par` ou la localisation
+   *  `vers` joue à sa place. MDG 13 l.763-766 */
+  | { motif: 'critiqueEcartee'; cause: 'inapplicable'; rangee: string; par: string }
+  | { motif: 'critiqueEcartee'; cause: 'inapplicable'; localisation: string; vers: string }
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }

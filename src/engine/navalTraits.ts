@@ -23,6 +23,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { sauveDe, type CoupASauver } from './traits/dispatch';
 import type { OpPassive } from './ops';
 import type { Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
+import { traitsPrives } from './critiquesAuRegistre';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
 /** Indice (niveau) du Trait naval `id` dans une liste de réfs : `value` de la réf (défaut 1 si présent sans
@@ -39,25 +40,30 @@ export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string)
  * de même id. Les deux porteurs du repo se réduisent au même couple (id de véhicule, améliorations)
  * et n'ont chacun qu'un ADAPTATEUR ci-dessous — aucun site ne réécrit ce spread. PUR.
  */
-export function navalTraitsDe(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
-  return [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
+export function navalTraitsDe(
+  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, criticals: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
+): NavalTraitRef[] {
+  const portes = [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
+  if (!portes.length) return portes;
+  const prives = traitsPrives(criticals, cat);
+  return portes.filter(({ id }) => !prives.has(id));
 }
 
 /** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 12 l.70-75 ; SWC 03 l.1154. PUR. */
 export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  const pct = navalTraitsDe(vehicleId, upgrades, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
+  const pct = navalTraitsDe(vehicleId, upgrades, undefined, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
 }
 
 /** Réfs navales EFFECTIVES d'une COQUE en jeu (`Combatant` : combat, manœuvre, Critiques, spawn). PUR. */
-export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
-  return navalTraitsDe(hull.creatureId, hull.upgrades, cat);
+export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades' | 'critEntriesSuffered'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+  return navalTraitsDe(hull.creatureId, hull.upgrades, hull.critEntriesSuffered, cat);
 }
 
 /** Réfs navales EFFECTIVES du NAVIRE DE CAMPAGNE persisté (`CampaignVessel` : voyage, port, carte).
  *  Typé STRUCTURELLEMENT — ce module PUR ne connaît pas l'état de l'hôte. PUR. */
-export function vesselNavalTraits(vessel: { vehicleId: string; upgrades?: NavalTraitRef[] } | null | undefined, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
-  return vessel ? navalTraitsDe(vessel.vehicleId, vessel.upgrades, cat) : [];
+export function vesselNavalTraits(vessel: { vehicleId: string; upgrades?: NavalTraitRef[]; criticals?: readonly string[] } | null | undefined, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+  return vessel ? navalTraitsDe(vessel.vehicleId, vessel.upgrades, vessel.criticals, cat) : [];
 }
 
 /** Une coque possède-t-elle ce Trait/Amélioration naval ? (présence de l'id, tout Indice ≥ 1). PUR. */

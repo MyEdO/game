@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
 import { executeesDe } from './mecanique';
-import { metaDesChamps, nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import {
   raffinementDeCatalogue,
   recordDIds,
@@ -295,6 +295,13 @@ export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject(
   bonusM: { label: 'Bonus de Mouvement' },
   difficulty: { label: 'Difficulté' },
 }), { raison: 'les paliers du rythme forcé d’une propulsion', ticket: 7491 });
+
+/** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.311-352 ;
+ *  MSRC 12 l.255-265 ; DPG 28 l.27 */
+export const moteurDePropulsionSchema = structureDuDomaine(
+  ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
+  { raison: 'le moteur d’une propulsion', ticket: 7491 },
+);
 
 /** Les plans du paysage de la famille `famille` (`COUCHES_DE_PAYSAGE`), l'id et le libellé sans la lumière qui les finit. */
 const plansDuPaysage = (famille: RegExp) => enumNomme(Object.fromEntries(Object.values(COUCHES_DE_PAYSAGE).filter(({ id }) => famille.test(id)).map(({ id, label }) => [

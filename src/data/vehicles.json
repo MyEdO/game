@@ -7348,6 +7348,11 @@
         "station": {
           "id": "pont"
         }
+      },
+      {
+        "station": {
+          "id": "machines"
+        }
       }
     ],
     "hull": {
@@ -7422,6 +7427,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],
@@ -7504,6 +7514,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],
@@ -7589,6 +7604,11 @@
         "station": {
           "id": "pont"
         }
+      },
+      {
+        "station": {
+          "id": "machines"
+        }
       }
     ],
     "hull": {
@@ -7672,6 +7692,11 @@
       {
         "station": {
           "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "machines"
         }
       }
     ],

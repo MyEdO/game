@@ -15,7 +15,7 @@ import { materielDeBord } from '../engine/feuDeCoque';
 import { entreeDeCompte, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { tableDeLaCoque } from '../engine/shipBuild';
-import { critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler } from '../engine/shipCritical';
+import { critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler } from '../engine/critiquesAuRegistre';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';

@@ -49,7 +49,8 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { progresDeLEtape } from './progresEtendu';
 import { TIME_COST } from '../engine/timeCost';
-import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
+import { marquerLaVoileImprovisee } from '../engine/critiquesAuRegistre';
+import { noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
 import {
   type SourceDuFait,
   entreeDeGeste,

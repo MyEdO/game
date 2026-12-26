@@ -7349,7 +7349,7 @@ export function fermerLaSerieSubie(get: Get, set: SetFn): void {
   const sortieDuReport: Applique = [];
   set((s: Jeu) => ({ ...(avant ? { party: s.party.map((h) => (h.id === serie.cibleId ? sortieDeRencontre(avant, h, sortieDuReport, get().catalogue) : h)) } : {}), serieSubie: null }));
   if (sortieDuReport.length) get().ecrireAuJournal(sortieDuReport);
-  if (membre) rendreALEquipage(get, set, cible, membre.poste);
+  if (membre) get().ecrireAuJournal(rendreALEquipage(get, set, cible, membre.poste));
   else if (checkPartyWiped(get, set)) return;
   jouerLesClotures(get, set, serie.apresSuite ?? []);
 }

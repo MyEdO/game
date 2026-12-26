@@ -602,9 +602,11 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcritiques-de-navire-eclats-voie-d-eau-en-flammes)
 
-**État du code.** `applyHullCritical` résout la localisation en combat. En voyage, `applyVesselCritical`
-reçoit celle de l’événement. Les deux appellent la résolution de rangée qui pose les États de coque,
-les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+**État du code.** `ouvrirLesCritiques` (`src/noyau/critiqueDeNavire.ts`) résout la localisation, la rangée et ses effets,
+en bataille, en route et à quai : les États de coque, les Éclats et les coups à l’équipage. Les Éclats touchent tout le bord, héros,
+inscrits et troupe, par un dé ; un inscrit blessé garde ses Blessures au registre (`CrewHire.blessures`). Une rangée ou une
+localisation que le navire n’a pas de quoi subir cède sa place (`rangeeQuiJoue`, `localisationApplicable`, valeur maison de
+`tables-de-coque.json`). Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
 ✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
 et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
 Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
