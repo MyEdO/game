@@ -75,7 +75,7 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
   {
     nom: 'Empoignade, Dégâts (LDB 14 l.163)',
     jouer: (b) => {
-      const step = { ...choiceStep({ id: 'issue', kind: 'issueDEmpoignade', label: t('fenetre.empoignade'), actorId: 'auteur', options: [{ key: 'degats', label: t('valeur.degats') }], meta: { adversaire: 'v', issue: { reussi: true, sl: 9, maladresse: false }, jetDeForce: 30 } })!, chosen: 'degats' };
+      const step = { ...choiceStep({ id: 'issue', kind: 'issueDEmpoignade', label: t('fenetre.empoignade'), actorId: 'auteur', options: [{ key: 'degats', label: t('valeur.degats') }], meta: { adversaire: 'v', issue: issueDeMarge(9), jetDeForce: 30 } })!, chosen: 'degats' };
       return appliquerEnChaine(b.getState, b.setState, step, battleRng()).applique;
     },
   },
