@@ -43,10 +43,10 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu (op `traitSuspendu`), par un passif qu'un autre porteur lui projette ou par un
- *  de ses effets ? TNP 23 l.25 ; FOB 23 l.15 */
+/** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
+ *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
-  return passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+  return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
@@ -84,12 +84,12 @@ export function parLancement<T extends { lancement?: string }>(poses: readonly T
   return [...groupes.values()];
 }
 
-/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
-  effetsAgissants(c).find((e) => e.effectId === effectId);
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`), celui qui désigne le Sort `surLeSort` quand il est dit. */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId' | 'surLeSort'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string, surLeSort?: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId && (!surLeSort || e.surLeSort === surLeSort));
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
-export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string, surLeSort?: string): boolean => effetAgissant(c, effectId, surLeSort) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.

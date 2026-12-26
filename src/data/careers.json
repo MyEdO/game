@@ -7496,7 +7496,8 @@
       "id": "lettres"
     },
     "races": [
-      "haut-elfe"
+      "haut-elfe",
+      "elfe-sylvain"
     ],
     "coeur": "4e",
     "seuilsDesDomaines": {
@@ -7521,7 +7522,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 90,
       "note": "HEPG 43 l.3"
-    }
+    },
+    "maison": "HEPG 43 l.5 ne nomme que le Haut Elfe, mais HEPG 45 l.5 ouvre à l’Elfe sylvain la prêtrise de Vaul, dont HEPG 44 l.207 exige le niveau 2 de Mage ; lecture maison révisable : l’Elfe sylvain entre lui aussi dans la carrière de Mage."
   },
   {
     "id": "brasseur",
@@ -7704,6 +7706,293 @@
       "book": "guide-des-nains",
       "page": 78,
       "note": "DPG 20 l.783"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul",
+    "type": "careers",
+    "label": "Prêtre-forgeron de Vaul",
+    "labelF": "Prêtresse-forgeronne de Vaul",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe",
+      "elfe-sylvain"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "touche-de-l-artiste",
+                "patience-de-vaul",
+                "grace-de-vaul",
+                "rage-de-vaul",
+                "divination-par-les-flammes",
+                "divination-par-les-pierres",
+                "feux-de-la-perfection",
+                "sagesse-de-l-acier-celeste",
+                "forteresse-de-hotek"
+              ],
+              "min": 9
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "touche-de-l-artiste",
+              "patience-de-vaul",
+              "grace-de-vaul",
+              "rage-de-vaul",
+              "divination-par-les-flammes",
+              "divination-par-les-pierres",
+              "feux-de-la-perfection",
+              "sagesse-de-l-acier-celeste",
+              "forteresse-de-hotek"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf-wood-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9a008b9c405f83b5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.3 ; HEPG 44 l.211, l.228"
+    }
+  },
+  {
+    "id": "tisseur-de-tempetes",
+    "type": "careers",
+    "label": "Tisseur de tempêtes",
+    "labelF": "Tisseuse de tempêtes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "lien-avec-les-poissons",
+                "sens-des-tempetes",
+                "fureur-de-l-ocean",
+                "esprits-des-vagues",
+                "armure-de-mathlann",
+                "appel-des-mers",
+                "brume-de-mathlann",
+                "maitresse-des-profondeurs",
+                "poumons-marins",
+                "brumes-tournoyantes"
+              ],
+              "min": 10
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "lien-avec-les-poissons",
+              "sens-des-tempetes",
+              "fureur-de-l-ocean",
+              "esprits-des-vagues",
+              "armure-de-mathlann",
+              "appel-des-mers",
+              "brume-de-mathlann",
+              "maitresse-des-profondeurs",
+              "poumons-marins",
+              "brumes-tournoyantes"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "50bdd5f029bd7baf"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 104,
+      "note": "HEPG 46 l.3 ; HEPG 44 l.211, l.228"
+    }
+  },
+  {
+    "id": "maitre-du-savoir-de-hoeth",
+    "type": "careers",
+    "label": "Maître du savoir de Hoeth",
+    "labelF": "Maîtresse du savoir de Hoeth",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "stylet-divin",
+                "illumination-de-hoeth",
+                "perspicacite-arcanique",
+                "lien-spirituel-superieur",
+                "creuset-de-lumiere",
+                "maitrise-mnemonique",
+                "envoi-psychique",
+                "protections-sacrees",
+                "facon-d-ame",
+                "mots-primordiaux"
+              ],
+              "min": 10
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "stylet-divin",
+              "illumination-de-hoeth",
+              "perspicacite-arcanique",
+              "lien-spirituel-superieur",
+              "creuset-de-lumiere",
+              "maitrise-mnemonique",
+              "envoi-psychique",
+              "protections-sacrees",
+              "facon-d-ame",
+              "mots-primordiaux"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9c216e374affe2ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 108,
+      "note": "HEPG 47 l.3 ; HEPG 44 l.211, l.228"
     }
   },
   {

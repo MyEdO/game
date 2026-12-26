@@ -8,7 +8,6 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import type { SourceRef, SpecsSource } from './schemas/grammaire/valeurs';
-import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
   type FeuilleDId,
@@ -110,6 +109,7 @@ import {
   choixDeLaSpec as choixDeLaSpecSousCatalogue,
 } from './schemas/catalogue/choix';
 import { idsDeLEspaceSous, poolDeSpecs, specAuCatalogue, specCatalogOf as specCatalogOfSousCatalogue } from './schemas/catalogue/ids';
+import { findArcanePhenomenonById } from './schemas/catalogue/arcanePhenomena';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
   ensembleDe,
@@ -485,6 +485,8 @@ const STAKE_ENTRY_POOLS = {
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
+  // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 13 l.258
+  arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // Le dieu dont un commandement est enfreint, ou l'attribut d'un Dieu Sombre (`effects`), source `dieu` : sa fiche porte la règle.
@@ -1619,7 +1621,7 @@ export const SPEC_SOURCES = tableTotale(
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
       label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
-      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
+      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (idsDeLEspaceSous(decl.univers, catalogueDuProcessus('bibliotheque'))?.has(entree.id) ?? false),
     };
   },
 );

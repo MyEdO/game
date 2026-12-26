@@ -621,7 +621,7 @@ const libelleDeDesignation = (ds: SorteSpecialisable, d: { id: string; spec?: st
 export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;
-    const avancement = choixOuvertsDuGabarit(g.id, catalogue()).map(({ sorte, rang: r, options }) => {
+    const avancement = choixOuvertsDuGabarit(g.id, catalogue(), porteurDe(ent).groups).map(({ sorte, rang: r, options }) => {
       const ds = sorte === 'competences' ? 'skills' : 'talents';
       const retenu = g.choix?.[sorte]?.[r];
       return {

@@ -31,7 +31,7 @@ import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
-import { opPsy } from './psych/opsPsy';
+import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
 import { isInanimate } from './structures';
 import { attaqueImposee, COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
@@ -704,18 +704,19 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
   traits.filter((p) => !deja.some((q) => q.cible && p.cible && identiteDeCiblage(q.type, q.cible) === identiteDeCiblage(p.type, p.cible)));
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
- *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
+ *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`) et des auras subies (`traitsPsyProjetes`), que masque un effet
  *  de suppression actif ; sans les psychologies que tait `ignoreAnimosity`, ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`) ; ni celui que tait `immunitePsy` (`psychologiesMuettes`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 48 l.808 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
+  const projetes = psySuspendue(c) ? [] : horsDe(traitsPsyProjetes(c.passifsProjetes), [...(c.psychTraits ?? []), ...derived]);
   const devenus = opsDuPorteur(c, 'psychDevient', cat);
   const joue = (p: PsychTrait): PsychTrait => {
     const devenu = devenus.find((o) => o.de.id === p.type);
     return devenu ? { ...p, type: devenu.vers.id } : p;
   };
-  const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const portes = derived.length || projetes.length ? [...(c.psychTraits ?? []), ...derived, ...projetes] : (c.psychTraits ?? []);
   const muettes = portes.length ? psychologiesMuettes(passifsHorsDesEtats(c, cat), cat) : undefined;
   const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat) && !muettes?.has(p.type));
   const ignores = psychologiesIgnorees(c);

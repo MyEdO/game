@@ -49,10 +49,10 @@ export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolea
 
 /** Les Compétences sociales que `self` peut SUBSTITUER à sa Compétence de combat contre `foe`, pour un `role`
  *  (défense/attaque), chacune avec la condition qui l'ouvre : toute Compétence du catalogue qui en déclare l'application et
- *  qu'il possède (`possesses`, Compétence de base comprise). LDB 09 l.25, l.103-108, l.204-207, l.287 */
+ *  qu'il possède (`possesses`, Compétence de base comprise). LDB 09 l.25, l.103-108, l.204-207, l.287 ; VDM 13 l.481 */
 export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; gate: 'peur' | 'sensible' }[] {
   return collectionDuCatalogue('skills', cat).flatMap(({ id, combatSubstitute: sub }) => {
-    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role) || !possesses(self, { id }, cat)) return [];
+    if (!sub || (sub.role !== 'lesDeux' && sub.role !== role) || !possesses(self, { id }, cat, undefined, foe)) return [];
     if (sub.joueLAction && !influenceOuverte(self, sub.joueLAction.id)) return [];
     const ouverte = sub.gate === 'peur' ? fearsBy(foe, self, sub.peurDeLAction?.id) : sensibleAuCharme(self, foe, cat);
     return ouverte ? [{ skillId: id, gate: sub.gate }] : [];

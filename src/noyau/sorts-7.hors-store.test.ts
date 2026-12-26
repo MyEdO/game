@@ -214,7 +214,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   it.each([[1, ['capacite-de-combat', 'intelligence']], [6, ['sociabilite', 'initiative']], [8, ['intelligence', 'force']]] as const)('Malice de Ranald au dé %i : %j prises à la cible, contre elle seule', (de, prises) => {
     const forte = tableTotale(['capacite-de-combat', 'intelligence', 'sociabilite', 'initiative', 'force'], () => 70);
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { characteristics: forte as never }), loin()]);
-    const face = (qui: string) => Object.keys(forte).filter((characteristic) => testValue(lu(b, 'mage'), { characteristic, autrePartie: qui } as never, undefined, cat(b)) === 70).sort();
+    const face = (qui: string) => Object.keys(forte).filter((characteristic) => testValue(lu(b, 'mage'), { characteristic, adversaire: lu(b, qui) } as never, undefined, cat(b)) === 70).sort();
     lancer(b, 'malice-de-ranald', { sur: ['e'], de });
     if (de > 6) {
       donnerUnTourNeuf(b, 'mage');

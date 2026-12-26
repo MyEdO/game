@@ -190,6 +190,7 @@ import {
   libelleDeLUnite,
   offresDuLot,
   depenseOfferteDe,
+  relanceGratuiteDeLaFenetre,
   verbeDeJetDe,
   type Combatant,
   type RollVerb,
@@ -588,8 +589,8 @@ function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['for
 }
 
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
- *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, les cibles
- *  supplémentaires à désigner sur la carte, l'issue. */
+ *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, le risque de
+ *  surmenage, les cibles supplémentaires à désigner sur la carte, l'issue. */
 function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeJet | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
@@ -607,6 +608,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
+    s && s.surmenage !== null ? puce('surmenage', t('ecran.incantation.surmenage'), t('ecran.incantation.risque', { chance: s.surmenage }), null, s.surmenage > 0 ? 'alerte' : 'neutre') : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
     revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
   ];
@@ -2054,6 +2056,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
       f.duree && !('parRound' in f.duree) ? texteDeDuree(f.duree) : t('ecran.mutation.acquise'), null, ton);
     case 'monture': return puce(`${cle}/monture/${i}`, t('ecran.monture'), avecSigne(f.valeur), f.monture.nom, ton);
     case 'chute': return puce(`${cle}/chute/${i}`, t('ecran.chute', { m: f.valeur }), null, null, ton);
+    case 'martyr': return puce(`${cle}/martyr/${i}`, t('ecran.martyr'), f.pretre, null, ton);
     case 'dureeDeMaladie': return puce(`${cle}/dureeDeMaladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.jours', { n: avecSigne(f.valeur) }), null, ton);
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), f.valeur === -1 ? t('ecran.ivresse.dissipee', { duree: texteDeDuree(f.duree) }) : f.valeur === 0 ? t('ecran.ivresse.ivre') : avecSigne(Math.min(0, ...Object.values(f.malus))), null, ton);
@@ -2477,8 +2480,8 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
 };
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
- *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand `porteur` tient une relance gratuite, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string, string>, porteur: Combatant | undefined, cat: Catalogue): E {
+ *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
+function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string, string>, gratuite: boolean, cat: Catalogue): E {
   const verbe = e.type === 'bouton' ? verbeDeJetDe(verbes.get(e.id) ?? '') : null;
   if (!verbe) return e;
   if (verbe === 'pactiser') {
@@ -2488,8 +2491,7 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!reserve || !depense) return e;
-  const gratuite = verbe === 'relancer' && porteur?.activeEffects?.some((x) => x.freeReroll && !x.regimeDeRelance?.jouee);
-  return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  return { ...e, apercu: { nom: depense.label, ...(gratuite && verbe === 'relancer' ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
@@ -2727,8 +2729,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
   const verbesDesGestes = new Map(gestesDeLaFenetre.map((g) => [g.cle, g.verbe]));
-  const porteurDeLaFenetre = proprietaire ? porteurParId(etat, proprietaire) : undefined;
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, verbesDesGestes, porteurDeLaFenetre, cat)));
+  const relanceSansPrix = relanceGratuiteDeLaFenetre(etat);
+  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, verbesDesGestes, relanceSansPrix, cat)));
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';

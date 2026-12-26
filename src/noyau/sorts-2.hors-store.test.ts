@@ -48,7 +48,7 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises,
   lesDesA(de, de, () => {
     if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
     jeu().jetValider('incantation');
-    if (etapeCourante(jeu()) === 'dureeDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
     for (const p of jeu().pendingCastOpposition?.participants ?? []) jeu().jetLancer('opposition', p.id);
     if (jeu().pendingCastOpposition) jeu().jetValider('opposition');
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined), (etape) => (etape.kind === 'cibleRepartie' ? etape.options![0].key : auLancement ? undefined : choix));
@@ -235,10 +235,13 @@ describe('Ulgu, le Domaine des Ombres', () => {
       .toEqual({ erre: [true, false, false, false, 0], attaque: [false, true, false, false, 0], immobile: [false, false, true, false, 0], 'en boule': [false, false, true, true, 1] }[quoi]);
   });
 
-  it('Horreurs noires : les ténèbres hantées effraient aussi qui y entre (VDM 08 l.374)', () => {
+  it('Horreurs noires : les ténèbres hantées effraient, au Round qui s’ouvre, qui les voit, une fois (VDM 08 l.374)', () => {
     const c = lancer(auCombat(E('d', 14)), 'horreurs-noires', { en: { x: 8, y: 4 } });
     expect([zones(c)[0].lumiere, peur(c.qui('d'))]).toEqual(['tenebres', []]);
+    passerLeRound(c);
+    expect(peur(c.qui('d'))).toEqual([['peur', 1]]);
     mener(c, 'd', 8);
+    passerLeRound(c);
     expect(peur(c.qui('d'))).toEqual([['peur', 1]]);
   });
 

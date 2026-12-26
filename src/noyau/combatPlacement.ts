@@ -250,8 +250,8 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 }
 
 
-/** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
-function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
+/** Lève de `mover`, à sa case, les effets dont l'aire (`ActiveEffect.aire`) ne le couvre plus. CRB 070 l.173 ; HEPG 46 l.243 */
+export function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
   const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.altitude, e.aire.rayon, [mover]).length, portes, get().catalogue);
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });

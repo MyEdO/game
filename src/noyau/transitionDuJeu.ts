@@ -65,6 +65,8 @@ import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
 import { solsDesZones } from './monde/zones';
+import { traitsPsyProjetes } from '../engine/psych/opsPsy';
+import { desactiverLAfflictionSansTrait } from '../engine/grantedTraits';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
 import { nomDe } from '../engine/nom';
@@ -249,7 +251,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages, desCoques);
       const inchange = memes(c, voulus);
+      const quittes = traitsPsyProjetes(c.passifsProjetes);
       c.passifsProjetes = voulus;
+      for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
       change = suivreSonAltitude(s.scene, c, cat) || change;
       if (inchange && sansPret(c)) continue;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;

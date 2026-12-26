@@ -495,19 +495,24 @@ export const agitEnHeros = (s: TenueDesCombattants, c: Combatant): boolean => ca
  *  d'un neutre, d'un allié `aiControlled`, d'une compagnie qu'aucun siège ne mène ou dont le joueur n'est pas là, et d'un membre
  *  hors du groupe (`estMembreHorsGroupe`) que nul n'a sous les yeux (`estVueDUnSiege`). Qui n'a pas de siège à soi et qu'un héros
  *  en action conduit (`ActiveEffect.allegeance`) est au siège de ce héros. PUR. MyEdO/game#6358 */
-export function siegeDuCombattant(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): number | null {
+export function siegeDuCombattant(s: TenueDesCombattants & Partial<CatalogueDeLaPartie>, c: Combatant): number | null {
   if (bandeDuCombattant(s, c)) return siegeDe(s, c.id);
-  if (c.aiControlled) return null;
   const camp = campDeNature(c);
-  if (camp === 'neutre' || (camp === 'hostile' && s.net.gmSeat == null)) {
-    const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
-    return conducteur && campDeNature(conducteur) === 'groupe' && !isOutOfAction(conducteur, catalogueDu(s)) ? siegeDuCombattant(s, conducteur) : null;
+  if (c.aiControlled || camp === 'neutre' || (camp === 'hostile' && s.net.gmSeat == null)) {
+    const conducteur = conducteurDe(s, c);
+    return conducteur ? siegeDuCombattant(s, conducteur) : null;
   }
   const compagnie = compagnieDuCombattant(s, c);
   if (compagnie?.pilotage || compagnie?.candidats) return null;
   if (camp === 'hostile') return s.net.gmSeat!;
   if (sansSonJoueur(s, c) || (estMembreHorsGroupe(s, c.id) && !estVueDUnSiege(s, compagnie!.id))) return null;
   return siegeDe(s, c.id);
+}
+
+/** Le héros en action qui conduit `c` en combat (`ActiveEffect.allegeance`), s'il y en a un. TT 11 l.136 */
+function conducteurDe(s: TenueDesCombattants & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
+  const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
+  return conducteur && conducteur.id !== c.id && campDeNature(conducteur) === 'groupe' && !isOutOfAction(conducteur, catalogueDu(s)) ? conducteur : undefined;
 }
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
@@ -518,9 +523,10 @@ export function siegeDuCombattant(s: Jeu & Partial<CatalogueDeLaPartie>, c: Comb
  *  conduit (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
-  const porteur = inBattleId(s.battle, combatantId);
-  const conducteur = porteur && effetAgissant(porteur, 'allegeance')?.allegeance?.conducteur;
-  const place = placeDuPorteur(s, combatantId) ?? (conducteur === undefined ? undefined : placeDuHeros(s, conducteur));
+  const enCombat = inBattleId(s.battle, combatantId);
+  const conducteur = enCombat && conducteurDe(s, enCombat);
+  const sienne = placeDuPorteur(s, combatantId);
+  const place = conducteur && (!sienne || enCombat.aiControlled) ? placeDuHeros(s, conducteur.id) : sienne;
   if (!place) {
     const c = inBattleId(s.battle, combatantId);
     const invocatrice = c?.summon && compagnieDuCombattant(s, c);

@@ -2032,6 +2032,21 @@
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
+    "id": "sorts-du-chaos",
+    "type": "reglesOptionnelles",
+    "label": "Sorts du Chaos",
+    "ref": "EDOC 13 l.293-295",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 79
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Les ingrédients ne protègent pas des Sorts du Chaos. Tout double à leur Test de Langue (Magick) ou de Focalisation fait perdre une Augmentation, au choix, dans une Compétence hors de la Carrière actuelle ; à défaut, un Talent hors de cette Carrière ; à défaut, 1d10 Intelligence, à jamais. L’option est désactivée par défaut."
+  },
+  {
     "id": "magie-vdm-incantation",
     "type": "reglesOptionnelles",
     "label": "Règles d'incantation révisées (VDM)",
@@ -2045,6 +2060,20 @@
     "default": false,
     "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
+  },
+  {
+    "id": "magie-tt-petite-waaagh",
+    "type": "reglesOptionnelles",
+    "label": "Petite Waaagh ! de Tribes and Tribulations",
+    "ref": "TT 11 l.178, l.226, l.250, l.260",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Tribes and Tribulations réécrit quatre Sorts de la Petite Waaagh ! que L’Empire en ruine a publiés d’abord. Activée, cette option leur donne la version de Tribes and Tribulations : Rayon de haine passe au NI 7 ; Couteau dans le dos au NI 8, sur une zone de Bonus de Force Mentale mètres autour du chaman ; Gork va t’avoir au NI 5, avec un seul État Exténué quel que soit le DR ; Linceul de nuit porte à Bonus de Force mètres et n’aveugle pas non plus qui a l’Infravision. Désactivée par défaut (L’Empire en ruine)."
   },
   {
     "id": "grimoire-rituel-pourcent",

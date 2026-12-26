@@ -3,15 +3,20 @@ import { expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour } from '../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { villesDe } from './interieurs.testkit';
 import { lireVille } from './ville';
 
 const villes = villesDe(listerDossier(import.meta.dirname));
 
 it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un autre', (_fichier, { secteurs }) => {
-  const maisons = secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => ({ secteur, id, contour })));
-  expect(secteurs.flatMap(({ id, decors }) => decors.flatMap((d) => maisons
-    .filter((m) => m.secteur !== id && dansLeContour(d.pos, m.contour)).map((m) => `${d.id} dans ${m.id}`)))).toEqual([]);
+  const pres = indexDeBoites(secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => [boiteDe(contour), { secteur, id, contour }] as const)), 10);
+  const intrus: string[] = [];
+  for (const { id, decors } of secteurs) for (const d of decors) pres(d.pos, d.pos, (m) => {
+    if (m.secteur !== id && dansLeContour(d.pos, m.contour)) intrus.push(`${d.id} dans ${m.id}`);
+    return false;
+  });
+  expect(intrus).toEqual([]);
 });
 
 it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {

@@ -226,6 +226,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'sorteDAmbitionFermee': return { sorte: refLabel('sortesDAmbition', r.sorte, undefined, cat) };
     case 'sansNiveau': case 'autreSorte': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
+    case 'ventAbsent': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat), domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'talentSuspendu': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };

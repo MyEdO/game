@@ -2835,6 +2835,23 @@
     }
   },
   {
+    "id": "epreuve-d-option-test",
+    "type": "stakes",
+    "label": "Test d’une option de Surincantation",
+    "cascade": "flux",
+    "template": "Réussi : le Sort prend les valeurs de l’option ; raté : il garde les siennes, les DR dépensés.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marcher-entre-les-mondes",
+      "type": "spell"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.247"
+    }
+  },
+  {
     "id": "distraire-test",
     "type": "stakes",
     "label": "Distraire",

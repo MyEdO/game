@@ -24,18 +24,18 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import { payeurDeLEtape, payeurDuFlux, payeurHumain } from './relanceImposee';
 import {
-  conduitParLeSiegeDuMonde,
-  batailleEntreJoueurs,
-  joueursDeLaRencontre,
-  jetSurfaced,
   nomDuSiege,
   seatOwns,
-  siegeDe,
+  jetSurfaced,
   siegeDeLaCompagnie,
-  siegeDuCombattant,
   siegeDuHeros,
   tenuParUnHumain,
   worldSeat,
+  conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
+  joueursDeLaRencontre,
+  siegeDe,
+  siegeDuCombattant,
 } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';

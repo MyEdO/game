@@ -186,7 +186,7 @@ export interface CastableSpell {
   souffle?: (cible: Combatant) => number;
   /** Ce que vaut la meilleure case où une téléportation porte le lanceur (`OpEvalCtx.arrivee`). */
   arrivee?: number;
-  /** Le sort admet-il cette cible, ou la case où elle se tient (`viseSaBete`, `refusSelonLaCible`) ? Absent : toute cible.
+  /** Le sort admet-il cette cible, ou la case où elle se tient (`refusDeLaCibleNommee`, `refusSelonLaCible`) ? Absent : toute cible.
    *  VDM 02 l.336 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;
   /** La rune frappée sur l'objet posé `supportUid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */

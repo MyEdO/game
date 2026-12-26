@@ -138,6 +138,7 @@ import {
   type PrixDuNegoce,
   type RaisonDEquipage,
   type FaitDeChute,
+  type FaitDeMartyr,
   type EtapeDeConvalescence,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
@@ -584,6 +585,15 @@ export interface DetailDeChute {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `martyr`. LDB 43 l.107 ; CRB 067 l.288
+ */
+export interface DetailDeMartyr {
+  /** Le nom de qui reçoit les Dégâts à la place de la cible. */
+  pretre: FaitDeMartyr['pretre'];
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -677,6 +687,8 @@ export type DetailDeConsequence =
   | DetailDeDesignation
   /** Genre `chute`. */
   | DetailDeChute
+  /** Genre `martyr`. */
+  | DetailDeMartyr
   /** Genre `acquis`. */
   | DetailDAcquis;
 

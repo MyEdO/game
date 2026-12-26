@@ -203,12 +203,12 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
     combattantDeTest({ id: 'cible', kind: 'ennemi', characteristics: { intelligence: 55, 'capacite-de-combat': 60 } as never }),
     combattantDeTest({ id: 'tiers', kind: 'ennemi' }),
   ];
-  const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', autrePartie: string) => testValue(c, { characteristic, autrePartie } as never, undefined, CAT);
+  const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', adversaire: Combatant) => testValue(c, { characteristic, adversaire }, undefined, CAT);
   it('prend la valeur de la cible du Sort face à elle seule, le temps du Sort, sans toucher au profil', () => {
     const c = structuredClone(moi);
     applyOps(c, [{ op: 'copierCaracteristique', caracteristiques: ['intelligence', 'capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, label: 'Malice', defaultDurationRounds: 3, victime: cible });
-    expect([face(c, 'intelligence', cible.id) - face(moi, 'intelligence', cible.id), face(c, 'intelligence', tiers.id) - face(moi, 'intelligence', tiers.id)]).toEqual([25, 0]);
-    expect(face(c, 'capacite-de-combat', cible.id) - face(moi, 'capacite-de-combat', cible.id)).toBe(35);
+    expect([face(c, 'intelligence', cible) - face(moi, 'intelligence', cible), face(c, 'intelligence', tiers) - face(moi, 'intelligence', tiers)]).toEqual([25, 0]);
+    expect(face(c, 'capacite-de-combat', cible) - face(moi, 'capacite-de-combat', cible)).toBe(35);
     expect(c.characteristics).toEqual(moi.characteristics);
     expect(c.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 3 }, { scale: 'rounds', left: 3 }]);
   });

@@ -26,7 +26,7 @@ export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, aut
   (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups' | 'valeur'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
@@ -110,6 +110,6 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed && (contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat).contexte ?? 'oppose')) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.valeur === undefined ? {} : { valeur: ft.valeur }), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed && (contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat).contexte ?? 'oppose')) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }

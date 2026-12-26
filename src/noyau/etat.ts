@@ -583,6 +583,9 @@ export interface CampaignVessel {
   criticals?: string[];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.152, l.154 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
+  /** Les effets que la coque porte à l'horloge, un sort lancé sur elle : écrits par `ecrireLesEffetsDuNavire`, rechargés par
+   *  `rechargerLesAvariesDuNavire`, purgés par `purgeSurAvanceDHorloge`. HEPG 46 l.137, l.175 */
+  effets?: import('../engine/types').ActiveEffect[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */
   meteosImposees?: import('../engine/seaVoyage').MeteoImposeeDuNavire[];
   /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
@@ -977,6 +980,9 @@ export interface EtatDeJeu {
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
+  /** Les météos qu'un Sort impose au ciel d'une compagnie, où qu'elle soit, dans leur ordre de pose (op `meteoImposee`) ; retirées à
+   *  leur échéance (`rendreLeCiel`). TOS 28 l.164 */
+  meteosDuCiel: import('./meteoDuLieu').MeteoDuCiel[];
   /** Le jeu offre-t-il les pré-tirés de la donnée au groupe à composer, déclaration que l'hôte pose à chaque ouverture
    *  de la partie (`ouvrirAuGroupe`). MyEdO/game#5742 */
   offreLesPretires: boolean;
@@ -1557,6 +1563,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    meteosDuCiel: [],
     offreLesPretires: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},

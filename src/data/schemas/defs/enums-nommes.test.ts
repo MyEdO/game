@@ -27,7 +27,7 @@ import { rigSchema } from './vehicles';
 import { coteDeCoqueSchema } from '../grammaire/localisation';
 import { posteSideSchema } from '../grammaire/valeurs';
 import { attackKindSchema } from '../grammaire/valeurs';
-import { trappingCategorieSchema } from './trappings';
+import { trappingCategorieSchema } from '../grammaire/valeurs';
 import { critTableSchema } from '../grammaire/valeurs';
 import { favorLevelSchema } from '../grammaire/valeurs';
 import { roofProfileSchema } from '../defs-scenes/scene';

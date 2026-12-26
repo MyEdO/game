@@ -19,12 +19,12 @@ import { ev, prolonger } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
-import { cleDuTeste, rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
+import { cleDuTeste, contexteDesEtats, rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
-import { combatGeomOf, mouvementDonne } from '../mount';
+import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
   corpsDe,
   expositionDesDecors,
@@ -54,7 +54,7 @@ import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlo
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { perdreLAction } from '../endTurnGuard';
 import { t } from '../../i18n';
-import { type ActiveEffect, type Combatant, type Difficulty } from '../../engine/types';
+import type { ActiveEffect, Combatant, Difficulty, EchecDuTestDAgir } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
@@ -224,14 +224,15 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 }
 
 // ============================================================================================
-// GATE D'ACTION (op `testDAgir`, LDB 71 l.35, VDM 08 l.328, l.344), résolu à l'ouverture du tour du porteur, cadence-aware :
+// GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 08 l.328, l.344 ; TOS 28 l.89), résolu à l'ouverture du tour du
+// porteur, cadence-aware :
 //  - porteur SURFACÉ (`surfaceOf`) → étape de cascade `testDAgir` INFLUENÇABLE, à ses voies au choix ; sur un échec, l'applier
-//    prend ce que dit `echec` sur la battle COURANTE, ou INSÈRE l'étape de CHOIX `choixDAgir` (`echec: 'choix'`) ;
-//  - sinon → jet inline sur la voie la plus sûre ; ce que prend l'échec (l'Action gardée sous `'choix'`, choix
-//    de l'IA, ou de son joueur hors cadence Auto : `surfaceDuChoix`), replié par `ouvrirLeTour` dans le budget du tour.
+//    joue l'`echec` déclaré, ou INSÈRE l'étape de CHOIX `choixDAgir` ;
+//  - sinon → jet inline sur la voie la plus sûre ; un `echec` déclaré s'applique (`subirLEchec`), sinon l'Action est gardée (choix
+//    de l'IA, ou de son joueur hors cadence Auto : `surfaceDuChoix`) ; replié par `ouvrirLeTour` dans le budget du tour.
 // ============================================================================================
 
-export interface ActGateOutcome { loseMovement: boolean; loseAction: boolean; lines: EntreeDuJournal[] }
+export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
 
 /** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.481 ; CRB 028 l.222 */
 const choixDAgir = (actorId: string) => ({
@@ -252,11 +253,17 @@ function perdreAuTour(get: Get, set: SetFn, c: Combatant, what: 'action' | 'move
   return [entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what }, valeur: 1 })];
 }
 
+/** L'échec `echec` d'un Test du tour de `c`. TOS 28 l.89 */
+function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir): Applique {
+  const { catalogue, forgerUnId, gameTime } = get();
+  return applyOps(c, ops, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), now: gameTime, catalogue });
+}
+
 /** Résout les gates d'action du combattant qui DEVIENT actif : UN Test par exigence distincte et par Round (LDB 71 l.35 ;
  *  VDM 08 l.328, l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
  *  l'ouvrirait (LDB 09 l.481 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
-  const out: ActGateOutcome = { loseMovement: false, loseAction: false, lines: [] };
+  const out: ActGateOutcome = { loseMovement: false, lines: [] };
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
@@ -268,7 +275,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   if (auChoix) trancher();
   let rate = false;
   const gates = new Map(effetsAgissants(c).flatMap(({ label, source: src, testDAgir }) =>
-    (testDAgir && !(auChoix && testDAgir.echec === 'choix') ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
+    (testDAgir && !testDAgir.contre && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
   for (const [rang, { label, src, tests, echec }] of [...gates.values()].entries()) {
     const voies = tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty }));
     const jet = { groupe: { membres: [c], impose: c, sansSoutien: true as const }, difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' as const } } };
@@ -278,9 +285,11 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
       // ouvre SA fiche d'objet, jamais une fiche de règle générique. La catégorie vient de la table
       // TOTALE `CATEGORY_BY_SOURCE_KIND` : aucun `if` par nature de source ici.
       pushMono(set, {
-        id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', ...jet, test: voies, meta: { echec },
+        id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', ...jet, test: voies,
         label: t('turn.testDAgir', { label }),
+        // #1117
         stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),
+        ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),
       }, cat);
       continue;
     }
@@ -289,11 +298,11 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const sujet = { teste, difficulte: difficulty, ...(src ? { precision: { entite: src } } : {}) } as const;
     out.lines.push(...rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
-      if (!res.success && echec !== 'choix') out.loseAction = true;
-      if (!res.success && echec === 'tour') out.loseMovement = true;
-      if (!res.success && echec === 'choix') rate = true;
-      return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
-    }, { modifier: combatTestPenalty(c, { characteristic: teste.characteristic, skill: teste.skill?.id }, cat) }));
+      const jete: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, ...(echec ? {} : { contexte: { id: 'testDAgir' } }) };
+      if (res.success) return [jete];
+      if (!echec) { rate = true; return [jete]; }
+      return [jete, ...subirLEchec(get, c, { ops: echec, ...(src ? { source: src } : {}) })];
+    }, { modifier: combatTestPenalty(c, { ...contexteDesEtats(c, teste, undefined, cat), skill: teste.skill?.id }, cat) }));
   }
   if (rate) trancher();
   return out;
@@ -331,7 +340,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet?.spell?.casterId ?? cible.id) ?? cible : undefined;
   return monoStep({
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
-    actor: c, ligne: { test: { ...teste, contexte: 'localiser', autrePartie: cible.id }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
+    actor: c, ligne: { test: { ...teste, contexte: 'localiser', adversaire: cible }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
     ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
     meta: {
@@ -382,12 +391,17 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    // Étape `testDAgir` (porteur surfacé) : un échec prend ce que dit `echec` ; ceux qui laissent le choix l'insèrent une fois, au dernier joué. LDB 71 l.35 ; VDM 08 l.328, l.344
+    // Étape `testDAgir` (porteur surfacé) : un `echec` déclaré s'applique ; au dernier des autres Tests, un échec parmi eux insère l'étape de CHOIX.
     testDAgir: (get, set, step, hero, { steps, index }) => {
       if (!hero || !step.result) return;
-      const { echec } = step.meta ?? {};
-      if (echec !== 'choix') return step.result.success ? {} : { applique: [...perdreAuTour(get, set, hero, 'action'), ...(echec === 'tour' ? perdreAuTour(get, set, hero, 'movement') : [])] };
-      const siens = (st: CascadeStep) => st.kind === 'testDAgir' && st.actorId === hero.id && st.meta?.echec === 'choix';
+      if (step.meta?.echec) {
+        if (step.result.success) return {};
+        const lignes = subirLEchec(get, hero, step.meta.echec);
+        crochetDuTourPerdu(get, set).onTourPerdu(hero);
+        set(touchActors(get()));
+        return { applique: lignes };
+      }
+      const siens = (st: CascadeStep) => st.kind === 'testDAgir' && st.actorId === hero.id && !st.meta?.echec;
       if (steps.slice(index + 1).some(siens) || (step.result.success && !steps.slice(0, index).some((st) => siens(st) && st.result && !st.result.success))) return {};
       const choix = choiceStep(choixDAgir(hero.id));
       return choix ? { insert: [choix] } : {};

@@ -59,7 +59,7 @@ describe('l’odorat d’un Test', () => {
 
 describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', () => {
   const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], quand: { kind: 'interlocuteur', cibleDuSort: true } };
-  const face = (c: Combatant, autrePartie?: string) => testValue(c, { skill: { id: 'charme' }, autrePartie } as never, undefined, cat);
+  const face = (c: Combatant, autre?: string) => testValue(c, { skill: { id: 'charme' }, ...(autre ? { adversaire: hero(autre) } : {}) }, undefined, cat);
 
   it('le bonus vaut contre la cible du Sort, pas contre un tiers ni sans autre partie', () => {
     const [nu, c] = [hero(), poser(hero(), OP, SORT_A, { victime: hero('cible') })];

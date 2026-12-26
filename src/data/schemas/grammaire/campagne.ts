@@ -7,7 +7,7 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, graviteDuTirageSchema, sexeSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
@@ -17,7 +17,6 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
-import type { MiscastSeverity } from '../../../engine/miscast';
 import type { ButDeCampagne } from '../../../engine/journal';
 
 /**
@@ -49,6 +48,12 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'compare', 'has']), (hors) =>
   `Condition : « ${hors.join(' », « ')} » ne se lit pas sur le seul héros qui la remplit : elle serait FAUSSE en silence.`);
 
+/** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
+export const statutSousConditionSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } }),
+  { raison: 'le Statut de carrière que change une condition : seule la carrière porte un Statut par niveau', ticket: 7492 },
+);
+
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
@@ -60,14 +65,11 @@ export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>
     raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
   });
 
-/** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 */
-export const graviteSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux' } satisfies Record<MiscastSeverity, string>);
-
 /** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
  *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni
  *  pour ceux qu'ils prescrivent. LDB 46 l.54-55 ; VDM 02 l.238-240 ; EERC 022 l.48-60 */
 export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  gravite: graviteSchema.optional(),
+  gravite: graviteDuTirageSchema.optional(),
   fois: z.int().positive().optional(),
   relancerDes: z.int().positive().optional(),
   sansRemplacement: z.literal(true).optional(),

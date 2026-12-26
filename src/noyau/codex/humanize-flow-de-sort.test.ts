@@ -28,7 +28,7 @@ describe('le Codex des formes réservées à un Sort', () => {
   });
 
   it('la perte dit qu’elle ne vise que les objets magiques', () => {
-    expect(lu(ops({ op: 'objetPerdu', tirage: 'auHasard', parmi: 'magiques' }))).toContain('un de ses objets magiques');
+    expect(lu(ops({ op: 'objetPerdu', tirage: 'auHasard', magiques: true }))).toContain('un de ses objets magiques');
   });
 });
 

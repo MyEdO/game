@@ -252,7 +252,7 @@ describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', (
     lancerTout('lanceur', 'cible');
     expect(tenu()).toEqual([1, 1, 1]);
     const lignes: Applique = [];
-    crochetsDeBlessure(g, banc.setState).onDissiperLesMalefices(lu('cible'), 'tous', lignes);
+    crochetsDeBlessure(g, banc.setState).onDissiper(lu('cible'), { op: 'dissiper', sorts: 'tous' }, lignes, undefined);
     expect(tenu()).toEqual([0, 0, 0]);
     expect(lignes.some((l) => l.sorte === 'zone' && l.issue === 'dissipee')).toBe(true);
   });

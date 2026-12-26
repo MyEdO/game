@@ -14,7 +14,7 @@ import { porteeEnCases } from '../engine/grid';
 import { objetTenu, revelerLObjet } from '../engine/items';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, MortRevelee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import type { OpsCtx, RevelationAuLanceur } from '../engine/ops';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellData } from '../data';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../engine/types';
@@ -40,8 +40,7 @@ import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { caseDuRegard } from './visionState';
 import { nomDuLieu } from './worldMap';
 
-type Revelation = Extract<GameOp, { op: 'reveler' }>;
-type ChampDUnePersonne = NonNullable<Revelation['champs']>[number];
+type ChampDUnePersonne = NonNullable<RevelationAuLanceur['champs']>[number];
 type EtatLu = Jeu & { readonly catalogue: Catalogue };
 
 /** Un être que révèle l'op `reveler` : son id, son nom tel que le groupe le connaît, sa case. */
@@ -78,7 +77,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
 }
 
 /** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
-function mortDe(s: EtatLu, c: Combatant, champs: Revelation['champs'] = []): MortRevelee {
+function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
   return {
@@ -132,7 +131,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
 }
 
 /** Le cap, sur le plan de la scène, du Nord ou de `cible` vue de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 */
-function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, vers: Revelation['vers']): FaitRevele {
+function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, vers: RevelationAuLanceur['vers']): FaitRevele {
   if (vers !== 'cible') return { quoi: 'direction', cap: rotateDir8('N', Math.round((s.scene?.northDeg ?? 0) / 45)) };
   const [de, a] = [lanceur, cible].map((c) => (s.party.some((h) => h.id === c.id) ? caseDuRegard(s, c) : c.pos));
   const nom = nomEnVue(s, cible.id) ?? nomDe(cible);

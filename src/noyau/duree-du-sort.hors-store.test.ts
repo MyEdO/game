@@ -22,7 +22,7 @@ function auCamp() {
 }
 /** Joue les étapes, le dé de la durée à `duree`, la résistance de la cible ratée ; rend leurs genres. */
 const jouer = (banc: Banc, duree: number, max = 20) =>
-  draineEtapes(banc.getState, max, (e) => (e.kind === 'dureeDuSort' ? duree : e.kind === 'testDeclenche' ? 100 : undefined)).map((e) => e.kind);
+  draineEtapes(banc.getState, max, (e) => (e.kind === 'deDuSort' ? duree : e.kind === 'testDeclenche' ? 100 : undefined)).map((e) => e.kind);
 const heros = (banc: Banc, id: string) => banc.getState().party.find((c) => c.id === id)!;
 const echeances = (c: Combatant) => (c.activeEffects ?? []).map((e) => e.duration);
 
@@ -39,7 +39,7 @@ describe('le dé de la durée d’un Sort', () => {
     banc.getState().incanterLeSort(w.id, SORT, s.id);
     reussirLIncantation(banc, true);
     expect(echeances(heros(banc, s.id)), 'rien avant le dé').toEqual([]);
-    expect(jouer(banc, 7, 1)).toEqual(['dureeDuSort']);
+    expect(jouer(banc, 7, 1)).toEqual(['deDuSort']);
     expect(echeances(heros(banc, s.id)), 'l’hôte reprend, son jet figé').toEqual([]);
     banc.getState().jetValider('incantation');
     expect(jouer(banc, 7)).toEqual(['testDeclenche']);
@@ -51,14 +51,14 @@ describe('le dé de la durée d’un Sort', () => {
     const { banc, w, s } = auCamp();
     banc.getState().incanterLeSort(w.id, SORT, s.id);
     reussirLIncantation(banc, false);
-    expect(jouer(banc, 7)).not.toContain('dureeDuSort');
+    expect(jouer(banc, 7)).not.toContain('deDuSort');
     expect(echeances(heros(banc, s.id))).toEqual([]);
   });
 
   it('lancer garanti d’un Effet d’auteur : le dé tombe, puis le Sort se joue', () => {
     const { banc, w, s, maintenant } = auCamp();
     jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: w.id, sort: { id: SORT }, targetId: s.id, mode: 'forcerLaReussite' } } as unknown as Flow));
-    expect(jouer(banc, 3)).toEqual(['dureeDuSort', 'testDeclenche']);
+    expect(jouer(banc, 3)).toEqual(['deDuSort', 'testDeclenche']);
     expect(echeances(heros(banc, s.id))[0]).toEqual({ scale: 'clock', until: maintenant + w.characteristics['force-mentale'] * 3 });
   });
 });

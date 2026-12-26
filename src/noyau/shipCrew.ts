@@ -4,7 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielAlentour, tempsSubiPar } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -228,13 +228,14 @@ const ventsDesEffets = (hull: Combatant, cat: Catalogue) => navalPassiveOps(hull
 /** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 13 l.262-270 */
 const CAP_AU_VENT: Partial<Record<Dir8, WindDirection>> = { N: 'nord', S: 'sud', E: 'est', O: 'ouest' };
 
-/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du jour de mer, à son cap de la rencontre ou du trajet, un cap
+/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du jour de mer autour d'elle (`cielAlentour`), à son cap de la rencontre ou du trajet, un cap
  *  oblique le prenant de côté (valeur maison) ; sans jour de mer, celui que ses effets actifs lui donnent, `undefined`
- *  sans eux. MDG 13 l.262-286. PUR. */
+ *  sans eux. MDG 13 l.262-286 ; HEPG 46 l.135. PUR. */
 export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell | undefined {
   const { travelPlan, catalogue: cat } = s;
-  const { weather, windFrom, heading } = travelPlan?.sea ?? {};
-  if (!weather || !windFrom || !heading) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
+  const { weather: duJour, windFrom, heading } = travelPlan?.sea ?? {};
+  if (!duJour || !windFrom || !heading) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
+  const weather = { ...duJour, vent: cielAlentour(s, ship, 'vent', duJour.vent) };
   if (!inBattleId(s.battle ?? null, ship.id)) return effetDuVentDuJour(ship, { heading, weather, windFrom }, cat);
   const cap = capEnCombat(s, ship.id);
   const auVent = cap ? CAP_AU_VENT[cap] : heading;
@@ -262,7 +263,7 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export const navigationDuNavire = (get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
+export const navigationDuNavire = (get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
 
 /**
  * Assignation de l'équipage APTE d'un navire aux rôles qui contribuent à `testTypeId` (MDG 14). Chaque marin tient

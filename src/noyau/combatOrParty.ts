@@ -23,6 +23,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
+import { cielAlentour } from './meteoDuLieu';
 import type { PendingCast } from './pendings';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
@@ -66,14 +67,15 @@ export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat, hors d'un vol,
  * en cours — même détection que la persistance de coque en fin de combat, `combatFlow.ts`
  * `finishBattle`). `wind` = la météo du jour du voyage maritime (`travelPlan.sea.weather.vent`,
- * seule source de vent connue de l'état) ; `undefined` hors voyage maritime actif (silence RAW —
+ * seule source de vent connue de l'état), telle qu'elle souffle où se tient `lanceur` (`cielAlentour`) ; `undefined` hors voyage maritime actif (silence RAW —
  * `domainSeaIncantationDR` neutralise déjà un vent inconnu).
  */
-export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | undefined } {
+export function seaMagicContext(state: Jeu, lanceur?: Combatant): { atSea: boolean; wind: string | undefined } {
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || (boarding && !state.travelPlan?.air);
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
+  const vent = atSea ? state.travelPlan?.sea?.weather?.vent : undefined;
+  return { atSea, wind: lanceur ? cielAlentour(state, lanceur, 'vent', vent) : vent };
 }
 
 /** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */

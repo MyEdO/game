@@ -45,6 +45,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 import { TIME_COST } from '../../engine/timeCost';
+import { idDEtiquetteDeSort } from '../../lib/entityId';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`), une brume
@@ -76,6 +77,8 @@ export interface BattleZone {
   blocksLoS?: boolean;
   /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.261 ; DPG 34 l.183 */
   vapeur?: boolean;
+  /** Le temps qu'elle change à la ronde (`cielAlentour`, `noyau/meteoDuLieu.ts`). HEPG 46 l.135 */
+  cielAlentour?: Extract<GameOp, { op: 'zone' }>['cielAlentour'];
   /** `onCross` : Flow joué sur qui passe dans la zone, ou n'en franchit le bord que dans le sens `franchit` ; `perRound` : Flow
    *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.278 */
   onCross?: Flow;
@@ -134,6 +137,8 @@ export interface BattleZone {
   impact?: ImpactEnAttente;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
+  /** La porte que la zone ouvre : on y entre pour ressortir au `centre` de la zone `sortie`. `dedans` : qui s'y tient sans y être entré. TOS 28 l.31 */
+  porte?: { centre: Pt; sortie: string; dedans: readonly string[] };
 }
 
 /** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
@@ -142,6 +147,8 @@ export interface Teleportation {
   op: Extract<GameOp, { op: 'teleport' }>;
   label: string;
   source?: EffectSource;
+  /** La case dont se comptent les arrivées, quand ce n'est pas celle du téléporté (`depuisLeLanceur`). TT 11 l.418 */
+  origine?: Pt;
 }
 
 /** Un Sort à impact différé, en donnée : le point visé, la forme de sa Zone et son lancer figé. LDB 48 l.147 ; CRB 071 l.237-239 */
@@ -706,6 +713,9 @@ export function priseDeLaTraversee(
 
 /** La traversée de `z` ouvre-t-elle un Test ? Elle se joue alors après celles qui n'en ouvrent pas. LDB 48 l.749 */
 export const traverseeATest = (z: BattleZone): boolean => !!z.onCross && flowHasTest(z.onCross);
+/** L'étiquette du Sort lancé qui a posé la zone `z` ; `undefined` pour toute autre. VDM 08 l.374 ; VDM 09 l.303 */
+export const etiquetteDeLaZone = ({ source }: Pick<BattleZone, 'source'>): string | undefined =>
+  (source?.kind === 'sort' && source.lancer ? idDEtiquetteDeSort(source.lancer.parId, source.id) : undefined);
 
 /** Le milieu de la zone `z`, à son altitude : sa case la plus proche du centre de ses cases, ou l'ancre de sa forme ; `undefined` sans case. */
 export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseDeZone['centre'] | undefined {
@@ -718,7 +728,7 @@ export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseD
 
 /** Franchissement de Round : ce que la zone `z` fait à son lanceur (`duLanceur`), à chaque combattant qui s'y trouve
  *  (`perRound`) et à chacun de ceux qui en voient le milieu (`quiLaVoit`, `voit`). PUR.
- *  LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 */
+ *  LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.303 */
 export function prisesDuRound(
   z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
   voit: (c: Combatant, p: PoseDeZone['centre']) => boolean = () => false,
@@ -738,6 +748,20 @@ export function prisesDuRound(
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat))) : []),
     ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => !isStructure(c) && voit(c, milieu))) : []),
   ];
+}
+
+/** La zone posée en `centre`, et sa jumelle devant `lanceur` du côté du centre, chacune la porte de l'autre pour qui n'y est pas déjà. TOS 28 l.31-33 */
+export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf: () => string, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): [BattleZone, BattleZone] {
+  const rayon = Math.max(...zone.tiles.map((t) => (t.forme?.kind === 'disque' ? t.forme.rayon : chebyshev(t, centre))));
+  const ecart = Math.hypot(centre.x - lanceur.x, centre.y - lanceur.y), part = ecart ? Math.min(1, (rayon + 1) / ecart) : 0;
+  const pas = (de: number, vers: number): number => (estContinue(echelleDe(scene)) ? de + (vers - de) * part : Math.round(de + (vers - de) * part));
+  const pres = { ...lanceur, x: pas(lanceur.x, centre.x), y: pas(lanceur.y, centre.y) };
+  const [dx, dy] = [pres.x - centre.x, pres.y - centre.y];
+  const [loin, proche] = [idNeuf(), idNeuf()];
+  const tuiles = clampZoneTiles(zone.tiles.map((t) => ({ ...ancreDePart({ ...t, x: t.x + dx, y: t.y + dy }, lanceur.z), ...(t.forme ? { forme: t.forme } : {}) })), scene?.dimensions);
+  const porte = (z: BattleZone, id: string, la: Pt, sortie: string): BattleZone =>
+    ({ ...z, id, porte: { centre: { ...la }, sortie, dedans: combatants.filter((c) => zoneCovers(z, c, scene, cat)).map((c) => c.id) } });
+  return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
 }
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */

@@ -81,7 +81,7 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   });
 });
 
-describe('régime vivant — le marqueur posé au seam déplace l’entrée partout', () => {
+describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 

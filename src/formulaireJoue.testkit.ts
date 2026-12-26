@@ -334,6 +334,11 @@ function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, 
 const forme = (v: unknown, discriminants: ReadonlySet<string>): string =>
   Array.isArray(v) ? '[]' : estObjet(v) ? Object.keys(v).sort().map((k) => (discriminants.has(k) ? `${k}=${JSON.stringify(v[k])}` : k)).join(',') : typeof v;
 
+/** Les chemins (`a/b`) des clés que l'objet `a` porte, à une profondeur quelconque, et que `b` n'a pas : ce qu'une variante
+ *  courante plus riche que la neuve n'offre pas d'ajouter. */
+const clesDePlus = (a: unknown, b: unknown): string[] =>
+  !estObjet(a) || !estObjet(b) ? [] : Object.keys(a).flatMap((cle) => (cle in b ? clesDePlus(a[cle], b[cle]).map((c) => `${cle}/${c}`) : [cle]));
+
 /** L'empreinte d'une écriture de la valeur `valeur` portée par la saisie `saisie` au champ `champ` : sa forme, sous les
  *  `discriminants` des variantes déjà choisies dans la partie (`forme`). */
 const empreinteAuChamp = (champ: string, saisie: string, valeur: unknown, discriminants: ReadonlySet<string>): string =>
@@ -691,9 +696,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       const charge = chargeDe(v);
       return clesFigees(charge ? [charge] : noeudsAuChoix, v);
     };
+    /** Deux variantes de mêmes clés se distinguent à celles où l'une porte un objet et l'autre un scalaire. */
     const formeDe = (v: unknown): string => {
       const charge = chargeDe(v);
-      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)]))]);
+      const objets = !charge && estObjet(v) ? Object.keys(v).filter((cle) => estObjet(v[cle])).sort() : [];
+      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)])), ...objets]);
     };
     /** Le choix de la variante `w` joué depuis `x`, ses clés figées (`clesFigees`) écrites avec lui. */
     const ecrireLaVariante = (x: S, w: Choix['valeurs'][number]): S => {
@@ -724,6 +731,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           const tronquee = { oui: false, ...(charge === undefined ? {} : { avant: chemin.length }) };
           jouerLInspecteur(choisie, out, [branche], new Set([id]), tronquee);
           if (!tronquee.oui) explorees.add(variante);
+          const ailleurs = bouton.presse && charge === undefined ? offres.find((o) => o.bouton !== bouton) : undefined;
+          if (ailleurs) {
+            const quitte = ecrireLaVariante(s, ailleurs.bouton);
+            const vierge = choix(quitte, id).valeurs[valeurs.indexOf(bouton)];
+            const ajouts = vierge ? clesDePlus(valeur, valeurDe(vierge)).map((c) => branche + c) : [];
+            if (ajouts.length) jouerLInspecteur(ecrireLaVariante(quitte, vierge), out, ajouts, new Set([id]));
+          }
         }
       }
       // Les clés que le choix ne change pas depuis la quittée se changent depuis l'autre variante qui en change le plus.

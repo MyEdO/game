@@ -59,7 +59,7 @@ const VEILLE = fixture('veille', suite({ kind: 'si', condition: { kind: 'all', o
 const OSSUAIRE = fixture('ossuaire', suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })), { domainId: { id: 'necromancie' }, target: { kind: 'count', n: 1, morts: true } });
 const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
 const MUR = fixture('mur', mur(), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
-const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, metersFormula: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
+const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, formule: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
 poserLesSorts(ERUPTION, EMBUSCADE, SAUT, DEPART, DEPART_ET_ARRIVEE, APPEL, APPEL_DEBOUT, COCON, CLARTE, SOBRE, TREPAS, REQUIEM, VEILLE, OSSUAIRE, MUR, MUR_AU_PRIX_DIT);
 
 const COEURS: readonly Coeur[] = ['4e', '5e'];

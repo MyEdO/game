@@ -17,9 +17,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { domainWindDR } from '../engine/domainAttributes';
 import { domaineDuLancement, domainesDuLancement, eligibleTalent, focalisationDuDomaine, spellCost } from '../engine/grimoire';
 import { castOvercastSurplus, castBlockedBy, prendUnComposant, soutenuPartners, type CastResult } from '../engine/magic';
-import { opsRetenues } from '../engine/flowCore';
 import { rollMiscast } from '../engine/miscast';
-import { applyOps, incomingTestLines, type GameOp } from '../engine/ops';
+import { incomingTestLines } from '../engine/ops';
 import { franchiseDuSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { drFixe } from '../engine/tests.testkit';
 import { sujetEmploye } from '../engine/skills';
@@ -105,9 +104,8 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
   it('le moteur borne ses dépenses à la franchise', () => {
     const lanceur = (groups: string[]) => hallor({ groups, species: undefined, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 20, intelligence: 40 } });
     const cibles = [1, 2, 3, 4].map((x) => combattantDeTest({ id: `h${x}`, label: `H${x}`, kind: 'heros', pos: { x, y: 0 }, armour: { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 } }));
-    const { surincantation: _s, ...sansOption } = sort(DEFORGEAGE);
     const res: CastResult = { cast: true, sl: drFixe(17), niRequired: 9, roll: 1, target: 95, isCritical: false, isFumble: false };
-    const cible = (groups: string[]) => aiOvercastPlan(null, lanceur(groups), { targetId: 'h1' }, sansOption, res, cibles, undefined, undefined, cat()).overcast?.targets;
+    const cible = (groups: string[]) => aiOvercastPlan(null, lanceur(groups), { targetId: 'h1' }, { ...sort(DEFORGEAGE), surincantation: undefined }, res, cibles, undefined, undefined, cat()).overcast?.targets;
     expect([cible(['hommes-lezards']), cible(['elfe'])]).toEqual([3, 1]);
   });
 });
@@ -221,7 +219,7 @@ describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () 
     banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(0), isCritical: false, isFumble: false } } });
     g().jetValider('incantation');
     const vues = draineEtapes(g, 20, (s) => (s.kind === 'testDeclenche' ? de : undefined), () => choix);
-    return { vues, cible: () => g().party.find((c) => c.id === 'cible')! };
+    return { vues, cible: () => g().party.find((c) => c.id === 'cible')!, lanceur: w };
   }
   const EFFRAYE: SurchargeDeCombattant = { psychState: [{ type: 'frenesie', active: true }] as never };
 
@@ -238,12 +236,17 @@ describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () 
     expect(lancer('purifier-le-corps', POISON, 99, 'poison').cible().conditions.map((c) => c.id)).toEqual(['empoisonne']);
   });
 
-  it('Masquer l’esprit et Parler aux animaux posent leur passif (HEPG 37 l.71, l.101)', () => {
-    const passif = (id: string, op: GameOp['op']) => [...opsRetenues(sort(id).effects, (o) => o.op === op)] as unknown as GameOp[];
-    const c = hallor({ characteristics: { 'force-mentale': 30, sociabilite: 40 }, skills: [{ id: 'charme', characteristic: 'sociabilite', advances: 20 }] });
-    applyOps(c, [...passif('masquer-l-esprit', 'incomingTestMod'), ...passif('parler-aux-animaux', 'competenceALaPlace')], { defaultDurationRounds: 5 } as never);
-    expect(incomingTestLines(c, { skill: { id: 'intuition' } }, undefined, cat()).surLaCible.map((l) => l.value)).toEqual([-30]);
-    expect(sujetEmploye(c, { skill: { id: 'emprise-sur-les-animaux' } }, cat())).toEqual({ skill: { id: 'charme' } });
+  it('Masquer l’esprit : −30 à l’Intuition, et aux seuls Sorts qui lisent les pensées (HEPG 37 l.71)', () => {
+    const cible = lancer('masquer-l-esprit', {}, 1).cible();
+    expect(incomingTestLines(cible, { skill: { id: 'intuition' } }, undefined, cat()).surLaCible.map((l) => l.value)).toEqual([-30]);
+    expect(cible.activeEffects?.flatMap((e) => (e.castWard ? [[e.castWard.mod, !!e.castWard.sorts?.length]] : []))).toEqual([[-30, true]]);
+  });
+
+  it('Parler aux animaux : le Charme dresse la seule cible, pour le seul lanceur (HEPG 37 l.101)', () => {
+    const { cible, lanceur } = lancer('parler-aux-animaux', {}, 1);
+    const dresser = (c: Combatant, adversaire?: Combatant) => sujetEmploye(c, { skill: { id: 'emprise-sur-les-animaux' }, adversaire }, cat()).skill?.id;
+    const charmeur = (c: Combatant) => ({ ...c, skills: [...c.skills, { id: 'charme', characteristic: 'sociabilite', advances: 60 }] }) as Combatant;
+    expect([dresser(charmeur(lanceur()), cible()), dresser(charmeur(lanceur())), dresser(charmeur(cible()), cible())]).toEqual(['charme', 'emprise-sur-les-animaux', 'emprise-sur-les-animaux']);
   });
 
   it('la marque d’un effet durable garde la couleur du Domaine où le Sort fut lancé (HEPG 35 l.29)', () => {

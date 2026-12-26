@@ -1,4 +1,4 @@
-import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '../grammaire/meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante, type MetaDesChamps } from '../grammaire/meta';
 /**
  * Schémas zod des formes d'une SCÈNE (`src/noyau/monde/scene.ts`) — racine de documents `src/scenes`.
  *
@@ -63,7 +63,6 @@ import {
   porteeDeCotisationSchema,
   prixSchema,
   testDeSceneSansVoiesSchema,
-  variante,
 } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,

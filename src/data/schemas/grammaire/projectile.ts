@@ -52,13 +52,16 @@ export const impactDiffereSchema = structureDuDomaine(nommerChamps(z.strictObjec
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'l’impact différé d’un Projectile magique, que seul le def des Sorts compose', ticket: 7377 });
 
-/** Ce que subissent les autres cibles de la Zone d'un Sort. LDB 48 l.252 ; CRB 071 l.207 */
+/** Ce que subissent les autres cibles de la Zone d'un Sort, ou de la Zone de `metres` au même centre.
+ *  LDB 48 l.252 ; CRB 071 l.207 ; HEPG 45 l.135 */
 export const voisinsDuProjectileSchema = structureDuDomaine(nommerChamps(z.strictObject({
   damage: z.number().int().optional(),
   bypass: armourBypassSchema.optional(),
   parmi: conditionSurLaVue('Autres cibles touchées', SUJETS_DU_REGARD).optional(),
   effects: flowSchema.optional(),
+  metres: formuleSansTirageSchema.optional(),
 }), {
+  metres: { label: 'Zone des autres cibles, en mètres', hint: 'Mesurée comme celle du Sort ; absente, la Zone du Sort' },
   damage: { label: 'Dégâts', hint: 'Ceux d’un Projectile magique ; absents, les seuls Effets' },
   bypass: { label: 'PA ignorés' },
   parmi: { label: 'Autres cibles touchées', hint: 'Celles que le Sort touche ; absentes, toutes' },

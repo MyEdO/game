@@ -8,6 +8,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
+import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
 import { spellAffinity } from '../targetingModes';
 import { emptyScene } from './scene';
 import { doctrines } from '../../data';
@@ -133,6 +134,22 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
   });
   it('bienfait et malus visés ensemble → tout', () => {
     expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
+  });
+});
+
+describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 08 l.374 ; EDOC 13 l.325)', () => {
+  const peur = surLaCible([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1 }]);
+  const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;
+  const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemi', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'heros', { x: 1, y: 0 })] },
+    { landProb: 1, refEnemy: null, horizon: 1, catalogue: CAT });
+  it.each([
+    ['elle prend quiconque la voit : comme la même Peur à la cible', {}, 'ennemi', true],
+    ['elle trie qui elle prend : rien', { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
+  ] as const)('%s', (_nom, plus, cote, offensif) => {
+    const s = sort('vue', { effects: zone(plus) });
+    expect([spellAffinity(s, CAT), spellIsOffensive(s, CAT)]).toEqual([cote, offensif]);
+    expect(valeur(peur), 'prémisse : la Peur à la cible vaut').toBeGreaterThan(0);
+    expect(valeur(zone(plus))).toBe(offensif ? valeur(peur) : 0);
   });
 });
 

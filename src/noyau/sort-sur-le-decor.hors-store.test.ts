@@ -22,7 +22,7 @@ import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
-const STRUCTURE = { kind: 'structure', who: 'target' };
+const STRUCTURE = { kind: 'ouvrage', who: 'target', sortes: ['structure'] };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 /** Une structure sans l'Atout Impénétrable s'effondre ; avec lui, à +6 DR seulement. */
 const CEDE = { kind: 'any', of: [{ kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'impenetrable-structure' } } }, { kind: 'slThreshold', op: '>=', value: 6, de: 'incantation' }] };
@@ -78,8 +78,8 @@ describe('la Cible « décor »', () => {
     lancer(b, MUR, ABATTRE, 6);
     expect(abattues(b)).toEqual([MUR]);
   });
-  it('la Condition `structure` se lit et se dit', () => {
+  it('la Condition `ouvrage` se lit et se dit', () => {
     expect(jugerSousCatalogue(cat, () => effetsDeSortSchema.safeParse({ kind: 'si', condition: STRUCTURE, alors: ops({ op: 'reduceToZero' }) }).success)).toBe(true);
-    expect(humanizeCondition(STRUCTURE as never, [], false, cat)).toContain('structure');
+    expect(humanizeCondition(STRUCTURE as never, [], false, cat)).toContain('est un ouvrage');
   });
 });

@@ -214,7 +214,7 @@ describe('le DR d’un objet au seul contexte de dissipation', () => {
   it('+2 DR à la dissipation, rien à l’incantation', () => {
     const langue = { id: 'langue', spec: 'magick' };
     applyOps(H, [{ op: 'skillDRBonus', skill: langue, bonus: 2, contexte: 'dissipation' } as unknown as GameOp], ctx({ catalogue: CAT }));
-    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(H, kind, 'porteur', { spell: SORTS[0], env: magieDuLieu(banc.getState()) }, CAT));
+    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(H, kind, 'porteur', { spell: SORTS[0], env: magieDuLieu(banc.getState(), H) }, CAT));
     expect([dr('dissipation'), dr('incantation')]).toEqual([2, 0]);
   });
 });

@@ -39,6 +39,7 @@ const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
 const interdire = (gating: Gating): GameOp => ({ op: 'restriction', gating });
 const CALME = { skill: { id: 'calme' }, difficulty: 'intermediaire' } as const;
 const FM = { characteristic: 'force-mentale', difficulty: 'intermediaire' } as const;
+const SANS_ACTION: GameOp[] = [{ op: 'loseTurn', what: 'action' }];
 const SORTS = [
   sort('paix', 5, interdire({ interdit: ['all'] })),
   sort('paix-breve', 1, interdire({ interdit: ['all'] })),
@@ -50,10 +51,10 @@ const SORTS = [
   sort('irresolu', 5, interdire({ determination: 'interdite' })),
   sort('au-sol', 5, interdire({ vol: 'interdit' })),
   sort('sans-talent', 5, { op: 'suppressTalents', talents: 'tous' }),
-  sort('trouble', 5, { op: 'testDAgir', tests: [CALME], echec: 'action' }),
-  sort('hebetude', 5, { op: 'testDAgir', tests: [CALME], echec: 'tour' }),
-  sort('racine', 5, { op: 'testDAgir', tests: [CALME], echec: 'choix' }),
-  sort('deux-voies', 5, { op: 'testDAgir', tests: [CALME, FM], echec: 'action' }),
+  sort('trouble', 5, { op: 'testDAgir', tests: [CALME], echec: SANS_ACTION }),
+  sort('hebetude', 5, { op: 'testDAgir', tests: [CALME], echec: [{ op: 'loseTurn' }] }),
+  sort('racine', 5, { op: 'testDAgir', tests: [CALME] }),
+  sort('deux-voies', 5, { op: 'testDAgir', tests: [CALME, FM], echec: SANS_ACTION }),
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 
@@ -250,7 +251,7 @@ describe('le Test qui garde le tour', () => {
     lancer('deux-voies', 'h1');
     ouvrirLeTourSuivant(banc, e2, 'h1');
     const [etape] = s().pendingCascade!.participants;
-    expect([etape.kind, etape.meta]).toEqual(['testDAgir', expect.objectContaining({ echec: 'action' })]);
+    expect([etape.kind, etape.meta]).toEqual(['testDAgir', expect.objectContaining({ echec: { ops: SANS_ACTION, source: expect.anything() } })]);
     expect(JSON.stringify(etape)).toContain('calme');
     expect(JSON.stringify(etape)).toContain('force-mentale');
   });

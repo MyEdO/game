@@ -2,6 +2,9 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { reachTiles } from '../../engine/engagement';
+import { distanceEntre } from '../../engine/grid';
+import { echelleDe } from '../../geometry/grid';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { ELAN_NUL } from '../../engine/elan';
 import {
@@ -159,6 +162,11 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
   c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
+  // HEPG 40 l.15
+  if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
+    const echelle = echelleDe(scene);
+    c.activeEffects = c.activeEffects.filter((e) => !e.aPorteeDeBras || (e.aPorteeDeBras.z ?? 0) === z && distanceEntre(echelle, e.aPorteeDeBras, pose) <= reachTiles(null, echelle));
+  }
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.150) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
@@ -983,6 +991,10 @@ export function spawnEnemy(
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
+
+/** La fiche du vivant que désigne `ref`, sans case ni dé, par la couture de spawn (`spawnEnemy`). */
+export const ficheDuVivant = (ref: LivingRef, id: string, cat: Catalogue): Combatant =>
+  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, undefined, sourceSansDe, undefined, cat);
 
 /** L'individu `id` né de `porteur` aux dés de `des`, et les Traits qu'il tire de ses poses `ajoutes`. */
 export function naitreAuxTraits(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, id: string, des: SourceDeDes, options: Parameters<typeof spawnEnemy>[4], cat: Catalogue): { c: Combatant; traits: TraitInstance[] } {

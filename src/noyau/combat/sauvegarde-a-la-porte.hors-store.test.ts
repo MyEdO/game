@@ -305,7 +305,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     const pretre = mk('heros', 'pretre', { pos: { x: 4, y: 5 } });
     const cible = mk('heros', 'couvert', {
       pos: { x: 6, y: 5 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects']),
     });
     const archer = mk('ennemi', 'archer', { pos: { x: 20, y: 5 } });
     setBattle([gardien, pretre, cible, archer]);

@@ -5613,7 +5613,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "squigs"
     ],
     "milieux": [
       "souterrain"
@@ -6697,7 +6698,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -6926,7 +6928,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "hobgobelins"
     ],
     "milieux": [
       "prairie",
@@ -13145,7 +13148,10 @@
         "page": 14,
         "note": "ZI 01 l.162"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-des-forets"
+    ]
   },
   {
     "id": "chamane-gobelin-des-forets",
@@ -14305,7 +14311,10 @@
         "page": 28,
         "note": "ZI 02 l.147"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-de-la-nuit"
+    ]
   },
   {
     "id": "dragon-de-la-foret",
@@ -76756,7 +76765,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -76897,7 +76907,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -77650,7 +77661,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 40
       },
       {
@@ -77709,7 +77720,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       }
     ],
     "trappings": [
@@ -77854,7 +77866,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 60
       },
       {
@@ -77930,7 +77942,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -78101,7 +78114,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 90
       },
       {
@@ -78175,7 +78188,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -78210,7 +78224,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -78269,7 +78284,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -78454,7 +78470,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -79800,7 +79817,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 65
       },
       {
@@ -79863,7 +79880,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       }
     ],
     "trappings": [
@@ -80025,7 +80043,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 85
       },
       {
@@ -80075,7 +80093,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -80249,7 +80268,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 115
       },
       {
@@ -80316,7 +80335,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -80356,7 +80376,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -110520,6 +110541,9 @@
     "genre": {
       "id": "grand-loup"
     },
+    "grantGroups": [
+      "loups-geants"
+    ],
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -111893,7 +111917,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "provenanceDesMilieux": {
       "maison": "Musiciens attachés à la suite de leur chamane : jamais rencontrés au hasard."
@@ -125848,7 +125873,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 65
+      "page": 65,
+      "note": "VDM 04 l.483"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -125904,7 +125930,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 89
+      "page": 89,
+      "note": "VDM 06 l.484"
     },
     "appearance": {
       "species": "homme-arbre"
@@ -125963,7 +125990,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 101
+      "page": 101,
+      "note": "VDM 07 l.453"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126023,7 +126051,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 112
+      "page": 112,
+      "note": "VDM 08 l.447"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126339,6 +126368,94 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau de haute mer (MDG 10 l.250)."
+    }
+  },
+  {
+    "id": "araignee-crane-pourpre",
+    "type": "creatures",
+    "label": "Araignée crâne-pourpre",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 5,
+      "force-mentale": 5,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "minuscule"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "morsure-du-crane-pourpre"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "arme",
+        "value": 2,
+        "arg": "Crocs",
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.282-294"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purple-skullback-spider",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "2dbe337c95c2ad93"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "araignee-geante"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur",
+      "araignees"
+    ],
+    "sansRecolte": "Araignée minuscule, sans pièce à vendre.",
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle vit auprès des Gobelins des Forêts (TT 11 l.292), en forêt."
     }
   }
 ]

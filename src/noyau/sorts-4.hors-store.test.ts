@@ -182,7 +182,7 @@ describe('la Magie mineure', () => {
 describe('la Magie des Arcanes', () => {
   it('Bouclier magique donne son DR à la seule dissipation, le temps du Sort', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12)]);
-    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(lu(b, 'mage'), kind, 'porteur', { spell: effectiveSpellOf({ spellId: 'carreau' } as never, undefined, cat(b)), env: magieDuLieu(b.getState()) } as never, cat(b)));
+    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(lu(b, 'mage'), kind, 'porteur', { spell: effectiveSpellOf({ spellId: 'carreau' } as never, undefined, cat(b)), env: magieDuLieu(b.getState(), lu(b, 'mage')) } as never, cat(b)));
     lancer(b, 'bouclier-magique');
     expect([dr('dissipation'), dr('incantation')]).toEqual([4, 0]);
     for (let i = 0; i < 4; i++) finDuRound(b);

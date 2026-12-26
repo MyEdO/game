@@ -1,4 +1,4 @@
-/** `oublierLeSort` à `tire` : l'un des Sorts de la cible, tiré à la porte, lui manque jusqu'au terme, grimoire compris.
+/** `oublierLeSort` à `auHasard` : l'un des Sorts de la cible, tiré à la porte, lui manque jusqu'au terme, grimoire compris.
  *  EDOC 13 l.507 */
 import { describe, expect, it } from 'vitest';
 import { removeActiveEffects } from './conditions';
@@ -11,13 +11,14 @@ import { demandesDeDes } from './faitsDOp';
 import { opsAuxFaces } from './opsAuxDes.testkit';
 import { sortsAOublier, sortsConnus, sortsDisponibles } from './sortsDuPnj';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();
 const CTX = { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 1000 };
 const JOUR = 24 * 60;
-const OP: GameOp = { op: 'oublierLeSort', tire: true, durationDays: 3 } as GameOp;
+const OP: GameOp = { op: 'oublierLeSort', auHasard: true, durationDays: 3 } as GameOp;
 const PRIERE = cat['spells.json'].find((s) => castInfoIsPrayer(s))!.id;
 const sorcier = (plus: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 's', kind: 'ennemi', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], ...plus } as never);
 const LISIBLES = cat['spells.json'].filter((s) => s.family === 'arcane' && s.cn != null && !s.ritual && casterTalents(sorcier(), cat).some((ct) => talentOuvre(ct, s, cat))).slice(0, 3).map((s) => s.id);
@@ -46,13 +47,13 @@ describe('un Sort tiré au sort, oublié un temps', () => {
     expect([sortsDisponibles(c, cat), lisible()]).toEqual([[LISIBLES[0]], true]);
   });
   it('sans Sort, l’op le dit ; un tirage déjà fait ne se retire pas deux fois', () => {
-    expect([opSansObjet(sorcier({ spells: [PRIERE] }), OP, CTX as never), opSansObjet(sorcier({ spells: LISIBLES }), OP, CTX as never)]).toEqual([{ op: 'oublierLeSort', tire: true }, null]);
+    expect([opSansObjet(sorcier({ spells: [PRIERE] }), OP, CTX as never), opSansObjet(sorcier({ spells: LISIBLES }), OP, CTX as never)]).toEqual([{ op: 'oublierLeSort', auHasard: true }, null]);
     const c = sorcier({ spells: LISIBLES });
     opsAuxFaces(c, [OP], CTX, () => 1);
     expect(sortsAOublier(c, cat)).toEqual(LISIBLES.slice(1));
   });
-  it('le tirage porte sa durée, le Sort du contrecoup non', () => {
-    const lus = [OP, { op: 'oublierLeSort' }, { op: 'oublierLeSort', tire: true }, { op: 'oublierLeSort', durationDays: 1 }].map((o) => gameOpSchema.safeParse(o).success);
-    expect(lus).toEqual([true, true, false, false]);
+  it('le tirage ne nomme pas de Sort', () => {
+    const lus = [OP, { op: 'oublierLeSort' }, { op: 'oublierLeSort', auHasard: true, sort: { id: LISIBLES[0] } }].map((o) => jugerSousCatalogue(cat, () => gameOpSchema.safeParse(o).success));
+    expect(lus).toEqual([true, true, false]);
   });
 });

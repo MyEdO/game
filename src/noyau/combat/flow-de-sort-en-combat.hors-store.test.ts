@@ -241,10 +241,10 @@ describe('ce que le schéma d’un Sort refuse', () => {
     ['aucun passage', repeter(0, etat('sonne'))],
     ['un but sous 1', oppose({ drCible: 0 })],
     ['un coût payé par la cible', { ...CHOIX, options: [{ ...CHOIX.options[0], cout: { en: 'fortune', points: 1 } }, CHOIX.options[1]] }],
-    ['une perte parmi les objets magiques sans hasard', feuille({ op: 'objetPerdu', tirage: 'plusPrecieux', parmi: 'magiques' })],
+    ['une perte parmi les objets magiques au tirage qui ne les lit pas', feuille({ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 1, magiques: true })],
   ])('%s', (_, flow) => { expect(lire(flow)).toBe(false); });
 
   it('20 passages, un but de 1 et une perte au hasard parmi les objets magiques se lisent', () => {
-    expect([repeter(20, etat('sonne')), oppose({ drCible: 1 }), feuille({ op: 'objetPerdu', tirage: 'auHasard', parmi: 'magiques' })].map(lire)).toEqual([true, true, true]);
+    expect([repeter(20, etat('sonne')), oppose({ drCible: 1 }), feuille({ op: 'objetPerdu', tirage: 'auHasard', magiques: true })].map(lire)).toEqual([true, true, true]);
   });
 });

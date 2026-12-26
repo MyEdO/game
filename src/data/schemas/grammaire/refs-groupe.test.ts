@@ -97,8 +97,9 @@ describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (L
 });
 
 describe('Condition `has` — `ref.id` résout dans le registre de son `what`', () => {
-  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', arme: 'trapping', skill: 'skill', objet: 'trapping' };
-  const WHATS = Object.keys(valeursDe(hasWhatSchema) ?? {});
+  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', arme: 'trapping', skill: 'skill', possession: 'trapping', objet: 'trapping', sequelle: 'trauma' };
+  /** `effet` nomme un effet durable de la grammaire, sans registre. */
+  const WHATS = Object.keys(valeursDe(hasWhatSchema) ?? {}).filter((w) => w !== 'effet');
   const branche = (what: string) => {
     const formes = ouverts([hasConditionSchema], { what });
     const references = ouverts(pasDeDonnee(formes, 'ref'));

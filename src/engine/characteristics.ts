@@ -13,7 +13,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
+import { armourPhysiqueAt, effetsDArmureContre, excedentDePA } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -216,7 +216,8 @@ export function effectiveArmourAt(
   c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: Weapon['type'],
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
-  for (const e of effetsDArmureContre(c, attaque)) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  for (const e of effetsDArmureContre(c, attaque)) if (!e.apNonCumules) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  ap += excedentDePA(c, location, attaque, cat);
   // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
   // sans jamais la rendre négative.
   return Math.max(0, ap);

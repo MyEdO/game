@@ -15,6 +15,8 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
+import type { Pt } from './path';
+import { etiquetteDeLaZone, milieuDeLaZone } from './zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
 
@@ -63,6 +65,8 @@ interface SourcePsyAuCombat {
   genre: 'combattant' | 'objet' | 'sort';
   nom: NomDeDonnee;
   ancre?: Combatant;
+  /** Où elle se tient : son combattant, son porteur, ou le milieu de chaque zone de son Sort. LDB 21 l.27 */
+  pos: readonly Pt[];
 }
 
 /** #3045 Q4 ; LDB 21 l.27 ; VDM 08 l.374 */
@@ -70,14 +74,14 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {
       const objet = porteur.items?.find((item) => idDEtiquetteDObjet(porteur.id, item.uid) === id);
-      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet, cat) }, 'objet', id), ancre: porteur };
+      if (objet) return { id, genre: 'objet', nom: libelleOuAbsence({ label: itemLabel(objet, cat) }, 'objet', id), ancre: porteur, pos: porteur.pos ? [porteur.pos] : [] };
     }
-    return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id) };
+    return { id, genre: 'objet', nom: libelleOuAbsence(undefined, 'objet', id), pos: [] };
   }
   const sort = sortDeLEtiquette(id);
-  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat) };
+  if (sort !== undefined) return { id, genre: 'sort', nom: refLabel('spells', { id: sort }, undefined, cat), pos: (battle.zones ?? []).flatMap((z) => (etiquetteDeLaZone(z) === id ? milieuDeLaZone(z) ?? [] : [])) };
   const ancre = inBattleId(battle, id);
-  return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre };
+  return { id, genre: 'combattant', nom: ancre ? nomDe(ancre) : libelleOuAbsence(undefined, 'combattant', id), ancre, pos: ancre?.pos ? [ancre.pos] : [] };
 }
 
 /** L'étiquette de `scene` : la source psychologique des Groupes qu'elle porte (`Scene.groups`), en vue partout

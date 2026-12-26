@@ -52,7 +52,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
 }
 const etats = (qui: (id: string) => Combatant, etat: string) => CIBLES.map((id) => stacks(qui(id), etat));
 const indice = (c: Combatant) => (c.traits ?? []).filter((t) => t.id === 'protection').map((t) => t.value);
-const PEAUX_VERTES: Parameters<typeof auCombat>[0] = { ciblesEn: 'heros', groupes: ['orque', 'peau-verte'] };
+const PEAUX_VERTES: Parameters<typeof auCombat>[0] = { ciblesEn: 'heros', groupes: ['orcs'] };
 
 describe('Geyser : un État Sonné par tranche de +2 DR, sur les cibles de son choix (VDM 06 l.427)', () => {
   it.each([

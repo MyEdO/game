@@ -11,15 +11,20 @@
  *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.368
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
+import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant } from './types';
 import { effetsAgissants } from './suspension';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
-export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
+export function hasActiveFlag(c: { readonly activeEffects?: readonly ActiveEffect[]; readonly pos?: ActiveEffect['surPlace'] }, flag: ActiveFlag): boolean {
   return effetsAgissants(c).some((e) => e[flag]);
 }
+
+/** Les États de `c` qui agissent : aucun quand un effet les lui fait tous ignorer. Ce qu'un État donne, chiffre, blocage ou
+ *  effet, se lit ici. TT 11 l.310 */
+export const etatsQuiAgissent = (c: Combatant): NonNullable<Combatant['conditions']> => (hasActiveFlag(c, 'sansEffetDEtat') ? [] : c.conditions ?? []);
 
 /** Consomme UNE instance du drapeau (retire l'effet porteur) ; retourne son label, ou null. */
 export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null {
@@ -30,27 +35,36 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
 }
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
- *  relancé, et le Trait Psychologique (id) auquel il résiste. PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 */
-export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string }
+ *  relancé, le Trait Psychologique (id) auquel il résiste, et le Domaine (id) du Sort dont il sert le lancer. PDTC 35 l.13 ;
+ *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
- *  `jet` : un effet sans `competencesDeRelance` ni `psychologiesDeRelance` vaut pour tout Test, un effet sans
+ *  `jet` : un effet sans restriction vaut pour tout Test, un effet sans
  *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
  *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round. D'abord celui qui se rouvre à chaque Test
- *  sans rien coûter, puis le plus étroit, restreint à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
- *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 */
+ *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
   const valent = effetsAgissants(c).filter((e) => {
     const regime = e.regimeDeRelance;
-    if (!e.freeReroll || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque)) return false;
+    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque)) return false;
     return (echec || !e.relanceSurEchecSeulement || (!!regime?.attaque && !!jet.attaque?.manquee))
+      && (!e.domainesDeRelance || (jet.domaine !== undefined && e.domainesDeRelance.includes(jet.domaine)))
       && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence)))
       && (!e.psychologiesDeRelance || (jet.psych !== undefined && e.psychologiesDeRelance.includes(jet.psych)));
   });
-  return valent.find((e) => e.regimeDeRelance?.cadence === 'illimitee' && !e.regimeDeRelance.cout)
+  return valent.find((e) => e.regimeDeRelance?.cadence === 'illimitee' && !e.regimeDeRelance.cout) ?? valent.find((e) => e.domainesDeRelance)
     ?? valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
+
+/** La relance `r` vaut-elle pour un jet raté si `echec`, réussi sinon ? */
+export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean): boolean => !!r && (!r.apres || (r.apres === 'echec') === echec);
+
+/** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
+export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>
+  effetsAgissants(cible).some((e) => e.relanceContreLui === portee);
 
 /** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
  *  null-safe, pour les modales. */
