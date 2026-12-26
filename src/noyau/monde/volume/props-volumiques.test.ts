@@ -273,12 +273,14 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chien', 'chat', 'rat', 'cochon', 'mouton', 'ours',
       // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
+      // #7264 — les tapis qui tiennent dans une case.
+      'natte-de-jonc', 'peau-d-ours',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'tapis-d-arabie', 'tapis-aux-etoiles', 'chemin-de-couloir', 'tapis-raye', 'natte-de-jonc', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'tapis-d-arabie', 'tapis-aux-etoiles', 'chemin-de-couloir', 'tapis-raye', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
       'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['peau-d-ours', 'idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),

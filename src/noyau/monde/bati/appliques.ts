@@ -123,7 +123,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
           creux(0.46 * s, 0.7, large * 0.2, h * 0.07, 0.52);
           creux(0.14 * s, 0.12, large * 0.09, h * 0.05, 0.42);
           // Les cornes d'un bœuf s'ouvrent et montent ; celles d'un bélier s'enroulent.
-          const corne = graine % 3 === 1 ? [[0.7, 0.9], [1.5, 0.92], [2.05, 1.14], [2.2, 1.45]] : [[0.6, 0.94], [1.15, 1.08], [1.62, 0.9], [1.62, 0.6], [1.25, 0.46], [1.05, 0.62]];
+          const corne = graine % 3 === 1 ? [[0.7, 0.9], [1.5, 0.92], [2.05, 1.06], [2.2, 1.22]] : [[0.6, 0.94], [1.15, 1.08], [1.62, 0.9], [1.62, 0.6], [1.25, 0.46], [1.05, 0.62]];
           brin(corne.map(([u, v]): PointDeBati => [x + s * u * large, bas + v * h, z + haut * 0.24]), (i) => large * (0.42 - 0.075 * i), haut * 0.24, 'stone', patine(OS, 0.55));
         }
       } else {

@@ -51314,6 +51314,21 @@
             "hM": 0.34
           },
           "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.54,
+            "yM": -0.04,
+            "hM": 1.16
+          },
+          "size": {
+            "xM": 0.18,
+            "yM": 0.04,
+            "hM": 0.12
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     }
@@ -51624,6 +51639,21 @@
             "hM": 0.34
           },
           "material": "papier"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.2,
+            "hM": 0.95
+          },
+          "size": {
+            "xM": 1.38,
+            "yM": 0.02,
+            "hM": 0.08
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -52293,6 +52323,21 @@
             "hM": 1.26
           },
           "material": "laiton-dore"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.07,
+            "hM": 1.09
+          },
+          "size": {
+            "xM": 1.14,
+            "yM": 0.12,
+            "hM": 0.18
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -52753,6 +52798,21 @@
             "hM": 0.46
           },
           "material": "cire"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.205,
+            "yM": 0.02,
+            "hM": 1.185
+          },
+          "size": {
+            "xM": 0.23,
+            "yM": 0.16,
+            "hM": 0.17
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -52820,6 +52880,21 @@
           "longueurM": 1.14,
           "sides": 16,
           "material": "cire"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.015,
+            "yM": 0.005,
+            "hM": 1.655
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.09
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -52850,6 +52925,21 @@
             "hM": 1.72
           },
           "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.035,
+            "yM": 0.105,
+            "hM": 1.155
+          },
+          "size": {
+            "xM": 1.57,
+            "yM": 0.39,
+            "hM": 0.51
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -52973,13 +53063,27 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 1.04
+            "hM": 0.865
           },
           "axis": "h",
           "radiusM": 0.86,
-          "longueurM": 1.42,
+          "longueurM": 1.07,
           "sides": 16,
           "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.5
+          },
+          "axis": "h",
+          "radiusM": 0.6,
+          "longueurM": 0.2,
+          "sides": 16,
+          "material": "braises",
+          "emet": true
         }
       ]
     },
@@ -53106,6 +53210,21 @@
             "hM": 0.22
           },
           "material": "laiton-dore"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.01,
+            "hM": 0.175
+          },
+          "size": {
+            "xM": 4.02,
+            "yM": 0.02,
+            "hM": 0.05
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
     },

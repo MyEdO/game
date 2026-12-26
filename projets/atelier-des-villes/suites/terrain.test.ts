@@ -94,6 +94,7 @@ describe('le terrain à l’Atelier des villes', () => {
     atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
     expect(atelier.message()).toMatch(new RegExp(`« .+ » et « ${id} » occupent la même place|« ${id} » et « .+ » occupent la même place`));
     expect(atelier.secteurs()).toBe(avant);
+    atelier.cliquer('outil="choisir"');
     atelier.cliquer('outil="murs"');
     atelier.tracer([60, 10], [80, 10], [80, 20], [60, 20]);
     expect(atelier.secteurs()[0].emprises).toHaveLength(2);

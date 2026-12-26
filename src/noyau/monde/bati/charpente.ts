@@ -65,7 +65,7 @@ export function batirLaCharpente(a: AtelierDeBati, emprise: string, { repere, ri
     /** Les pieds du toit de part et d'autre du faîtage, à la distance `s` de `A` : la course de chaque versant, jusqu'au mur ou à la noue. */
     const pieds = (s: number) => [-1, 1].map((cote): PointDeBati => {
       const [U, V]: Plan = [A[0] + dx * s, A[2] + dz * s];
-      for (let r = 0, y = faite(s); ; r += PAS_M) {
+      for (let r = 0, y = Infinity; ; r += PAS_M) {
         const u = U - dz * cote * (r + PAS_M), v = V + dx * cote * (r + PAS_M), suivante = comble.hauteur(u, v);
         if (suivante > y || !dansLeContour({ x: u, y: v }, anneau)) return [U - dz * cote * r, entrait, V + dx * cote * r];
         y = suivante;
