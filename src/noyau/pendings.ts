@@ -799,13 +799,17 @@ export type CoupDeTouche =
 /** La touche que sa cible encaisse sans qu'un jet lui soit propre, calculée contre ELLE : le marin d'un Critique de coque
  *  à l'Équipage, la cible secondaire d'une aire, celle d'un Oups, d'un `weaponHit`, d'une Empoignade ; `attackerId` nul
  *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et la marge que lisent les effets de touche de
- *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. MDG 13 l.584 ; LDB 85 l.360-361 ;
- *  LDB 62 l.254 ; AA 08 l.93 ; LDB 14 l.30, l.34, l.163 ; MDG 12 l.351-354 */
+ *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. `critiqueSansTouche` : le seul Critique qu'elle
+ *  inflige, celui d'un échange perdu ; `avantLeCoup` : l'instantané de sa cible avant l'échange, par sa clé dans
+ *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.584 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
+ *  AA 08 l.93 ; LDB 14 l.3, l.30, l.34, l.163 ; LDB 17 l.32 ; MDG 12 l.351-354 */
 export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
   targetId: string;
   source?: SourceDuFait;
   onHit?: { jet: JetPourToucher; margin?: number };
+  critiqueSansTouche?: CritiqueSansTouche;
+  avantLeCoup?: string;
 };
 
 /** Le coup que sa nouvelle Localisation à tirer suspend, avec les deux camps que sa reprise ré-entre.
@@ -949,6 +953,8 @@ export interface ToucheDeProjectile {
   destin?: AttackResult['destin'];
   /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
   absorption?: AttackResult['absorption'];
+  /** Le Bonus d'Endurance que l'amorti consommé compte une seconde fois, jumeau d'`AttackResult.amorti`. LSS 42 l.65 */
+  amorti?: AttackResult['amorti'];
   /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
    *  CRB 025 l.25 */
   coeur?: Flow;
@@ -1088,7 +1094,8 @@ export type SauvegardeSuite =
   }
   | { mode: 'projectile'; touche: ToucheDeProjectile }
   | { mode: 'sort'; sort: SortSurLaCible }
-  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre };
+  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre }
+  | Extract<CoupSuspendu, { mode: 'sansJet' }>;
 
 /**
  * UN SORT NON PROJECTILE SUR UNE CIBLE, en DONNÉE, jumeau de `ToucheDeProjectile` : ce que son application par cible lit
@@ -1133,13 +1140,18 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
- *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
+ *  contre la cible, sa marge, le Sort qu'elle délivre, et la sauvegarde et le Destin de la cible déjà décidés à leur
+ *  fenêtre. LDB 85 l.98 ; LDB 47 l.509 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
   attackerId: string;
   targetId: string;
   def: ManoeuvreComposee;
   indice: number;
   margin?: number;
+  /** Le Sort que la manœuvre délivre, au DR que la cible subit (`drDuSortContre`). LDB 47 l.509 */
+  sort?: IncantationDuProjectile['sort'] & Required<Pick<OpsCtx, 'drDIncantation'>>;
+  /** La sauvegarde de la cible déjà tombée, jumelle d'`AttackResult.sauvegarde`. LDB 85 l.98 */
+  sauvegarde?: AttackResult['sauvegarde'];
   destin?: AttackResult['destin'];
 }
 

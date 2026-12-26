@@ -57,7 +57,6 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][], Partial<Combatant>?]>([
     ['arme-enchantee', [['qualite', 3]], armee()],
     ['forge-de-chamon', [['qualite', 2]], armee()],
-    ['horreurs-noires', [['peur-2', 2, 1], ['peur-3', 4, 1], ['peur-4', 6, 1]]],
     ['amarante', [['niveau', 2]]],
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
@@ -106,14 +105,15 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it('Horreurs noires : Peur 1 à qui s’y trouve, l’indice du palier pris', () => {
-    const peur = (...options: string[]) => {
+    const peur = (option: number) => {
       const { banc, qui } = auCombat({ id: 'c', x: 6 }, { id: 'loin', x: 12 });
       jeter({ banc, qui }, 'horreurs-noires', 'c');
-      prendre(banc, 'horreurs-noires', ...options);
+      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
+      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
       return ['c', 'loin'].map((id) => qui(id).psychState?.map((p) => [p.type, p.indice]) ?? []);
     };
-    expect([peur(), peur('peur-2'), peur('peur-4')]).toEqual([[[['peur', 1]], []], [[['peur', 2]], []], [[['peur', 4]], []]]);
+    expect([peur(0), peur(2), peur(6)]).toEqual([[[['peur', 1]], []], [[['peur', 2]], []], [[['peur', 4]], []]]);
   });
 
   it('Amarante : les trois Résistances, un niveau de plus par prise à celles qu’il avait', () => {

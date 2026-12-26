@@ -4415,7 +4415,11 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
-L'app applique l'ignorance des PA des trois Types, et la règle entière du Soporifique. Le reste (Test à chaque Action puis *À Terre* pour la Bave gluante ; Test de Terreur 2 sur la Résistance, immunités comprises, pour les Cauchemars) est une dette ouverte : #6289.
+L'app joue l'ignorance des PA des trois Types et la règle entière de chacun (#6289) ; la Bave gluante et les Cauchemars s'y lisent ainsi :
+
+- **Bave gluante** : toute cible touchée, blessée ou non, subit l'effet pendant un nombre de Rounds égal au Bonus d'Endurance de l'attaquant ; une seconde touche remplace la première. « chaque fois qu'elles veulent agir » (`ZI 02 l.60`) se lit une fois par Round, à l'ouverture du tour de la cible : valeur maison, révisable.
+- **Cauchemars** : seule une cible blessée passe un Test de **Résistance Intermédiaire (+0)**, immunités psychologiques sans effet (`ZI 13 l.128`) ; à l'échec, 2 États *Brisé*, plus un par DR négatif (`LDB 21 l.54`).
+- **Peur 2 après les Cauchemars** (`LDB 21 l.56`) : à l'issue du Test, réussi ou raté, le Fantasma cause la *Peur* 2 à la cible blessée ; une cible immunisée à la Psychologie ne l'éprouve pas.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatregles-propres-des-types-de-souffle-du-zoo-imperial)
 

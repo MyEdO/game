@@ -738,7 +738,7 @@ function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatan
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
-  const tueur = foeId === undefined ? undefined : porteurParId(get(), foeId);
+  const tueur = foeId === undefined || foeId === hero.id ? undefined : porteurParId(get(), foeId);
   if (tueur) testerLAnimosite(get, set, hero, ciblesDAnimositeAcquise(hero, tueur, get().catalogue));
 }
 
@@ -2964,13 +2964,27 @@ export function createCombatSlice(get: Get, set: Set) {
 export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' | 'cibleDeMonture' | 'debutDuRound'> {
   /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la tête de la file `pendingFateSave`, que la fenêtre suivante
    *  remplace (`avancerLaFileDuDestin`). Avant les Dégâts, la touche suspendue reprend avec le choix (CRB 025 l.25), ses
-   *  lignes closes par `cloreLaReprise` ; la dernière fenêtre tranchée rend la main à ce qui l'attendait, hors bataille
-   *  comme en bataille, où le tour adverse reprend ensuite. */
+   *  lignes closes par `cloreLaReprise` ; acceptée, la mort se constate. Les fenêtres d'un coup dans la file, au
+   *  porteur sans Point, se tranchent ainsi sans s'ouvrir, sauf la mort de qui a survécu ; la dernière fenêtre tranchée
+   *  rend la main à ce qui l'attendait, hors bataille comme en bataille, où le tour adverse reprend ensuite. */
   const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue'], defaite = false): void => {
-    if (p.source === 'avantLesDegats') {
-      const lignes = reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
-      const cible = porteurParId(get(), p.heroId);
-      if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, p.cause.assaillantId);
+    let mourant = p.source === 'avantLesDegats' ? null : p;
+    for (let tranchee: typeof p | null = p; tranchee;) {
+      const hero = porteurParId(get(), tranchee.heroId);
+      if (tranchee.source === 'avantLesDegats') {
+        const lignes = reprendreApresSauvegarde(get, set, tranchee.suite, { destin: { nie: tranchee === p && issue === 'eviter' } });
+        const cible = porteurParId(get(), tranchee.heroId);
+        if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, tranchee.cause.assaillantId);
+      } else if (hero && (tranchee === p ? issue === 'accepter' : hero.exitReason !== 'destin' && !(issue === 'survivre' && hero.id === p.heroId))) {
+        mourant ??= tranchee;
+        defaite ||= !!hero.mortEnSuspens?.defaite;
+        const mort: Applique = [];
+        constaterDeces(hero, tranchee.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(tranchee.cause), mort, get().catalogue);
+        journaliser(get, set, mort, 'mort', { actorId: hero.id });
+      }
+      const tete = get().pendingFateSave;
+      tranchee = (tete?.source === 'avantLesDegats' || tete?.source === 'hit') && !porteurParId(get(), tete.heroId)?.fate ? tete : null;
+      if (tranchee) avancerLaFileDuDestin(get, set);
     }
     if (get().pendingFateSave) {
       if (defaite) checkPartyWiped(get, set); // le héros suivant de la file la porte à son tour
@@ -2978,8 +2992,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       return;
     }
     if (get().battle) reprendreApresLeDestin(get, set);
-    else if (p.source === 'avantLesDegats') set(touchActors(get()));
-    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue, defaite);
+    else if (!mourant) set(touchActors(get()));
+    else reprendreHorsBatailleApresLeDestin(get, set, mourant.heroId, mourant === p ? issue : 'accepter', defaite);
   };
   const issues = {
     eviter: () => {
@@ -3023,15 +3037,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
-      const hero = porteurParId(get(), p.heroId);
-      const defaite = hero?.mortEnSuspens?.defaite;
       avancerLaFileDuDestin(get, set);
-      if (hero && p.source !== 'avantLesDegats') {
-        const mort: Applique = [];
-        constaterDeces(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
-        journaliser(get, set, mort, 'mort', { actorId: hero.id });
-      }
-      reprendreApresLeChoix(p, 'accepter', defaite);
+      reprendreApresLeChoix(p, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
