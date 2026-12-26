@@ -85,12 +85,14 @@ import {
   valeurNetteDeZone,
   type SpellPlacement,
   valeurDeLaManoeuvre,
-  opValue,
+  cloneSousLesOps,
 } from './aiSpellValue';
+import { effectSourcesOf } from '../triggeredEffects';
 import { elanDe } from '../../engine/elan';
-import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
+import { opIsDamage, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import {
+  EMPTY_FLOW,
   type Flow,
   reecrireLesOps,
   spellOps,
@@ -738,6 +740,9 @@ const surLesCiblesDuSort = (flow: Flow): Flow => reecrireFlow(flow, (n): Flow =>
   n.kind === 'test' ? { ...n, test: { jeteur: 'auteur', ...n.test } }
     : n.kind === 'effet' && n.effet.on === 'ciblesDuSort' ? { ...n, effet: { ...n.effet, on: 'target' } } : n);
 
+/** Le Flow d'un geste offert réduit à ce qu'y reçoit son auteur. */
+const auSeulAuteur = (flow: Flow): Flow => reecrireFlow(flow, (n): Flow => (n.kind === 'effet' && n.effet.on !== 'caster' ? EMPTY_FLOW : n));
+
 /** La décision d'un ennemi pour son tour (`DecisionDeLIA`). Pure et déterministe. */
 export const decisionNotee = (input: EnemyTurnInput): DecisionDeLIA =>
   surFichesFigees([input.enemy, ...combattantsDeLaDecision(input)], () => decider(input));
@@ -1301,10 +1306,6 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend).
   let committingPrep = false;
 
-  /** Ce que l'ennemi gagne à subir `ops` : un coût sur soi n'est pas un gain (#6035). */
-  const gainSurSoi = (ops: readonly GameOp[]): number => ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, input.catalogue))
-    .reduce((n, o) => n + opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu }), 0);
-
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
   // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
   // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
@@ -1321,6 +1322,10 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397
   let fauteDeMieux: EnemyAction | undefined;
   const evaluationDuGeste = { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu };
+  // Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.400
+  const invocations = (input.combatants ?? []).filter((c) => c.summon?.byId === enemy.id && !isOutOfAction(c, cat));
+  const tourDesInvocations = (auteur: Combatant): number => (invocations.length ? effectSourcesOf(auteur, resolveTrapping, undefined, cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation'))
+    .reduce((n, { flow }) => n + invocations.reduce((m, c) => m + valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow }] }, auteur, [c], evaluationDuGeste), 0), 0);
   for (const { gesteId, cibleId, zone } of input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
     const { flow, cout, cibles } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
@@ -1328,8 +1333,8 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     if (cibleId !== undefined && !cible) continue;
     const malDe = (c: Combatant, joue: Flow, garde: (op: GameOp) => boolean = () => true): number => harmOfOps(enemy, c, spellOpsVisees(joue, 'target').filter(garde), cat, input.lieu);
     const mal = cible ? malDe(cible, flow) : 0;
-    const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
-      : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], evaluationDuGeste);
+    const gain = cible ? valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: auSeulAuteur(flow) }] }, enemy, [cible], { ...evaluationDuGeste, refEnemy: cible })
+      : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], evaluationDuGeste) + tourDesInvocations(cloneSousLesOps(enemy, spellOps(flow, 'caster'), undefined, cat)) - tourDesInvocations(enemy);
     const parLaZone = zone ? adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
       somme + attackUtility(c, { kind: 'spell', value: Math.max(1, zone.flow ? malDe(c, zone.flow) : 0), blessures: () => (zone.flow ? malDe(c, zone.flow, opIsDamage) : 0) }), 0) : 0;
     // Celles du Sort qui l'offre en sont les victimes, son Test à l'ennemi. LDB 49 l.43

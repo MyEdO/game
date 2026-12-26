@@ -174,6 +174,7 @@ const CRB: TableDuCoeur = {
     'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
   },
+  'sur-la-defensive': { 'sur-la-defensive': { mod: 2, echelle: 'dr', ref: 'CRB 034 l.43' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
   'tir-en-vol': { 'tir-en-vol': { mod: -2, echelle: 'dr', ref: 'CRB 115 l.110' } },
   'cible-en-contrebas': {
