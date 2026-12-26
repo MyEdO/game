@@ -19,7 +19,7 @@ import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327 */
+/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329 */
 export const CARACTERISTIQUE_D_OBJET = 'endurance' satisfies CharKey;
 
 const ZERO_CHARS: Characteristics = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };

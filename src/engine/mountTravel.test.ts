@@ -110,8 +110,8 @@ describe('vitesse de voyage (EDOC 07 l.140 : M × 1,5 / 2,5 / 3 km/h)', () => {
 
 describe('allures disponibles et endurance (EDOC 07 l.142-144)', () => {
   it('le trot exige que TOUTES les bêtes trottent', () => {
-    expect(availableAllures([mountOf('cheval-de-monte')])).toEqual(['pas', 'trot', 'galop']);
-    expect(availableAllures([mountOf('cheval-de-monte'), mountOf('mule')])).toEqual(['pas', 'galop']);
+    expect(availableAllures([mountOf('cheval-de-monte').profile])).toEqual(['pas', 'trot', 'galop']);
+    expect(availableAllures([mountOf('cheval-de-monte').profile, mountOf('mule').profile])).toEqual(['pas', 'galop']);
   });
 
   it('endurance : 12 h au pas ; BE heures au trot ; ½ BE au galop (Palefroi E45 → BE 4)', () => {

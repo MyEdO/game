@@ -28,14 +28,6 @@
     {
       "famille": "banniere-suspecte",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "les-poursuites-complexes#1 :: effet|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
-      "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
       "ref": "les-poursuites-complexes#1 :: |tableau de progression d'un personnage||",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -1251,14 +1243,6 @@
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
       "ref": "les-degats-infliges-aux-structures#1 :: degrés d'échec|effet||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "les-poursuites-complexes#1 :: effet|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3766,14 +3750,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/14 - Les Vents a l'oeuvre.md",
-      "ref": "regles-d-incantation#2 :: 1d10|flux magique|||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/14 - Les Vents a l'oeuvre.md",
       "ref": "resume-des-phenomenes-arcaniques#1 :: phénomène||incantation|focalisation|saturation|particularité",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -3975,14 +3951,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
       "ref": "tableau-de-generation-d-artefact-magique#1 :: d100|résultat|coût de fabrication|temps de création",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
-      "ref": "tableau-des-armes-magiques#1 :: résultat|d100|résultat",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -5650,14 +5618,6 @@
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
       "ref": "les-degats-infliges-aux-structures#1 :: degrés d'échec|effet||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "les-poursuites-complexes#1 :: effet|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -14400,14 +14360,6 @@
     },
     {
       "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "les-poursuites-complexes#1 :: effet|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
       "fichier": "Source/WH - V4 - Aux Armes/12 - ANNEXE II ACTIVITES DE GUERRIER.md",
       "ref": "tableau-de-lieu#1 :: 1d100|lieu",
       "occurrence": 1,
@@ -14554,14 +14506,6 @@
       "famille": "rangee-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "effets-des-precipitations#1 :: précipitations|effets||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/14 - Navigation a bord de grands vaisseaux.md",
-      "ref": "modificateurs-de-moral#1 :: facteur|effet",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -17304,14 +17248,6 @@
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/02 - Les ogres.md",
       "ref": "armes-a-distance-des-ogres#1 :: prix|enc. disponibilité portée|||dégâts|atouts et défauts|||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/02 - Les ogres.md",
-      "ref": "tableau-des-races-aleatoires#1 :: race",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },

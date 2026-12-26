@@ -47,14 +47,14 @@ export const homme = (id: string, x: number, y: number, station?: Station): Scen
   statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 60, 'capacite-de-combat': 40, initiative: 30, endurance: 30, force: 30, agilite: 40, 'capacite-de-tir': 40, dexterite: 40 }, skills: [{ id: 'conduite-d-attelage', value: 50 }, { id: 'chevaucher', value: 50 }] },
 });
 
-export interface Mise { type?: string; heros?: (Station | undefined)[]; gens?: SceneEntity[]; allies?: string[]; camp?: 'allie' | 'ennemi'; plus?: Partial<MapSpec>; reserve?: number; catalogue?: Catalogue }
+export interface Mise { type?: string; heros?: (Station | undefined)[]; gens?: SceneEntity[]; allies?: string[]; camp?: 'allie' | 'ennemi'; plus?: Partial<MapSpec>; reserve?: number; competences?: Combatant['skills']; catalogue?: Catalogue }
 
 /** Le combat sur un banc neuf, l'engin en (5, 10) cap à l'est, à 2 m la case ; `h0`, `h1`… à leur poste, ou à pied au sud ; `gens`,
- *  ennemis sauf `allies`, à bord de l'engin s'ils nomment une station ; le tour à `h0`. */
-export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], gens = [], allies = [], camp = 'allie', plus = {}, reserve = 6, catalogue = catalogueDuBanc(SANS_DEROUTE) }: Mise = {}): Banc {
+ *  ennemis sauf `allies`, à bord de l'engin s'ils nomment une station ; `competences`, celles que chaque héros reçoit en plus ; le tour à `h0`. */
+export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], gens = [], allies = [], camp = 'allie', plus = {}, reserve = 6, competences = [], catalogue = catalogueDuBanc(SANS_DEROUTE) }: Mise = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue }), g = banc.getState;
   const party: Combatant[] = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, station,
-    skills: [...heroDuDuel().skills, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }, { id: 'chevaucher', characteristic: 'agilite', advances: 20 }] }));
+    skills: [...heroDuDuel().skills, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }, { id: 'chevaucher', characteristic: 'agilite', advances: 20 }, ...competences] }));
   banc.setState({ party });
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'allie' ? party.filter((h) => h.station).map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)] };
   g().lancerLaScene(buildScene({

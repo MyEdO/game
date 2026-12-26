@@ -468,7 +468,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), s.possessions, active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -540,7 +540,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).route;
+    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat).route;
     return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
   }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
@@ -708,7 +708,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  const route = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), active, option.def, target, cat).route;
+  const route = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat).route;
   if (option.targeting === 'zone' && !route) return lancerLaManoeuvre(get, set, active, option, target);
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
   const apercu = route ? apercuDeLaRoute(get, active, id, route) : !plan || plan.kind === 'bloque' ? null : plan.kind === 'attaque' ? { kind: plan.kind, targetId: id } : { ...plan, targetId: id };

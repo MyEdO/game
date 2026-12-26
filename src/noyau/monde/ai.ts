@@ -759,7 +759,16 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const forced = (action: EnemyAction): { action: EnemyAction; utilite: number } => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0 }; };
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
-  if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
+  /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
+  const capacitesSurSoi = (refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(enemy, input.catalogue).flatMap((def) => {
+    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
+    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
+    return valeur > 0 ? [{ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, valeur }] : [];
+  });
+  // EW 16 l.17-31 ; EW 19 l.13
+  const faireServir = adversaires.length === 0 && structuresDeMelee.length === 0
+    ? capacitesSurSoi(null).sort((a, b) => b.valeur - a.valeur)[0]?.action : undefined;
+  if (adversaires.length === 0 && structuresDeMelee.length === 0 && !faireServir) return forced({ kind: 'fin' });
   if (!canTakeAction(enemy, cat) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
   // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un
@@ -1030,7 +1039,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const closest = lePlusProche(adversaires)
       ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])))
       ?? lePlusProche(adversaires, true);
-    if (!closest) return forced({ kind: 'fin' });
+    if (!closest) return forced(faireServir ?? { kind: 'fin' });
     const porte = closest.approche.parLesPortes && gesteVersLaPorte(closest.approche, closest.c);
     if (porte) return forced(porte);
     // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
@@ -1299,10 +1308,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy, input.catalogue)) {
-    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
+  for (const { action, valeur } of capacitesSurSoi(refEnemy)) {
+    candidates.push({ action, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * valeur + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la

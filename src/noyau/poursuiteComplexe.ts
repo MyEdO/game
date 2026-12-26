@@ -20,7 +20,6 @@ import {
 } from '../engine/courseComplexe';
 import { itemLabel, retirerLesUnites } from '../engine/items';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
-import { mountProfileById } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import type { PursuitPolicy, RuptureDeCombat } from '../engine/pursuit';
@@ -29,12 +28,12 @@ import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
 import { getTestPolicy } from '../engine/testPolicy';
 import { estJete, type JetPose } from '../engine/tests';
-import { vehicleTravel } from '../engine/travel';
 import type { Combatant, Difficulty, EffectSource, ItemInstance, LigneDeDR, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
+import { attelageDuTrajet } from './attelage';
 import type { CascadeApplier } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
@@ -100,9 +99,9 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   enlises: Record<string, { rangee: string; rounds: number }>;
   /** Les poursuivis que chaque poursuivant a dépassés. AA 10 l.346 */
   depasses: Record<string, string[]>;
-  /** Le coureur qui mène le véhicule du trajet, la fiche de ses bêtes, et ceux qu'il transporte. AA 10 l.328 */
-  attelage?: { cocher: string; betes: string; passagers: string[] };
-  /** Les fiches hébergées qui ne courent pas : bêtes de trait et passants. */
+  /** Le coureur qui mène le véhicule du trajet, les bêtes qui le tirent (`attelageDuTrajet`), et ceux qu'il transporte. AA 10 l.328 */
+  attelage?: { cocher: string; betes: string[]; passagers: string[] };
+  /** Les fiches hébergées qui ne courent pas : les passants. */
   figurants: string[];
   /** Le prochain numéro d'Obstacle. */
   prochain: number;
@@ -154,18 +153,21 @@ const sans = <T>(r: Readonly<Record<string, T>>, id: string): Record<string, T> 
 
 // ── LES COUREURS ─────────────────────────────────────────────────────────────────────────────────
 
-/** Un coureur de la course : son rôle, sa Compétence de Mouvement, et le corps qui porte la course : sa monture, les bêtes
- *  de son attelage, sinon lui. AA 10 l.328, l.408-421 */
-interface Coureur { h: Combatant; role: RoleDansLaPoursuite; allure: 'aPied' | 'enSelle' | 'attele'; skill: string; corps: Combatant; teste?: TestDesigne }
+/** Un coureur de la course : son rôle, sa Compétence de Mouvement, ses `betes`, sa monture ou son attelage, et le corps
+ *  qui porte la course : la plus mal en point d'entre elles, sinon lui. AA 10 l.328, l.408-421 */
+interface Coureur { h: Combatant; role: RoleDansLaPoursuite; allure: 'aPied' | 'enSelle' | 'attele'; skill: string; betes: Combatant[]; corps: Combatant; teste?: TestDesigne }
 
 function coureurDe(s: JeuLu, p: CourseEnPoints, h: Combatant): Coureur {
   const base = p.aPied.includes(h.id) ? competenceDe(s, 'a-pied') : p.skill;
   const skill = mouvementPar(s, h, base);
   const allure = skill === competenceDe(s, 'en-selle') ? 'enSelle' : skill === competenceDe(s, 'a-l-attelage') ? 'attele' : 'aPied';
-  const betes = p.attelage?.cocher === h.id ? p.fiches?.find((f) => f.id === p.attelage!.betes) : undefined;
+  const cat = catalogueDu(s);
+  const montee = monture(s, h, base);
+  const betes = montee ? [montee] : p.attelage?.cocher === h.id ? p.attelage.betes.flatMap((id) => porteurParId(s, id) ?? []) : [];
   const coureur = [...p.fuyards, ...p.poursuivants].find((c) => c.id === h.id);
   return {
-    h, skill, allure, role: p.fuyards.some((c) => c.id === h.id) ? 'fleeing' : 'pursuing', corps: monture(s, h, base) ?? betes ?? h,
+    h, skill, allure, role: p.fuyards.some((c) => c.id === h.id) ? 'fleeing' : 'pursuing', betes,
+    corps: betes.find((b) => estTerrasse(b, cat)) ?? betes.find((b) => entraves(b, cat).length) ?? betes[0] ?? h,
     ...(coureur?.teste ? { teste: coureur.teste } : {}),
   };
 }
@@ -222,7 +224,7 @@ function infliger(get: Get, set: Set, c: Combatant, ops: readonly GameOp[], labe
 
 const A_TERRE: GameOp = { op: 'condition', id: { id: COND.aTerre }, value: 1 };
 
-/** Une chute de `metres` mètres, à Terre au bout. AA 10 l.341 ; EDOC 07 l.178 */
+/** Une chute de `metres` mètres, à Terre au bout. AA 10 l.343 ; EDOC 07 l.178 */
 const chute = (metres: number): GameOp[] => [{ op: 'fall', hauteur: { metres } }, A_TERRE];
 
 /** Les ops d'un Obstacle que le corps subit ; les autres vont à qui le mène. */
@@ -251,18 +253,15 @@ const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.
 
 /** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, le meilleur cocher y court pour tous.
  *  AA 10 l.328, l.418 */
-function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'fiches' | 'attelage' | 'figurants'> {
+function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'attelage'> {
   const cat = catalogueDu(s);
   const role = roleDansLaPoursuite(s, camps) === 'fleeing' ? 'fuyards' : 'poursuivants';
-  const trait = s.travelPlan && camps.skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, cat)?.draft : undefined;
-  const bord = trait ? porteurs(s, camps, camps[role]) : [];
+  const bord = s.travelPlan?.vehicle && camps.skill === competenceDe(s, 'a-l-attelage') ? porteurs(s, camps, camps[role]) : [];
   const cocher = maxBy(bord.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
-  const bete = trait && garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
-  if (!cocher || !bete) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants, ...(camps.fiches ? { fiches: camps.fiches } : {}), figurants: [] };
-  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, sourceSansDe, undefined, cat);
+  if (!cocher) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants };
   return {
-    fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id), fiches: [...(camps.fiches ?? []), betes], figurants: [betes.id],
-    attelage: { cocher: cocher.id, betes: betes.id, passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
+    fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id),
+    attelage: { cocher: cocher.id, betes: attelageDuTrajet(s, cat).flatMap(({ bete }) => (bete.dead ? [] : [bete.id])), passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
   };
 }
 
@@ -314,7 +313,7 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
   const p: CourseEnPoints = {
     ...camps, ...attelage, phase: 'course', round: 1, evasion, policy, positions, reste: {}, obstacles: [], arretes: [], foulees: {},
     auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, depasses: {},
-    prochain: 1,
+    figurants: [], prochain: 1,
   };
   const enRoute: CourseEnPoints = rompu?.rupture.voie === 'fuite' ? { ...p, phase: 'rupture', round: 0, rompu: { id: rompu.id, coup: !rompu.rupture.sansCoup } } : ouvrirLeRound(s, p, 1);
   s.ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', role: roleDansLaPoursuite(s, p), distance: distanceDeLaCourse(p), evasion }));
@@ -481,19 +480,20 @@ function etapesDeCreation(get: Get, p: CourseEnPoints): (BuiltCascadeStep | unde
   return [...parSiege.values()].map((siens) => etapeQuiCree(get, p, siens, []));
 }
 
-/** Les coureurs dont ce Round de course exige un Test de Résistance. AA 10 l.390-421 */
+/** Les coureurs dont ce Round de course exige un Test de Résistance, de chaque bête qu'ils mènent ou d'eux-mêmes à pied. AA 10 l.381-421 */
 const essouffles = (s: JeuLu, p: CourseEnPoints) => libres(s, p).flatMap((c) => {
   const epreuve = epreuveDEpuisement(regleLue(s).epuisement[c.allure], p.foulees[c.h.id] ?? 0);
-  return epreuve ? [{ c, epreuve }] : [];
+  return epreuve ? (c.allure === 'aPied' ? [c.h] : c.betes).map((corps) => ({ c, corps, epreuve })) : [];
 });
 
 function etapesDEpuisement(get: Get, p: CourseEnPoints): (BuiltCascadeStep | undefined)[] {
   const s = get();
   const cat = catalogueDu(s);
-  return essouffles(s, p).map(({ c, epreuve }) => {
+  return essouffles(s, p).map(({ c, corps, epreuve }) => {
     const pire: ModLine[] = epreuve.mod ? [{ label: t('ecran.jet.longueCourse'), value: epreuve.mod, famille: 'circonstance', ref: { category: 'regles', id: 'poursuite' } }] : [];
     return monoStep({
-      ...carte(get, 'courseEpuisement', c.h.id), label: t('step.course.epuisement', { nom: nomDe(c.corps) }), ...testDe(get, c.corps, { surLaCible: pire }),
+      ...carte(get, 'courseEpuisement', c.h.id, corps === c.h ? {} : { beteLiee: corps.id }), ...(c.betes.length > 1 ? { id: idDansLaSequence(get, `courseEpuisement-${corps.id}`) } : {}),
+      label: t('step.course.epuisement', { nom: nomDe(corps) }), ...testDe(get, corps, { surLaCible: pire }),
       test: { skill: { id: 'resistance' } }, difficulty: epreuve.difficulty, stake: enjeu(cat),
     }, cat);
   });
@@ -594,8 +594,7 @@ function sortirDeLaCourse(get: Get, set: Set, p: CourseEnPoints): void {
   const duGroupe = new Set(s.party.map((h) => h.id));
   const applique: EntreeDuJournal[] = [];
   for (const h of porteurs(s, p, [...p.fuyards, ...p.poursuivants, ...p.abandonnes].filter((c) => duGroupe.has(c.id)))) {
-    const { corps } = coureurDe(s, p, h);
-    if (corps !== h && !p.figurants.includes(corps.id)) Object.assign(corps, carryOverState(corps, applique, cat));
+    for (const bete of coureurDe(s, p, h).betes) Object.assign(bete, carryOverState(bete, applique, cat));
   }
   set(touchActors(get()));
   const sorties = new Map(get().party.map((h) => [h.id, sortieDeRencontre(h, h, applique, cat)]));
@@ -617,7 +616,7 @@ function rendre(p: CourseEnPoints): CourseEnPoints {
 const denouer: NonNullable<SequenceDef<CourseEnPoints>['denouer']> = (get, set, seq, issue) => {
   const p = seq.chargeUtile;
   for (const h of porteurs(get(), p, Object.keys(p.enlises).map((id) => ({ id })))) {
-    for (const c of [h, coureurDe(get(), p, h).corps]) reprendreSonSouffle(c, REGLE);
+    for (const c of [h, ...coureurDe(get(), p, h).betes]) reprendreSonSouffle(c, REGLE);
   }
   set(touchActors(get()));
   if (!get().battle) sortirDeLaCourse(get, set, p);
@@ -677,7 +676,7 @@ function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { 
 }
 
 /** La chute que vaut la dernière rangée du tableau de progression : à pied, À Terre ; en selle ou du véhicule, de haut, et un
- *  Échec Stupéfiant y prend le pied dans l'étrier ou tire un Problème de véhicule. AA 10 l.341 ; EDOC 07 l.178-182, l.253 */
+ *  Échec Stupéfiant y prend le pied dans l'étrier ou tire un Problème de véhicule. AA 10 l.343 ; EDOC 07 l.178-182, l.253 */
 function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): { lignes: EntreeDuJournal[]; suite?: BuiltCascadeStep } {
   const s = get();
   const cat = catalogueDu(s);
@@ -965,8 +964,9 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       const { relancer, epuisement: { betes } } = regleLue(s);
-      const { h, corps, skill, allure } = coureur(get, id);
-      const bete = corps !== h;
+      const { h, skill, allure } = coureur(get, id);
+      const bete = step.meta?.beteLiee !== undefined;
+      const corps = garanti(porteurParId(s, String(step.meta?.beteLiee ?? h.id)), step.id, 'coureur éprouvé');
       const applique = infliger(get, set, corps, [
         { op: 'condition', id: { id: COND.extenue }, value: 1 }, ...(bete && impressionnant(r, cat) ? betes.pireEchec : []), ...(bete && stupefiant(r, cat) ? betes.stupefiant : []),
       ]);

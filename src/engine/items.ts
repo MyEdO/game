@@ -138,7 +138,7 @@ import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { traitCapability } from './traits/dispatch';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
-  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isHeld, isWeaponActive, type WeaponLoadState,
+  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isHeld, weaponLoaded, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
 import { ligneDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
@@ -3097,6 +3097,15 @@ export function loadWeapon(
   reg.atoutEntame = undefined;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(munition ? weaponWithAmmo(weapon, munition, cat) : weapon, cat); // LDB 62 l.229, l.231 ; TOS 19 l.50
+}
+
+/** La Recharge atteinte de `weapon` de `c` : un tir de plus au chargeur d'une Salve, le plein de toute autre (`loadWeapon`).
+ *  Mute en place. AA 10 l.195 ; DPG 24 l.17 ; EW 19 l.34 */
+export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const restants = weaponLoaded(c, weapon) ? loadRegister(c, weapon).chambered ?? 0 : 0;
+  loadWeapon(resolveTrapping, c, weapon, undefined, cat);
+  const reg = loadRegister(c, weapon, 'ecriture');
+  if (reg.chambered !== undefined && qualiteACapacite(weapon, 'salvo', cat)) reg.chambered = Math.min(reg.chambered, restants + 1);
 }
 
 /** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il

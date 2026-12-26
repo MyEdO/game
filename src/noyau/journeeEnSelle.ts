@@ -1,4 +1,4 @@
-/** LA JOURNÉE EN SELLE : les bêtes poussées au-delà de leur endurance et leurs Incidents de monte. EDOC 07 l.142-174 ; #6408 */
+/** LA JOURNÉE DES BÊTES, en selle ou attelées à un véhicule possédé : celles poussées au-delà de leur endurance et leurs Incidents de monte. EDOC 07 l.142-174 ; #6408 */
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -6,7 +6,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { dataLabel } from '../data/schemas/dataLabel';
 import { COND, poserLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { heuresDeSurEndurance, ligneDeLaSequelle, mountBE, mountProfileForCreature, partyMounts, type Allure } from '../engine/mountTravel';
+import { heuresDeSurEndurance, ligneDeLaSequelle, mountBE, profilDeRoute, type Allure, type PartyMount, type ProfilDeRoute } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter, skillBaseValue } from '../engine/skills';
 import { findTableEntry } from '../engine/tables';
@@ -84,8 +84,7 @@ function heureDeTrop(get: Get, set: Set, uid: string, heures: number): Suite {
 function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
   const cat = get().catalogue;
   const possession = possessionDeLaBete(get, uid);
-  const profil = garanti('id' in possession.ref ? mountProfileForCreature(possession.ref.id, cat) : undefined, uid, 'profil de la monture');
-  if (stacks(laBete(get, uid), COND.extenue, cat) <= mountBE(profil)) return heures > 0 ? heureDeTrop(get, set, uid, heures) : { applique: [], insert: [] };
+  if (stacks(laBete(get, uid), COND.extenue, cat) <= mountBE(profilDeRoute(laBete(get, uid), cat))) return heures > 0 ? heureDeTrop(get, set, uid, heures) : { applique: [], insert: [] };
   const applique = prendreLesEtats(get, set, uid, COND.sonne, COND.aTerre);
   const insert: BuiltCascadeStep[] = [];
   const bete = laBete(get, uid);
@@ -100,11 +99,11 @@ function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
   return { applique, insert };
 }
 
-/** La fatigue du jour en selle, à l'`allure` choisie, pour `heures` chevauchées après `dejaFaites` le même jour : la
- *  première heure de trop de chaque monture du groupe. EDOC 07 l.142-146 ; #340 */
-export function fatigueDuJourEnSelle(get: Get, set: Set, heures: number, allure: Allure, dejaFaites: number): Suite {
+/** La fatigue du jour des `betes`, en selle ou attelées, à l'`allure` choisie, pour `heures` de route après `dejaFaites` le même jour : la
+ *  première heure de trop de chacune. EDOC 07 l.142-146 ; #340 ; #6875 */
+export function fatigueDuJour(get: Get, set: Set, betes: readonly { profile: ProfilDeRoute; possession: PartyMount['possession'] }[], heures: number, allure: Allure, dejaFaites: number): Suite {
   const cat = get().catalogue;
-  const suites = partyMounts(get().party, get().possessions, cat).flatMap((m) => {
+  const suites = betes.flatMap((m) => {
     const enTrop = heuresDeSurEndurance(m, heures, allure, dejaFaites, cat);
     return enTrop > 0 ? [heureDeTrop(get, set, m.possession.uid, enTrop)] : [];
   });
@@ -143,7 +142,7 @@ export const TABLES = {
       const suites = garanti(entreeDe('incidentsMonture', tiree.id, cat), tiree.id, 'Incident de monte').mount;
       if (suites?.notHealedByCare) return { applique: [...applique, ...detruireLaPossession(get, set, uid, { libelle: t('tf.abandonSurLaRoute') })] };
       if (suites?.preventsMount) return { applique };
-      if (!suites?.riderTest) {
+      if (!suites?.riderTest || bete.atteleeA !== undefined) {
         const suite = suiteDeLHeure(get, set, uid, hours);
         return { applique: [...applique, ...suite.applique], insert: suite.insert };
       }

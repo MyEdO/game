@@ -190,10 +190,16 @@ function eprouverLaConduite(get: Get, set: Set, { coqueId }: Extract<Cloture, { 
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 
-/** Le groupe finit à pied le trajet d'un véhicule qui ne se conduit plus. EDOC 07 l.268, l.274 */
+/** Les Blessures de la coque du trajet passent à la possession qu'elle projette, absentes au maximum ; le groupe finit à pied le
+ *  trajet d'un véhicule qui ne se conduit plus. EDOC 07 l.266-286 ; #7491 */
 export function finirAPied(get: Get, set: Set): void {
-  const plan = get().travelPlan;
-  if (plan && vehiculeHorsDUsage(plan.vehicle, get().catalogue)) set({ travelPlan: { ...plan, mode: 'pied', allure: undefined } });
+  const { travelPlan: plan, possessions, catalogue } = get();
+  if (!plan?.vehicle) return;
+  const { id, wounds: { current, max } } = plan.vehicle;
+  set({
+    possessions: possessions.map((p) => (p.uid !== id || p.nature !== 'vehicule' ? p : { ...p, wounds: current < max ? { current, max } : undefined })),
+    ...(vehiculeHorsDUsage(plan.vehicle, catalogue) && { travelPlan: { ...plan, mode: 'pied', allure: undefined } }),
+  });
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

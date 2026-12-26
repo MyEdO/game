@@ -855,9 +855,8 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-125 (couvre 01-96, sans Villageois) ; Villageois 97-100 maison : place déduite du trou de la VF, largeur prise à la VO, qui imprime Villager sur 4 valeurs dans une autre numérotation (Rough Nights 08 l.98, « 59–62 »)"
+      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-126"
     },
-    "maison": "Villageois 97-100 : la VF s’arrête à Mineur 89-96 (NADJ 14 l.125) ; rangée déduite, proposée au ticket #3578 (https://github.com/MyEdO/game/issues/3578#issuecomment-6783883265)",
     "entries": [
       {
         "id": "agitateur",

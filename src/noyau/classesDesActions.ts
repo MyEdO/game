@@ -110,7 +110,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   designerLObjet: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
   reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
-  remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
+  remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité', attelerLaBete: 'invité', detelerLaBete: 'invité',
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
   // universel).
   approvisionnerLaPiece: 'invité',

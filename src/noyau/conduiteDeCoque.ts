@@ -17,7 +17,8 @@ import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
-import { effectiveMovement } from '../engine/encumbrance';
+import { mouvementDeLAttelage } from '../engine/mountTravel';
+import type { Possession } from '../engine/possession';
 import { casesDansLaPortee, distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { GameOp } from '../engine/ops';
@@ -36,6 +37,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
+import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/humanize';
@@ -52,6 +54,7 @@ import { tileKey, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import {
+  bordDe,
   shipOfCrew,
   stationTenue,
   vehiculeDeBord,
@@ -96,11 +99,13 @@ function attelageEnLigne({ combatants }: Pick<BattleState, 'combatants'>, coque:
 export const attelageComplet = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): boolean =>
   attelageEnLigne(battle, coque, cat).length > 0;
 
-/** L'allure la plus haute de `coque`, en points de Mouvement : deux fois celui de sa bête la plus lente (`maison`,
- *  `conduite-de-coque`), nulle sans attelage en ligne ou hors d'usage. SWC 05 l.95, l.161 */
-const allureMaximale = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number => {
+/** L'allure la plus haute de `coque`, en points de Mouvement : deux fois celui de sa bête la plus lente sous sa charge (`maison`,
+ *  `conduite-de-coque`), nulle sans attelage en ligne ou hors d'usage. SWC 05 l.11-13, l.95, l.161 */
+const allureMaximale = (battle: Pick<BattleState, 'combatants'>, possessions: Possession[], coque: Combatant, cat: Catalogue): number => {
   const betes = vehiculeHorsDUsage(coque, cat) ? [] : attelageEnLigne(battle, coque, cat);
-  return betes.length ? 2 * Math.min(...betes.map((c) => effectiveMovement(c, cat))) : 0;
+  if (!betes.length) return 0;
+  const gens = bordDe(battle.combatants, coque, cat)?.gens ?? [];
+  return 2 * mouvementDeLAttelage(chargerLAttelage(possessions, { id: coque.id, vehicleId: garanti(coque.creatureId, coque.id, 'fiche du véhicule') }, betes, gens, cat), cat);
 };
 
 /** Les mètres d'un point de Mouvement de `coque`, sur sa première voie (`metresParPoint`). SWC 05 l.33 */
@@ -111,8 +116,8 @@ const casesDeLAllure = (scene: Scene | null, coque: Combatant, allure: number, c
   casesDansLaPortee(metresDuPoint(coque, cat) * allure, echelleDe(scene));
 
 /** L'allure de `coque`, ramenée à celle que son attelage tient (`allureMaximale`). */
-const allureTenue = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number =>
-  Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, coque, cat));
+const allureTenue = (battle: Pick<BattleState, 'combatants'>, possessions: Possession[], coque: Combatant, cat: Catalogue): number =>
+  Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, possessions, coque, cat));
 
 /** `coque`, lancée ou menée plus vite que le pas, le paie si son état le veut (`onAllureForcee`). EDOC 07 l.280 */
 function forcer(get: Get, set: Set, coque: Combatant): void {
@@ -163,7 +168,7 @@ function acheverLAvance(get: Get, set: Set, coque: Combatant, round: number, all
 function avancer(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || coque.conduite?.avanceAuRound === battle.round) return;
-  const allure = allureTenue(battle, coque, cat);
+  const allure = allureTenue(battle, get().possessions, coque, cat);
   const cases = casesDeLAllure(get().scene, coque, allure, cat);
   const parcourues = cases > 0 ? get().avancerLeNavire(coque.id, cases) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < cases);
@@ -201,10 +206,10 @@ function routeAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: 
 /** Comment `coque` mène à `cible` ce Round (`routeAuCap`) : le plus petit virage, en crans d'octant signés jusqu'à 90°, dont la route
  *  l'atteint, les cases jusque-là et les ancres de toute la course ; `null` à l'arrêt, sans attelage en ligne, déjà avancée, ou hors de sa route. Prédicat
  *  UNIQUE du ciblage `surLaRoute` : le survol, le clic, l'IA et l'op `avancerLaCoque`. SWC 05 l.139-141 */
-export function routeVers(scene: Scene | null, battle: BattleState, coque: Combatant, cible: Combatant, vers: Visee, cat: Catalogue): { virage: number; cases: number; chemin: Pt[] } | null {
+export function routeVers(scene: Scene | null, battle: BattleState, possessions: Possession[], coque: Combatant, cible: Combatant, vers: Visee, cat: Catalogue): { virage: number; cases: number; chemin: Pt[] } | null {
   const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
   if (!scene || !cap || !coque.pos || !cible.pos || coque.conduite?.avanceAuRound === battle.round) return null;
-  const cases = casesDeLAllure(scene, coque, allureTenue(battle, coque, cat), cat);
+  const cases = casesDeLAllure(scene, coque, allureTenue(battle, possessions, coque, cat), cat);
   if (cases <= 0) return null;
   for (const virage of [...viragesAdmis(scene, coque.id, cat)].sort((x, y) => Math.abs(x) - Math.abs(y))) {
     const route = routeAuCap(scene, battle, coque, cible, rotateDir8(cap, virage), cases, vers, cat);
@@ -217,14 +222,14 @@ export function routeVers(scene: Scene | null, battle: BattleState, coque: Comba
  *  (`naval-traits.json › choc`) : de mêlée, sans Bonus de Force, Inoffensive, ses Dégâts lus sur le Mouvement parcouru du Tour
  *  entier, la course en cours finie ou celle qui y mène ; celle d'un engin que meut sa réserve frappe sans retenue, à la Taille de
  *  l'engin ; `undefined` sans choc ou sans course. SWC 05 l.73, l.83, l.125-132 ; EW 18 l.39 */
-export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, coque: Combatant, cible: Combatant, cat: Catalogue): Weapon | undefined {
+export function armeDeChoc({ scene, battle, possessions }: { scene: Scene | null; battle: BattleState | null; possessions: Possession[] }, coque: Combatant, cible: Combatant, cat: Catalogue): Weapon | undefined {
   const choc = entreeDe('vehicles', coque.creatureId, cat)?.choc, cap = capEnCombat({ scene, catalogue: cat }, coque.id);
   if (!choc || !scene || !battle || !cap) return undefined;
-  const cases = casesDeLAllure(scene, coque, allureTenue(battle, coque, cat), cat), parcouru = coque.conduite?.parcouru, engin = !!marcheDe(coque, cat);
+  const cases = casesDeLAllure(scene, coque, allureTenue(battle, possessions, coque, cat), cat), parcouru = coque.conduite?.parcouru, engin = !!marcheDe(coque, cat);
   let courues: number;
   if (engin) courues = parcouru ?? 0;
   else if (parcouru === undefined) {
-    const route = routeVers(scene, battle, coque, cible, 'contact', cat);
+    const route = routeVers(scene, battle, possessions, coque, cible, 'contact', cat);
     if (!route) return undefined;
     courues = Math.min(cases, route.chemin.length - 1);
   } else {
@@ -242,11 +247,11 @@ export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: Bat
 /** `coque` vire et avance jusqu'à `cible` (`routeVers`), son allure gardée. SWC 05 l.141 */
 function commencerLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant, vers: Visee): void {
   const { battle, scene, catalogue: cat } = get();
-  const route = battle && routeVers(scene, battle, coque, cible, vers, cat);
+  const route = battle && routeVers(scene, battle, get().possessions, coque, cible, vers, cat);
   if (!route) return;
   if (route.virage) get().virerLeNavire(coque.id, route.virage);
   const parcouru = route.cases > 0 ? get().avancerLeNavire(coque.id, route.cases) : 0;
-  coque.conduite = { allure: allureTenue(battle, coque, cat), avanceAuRound: battle.round, parcouru };
+  coque.conduite = { allure: allureTenue(battle, get().possessions, coque, cat), avanceAuRound: battle.round, parcouru };
   forcer(get, set, coque);
   set(touchActors(get()));
 }
@@ -256,7 +261,7 @@ function commencerLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant
 function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get(), conduite = coque.conduite;
   if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
-  const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, coque, allure, cat) - conduite.parcouru;
+  const allure = allureTenue(battle, get().possessions, coque, cat), reste = casesDeLAllure(scene, coque, allure, cat) - conduite.parcouru;
   const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible && [cible.id]) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
@@ -502,7 +507,7 @@ function arriveeDeLEcart(scene: Scene, coque: Combatant, cap: Dir8, bord: number
  *  véhicule lancé, seul choix sans allure possible. SWC 05 l.105-111, l.171-174 */
 function choixOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'conduire' }>): Option[][] {
   const etat = get(), cat = etat.catalogue, battle = garanti(etat.battle, coque.id, 'combat du véhicule conduit');
-  const allure = coque.conduite?.allure ?? 0, maximum = allureMaximale(battle, coque, cat), cap = capEnCombat(etat, coque.id), { scene } = etat;
+  const allure = coque.conduite?.allure ?? 0, maximum = allureMaximale(battle, etat.possessions, coque, cat), cap = capEnCombat(etat, coque.id), { scene } = etat;
   if (!cap || !scene) return [];
   const aLAllure = op.allure === 'changer' ? (haut: number) => haut !== allure : (haut: number) => haut > allure;
   const bandes = op.allure ? rangeesDeRegle('conduite-de-coque', cat).map((r, i, toutes) => ({

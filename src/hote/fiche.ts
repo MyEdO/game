@@ -88,6 +88,7 @@ import {
   niveauxDeLaCarriere,
   essaiPour,
   etatDeLaBarre,
+  allureLabel,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
@@ -1086,6 +1087,16 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     if (b.vivres !== undefined) etatDuBien.push({ ...puce('vivres', t('ecran.bien.vivres'), String(b.vivres)), couple: { rubrique: t('ecran.bord.vivres'), valeur: t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }) } });
     etatDuBien.push(compte('salissures', b.salissures), compte('avaries', b.avaries));
   }
+  if (b.enRoute) {
+    const { refus, vitesses, betes } = b.enRoute;
+    if (refus) etatDuBien.push(ligne('arrete', humanizeRefus(refus, cat)!, 'alerte'));
+    else etatDuBien.push(...vitesses.map((x) => puce('vitesse/' + ('allure' in x ? x.allure : 'marche'), 'allure' in x ? allureLabel(x.allure) : t('ecran.bien.vitesse'), t('ecran.bien.kmh', { kmh: x.kmh.toLocaleString('fr') }))));
+    if (betes.length) etatDuBien.push(entite('attelage', t('ecran.bien.attelage'), betes.map((x, i) => entite('bete/' + i, x.nom, [
+      ...pageDuPorteur(etat, 'bete/' + i, x.nom, { ...x, charge: Math.round(x.charge) }).elements,
+      ...(x.palier ? [puce('palier', t('ecran.bien.surcharge'), String(x.palier))] : []),
+      boutonDeGeste('deteler/' + i, t('ecran.bien.deteler'), x.geste, humanizeRefus(x.refus, cat)),
+    ]))));
+  }
   const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
@@ -1095,6 +1106,11 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: humanizeRefus(b.embarquer.refus, cat),
     valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'navire', c.nom, c) })),
   });
+  if (b.atteler) gestes.push({
+    type: 'liste', id: 'attelage', libelle: t('ecran.bien.atteler'), ton: 'neutre', focus: false, refus: humanizeRefus(b.atteler.refus, cat),
+    valeurs: b.atteler.choix.map((c, i) => ({ ...boutonDeGeste('attelage/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'vehicule', c.nom, c) })),
+  });
+  if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),

@@ -47,6 +47,7 @@ import {
   saisonSchema,
   symptomSeveritySchema,
   genreDArmeSchema,
+  sizeCategorySchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
@@ -327,6 +328,8 @@ export interface CodexSection {
   inverse?: string;
   /** Ce que le titre tait (« par rang »), absent sans lui. */
   note?: string;
+  /** La raison maison d'une section que nul livre n'imprime : le guide l'écarte (`scripts/docs/guide/maison.mjs`). */
+  maison?: string;
 }
 /** Regroupement EXPLICITE de sections en UN onglet de fiche (ex. « Profil » = carac+compétences+
  *  talents). Quand une catégorie le fournit, l'onglet groupe ses sections ; sinon = un onglet/section. */
@@ -641,11 +644,15 @@ const rangeesDeSupports = (supports: NonNullable<EntreeDuDataset<'artefacts'>['r
 
 /** Ce que marque la forme de rune `a` : ses supports, ses voisins à leur malus, les pièces où son bienfait s'étend.
  *  DPG 33 l.29-33, 34 l.119 */
-const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => (a?.runique ? [
-  chips(tr('codex.fiche.supportsDeRune', { forme: a.label }), rangeesDeSupports(a.runique.supports, cat)),
-  chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat)),
-  chips(tr('codex.fiche.formeEtendue', { forme: a.label }), rangeesDeSupports({ objets: a.runique.etendueA }, cat)),
-] : []);
+const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => {
+  if (!a?.runique) return [];
+  const voisins = chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat));
+  return [
+    chips(tr('codex.fiche.supportsDeRune', { forme: a.label }), rangeesDeSupports(a.runique.supports, cat)),
+    voisins && { ...voisins, ...(a.maison === undefined ? {} : { maison: a.maison }) },
+    chips(tr('codex.fiche.formeEtendue', { forme: a.label }), rangeesDeSupports({ objets: a.runique.etendueA }, cat)),
+  ];
+};
 
 /** Le rôle d'outillage d'une Possession (`outillage`) et les Métiers qu'elle sert, tous sans liste. LDB 23 l.76 */
 const outillageSection = (o: TrappingData['outillage'], cat: Catalogue): CodexSection | null => o ? chips(
@@ -2458,7 +2465,7 @@ const CODEX_SPECS = {
   },
   maneuvers: {
     label: 'codex.fiche.manoeuvres', genre: 'codex.genre.manoeuvres', group: 'effets',
-    // Une manœuvre est la PROJECTION mécanique d'un Trait de créature ou d'un symptôme (#1226) : la prose affichée est le
+    // Une manœuvre est la PROJECTION mécanique d'un Trait de créature, d'un symptôme ou d'une pièce (#1226) : la prose affichée est le
     // VERBATIM de son porteur (`porteurDeLaManoeuvre`), jamais un résumé recopié dans la manœuvre.
     build: (bibliotheque, cat) => {
       const meta = metaPourFichier(fichierManoeuvres);
@@ -3264,6 +3271,10 @@ const CODEX_SPECS = {
           dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),
         })),
         fact(tr('codex.fiche.choc'), v.choc === undefined ? null : humanizeFormula(v.choc, cat)),
+        // EW 18 l.7-15, l.31-35 ; EW 19 l.118
+        fact(tr('codex.fiche.taille'), v.hull?.size && libelleDeValeur(sizeCategorySchema, v.hull.size)),
+        fact(tr('codex.vehicule.reserve'), v.reserve && refLabelAuCatalogue('jauges', v.reserve, undefined, cat)),
+        fact(tr('codex.vehicule.marche'), v.marche && tr('codex.vehicule.marcheDe', v.marche)),
       ),
       sections: sections(
         chips(tr('codex.fiche.competences'), (v.propulsions ?? []).map((p) => {
@@ -3285,10 +3296,10 @@ const CODEX_SPECS = {
         chips(tr('codex.fiche.stationsABord'), (v.stations ?? []).map(({ station, nombre }) => ({ ...idRefRow('stations', station.id, undefined, undefined, cat), ...(nombre === undefined ? {} : { right: String(nombre) }) }))),
         {
           title: tr('codex.fiche.artillerieDeSerie'), layout: 'list',
-          rows: (v.postes ?? []).map(({ engin, side, nombre, ammo }): CodexRow => {
+          rows: (v.postes ?? []).map(({ engin, side, nombre, ammo, cout }): CodexRow => {
             const nom = libelleDUnEnginAuCodex(engin.id, cat);
             const coffre = Object.entries(ammo ?? {}).map(([id, n]) => `${n} ${refLabelAuCatalogue('trappings', { id }, undefined, cat)}`);
-            return { t: 'ref', category: 'siegeEngines', id: engin.id, label: nom, show: nombre > 1 ? `${nombre} × ${nom}` : nom, badge: join(side && libelleDuBord(side), ...coffre) ?? undefined };
+            return { t: 'ref', category: 'siegeEngines', id: engin.id, label: nom, show: nombre > 1 ? `${nombre} × ${nom}` : nom, badge: join(side && libelleDuBord(side), cout && tr('codex.vehicule.prixDuTir', { points: cout.points, jauge: refLabelAuCatalogue('jauges', cout.en, undefined, cat) }), ...coffre) ?? undefined };
           }),
         },
         {
@@ -3297,6 +3308,9 @@ const CODEX_SPECS = {
             t: 'kv', k: refLabelAuCatalogue('propulsions', p.propulsion, undefined, cat), v: tr('codex.fiche.mEquipage', { m: p.m, crew: p.crew }),
           } as CodexRow])),
         },
+        // EW 16 l.11-15
+        { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ ferme, places }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: String(places) })) },
+        chips(tr('codex.fiche.traits'), traitRefRows(v.hull?.traits, undefined, cat)),
         chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat))),
       ),
     }, cat)),

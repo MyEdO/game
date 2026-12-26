@@ -135,10 +135,11 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
   const tenu = places(jets).get('defense/jet') ?? places(jets).get('jets/0/1');
   const coup = jets.find((e) => e !== tenu);
   const issue = places(corps).get('defense/issue');
+  const ouverte = d.substituees.find((o) => o.valeur === d.reaction?.choisie)?.gate;
   return [
     ligne('arme', d.arme), ligne('cible', t('ecran.attaque.cible', { cible: nomEnVue(etat, d.cibleId) ?? '' })),
     ...(d.jete || d.renonce ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
-    ...(d.reaction?.choisie === 'substituee' && d.cibleId === d.defenseurId ? [puce('sociale', t('ecran.defense.sociale'), t('ecran.defense.peur', { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
+    ...(ouverte ? [puce('sociale', t('ecran.defense.sociale'), t(`ecran.defense.${ouverte}`, { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
     ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', rangees.get('attaquant')?.etat === 'masque')] : []),
     ...consequences(etat, p),
     ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite'),

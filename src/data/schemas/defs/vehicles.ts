@@ -129,7 +129,7 @@ const doc = document(
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
     propulsions: z.array(z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })])).min(1).optional(),
     /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
-     *  DPG 29 l.40, l.52-56 */
+     *  DPG 29 l.40, l.52-56 ; EW 19 l.5-9 */
     postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
@@ -204,7 +204,7 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que contient un véhicule terrestre ; en combat, les gens à bord y pèsent selon leur Taille',
     },
-    traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien' },
+    traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien, et la part du poids qu’ils se partagent' },
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité quand le livre les imprime ; sans prix, il ne se vend pas' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
@@ -212,7 +212,7 @@ const doc = document(
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },
-    postes: { label: 'Artillerie de série', hint: 'Les pièces montées, leur côté, leur nombre et les munitions de chacune ; sans côté, la pièce tire de tous côtés. Les postes d’une scène les remplacent', inverseCodex: true },
+    postes: { label: 'Artillerie de série', hint: 'Les pièces montées, leur côté, leur nombre, les munitions de chacune, le prix de son tir et la station où elle se sert ; sans côté, la pièce tire de tous côtés. Les postes d’une scène les remplacent', inverseCodex: true },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     bords: { label: 'Places à bord', hint: 'Combien de personnes de Taille Moyenne ou moins tiennent à l’intérieur et à l’extérieur ; vide : sans limite' },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
@@ -262,12 +262,17 @@ const doc = document(
         const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
         if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
         if (marche && propulsions) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’a pas d’autre propulsion` });
-        const { bords, defense } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } } };
+        const { bords, defense, postes } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
         const declaree = (s: { id: string } | undefined) => !s || !!stations?.some(({ station }) => station.id === s.id);
         if (marche && (v as { choc?: unknown }).choc && !defense) ctx.addIssue({ code: 'custom', path: ['defense'], message: `${id} : un engin qui éperonne dit qui le conduit` });
         if (!declaree(defense?.station)) ctx.addIssue({ code: 'custom', path: ['defense', 'station'], message: `${id} : sa défense nomme une station qu’il n’a pas` });
         bords?.forEach(({ ferme, trappe }, i) => {
           if (trappe && (!ferme || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
+        });
+        // EW 16 l.17-31 ; EW 19 l.5-9
+        postes?.forEach(({ station, cout }, i) => {
+          if (!declaree(station)) ctx.addIssue({ code: 'custom', path: ['postes', i, 'station'], message: `${id} : la pièce se sert d’une station qu’il n’a pas` });
+          if (cout && cout.en.id !== (reserve as { id: string } | undefined)?.id) ctx.addIssue({ code: 'custom', path: ['postes', i, 'cout'], message: `${id} : le tir se paie sur une réserve qu’il n’a pas` });
         });
         if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
         if (navire && manoeuvre === undefined) ctx.addIssue({ code: 'custom', path: ['manoeuvre'], message: `${id} : navire sans Manœuvrabilité` });

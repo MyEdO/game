@@ -372,13 +372,6 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/chars#vehicules-et-profil-d-un-char",
-    "type": "raw.manifest",
-    "label": "Véhicules et profil d’un char",
-    "ticket": "#7491",
-    "bloque": "Reste le dixième d’Encombrement que se partage l’attelage (SWC 05 l.13), au voyage."
-  },
-  {
     "id": "4e/chars#chars-volants-et-chars-de-mer",
     "type": "raw.manifest",
     "label": "Chars volants et chars de mer",
@@ -404,7 +397,7 @@
     "type": "raw.manifest",
     "label": "Places et charge d’un tank",
     "ticket": "#7491",
-    "bloque": "Restent la charge transportée (EW 16 l.17) et le tank lui-même, qui n’est pas au catalogue des véhicules ; les places d’un bord et la Taille qui y monte sont jouées."
+    "bloque": "Reste la charge à part de chaque bord, 2 dedans et 50 sur le toit (EW 16 l.17) : la fiche d’un véhicule n’en porte que la somme. Les places d’un bord et la Taille qui y monte sont jouées."
   },
   {
     "id": "4e/tank-a-vapeur#points-de-vapeur",
@@ -439,14 +432,7 @@
     "type": "raw.manifest",
     "label": "Armes d’un tank",
     "ticket": "#7491",
-    "bloque": "Restent les armes au catalogue (EW 19 l.25-110) ; le prix d’un tir, direct ou indirect, son refus sous 0, le tir unique par Round, la trappe et l’équipage atteint par elle (l.13-15), l’arme démontée ou la chaudière à l’arrêt (l.19), le jet de vapeur (l.66) et la table des ratés d’une Salve (l.97-106) sont joués."
-  },
-  {
-    "id": "4e/tank-a-vapeur#combattre-un-tank",
-    "type": "raw.manifest",
-    "label": "Combattre un tank",
-    "ticket": "#7491",
-    "bloque": "Reste la fiche du tank au catalogue des véhicules ; la Terreur et la Taille d’une coque (l.114, l.118), la défense à la Conduite et l’abordage (l.116), l’incident ouvert par un coup (l.124), l’attaque ciblée d’un composant (l.126-131) et l’épave à 0 Blessure (l.122) sont joués."
+    "bloque": "Reste le boulet qui toucherait plusieurs cibles en ligne (EW 19 l.58), au jugement du MJ, comme pour tout canon ; les cinq armes, leurs munitions, leur prix en Points de Vapeur et la table des ratés d’une Salve sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#reparer-un-tank",
@@ -515,7 +501,7 @@
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#6255",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.349, ACE 08 l.30)."
   },
   {
     "id": "4e/elfes#sanctuaires-et-pretres-elfes",

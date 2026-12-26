@@ -2114,12 +2114,12 @@
       {
         "titre": "Les sièges",
         "sections": [
-          "4e/combat#aa--structures-et-armes-de-siège",
-          "4e/combat#aa-eer-et-eerc--affamer-une-place-assiégée",
-          "4e/combat#aa-eer-et-eerc--un-pays-qui-souffre-de-la-guerre"
+          "4e/combat#aa--structures-et-armes-de-siège"
         ],
         "dites": [
-          "4e/combat#eerc--préparer-une-ville-à-un-siège"
+          "4e/combat#eerc--préparer-une-ville-à-un-siège",
+          "4e/combat#aa-eer-et-eerc--affamer-une-place-assiégée",
+          "4e/combat#aa-eer-et-eerc--un-pays-qui-souffre-de-la-guerre"
         ]
       },
       {

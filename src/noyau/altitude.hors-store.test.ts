@@ -255,7 +255,7 @@ describe('les aires et l’altitude', () => {
     lancer(90);
     const souffle = entreeDe('maneuvers', 'souffle', cat())!;
     const def = { ...souffle, ciblage: 'zone', range: { plus: 40 }, blast: { plus: 4 } } as never;
-    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
+    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), g().possessions, { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
     expect([vises().center?.id, vises().affected.map((c) => c.id)]).toEqual(['s', ['s']]);
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(vises().center?.id).toBe('p');

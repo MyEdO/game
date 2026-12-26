@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** MSRC 15 l.149-159. */
+/** MSRC 15 l.160-170. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDuDeDuDocument, plageSchema } from '../grammaire/valeurs';

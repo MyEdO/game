@@ -584,7 +584,7 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
 function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.mode.id} · ${libelleDuMode(mode)}`, mode)),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.allure === null ? mode.mode.id : `${mode.mode.id} ${mode.allure}`} · ${libelleDuMode(mode)}`, mode)),
     ...(trajet.guet ? lignesDuChoix(`guet · ${t('ecran.carte.guet')}`, trajet.guet) : []),
   ];
 }

@@ -2,7 +2,7 @@
  * Contrat structurel : le champ `spec` d'une COMPÉTENCE est une SPÉCIALISATION (« Griffes incurvées »,
  * « magick », « poudre-noire »), jamais une annotation de statbloc recopiée. Les statblocs imprimés
  * annotent parfois la valeur d'une Compétence par le bonus de DR qu'une autre source lui apporte
- * (ZI 04 l.204 « Pistage 60 (+4 DR grâce à Pisteur) ») : ce bonus vit dans le Trait/Talent porté par
+ * (ZI 04 l.209 « Pistage 60 (+4 DR grâce à Pisteur) ») : ce bonus vit dans le Trait/Talent porté par
  * l'entrée (`passive: skillDRBonus`, `src/engine/ops.ts`), et l'ingérer en `spec` fabriquerait une
  * fausse spécialisation — affichée telle quelle, et jamais retrouvée par une recherche `spec`
  * (`testValue`, `src/engine/skills.ts`).
@@ -49,7 +49,7 @@ describe('spec de Compétence = spécialisation, jamais une annotation de statbl
   it('les 3 entrées ZI gardent leur valeur de Test imprimée, sans spec parasite', () => {
     const cases = [
       ['caledair-la-faux-de-feu', 'intimidation', 95], // ZI 03 l.46
-      ['rat-loup', 'pistage', 60], // ZI 04 l.204
+      ['rat-loup', 'pistage', 60], // ZI 04 l.209
       ['la-bete-de-l-oblast', 'pistage', 62], // ZI 07 l.44
     ] as const;
     for (const [id, skill, value] of cases) {
@@ -59,7 +59,7 @@ describe('spec de Compétence = spécialisation, jamais une annotation de statbl
   });
 
   it('le bonus de DR annoté vient du Trait porté par l’entrée, pas de la donnée de Compétence', () => {
-    // ZI 04 l.204 / ZI 07 l.44 : le +4 DR est le Trait Pisteur (LDB 85 l.270), présent sur les 2 entrées.
+    // ZI 04 l.209 / ZI 07 l.44 : le +4 DR est le Trait Pisteur (LDB 85 l.270), présent sur les 2 entrées.
     for (const id of ['rat-loup', 'la-bete-de-l-oblast']) {
       expect(findCreatureById(id)!.traits.some((t) => t.id === 'pisteur')).toBe(true);
     }

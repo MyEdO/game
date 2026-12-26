@@ -506,10 +506,12 @@ Anders Clemens est responsable de la piste de vérification et passe son temps �
 
 - Les Personnages sont en train de discuter avec un fonctionnaire lorsque soudain, il se rend compte qu'il est censé faire livrer un coffre d'or à la Maison des comptes avant la nuit, et qu'il n'y a donc pas de temps à perdre. Il lui paraît évident que les Personnages sont suffisamment dignes de confiance pour qu'il leur confie cette tâche, et ils seront grassement payés s'ils acceptent de la mener à bien. Traverser la moitié de la ville avec un coffre rempli d'or à la tombée de la nuit : vraiment, qu'est-ce qui pourrait mal se passer ?
 
-cela ne pourrait signifier qu'une seule chose...
+- Harald « Fruendlich » Mörtel a besoin d'un groupe de personnes sachant lire et écrire pour épier la Maison des comptes et noter exactement ce qui entre et sort du bâtiment, et à quelle heure. Les Personnages devront s'assurer qu'ils n'attirent l'attention de personne, car s'ils venaient à être pris avec ce genre d'informations sur eux, cela ne pourrait signifier qu'une seule chose...
 
-# CARTOGRAPHE
+### CARTOGRAPHE TOUT-TERRAIN
 
+- La guilde peut envoyer les Personnages presque n'importe où. Tout groupe disposant de l'expertise adéquate lui serait utile, et ses clients viennent de tout l'Empire et au-delà. Qu'il s'agisse de cartographier une chaîne de montagnes entière à la limite des Principautés Frontalières ou de régler un conflit foncier entre deux petits propriétaires du Reikland, il est nécessaire de faire appel aux services d'un cartographe.
+- Une Baronne locale souhaite revendiquer un grand domaine terrien que se disputent plusieurs parties. Elle pense que si un voleur très éduqué parvenait à s'introduire dans la chambre forte située sous le bâtiment de la guilde, il pourrait modifier la carte correspondante et lui donner ainsi droit au domaine. De plus, elle a entendu dire qu'il existait un moyen secret d'accéder à la chambre forte, qui nécessite seulement un petit voyage dans les égouts.
 
 <span id="page-173-0" data-folio="171"></span>### **La Maison capitulaire des Chevaliers du Soleil Flamboyant**
 
@@ -523,7 +525,6 @@ Klara Dunkelberg est l'administratrice en chef. Cela fait longtemps qu'elle s'es
 
 - Berentzen Schnapps est un Chevalier du Soleil Flamboyant qui séjourne à la Maison capitulaire depuis plusieurs mois, et qui passe ses soirées à boire comme un trou. C'est un comportement indigne d'un chevalier, et il risque d'être renvoyé de l'ordre. Klara Dunkelberg demande aux Personnages de convaincre Schnapps de revenir dans le droit chemin. Cependant, Berentzen cache un sombre secret et boit pour l'oublier.
 - Klara doit faire acheminer une certaine quantité d'or dans les montagnes près d'Ubersreik, rapidement et sans qu'aucune question ne lui soit posée. Elle a donc besoin d'intermédiaires pour négocier cette offre de travail avec les Poissons : des intermédiaires capables de marcher en funambules sur la fine ligne séparant les honnêtes militaires et la pègre sans scrupules. De plus, elle doit avoir la garantie que l'argent arrivera à bon port.
-
 
 <span id="page-174-0" data-folio="172"></span># **Le temple de Wolftor**
 
@@ -556,7 +557,6 @@ Le tripot est la zone la plus populaire du temple, et on y accède généralemen
 
 - Si les Personnages veulent être admis dans le temple, ils devront prouver qu'ils sont de véritables Ranaldiens. Petra Schneller, une prêtresse du temple, aurait bien besoin d'une nouvelle plume pour son chapeau. Elle demande aux Personnages de se procurer une plume de la queue de l'Abomination du Stirland qui se trouve dans le Zoo impérial. Les Abominations n'ont, bien entendu, pas de plumes à leur queue, et sont extrêmement dangereuses. Mais si Petra parvient à convaincre des Personnages peu méfiants d'entrer dans l'enclos de l'Abomination du Stirland, c'est elle qui les aura littéralement plumés !
 - Mia Chanz a une ruse infaillible pour gagner au Whist de Nuln, très semblable au Whist d'Herzig, mais où les six sont des jokers. Tout ce dont elle a besoin, c'est de deux complices : ces derniers devront apprendre une série complexe de coups et de signes qu'ils devront méticuleusement reproduire pendant le grand match, tout en s'assurant que la maison ne se doute de rien.
-
 
 <span id="page-175-0" data-folio="173"></span>### **Le comte Jäger**
 
@@ -705,7 +705,7 @@ Le théâtre met en scène une vaste gamme de productions, des pièces de morali
 
 ### LE THÉÂTRE DU MONDE
 
-pour y rédiger son magnum opus.
+- D'après les rumeurs, le théâtre serait hanté par le fantôme de Bruno Malvosin. Malvosin était un dramaturge bretonnien et, à une époque, c'est lui qui était le dramaturge en résidence du théâtre. Il aurait progressivement succombé à l'influence de Tzeentch alors qu'il travaillait sur une pièce de moralité, et son œuvre serait alors devenue corrompue et décadente. On raconte tantôt qu'il a été chassé de la ville par une foule en colère, tantôt qu'il s'est transformé en démon et a disparu dans les tunnels sous le théâtre pour y rédiger son magnum opus.
 
 - Detlef Sierck est le dramaturge le plus célèbre de son temps, mais la rumeur court, sans doute du seul fait de l'envie qu'il suscite chez les autres écrivains, selon laquelle il aurait acquis son talent par des moyens douteux. Peut-être a-t-il vendu son âme au mécène ultime des arts : le dieu Morr. Qui sait ce que le roi des morts pourrait exiger en retour ? Sans doute plus qu'un simple sonnet.
 
@@ -944,7 +944,9 @@ Consommer un verre de liqueur de rêve expose le buveur à une Corruption mineur
 
 Fischemarkt est parfois surnommé le garde-manger d'Altdorf en raison de l'énorme quantité de nourriture qui transite par ses marchés, ses magasins et ses entrepôts. Alors que le quartier de Grandmarkt abrite toutes sortes d'industries et de commerces, Fischemarkt est entièrement consacré au négoce de denrées alimentaires. Le quartier doit d'ailleurs son nom à la multitude de poissonneries qui occupent les rues de sa partie sud : un endroit tout autant réputé pour l'odeur de poisson qui y règne que pour le grand nombre de membres du gang des Poissons qu'il attire. Les Poissons ont en effet une forte présence dans le quartier et soutirent beaucoup d'argent aux étalagistes et aux négociants en échange de leur protection.
 
-de trouver les aliments les plus frais. Les pauvres préfèrent faire leurs courses en fin de journée, lorsque les négociants proposent des rabais pour se débarrasser des produits difformes ou pourris. Au sud du marché, la majorité des étals appartient aux poissonniers, qui vantent la fraîcheur de leurs produits dans une clameur assourdissante. Les étals de fruits et légumes sont regroupés au centre du marché, autour de la pompe à eau. Au nord, quelques étals en périphérie du marché proposent un bricà-brac de marchandises non désirées : des vieux vêtements, des livres et autres camelotes. Si vous êtes à la recherche d'un seau à charbon cassé ou d'une petite poule en céramique ébréchée, c'est ici que vous trouverez votre bonheur.
+# **Le marché d'Altdorf**
+
+Chaque jour, la plus grande place du marché d'Altdorf se remplit d'étals surmontés d'auvents aux couleurs vives. Les meilleurs achats se font tôt le matin. C'est à ce moment qu'il est possible de trouver les aliments les plus frais. Les pauvres préfèrent faire leurs courses en fin de journée, lorsque les négociants proposent des rabais pour se débarrasser des produits difformes ou pourris. Au sud du marché, la majorité des étals appartient aux poissonniers, qui vantent la fraîcheur de leurs produits dans une clameur assourdissante. Les étals de fruits et légumes sont regroupés au centre du marché, autour de la pompe à eau. Au nord, quelques étals en périphérie du marché proposent un bric-à-brac de marchandises non désirées : des vieux vêtements, des livres et autres camelotes. Si vous êtes à la recherche d'un seau à charbon cassé ou d'une petite poule en céramique ébréchée, c'est ici que vous trouverez votre bonheur.
 
 Les étalagistes constituent leur propre communauté, avec ses ragots et ses traditions : il y a les querelles de longue haleine à propos de tel ou tel emplacement, les amitiés profondes et les amours inattendues... Chacun a sa place dans la hiérarchie complexe du marché, et malheur à quiconque tenterait d'interférer dans les affaires de cette communauté très soudée. La cheffe non officielle des étalagistes est la poissonnière Helga Wohnet, une vieille pie coriace qui ne se laisse pas marcher sur les pieds.
 
@@ -953,7 +955,6 @@ Chaque Festag, les étals sont remballés et la place se transforme en terrain p
 ### J'AI MARCHÉ SI LOIN DANS LES NAVETS
 
 - Bert Macker vend des navets, mais sa femme pense qu'il devrait aspirer à de plus grandes ambitions. Une nuit sombre et orageuse, trois femmes ivres ont dit à Bert qu'il était destiné à diriger les étalagistes. Aujourd'hui, il prévoit de faire tomber Wohnet en engageant quelqu'un pour l'évincer, ou du moins, la dénoncer aux hommes des poids et mesures du marché pour avoir lésé ses clients.
-
 
 <span id="page-189-0" data-folio="187"></span># **L'asile municipal d'Altdorf**
 
@@ -989,7 +990,6 @@ Le Club du phénix a connu un moment de gloire singulier lorsque le Comte de la 
 # MÉLODRAME AMOUREUX
 
 - Chaque soir, la silhouette mélancolique du Seigneur Mandel attend devant l'entrée des artistes du Club du phénix. Après une brève liaison avec la danseuse Cinzia Bianchi, il en est tombé désespérément amoureux. Cependant, elle a récemment mis fin à leur liaison, et Mandel soupçonne qu'elle a trouvé un nouvel amant. Il ignore de qui il s'agit, mais il est bien déterminé à affronter son rival en duel afin de prouver sa dévotion.
-
 
 <span id="page-190-0" data-folio="188"></span># **Le Sanglier rouge**
 
@@ -1030,14 +1030,15 @@ Le quartier de Neuesgeldt jouit d'une tradition commerciale ancienne. Déjà à 
 
 Neuesgeldt est un endroit relativement calme la plupart du temps, car le gros du commerce se fait à la Bourse des Matières premières du quartier de Grandmarkt. L'auberge-relais Le Comptoir de commerce et la taverne de la Balance penchée s'adressent exclusivement aux marchands de passage. Les nobles évitent Neuesgeldt, qu'ils considèrent comme un quartier de la classe moyenne, et limitent leurs interactions avec les marchands aux emprunts et aux prêts d'argent. Il arrive néanmoins que Neuesgeldt, ou plus spécifiquement les arrière-salles enfumées de la Guilde des Marchands, accueillent de grandes diètes régionales qui rassemblent des nobles de tout le Reikland pour négocier les lois sur les tarifs et les impôts.
 
-ville elle-même célèbre pour sa mode raffinée. L'atelier de tissage familial est désormais un bureau et un atelier de conception sous la supervision de la jeune sœur des frères Briechs, Annalise. La confection de vêtements est sous-traitée à des artisans de la banlieue d'Altdorf qui utilisent les modèles des Briechs. L'entreprise exécute de grosses commandes de manteaux pour la Garde et d'uniformes régimentaires pour l'armée. Les deux frères, Gerold et Anshelm, sont rarement présents dans leurs maisons de Neuesgeldt, car ils sont souvent en voyage d'affaires.
+# **Les frères Briechs de la Schwarzwasserstrasse**
+
+Les frères Briechs sont les tailleurs les plus prospères d'une ville elle-même célèbre pour sa mode raffinée. L'atelier de tissage familial est désormais un bureau et un atelier de conception sous la supervision de la jeune sœur des frères Briechs, Annalise. La confection de vêtements est sous-traitée à des artisans de la banlieue d'Altdorf qui utilisent les modèles des Briechs. L'entreprise exécute de grosses commandes de manteaux pour la Garde et d'uniformes régimentaires pour l'armée. Les deux frères, Gerold et Anshelm, sont rarement présents dans leurs maisons de Neuesgeldt, car ils sont souvent en voyage d'affaires.
 
 Les nobles d'Altdorf considèrent la maison Briechs comme un tailleur de la classe moyenne, alors qu'en réalité, les styles les plus en vogue dans la cité sont tous des créations d'Annalise. Les frères Briechs font d'ailleurs appel à des courtiers afin de présenter aux autres cours nobles du Reikland les dernières tendances d'Altdorf. La société Breichs possède un bureau à la Guilde des Marchands, bien qu'ils ne soient pas marchands de profession. Ces dernières années, des marchands rivaux ont profité du succès des Breichs en débauchant leurs tailleurs et en volant leurs modèles.
 
 ### UNE HISTOIRE DE BAS DE LAINE
 
 - L'un des premiers courtiers de l'entreprise, la société des Marchands de laine Jaeger, est désormais son principal concurrent. Usant de la corruption et de marchandages sournois, Gustav Jaeger est parvenu à obtenir le monopole de l'approvisionnement local en laine. Gerold et Anshelm sont prêts à payer grassement quiconque les aidera à obtenir des preuves de la manipulation illégale du marché par la société de Jaeger. Des agents ont été recrutés pour surveiller quotidiennement la Bourse des matières premières afin de s'assurer que Gustav ne tonde la laine sur le dos de personne.
-
 
 <span id="page-192-0" data-folio="190"></span># **Le siège de la Guilde des Marchands**
 
@@ -1069,7 +1070,6 @@ Bien que Handrich (ou Hændryk, comme l'appellent les adeptes wastelanders) soit
 Gustav Jaeger est le père du tristement célèbre aventurier et poète Félix Jaeger. La maison familiale dans laquelle Félix a grandi est située à l'étage des bureaux de la société. Après de modestes débuts dans le commerce de la laine, l'entreprise de Gustav s'est étendue à Nuln et s'est diversifiée sur d'autres marchés. Le frère aîné de Félix, Otto, dirige la branche de Nuln sous le nom de Jaeger & Fils. Cette riche famille de marchands possède plusieurs bateaux et caravanes, et loue deux entrepôts dans le quartier des Quais.
 
 Le courtage de la vente de laine brute aux ateliers de tissage n'est pas la plus lucrative des activités, mais il a permis à Gustav de contrôler le marché local de la laine. En vérité, il réalise ses principaux bénéfices en sous-traitant des confectionneurs pour produire des vêtements en laine de qualité pour la classe supérieure d'Altdorf. Il fut un temps où Gustav lui-même aspirait à la noblesse. Il a même inscrit ses fils à l'université d'Altdorf, payant au passage leurs exorbitants frais de scolarité. Cependant, alors qu'il était un jeune étudiant, Félix a fait honte à sa famille en se battant en duel et en devenant un agitateur. Malgré cela, Gustav se réjouit toujours des visites sporadiques de son fils rebelle.
-
 
 <span id="page-193-0" data-folio="191"></span>
 
@@ -1118,6 +1118,8 @@ Luigi explique volontiers à ses clients que les Palmerio sont une lignée de pr
 
 # UN VENDEUR VÉREUX
 
+- Luigi n'est pas vraiment un prince marchand de la lignée des Palmerio, mais plutôt un charlatan originaire des Principautés Frontalières, recherché pour vol à Averheim et à Ubersreik. Les peintures tiléennes sur le modèle desquelles sont créées ses marchandises ont été volées pour son compte dans des demeures nobles de l'Empire, et ses employés sont en réalité des Altdorfers basanés imitant (sans grand talent) un accent tiléen. Luigi a des contacts dans la pègre d'Altdorf. Dans l'éventualité où la Garde viendrait à s'apercevoir qu'il vend des marchandises volées, Luigi a prévu d'accuser un bouc émissaire avant de quitter précipitamment la ville.
+
 # **Herr Hohenzoll, marchand de laine**
 
 Les Hohenzoll sont l'une des plus anciennes familles de marchands d'Altdorf. Ils possèdent un bureau à étage avec un entrepôt attenant près de la place du Grand marché. La résidence principale des Hohenzoll est un manoir situé sur la Rive Sud, et ils sont également les propriétaires de plusieurs entrepôts dans le quartier des Quais qu'ils louent à d'autres marchands. Les Hohenzoll se considèrent comme une famille noble, car l'empereur Boris a accordé à l'un de leurs ancêtres le titre mineur de « junker » en 1113 CI.
@@ -1127,7 +1129,6 @@ Herr Albrecht (von) Hohenzoll est déterminé à relancer le commerce familial d
 # LE MOUTON QUI SE RÊVAIT LION
 
 - En tant que marchand possédant des propriétés foncières, Herr Hohenzoll a droit à un petit bureau sous les combles au siège de la Guilde des Marchands. Il prend ce poste très au sérieux, bien que les maîtres de guilde ne l'invitent jamais aux réunions importantes. Après avoir fait affaire avec eux, Herr Hohenzoll invite souvent les négociants au siège de la guilde pour les présenter à ses collègues (qui le surnomment « von »). Ce n'est généralement qu'après quelques présentations que les invités commencent à se rendre compte qu'Albrecht est la risée de la guilde.
-
 
 <span id="page-195-0" data-folio="193"></span>### **Riechenfeld–Kuypers, Produits exotiques importés**
 
@@ -1146,7 +1147,6 @@ vitrine de la maison de commerce n'est qu'un gadget pour attirer le chaland. Des
 ### C'EST LÀ QU'EST L'OS
 
 - En temps de paix, le bastion a peu d'utilité, sauf pour les ogres : ils préfèrent la grotte spacieuse aux auberges exiguës de la ville. Un énorme tas d'ossements d'animaux sert d'autel à la Grande Gueule. La proximité de Grandmarkt et de Haffenstadt offre aux ogres un accès facile à la nourriture. Les mercenaires ogres qui arrivent par le Talabec sont souvent assez peu cultivés. Récemment, un Boucher ogre (c'est ainsi que sont désignés leurs chefs religieux) a élu domicile dans la grotte.
-
 
 <span id="page-196-0" data-folio="194"></span>Bien que l'on trouve des halflings partout dans Altdorf, se mêlant aux « grands » et travaillant dans de nombreuses industries, ils possèdent leur propre quartier dans un coin de la ville : Haffenstadt. Ce quartier n'abrite pratiquement pas de non-halflings. La plupart des bâtiments sont adaptés à la taille des halflings, et ont l'air à la fois rustiques et douillets. Les constructions récentes sont bâties dans ce style, tandis que les plus anciennes, qui appartenaient autrefois à des grands, sont simplement dotées d'étages supplémentaires en scindant les niveaux d'origine en deux. Des pots de fleurs omniprésents, des jardins petits mais florissants, des bâtiments peints de couleurs vives, des auvents colorés, des petits poneys à la place des chevaux, l'odeur des herbes aromatiques, sont autant d'éléments qui indiquent indéniablement au visiteur qu'il ne se trouve plus dans la ville des grands, mais à Haffenstadt.
 
@@ -1238,6 +1238,8 @@ Carde tient à être perçu comme étant du côté des « halflings du peuple »
 
 ### LE PETIT PÈRE DU PETIT PEUPLE
 
+- Les Personnages se trouvent à Haffenstadt alors que Carde est en train de s'adresser à une foule sur la place du marché. La situation dégénère rapidement et de manière inattendue : au milieu des « *Haffenstadt indépendant ! »* et des « *À bas les grands ! Debout les petits ! »*, la foule devient enragée et s'en prend à tous les non-halflings présents.
+- Carde veut créer un peu de remue-ménage, et a proposé de payer un groupe d'humains pour qu'ils renversent l'étal d'un marchand halfling. Carde jure aux Personnages que tout est arrangé avec le halfling qui servira de victime ; en réalité, il a « oublié » d'en parler à ce dernier, par souci d'authenticité. Si un groupe de Coqs de combat tombait par hasard sur cette embrouille confuse, les choses pourraient mal se terminer.
 
 <span id="page-200-0" data-folio="198"></span>L'île de la mort est un endroit lugubre, à la réputation funeste. De nombreux édifices en granit sombre y sont dédiés à Morr : sanctuaires, tombeaux, ossuaires et presbytères. Quelques bâtiments abritent des avocats, des croque-morts et des maçons, mais en dehors des membres du culte de Morr, très peu de gens résident ici.
 
@@ -1257,12 +1259,13 @@ Ce jardin de Morr est entretenu par des acolytes qui effectuent leur dernier ser
 
 ### NE PAS Y ALLER DE MAIN MORTE
 
+- Depuis son repère souterrain, le vampire Strigoï, Sacharias Klok complote pour détruire Altdorf. Il souhaite monter une armée de morts-vivants, et paie des pilleurs de tombes pour qu'ils lui amènent des os et des cadavres. Frau Schädel a besoin d'aide pour découvrir qui se cache derrière cette vague de pillages de sépultures.
+
 - Wendel Gorr, un contrebandier farouche, est mort et enterré. Les Poissons disent qu'il avait une carte importante tatouée sur la cuisse. Les Personnages pourraient gagner beaucoup d'argent s'ils parviennent à convaincre Frau Schädel de les laisser exhumer son cadavre, ou s'ils décident de le faire clandestinement.
 
 ### LA PAROLE EST D'ARGENT...
 
 - Une amie du groupe est morte. Elle avait récemment commencé à travailler pour la Maison de l'argent. La nuit précédant sa disparition, elle a dit à ses amis qu'elle avait été témoin de rites horribles dans cette maison, et qu'elle comptait bien rassembler des preuves de ce qu'il s'y passait. Malheureusement, elle a été surprise en train d'y entrer par effraction. Si les Personnages parviennent à obtenir les preuves que cherchait leur amie et à les présenter aux autorités, ils pourraient être surpris de constater que l'affaire est déjà perdue et oubliée au milieu d'un tas de paperasse.
-
 
 <span id="page-201-0" data-folio="199"></span># **Le temple de Morr**
 
