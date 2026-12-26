@@ -140,7 +140,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   it('une fiche de PNJ gardée hors rencontre se juge à sa case, dans sa scène', () => {
     const banc = ouvrirLeBanc();
     const feu = { id: 'feu', kind: 'prop', pos: { x: 12, y: 0 }, decor: { id: 'feu-camp' } };
-    const pnj = (x: number) => ({ id: 'pnj', kind: 'personnage', pos: { x, y: 0 } });
+    const pnj = (x: number) => ({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x, y: 0 } });
     const scene = (x: number) => dehors({ entities: [feu, pnj(x)] as never });
     banc.setState({ mode: 'exploration', scene: scene(0), partyPos: { x: 12, y: 0 }, gameTime: MIDI, lightLevel: 0, battle: null, party: [corps('h', 0)], fichesDesPnj: [{ sceneId: 'scene-du-lieu', fiche: ensorcele(corps('pnj', 0), effrayant) }] } as never);
     const traitsDuPnj = () => traits(banc.getState().fichesDesPnj[0].fiche);

@@ -13,6 +13,7 @@ import { applyRecoveryDay, needsRecoveryRoll } from '../engine/rest';
 import { suffocationAuRound } from '../engine/suffocation';
 import { tempsSuspendu } from '../engine/suspension';
 import type { Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
@@ -86,10 +87,10 @@ describe('les échéances de Round', () => {
     };
     const releve = () => Object.fromEntries(Object.entries(sites).map(([cle, lire]) => [cle, lire()]));
     monter();
-    expect(releve()).toEqual(Object.fromEntries(Object.keys(sites).map((k) => [k, true])));
+    expect(releve()).toEqual(tableTotale(Object.keys(sites), () => true));
     monter();
     suspendre(c, { defaultDurationRounds: 5 });
-    expect(releve()).toEqual(Object.fromEntries(Object.keys(sites).map((k) => [k, false])));
+    expect(releve()).toEqual(tableTotale(Object.keys(sites), () => false));
   });
   it('un mourant ne meurt pas de ses blessures pendant la stase', () => {
     const c = lu('h1');
