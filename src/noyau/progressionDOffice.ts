@@ -1,6 +1,6 @@
 /**
  * LE PLAN SUIVI D'OFFICE (`ReglageDuTour.planDOffice`, MyEdO/game#7875) : à la clôture d'une semaine, chaque membre d'une bande de joueur
- * réglé ainsi (`suitDOffice`) suit son plan conseillé par le verbe du joueur (`suivreLePlanDuHeros`), hors de toute Période
+ * réglé ainsi (`suitDOffice`) dépense ses PX selon son plan conseillé, sans rien acheter (`depenserLesPxDuPlan`), hors de toute Période
  * intermédiaire : un passage qui prend une Activité s'y refuse (`refusDuChangementDeCarriere`). CRB 048 l.43-45, l.70-72
  */
 import type { Combatant } from '../engine/types';
@@ -8,6 +8,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membreParId, placeDuHeros } from './compagnies';
 import { jouerPourLIA } from './cascade';
+import { depenserLesPxDuPlan } from './delegationDuPlan';
 import type { IdDeHerosPlace } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -33,7 +34,7 @@ export function suivreLesPlansDOffice(get: Get, set: SetFn): void {
     const suivants = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && suitDOffice(h) && (h.xp ?? 0) > 0);
     const progresse = get().leverUneRecrue(() => {
       const hommes = suivants.filter((h) => {
-        jouerPourLIA(get, h.id, (actions) => actions.suivreLePlanDuHeros(h.id));
+        jouerPourLIA(get, h.id, () => depenserLesPxDuPlan(get, set, h.id));
         return (membreParId(get(), h.id)?.xp ?? 0) < (h.xp ?? 0);
       }).length;
       set((etat: Jeu) => ({ levee: { ...garanti(etat.levee, 'levee', 'levée en cours'), entrees: [] } }));

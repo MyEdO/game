@@ -56,13 +56,17 @@ import {
   penaliteDeMainSecondaire,
   montantAffiche,
   placeDuHeros,
+  planEnVue,
   porteurDeLaFiche,
   renvoyable,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
+  rangsDeLaBande,
   refKey,
   refusDeDesignerLeMeneur,
+  refusDeNommer,
+  refusDeRevoquer,
   refusDeSupprimerSet,
   humanizeOp,
   isVehicle,
@@ -544,7 +548,8 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 }
 
 /** Ce que la bande décide entre deux batailles du tour de campagne pour son membre vivant `id` : qu'il la mène
- *  (`designerLeMeneur`), et son rang au départ de la prochaine (`affecterAuRang`) ; vide pour tout autre porteur.
+ *  (`designerLeMeneur`), son rang au départ de la prochaine (`affecterAuRang`), et qu'il en soit lieutenant (`lieutenance`) ; vide pour tout
+ *  autre porteur.
  *  MyEdO/game#7160 */
 function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   const h = etat.party.find((x) => x.id === id && !x.dead);
@@ -558,6 +563,21 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
     },
     choix('rang', t('formation.rang'), (['devant', 'derriere'] as const).map((rang) =>
       boutonDeGeste(`rang/${rang}`, t(`formation.${rang}`), { verbe: NOM_DE_VERBE.affecterAuRang, args: [id, rang] }, null, rang === (h.rangDeCombat ?? 'devant')))),
+    ...lieutenance(etat, id),
+  ];
+}
+
+/** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`). MyEdO/game#7875 */
+function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+  if (!etat.reglageDuTour?.lieutenants) return [];
+  const cat = catalogueDu(etat);
+  const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
+  return [
+    ...(rang ? [puce('rang-de-bande', t(`ecran.bande.${rang}`), null)] : []),
+    ...(rang === 'chef' ? [] : [rang
+      ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
+      : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),
   ];
 }
 
@@ -1035,14 +1055,15 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
 }
 
 /** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
- *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant et celui qui ouvre toutes les carrières au
- *  volet ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
+ *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui ouvre toutes les carrières au
+ *  volet, et, là où un plan se suit d'office (`PlanEnVue.dOffice`), celui qui le suit et ce réglage ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
  *  prédiction de sa mort (`elementsDeLaDestinee`). LDB 07 l.118-144 ; CRB 048 l.45 ; MyEdO/game#7827 */
 function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Catalogue): Element[] {
   const destinee = elementsDeLaDestinee(f.destinee, cat);
   const parts = destinee.length ? [entite('destinee', t('ecran.destinee.titre'), destinee)] : [];
   if (!achats) return parts;
   const { heros, vue, suivant, conditions } = achats;
+  const plan = planEnVue(etat, heros.id);
   const ambitions = [...ambitionsDuPorteur(etat, { heros: heros.id }), ...ambitionsDuPorteur(etat, undefined)].filter(({ enPile }) => enPile.length > 0);
   return [
     entite('carriere', careerLabelFor(heros, cat), [
@@ -1050,6 +1071,10 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
       ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
+      ...(plan?.dOffice ? [
+        boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)),
+        boutonDeGeste('plan-d-office', t('plan.dOffice', { valeur: t(plan.dOffice.suivi ? 'codex.fiche.oui' : 'codex.fiche.non') }), plan.dOffice.geste, humanizeRefus(plan.dOffice.refus, cat), plan.dOffice.suivi),
+      ] : []),
     ]),
     ...ambitions.map(({ ambition, enPile }) => entite(`ambition/${ambition.id}`, ambition.titre, [
       ...(ambition.desc ? [ligne('recit', ambition.desc)] : []),

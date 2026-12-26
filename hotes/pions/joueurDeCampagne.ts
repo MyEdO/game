@@ -19,6 +19,7 @@ import {
   joursDeVivres,
   marcheEnScene,
   offresDuLieu,
+  pisteEnScene,
   precisionsDuDepart,
   sansChemin,
   type SujetDeConversation,
@@ -421,9 +422,14 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         const compagnie = suivie ?? s.compagnieDuGroupe;
         const carte = surLaCarte(monde, compagnie, vue['groupe.heros'], false, undefined);
         const prevu = v.sorties.find((x) => x.depart.donne);
+        const proie = monde.compagnies.find((c) => c.piste?.donne);
         const revenir: GesteEnRond = { libelle: motDuRetour, attrs: 'data-geste="scene"', icone: dessinDeLIcone('interface/revenir') };
         modele = {
-          ...carte, socle: [], titre: { ...carte.titre, marque: prevu && `${t('ecran.enScene.ordreDonne')} · ${prevu.nom}` },
+          pister: (c) => {
+            const p = pisteEnScene(s, c);
+            return p ? plaque(esc(p.texte), joue(p.jeu), { armee: true, fermee: p.refus !== null, titre: esc(p.refus ?? '') }) + (p.refus === null ? '' : glose({ texte: esc(p.refus) })) : '';
+          },
+          ...carte, socle: [], titre: { ...carte.titre, marque: prevu ? `${t('ecran.enScene.ordreDonne')} · ${prevu.nom}` : proie && `${t('ecran.carte.pister')} · ${proie.nom}` },
           ...(auJourLeJour() ? { sortie: undefined, appel: { ...revenir, fermee: false } } : { sortie: revenir }),
           partir: (lieu) => {
             const d = departEnScene(s, lieu);

@@ -15977,7 +15977,7 @@
       {
         "trigger": "onHorloge",
         "tousLes": {
-          "semaines": 1
+          "minutes": 11520
         },
         "on": "soi",
         "memeRange": true,
@@ -16052,7 +16052,7 @@
       {
         "trigger": "onHorloge",
         "tousLes": {
-          "semaines": 1
+          "minutes": 11520
         },
         "on": "soi",
         "memeRange": true,

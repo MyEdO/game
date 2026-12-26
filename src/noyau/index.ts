@@ -989,6 +989,8 @@ export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { chefDeBande, rangsDeLaBande } from './lieutenants';
+export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
+export { planEnVue } from './planEnVue';
 export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, groupeSansBande, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
