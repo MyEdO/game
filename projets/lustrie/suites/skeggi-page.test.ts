@@ -50,18 +50,18 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
 
   it('le tableau de la place s’aborde dans la scène : la chasse dit son poseur, son montant et son délai ; prise, elle s’inscrit au carnet, et le tableau ne la propose plus (MyEdO/game#7827)', () => aLaTour(({ page, $, clic, catalogue: cat, gameTime }) => {
     const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
+    const annonce = () => [...page.querySelectorAll<HTMLElement>('[data-reponse]')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
     clic('[data-id="panneau-1"]');
     expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
     for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), argentEnMots(fromBrass(5 * PA_PER_CO))]) {
       expect(texteDe(annonce())).toContain(texte);
     }
-    clic('.gs-reponses [data-reponse="laisser"]');
+    clic('.gs-conversation [data-reponse="laisser"]');
     expect($('.gs-conversation'), 'la conversation quittée').toBeNull();
     clic('[data-id="panneau-1"]');
     annonce()!.click();
     expect(annonce(), 'l’annonce prise quitte le tableau').toBeNull();
-    if ($('.gs-conversation')) clic('.gs-reponses [data-reponse="laisser"]');
+    if ($('.gs-conversation')) clic('.gs-conversation [data-reponse="laisser"]');
     clic('[data-ouvrir="carnet"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
     clic('[data-id="objectif/chasse-au-butin"]');

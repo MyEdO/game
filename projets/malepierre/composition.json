@@ -12,79 +12,29 @@
    }
   },
   "creatures": {
-   "jeune-skaven": {
-    "embauche": {
-     "semaines": 80
-    }
-   },
    "rat-geant": {
     "embauche": {
-     "semaines": 80
+     "semaines": 30
     }
    },
-   "zombie": {
+   "jeune-skaven": {
+    "embauche": {
+     "semaines": 50
+    }
+   },
+   "skaven": {
     "embauche": {
      "semaines": 80
-    }
-   },
-   "gobelin": {
-    "embauche": {
-     "semaines": 80
-    }
-   },
-   "mutant": {
-    "embauche": {
-     "semaines": 100
-    }
-   },
-   "goule-de-crypte": {
-    "embauche": {
-     "semaines": 100
-    }
-   },
-   "loup-funeste": {
-    "embauche": {
-     "semaines": 100
-    }
-   },
-   "squig": {
-    "embauche": {
-     "semaines": 100
-    }
-   },
-   "chien-de-chasse": {
-    "embauche": {
-     "semaines": 100
-    }
-   },
-   "gor": {
-    "embauche": {
-     "semaines": 150
     }
    },
    "coureur-nocturne": {
     "embauche": {
-     "semaines": 150
+     "semaines": 120
     }
    },
-   "sorcier-du-chaos": {
+   "coureur-d-egouts": {
     "embauche": {
-     "semaines": 150
-    }
-   },
-   "necromancien": {
-    "embauche": {
-     "semaines": 150
-    }
-   },
-   "chamane-orc-sauvage": {
-    "embauche": {
-     "semaines": 150
-    }
-   },
-   "vampire": {
-    "embauche": {
-     "semaines": 300
+     "semaines": 180
     }
    },
    "rat-ogre": {
@@ -92,9 +42,84 @@
      "semaines": 300
     }
    },
+   "gobelin": {
+    "embauche": {
+     "semaines": 40
+    }
+   },
+   "squig": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "archer-orc": {
+    "embauche": {
+     "semaines": 130
+    }
+   },
+   "guerrier-orc": {
+    "embauche": {
+     "semaines": 140
+    }
+   },
+   "chamane-orc-sauvage": {
+    "embauche": {
+     "semaines": 180
+    }
+   },
    "troll": {
     "embauche": {
      "semaines": 300
+    }
+   },
+   "zombie": {
+    "embauche": {
+     "semaines": 50
+    }
+   },
+   "goule-de-crypte": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "loup-funeste": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "necromancien": {
+    "embauche": {
+     "semaines": 160
+    }
+   },
+   "vampire": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "cultiste-du-chaos": {
+    "embauche": {
+     "semaines": 60
+    }
+   },
+   "mutant": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "gor": {
+    "embauche": {
+     "semaines": 140
+    }
+   },
+   "sorcier-du-chaos": {
+    "embauche": {
+     "semaines": 180
+    }
+   },
+   "chien-de-chasse": {
+    "embauche": {
+     "semaines": 50
     }
    }
   },

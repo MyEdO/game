@@ -758,11 +758,11 @@ function regionalStep(tableId: string, cat: Catalogue): CascadeStep {
 
 /** L'événement régional à tirer pour les héros vivants `party` dans l'état `s` : la table régionale du premier modèle qui
  *  en porte une, et les héros dont le modèle la porte ; `undefined` si aucun n'en porte, ou si une table la remplace
- *  (`tableQuiRemplace`), tirée une fois par héros. CRB 046 l.5 ; Lustria 86 l.5 ; Lustria 87 l.7 */
+ *  (`tableQuiRemplace`), tirée une fois par héros, ou si le jeu n'en tire aucun (`ReglageDuTour.sansEvenements`). CRB 046 l.5 ; Lustria 86 l.5 ; Lustria 87 l.7 */
 function regionalDe(party: readonly Combatant[], s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; heros: string[] } | undefined {
   const tableId = party.map((h) => modeleDe(h).intermede.tableRegionale).find((x) => x !== undefined);
   const cat = catalogueDu(s);
-  if (!tableId || tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat)) return undefined;
+  if (!tableId || s.reglageDuTour?.sansEvenements || tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat)) return undefined;
   return { tableId, heros: party.filter((h) => modeleDe(h).intermede.tableRegionale === tableId).map((h) => h.id) };
 }
 
@@ -1098,7 +1098,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
   const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat), ...etapesDesCiblesARenommer(get, party, cat)];
-  const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
+  const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier && !get().reglageDuTour?.sansEvenements ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
   for (const { hero, unit, source } of unitesLivrees) {

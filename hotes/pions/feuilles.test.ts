@@ -44,3 +44,9 @@ it('aucune règle ne vise tout élément sous un `:has()` : Chromium y recalcule
   expect([viseTout('.a:has(>.b)>*'), viseTout('.a>:is(.b,.c+:not(.d))'), viseTout('.a>:is(.b,li:first-child)')]).toEqual([true, true, false]);
   expect(fautives).toEqual([]);
 });
+
+it('un écran en scène ne nomme sa couleur qu’au thème (`--gs-*`), hors le noir et le blanc de ses ombres et de ses filets. MyEdO/game#7875', () => {
+  const enDur = (css: string) => css.replace(/url\("[^"]*"\)/g, '').replace(/--gs-[\w-]+:[^;}]*/g, '').match(/#[0-9a-f]{3,8}\b(?=[^{}]*\})/gi)?.filter((c) => !/^#(0{3}[0-9a-f]?|0{6}(?:..)?|f{3}[0-9a-f]?|f{6}(?:..)?)$/i.test(c)) ?? [];
+  expect(enDur('.a { --gs-or: #e9b757; color: #e9b757; border-color: #ffffff1c; box-shadow: 0 0 1px #000a; }')).toEqual(['#e9b757']);
+  expect(['piecesDeScene', 'grandeScene', 'fenetresDeScene'].flatMap((f) => enDur(lire(`hotes/kit/${f}.css`)).map((c) => `${f} ${c}`))).toEqual([]);
+});

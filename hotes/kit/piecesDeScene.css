@@ -1,0 +1,172 @@
+/* Les pièces d'un écran en scène (`piecesDeScene.ts`, MyEdO/game#7875) : une règle par pièce, aux teintes `--gs-*` du thème
+   (`themes.ts`), que lisent aussi la scène (`grandeScene.css`), le noir d'un passage et ses fenêtres (`fenetresDeScene.css`).
+   Toute cote est une cote de la maquette, fois l'unité `--u` de la fenêtre. */
+:is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+  --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-noir: 5, 9, 11; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-or-vif: #ffe2a0; --gs-perte: #ffb9a6; --gs-encre: #2b1a10;
+  --gs-arme: var(--gs-voile); --gs-arme-survol: #d64b38; --gs-sur-arme: var(--gs-os); --gs-sur-arme-2: #ffe9df; --gs-touche-armee: #ffffff66; --gs-survol: #c23b2a80;
+  --gs-choisi: linear-gradient(#e9b7571a, #e9b7574d); --gs-eclat: #e9b75759; --gs-insigne: linear-gradient(#f0cd78, #b98630); --gs-sur-insigne: #1b1208;
+  --gs-vive: #7bb36a; --gs-blesse: #ff7a1a; --gs-perdue: #b3261e; --gs-gain: #9fd08a;
+  --gs-ferme: #7f8a86; --gs-refuse: #8d9892; --gs-rond: #38555a; --gs-marque: var(--gs-toile);
+  --gs-socle: #d8cfb8; --gs-socle-heros: #7fd0c6; --gs-socle-ennemi: var(--gs-socle); --gs-trait-ennemi: 1.2; --gs-halo: transparent; --gs-halo-cle: #e9b7578c; --gs-seuil: #e9b75766, #e9b75722;
+  --gs-lumiere: none; --gs-lumiere-de-l-aube: linear-gradient(#ffb27a55, #8fa6c944); --gs-lumiere-du-soir: linear-gradient(#ff9a4a66, #24365a77); --gs-lumiere-de-nuit: linear-gradient(#22386aa8, #1a2a4ecc);
+  --raie: calc(22 * var(--u)); --gs-lisere: repeating-linear-gradient(115deg, var(--gs-voile) 0 var(--raie), var(--gs-toile) var(--raie) calc(2 * var(--raie))); --gs-lisere-haut: 0px; --gs-lisere-epais: calc(var(--raie) / 3);
+}
+:is(.en-scene, .accueil-de-campagne) { --raie: 15px; }
+[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+  --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-perte: #ff9d8a;
+  --gs-arme: linear-gradient(#e2b659, #b98630); --gs-arme-survol: linear-gradient(#efc66b, #c9973c); --gs-sur-arme: #1b1208; --gs-sur-arme-2: #372405; --gs-touche-armee: #1b120888; --gs-survol: #c9973c40;
+  --gs-choisi: linear-gradient(#e2b65a1a, #e2b65a4d); --gs-eclat: #e2b65a59; --gs-gain: #a9c6e8;
+  --gs-ferme: #8b8291; --gs-refuse: #978e9c; --gs-rond: #3a2f45; --gs-marque: #fff3d0;
+  --gs-socle-heros: #e8d9b4; --gs-socle-ennemi: #d2483a; --gs-trait-ennemi: 3; --gs-halo: #0006; --gs-halo-cle: #e5b65788; --gs-seuil: #e5b65766, #e5b65722; --gs-lumiere: linear-gradient(#5a4a8a55, #2a203a33); --gs-lumiere-de-nuit: var(--gs-lumiere);
+  --gs-lisere: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1470 26' preserveAspectRatio='none' fill='none'><path d='M0 13H1470' stroke='%233b2f45' stroke-width='3'/><path d='M0 13L70 9 120 16 210 11 300 17 380 8 455 15 560 11 640 18 760 9 840 15 930 11 1010 16 1120 8 1210 15 1300 11 1390 16 1470 12' stroke='%232f7d34' stroke-width='7' opacity='.55'/><path d='M0 13L70 9 120 16 210 11 300 17 380 8 455 15 560 11 640 18 760 9 840 15 930 11 1010 16 1120 8 1210 15 1300 11 1390 16 1470 12' stroke='%237dff6a' stroke-width='2.4'/></svg>") center / 100% 100% no-repeat;
+  --gs-lisere-haut: calc(var(--raie) * -.6); --gs-lisere-epais: calc(var(--raie) * 1.2);
+}
+:is(.grande-scene, .gs-voile) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
+.grande-scene button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; }
+.grande-scene button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
+.grande-scene :is(.gs-rond, .gs-visage, .gs-buste) :is(.portrait, .portrait > div, svg.buste-fig) { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
+.grande-scene :is(.gs-rond, .gs-visage, .gs-buste) .portrait::before, .grande-scene :is(.gs-rond, .gs-visage, .gs-buste) .portrait::after { display: none; }
+.gs-chrome { position: absolute; inset: 0; pointer-events: none; }
+.gs-chrome :is(button, input) { pointer-events: auto; }
+.gs-chrome :is(h1, h2) { margin: 0; font-family: "Grenze Gotisch", serif; font-weight: 500; letter-spacing: .2px; line-height: 1.02; }
+.gs-chrome p { margin: 0; }
+.gs-chrome h3, .gs-sous-titre { font: 700 calc(20 * var(--u))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-chrome small { font: 400 calc(18 * var(--u))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-chrome [aria-disabled="true"] { cursor: not-allowed; }
+/* la page */
+.gs-ecran { box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(22 * var(--u)) calc(24 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(42 * var(--u)); }
+.gs-ecran > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(34 * var(--u)); }
+.gs-ecran > header h1 { font-size: calc(56 * var(--u)); }
+.gs-ecran > header > p:not(.gs-sous-titre, .gs-refus) { font: calc(20 * var(--u))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-ecran > header > .gs-outils { margin-left: auto; }
+.gs-refus { padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); color: var(--gs-perte); }
+/* l'outil et sa barre */
+.gs-outils { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)) calc(26 * var(--u)); text-shadow: 0 1px 8px #000; }
+.gs-chrome .gs-outil { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; }
+.gs-chrome .gs-outil:is(:hover, [aria-pressed="true"]) { color: var(--gs-or); }
+.gs-outil:hover > .gs-touche { background: var(--gs-os); color: var(--gs-nuit); }
+.gs-outil[aria-disabled="true"] { opacity: .5; }
+.gs-touche { flex: none; display: inline-grid; place-items: center; min-width: calc(30 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(6 * var(--u)); border: 1px solid #ffffff66; border-radius: calc(3 * var(--u)); font: 700 calc(17 * var(--u)) "Alegreya Sans", sans-serif; }
+/* l'appel */
+.gs-chrome .gs-appel { box-sizing: border-box; display: flex; justify-content: center; align-items: center; gap: calc(16 * var(--u)); width: 100%; padding: calc(16 * var(--u)) calc(24 * var(--u)); background: var(--gs-arme); color: var(--gs-sur-arme); font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; text-align: center; text-shadow: none; }
+.gs-appel small { display: block; margin-top: calc(3 * var(--u)); color: var(--gs-sur-arme-2); }
+.gs-appel > .gs-touche { border-color: var(--gs-touche-armee); }
+.gs-chrome .gs-appel:not([aria-disabled="true"]):hover { background: var(--gs-arme-survol); }
+.gs-chrome .gs-appel[aria-disabled="true"] { background: rgba(var(--gs-fond), .85); color: var(--gs-refuse); }
+.gs-appel[aria-disabled="true"] > .gs-touche { border-color: currentColor; }
+.gs-appel[aria-disabled="true"] small { color: var(--gs-perte); }
+/* le panneau */
+.gs-panneau { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding-top: calc(32 * var(--u)); background: rgba(var(--gs-fond), .93); pointer-events: auto; }
+.gs-lisere { position: absolute; z-index: 1; left: 0; right: 0; top: var(--gs-lisere-haut); height: var(--gs-lisere-epais); background: var(--gs-lisere); pointer-events: none; }
+.gs-panneau > :is(h2, .gs-sous-titre) { margin: 0 calc(32 * var(--u)); }
+.gs-panneau > h2 { font-size: calc(42 * var(--u)); }
+.gs-panneau > .gs-sous-titre { margin-top: calc(8 * var(--u)); }
+.gs-panneau > h2 > .gs-insigne { width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-right: calc(12 * var(--u)); vertical-align: -.1em; }
+.gs-corps { min-height: 0; margin-top: calc(10 * var(--u)); padding-bottom: calc(16 * var(--u)); overflow: auto; scrollbar-width: thin; }
+.gs-corps > p { margin: calc(10 * var(--u)) calc(32 * var(--u)) 0; font: calc(22 * var(--u))/1.42 Alegreya, serif; }
+.gs-corps > h3 { margin: calc(20 * var(--u)) calc(32 * var(--u)) calc(6 * var(--u)); }
+.gs-corps > h3 + p { margin-top: 0; }
+.gs-corps > :is(.gs-scores, .gs-puces, .gs-faits, .gs-modes, .gs-mesure, .gs-formulaire, ul, table) { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-corps > h3 + :is(.gs-puces, .gs-modes, .gs-scores) { margin-top: 0; }
+.gs-panneau > footer { flex: none; margin-top: auto; }
+.gs-panneau > footer > .gs-outils { padding: calc(16 * var(--u)) calc(32 * var(--u)) calc(20 * var(--u)); }
+/* la ligne qui se choisit, et sa famille */
+.gs-chrome .gs-ligne { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; width: 100%; padding: calc(10 * var(--u)) calc(32 * var(--u)); font: calc(24 * var(--u))/1.22 Alegreya, serif; }
+.gs-ligne > .gs-touche { margin-right: calc(14 * var(--u)); }
+.gs-ligne > b { grid-column: 2; font-weight: 400; }
+.gs-ligne > small { grid-column: 2 / -1; }
+.gs-ligne[aria-disabled="true"] { color: var(--gs-refuse); }
+button.gs-ligne:not(.tenu, [aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--gs-survol); }
+:is(.gs-ligne.tenu, footer > .gs-ligne:only-child:not([aria-disabled="true"])) { background: var(--gs-voile); color: var(--gs-sur-arme); }
+:is(.gs-ligne.tenu, footer > .gs-ligne:only-child:not([aria-disabled="true"])) > :is(small, .gs-marques) { color: var(--gs-sur-arme-2); }
+footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-color: var(--gs-touche-armee); }
+.gs-marques { display: flex; gap: calc(12 * var(--u)); padding-left: calc(14 * var(--u)); font: 700 calc(19 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
+.gs-marques > em { font-style: normal; }
+.gs-famille > summary { display: flex; align-items: baseline; padding: calc(10 * var(--u)) calc(32 * var(--u)); font: calc(24 * var(--u))/1.22 Alegreya, serif; cursor: pointer; list-style: none; }
+.gs-famille > summary::before { content: "›"; width: calc(24 * var(--u)); color: var(--gs-or); }
+.gs-famille[open] > summary::before { content: "⌄"; }
+.gs-famille > summary > span { flex: 1; }
+.gs-famille > summary > em { font: 700 calc(18 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-famille > summary:hover { background: var(--gs-survol); }
+.gs-famille > p { margin: 0 calc(32 * var(--u)) calc(8 * var(--u)) calc(56 * var(--u)); font: calc(18 * var(--u))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-famille > .gs-ligne { padding-left: calc(56 * var(--u)); }
+/* les onglets et les modes */
+.gs-onglets { display: flex; gap: calc(6 * var(--u)); }
+.gs-chrome .gs-onglets > button { padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)); border-bottom: calc(4 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .75); font: 500 calc(28 * var(--u)) "Grenze Gotisch", serif; color: var(--gs-os-2); }
+.gs-chrome .gs-onglets > button:is(.tenu, :hover) { color: var(--gs-os); }
+.gs-chrome .gs-onglets > .tenu { border-bottom-color: var(--gs-or); background: rgba(var(--gs-fond), .95); }
+.gs-modes { display: flex; }
+.gs-chrome .gs-modes > button { padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .85); font: 700 calc(19 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-chrome .gs-modes > button:hover { color: var(--gs-os); }
+.gs-chrome .gs-modes > .tenu { border-color: var(--gs-or); background: var(--gs-arme); color: var(--gs-sur-arme); }
+/* la tuile, les scores, les puces, la mesure, la bourse */
+.gs-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
+.gs-chrome .gs-tuile { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); width: 100%; min-width: 0; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
+.gs-tuile > span:first-child { flex: 1; min-width: 0; }
+.gs-tuile b { display: block; font: 500 calc(23 * var(--u))/1.15 Alegreya, serif; overflow-wrap: anywhere; }
+.gs-tuile small { display: block; }
+.gs-tuile > span + span { flex: none; text-align: right; font: 700 calc(25 * var(--u))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-tuile > span + span > small { margin-top: calc(3 * var(--u)); font-size: calc(17 * var(--u)); }
+.gs-tuile.pale { color: var(--gs-refuse); }
+.gs-chrome .gs-tuile:not([aria-pressed="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-tuile[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box, rgba(var(--gs-fond), .95); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
+.gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
+.gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)); border: calc(2 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); text-align: center; font: 700 calc(25 * var(--u))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.15; overflow-wrap: anywhere; }
+.gs-panneau .gs-scores > * { background: #ffffff10; }
+.gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
+.gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }
+.gs-puces { display: flex; flex-wrap: wrap; gap: calc(7 * var(--u)); }
+.gs-chrome .gs-puces > * { box-sizing: border-box; max-width: 100%; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); font: 700 calc(18 * var(--u))/1.25 "Alegreya Sans", sans-serif; }
+.gs-puces em { font-style: normal; color: var(--gs-or); }
+.gs-puces .gs-touche { margin-right: calc(8 * var(--u)); min-width: calc(24 * var(--u)); height: calc(24 * var(--u)); font-size: calc(15 * var(--u)); }
+.gs-puces .pale { opacity: .62; }
+.gs-puces .mal { color: var(--gs-perte); }
+.gs-chrome .gs-puces > button:hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-chrome .gs-puces > [aria-pressed="true"] { border-color: var(--gs-or); color: var(--gs-or); }
+.gs-mesure { display: grid; grid-template-columns: 1fr auto; gap: calc(6 * var(--u)) calc(12 * var(--u)); align-items: baseline; font: 700 calc(20 * var(--u))/1.2 "Alegreya Sans", sans-serif; }
+.gs-mesure > :first-child { color: var(--gs-or); }
+.gs-mesure > :last-child { grid-column: 1 / -1; }
+.gs-jauge { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); }
+.gs-jauge > i { display: block; height: 100%; background: var(--gs-or); }
+.gs-jauge.passee > i { background: var(--gs-perte); }
+.gs-bourse { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)); background: rgba(var(--gs-fond), .92); }
+.gs-bourse > i { display: grid; place-items: center; width: calc(42 * var(--u)); height: calc(42 * var(--u)); color: var(--gs-or); }
+.gs-bourse svg { width: 100%; height: 100%; }
+.gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
+.gs-bourse em { font-style: normal; font-size: calc(25 * var(--u)); color: var(--gs-or); }
+.gs-bourse small { font-weight: 700; font-size: calc(17 * var(--u)); }
+/* le membre : ses Blessures, son rond, sa figurine en pied, son insigne */
+.gs-vie { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); box-shadow: 0 0 0 1px #000a; }
+.gs-vie > i { display: block; height: 100%; background: var(--gs-vive); }
+.gs-vie.blesse > i { background: var(--gs-blesse); }
+.gs-vie.perdue { background: var(--gs-perdue); }
+.gs-chrome .gs-etat { display: block; margin-top: calc(3 * var(--u)); font: 600 calc(16 * var(--u))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-perte); }
+.gs-rond { position: relative; display: block; box-sizing: border-box; aspect-ratio: 1; }
+.gs-rond > .portrait { overflow: hidden; border-radius: 50% !important; background: var(--gs-rond) !important; box-shadow: 0 0 0 calc(2 * var(--u)) var(--gs-toile) !important; }
+.gs-pied { position: relative; display: block; min-height: 0; container-type: size; }
+.gs-pied::before { content: ""; position: absolute; left: 50%; bottom: 0; width: min(80cqw, 52cqh); aspect-ratio: 5; background: radial-gradient(closest-side, #000d, transparent); transform: translateX(-50%); }
+.gs-pied > svg.figurine { position: absolute; left: 50%; bottom: 0; width: min(147cqw, 96cqh); aspect-ratio: 2 / 3; overflow: visible; transform: translate(-50%, 9.3%); }
+.gs-pied > svg.figurine > :not(defs, .corps) { display: none; }
+.gs-insigne { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 50%; }
+.gs-insigne > svg { width: 66%; height: 66%; fill: currentColor; }
+.gs-insigne.chef { width: calc(44 * var(--u)); height: calc(44 * var(--u)); border: calc(2 * var(--u)) solid var(--gs-marque); background: var(--gs-insigne); color: var(--gs-sur-insigne); }
+.gs-insigne.lieutenant { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(2 * var(--u)) solid var(--gs-or); background: rgb(var(--gs-fond)); color: var(--gs-or); }
+.gs-pied > .gs-insigne { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 46%); }
+.gs-rond > .gs-insigne { position: absolute; right: -8%; top: -10%; width: 44%; height: 44%; }
+/* au doigt, ce qui se presse prend sa place, sans touche */
+@media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .gs-touche { display: none; }
+  .gs-chrome .gs-outil { padding: calc(20 * var(--u)) calc(12 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-outils { gap: 0; }
+  .gs-panneau > footer > .gs-outils { padding: 0 calc(20 * var(--u)); }
+  .gs-chrome .gs-ligne { padding-block: calc(15 * var(--u)); font-size: calc(26 * var(--u)); }
+  .gs-chrome :is(small, .gs-etat, .gs-compagnon > span) { font-size: calc(21 * var(--u)); }
+  .gs-corps > p { font-size: calc(26 * var(--u)); }
+  .gs-chrome .gs-puces > * { padding: calc(12 * var(--u)) calc(16 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-tuile b { font-size: calc(26 * var(--u)); }
+  .gs-tuile > span + span > small, .gs-scores small { font-size: calc(19 * var(--u)); }
+  .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
+}
+@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile) { --u: calc(100vw / 720); } }
+@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile) { --u: calc(100vh / 760); } }

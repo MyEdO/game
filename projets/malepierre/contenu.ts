@@ -220,6 +220,7 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
   croisement: TEMPERAMENTS, vue: 'voisins', pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
+  sansLouage: true, sansEvenements: true, entretienDOffice: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
   combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },

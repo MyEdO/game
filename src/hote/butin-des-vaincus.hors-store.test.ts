@@ -1,6 +1,6 @@
 /**
  * LE BUTIN DES VAINCUS (#5204, conception #5201 § 7) : une rencontre qui le déclare (`butinDesVaincus`) met au butin de la
- * victoire chaque objet que porte un adversaire hors de combat resté sur le terrain, par une ligne qui transfère son
+ * victoire chaque objet que porte un adversaire hors de combat resté sur le terrain, sauf celui qui survit et regagne sa compagnie, par une ligne qui transfère son
  * instance (`butinDesVaincus`, `livrerLeButin`). Attribuée, la ligne change l'objet de porteur ; non attribuée, elle va au
  * premier héros à la fermeture de l'écran ; la sauvegarde d'une victoire ouverte la garde. Et le groupe d'un Effet ou
  * d'un Test de scène, après le report, est le groupe engagé, jamais la bande vaincue revenue à sa réserve
@@ -50,14 +50,14 @@ const RESERVISTE = 'c3';
 const LAITON_DE_B1 = 7;
 
 /** La lisière : la rencontre `bataille`, qui déclare le butin des vaincus, et `sansButin`, qui ne le déclare pas, toutes
- *  deux contre un adversaire ancré au point d'entrée `adverse`. Ses Effets de victoire créditent 10 PX au `groupe`. */
+ *  deux contre un adversaire ancré au point d'entrée `adverse`, `bataille` contre un aubergiste aussi, d'aucune compagnie, sa bourse garnie. Ses Effets de victoire créditent 10 PX au `groupe`. */
 function lisiere(): Scene {
   const adversaire = { id: 'adverse' };
   const onVictory: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] } };
   return buildScene({
     id: 'lisiere', label: 'Lisière', size: [24, 16], terrain: 'herbe', heroStart: [3, 2], ambientLight: 'jour',
     entryPoints: { adverse: [20, 2] },
-    encounters: [{ id: 'bataille', adversaire, butinDesVaincus: true, onVictory }, { id: 'sansButin', adversaire, onVictory }],
+    encounters: [{ id: 'bataille', adversaire, enemies: [{ creature: { id: 'aubergiste-excellent' }, pos: { x: 18, y: 4 } }], butinDesVaincus: true, onVictory }, { id: 'sansButin', adversaire, onVictory }],
   });
 }
 
@@ -75,8 +75,8 @@ function composee(): PartieOuverte & { candidats: string } {
 /** La bourse de `h`, en sous de laiton. */
 const laitonDe = (h: Combatant | undefined): number => toBrass(h?.items?.find((i) => i.trappingId === BOURSE_TRAPPING_ID)?.money ?? fromBrass(0));
 
-/** Ce que l'écran de victoire montre à son ouverture : ses lignes, les vaincus de la file à cet instant, la sauvegarde. */
-interface VictoireOuverte { lignes: LootGear[]; vaincus: Combatant[]; save: string }
+/** Ce que l'écran de victoire montre à son ouverture : ses lignes, les vaincus de la file à cet instant, ceux de la bande adverse qui vivent, la sauvegarde. */
+interface VictoireOuverte { lignes: LootGear[]; vaincus: Combatant[]; rentres: string[]; save: string }
 
 /** Joue la rencontre `rencontre` de la partie `o` à son issue ; à l'ouverture de l'écran de victoire, relève ce qu'il
  *  montre et joue `pendant` (un geste du joueur) avant que l'écran se ferme. */
@@ -87,7 +87,7 @@ function jouer(o: PartieOuverte & { candidats: string }, rencontre: string, pend
   const issue = jouerLaRencontre(o, [o.lancement, entree], { surVidage: () => {
     const e = partie.etat();
     if (ouverte || !e.pendingVictory) return;
-    ouverte = { lignes: structuredClone(e.pendingVictory.gear ?? []), vaincus: structuredClone(e.battle!.combatants), save: exporterLaSauvegarde(snapshotSave(e, '2026-12-02T00:00:00.000Z')) };
+    ouverte = { lignes: structuredClone(e.pendingVictory.gear ?? []), vaincus: structuredClone(e.battle!.combatants), rentres: effectifDeLaCompagnie(e, o.candidats).filter((h) => !h.dead).map((h) => h.id), save: exporterLaSauvegarde(snapshotSave(e, '2026-12-02T00:00:00.000Z')) };
     pendant(ouverte);
   } });
   expect(issue.issue, 'la rencontre ne va pas à la victoire').toBe('victoire');
@@ -98,7 +98,7 @@ function jouer(o: PartieOuverte & { candidats: string }, rencontre: string, pend
 const uidsHorsBourse = (lignes: readonly LootGear[]): string[] => lignes.flatMap((g) => (g.transfert?.lot ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => i.uid));
 
 describe('#5204 — le butin des vaincus', () => {
-  it('victoire : chaque objet d’un vaincu resté sur le terrain fait une ligne ; attribuée, elle change l’objet de porteur ; le reste va au premier héros, bourse fondue', () => {
+  it('victoire : chaque objet d’un vaincu resté sur le terrain fait une ligne, celui qui survit et regagne sa compagnie garde les siens ; attribuée, elle change l’objet de porteur ; le reste va au premier héros, bourse fondue', () => {
     const o = composee();
     const { partie } = o;
     try {
@@ -107,7 +107,7 @@ describe('#5204 — le butin des vaincus', () => {
         attribuee = lignes.find((g) => g.transfert!.lot[0].trappingId !== BOURSE_TRAPPING_ID);
         if (attribuee) partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', attribuee.uid, 'b2'] });
       });
-      const restes = v.vaincus.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c));
+      const restes = v.vaincus.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c) && !v.rentres.includes(c.id));
       expect(restes.length, 'aucun vaincu resté sur le terrain : la graine ne prouve rien').toBeGreaterThan(0);
       const tetes = (items: readonly ItemInstance[]) => items.filter((i) => !i.inside || !items.some((j) => j.uid === i.inside)).map((i) => i.uid);
       expect(v.lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot[0].uid]), 'une ligne par objet hors contenant de chaque vaincu resté sur le terrain')
@@ -123,9 +123,9 @@ describe('#5204 — le butin des vaincus', () => {
       const laitonDesVaincus = bourses.reduce((n, g) => n + toBrass(g.transfert!.lot[0].money ?? fromBrass(0)), 0);
       expect(laitonDe(e.party.find((h) => h.id === 'b1')), 'les bourses des vaincus fondues dans celle du premier héros').toBe(LAITON_DE_B1 + laitonDesVaincus);
       for (const id of restes.map((c) => c.id)) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items ?? [], `${id} garde ses possessions`).toEqual([]);
-      const partis = v.vaincus.filter((c) => campOf(c) === 'hostile' && (c.exitReason || !isOutOfAction(c))).map((c) => c.id);
-      expect(partis.length, 'aucun vaincu sorti du terrain : la graine ne prouve pas qu’il emporte ses possessions').toBeGreaterThan(0);
-      for (const id of partis) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items, `${id}, sorti du terrain, perd ses possessions`).toEqual(v.vaincus.find((c) => c.id === id)?.items);
+      const partis = v.vaincus.filter((c) => campOf(c) === 'hostile' && v.rentres.includes(c.id)).map((c) => c.id);
+      expect(partis.length, 'aucun vaincu en vie : la graine ne prouve pas qu’il garde ses possessions').toBeGreaterThan(0);
+      for (const id of partis) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items, `${id}, en vie, perd ses possessions`).toEqual(v.vaincus.find((c) => c.id === id)?.items);
     } finally {
       partie.fermer();
     }
@@ -175,20 +175,22 @@ describe('#5204 — le butin des vaincus', () => {
     expect(etat.pendingVictory?.gear).toEqual(v.lignes);
   }, 60_000);
 
-  it('seul un adversaire hors de combat sans `exitReason` laisse ses possessions, un lot par objet hors contenant', () => {
+  it('seul un adversaire hors de combat sans `exitReason`, qui ne regagne pas sa compagnie, laisse ses possessions, un lot par objet hors contenant', () => {
     const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, ...over });
     const sac = objet('dague', { container: { capacity: 1 } });
     const dague = objet('dague', { inside: sac.uid });
     const epee = objet('epee-batarde');
     const tombe = combattantDeTest({ id: 'tombe', kind: 'ennemi', dead: true });
     tombe.items = [sac, dague, epee];
+    const blesse = combattantDeTest({ id: 'blesse', kind: 'ennemi', dead: true });
+    blesse.items = [objet('dague')];
     const enFuite = combattantDeTest({ id: 'enFuite', kind: 'ennemi', outOfRencontre: true, exitReason: 'fuite' });
     enFuite.items = [objet('dague')];
     const debout = combattantDeTest({ id: 'debout', kind: 'ennemi' });
     debout.items = [objet('dague')];
     const allie = combattantDeTest({ id: 'allie', kind: 'heros', dead: true });
     allie.items = [objet('dague')];
-    const lignes = butinDesVaincus([tombe, enFuite, debout, allie], 'hostile', idsDeTest);
+    const lignes = butinDesVaincus([tombe, blesse, enFuite, debout, allie], 'hostile', new Set(['blesse']), idsDeTest);
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
   });
 

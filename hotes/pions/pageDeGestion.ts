@@ -143,7 +143,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     if (geste && !geste.disabled) poserLaPause(geste.dataset.geste === OUVRIR_LE_MENU);
   });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape') return;
+    if (ev.key !== 'Escape' || !racine.isConnected) return;
     if (combatOuvert()) return fermerLeCombat();
     if (!pause.hidden) return void (ev.preventDefault(), poserLaPause(false));
     if (!(ev.target as Element).closest('input, textarea, select')) {

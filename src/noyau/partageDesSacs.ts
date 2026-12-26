@@ -13,6 +13,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { donsDeLaCargaison } from './convoi';
 import type { IdDeCompagnie } from './designations';
 import type { Get } from './flowTypes';
+import { sEquipeSeul } from './lieutenants';
 import type { Preparatif } from './preparatifs';
 
 /** Ce qui se met en commun, chaque sorte à part. */
@@ -42,12 +43,12 @@ export const donsDesSacs = (membres: readonly Combatant[]): DonDeSac[] => EN_COM
 
 /** Les membres de la compagnie `id` partagent leurs sacs (`donsDesSacs`), répartissent leur cargaison
  *  (`donsDeLaCargaison`) et prennent à leurs morts ce qui leur sert
- *  (`prisesSurLesMorts`), dont ce qui manque des `preparatifs` de leur route, au siège de l'IA qui les tient.
+ *  (`prisesSurLesMorts`), hors de qui s'équipe seul (`sEquipeSeul`), dont ce qui manque des `preparatifs` de leur route, au siège de l'IA qui les tient.
  *  MyEdO/game#7616 */
 export function partagerLesSacs(get: Get, id: IdDeCompagnie, preparatifs: () => readonly Preparatif[]): void {
   const membres = effectifDeLaCompagnie(get(), id);
   const dons = [...donsDesSacs(membres), ...donsDeLaCargaison(get(), id)];
-  const prises = prisesSurLesMorts(get(), membres, preparatifs);
+  const prises = prisesSurLesMorts(get(), membres.filter((h) => !sEquipeSeul(get(), h)), preparatifs);
   if (dons.length || prises.length) jouerPourLIA(get, membres[0].id, (actions) => {
     for (const { uid, vers } of dons) actions.transmettreLObjet(uid, vers);
     prendreSurLesMorts(actions, get, prises);

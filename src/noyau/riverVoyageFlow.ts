@@ -68,7 +68,7 @@ import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { faitsDuMouvement, payFromGroup, totalDesBourses } from './bourseFlow';
+import { faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from './bourseFlow';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
   riverForces, riverWindEffect, type RiverWindEffect, drDuSavoirFluvial,
@@ -1343,11 +1343,11 @@ const APPLIERS = {
   /** Le groupe paie la remise à neuf de la porte et l'amende, à hauteur de ce qu'il a. MSRC 06 l.73 */
   [AMENDE_DE_L_ECLUSE]: (get, set, step) => {
     if (!step.de?.result) return;
-    const { party, travelPlan, catalogue } = get();
+    const { travelPlan, catalogue } = get();
     const points = travelPlan!.river!.porteAbimee ?? 0;
     const du = points * ecluseDuFleuve(catalogue).ecluse.travaux.brassParPoint + toBrass({ gold: step.de.result.total, silver: 0, brass: 0 });
     patchLeFleuve(get, set, { porteAbimee: undefined, blessuresDeLaPorte: undefined });
-    const paye = fromBrass(Math.min(du, toBrass(totalDesBourses(party))));
+    const paye = fromBrass(Math.min(du, toBrass(bourseDeLaCotisation(get()))));
     const debits = payFromGroup(get, set, paye, { motif: 'amende' });
     return {
       applique: debits ? faitsDuMouvement(get(), debits, -1, { libelle: t('fleuve.amendeDeLEcluse') }) : [],

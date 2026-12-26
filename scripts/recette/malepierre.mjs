@@ -36,9 +36,13 @@ const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
 const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
 const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de sa scène, à `quartier`, et finit sa semaine. */
+/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
 async function partir(page, quartier) {
-  await page.locator(`${SCENE} .gs-sortie[data-partir]`).filter({ hasText: quartier }).click()
+  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
+  const vers = sorties.filter({ hasText: quartier })
+  await sorties.first().waitFor()
+  if (!await vers.count()) await sorties.click()
+  await vers.click()
   // La bande marche jusqu'à la sortie, puis la scène s'efface.
   await page.locator(ORDRES).waitFor({ state: 'hidden' })
 }
@@ -52,7 +56,7 @@ const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
-const SUITE = [`${JOUEUR} .vue .plaque:not(.armee)[data-jeu]:has-text("Attaquer"):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
+const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
 /** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
@@ -60,7 +64,7 @@ const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pre
 
 /** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
 const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
-const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-reponse[data-jeu*="${v}"]`)
+const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-conversation [data-jeu*="${v}"]`)
 const VISITE = [AU_LIEU, ...AU_SITE].map((s) => `${s}:visible`).join(', ')
 const GESTES_DE_LA_VISITE = [`${AU_LIEU} [data-repartir]`, ...AU_SITE, `${AU_LIEU} [data-offre="site"]`,
   `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled`]

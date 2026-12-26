@@ -26,12 +26,14 @@ import { isPsychImmune, psychImmuneToFrom, sourceCombattant } from '../engine/ps
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { membreAuTest, peutTenter } from '../engine/skills';
 import { findTableEntry } from '../engine/tables';
+import { bourseBrass } from '../engine/bourse';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { partagerLeGain } from './bourseFlow';
 import { issueOpposee } from './cascade';
 import { faitsDeCargaison } from './carriers';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
@@ -145,7 +147,7 @@ function butinDe(s: Jeu & CatalogueDeLaPartie, proie: IdDeCompagnie, objets: num
 }
 
 /** La compagnie `bande` détrousse la compagnie `proie` sur la route `route`, dont les deux lieux s'en ressentent (constat `detrousse`) : sa bourse et `objets` objets (`butinDe`) passent à qui mène la
- *  menace, qui en répond selon leur valeur (`TABLE_DU_DETROUSSEMENT`). DSLF 099 l.13-19 ; DSLF 091 l.59-61 ; MyEdO/game#7467 */
+ *  menace, qui partage la bourse (`partagerLeGain`) et en répond selon leur valeur (`TABLE_DU_DETROUSSEMENT`). DSLF 099 l.13-19 ; DSLF 091 l.59-61 ; MyEdO/game#7467 */
 export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie, route: IdDeRoute, objets: number): void {
   const s = get();
   const { a, b } = garanti(s.worldMap!.routes.find((r) => r.id === route), route, 'route du détroussement');
@@ -159,6 +161,7 @@ export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: Id
   const { patch, faits } = patchDuTransfert(s, butin.map((m) => ({ ...m, vers: meneur.id })), cat, { entite: { kind: 'regle', id: 'detroussement' } });
   set(patch);
   s.ecrireAuJournal(faits);
+  s.ecrireAuJournal(partagerLeGain(get, set, meneur.id, bourseBrass(meneur)));
   s.ecrireAuJournal(jouerLaRangee(get, set, findTableEntry(findEffectTableById(TABLE_DU_DETROUSSEMENT, cat).entries, Math.max(1, valeur)), membresDebout(get(), bande).filter((h) => h.id === meneur.id), { referent: meneur.id }));
 }
 

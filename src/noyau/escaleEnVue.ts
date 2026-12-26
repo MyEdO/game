@@ -1,4 +1,5 @@
 /** Les services du port ouvert. Les devis et les refus sont ceux des gestes à quai. MDG 12 à 15, MyEdO/game#6506 */
+import { porteursDeLaCotisation } from './bourseFlow';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
@@ -48,7 +49,8 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
   if (!port || !vessel) return null;
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);
-  const chantier = devisDeChantier(vessel, refus, s.party, cat);
+  const porteurs = porteursDeLaCotisation(s);
+  const chantier = devisDeChantier(vessel, refus, s.party, porteurs, cat);
   const places = postesRecrutables(s, cat);
   const solde = weeklyCrewWageBrass(vessel.crew, cat);
   const ajoutee = embauche ? weeklyCrewWageBrass([{ roleId: embauche.role, count: embauche.recrues }], cat) : 0;
@@ -60,7 +62,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
       reparation: { prix: toMoney({ gold: chantier.reparationGold }), refus: chantier.refusReparation },
       groupe: chantier.refusReparationParLeGroupe,
       carenage: { prix: toMoney({ gold: chantier.carenageGold }), refus: chantier.refusCarenage },
-      ameliorations: ameliorationsAuChantier(vessel, s.party, refusAQuai(s), port.ref, cat).map(({ traitId, label, enc, gold, refus }) => ({
+      ameliorations: ameliorationsAuChantier(vessel, porteurs, refusAQuai(s), port.ref, cat).map(({ traitId, label, enc, gold, refus }) => ({
         id: traitId, nom: label, enc, prix: gold === null ? null : toMoney({ gold }), refus,
       })),
     },

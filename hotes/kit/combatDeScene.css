@@ -12,7 +12,8 @@
 .en-scene .combat-ecran #round > .fond { height: 100%; padding: 0; }
 .en-scene .combat-ecran #round .titre { min-width: 0; font-size: 26px !important; text-shadow: 0 1px 8px #000, 0 0 3px #000; }
 .en-scene .combat-ecran #ordre { left: 118px !important; top: 12px !important; width: fit-content !important; max-width: calc(50% - 120px); height: auto !important; padding: 0; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; container-type: normal; }
-.en-scene .combat-ecran #ordre > .defile { flex: 0 1 auto; min-width: 0; width: auto; margin: 0; padding: 0; overflow: auto hidden; scrollbar-width: none; }
+.en-scene .combat-ecran #ordre > .defile { flex: 0 1 auto; min-width: 0; width: auto; margin: 0; padding: 0; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.en-scene .combat-ecran #ordre .rangs .rang { scroll-snap-align: start; }
 .en-scene .combat-ecran #ordre .rangs { flex-direction: row-reverse; gap: 8px; width: auto; margin: 0; padding: 0; clip-path: none; }
 .en-scene .combat-ecran #ordre > .place { position: static !important; flex: none; width: auto !important; height: auto !important; clip-path: none; }
 .en-scene .combat-ecran #ordre :is(.fantome, .borne, .rangs .nom) { display: none; }
@@ -24,6 +25,12 @@
 .en-scene .combat-ecran #ordre .rangs .rang .jauge { width: 38px; margin: 0; }
 .en-scene .combat-ecran #ordre .rangs .rang .pv { display: none; }
 .en-scene .combat-ecran #ordre .rang .pv { color: var(--encre-vive); text-shadow: 0 1px 4px #000; }
+
+/* ce que le combat demande : sa bande à lui, sous l'ordre du tour */
+.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(560px, 46%); height: auto !important; padding: 9px 60px 10px 16px; background: linear-gradient(90deg, rgba(var(--gs-fond), .9) 72%, transparent); font: 500 18px/24px Alegreya, serif; color: var(--encre-vive); -webkit-text-stroke: 0; }
+
+/* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */
+.en-scene .combat-ecran .nom-du-but { font-size: 7px; stroke-width: 2; }
 
 /* en haut à droite : le zoom et la chronique, à la file du menu */
 .en-scene .zoom-du-combat .scene-fixe > [data-rect] { position: absolute !important; left: auto !important; right: 72px; top: 12px !important; width: auto !important; height: auto !important; }
@@ -48,6 +55,7 @@
   .en-scene .combat-ecran > .chrome-du-combat > .scene-fixe > :is(#round, #ordre, #journal) { position: absolute !important; margin: 0; }
   .en-scene .combat-ecran #ordre { left: 16px !important; top: 66px !important; max-width: calc(100% - 32px); }
   .en-scene .combat-ecran #journal .defile { display: none; }
+  .en-scene .combat-ecran #objectif { position: absolute !important; top: 132px !important; max-width: 100%; margin: 0; }
   .en-scene .combat-ecran > .main { padding: 0; }
   .en-scene .combat-ecran > .main > .scene-fixe:has(> #jet) { padding-top: 40px; }
   .en-scene .combat-ecran > .main > .ecran-plein.lieu > .scene-fixe { min-height: 100%; box-sizing: border-box; }
@@ -75,7 +83,7 @@
   .en-scene .combat-ecran #actif-portrait .portrait { width: 100%; height: 100%; padding: 3px; box-sizing: border-box; }
   .en-scene .combat-ecran #actif-nom { left: 92px !important; top: auto !important; bottom: 50px; width: 196px !important; text-align: left; }
   .en-scene .combat-ecran #actif-nom .nom-propre { font-size: min(21px, calc(190px / var(--lettres) / .43)) !important; white-space: nowrap; }
-  .en-scene .combat-ecran #etat, .en-scene .combat-ecran #barre #etat.avec-rapides { position: absolute !important; left: 92px; top: auto; bottom: 12px; width: 200px !important; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+  .en-scene .combat-ecran #barre #etat:is(*, .avec-rapides) { position: absolute !important; left: 92px; top: auto; bottom: 12px; width: 200px !important; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
   .en-scene .combat-ecran #etat .tiers { display: contents; }
   .en-scene .combat-ecran #etat :is(.au-large, [data-vide], .portes:has(> em)), .en-scene .combat-ecran #etat .jeton > .v > .rubrique { display: none; }
   .en-scene .combat-ecran #etat .jeton { gap: 6px; }
@@ -99,7 +107,8 @@
   /* la fin du tour : un grand bouton, toujours là ; rouge quand il ne reste rien à faire */
   .en-scene .combat-ecran .scene-fixe > #fin, .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin { left: auto !important; right: 14px; top: auto !important; bottom: 14px; width: 170px !important; height: 52px !important; display: block; padding: 0; background: none; z-index: 5; }
   .en-scene .combat-ecran .scene-fixe:has(#etat [data-jouee]) > #fin .bouton-rond { background: var(--accent); }
-  .en-scene .combat-ecran .scene-fixe > #fin.ferme { display: none; }
+  .en-scene .combat-ecran .scene-fixe > #fin.ferme, .en-scene .combat-ecran .scene-fixe:has(> #barre.adverse) > #fin:has(> .ferme) { display: none; }
+  .en-scene .combat-ecran #fin:has(> .bouton-rond:hover:not(.ferme)) > .rubrique { color: var(--gs-nuit) !important; }
 
   /* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
   .en-scene .combat-ecran #apercu-cible { left: 16px !important; top: 68px !important; z-index: 6; pointer-events: none; }
@@ -150,7 +159,7 @@
   .en-scene .combat-ecran #actif-portrait { width: 52px !important; height: 64px !important; }
   .en-scene .combat-ecran #actif-nom { left: 76px !important; width: 150px !important; bottom: 50px; }
   .en-scene .combat-ecran #actif-nom .nom-propre { font-size: min(19px, calc(146px / var(--lettres) / .43)) !important; }
-  .en-scene .combat-ecran #etat, .en-scene .combat-ecran #barre #etat.avec-rapides { left: 76px; bottom: 8px; width: 152px !important; gap: 0 10px; }
+  .en-scene .combat-ecran #barre #etat:is(*, .avec-rapides) { left: 76px; bottom: 8px; width: 152px !important; gap: 0 10px; }
   .en-scene .combat-ecran .scene-fixe > #fin, .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin { width: 146px !important; }
 }
 

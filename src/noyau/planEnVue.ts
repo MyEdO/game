@@ -5,12 +5,14 @@
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
  */
+import { tientSaBourse } from './lieutenants';
 import type { RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
 import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
-import { membreParId } from './compagnies';
+import { membreParId, placeDuHeros } from './compagnies';
 import { refusDeSuivreLePlan } from './delegationDuPlan';
 import { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -43,17 +45,19 @@ function refusAuLieu(lignes: readonly LigneDAchat[], id: string): RefusAuLieu | 
   return refus === null ? null : { genre: 'etal', refus };
 }
 
-/** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre, ou sans étape ni objet à lui conseiller.
+/** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre placé (`placeDuHeros`), ou sans étape ni objet à lui conseiller.
  *  Le geste se ferme sur le refus du verbe (`refusDeSuivreLePlan`), sinon quand aucun objet ne s'achète au lieu et que
- *  ses PX ne paient pas la première étape (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
+ *  ses PX ne paient pas la première étape (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. Qui tient sa
+ *  bourse achète les siens lui-même (`tientSaBourse`). PUR. */
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
-  const c = membreParId(s, heroId);
+  const c = placeDuHeros(s, heroId) && membreParId(s, heroId);
   if (!c) return null;
   const cat = catalogueDu(s);
   const etat = { ...s, catalogue: cat };
   const lignes = lignesDuLieu(etat, heroId);
+  const aLui = tientSaBourse(etat, c) ? { motif: 'acheteDeSaSolde' as const, qui: nomDe(c) } : null;
   const objets = equipementManquant(c, cat).map(({ ref }): ObjetEnVue => ({
-    ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: refusAuLieu(lignes, ref.id),
+    ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: aLui ? { genre: 'etal', refus: aLui } : refusAuLieu(lignes, ref.id),
   }));
   const etapes = planDuNiveau(c, sourceDeLaGraine, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;

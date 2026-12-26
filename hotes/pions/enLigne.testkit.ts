@@ -201,7 +201,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       suite: () => [
         '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
         PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-reponse[data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
+        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-conversation [data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
         '.vue [data-jeu*=\'"attaquer"\']:enabled',
       ].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */

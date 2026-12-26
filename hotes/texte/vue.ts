@@ -239,17 +239,18 @@ const ligneDeFenetre = (f: FenetreTexte): string => {
 
 const ligneDOption = ({ key, label, detail }: OptionTexte): string => `${key} = ${[label, ...(detail ? [detail] : [])].join(' · ').replace(/\s+/g, ' ').trim()}`;
 
-/** Un texte replié à la largeur, au mot, jamais coupé : une ligne de plus (en retrait) quand la largeur est atteinte ;
+/** Un texte replié à la largeur, au mot, jamais coupé, son retrait gardé : une ligne de plus (en retrait) quand la largeur est atteinte ;
  *  un saut de ligne interne commence une ligne. Un mot plus large que la ligne reste entier, `borner` le coupe. */
 export function replier(texte: string): string[] {
   return texte.split('\n').flatMap((paragraphe) => {
     const lignes: string[] = [];
-    let ligne = '';
-    for (const mot of paragraphe.split(' ')) {
-      const suite = ligne ? `${ligne} ${mot}` : mot;
+    const [retrait] = /^ */.exec(paragraphe)!;
+    let ligne = retrait;
+    for (const mot of paragraphe.slice(retrait.length).split(' ')) {
+      const suite = ligne.trim() ? `${ligne} ${mot}` : `${ligne}${mot}`;
       if (suite.length > BORNES.largeur && ligne.trim()) {
         lignes.push(ligne);
-        ligne = `  ${mot}`;
+        ligne = `${retrait}  ${mot}`;
       } else ligne = suite;
     }
     return [...lignes, ligne];

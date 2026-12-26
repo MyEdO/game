@@ -394,6 +394,8 @@ export type EtatDesCompagniesEtPlaces = EtatDesCompagnies & EtatDesPlaces;
 /** Les héros placés : le groupe engagé, puis la réserve de chaque compagnie, puis les détenus. Ce que désigne
  *  `IdDeHerosPlace`. MyEdO/game#5251 ; MyEdO/game#7420 */
 export const herosPlaces = (s: EtatDesPlaces): Combatant[] => [...s.party, ...s.compagnies.flatMap(herosDeLaReserve), ...s.detenus.map((d) => d.heros)];
+/** Les ids des héros placés de `s` (`herosPlaces`) encore en vie. */
+export const survivantsPlaces = (s: EtatDesPlaces): ReadonlySet<string> => new Set(herosPlaces(s).filter((h) => !h.dead).map((h) => h.id));
 
 /** Les personnages nommés (`isNamed`) du bestiaire que portent les héros `heros`, vivants ou morts, par id. PUR. MyEdO/game#5215 */
 export const nommesPlaces = (heros: readonly Combatant[], cat: Catalogue): string[] =>
