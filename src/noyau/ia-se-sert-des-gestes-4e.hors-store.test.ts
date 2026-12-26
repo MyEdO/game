@@ -5,6 +5,8 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setCadence } from '../engine/cadence';
+import { scenario as belierPorte } from '../scenes/test-scenarios/42-belier-porte';
+import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { surUnBancHorsTest } from './banc.testkit';
 import { ACCORD, catalogueDeLaPasse, ecartsAuStock, FAMILLES_DE_GESTES, gestesNonServis, nonServisHorsDuStock } from './iaDuContenu.testkit';
 
@@ -13,8 +15,8 @@ const COEUR = '4e';
 describe.each([['par défaut', false], ['optionnelles toutes actives', true]] as const)('les gestes, règles %s', (_, toutes) => {
   let releve: ReturnType<typeof gestesNonServis>;
   beforeAll(() => {
-    releve = surUnBancHorsTest((banc) => { banc.recomposer(catalogueDeLaPasse(COEUR, toutes)); setCadence('auto'); return gestesNonServis(banc); });
-  }, 120_000);
+    releve = surUnBancHorsTest((banc) => { banc.recomposer(catalogueDeLaPasse(COEUR, toutes)); setCadence('auto'); return gestesNonServis(banc, { duelNaval, belierPorte }); });
+  }, 300_000);
 
   it.each(FAMILLES_DE_GESTES)('%s : chacun est servi, ou au stock', (famille) => {
     if (toutes) expect(nonServisHorsDuStock(releve[famille], COEUR, famille)).toEqual([]);

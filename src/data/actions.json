@@ -1437,6 +1437,7 @@
     "surface": "situation",
     "gate": [
       "action-libre-hors-frenesie",
+      "influence-ouverte",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
@@ -1475,6 +1476,7 @@
     "gate": [
       "action-libre-hors-frenesie",
       "dressage-en-combat",
+      "influence-ouverte",
       "animal-a-dresser"
     ],
     "run": "tenterDIntimider",

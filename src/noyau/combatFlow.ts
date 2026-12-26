@@ -15439,6 +15439,13 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const bearing = facingToward(shipPos, targetPos);
   const distMetres = chebyshev(shipPos, targetPos) * mpt;
+  // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 14 l.37
+  for (let recharge = rechargeDuTour(ship, battle, undefined, get().catalogue), chef = ''; recharge && recharge.porteur.id !== chef; recharge = rechargeDuTour(ship, get().battle!, undefined, get().catalogue)) {
+    const { arme, porteur } = recharge;
+    chef = porteur.id;
+    jouerSousLePiloteIA(get, ship, (a) => a.rechargerLArme(arme.uid));
+    if (combatAdvanceBlocked(get())) return;
+  }
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
   const side = targetArc(heading, shipPos, targetPos);
   const bearingRange = Math.max(0, ...piecesQuiTirent(get, ship, side).map(posteRangeM));
