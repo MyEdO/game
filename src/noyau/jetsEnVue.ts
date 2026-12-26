@@ -68,6 +68,7 @@ import {
   type OpposedResult,
   type OrigineDuJet,
   palierDuJet,
+  probabiliteDeReussite,
   seuilDeReussite,
   seuilModule,
   type TestResult,
@@ -1422,7 +1423,7 @@ export function libelleDeLaLigne(m: Pick<ModLine, 'label' | 'by'>): string {
 /** LES JETS EN VUE de la fenêtre qui tient la main (`fenetreDuJeu`), dans l'ordre où elle les range, chacun avec au
  *  moins une ligne. Vide : aucune fenêtre, ou une fenêtre sans jet. */
 export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
-  return jetsLus(s).filter((j) => j.lignes.length).map((lu) => ({ ...lu, lignes: lignesLevees(s, lu) })).map((j) => ({
+  return jetsLus(s).filter((j) => j.lignes.length).map((lu) => ({ ...lu, lignes: lignesSousLesPrises(s, lu) })).map((j) => ({
     ...j,
     lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, annonce: _annonce, ...l }, i): LigneDeJet => {
       const porteurHorsDeVue = l.qui !== null && !porteurEnVue(s, l.qui);
@@ -1438,20 +1439,31 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
   }));
 }
 
-/** Les lignes du jet `j`, celle que son porteur a choisi de jouer sans modificateur négatif montrée telle que son dé la
- *  comptera (`leveeEnAttente`) : sa cible levée, sa source dite. CRB 021 l.652 */
-function lignesLevees(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
+/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
+ *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
+export function chancesDeLaLigne(l: Pick<Extract<LigneDeJet, { genre: 'test' }>, 'cible' | 'jet' | 'sources'>, cat: Catalogue): number | null {
+  if (l.cible === null || l.jet) return null;
+  const policy = getTestPolicy(cat);
+  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
+}
+
+/** Les lignes du jet `j`, celle où son porteur a pris une source avant le dé montrée telle que ce dé la comptera
+ *  (`prisesEnAttente`) : ses malus levés, l'Avantage de sa Chance, chaque source dite. CRB 021 l.652 ; CRB 025 l.9 */
+function lignesSousLesPrises(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
   const vues = new Set<string>();
   return j.lignes.map((l) => {
     if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
     vues.add(l.qui);
-    const levee = FLOWS[j.flux].leveeEnAttente(() => s, l.id ?? l.qui);
-    if (levee?.porteur !== l.qui || !levee.source) return l;
+    const prises = FLOWS[j.flux].prisesEnAttente(() => s, l.id ?? l.qui);
+    if (prises?.porteur !== l.qui) return l;
+    const { levee, avantage } = prises;
+    const sources = [...(l.sources ?? []), ...(levee ? [levee] : []), ...(avantage ? [avantage] : [])];
+    if (!levee) return { ...l, sources };
     const cat = catalogueDu(s);
     const policy = getTestPolicy(cat);
     const { target, drComptes } = l.annonce;
-    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee.source);
-    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), levee.source] };
+    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee);
+    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources };
   });
 }
 

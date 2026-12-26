@@ -552,8 +552,9 @@ export interface RollFlowHandlers {
   /** Joue le Test du slot sans aucun modificateur négatif : l'usage de séance d'un Talent, avant le jet, sous
    *  `fermetureDuSansMalus`. CRB 021 l.652 */
   jouerSansMalus: (get: Get, set: Set, pid?: string) => void;
-  /** Le porteur et la source de la levée prise sur le slot `pid`, que comptera son dé à venir ; `null` sans elle. */
-  leveeEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; source: LigneDeSource | null } | null;
+  /** Le porteur et les sources prises sur le slot `pid`, que comptera son dé à venir : la `levee` de ses malus et l'`avantage` de la
+   *  Chance ; `null` sans prise. */
+  prisesEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; levee: LigneDeSource | null; avantage: LigneDeSource | null } | null;
   relancer: (get: Get, set: Set, pid?: string) => void;
   ajouterUnDR: (get: Get, set: Set, pid?: string) => void;
   /** Résilience (LDB 17 l.68). Avant le jet, `auJet` encadre le geste pré-jet (`creerVerbesDeJet`) : `forcer` se passe
@@ -1207,12 +1208,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       loc.commit({ sansMalus: true } as Partial<Slot>, { touch: true, depense: () => prendreLUsageDeSeance(actor, de) });
       journaliser(get, set, [entreeDUsage(actor, de)], 'information', { actorId: actor.id });
     },
-    leveeEnAttente(get, pid) {
+    prisesEnAttente(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return null;
       const slot = spec.multi ? slotDe(p, s, pid) : p as unknown as Slot;
-      const actor = slot?.sansMalus && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
-      const jet = slot && actor && jetAVenir(s, slot, actor, p, get as Get);
-      return jet ? { porteur: actor!.id, source: leveeDuJet(actor!, jet, cibleDuTest(0), catalogueDu(s)) } : null;
+      const actor = slot && (slot.sansMalus || slot.avantageAchete) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+      if (!slot || !actor) return null;
+      const cat = catalogueDu(s);
+      const jet = slot.sansMalus && jetAVenir(s, slot, actor, p, get as Get);
+      return { porteur: actor.id, levee: jet ? leveeDuJet(actor, jet, cibleDuTest(0), cat) : null, avantage: slot.avantageAchete ? sourceDeLAvantageAchete(cat) : null };
     },
     relancer(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;

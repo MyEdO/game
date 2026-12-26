@@ -111,6 +111,28 @@ describe('le carnet rend les objectifs que porte le groupe', () => {
     expect(objectifs(banc)).toEqual([contrat('rempli')]);
   });
 
+  it('celui qu’on suit : le dernier posé, jamais un objectif en retrait ; épinglé, il garde la tête, même posé à nouveau, jusqu’à ce qu’on le lâche (MyEdO/game#7898)', () => {
+    const { banc } = ouvrir();
+    const but = (id: string, enRetrait = false) => applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id, titre: id, desc: id, ...(enRetrait ? { enRetrait: true } : {}) }]);
+    const suivi = () => objectifs(banc).flatMap((o) => ('suivi' in o && o.suivi ? [o.objectif.id] : []));
+    but('a');
+    expect(suivi(), 'seul, rien à choisir').toEqual([]);
+    but('b');
+    but('c', true);
+    expect(suivi()).toEqual(['b']);
+    const suivre = (id: string) => banc.getState().epinglerLObjectif(id as never, true);
+    suivre('a');
+    but('d');
+    but('a');
+    expect(suivi()).toEqual(['a']);
+    suivre('c');
+    expect([suivi(), banc.getState().objectives.filter((o) => o.epingle).map((o) => o.id)]).toEqual([['c'], ['c']]);
+    banc.getState().epinglerLObjectif('c' as never, false);
+    expect(suivi()).toEqual(['a']);
+    banc.getState().epinglerLObjectif('absent' as never, true);
+    expect(suivi(), 'un objectif qui n’est pas en cours ne se suit pas').toEqual(['a']);
+  });
+
   it('un objectif soldé à une position : le lieu que vise sa condition, nommé par la carte', () => {
     const { banc } = ouvrir();
     applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'garde', titre: 'La garde', desc: 'Garder le bourg.', quand: { kind: 'position', lieu: { lieu: { id: BOURG } } } }]);

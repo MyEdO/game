@@ -1102,6 +1102,19 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
   return decl.inverse ? reverseRoll(lo) : lo;
 }
 
+/** Les rangées que la table de l'étape `cur`, encore à tirer, laisse poser : chacune son libellé, sa plage au dé de la
+ *  table et le dé naturel qui y mène (`naturalRollForTableRow`) ; aucune hors d'une table, ni une fois tirée. PUR. */
+export function rangeesAPoser(s: Jeu & Partial<CatalogueDeLaPartie>, cur: CascadeStep): { id: string; libelle: string; de: DeDeTable; min: number; max: number; naturel: number }[] {
+  if (!cur.table || cur.table.result) return [];
+  const cat = catalogueDu(s);
+  const decl = liveTableDecl(s, cur);
+  const { die: de, rows, lines } = tableDuTirage(decl, cat);
+  return rows.flatMap((r) => {
+    const naturel = naturalRollForTableRow(decl, r, cat);
+    return naturel === null ? [] : [{ id: r.id, libelle: r.label ?? lines(r.min)[0] ?? r.id, de, min: r.min, max: r.max, naturel }];
+  });
+}
+
 /** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
 const naturelsDuTotal = ({ diviseur = 1 }: CascadeDeTirage, min: number, max: number) => ({ min: (min - 1) * diviseur + 1, max: max * diviseur });
 

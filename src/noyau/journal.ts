@@ -23,7 +23,8 @@ function placePourLeGroupe(s: Jeu, id: string): 'loin' | 'aupres' | undefined {
  *  des nouvelles du monde, seul un secret (`estUnSecret`). MyEdO/game#7574 */
 function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undefined): boolean {
   if (estUneNouvelle(entree)) return entree.sorte === 'tour' && estUnSecret(s, entree.fait);
-  const places = [porteur, entree.sorte === 'fait' ? entree.fait.cible : undefined].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
+  const sujet = entree.sorte === 'fait' ? entree.fait.cible : entree.sorte === 'geste' ? entree.acteur?.id : undefined;
+  const places = [porteur, sujet].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
 }
 

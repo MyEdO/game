@@ -55,6 +55,12 @@ it('l’objectif ouvert : son titre, puis son récit, son contrat (échéance et
   expect(page.querySelector('.bloc.lieu .nom-propre')!.textContent).toBe('Le Poste');
 });
 
+it.each([['Suivre', false], ['Suivi', true]] as const)('l’objectif ouvert se suit d’un geste : « %s »', (libelle, presse) => {
+  const suivre: Element = { type: 'bouton', id: 'suivre', ton: 'neutre', libelle, jeu: { type: 'epinglerLObjectif', args: ['garde'] }, refus: null, presse, touche: null, focus: false } as never;
+  const bouton = monter(undefined, seules(entite('objectif/garde', 'Tenir le poste', [ligne('recit', 'Tenir.'), suivre]))).querySelector('#affaire .plaque')!;
+  expect([bouton.textContent, bouton.classList.contains('armee')]).toEqual([libelle, !presse]);
+});
+
 it('un objectif sans intrigue garde sa page, ni défilé ni bloc de plus', () => {
   expect(monter().querySelector('#affaire .entree')!.outerHTML).toMatchInlineSnapshot(`"<div class="entree"><div class="tete"><div class="titre gothique" data-primitive="titre" data-texte="affaire">Tenir le poste</div></div><div class="filet" data-primitive="filet"></div><div class="blocs"><section class="bloc recit"><p class="prose" data-primitive="prose" data-texte="récit de l’objectif 1">Tenir le poste sept jours : la garnison paie.</p></section><section class="bloc contrat"><div class="rub" data-primitive="rubrique">Contrat<span class="etiquette rectangle" data-primitive="etiquette">En cours</span></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Poseur</div><div class="valeur texte" data-texte="poseur">Garnison</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Montant</div><div class="valeur texte" data-texte="montant">2 CO</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Échéance</div><div class="valeur texte" data-texte="echeance">Festag · 23 Pflugzeit 2512 CI</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Reste</div><div class="valeur texte" data-texte="restant">24 jours</div></div></section><section class="bloc lieu"><div class="rub" data-primitive="rubrique">Lieu</div><div class="nom-propre moyen gothique" data-primitive="nom" data-texte="lieu">Le Poste</div></section></div></div>"`);
 });

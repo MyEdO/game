@@ -66,7 +66,7 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
       expect(s().partyWiped).toBeFalsy();
     }, 60_000);
 
-  it('de Chain Rock, il revient au groupe à son terme', () => {
+  it('de la Pierre aux Chaînes, il revient au groupe à son terme', () => {
     const id = pris('grave');
     jouerUnTour();
     expect([s().detenus.length, s().party.map((h) => h.id)]).toEqual([0, [id]]);

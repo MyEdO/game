@@ -1938,9 +1938,11 @@ const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuR
   (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
 
 /** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
- *  encore (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
-function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
+ *  encore (`Compagnie.richesseVersee`) ; rien sinon, ni au groupe qu'une origine lance, parti avec la seule bourse de son héros.
+ *  MyEdO/game#5202 ; MyEdO/game#7827 */
+function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'campaignNarratif' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
   const montant = s.richesseDeDepartDeCompagnie;
+  if (compagnie === s.compagnieDuGroupe && s.campaignNarratif?.origines?.length) return undefined;
   return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
 }
 

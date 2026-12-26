@@ -15,18 +15,25 @@ import { applyEffects, relireLesConditionsDEtat } from '../noyau/combatEffects';
 import { originesDuGroupe } from '../noyau/origines';
 import { porteursEnVue } from '../noyau/interactionsDExploration';
 import { departVers } from '../noyau/tourDeCampagne';
+import { jetsEnVue } from '../noyau/jetsEnVue';
+import type { CatalogueDeLaPartie } from '../noyau/machinerieDuNoyau';
 import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { chebyshev } from '../engine/grid';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { plateauEnVue } from './projection';
+import { plateauEnVue, projeter } from './projection';
+import { composerLeJeu } from './catalogue';
 import { enScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
+import { zonesDeLEcran } from './ecran';
+import { fenetreADessiner } from './gestes';
+import type { Jeu } from '../noyau/index';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
 const CITE = regionDeTest('cite-en-scene');
@@ -68,9 +75,9 @@ const ORIGINES = [
 ] as unknown as Origine[];
 
 /** Le groupe de `heros` au port, face à Ada ; la scène sans mur ni autre porteur. */
-function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}): Banc {
+function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => void = () => {}, etat: Partial<CatalogueDeLaPartie> = {}): Banc {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, ...etat } });
   const port = emptyScene('port', 8, 8);
   port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } }, PERSONNE);
   port.dialogues = [DIALOGUE] as unknown as Scene['dialogues'];
@@ -170,15 +177,45 @@ describe('où mène l’objectif', () => {
 });
 
 describe('la conversation', () => {
+  it('une chose de la scène parle sous son nom, sans visage ; une personne montre le sien', () => {
+    const BARQUE = { id: 'ada', kind: 'prop', pos: { x: 4, y: 2 }, decor: { id: 'barque' }, label: 'La barque', dialogueId: { id: 'causer' } } as unknown as SceneEntity;
+    const chose = auPort(['h1'], (port) => { port.entities = port.entities.map((e) => (e.kind === 'personnage' ? BARQUE : e)); });
+    expect([auPort(), chose].map((banc) => enScene(partie(enConversation(banc)))!.conversation!.orateur)).toEqual([{ id: 'ada', nom: 'Ada', visage: true }, { id: 'ada', nom: 'La barque', visage: false }]);
+  });
+
   it('dit le prix, le Test et ses chances ; la réponse payante se paie', () => {
     const banc = enConversation(auPort());
     const { conversation } = enScene(partie(banc))!;
     expect(conversation).toMatchObject({ orateur: { id: 'ada', nom: 'Ada' }, replique: 'Que voulez-vous ?' });
-    expect(conversation!.reponses.map((r) => [r.id, r.marques.map((m) => m.genre), r.refus])).toEqual([['payer', ['prix'], null], ['mentir', ['test'], null], ['engager', [], null], ['partir', [], null]]);
+    expect(conversation!.reponses.map((r) => [r.id, r.marques.map((m) => m.genre), r.refus])).toEqual([['payer', ['prix'], null], ['mentir', ['test'], null], ['engager', ['prix'], null], ['partir', [], null]]);
     expect(conversation!.reponses[1].marques[0].texte).toMatch(/\d+ %$/);
     repondre(banc, 'payer');
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(2400 - 24);
     expect(enScene(partie(banc))!.conversation!.replique).toBe('Encore vous.');
+  });
+
+  it.each(['4e', '5e'] as const)('annonce le seuil du dé qui tombera, sa Difficulté comptée (%s)', (coeur) => {
+    const facile = structuredClone(DIALOGUE);
+    Object.assign(facile.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', label: 'Mentir' } });
+    const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [facile] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur }) }));
+    const annonce = enScene(partie(banc))!.conversation!.reponses[1].marques[0].texte;
+    repondre(banc, 'mentir');
+    const [ligne] = jetsEnVue(banc.getState())[0].lignes;
+    expect(annonce).toContain(t('ecran.enScene.chances', { chances: ligne.genre === 'test' ? ligne.cible! : -1 }));
+  });
+
+  it('la fenêtre des dés dit l’enjeu écrit et les chances', () => {
+    const risque = structuredClone(DIALOGUE);
+    const enjeu = fixtureText('Le garde entend.');
+    Object.assign(risque.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', stake: { authored: enjeu } } });
+    const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [risque] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur: '5e' }) }));
+    repondre(banc, 'mentir');
+    const etat = banc.getState() as unknown as Jeu;
+    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+    expect(corps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'ligne', texte: enjeu, ton: 'alerte' }),
+      expect.objectContaining({ type: 'jet', chances: expect.stringMatching(/^\d+ % de chances/) }),
+    ]));
   });
 
   it('se reprend au nœud de la première reprise vraie', () => {
@@ -211,4 +248,10 @@ it('les origines de la campagne, chacune à ce qui la ferme et à la première v
   expect(vues()).toEqual([['ouverte', false, 'Pour vous.'], ['reservee', true, null]]);
   jouer(banc, drapeau('initie'));
   expect(vues()).toEqual([['ouverte', false, 'Pour vous.'], ['reservee', false, null]]);
+});
+
+it('une origine devant un candidat : elle le juge seul, sans personne au groupe', () => {
+  const banc = auPort([]);
+  jouer(banc, drapeau('initie'));
+  expect(originesDuGroupe(partie(banc), { species: 'nain', career: 'soldat' }).map((o) => o.refus)).toEqual([null, null]);
 });

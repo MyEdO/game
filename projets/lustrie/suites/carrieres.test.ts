@@ -25,6 +25,7 @@ import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
+import { verserAuGroupe } from './skeggi.testkit';
 
 /** La graine de la partie, celle des brouillons de ses héros, et la première qu'essaie l'expédition (`lExpedition`). */
 const GRAINE = 5;
@@ -174,7 +175,11 @@ function suivreLExpedition(graine: number) {
     if (trajet?.stage) etapes.set(`${trajet.route}/${trajet.stage.index}`, s);
   });
   unTourAuxGages(x, ids, cie);
-  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) jouerUnTour(x);
+  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) {
+    jouerUnTour(x);
+    const motif = compagnieParId(x.partie.etat(), cie)?.pilotage?.motif;
+    if (motif?.but === 'explorer' && motif.cible.lieu !== 'pahuax') throw new Error('l’expédition ne va pas à la cité-temple');
+  }
   const suivies = [...etapes.values()];
   const trajetDe = (s: (typeof suivies)[number]) => s.tourDeCampagne!.trajets[cie]!;
   if (!suivies.some((s) => trajetDe(s).stage!.index === ETAPES - 1)) throw new Error('trop peu d’Étapes sur chaque route de l’employeur');
@@ -196,6 +201,21 @@ const lExpedition = detenteur(() => {
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 });
+
+/** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
+ *  dont la conscience tire « escroc » part avec sa première paie. */
+function uneRecrueResteAuGroupe(): { h: string; x: Partie } {
+  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
+    const depart = ouvrir(graine);
+    const h = leverLeHeros(depart, 'defricheur');
+    const x = verserAuGroupe(depart, 5);
+    ouvertes.splice(ouvertes.indexOf(depart), 1, x);
+    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, 'garde', 1) }, x.partie.etat().compagnieDuGroupe, { aGages: true });
+    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
+    if (x.partie.etat().party.length === 2) return { h, x };
+  }
+  throw new Error(`Aucune graine de ${GRAINE} à ${GRAINE + GRAINES - 1} ne garde la recrue au groupe.`);
+}
 
 describe('les carrières de la tranche : la place, la paie et l’affaire', () => {
   it('Soldat : la place de la garnison à son lieu, ses gages payés par elle ; ses rencontres se jouent en scène', () => {
@@ -295,11 +315,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Défricheur : il mène le groupe, engage une recrue à gages à ses côtés et l’ordonne en route', () => {
-    const x = ouvrir();
-    const h = leverLeHeros(x, 'defricheur');
+    const { h, x } = uneRecrueResteAuGroupe();
     const g = x.partie.etat().compagnieDuGroupe;
-    jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, 'garde', 1) }, g, { aGages: true });
-    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
     expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
     const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);

@@ -31,6 +31,7 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(interpolate('delà {a}, {a}', { a: 'Le Stockade' })).toBe('delà Le Stockade, Le Stockade');
     expect([deElide('Le Stockade'), deElide('Les Dalles'), deElide('La Playa'), deElide('Altdorf')]).toEqual(['du Stockade', 'des Dalles', 'de La Playa', 'd’Altdorf']);
     expect([contracter('À', 'Le Stockade'), contracter('à', 'Skeggi')]).toEqual(['Au Stockade', 'à Skeggi']);
+    expect([contracter('à', 'La tour d’Eriksson'), contracter('à', 'L’Escarpe'), contracter('à', 'La Playa')]).toEqual(['à la tour d’Eriksson', 'à l’Escarpe', 'à La Playa']);
   });
 
   it('un nombre s’écrit à la virgule ; « de » s’élide devant une voyelle, jamais devant « onze » (#7160)', () => {

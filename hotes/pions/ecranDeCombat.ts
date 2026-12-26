@@ -201,14 +201,19 @@ const cleDuPlateau = (conteneur: HTMLElement): string => {
 };
 
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
- *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
-function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
+ *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`), dont l'écran peint lui-même
+ *  l'image s'il n'en veut pas le dessin (`dessine`). */
+function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined, dessine: boolean): SolDuCombat {
   avant?.demonter?.();
   if (terrain.libre) {
     if (!avant?.libre) conteneur.innerHTML = `${CALQUES_DU_SOL}<div class="pions"></div>`;
     return villeVueDeHaut(terrain);
   }
   const plateau = dessinerLePlateau(terrain);
+  if (!dessine) {
+    if (!avant || avant.libre) conteneur.innerHTML = '<div class="pions"></div>';
+    return plateau;
+  }
   const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
   const svg = auxIdsPropres(plateau.svg, cleDuPlateau(conteneur));
   if (sol) reposerLeSol(sol, svg);
@@ -240,11 +245,11 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
- *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas): SolDuCombat {
+ *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; rend le sol posé. */
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true } = {}): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
-    plateau = poserLeSol(conteneur, pas.terrain, plateau);
+    plateau = poserLeSol(conteneur, pas.terrain, plateau, dessine);
     dessines.set(conteneur, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
@@ -472,7 +477,7 @@ function basDegage(champ: HTMLElement): number {
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
 function gaucheCouverte(champ: HTMLElement): number {
   const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
-  return ordre && ordre.width && ordre.width < cadre.width / 2 ? Math.max(0, ordre.right - cadre.left) : 0;
+  return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
 /** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
@@ -975,6 +980,12 @@ function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
   }
 }
 
+/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`) quand nul autre siège ne l'attend. MyEdO/game#7827 */
+function passerLaPauseNue() {
+  const seul = scene?.querySelector<HTMLButtonElement>('.main .fenetre-nue [data-jeu]:enabled');
+  if (seul && enCours!.vivant!.partie.partie.etat().net.mode === 'local') differer(() => { if (seul.isConnected) seul.click(); }, 0);
+}
+
 /** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
  *  rencontre est ouverte, et close, cache l'écran et rend au projet l'issue du combat (`releveDuCombat`). */
 function rattraper() {
@@ -997,6 +1008,7 @@ function rattraper() {
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     if ($('.plateau').querySelector('.pion.actif')) suivreLaMain();
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
+    passerLaPauseNue();
     return ajusterLeRecit();
   }
   retirerLEcran();

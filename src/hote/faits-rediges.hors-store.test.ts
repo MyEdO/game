@@ -57,9 +57,9 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
   [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
-  [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
-  [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
-  [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
+  [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 couronne 10 sous (Effet).'],
+  [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2 pistoles 6 sous (Péage).', 'Péage'],
+  [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2 pistoles 6 sous).'],
   [{ genre: 'prix', ...sur, valeur: -10, sens: 'achat' }, 'Cobaye marchande le prix d’achat : −10 %.'],
   [{ genre: 'prix', ...sur, valeur: 20, sens: 'vente', prix: { de: { gold: 200, silver: 0, brass: 0 }, vers: { gold: 240, silver: 0, brass: 0 } } }, 'Cobaye marchande le prix de vente : 240 CO au lieu de 200 CO (+20 %).'],
   // LDB 18 l.233-285
@@ -112,7 +112,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   it.each<[string, Catalogue, string[]]>([
-    ['au cœur 5e, le Momentum', catalogueDuJeu5e(), ['Cobaye gagne 1 Momentum.', 'Cobaye perd tout son Momentum.']],
+    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne 1 Élan.', 'Cobaye perd tout son Élan.']],
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
