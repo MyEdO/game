@@ -161,6 +161,7 @@ import {
   maxHoursPerDay,
   refusDuTrajet,
   vitesseAPied,
+  vivresDuTrajet,
   seuilDEtape,
   seuilPasse,
   travelArrivalCare,
@@ -1233,24 +1234,26 @@ export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
  *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), si elle l'a déjà reçu (`donne`), les jours et le prix de tout
- *  le chemin ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  le chemin, et s'il en mange sur ses sacs (`surSesSacs`, `vivresDuTrajet`) ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu ou au lieu
  *  même. PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
-export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number }) | null {
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; donne: boolean; jours: number; prix: number; surSesSacs: boolean }) | null {
   const ici = lieuDuGroupe(s)?.id;
   if (ici === undefined || ici === cible) return null;
+  const surSesSacs = (t: Pick<TronconPaye, 'route' | 'jours' | 'mode' | 'etapes'>) => vivresDuTrajet(s, { compagnie: s.compagnieDuGroupe }, t, t.mode, baseHoursPerDay(s.worldMap!)) !== null;
   const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (!chemin.length) {
     const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
     if (!fermee) return null;
     const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
     const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
-    return { geste, refus, par: cible, surLeChamp, donne: false, jours: surLeChamp ? 0 : plan?.days ?? 0, prix: passage?.cost ? toBrass(passage.cost) : 0 };
+    const jours = surLeChamp ? 0 : plan?.days ?? 0;
+    return { geste, refus, par: cible, surLeChamp, donne: false, jours, prix: passage?.cost ? toBrass(passage.cost) : 0, surSesSacs: surSesSacs({ route: fermee, mode: fermee.modes[0], jours }) };
   }
   const [{ route, mode, vers }] = chemin;
   const { geste: marcher, refus, surLeChamp, donne } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
-  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
+  return { geste, refus, par: vers, surLeChamp, donne: donne && geste === marcher, jours: somme((t) => t.jours), prix: somme((t) => t.passage), surSesSacs: chemin.some(surSesSacs) };
 }
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */

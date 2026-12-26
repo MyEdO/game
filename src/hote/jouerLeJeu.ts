@@ -113,7 +113,7 @@ function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typ
 
 /** Le panneau que tient l'hôte après le jeu `jeu` sous le panneau `panneau`, chaque appel joué sur `o` remis à
  *  `hote.apresLAppel` : un appel, sauf un formulaire des zones du Compendium ouvert, qui s'y joue, ou une suite
- *  d'appels qui s'arrête dès qu'une fenêtre tient la main (`fenetreADessiner`) ; la fiche ouverte, ou fermée ; un
+ *  d'appels qui s'arrête dès qu'une fenêtre que l'appel suivant ne vise pas tient la main (`fenetreDuJeu`) ; la fiche ouverte, ou fermée ; un
  *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création en cours du siège, joué par sa fenêtre : la
  *  page, un geste offert du brouillon, l'abandon, l'engagement (`GESTES_DE_LA_CREATION`), qui écrit d'abord l'entrée
  *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page. */
@@ -130,7 +130,8 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
     const [premier, ...reste] = jeu.suite;
     jouer(premier);
     for (const a of reste) {
-      if (fenetreADessiner(o.partie.etat())) break;
+      const tenue = fenetreDuJeu(o.partie.etat());
+      if (tenue && a.args[0] !== tenue.cle) break;
       jouer(a);
     }
     return panneau;

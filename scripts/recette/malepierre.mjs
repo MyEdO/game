@@ -36,9 +36,13 @@ const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
 const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
 const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de sa scène, à `quartier`, et finit sa semaine. */
+/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
 async function partir(page, quartier) {
-  await page.locator(`${SCENE} .gs-sortie[data-partir]`).filter({ hasText: quartier }).click()
+  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
+  const vers = sorties.filter({ hasText: quartier })
+  await sorties.first().waitFor()
+  if (!await vers.count()) await sorties.click()
+  await vers.click()
   // La bande marche jusqu'à la sortie, puis la scène s'efface.
   await page.locator(ORDRES).waitFor({ state: 'hidden' })
 }

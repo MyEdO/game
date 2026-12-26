@@ -47,7 +47,7 @@ import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './s
 import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
-import { reglerLesGages } from './gages';
+import { reglerLesGages, repasPayes } from './gages';
 import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
@@ -973,7 +973,7 @@ export function runDailyUpkeep(
     const parJour = depensesDatees.get(id) ?? new Map<number, number>();
     depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
   };
-  const couvertDuTour: CouvertDuJour | undefined = etat.reglageDuTour?.giteEtCouvert && 'paye';
+  const couvertDuTour: CouvertDuJour | undefined = repasPayes(etat) ? 'paye' : undefined;
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));

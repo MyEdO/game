@@ -17924,6 +17924,10 @@
      "pos": {
       "x": 9,
       "y": 9
+     },
+     "label": "Le terrier du clan",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -19051,45 +19055,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "clan-eshin-premier-quartier",
-         "titre": "Prendre la Tour de l’Horloge",
-         "desc": "Haut perché, bon guet, bonnes ombres. Le clan la veut vite-vite, avant les autres.",
+         "id": "clan-eshin-lever-une-bande",
+         "titre": "Lever des rats pour le clan",
+         "desc": "Kratch l’Œil Blanc tient les rats des tunnels, au fond du terrier. Prends-en, donne-leur des lames, et vite-vite.",
          "vers": {
           "lieu": {
-           "id": "horloge"
-          }
+           "id": "quartier-pauvre"
+          },
+          "qui": "kratch"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "clan-eshin"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "clan-eshin-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "clan-eshin-premier-quartier",
+           "titre": "Prendre la Tour de l’Horloge",
+           "desc": "Haut perché, bon guet, bonnes ombres. Le clan la veut vite-vite, avant les autres.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "horloge"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "clan-eshin"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "clan-eshin-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-clan-eshin"
          }
         }
        }
@@ -21620,6 +21652,10 @@
      "pos": {
       "x": 6,
       "y": 8
+     },
+     "label": "L’aile du manoir",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -22541,45 +22577,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "mercenaires-de-marienburg-premier-quartier",
-         "titre": "Prendre la Tour de l’Horloge",
-         "desc": "De là-haut, on voit venir la concurrence. Les bailleurs aiment savoir où va leur argent.",
+         "id": "mercenaires-de-marienburg-lever-une-bande",
+         "titre": "Engager une compagnie",
+         "desc": "Le capitaine Vermaak reçoit les candidats dans l’aile du manoir. Choisissez vos gens, équipez-les, faites-les signer.",
          "vers": {
           "lieu": {
-           "id": "horloge"
-          }
+           "id": "manoir-des-sorciers"
+          },
+          "qui": "joost"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "mercenaires-de-marienburg"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "mercenaires-de-marienburg-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "mercenaires-de-marienburg-premier-quartier",
+           "titre": "Prendre la Tour de l’Horloge",
+           "desc": "De là-haut, on voit venir la concurrence. Les bailleurs aiment savoir où va leur argent.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "horloge"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "mercenaires-de-marienburg"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "mercenaires-de-marienburg-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-mercenaires-de-marienburg"
          }
         }
        }
@@ -32716,6 +32780,10 @@
      "pos": {
       "x": 22,
       "y": 8
+     },
+     "label": "La cale échouée",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -33610,45 +33678,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "culte-des-possedes-premier-quartier",
-         "titre": "Prendre le quartier des Marchands",
-         "desc": "La voix veut un chemin vers elle. Il commence de l’autre côté de la rue.",
+         "id": "culte-des-possedes-lever-une-bande",
+         "titre": "Rassembler ceux qui ont rêvé",
+         "desc": "Ambros veille devant l’idole, au fond de la cale. La voix lui envoie du monde : allez voir qui a répondu.",
          "vers": {
           "lieu": {
-           "id": "marchands"
-          }
+           "id": "quais"
+          },
+          "qui": "ambros"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "culte-des-possedes"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "culte-des-possedes-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "culte-des-possedes-premier-quartier",
+           "titre": "Prendre le quartier des Marchands",
+           "desc": "La voix veut un chemin vers elle. Il commence de l’autre côté de la rue.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "marchands"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "culte-des-possedes"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "culte-des-possedes-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-culte-des-possedes"
          }
         }
        }
@@ -45879,6 +45975,10 @@
      "pos": {
       "x": 21,
       "y": 5
+     },
+     "label": "Le cloître du Roc",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -46865,45 +46965,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "soeurs-de-sigmar-premier-quartier",
-         "titre": "Garder le Pont du Milieu",
-         "desc": "Tout ce qui sort de la Fosse passe par ce pont. Prenez-le, et plus rien de vert ne passera.",
+         "id": "soeurs-de-sigmar-lever-une-bande",
+         "titre": "Armer les novices",
+         "desc": "Mère Hiltrud reçoit au cloître celles qui veulent prendre le marteau. Choisissez vos Sœurs avant de marcher sur le pont.",
          "vers": {
           "lieu": {
-           "id": "pont"
-          }
+           "id": "roc"
+          },
+          "qui": "hiltrud"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "soeurs-de-sigmar"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "soeurs-de-sigmar-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "soeurs-de-sigmar-premier-quartier",
+           "titre": "Garder le Pont du Milieu",
+           "desc": "Tout ce qui sort de la Fosse passe par ce pont. Prenez-le, et plus rien de vert ne passera.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "pont"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "soeurs-de-sigmar"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "soeurs-de-sigmar-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-soeurs-de-sigmar"
          }
         }
        }
@@ -50456,6 +50584,10 @@
      "pos": {
       "x": 24,
       "y": 7
+     },
+     "label": "Le campement des peaux-vertes",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -51042,45 +51174,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "peaux-vertes-premier-quartier",
-         "titre": "Prendre les Baraquements",
-         "desc": "C’est plein d’armes, et c’est à côté. On y va, on tape, c’est à nous.",
+         "id": "peaux-vertes-lever-une-bande",
+         "titre": "Choper des gars",
+         "desc": "Grozag a des orcs qui s’ennuient, au campement. Prends les plus gros, donne-leur des trucs qui coupent.",
          "vers": {
           "lieu": {
-           "id": "baraquements"
-          }
+           "id": "porte-ouest"
+          },
+          "qui": "grozag"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "peaux-vertes"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "peaux-vertes-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "peaux-vertes-premier-quartier",
+           "titre": "Prendre les Baraquements",
+           "desc": "C’est plein d’armes, et c’est à côté. On y va, on tape, c’est à nous.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "baraquements"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "peaux-vertes"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "peaux-vertes-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-peaux-vertes"
          }
         }
        }
@@ -78711,6 +78871,10 @@
      "pos": {
       "x": 11,
       "y": 6
+     },
+     "label": "La cour du gibet",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -79561,45 +79725,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "repurgateurs-premier-quartier",
-         "titre": "Purger le quartier des Artisans",
-         "desc": "On a vu des lueurs vertes dans les ateliers. Prenez le quartier, et tenez-le : le feu prendra mieux ensuite.",
+         "id": "repurgateurs-lever-une-bande",
+         "titre": "Lever des fidèles",
+         "desc": "Maître Eberhart tient la liste des volontaires, dans la cour du gibet. Choisissez-en qui n’aient pas peur du feu.",
          "vers": {
           "lieu": {
-           "id": "artisans"
-          }
+           "id": "executions"
+          },
+          "qui": "eberhart"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "repurgateurs"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "repurgateurs-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "repurgateurs-premier-quartier",
+           "titre": "Purger le quartier des Artisans",
+           "desc": "On a vu des lueurs vertes dans les ateliers. Prenez le quartier, et tenez-le : le feu prendra mieux ensuite.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "artisans"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "repurgateurs"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "repurgateurs-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-repurgateurs"
          }
         }
        }
@@ -82092,6 +82284,10 @@
      "pos": {
       "x": 22,
       "y": 8
+     },
+     "label": "La crypte de Morr",
+     "etablissement": {
+      "id": "campement"
      }
     },
     {
@@ -83432,45 +83628,73 @@
         "kind": "effet",
         "effet": {
          "type": "setObjective",
-         "id": "morts-vivants-premier-quartier",
-         "titre": "Prendre la Porte Sud",
-         "desc": "Les vivants entrent par là. Qu’ils entrent. Il faut seulement que quelqu’un referme derrière eux.",
+         "id": "morts-vivants-lever-une-bande",
+         "titre": "Réveiller une troupe",
+         "desc": "Maître Casimir veille parmi les tombeaux, sous le temple. Dites-lui combien de morts il doit faire lever.",
          "vers": {
           "lieu": {
-           "id": "porte-sud"
-          }
+           "id": "temple-de-morr"
+          },
+          "qui": "casimir"
          },
          "quand": {
-          "kind": "lieuxTenus",
-          "faction": {
-           "id": "morts-vivants"
-          },
-          "min": 2
+          "kind": "flag",
+          "expr": "premiere-semaine"
          },
          "auSolde": {
           "kind": "effet",
           "effet": {
            "type": "setObjective",
-           "id": "morts-vivants-la-fosse",
-           "titre": "Prendre la Fosse",
-           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "id": "morts-vivants-premier-quartier",
+           "titre": "Prendre la Porte Sud",
+           "desc": "Les vivants entrent par là. Qu’ils entrent. Il faut seulement que quelqu’un referme derrière eux.",
            "vers": {
             "lieu": {
-             "id": "fosse"
+             "id": "porte-sud"
             }
            },
            "quand": {
-            "kind": "tenant",
-            "lieu": {
-             "lieu": {
-              "id": "fosse"
-             }
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "morts-vivants"
             },
-            "tenant": {
-             "factionDuGroupe": true
+            "min": 2
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "morts-vivants-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
             }
            }
           }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "transition",
+         "scene": {
+          "id": "camp-morts-vivants"
          }
         }
        }
@@ -146879,6 +147103,7968 @@
    "triggers": [],
    "encounters": [],
    "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-clan-eshin",
+   "label": "Le terrier du clan",
+   "desc": "Des galeries griffées dans la terre, sous les pavés. Ça sent le poil mouillé, le fer chaud et la pierre verte.",
+   "dimensions": {
+    "w": 18,
+    "h": 14
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 7,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 8,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 13,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 14,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 15,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 16,
+     "y": 4,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 1,
+     "y": 8,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 1,
+     "y": 9,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 16,
+     "y": 9,
+     "side": "N",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "terrassement"
+    },
+    {
+     "x": 4,
+     "y": 11,
+     "side": "E",
+     "appearance": "terrassement"
+    }
+   ],
+   "entities": [
+    {
+     "id": "tas-foin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "tas-foin-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 3,
+      "y": 1
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "paillasse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 3
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "rat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "id": "rat-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     }
+    },
+    {
+     "id": "detritus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "bloc-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bloc-de-malepierre"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "bloc-de-malepierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bloc-de-malepierre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 1
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "champignons-luisants-1",
+     "kind": "prop",
+     "decor": {
+      "id": "champignons-luisants"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "outils-muraux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 15,
+      "y": 5
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 3,
+      "y": 8
+     }
+    },
+    {
+     "id": "gibier-pendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibier-pendu"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 5,
+      "y": 10
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "mare-sang-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mare-sang"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "paillasse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 11,
+      "y": 8
+     }
+    },
+    {
+     "id": "trophee-de-piques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 8,
+      "y": 8
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "torche-plantee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 13,
+      "y": 3
+     }
+    },
+    {
+     "id": "rat-3",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "pos": {
+      "x": 11,
+      "y": 11
+     }
+    },
+    {
+     "id": "champignons-luisants-2",
+     "kind": "prop",
+     "decor": {
+      "id": "champignons-luisants"
+     },
+     "pos": {
+      "x": 6,
+      "y": 11
+     }
+    },
+    {
+     "id": "grille-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grille"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    },
+    {
+     "id": "kratch",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 9
+     },
+     "label": "Kratch l’Œil Blanc",
+     "facing": "S",
+     "creature": {
+      "id": "coureur-nocturne"
+     },
+     "appearance": {
+      "species": "skavens",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "grith",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 4
+     },
+     "label": "Grith Doigts-Brûlés",
+     "facing": "S",
+     "creature": {
+      "id": "skaven"
+     },
+     "appearance": {
+      "species": "skavens",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "skitch",
+     "kind": "personnage",
+     "pos": {
+      "x": 3,
+      "y": 9
+     },
+     "label": "Mère Skitch",
+     "facing": "S",
+     "creature": {
+      "id": "skaven"
+     },
+     "appearance": {
+      "species": "skavens",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "snikt",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 10
+     },
+     "label": "Snikt le Recouseur",
+     "facing": "S",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "skavens",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "snikt"
+     }
+    },
+    {
+     "id": "nikkit",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 9
+     },
+     "label": "Nikkit Fine-Oreille",
+     "facing": "E",
+     "creature": {
+      "id": "jeune-skaven"
+     },
+     "appearance": {
+      "species": "skavens",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "nikkit"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "snikt",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Montre-montre où ça saigne. Non, pas toi, l’autre. Celui qui ne couine plus. »\n\n*Il enfile un boyau de chat dans une aiguille à filet, puis lèche l’aiguille.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Recouds les blessés. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "snikt"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Combien en as-tu sauvés, cette semaine ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et la pierre verte, dans une plaie ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde tes aiguilles. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Trois-quatre. Peut-être deux. »\n\n*Il compte sur ses griffes, s’arrête, et cache sa patte.*\n\n« Les morts ne paient pas. Alors Snikt fait attention-attention. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Autre chose, Recouseur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde tes aiguilles. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Non-non-non ! Ça guérit trop. Ça guérit des choses qui n’étaient pas là avant. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Autre chose, Recouseur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde tes aiguilles. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nikkit",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Une jeune ratte, l’oreille collée à la voûte. Elle lève une griffe pour vous faire taire.*\n\n« Bottes-bottes, là-haut. Deux paires. Une seule revient. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qui marche au-dessus de nous ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et la Tour de l’Horloge ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Reste à l’écoute. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Tout le monde ! Les chapeaux noirs qui brûlent, les morts qui traînent, les grands verts qui crient. Personne ne regarde par terre. Jamais-jamais. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Écoute encore. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Reste à l’écoute. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Haute-haute. Des échelles, des cordes, des trous partout. Le clan y verrait tout. Mais pas tout seuls : Kratch a des rats qui attendent. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Écoute encore. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Reste à l’écoute. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-repurgateurs",
+   "label": "La cour du gibet",
+   "desc": "Une cour pavée derrière la place, un gibet qui ne reste jamais vide, et une chapelle où l’on ne chuchote pas.",
+   "dimensions": {
+    "w": 20,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 1,
+   "ambientLight": "couvert",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    }
+   ],
+   "entities": [
+    {
+     "id": "maitre-autel-de-sigmar-1",
+     "kind": "prop",
+     "decor": {
+      "id": "maitre-autel-de-sigmar"
+     },
+     "pos": {
+      "x": 8,
+      "y": 1
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "colonne-1",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 4,
+      "y": 4
+     }
+    },
+    {
+     "id": "colonne-2",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "colonne-3",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "colonne-4",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "gibet-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet"
+     },
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "id": "gibet-a-cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     }
+    },
+    {
+     "id": "pilori-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilori"
+     },
+     "pos": {
+      "x": 8,
+      "y": 10
+     }
+    },
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 7,
+      "y": 9
+     }
+    },
+    {
+     "id": "mare-sang-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mare-sang"
+     },
+     "pos": {
+      "x": 8,
+      "y": 8
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 17,
+      "y": 6
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 16,
+      "y": 8
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 17,
+      "y": 9
+     }
+    },
+    {
+     "id": "outils-muraux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 13,
+      "y": 6
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 11
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 1,
+      "y": 12
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 3,
+      "y": 10
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 16,
+      "y": 11
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 13,
+      "y": 12
+     }
+    },
+    {
+     "id": "tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     }
+    },
+    {
+     "id": "pieu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pieu"
+     },
+     "pos": {
+      "x": 4,
+      "y": 6
+     }
+    },
+    {
+     "id": "corbeaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 6,
+      "y": 11
+     }
+    },
+    {
+     "id": "trophee-de-piques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 10,
+      "y": 7
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    },
+    {
+     "id": "eberhart",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Maître Eberhart",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "repurgateur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "veit",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 7
+     },
+     "label": "Veit le Ferrant",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "barbe",
+     "kind": "personnage",
+     "pos": {
+      "x": 3,
+      "y": 11
+     },
+     "label": "Barbe Kessler",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "volkmar",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 10
+     },
+     "label": "Volkmar, le bourreau",
+     "facing": "S",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-noir"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "volkmar"
+     }
+    },
+    {
+     "id": "anselm",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 4
+     },
+     "label": "Frère Anselm",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pretre": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "anselm"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "volkmar",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Asseyez-vous là. Non, pas là : là, c’est pour les autres clients. »\n\n*Il lave un crochet, puis un second, plus petit.*\n\n« Je sais où passent les veines. C’est le métier. »",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Remets nos blessés debout. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "volkmar"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Un bourreau qui soigne ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Que faites-vous des mutants ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos crochets. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Qui d’autre ? Je connais chaque os par le bruit qu’il fait. Un os qui casse et un os qu’on remet, c’est le même bruit, à l’envers. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Encore un mot, bourreau. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos crochets. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "*Il regarde longuement vos mains, l’une après l’autre.*\n\n« Ceux-là ne s’allongent pas sur cette table. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Encore un mot, bourreau. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos crochets. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "anselm",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Priez avant de sortir. Au retour, on n’a plus toujours les deux mains pour les joindre. »\n\n*Il relève une bougie tombée devant l’autel.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Que voit-on dans les ateliers des Artisans ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et la comète, mon frère ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Que Sigmar nous garde. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Des lueurs vertes, la nuit. Et des coups de marteau. Il n’y a plus un artisan là-bas depuis trois ans. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Une autre question, mon frère. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Que Sigmar nous garde. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Un signe de Sigmar, disent les uns. Une punition, disent les autres. Moi, je balaie la chapelle. La poussière y est verte, depuis. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Une autre question, mon frère. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Que Sigmar nous garde. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-culte-des-possedes",
+   "label": "La cale échouée",
+   "desc": "Un ventre de navire couché dans la vase. L’eau noire monte entre les planches, et quelque chose y respire.",
+   "dimensions": {
+    "w": 20,
+    "h": 12
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "eau-noire",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "boue",
+      "boue",
+      "boue",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 17,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    }
+   ],
+   "entities": [
+    {
+     "id": "idole-chaos-1",
+     "kind": "prop",
+     "decor": {
+      "id": "idole-chaos"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "banniere-chaos-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-chaos"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "banniere-chaos-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-chaos"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 10,
+      "y": 4
+     }
+    },
+    {
+     "id": "cercle-runique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cercle-runique"
+     },
+     "pos": {
+      "x": 11,
+      "y": 5
+     }
+    },
+    {
+     "id": "hamac-1",
+     "kind": "prop",
+     "decor": {
+      "id": "hamac"
+     },
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "id": "hamac-2",
+     "kind": "prop",
+     "decor": {
+      "id": "hamac"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "excroissance-de-chair-1",
+     "kind": "prop",
+     "decor": {
+      "id": "excroissance-de-chair"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "racines-tentacules-1",
+     "kind": "prop",
+     "decor": {
+      "id": "racines-tentacules"
+     },
+     "pos": {
+      "x": 4,
+      "y": 5
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 15,
+      "y": 3
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 14,
+      "y": 5
+     }
+    },
+    {
+     "id": "outils-muraux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 1,
+      "y": 4
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 5
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     }
+    },
+    {
+     "id": "filet-1",
+     "kind": "prop",
+     "decor": {
+      "id": "filet"
+     },
+     "pos": {
+      "x": 3,
+      "y": 8
+     }
+    },
+    {
+     "id": "cargaison-bachee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "mat-de-navire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mat-de-navire"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 6,
+      "y": 9
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 14,
+      "y": 7
+     }
+    },
+    {
+     "id": "mare-sang-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mare-sang"
+     },
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "id": "lanterne-de-poupe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-de-poupe"
+     },
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "id": "brasero-1",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 13,
+      "y": 4
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 7,
+      "y": 3
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 11
+     }
+    },
+    {
+     "id": "ambros",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 4
+     },
+     "label": "Ambros, la Voix de la Cale",
+     "facing": "S",
+     "creature": {
+      "id": "cultiste-du-chaos"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-pourpre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "tilo",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 4
+     },
+     "label": "Tilo Trois-Bras",
+     "facing": "S",
+     "creature": {
+      "id": "mutant"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "ysolde",
+     "kind": "personnage",
+     "pos": {
+      "x": 3,
+      "y": 5
+     },
+     "label": "Ysolde",
+     "facing": "S",
+     "creature": {
+      "id": "cultiste-du-chaos"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "kasimir",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 8
+     },
+     "label": "Kasimir Grau",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "receleur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "comptoir"
+     }
+    },
+    {
+     "id": "brunhild",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 7
+     },
+     "label": "Mère Brunhild",
+     "facing": "S",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "brunhild"
+     }
+    },
+    {
+     "id": "gor-des-quais",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 3
+     },
+     "label": "Vieux-Cornu",
+     "facing": "S",
+     "creature": {
+      "id": "gor"
+     },
+     "appearance": {
+      "species": "gors",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "gor-des-quais"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "brunhild",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Viens là, petit. Ça pousse ou ça saigne ? Si ça pousse, on laisse. »\n\n*Elle chantonne une berceuse. Une deuxième voix la suit, sans que sa bouche bouge.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Ça saigne, Mère. Referme-nous. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "brunhild"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Et si l’on se mettait à changer ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Où est le reste de l’équipage ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde-nous, Mère. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Alors on aurait de la chance. »\n\n*Elle remonte son châle sur son cou. Trop tard : le cou a cligné.*",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Dis-moi autre chose, Mère. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde-nous, Mère. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Ici. Pose ta main sur la coque. Tu les sens ? Ils ont chaud, maintenant. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Dis-moi autre chose, Mère. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde-nous, Mère. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gor-des-quais",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Une grande bête à cornes monte la garde près de l’idole. Elle vous flaire, puis s’écarte d’un pas.*\n\n« Toi. Odeur de la maison. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Que dit la voix, cette nuit ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde bien l’idole. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Dit : dehors. Dit : la rue des marchands. »\n\n*Il gratte le pont du sabot. Le bois gémit comme une personne.*\n\n« Dit : vite. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Écoute-moi encore. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Garde bien l’idole. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-mercenaires-de-marienburg",
+   "label": "L’aile du manoir",
+   "desc": "La seule aile du manoir encore debout. Le parquet est ciré, les comptes sont à jour, et personne n’ouvre la porte du fond.",
+   "dimensions": {
+    "w": 20,
+    "h": 13
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 17,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 18,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-enduit"
+    }
+   ],
+   "entities": [
+    {
+     "id": "etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "etagere-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 2,
+      "y": 1
+     }
+    },
+    {
+     "id": "etagere-3",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 3,
+      "y": 1
+     }
+    },
+    {
+     "id": "pupitre-chef-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pupitre-chef"
+     },
+     "pos": {
+      "x": 5,
+      "y": 1
+     }
+    },
+    {
+     "id": "bureau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "cercle-runique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cercle-runique"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "alambic-1",
+     "kind": "prop",
+     "decor": {
+      "id": "alambic"
+     },
+     "pos": {
+      "x": 1,
+      "y": 4
+     }
+    },
+    {
+     "id": "table-2x1-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-2x1"
+     },
+     "pos": {
+      "x": 8,
+      "y": 4
+     }
+    },
+    {
+     "id": "chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "etagere-4",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 8,
+      "y": 1
+     }
+    },
+    {
+     "id": "etagere-5",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 1
+     }
+    },
+    {
+     "id": "coffre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "lits-superposes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "lits-superposes-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "pos": {
+      "x": 17,
+      "y": 1
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "coffre-3",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 7,
+      "y": 7
+     }
+    },
+    {
+     "id": "mannequin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 1,
+      "y": 7
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 3,
+      "y": 8
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "outils-muraux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "cargaison-bachee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
+     "id": "caisse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 17,
+      "y": 8
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 14,
+      "y": 10
+     }
+    },
+    {
+     "id": "statue-de-sorcier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue-de-sorcier"
+     },
+     "pos": {
+      "x": 5,
+      "y": 10
+     }
+    },
+    {
+     "id": "lampadaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "pos": {
+      "x": 7,
+      "y": 10
+     }
+    },
+    {
+     "id": "lampadaire-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 4,
+      "y": 5
+     }
+    },
+    {
+     "id": "rack-lances-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-lances"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "joost",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 6
+     },
+     "label": "Joost Vermaak",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "officier": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "griet",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 7
+     },
+     "label": "Griet Hamer",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "pauwel",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 7
+     },
+     "label": "Pauwel, le quartier-maître",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "aleida",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 2
+     },
+     "label": "Maîtresse Aleida Roos",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "erudit": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-indigo"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "erudit"
+     }
+    },
+    {
+     "id": "cornelis",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 9
+     },
+     "label": "Cornelis Zeeman",
+     "facing": "S",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "cornelis"
+     }
+    },
+    {
+     "id": "femke",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 2
+     },
+     "label": "Femke, la comptable",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "bourgeois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "femke"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "cornelis",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Chirurgien de marine, douze ans. J’ai amputé pendant des tempêtes. Ici au moins, le sol ne bouge pas. »\n\n*Une lame du parquet se soulève lentement derrière lui, puis retombe.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Occupez-vous de nos blessés. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "cornelis"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« C’est inclus dans la solde ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Avez-vous déjà soigné la fièvre verte ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Au travail, docteur. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Non. Page quatre du contrat, en petits caractères. Je les ai lus après, moi aussi. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Une autre question, docteur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Au travail, docteur. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Deux fois. La première, j’ai coupé trop tard. La seconde, trop tôt. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Une autre question, docteur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Au travail, docteur. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "femke",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Les bailleurs demandent un rapport par semaine. J’écris “en bonne voie”. C’est toujours vrai, en route vers quelque chose. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Pourquoi la Tour de l’Horloge ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et si nous échouons ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Tenez bien vos livres. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« On y voit tout le monde arriver. Une concurrence qu’on voit venir coûte moitié moins cher à enterrer. J’ai fait le calcul. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Revenons aux comptes. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Tenez bien vos livres. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Alors la ligne est barrée, et on engage les suivants. »\n\n*Elle vous montre la page. Il y a beaucoup de lignes barrées.*",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Revenons aux comptes. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Tenez bien vos livres. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-morts-vivants",
+   "label": "La crypte de Morr",
+   "desc": "Sous le temple, des rangées de tombeaux ouverts de l’intérieur. Les bougies brûlent droit : ici, rien ne respire.",
+   "dimensions": {
+    "w": 18,
+    "h": 13
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "vide",
+      "vide",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "vide",
+      "vide",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "vide",
+      "vide",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    }
+   ],
+   "entities": [
+    {
+     "id": "sarcophage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sarcophage"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "sarcophage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "sarcophage"
+     },
+     "pos": {
+      "x": 13,
+      "y": 1
+     }
+    },
+    {
+     "id": "statue-de-sorcier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue-de-sorcier"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 11,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 5,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "pilier-gothique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "pilier-gothique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "pilier-gothique-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "id": "pilier-gothique-4",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "id": "sarcophage-3",
+     "kind": "prop",
+     "decor": {
+      "id": "sarcophage"
+     },
+     "pos": {
+      "x": 7,
+      "y": 5
+     }
+    },
+    {
+     "id": "charnier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charnier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 4
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 3,
+      "y": 5
+     }
+    },
+    {
+     "id": "tombe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     }
+    },
+    {
+     "id": "urne-1",
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "urne-2",
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     },
+     "pos": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    {
+     "id": "forge-froide-1",
+     "kind": "prop",
+     "decor": {
+      "id": "forge-froide"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 15,
+      "y": 7
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 1,
+      "y": 7
+     }
+    },
+    {
+     "id": "trophee-cranes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-cranes"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "toile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "toile"
+     },
+     "pos": {
+      "x": 8,
+      "y": 10
+     }
+    },
+    {
+     "id": "grille-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grille"
+     },
+     "pos": {
+      "x": 8,
+      "y": 11
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "id": "lampadaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 8,
+      "y": 12
+     }
+    },
+    {
+     "id": "casimir",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 4
+     },
+     "label": "Maître Casimir Vogt",
+     "facing": "S",
+     "creature": {
+      "id": "necromancien"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "ulbrecht",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 5
+     },
+     "label": "Sire Ulbrecht",
+     "facing": "S",
+     "creature": {
+      "id": "squelette"
+     },
+     "appearance": {
+      "species": "squelette",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "ludo",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 10
+     },
+     "label": "Ludo le Fossoyeur",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pilleur-de-tombes": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "irmgard",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 10
+     },
+     "label": "La vieille Irmgard",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sauge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "elfriede",
+     "kind": "personnage",
+     "pos": {
+      "x": 3,
+      "y": 7
+     },
+     "label": "Dame Elfriede, l’embaumeuse",
+     "facing": "E",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "elfriede"
+     }
+    },
+    {
+     "id": "page-blanc",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 7
+     },
+     "label": "Le page Lothar",
+     "facing": "S",
+     "creature": {
+      "id": "zombie"
+     },
+     "appearance": {
+      "species": "zombie",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vieux-rose"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "page-blanc"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "elfriede",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Vivant ? Ah. C’est plus long, alors. »\n\n*Elle range un bocal, en sort un autre, et vous sourit comme on sourit à un beau tissu.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Recousez ceux qui servent encore. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "elfriede"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Et pour ceux qui ne vivent plus ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Vous n’avez jamais peur, ici ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos bocaux au frais. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Du fil, de la cire, un peu de rembourrage. Eux, au moins, ne bougent pas pendant qu’on travaille. Sauf un. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Autre chose, dame Elfriede. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos bocaux au frais. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Des morts ? Ils tiennent leurs promesses, eux. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Autre chose, dame Elfriede. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Gardez vos bocaux au frais. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "page-blanc",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Un tout jeune homme en livrée, gris comme un cierge. Il s’incline. Quelque chose craque.*\n\n« Mon… maître… reçoit… »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Que se passe-t-il à la Porte Sud ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Repose-toi, Lothar. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Ils… entrent. Chauds. Bruyants. »\n\n*Il met longtemps à trouver le mot suivant.*\n\n« Ils… ne ferment… jamais… la porte. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "*Vous attendez qu’il ait fini de se redresser.*",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Repose-toi, Lothar. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-soeurs-de-sigmar",
+   "label": "Le cloître du Roc",
+   "desc": "Un jardin d’herbe rase entre quatre galeries. Les Sœurs y prient le matin et s’y battent l’après-midi.",
+   "dimensions": {
+    "w": 20,
+    "h": 13
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 1,
+   "ambientLight": "couvert",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 18,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    }
+   ],
+   "entities": [
+    {
+     "id": "maitre-autel-de-sigmar-1",
+     "kind": "prop",
+     "decor": {
+      "id": "maitre-autel-de-sigmar"
+     },
+     "pos": {
+      "x": 8,
+      "y": 1
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "id": "banc-d-eglise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "arcade-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arcade"
+     },
+     "pos": {
+      "x": 4,
+      "y": 4
+     }
+    },
+    {
+     "id": "arcade-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arcade"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "colonne-1",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "id": "colonne-2",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 3,
+      "y": 7
+     }
+    },
+    {
+     "id": "colonne-3",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 3,
+      "y": 10
+     }
+    },
+    {
+     "id": "colonne-4",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 16,
+      "y": 7
+     }
+    },
+    {
+     "id": "colonne-5",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "puits-1",
+     "kind": "prop",
+     "decor": {
+      "id": "puits"
+     },
+     "pos": {
+      "x": 9,
+      "y": 6
+     }
+    },
+    {
+     "id": "mannequin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin"
+     },
+     "pos": {
+      "x": 13,
+      "y": 7
+     }
+    },
+    {
+     "id": "mannequin-2",
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 17,
+      "y": 1
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 16,
+      "y": 4
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 3
+     }
+    },
+    {
+     "id": "etageres-de-pains-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etageres-de-pains"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "fut-en-perce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "pos": {
+      "x": 1,
+      "y": 4
+     }
+    },
+    {
+     "id": "rang-de-choux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "id": "rang-de-choux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "lits-superposes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lits-superposes"
+     },
+     "pos": {
+      "x": 1,
+      "y": 6
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 11
+     }
+    },
+    {
+     "id": "calvaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "calvaire"
+     },
+     "pos": {
+      "x": 14,
+      "y": 5
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "cloche-tombee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cloche-tombee"
+     },
+     "pos": {
+      "x": 13,
+      "y": 11
+     }
+    },
+    {
+     "id": "lampadaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     }
+    },
+    {
+     "id": "lampadaire-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "hiltrud",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 4
+     },
+     "label": "Mère Hiltrud",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pretre-guerrier": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecarlate"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "gudrun",
+     "kind": "personnage",
+     "pos": {
+      "x": 17,
+      "y": 4
+     },
+     "label": "Sœur Gudrun",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "ottilie",
+     "kind": "personnage",
+     "pos": {
+      "x": 2,
+      "y": 4
+     },
+     "label": "Sœur Ottilie, la cellérière",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "nonne": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "marlene",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 7
+     },
+     "label": "Sœur Marlene",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sauge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "kunigunde",
+     "kind": "personnage",
+     "pos": {
+      "x": 3,
+      "y": 9
+     },
+     "label": "Sœur Kunigunde",
+     "facing": "E",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "kunigunde"
+     }
+    },
+    {
+     "id": "trude",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 7
+     },
+     "label": "Novice Trude",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "milicien": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "trude"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "kunigunde",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Respirez. Encore. Bien : vous n’êtes pas venue mourir, seulement vous plaindre. »\n\n*Elle déchire une bande de lin avec les dents.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Pansez nos blessées. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "kunigunde"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« Et celles que vous ne pouvez pas sauver ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Sœur Adelheid n’est pas avec vous ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Merci, ma sœur. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Je leur tiens la main. Puis je garde le marteau, et je le donne à la suivante. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Encore une question, ma sœur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Merci, ma sœur. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Elle tient l’hospice, dehors, pour qui franchit la porte. Moi, je tiens les Sœurs. Ce sont de plus mauvaises malades. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Encore une question, ma sœur. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Merci, ma sœur. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trude",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Elle frappe un mannequin de paille, compte, recommence. Le mannequin porte un collier de dents peintes.*\n\n« Quarante-neuf. Cinquante. Pardon, ma sœur, je ne vous avais pas vue. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Pourquoi garder le Pont du Milieu ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Avez-vous peur ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Continuez, novice. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Tout passe dessus. Les chariots de pierre verte aussi. Mère Hiltrud dit qu’un pont, ça se tient à quatre. Elle a dit ça en nous regardant toutes les trois. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Reposez votre bras un instant. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Continuez, novice. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Oui. Mais je frappe quand même. On m’a dit que c’était tout le secret. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Reposez votre bras un instant. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Continuez, novice. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "camp-peaux-vertes",
+   "label": "Le campement des peaux-vertes",
+   "desc": "Des peaux de bêtes tendues sur de la ferraille volée. Ça grogne, ça cogne, ça rit. Personne ne dort.",
+   "dimensions": {
+    "w": 20,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 1,
+   "ambientLight": "couvert",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "terre",
+      "terre",
+      "terre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 2,
+     "y": 2,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 1,
+     "y": 2,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 1,
+     "y": 3,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 17,
+     "y": 3,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 18,
+     "y": 3,
+     "side": "N",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 1,
+     "y": 11,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "side": "E",
+     "appearance": "palissade-de-pieux"
+    }
+   ],
+   "entities": [
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 9,
+      "y": 5
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 1
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "trophee-de-piques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "crane-monstre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "crane-monstre"
+     },
+     "pos": {
+      "x": 1,
+      "y": 6
+     }
+    },
+    {
+     "id": "gibier-pendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibier-pendu"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 1,
+      "y": 8
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 7
+     }
+    },
+    {
+     "id": "tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 17,
+      "y": 4
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 15,
+      "y": 5
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 17,
+      "y": 8
+     }
+    },
+    {
+     "id": "epave-carrosse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "epave-carrosse"
+     },
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 14,
+      "y": 3
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 2,
+      "y": 11
+     }
+    },
+    {
+     "id": "barricade-de-fortune-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "barricade-de-fortune-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 12,
+      "y": 11
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 8,
+      "y": 8
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 7,
+      "y": 12
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 11,
+      "y": 12
+     }
+    },
+    {
+     "id": "etendard-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "id": "tronc-couche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "charnier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charnier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 11
+     }
+    },
+    {
+     "id": "mare-sang-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mare-sang"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "pieu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pieu"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "roue-dentee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roue-dentee"
+     },
+     "pos": {
+      "x": 18,
+      "y": 6
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    },
+    {
+     "id": "grozag",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 6
+     },
+     "label": "Grozag Kass’Krâne",
+     "facing": "S",
+     "creature": {
+      "id": "guerrier-orc"
+     },
+     "appearance": {
+      "species": "orcs",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "urzog",
+     "kind": "personnage",
+     "pos": {
+      "x": 16,
+      "y": 6
+     },
+     "label": "Urzog Tap’Fer",
+     "facing": "S",
+     "creature": {
+      "id": "guerrier-orc"
+     },
+     "appearance": {
+      "species": "orcs",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "nazgit",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 7
+     },
+     "label": "Nazgit Poch’Pleines",
+     "facing": "S",
+     "creature": {
+      "id": "gobelin"
+     },
+     "appearance": {
+      "species": "gobelins",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "provisions"
+     }
+    },
+    {
+     "id": "morvik",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 10
+     },
+     "label": "Morvik le Rafistoleur",
+     "facing": "S",
+     "creature": {
+      "id": "medecin-de-bord"
+     },
+     "appearance": {
+      "species": "orcs",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "morvik"
+     }
+    },
+    {
+     "id": "fizgig",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 7
+     },
+     "label": "Fizgig",
+     "facing": "E",
+     "creature": {
+      "id": "gobelin"
+     },
+     "appearance": {
+      "species": "gobelins",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "fizgig"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "morvik",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Ça bouge encore ? Alors ça s’répare. »\n\n*Il fouille un seau de clous, en choisit un, l’essuie sur sa langue.*",
+       "choices": [
+        {
+         "id": "soins",
+         "label": "« Répare les gars. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "medicalAid",
+           "acts": [
+            {
+             "act": "blessures",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "hemorragique",
+             "montant": {
+              "brass": 48
+             }
+            },
+            {
+             "act": "traumatisme",
+             "montant": {
+              "brass": 60
+             }
+            },
+            {
+             "act": "chirurgie",
+             "montant": {
+              "brass": 72
+             }
+            }
+           ],
+           "entityId": {
+            "id": "morvik"
+           }
+          }
+         }
+        },
+        {
+         "id": "r1",
+         "label": "« T’as appris ça où ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Ça fait mal ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Range tes clous. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Sur Brogg. Et sur Zag. Et sur l’aut’ Zag. »\n\n*Il réfléchit.*\n\n« Maint’nant y a plus qu’un Zag. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Attends, j’ai pas fini. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Range tes clous. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« Moi ? Non. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Attends, j’ai pas fini. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« Range tes clous. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fizgig",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« J’ai rien volé ! Enfin, rien à toi. Enfin, pas aujourd’hui. »\n\n*Il cache une botte derrière son dos. Il y a encore un pied dedans.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« T’as vu quoi, aux Baraquements ? »",
+         "next": {
+          "id": "n1"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« C’est qui le plus fort, ici ? »",
+         "next": {
+          "id": "n2"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« File, gobelin. »"
+        }
+       ]
+      },
+      {
+       "id": "n1",
+       "desc": "« Des piques ! Des casques ! Des tas ! Et pas beaucoup d’monde pour les garder. Enfin, si, un peu. Enfin, prends des orcs devant. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Et encore ? »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« File, gobelin. »"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "desc": "« C’est toi, chef ! »\n\n*Il jette un coup d’œil à Grozag, puis baisse la voix.*\n\n« C’est lui, chef. »",
+       "choices": [
+        {
+         "id": "retour",
+         "label": "« Et encore ? »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "adieu",
+         "label": "« File, gobelin. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
   }
  ],
  "worldMap": {
@@ -147912,11 +156098,11 @@
       "kind": {
        "id": "place"
       },
-      "label": "Le billot des répurgateurs",
+      "label": "La cour du gibet",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Montrez-moi ceux qui ont avoué leur foi. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -147954,9 +156140,113 @@
       },
       "refus": {
        "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-repurgateurs"
+      },
+      "hostLine": "*Il ne lève pas les yeux de son registre. Trois colonnes : les suspects, les coupables, et une troisième, sans titre.*\n\n« Il me vient des hommes chaque matin. Des veufs, des fanatiques, des bons. Je les ai tous interrogés. Ceux qui restent sont à vous. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La forge du gibet",
+      "hostLine": "« Des chaînes, des fers, des lames. Dans cet ordre-là, d’ordinaire. »\n\n*Il essuie son front avec un gant de cuir roussi.*\n\n« Pour vous, je commence par les lames. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons vos lames, Veit. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "repurgateurs"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "executions"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "L’intendance de la cour",
+      "hostLine": "« Du pain, des bougies, de la corde. Surtout de la corde. »\n\n*Elle pèse une miche dans sa main et en retire un quignon.*\n\n« Le jeûne est gratuit. Le reste, je le note. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Que reste-t-il à l’intendance ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "repurgateurs"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "executions"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
       }
      }
-    ]
+    ],
+    "taille": 2,
+    "motif": "ville/gravats"
    },
    {
     "id": "quartier-pauvre",
@@ -148195,7 +156485,7 @@
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Fais sortir les plus rapides. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -148233,9 +156523,113 @@
       },
       "refus": {
        "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-clan-eshin"
+      },
+      "hostLine": "*Un seul œil vous suit dans le noir. L’autre est blanc comme du lait.*\n\n« Les tunnels sont pleins de rats qui ont faim-faim. Des bons, des vite, des qui se taisent. Kratch choisit. Toi, tu paies. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La forge du terrier",
+      "hostLine": "« Pas toucher ! Chaud-chaud ! »\n\n*Il lui reste six doigts. Il s’en sert tous à la fois.*\n\n« Lames noires, étoiles, griffes. Volé en haut, refait en bas. Ça coupe mieux qu’avant. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre tes lames, Grith. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "clan-eshin"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "quartier-pauvre"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "Le garde-manger du clan",
+      "hostLine": "« Mange-mange avant de courir ! Ventre vide, queue lente. »\n\n*Elle pousse du pied un sac qui remue encore.*\n\n« Et de la corde, et des torches, et de quoi dormir au sec. Demande pas ce qu’il y a dans le sac. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Sors ce que tu as, Mère Skitch. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "clan-eshin"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "quartier-pauvre"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
       }
      }
-    ]
+    ],
+    "taille": 2,
+    "motif": "ville/gravats"
    },
    {
     "id": "coupe-gorges",
@@ -148363,24 +156757,143 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Je ne prie pas avec eux, moi. J’achète ce qu’ils trouvent. »\n\n*Il pose une caisse retournée entre vous et lui, et l’appelle son comptoir.*\n\n« Pierre verte, bijoux, dents en or. Je ne juge pas. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Faisons affaire, Kasimir. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "campement",
       "kind": {
        "id": "place"
       },
-      "label": "L’autel des Quais",
+      "label": "La cale échouée",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Amène-moi ceux qui ont rêvé. »",
         "flow": {
          "kind": "effet",
          "effet": {
           "type": "offrirDesRecrues",
           "profil": "recrues-culte-des-possedes",
           "label": "Adeptes du culte"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "culte-des-possedes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "quais"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-culte-des-possedes"
+      },
+      "hostLine": "*Il parle les paumes ouvertes, tournées vers l’eau qui monte.*\n\n« Ils sont venus sans qu’on les appelle. Un boulanger, deux sœurs, un soldat. Ils ont tous rêvé de cette cale. Prends ceux que la voix te montre. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La forge de la cale",
+      "hostLine": "« Deux mains pour tenir, une pour frapper. »\n\n*La troisième sort de sous son tablier et fait un signe amical.*\n\n« Tu vois ? J’ai été béni pour ce métier. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre ce que tes mains ont fait. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "culte-des-possedes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "quais"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "Les barils d’Ysolde",
+      "hostLine": "« Le poisson est frais. Il me l’a dit ce matin. »\n\n*Elle referme le baril sur quelque chose qui frappe encore.*\n\n« De la corde, des torches, du pain dur. Tout ce que la vase nous a laissé. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Donne-nous de quoi tenir la semaine. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
          }
         },
         "temps": {
@@ -148516,7 +157029,7 @@
       "offres": [
        {
         "id": "faire-identifier",
-        "label": "Étudier un objet avec l’érudit",
+        "label": "« Regardez donc cet objet. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -148564,24 +157077,127 @@
          "texte": "L’érudit ne travaille que pour les maîtres du quartier, une semaine à la fois."
         }
        }
-      ]
+      ],
+      "hostLine": "« Ne marchez pas sur la craie. Ni sur la fissure. Surtout pas sur la fissure. »\n\n*Elle chausse une deuxième paire de lunettes par-dessus la première.*\n\n« Vous m’apportez quelque chose qui bourdonne, j’espère ? »"
      },
      {
       "id": "campement",
       "kind": {
        "id": "place"
       },
-      "label": "Le campement des mercenaires",
+      "label": "L’aile du manoir",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Faites entrer les candidats, capitaine. »",
         "flow": {
          "kind": "effet",
          "effet": {
           "type": "offrirDesRecrues",
           "profil": "recrues-mercenaires-de-marienburg",
           "label": "Recrues de Marienburg"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "mercenaires-de-marienburg"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "manoir-des-sorciers"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-mercenaires-de-marienburg"
+      },
+      "hostLine": "*Il a étalé le plan de la cité sous quatre dagues, une par coin.*\n\n« J’ai fait passer le mot au port. Des arbalétriers, des bretteurs, un ou deux menteurs. Contrat signé, première semaine d’avance. On regarde les candidats ? »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "L’atelier de Griet Hamer",
+      "hostLine": "« Chez nous, une lame se vend avec sa facture. »\n\n*Elle fait sonner l’acier contre l’enclume, écoute, hoche la tête.*\n\n« Celle-là ne vous lâchera pas. Celle-ci, je la garde pour quelqu’un que je n’aime pas. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons ce que vous facturez. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "mercenaires-de-marienburg"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "manoir-des-sorciers"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "L’intendance de la compagnie",
+      "hostLine": "« Signez ici pour les biscuits. Et ici pour avoir signé. »\n\n*Il souffle sur l’encre.*\n\n« Tentes, cordes, huile, rations. Tout vient de Marienburg, tout a pris l’eau une seule fois. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Sortez le registre, quartier-maître. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
          }
         },
         "temps": {
@@ -148620,7 +157236,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "taille": 2,
+    "motif": "ville/gravats"
    },
    {
     "id": "receleurs",
@@ -148826,24 +157444,143 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« De la jusquiame, du pavot, de la mousse de tombe. La mousse de tombe, c’est la meilleure. Ça pousse bien, ici. »\n\n*Elle rit toute seule, un petit rire sec comme des feuilles.*",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons vos herbes. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "campement",
       "kind": {
        "id": "place"
       },
-      "label": "Les caveaux de Morr",
+      "label": "La crypte de Morr",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Réveillez-les, maître. »",
         "flow": {
          "kind": "effet",
          "effet": {
           "type": "offrirDesRecrues",
           "profil": "recrues-morts-vivants",
           "label": "Levés de Morr"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "morts-vivants"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "temple-de-morr"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-morts-vivants"
+      },
+      "hostLine": "*Il tourne une page sans la toucher.*\n\n« Vous entendez ? Ils grattent. Ils sont prêts depuis des siècles, et ils ont de la patience à revendre. Dites-moi combien il vous en faut, et je leur dirai de pousser la dalle. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La forge froide",
+      "hostLine": "*Le chevalier mort ne dit rien. Il frappe une lame rouge de rouille contre une enclume sans feu. À chaque coup, un peu de rouille tombe, et la lame devient plus noire.*\n\n*Il vous tend la poignée.*",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "*Vous regardez les lames qu’il a finies.*",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "morts-vivants"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "temple-de-morr"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "Le chariot du fossoyeur",
+      "hostLine": "« Moi je suis vivant, hein. Je le dis, parce qu’on me pose la question. »\n\n*Il tapote sa charrette bâchée.*\n\n« Des pelles, de la corde, du pain pour ceux qui mangent. Tout ça ne manquera plus à personne. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre ce que tu as déterré. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
          }
         },
         "temps": {
@@ -149683,24 +158420,143 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Ne touchez pas aux feuilles rondes. Ni aux pointues. »\n\n*Elle arrache une racine, la secoue. La racine se tortille, et elle la jette dans un seau d’eau bénite.*\n\n« Celles du panier sont bonnes. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Que pousse-t-il encore, ici ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "campement",
       "kind": {
        "id": "place"
       },
-      "label": "Le couvent du Roc",
+      "label": "Le cloître du Roc",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Présentez-moi vos novices, ma mère. »",
         "flow": {
          "kind": "effet",
          "effet": {
           "type": "offrirDesRecrues",
           "profil": "recrues-soeurs-de-sigmar",
           "label": "Sœurs en armes"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "soeurs-de-sigmar"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "roc"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-soeurs-de-sigmar"
+      },
+      "hostLine": "*Elle porte un marteau à deux mains comme d’autres portent un missel.*\n\n« Des filles frappent à notre porte chaque nuit. Je leur demande une seule chose : si leurs genoux tremblent. Je prends celles qui disent oui. Venez les voir. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La forge du cloître",
+      "hostLine": "« Je forge des marteaux. On peut me demander autre chose. Je fais alors un marteau plus petit. »\n\n*Elle retourne la pièce dans la braise en murmurant un psaume. Au dernier mot, elle frappe.*",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montrez-nous vos marteaux, ma sœur. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "soeurs-de-sigmar"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "roc"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "Le cellier du cloître",
+      "hostLine": "« Une miche par sœur, une pomme le jour du culte. J’ai compté. J’ai recompté. »\n\n*Elle pose la main sur la clé pendue à son cou.*\n\n« Corde, lampes, couvertures, je les donnerais bien. Mais le toit fuit, alors je les vends. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Ouvrez-nous le cellier. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
          }
         },
         "temps": {
@@ -150221,11 +159077,11 @@
       "kind": {
        "id": "place"
       },
-      "label": "Le campement de la Porte Ouest",
+      "label": "Le campement des peaux-vertes",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Fais voir les plus gros. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -150263,9 +159119,113 @@
       },
       "refus": {
        "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      },
+      "scene": {
+       "id": "camp-peaux-vertes"
+      },
+      "hostLine": "*Il ronge un os plus long que votre bras.*\n\n« Les gars s’ennuient. Hier y s’sont battus pour une chaussure. Emmènes-en, avant qu’y s’bouffent. Tu choisis, tu paies à boire, y t’suivent. »"
+     },
+     {
+      "id": "forge",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La ferraille d’Urzog",
+      "hostLine": "« C’est pointu. Ça coupe. Tu veux quoi d’plus ? »\n\n*Il redresse une lame en marchant dessus.*\n\n« Si ça casse, t’as tapé trop fort. C’est bien. Tu r’viens, j’en fais une plus grosse. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre c’qui coupe. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "peaux-vertes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "porte-ouest"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "provisions",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "Les poches de Nazgit",
+      "hostLine": "« Tout frais, tout neuf ! Y a que l’ancien propriétaire qu’est abîmé. »\n\n*Il tire de sa besace une corde, un jambon et un chat vexé.*\n\n« Le chat, il est pas à vendre. C’est l’associé. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Vide tes poches. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "peaux-vertes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "porte-ouest"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
       }
      }
-    ]
+    ],
+    "taille": 2,
+    "motif": "ville/gravats"
    },
    {
     "id": "amphitheatre",

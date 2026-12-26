@@ -21,11 +21,14 @@ import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { chebyshev } from '../engine/grid';
-import { fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, fromBrass, toBrass } from '../engine/money';
+import { joursParSemaine } from '../engine/clock';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
-import { enScene } from './enScene';
+import { enScene, groupeEnScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
@@ -164,6 +167,18 @@ describe('où mène l’objectif', () => {
     expect(depart.geste.verbe).toBe('ouvrirLesPreparatifs');
     expect(enScene(partie(banc))!.but!.depart).toMatchObject({ lieu: RUINE, geste: t('ecran.enScene.partir', { lieu: 'La Ruine' }), jours: depart.jours, vivres: 0, surLeChamp: false });
     expect([departVers(partie(banc), PORT), departVers(partie(banc), VILLE_HAUTE)]).toEqual([null, null]);
+  });
+
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+    const banc = auPort();
+    jouer(banc, vers(RUINE));
+    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, enScene(s)!.bourse, groupeEnScene(s).bourse]; };
+    const bourse = argentEnMots(fromBrass(2400));
+    expect(lire()).toEqual([0, 0, bourse, bourse]);
+    banc.setState({ reglageDuTour: { ...REGLAGE, giteEtCouvert: 'payes' } });
+    const { party: [heros], catalogue } = banc.getState();
+    const semaine = `${bourse} · ${t('ecran.enScene.parSemaine', { prix: argentEnMots(fromBrass(joursParSemaine(catalogue) * coutDUnJour(heros, catalogue))) })}`;
+    expect(lire()).toEqual([null, null, semaine, semaine]);
   });
 
   it('l’Ambition du meneur est le fil au-dessus : ses étapes ne prennent jamais la place de l’objectif', () => {
