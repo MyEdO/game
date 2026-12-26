@@ -1,5 +1,5 @@
 /**
- * L'IA SE SERT DE CHAQUE SORT du cœur 5e (#5042) : seul connu d'un lanceur armé, il pèse dans sa décision (un candidat le
+ * L'IA SE SERT DE CHAQUE SORT du cœur 5e (#5042) : seul offert à la décision d’un lanceur armé, il pèse dans sa décision (un candidat le
  * lance ou le focalise, d'une utilité au-dessus de 0) dans une situation de combat au moins, ou
  * figure au stock (`STOCK`), qui ne peut que baisser.
  */

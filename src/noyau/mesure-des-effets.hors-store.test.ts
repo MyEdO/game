@@ -8,6 +8,7 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
+import { sortDansSaZone } from '../engine/polariteDesOps';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
@@ -17,7 +18,7 @@ import { poser } from './combatDeTest.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { buildAiInput } from './combatFlow';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
-import { expectedDamage, harmOfOps, spellActionValue, valeurDeLaManoeuvre, type SpellEvalCtx } from './monde/aiSpellValue';
+import { expectedDamage, harmOfOps, spellActionValue, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
 import { emptyScene, type Scene } from './monde/scene';
 
 const CATALOGUES = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -230,11 +231,110 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(contre(1).utilite - contre(seuil).utilite).toBeGreaterThan(6);
   });
 
+  it('un Sort qui affine l’incantation vaut par les autres Sorts de qui le reçoit', () => {
+    const esprit: GameOp[] = [{ op: 'charMod', characteristic: 'intelligence', mod: 20 }];
+    const silence: GameOp[] = [{ op: 'castPenalty', blocked: true }];
+    const seul = (connus: string[], ops = esprit) => {
+      const { auteur, cat, ctx } = face(coeur, { auteurEst: { ...LANCEUR, spells: connus } });
+      auteur.items = []; auteur.loadouts = []; recomputeLoadout(auteur, cat);
+      return spellActionValue(auteur, { ...sortDe(ops), id: 'mauvais-oeil' }, { kind: 'self' }, ctx());
+    };
+    expect(seul(['mauvais-oeil'])).toBeCloseTo(0);
+    expect(seul(['mauvais-oeil', 'choc'])).toBeGreaterThan(0);
+    expect(seul(['mauvais-oeil'], silence)).toBeCloseTo(0);
+    expect(seul(['mauvais-oeil', 'choc'], silence)).toBeLessThan(0);
+  });
+
+  it('un bonus qu’un seul jet consomme vaut un Round', () => {
+    const bonus = (usage?: 'prochain'): number => surSoi([{ op: 'testMod', amount: 20, ...(usage ? { usage } : {}) }] as GameOp[]);
+    expect(bonus('prochain')).toBeGreaterThan(0);
+    expect(bonus('prochain')).toBeLessThan(bonus());
+  });
+
+  it('désarmer sans nommer le bras vaut contre qui tient une arme', () => {
+    expect(mal(coeur, [{ op: 'disarm' }] as GameOp[])).toBeGreaterThan(0);
+    expect(mal(coeur, [{ op: 'disarm' }] as GameOp[], NU)).toBeCloseTo(0);
+  });
+
+  it('le DR qu’un tir reçoit entre dans ses Dégâts', () => {
+    const { auteur, adverse, cat } = face(coeur);
+    auteur.items = [{ ...garanti(itemFromTrappingById('arc', idsDeTest, undefined, undefined, cat), 'arc', 'arme'), equipped: true }];
+    auteur.loadouts = [{ id: 'set', main: auteur.items[0].uid }];
+    recomputeLoadout(auteur, cat);
+    const arc = garanti(auteur.weapons.find((w) => w.type === 'distance'), 'arc', 'arme');
+    const tir = (c: Combatant) => expectedDamage(c, adverse, arc, { kind: 'distance' }, cat);
+    const vise = { ...auteur, activeEffects: [{ label: 'visée', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr' }] }] } as unknown as Combatant;
+    expect(tir(vise)).toBeGreaterThan(tir(auteur));
+  });
+
+  it('les pions que compte le DR d’un échec se mesurent à cet échec', () => {
+    const { auteur, adverse, ctx, cat } = face(coeur, { over: { characteristics: { ...PROFIL, 'force-mentale': 20 } } });
+    expect(spellActionValue(auteur, garanti(entreeDe('spells', 'mauvais-oeil', cat), 'mauvais-oeil', 'sort'), { kind: 'unit', subject: adverse }, ctx())).toBeGreaterThan(0);
+  });
+
+  it('une zone offensive compte ce qu’elle rend aux siens', () => {
+    const { auteur, adverse, cat, ctx } = face(coeur);
+    const sort = garanti(entreeDe('spells', 'embrasser-son-destin', cat), 'embrasser-son-destin', 'sort');
+    expect(valeurNetteDeZone(auteur, sort, [adverse], [auteur], ctx())).toBeGreaterThan(valeurNetteDeZone(auteur, sort, [adverse], [], ctx()));
+  });
+
+  it('mieux réussir un Test qu’un combat impose ou ouvre vaut', () => {
+    const resistance = (bonus: number): GameOp[] => [{ op: 'skillDRBonus', skill: { id: 'resistance' }, bonus }] as GameOp[];
+    expect(surSoi(resistance(2))).toBeGreaterThan(0);
+    expect(surSoi(resistance(-2))).toBeLessThan(0);
+    expect(surSoi(trait('immunite-psychologique'))).toBeGreaterThan(0);
+    expect(surSoi([{ op: 'skillMod', skill: { id: 'intimidation' }, mod: 10 }] as GameOp[])).toBeGreaterThan(0);
+    expect(surSoi([{ op: 'grantReverseToken', skill: { id: 'calme' } }] as GameOp[])).toBeGreaterThan(0);
+  });
+
+  it('la lumière d’une zone vaut à qui se bat dans le noir', () => {
+    const eclaire = (nuit: boolean) => {
+      const { auteur, ctx } = face(coeur, { nuit });
+      const zone = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusMeters: 5, lumiere: { radiusMeters: 5 } }] } };
+      return spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects: zone } as unknown as SpellData), { kind: 'self' }, ctx());
+    };
+    expect(eclaire(true)).toBeGreaterThan(0);
+    expect(eclaire(false)).toBeCloseTo(0);
+  });
+
+  it('percer vaut contre qui se cache de cette façon, et là seulement', () => {
+    const cache = (forme: 'invisible' | 'leurre') => ({ over: { activeEffects: [{ label: forme, bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'inapercu', forme }] }] } }) as Parameters<typeof face>[1];
+    const percer: GameOp[] = [{ op: 'percer', quoi: ['illusion'] }];
+    expect(surSoi(percer, cache('leurre'))).toBeGreaterThan(0);
+    expect(surSoi(percer, cache('invisible'))).toBeCloseTo(0);
+  });
+
+  it('l’Action imposée ne coûte que ce qu’on aurait fait de mieux', () => {
+    const attaquer: GameOp[] = [{ op: 'tourImpose', geste: 'attaquer', parmi: 'adversaires' }] as GameOp[];
+    expect(surSoi(attaquer)).toBeCloseTo(0);
+    expect(mal(coeur, attaquer, { ...NU, over: LANCEUR })).toBeGreaterThan(0);
+  });
+
+  it('l’allégeance au lanceur ne coûte qu’à son adversaire', () => {
+    const allegeance: GameOp[] = [{ op: 'allegeance', conduite: 'lanceur' }] as GameOp[];
+    expect(surSoi(allegeance)).toBeCloseTo(0);
+    expect(mal(coeur, allegeance)).toBeGreaterThan(0);
+  });
+
+  it('la Haine d’un groupe vaut contre qui en est', () => {
+    const haine: GameOp[] = [{ op: 'grantTrait', trait: { id: 'haine', arg: 'peau-verte' } }];
+    expect(surSoi(haine, { over: { groups: ['peau-verte'] } })).toBeGreaterThan(0);
+    expect(surSoi(haine)).toBeCloseTo(0);
+  });
+
+  it('l’immunité à des Dégâts, la sévérité d’une arme et une charge plus rude valent', () => {
+    expect(surSoi([{ op: 'grantTrait', trait: { id: 'immunite', arg: 'froid' } }])).toBeGreaterThan(0);
+    expect(surSoi([{ op: 'augmentWeapon', severiteDesCritiques: 20 }])).toBeGreaterThan(0);
+    const charge: GameOp[] = [{ op: 'grantTalent', talent: { id: 'charge-berserk' }, enPlus: 1 }] as GameOp[];
+    expect(surSoi(charge)).toBeGreaterThan(0);
+    expect(surSoi(charge, { auteurEst: { engagedWith: ['adverse'] } })).toBeCloseTo(0);
+  });
+
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {
     const { auteur, adverse, cat, ctx, lieu } = face(coeur, { over: LANCEUR });
     const partage = ctx(lieu());
     const gene = (mod: number) => sortDe([{ op: 'charMod', characteristic: 'capacite-de-combat', mod }]);
-    const duCatalogue = (cat['spells.json'] ?? []).filter((s) => ['armure-aethyrique', 'mauvais-oeil', 'defaut-metal', 'garde-du-wyrd', 'refraction-prismatique-de-habermas', 'degradation', 'dard', 'goinfre-costaud'].includes(s.id));
+    const duCatalogue = (cat['spells.json'] ?? []).filter((s) => ['armure-aethyrique', 'mauvais-oeil', 'defaut-metal', 'garde-du-wyrd', 'refraction-prismatique-de-habermas', 'degradation', 'choc', 'goinfre-costaud'].includes(s.id));
     const sorts = [...duCatalogue, gene(-10), gene(-30)];
     const mesurer = (c: () => SpellEvalCtx) => sorts.flatMap((s) => [auteur, adverse].map((subject) => spellActionValue(auteur, s, { kind: 'unit', subject }, c())));
     const seules = mesurer(() => ctx(lieu()));

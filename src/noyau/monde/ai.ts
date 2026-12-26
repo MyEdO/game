@@ -1351,7 +1351,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
   // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son
   // incantation d'un jet ou celle du NI 0 de sa Focalisation. Un frénétique ne lance rien (LDB 21 l.33).
-  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee });
+  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee, combatants: combattants });
   /** Ce que vaut `sp` abouti (`mesure`), prix de sa lecture déduit, sur ce que nomme `cle`. */
   const abouti = (sp: CastableSpell, cle: string, mesure: () => LancerAbouti): LancerAbouti => {
     const k = `${sp.id}|${sp.supportUid ?? ''}|${cle}`;
@@ -1375,6 +1375,9 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     spellActionValue(enemy, { ...sp.data, effects: sp.data.effects && blessuresSeules(sp.data.effects) }, { kind: 'unit', subject: c }, evaluation(sp));
   /** Ceux de son camp hors de combat, encore posés sur le champ. */
   const tombes = combattants.filter((c) => c.pos && c.id !== enemy.id && !c.outOfRencontre && campOf(c) === campOf(enemy) && isOutOfAction(c, cat));
+
+  /** Ceux qu'il combat au corps à corps sans les apercevoir. */
+  const caches = combattants.filter((c) => enemy.engagedWith?.includes(c.id) && effectivelyHostile(enemy, c) && !isOutOfAction(c, cat) && !apercoit(enemy, c, cat, 'adversaire'));
 
   /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat. Une zone
    *  touche les deux camps (`valeurNetteDeZone`). LDB 47 l.28 */
@@ -1402,7 +1405,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     const poses = centres.flatMap((centre) => {
       const couvre = couvertureDeLaZdE(scene, forme, pos, centre, cat);
       const touches = (qui: readonly Combatant[]): Combatant[] => qui.filter((c) => c.pos && couvre(c) && sp.touche?.(c, centre) !== false);
-      const adverses = touches(shootableHeroes), proches = touches(siens);
+      const adverses = touches([...shootableHeroes, ...caches]), proches = touches(siens);
       const chance: Placement['chance'] = (fiabilite) => fiabilite(null, [...adverses, ...proches]);
       const tous = [...adverses, ...proches];
       return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
