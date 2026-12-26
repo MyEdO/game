@@ -243,6 +243,81 @@ describe('les propulsions', () => {
   });
 });
 
+describe('l’altitude choisie (EER 014 l.11, l.45 ; DPG 29 l.27)', () => {
+  const PLAFOND = 2000;
+  const auBallon = (n: number) => subirLesCritiques(banc, { file: Array.from({ length: n }, () => ({ id: 'ballon' })) }, { altitude: 5 });
+  /** Le premier jour de vol à `pieds`, sous `propulsion`, la soute à `charbon` : ce qu'il a brûlé. */
+  const unJour = (pieds: number | undefined, propulsion: string, charbon = 120): number => {
+    aQuai({ km: 900, charbon });
+    decolle();
+    joueLeJour({}, { volPropulsion: propulsion, ...(pieds ? { volAltitude: String(pieds) } : {}) });
+    return charbon - charbonEnSoute();
+  };
+  const offre = () => garanti(jusquA('volAltitude').options, 'volAltitude', 'options').map(({ key, detail }) => [key, detail]);
+
+  it('la croisière, puis chaque tranche jusqu’au plafond en vigueur, le charbon de l’heure au détail', () => {
+    aQuai({ km: 500 });
+    decolle();
+    expect(offre()).toEqual([
+      ['100', 'Aucun carburant de plus'], ['500', 'Aucun carburant de plus'], ['1000', '2 Enc de Charbon de plus par heure'],
+      ['1500', '4 Enc de Charbon de plus par heure'], [String(PLAFOND), '6 Enc de Charbon de plus par heure'],
+    ]);
+    expect(get().pendingCascade!.participants[get().pendingCascade!.cursor].defaultChoice).toBe('100');
+    aQuai({ km: 500 });
+    auBallon(2);
+    decolle();
+    expect(offre().map(([pieds]) => pieds), 'deux Critiques du ballon').toEqual(['100', '500', '1000']);
+    aQuai({ km: 500 });
+    auBallon(3);
+    decolle();
+    expect(offre().map(([pieds]) => pieds), 'trois').toEqual(['100', '500']);
+  });
+
+  it.each([['turbine-aeronautique', 40], ['ailettes', 0]])('à 1 000 pieds, 2 Enc de plus par heure sous %s ; en croisière, le charbon de la marche seule', (propulsion, marche) => {
+    expect(unJour(undefined, propulsion)).toBe(marche);
+    expect(unJour(100, propulsion)).toBe(marche);
+    expect(unJour(500, propulsion)).toBe(marche);
+    expect(unJour(1000, propulsion)).toBe(marche + 24 * 2);
+    expect(get().travelPlan?.air?.altitude).toBe(1000);
+    expect(dernierJour().air).toMatchObject({ altitude: 1000, carburant: { brule: marche + 48, reste: 120 - marche - 48 } });
+  });
+
+  it('le lendemain reprend l’altitude choisie, bornée au plafond en vigueur', () => {
+    unJour(1000, 'ailettes', 170);
+    dort();
+    expect(jusquA('volAltitude').defaultChoice).toBe('1000');
+    unJour(2000, 'ailettes', 170);
+    auBallon(1);
+    dort();
+    expect(jusquA('volAltitude').defaultChoice).toBe('1500');
+    jusquA('volPropulsion');
+    expect(get().travelPlan?.air?.altitude).toBe(1500);
+  });
+
+  it('la soute vide, l’appareil redescend à 500 pieds, au journal, et vole aux ailettes', () => {
+    expect(unJour(1000, 'ailettes', 20)).toBe(20);
+    expect(get().travelPlan?.air?.altitude).toBe(500);
+    expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'jauge' && f.jauge === 'altitude' ? [[f.valeur, f.total]] : []))).toEqual([[-500, 500]]);
+    expect(tranches().map(({ propulsion, minutes, km }) => [propulsion, minutes / HEURE, km]), 'dix heures à 1 000 pieds, puis le reste du jour')
+      .toEqual([['ailettes', 7, 14], ['ailettes', 3, 6], ['ailettes', 3, 6], ['ailettes', 6, 12], ['ailettes', 5, 10]]);
+  });
+
+  it('une altitude que la soute ne tient pas n’est pas offerte', () => {
+    aQuai({ km: 500, charbon: 0 });
+    decolle();
+    expect(offre().map(([pieds]) => pieds)).toEqual(['100', '500']);
+  });
+
+  it('l’appareil qui ne brûle aucune cargaison monte sans surcoût', () => {
+    aQuai({ km: 150, pilotes: 1, navire: 'gyrocoptere', charbon: 5 });
+    set({ party: get().party.slice(0, 1) });
+    decolle(['calme', 'arriere'], { mode: 'gyrocoptere' });
+    expect(offre().map(([, detail]) => detail)).toEqual(offre().map(() => 'Aucun carburant de plus'));
+    joueLeJour({}, { volAltitude: '1000' });
+    expect([charbonEnSoute(), tranches().reduce((n, { minutes }) => n + minutes, 0)]).toEqual([5, 7.5 * HEURE]);
+  });
+});
+
 describe('un Critique du moteur (EER 014 l.99)', () => {
   const MOTEUR = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
   const avarier = (n: number) => set({ vessel: { ...get().vessel!, criticals: Array<string>(n).fill(MOTEUR) } });
@@ -291,6 +366,20 @@ describe('le vent', () => {
     const juste = Math.floor(cible() / 10) * 10; // réussite à 0 DR
     expect(kmDeLaPremiere(juste)).toBeCloseTo(44.1);
     expect(kmDeLaPremiere(juste, false), 'sans Savoir (Ingénierie), −3 DR').toBe(42);
+  });
+});
+
+describe('les ailettes au vent contraire (EER 014 l.41)', () => {
+  it('elles n’y perdent rien, la turbine un cinquième ; l’arrière les aide', () => {
+    const kmh = (direction: Vent[1], propulsion: string) => {
+      aQuai({ km: 500 });
+      decolle(['fort', direction]);
+      joueLeJour({}, { volPropulsion: propulsion });
+      return tranches()[0].km / (tranches()[0].minutes / HEURE);
+    };
+    expect(kmh('contraire', 'ailettes')).toBe(2);
+    expect(kmh('contraire', 'turbine-aeronautique')).toBeCloseTo(4.8);
+    expect(kmh('arriere', 'ailettes')).toBeCloseTo(2.4);
   });
 });
 
@@ -398,7 +487,6 @@ describe('« Tenir l’air » raté (EER 014 l.29)', () => {
     ['de face, au Pont', 'contraire', 55, 9, 'pont-aerien', ['testDeclencheEnBande']],
   ] as const)('vent %s : le Critique, une seule perte d’altitude, puis la tranche', (_, direction, d100, pieds, critique, epreuve) => {
     enTempete(direction);
-    set({ party: get().party.map((h) => ({ ...h, station: 'pont' })) });
     const volees: number[] = [];
     const genres = surLesRevues(() => draineCascade(get, 200, (e) => {
       if (['localisationDeNavire', 'altitudePerdue', 'testDeclencheEnBande'].includes(e.kind)) volees.push(get().travelPlan!.air!.jour!.tranches.length);
@@ -409,6 +497,23 @@ describe('« Tenir l’air » raté (EER 014 l.29)', () => {
     expect(get().vessel?.criticals).toEqual([critique]);
     expect(altitudes()).toEqual([-pieds]);
     expect(tranches()[1]).toMatchObject({ km: 0, tempete: 'tenir', minutes: 6 * HEURE });
+  });
+
+  it('le Pont frappe qui n’a pas pris d’autre station, l’épingle du joueur d’abord (EER 014 l.83)', () => {
+    const eprouves = (epingle?: string) => {
+      enTempete('contraire');
+      const livre = livreDe(get().catalogue);
+      banc.recomposer(catalogueDeTest({ ...livre, 'vehicles.json': livre['vehicles.json']!.map((x) => (x.id === MOYEN ? { ...x, stations: [...x.stations!, { station: { id: 'greement' as never } }] } : x)) }));
+      if (epingle) set({ party: get().party.map((h, i) => (i ? h : { ...h, station: epingle })) });
+      const ids: string[] = [];
+      surLesRevues(() => draineCascade(get, 200, (e) => {
+        if (e.kind === 'testDeclencheEnBande') ids.push(...(e.participants ?? []).map((r) => r.id));
+        return pose({ volTenirLAir: RATE, localisationDeNavire: 55, altitudePerdue: 5 })(e);
+      }, (e) => TENIR[e.kind as keyof typeof TENIR]));
+      return [...new Set(ids)];
+    };
+    expect(eprouves()).toEqual(['aero-0', 'aero-1', 'aero-2']);
+    expect(eprouves('greement')).toEqual(['aero-1', 'aero-2']);
   });
 
   it('une brèche vide 10 Enc de la cale, une seule fois, au journal ; celle d’avant ne se repaie pas (EER 014 l.66)', () => {
@@ -553,10 +658,12 @@ describe('sans pilote ou sans propulsion', () => {
 describe('le ballon crevé (EER 014 l.103)', () => {
   const crever = (n: number) => subirLesCritiques(banc, { file: Array.from({ length: n }, () => ({ id: 'ballon' })) }, { altitude: 5 });
   const altitude = () => get().travelPlan?.air?.altitude;
+  /** À cette croisière, sous l'altitude qui coûte du charbon. */
   const partiA = (altitudeDeCroisiere: number) => {
     aQuai({ km: 500 });
     const livre = livreDe(get().catalogue);
-    banc.recomposer(catalogueDeTest({ ...livre, 'air-navigation.json': { ...livre['air-navigation.json']!, altitudeDeCroisiere } }));
+    const navigation = livre['air-navigation.json']!;
+    banc.recomposer(catalogueDeTest({ ...livre, 'air-navigation.json': { ...navigation, altitudeDeCroisiere, hauteAltitude: { ...navigation.hauteAltitude, audelaDe: 5000 } } }));
   };
 
   it('un Critique : la croisière se borne au plafond abaissé, réparé elle le retrouve', () => {

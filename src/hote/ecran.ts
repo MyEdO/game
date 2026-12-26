@@ -675,12 +675,14 @@ export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number;
   }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
 }
 
-/** Ce que la fenêtre de la manœuvre dit d'une pointe de vitesse : son Test, ce qu'elle donne, ce que coûte un échec. DPG 29 l.58 */
-function pointeAnnoncee(id: string, etat: Jeu): Ligne[] {
-  const pointe = fenetreDeManoeuvre(etat)?.pointe;
-  if (!pointe) return [];
-  const { difficulte, metres, auPlus, drDEchec, altitude } = pointe;
-  return [ligne(`${id}/pointe`, t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
+/** Ce que la fenêtre dit de la manœuvre d'un aéronef : sans Test, ou le Test d'une pointe de vitesse, ce qu'elle donne et ce que
+ *  coûte un échec. DPG 28 l.19-21 ; DPG 29 l.58 */
+function manoeuvreAnnoncee(etat: Jeu): Ligne[] {
+  const fenetre = fenetreDeManoeuvre(etat);
+  if (!fenetre) return [];
+  if (!fenetre.pointe) return [ligne('manoeuvre/sansTest', t('ecran.manoeuvre.sansTest', { metres: fenetre.distance.courante }))];
+  const { difficulte, metres, auPlus, drDEchec, altitude } = fenetre.pointe;
+  return [ligne('manoeuvre/pointe', t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
 }
 
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
@@ -694,7 +696,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
-  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j), ...(j.flux === 'manoeuvreDuNavire' ? pointeAnnoncee(id, etat) : [])];
+  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
   if (j.oppose) {
     if (duel) {
       const gagne = j.oppose.gagnante === gauche;
@@ -840,6 +842,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...nuitDuRepos(p, cle, etat.vessel?.vehicleId, cat),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
+    ...manoeuvreAnnoncee(etat),
     ...(cle === 'etalLot' ? arrivage(etat) : []),
     ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),

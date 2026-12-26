@@ -42,6 +42,7 @@ import { etapeDExtinction } from './incendieDeCoque';
 import {
   altitudeDuDecollage,
   appareilAuxCommandes,
+  atteindreLAltitude,
   changerDAltitude,
   continueAirDayAfterCascade,
   continueAirDayAfterHealth,
@@ -394,8 +395,8 @@ import {
 import { decalage } from './translationDeLaScene';
 import { preparerPoussee } from './pousseeDeCombat';
 import {
+  altitudeDuMouvement,
   applyShipManeuver,
-  contexteDeLaManoeuvre,
   entreeDeManoeuvre,
   fenetreDeManoeuvre,
   mouvementEnVol,
@@ -759,21 +760,29 @@ function reprendreApresLeDestin(get: Get, set: Set): void {
   if (!reprendreLaLimiteDuRound(get, set) && !checkBattleOver(get, set)) resumeEnemyTurn(get, set);
 }
 
-/** Le pilote actif fait prendre l'air à son appareil au sol (`envol`), ou le pose où il est, de son Mouvement ; ce qu'il
- *  porte arrive avec lui, sur des cases libres au sol. DPG 29 l.21, l.58 */
-function piloterLAppareil(get: Get, set: Set, envol: boolean): void {
+/** Où chaque geste d'altitude mène l'appareil, en pieds, 0 au sol. EER 014 l.11 ; DPG 28 l.19 ; DPG 29 l.21 */
+const ALTITUDES_DES_GESTES = {
+  decollage: (get, coque) => altitudeDuDecollage(coque, get().catalogue),
+  atterrissage: () => 0,
+  'prendre-de-l-altitude': (get, coque) => altitudeDuMouvement(get, coque, 'haut'),
+  'perdre-de-l-altitude': (get, coque) => altitudeDuMouvement(get, coque, 'bas'),
+} satisfies Record<string, (get: Get, coque: Combatant) => number>;
+
+/** Le pilote actif mène son appareil à l'altitude de son `geste`, de son Mouvement ; ce qu'il porte arrive avec lui, sur des
+ *  cases libres à cette altitude. Quitter le sol ou s'y poser demande un Test. DPG 28 l.19 ; DPG 29 l.21, l.58 */
+function piloterLAppareil(get: Get, set: Set, geste: keyof typeof ALTITUDES_DES_GESTES): void {
   const { battle, scene, catalogue: cat } = get();
   const active = battle && !battle.over ? activeCombatant(battle) : undefined;
-  const vol = battle && active && appareilAuxCommandes(battle, active, cat);
-  if (!vol || battle.movementUsed > 0 || envol === !!vol.coque.altitude) return;
-  const { coque, pilotes } = vol;
-  const pieds = envol ? altitudeDuDecollage(coque, cat) : 0;
-  if (envol && !pieds) return void refuserGesteDuSiege(get, set, { motif: 'plafondNul' });
+  if (!battle || !active || refuseParSonEntree(get, set, geste, active, battle)) return;
+  const { coque, pilotes } = garanti(appareilAuxCommandes(battle, active, cat), active.id, 'aéronef aux commandes');
+  const pieds = ALTITUDES_DES_GESTES[geste](get, coque);
+  if (geste === 'decollage' && !pieds) return void refuserGesteDuSiege(get, set, { motif: 'plafondNul' });
   const aBord = new Set([coque.id, ...(coque.crewIds ?? [])]);
-  const auSol = battle.combatants.map((c) => (aBord.has(c.id) ? { ...c, altitude: undefined } : c));
-  if (!envol && !planifierTranslationFormation(auSol, scene, aBord)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
+  const arrives = battle.combatants.map((c) => (aBord.has(c.id) ? { ...c, altitude: pieds || undefined } : c));
+  if (!(pieds && porteParLaScene(coque, cat)) && !planifierTranslationFormation(arrives, scene, aBord)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
   set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, active, echelleDe(scene), cat) } });
-  changerDAltitude(get, set, coque, pilotes, pieds);
+  if (geste === 'decollage' || geste === 'atterrissage') return changerDAltitude(get, set, coque, pilotes, pieds);
+  journaliser(get, set, atteindreLAltitude(get, set, coque.id, pieds), 'deplacement', { actorId: coque.id, extra: [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: geste } })] });
 }
 
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
@@ -813,6 +822,15 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
     participants, essentialRoleId,
     undercrew: shipUndercrew(get, ship, battle.combatants),
     ...(extraDR ? { extraDR } : {}),
+  };
+}
+
+/** La rangée du pilote `pilote` à la pointe de vitesse de son aéronef `coque`. DPG 21 l.159 ; DPG 29 l.58 */
+function rangeeDuPilote(get: Get, battle: BattleState, coque: Combatant, pilote: Combatant): ShipManeuverParticipant {
+  return {
+    id: pilote.id, interactive: true, essential: true, navigation: navigationDuNavire(get, coque), contexte: 'pointeDeVitesse',
+    roleId: garanti(entreeDe('crewTestTypes', 'manoeuvre', get().catalogue), 'manoeuvre', 'type de Test d’équipage').essential.id,
+    cumul: (battle.crewActed?.[coque.id] ?? []).includes(pilote.id), result: null,
   };
 }
 
@@ -1437,8 +1455,10 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    decoller: () => piloterLAppareil(get, set, true),
-    sePoser: () => piloterLAppareil(get, set, false),
+    decoller: () => piloterLAppareil(get, set, 'decollage'),
+    sePoser: () => piloterLAppareil(get, set, 'atterrissage'),
+    prendreDeLAltitude: () => piloterLAppareil(get, set, 'prendre-de-l-altitude'),
+    perdreDeLAltitude: () => piloterLAppareil(get, set, 'perdre-de-l-altitude'),
 
     // EER 014 l.79, l.105
     eteindreLaCoque: () => {
@@ -1793,12 +1813,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const aeronef = estUnAeronef(ship.creatureId, catalogue);
       if (aeronef ? refuseParSonEntree(get, set, entreeDeManoeuvre(ship, catalogue), active, battle) : battle.acted || !canTakeAction(active, catalogue)) return;
       if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
-      const opened = openCrewTestPending(get, ship, 'manoeuvre');
+      const opened = aeronef ? { distance: mouvementEnVol(get, ship), participants: [rangeeDuPilote(get, battle, ship, active)] } : openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
-      set({
-        pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...(aeronef ? { distance: mouvementEnVol(get, ship) } : {}), ...opened },
-        battle: { ...battle, action: null, preview: null },
-      });
+      set({ pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...opened }, battle: { ...battle, action: null, preview: null } });
       // Auto-roule les TÉMOINS (marins PNJ) — leur jet initial est résolu sans influence (cf. makeRollFlow).
       for (const part of opened.participants) if (!part.interactive) get().jetLancer('manoeuvreDuNavire', part.id);
     },
@@ -3522,8 +3539,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const bornes = fenetreDeManoeuvre(get())?.distance.bornes;
         const coque = inBattleId(get().battle, p?.shipId);
         if (!p || !coque || !bornes || !Number.isInteger(metres) || metres < bornes.min || metres > bornes.max) return;
-        const contexte = contexteDeLaManoeuvre(get, coque, metres);
-        set({ pendingShipManeuver: { ...p, distance: metres, participants: p.participants.map((r) => ({ ...r, contexte })) } });
+        set({ pendingShipManeuver: { ...p, distance: metres } });
       },
     },
     chansonDeMarin: {
@@ -3652,13 +3668,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const { catalogue: cat, scene } = get();
       const entree = entreeDeManoeuvre(ship, cat);
       set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })]) } });
-      journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: entree }, undefined, cat), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
+      if (result) journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: entree }, undefined, cat), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps, p.distance);
       const bM = get().battle!;
       const actif = garanti(activeCombatant(bM), ship.id, 'actif de la manœuvre');
       const aeronef = estUnAeronef(ship.creatureId, cat);
       const paye = aeronef ? { ...bM, ...prendreLeMouvementDuPilote(bM, actif, echelleDe(scene), cat) } : markActed(get, set);
-      set({ battle: { ...paye, action: null, preview: null, crewActed: withCrewActed(bM.crewActed, p.shipId, p.participants.flatMap(({ id }) => (aeronef && id === actif.id ? [] : [id]))) } }); // un jet = une Action, ou le Mouvement du pilote (DPG 29 l.52, l.58) ; marins engagés ce Round
+      set({ battle: { ...paye, action: null, preview: null, crewActed: aeronef ? bM.crewActed : withCrewActed(bM.crewActed, p.shipId, p.participants.map(({ id }) => id)) } }); // un jet = une Action, ou le Mouvement du pilote (DPG 29 l.52, l.58) ; marins engagés ce Round
       bus.emit(EVT.SCENE_DIRTY);
     },
     tirDeBatterie: () => {

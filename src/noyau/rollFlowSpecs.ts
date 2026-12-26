@@ -182,7 +182,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { forceCrewRole } from './shipManeuver';
+import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
 import {
   deDEtape,
   poserLeDeDEtape,
@@ -1811,7 +1811,7 @@ export const FLOWS = paresseux({
    *  (Chance/+1 DR/Pacte/Résilience sur SON jet) ; marin PNJ = témoin (auto-roulé à l'ouverture). La SOMME des DR
    *  (essentiel ×2) + Moral nourrit la Progression — calculée à la confirmation (`jetValider('manoeuvreDuNavire')`). Forced
    *  (Résilience) = DR max du contributeur. Patron `forceDoor`. */
-  manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>(crewRoleFlowSpec('pendingShipManeuver')),
+  manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>({ ...crewRoleFlowSpec('pendingShipManeuver'), sansJet: (_p, s) => manoeuvreSansTest(s) }),
 
   /** TIR DE BATTERIE = Test d'équipage des Artilleurs (MDG 14 l.128) — JUMEAU de `shipManeuver` (mêmes
    *  `rollCrewRole`/`forceCrewRole`) ; le total (`maneuverCrewTotal`) = DR PARTAGÉ de la volée, appliqué par
