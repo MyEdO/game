@@ -189,6 +189,7 @@ import {
   relireContre,
   relancer,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
@@ -246,6 +247,7 @@ import {
   estUneRune,
   castingNumberOf,
   castInfo,
+  castingCharKey,
   type CastResult,
 } from '../engine/magic';
 import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
@@ -825,9 +827,9 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
       const foe = cfg.foe(s, p);
       const [tr, fige] = [cfg.actorTR(p), cfg.foeTR(p)];
       if (!acteur || !foe || !tr || !fige || !p.result || p.result === 'egalite') return [];
-      const issue = (id: string, teste: CeQueTeste, reussi: boolean, { sl, roll }: TestResult) =>
-        ({ verbe: 'issueDuTest' as const, actorId: id, reussi, sl, de: roll, peche: porteurParId(s, id)?.sinPoints ?? 0, jet: { porteur: id, teste } });
-      return [issue(acteur.id, cfg.teste(acteur, s), p.result === 'reussite', tr), issue(foe.id, foe.teste, p.result !== 'reussite', fige)];
+      const issueDe = (id: string, teste: CeQueTeste, gagne: boolean, tr: TestResult) =>
+        ({ verbe: 'issueDuTest' as const, actorId: id, issue: issueDeTest(tr, { gagne, net: tr.sl }, catalogueDu(s)), de: tr.roll, peche: porteurParId(s, id)?.sinPoints ?? 0, jet: { porteur: id, teste } });
+      return [issueDe(acteur.id, cfg.teste(acteur, s), p.result === 'reussite', tr), issueDe(foe.id, foe.teste, p.result !== 'reussite', fige)];
     },
     lens: {
       actorTR: (p) => cfg.actorTR(p) ?? null,
@@ -1378,10 +1380,10 @@ export const FLOWS = paresseux({
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
       // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 04 l.465
-      teste: (s, p) => {
+      teste: (s, p, actor) => {
         const spell = sortDuJet(s, p);
         const info = spell && castInfo(spell);
-        return info && !info.sansTest ? { skill: info.skill } : undefined;
+        return info && !info.sansTest ? { skill: info.skill, ...(actor ? { characteristic: castingCharKey(actor, info, catalogueDu(s)) } : {}) } : undefined;
       },
       composeSonDR: true,
       contexte: (s, p, actor) => { const spell = sortDuJet(s, p); return actor && spell ? testDuLancement(actor, spell, catalogueDu(s)) : {}; },
@@ -2185,7 +2187,7 @@ export const FLOWS = paresseux({
     resolve: (_s, p, actor, get) => {
       if (!actor) return null;
       const ligne = ligneDuTestNomme(actor, p.test, get().catalogue);
-      return jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test, p.menace), ligne)) as Partial<PendingCorruption>;
+      return { sansDe: undefined, ...jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test, p.menace), ligne)) } as Partial<PendingCorruption>;
     },
     outcome: (p) => rollOutcome(p),
     // Chance « +1 DR » (`bumpSL`, success intact), Résilience (LDB 17 l.68 — dé par défaut ET dé choisi,

@@ -1558,7 +1558,8 @@
       "wardSave": true,
       "grantGroups": [
         "demon"
-      ]
+      ],
+      "horsDeCombatAZero": true
     },
     "passive": [
       {
@@ -1624,7 +1625,8 @@
           ],
           "damageImmunity": [
             "poison"
-          ]
+          ],
+          "horsDeCombatAZero": true
         }
       }
     ]
@@ -2485,10 +2487,19 @@
       "book": "livre-de-base",
       "page": 339
     },
+    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422",
     "capabilities": {
       "mindless": true,
       "woundsUseForce": true,
-      "psychImmune": true
+      "psychImmune": true,
+      "reussiteDOffice": {
+        "caracteristiques": [
+          "intelligence",
+          "force-mentale",
+          "sociabilite"
+        ],
+        "dr": 1
+      }
     },
     "passive": [
       {
@@ -2526,6 +2537,12 @@
           "substitueLaCaracteristique": {
             "de": "force-mentale",
             "par": "endurance"
+          },
+          "reussiteDOffice": {
+            "caracteristiques": [
+              "intelligence",
+              "sociabilite"
+            ]
           },
           "damageImmunity": [
             "poison"
@@ -3363,9 +3380,6 @@
       "book": "livre-de-base",
       "page": 340
     },
-    "capabilities": {
-      "unstable": true
-    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -3452,6 +3466,9 @@
           "page": 363,
           "note": "CRB 115 l.362"
         },
+        "capabilities": {
+          "horsDeCombatAZero": true
+        },
         "effects": [
           {
             "trigger": "onRoundEnd",
@@ -3464,49 +3481,48 @@
                 "value": 0
               },
               "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 2,
-                          "ignoreTB": true,
-                          "ignoreAP": true
-                        }
-                      ]
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 2,
+                      "ignoreTB": true,
+                      "ignoreAP": true
                     }
-                  },
-                  {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "compare",
-                      "subject": {
-                        "who": "target",
-                        "field": "woundsCurrent"
-                      },
-                      "op": "<=",
-                      "value": 0
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "banish",
-                            "narration": "unravel"
-                          }
-                        ]
-                      }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onSlain",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "banish",
+                      "narration": "unravel"
                     }
-                  }
-                ]
+                  ]
+                }
               }
             }
           }
@@ -6780,6 +6796,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
+    },
+    "capabilities": {
+      "damageImmunity": [
+        "critiques"
+      ]
     }
   },
   {
@@ -8175,6 +8196,60 @@
         "spec": "magick"
       },
       "castingHunger": true
+    }
+  },
+  {
+    "id": "lanceur-de-sorts-instinctif",
+    "type": "traits",
+    "label": "Lanceur de sorts instinctif",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-de-mer",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "1c03af6e82126a2d"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 142,
+      "note": "MDG 16 l.113"
+    },
+    "capabilities": {
+      "castingChar": "force"
+    }
+  },
+  {
+    "id": "lanceur-de-sorts-decerebre",
+    "type": "traits",
+    "label": "Lanceur de sorts décérébré",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "7dc115be313168a7"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 174,
+      "note": "VDM 13 l.36"
+    },
+    "capabilities": {
+      "castingChar": "force"
     }
   },
   {
@@ -10493,6 +10568,105 @@
       "page": 62,
       "note": "EERC 078 l.29"
     }
+  },
+  {
+    "id": "coupee-en-deux",
+    "type": "traits",
+    "label": "Coupée en deux",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carcasse-de-porc",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "893f77060bee7a3d"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.39"
+    },
+    "passive": [
+      {
+        "op": "localisationAbsente",
+        "localisations": [
+          "tete",
+          "brasG",
+          "jambeG"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tintamarre",
+    "type": "traits",
+    "label": "Tintamarre",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "034",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-tintamarre-vert",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b25f165435bf263d"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 32,
+      "note": "EERC 034 l.21"
+    },
+    "maison": "Le livre ne dit pas la fréquence du Test : au début de chaque Round, au patron d'Hallucinogène (#7422) ; « un État Assourdi » ne s'empile pas, quel que soit le nombre de musiciens.",
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 10
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "complexe",
+            "label": "Tintamarre"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "assourdi"
+                  },
+                  "unlessCondition": {
+                    "id": "assourdi"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "trepas-dangereux",

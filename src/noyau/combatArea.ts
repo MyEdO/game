@@ -26,8 +26,19 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estNavire } from '../engine/coque';
-import { degatsAuDR, enJet, rangeBandId, woundsFromHit } from '../engine/combat';
-import { estJete, hydrateTR, type TestResult } from '../engine/tests';
+import {
+  degatsAuDR,
+  enJet,
+  rangeBandId,
+  woundsFromHit,
+  coupSansJet,
+} from '../engine/combat';
+import { immuniteAuCoup } from '../engine/immunites';
+import {
+  estJete,
+  hydrateTR,
+  type TestResult,
+} from '../engine/tests';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { carreDeLaDistanceAuSegment } from '../geometry/contour';
@@ -53,6 +64,7 @@ import { resolveQualities, type ResolvedQuality } from '../engine/qualities/disp
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
+import { type IssueDeTest } from '../engine/issueDeTest';
 import { isOutOfAction } from '../engine/conditions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { tableDeLaCoque } from '../engine/shipBuild';
@@ -102,9 +114,8 @@ export interface AreaHit extends TirEnAire {
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
-  /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
-   *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
-  margin?: number;
+  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 8 l.243 */
+  issue: IssueDeTest;
   /** Le Test d'attaque, auquel chaque cible d'un jet oppose une fois son Esquive, et les ids auxquels il s'est déjà comparé.
    *  EW 19 l.66 */
   attaque?: { test: TestResult; compares: ReadonlySet<string> };
@@ -147,7 +158,7 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
 type Souffle = NonNullable<NonNullable<ReturnType<typeof tableDeLaCoque>>['souffle']>;
 
 /** Ce qu'une cible secondaire prend de la touche. */
-type ToucheTransmise = Pick<AreaHit, 'attacker' | 'weapon' | 'jet' | 'location' | 'margin'>;
+type ToucheTransmise = Pick<AreaHit, 'attacker' | 'weapon' | 'jet' | 'location' | 'issue'>;
 
 /** La touche que transporte l'étape `souffleDeCoque`, l'attaquant par son id, et la qualité au nom de laquelle elle blesse.
  *  EER 014 l.85 */
@@ -180,7 +191,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
       porteurs: tenues.map(({ cible, test }) => ({ actor: cible, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
-        esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, ...(hit.margin != null ? { margin: hit.margin } : {}) },
+        esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, issue: hit.issue },
       },
     }));
   }
@@ -200,13 +211,14 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
 function hitSecondary(
   get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, qualite: string,
 ): EntreeDuJournal[] {
-  const { attacker, weapon, location, jet, margin } = hit;
+  const { attacker, weapon, location, jet, issue } = hit;
   const cat = get().catalogue;
   const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
-  const lines: EntreeDuJournal[] = [];
+  const lines: EntreeDuJournal[] = immuniteAuCoup(victim, weapon, cat) // LDB 85 l.174 ; CRB 115 l.142
+    ? [coupSansJet(weapon, attacker, victim, location, damage, jet, cat).entree] : [];
   crochetsDeBlessure(get, set).onPerteHorsCoup(victim, {
     blessures, lieu: location, auteur: attacker.id, mitigation: null, source: { entite: { kind: 'qualite', id: qualite } },
-    touche: { arme: weapon, degats: damage, jet, onHit: { margin } },
+    touche: { arme: weapon, degats: damage, jet, onHit: { issue } },
   }, lines);
   return lines;
 }
@@ -230,13 +242,13 @@ function souffler(
 ): EntreeDuJournal[] {
   const { catalogue } = get();
   const inertes = exposes.filter((c) => isOutOfAction(c, catalogue));
-  const { attacker, weapon, damage, jet, location, margin } = hit;
+  const { attacker, weapon, damage, jet, location, issue } = hit;
   const { difficulty } = findTableEntry(tableOuverte(bandes), indice);
   pushBand(get, set, (index) => ({
     id: `${SOUFFLE}-${index}`, kind: SOUFFLE, icon: 'journal/critique', label: t('step.souffleDeCoque'), difficulty,
     porteurs: exposes.filter((c) => !inertes.includes(c)).map((actor) => ({ actor, ligne: { test, whenHolds: conditionsTenues(get()), combat: { kind: 'test' } } })),
     stake: combatStakeRef('souffle-a-bord', undefined, catalogue),
-    meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite, ...(margin === undefined ? {} : { margin }) } },
+    meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite, issue } },
   }));
   return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, qualite));
 }
@@ -328,7 +340,7 @@ export const TABLES = {
         const cible = inBattleId(get().battle, rangee.id);
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
         const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
-        journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, ...(touche.margin != null ? { margin: touche.margin } : {}) },
+        journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, issue: touche.issue },
           cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), touche.qualite));
       }
       set(touchActors(get()));

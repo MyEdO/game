@@ -3,6 +3,7 @@
  * SCOPED à la manœuvre (via `maneuverEffects` + `applyTriggeredEffects`), chacun sous sa propre
  * Condition. LDB 85 l.47 ; LDB 85 l.405 ; LDB 85 l.213
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -80,7 +81,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
 describe('effets onHit des manœuvres de zone/action (data) — appliqués par leur résolution moteur', () => {
   // Manœuvres SANS nœud `test` dans leur Flow → résolues inline par `applyTriggeredEffects` (string[]).
   const fire = (maneuverId: string, attacker: Combatant, victim: Combatant, margin?: number) =>
-    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffects(attaqueNaturelle(attacker.traits!, maneuverId)!.def), 'onHit', { victim, margin });
+    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffects(attaqueNaturelle(attacker.traits!, maneuverId)!.def), 'onHit', { victim, issue: margin === undefined ? undefined : issueDeMarge(margin) });
 
   it('Langue préhensile → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });

@@ -4,6 +4,7 @@
  * LDB 48 l.302 ; LDB 14 l.159 ; LDB 62 l.76 ; AA 08 l.93 ; ADE II 04 l.479 ; CRB 025 l.25 ; CRB 070 l.71 ;
  * CRB 086 l.212 ; MDG 13 l.584 ; #3263
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
@@ -222,7 +223,7 @@ function toutAccepter(b: Banc, sauvegardes: Record<string, number> = {}, defaut 
 /** L'Explosion d'un tir dont `v` est la cible secondaire. */
 function exploser(victime: Fiche, auteur: Fiche = {}, catalogue: Catalogue = CAT): Banc {
   const b = monter([corps('auteur', 1, { kind: 'ennemi', ...auteur }), corps('cible', 10), corps('v', 11, victime)], catalogue);
-  journaliser(b.getState, b.setState, resolveWeaponArea(b.getState, b.setState, { passe: PASSE,
+  journaliser(b.getState, b.setState, resolveWeaponArea(b.getState, b.setState, { passe: PASSE, issue: issueDeMarge(0),
     attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: EXPLOSIF, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 9,
   }, () => () => [relu(b, 'v')]).lines);
   return b;
@@ -259,7 +260,7 @@ describe('un Point de Destin, deux fenêtres : la seconde ne s’ouvre pas (CRB 
     expect(perte).toBeGreaterThan(0);
 
     const b = exploser({ fate: 1 }, {}, DESTIN_5E);
-    resolveWeaponArea(b.getState, b.setState, { passe: PASSE,
+    resolveWeaponArea(b.getState, b.setState, { passe: PASSE, issue: issueDeMarge(0),
       attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: EXPLOSIF, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 9,
     }, () => () => [relu(b, 'v')]);
     expect(b.getState().fateSaveQueue).toHaveLength(1);
@@ -275,7 +276,7 @@ describe('un Point de Destin, deux fenêtres : la seconde ne s’ouvre pas (CRB 
 describe('un coup mortel dans la file du Destin, son porteur sans Point (LDB 17 l.29-32 ; CRB 025 l.25)', () => {
   const deuxExplosions = (): Banc => {
     const b = exploser({ fate: 1, wounds: blessuresDeBase(40, 1) }, {}, DESTIN_5E);
-    resolveWeaponArea(b.getState, b.setState, { passe: PASSE, attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: EXPLOSIF, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 9 }, () => () => [relu(b, 'v')]);
+    resolveWeaponArea(b.getState, b.setState, { passe: PASSE, issue: issueDeMarge(0), attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: EXPLOSIF, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 9 }, () => () => [relu(b, 'v')]);
     b.getState().fenetreChoisir('destin', 'issue', 'accepter');
     drainer(b, {}, 100);
     return b;

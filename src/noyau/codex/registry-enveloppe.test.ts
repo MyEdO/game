@@ -270,7 +270,7 @@ const FORME: Record<string, string> = {
   "effectTableRows": 'desc group id label maison sections source sub',
   "effectTables": 'desc id label maison sections source sub',
   "maneuvers": 'desc id label maison meta sections source sub',
-  "psychologie": 'desc group id label meta sections source sub',
+  "psychologie": 'desc group id label maison meta sections source sub',
   "domains": 'desc id label maison meta sections source',
   "spells": 'desc id label maison meta sections source sub',
   "gods": 'desc id label maison meta sections source sub',

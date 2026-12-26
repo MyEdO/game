@@ -155,7 +155,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
-import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent } from '../engine/talentsPossedes';
 import {
@@ -565,7 +565,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
       const tombe = ctx.des?.get(cle);
       if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusMeters === 'object' && 'dice' in on.radiusMeters ? { unite: 'm' } : {}) };
       return tombe ?? 0;
-    }, cat, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx.margin === undefined ? {} : { issue: issueDeMarge(ctx.margin) });
+    }, cat, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, { issue: ctx.issue });
     if (manque) return { demande: manque };
     const radius = porteeEnCases(metres, echelle);
     const inner = on.radiusInnerMeters === undefined ? undefined : porteeEnCases(on.radiusInnerMeters, echelle);
@@ -589,15 +589,15 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   return { cibles: engagesDe(actor, battle.combatants, cat) }; // 'engages'
 }
 
-/** Contexte d'application d'effets déclenchés. `margin` (marge d'un Test opposé) alimente les échelles
- *  `valuePerSL` via `ctx.issue` ; `woundsDealt` alimente le Vol de vie (op `lifeSteal`). */
+/** Contexte d'application d'effets déclenchés. `issue` (l'issue du jet du porteur de l'effet) alimente les
+ *  échelles de DR et la Condition `maladresse` ; `woundsDealt` alimente le Vol de vie (op `lifeSteal`). */
 export interface TriggerCtx {
   /** Le Sort dont l'attribut se joue, sa durée et son identité dissipable : versés aux seuls effets qui lisent `sortEnJeu`.
    *  CRB 071 l.507 ; CRB 074 l.11, l.39 */
   sort?: () => Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'>;
   /** L'effet actif qui porte ces effets (`TriggerSource.actif`) : ce qu'ils posent en hérite (`sortDeLEffet`). LDB 46 l.119, l.160 */
   actif?: ActiveEffect;
-  victim?: Combatant; weapon?: Weapon; margin?: number; woundsDealt?: number;
+  victim?: Combatant; weapon?: Weapon; issue?: IssueDeTest; woundsDealt?: number;
   /** Le jet pour toucher de la touche (`OpsCtx.jet`). */
   jet?: JetPourToucher;
   /** Minute de l'événement (`OpsCtx.now`) : celle de l'échéance pour `onHorloge`, à défaut l'heure de la partie. */
@@ -664,9 +664,6 @@ export interface TriggerCtx {
   elanEnJeu?: boolean;
   /** Les Types des Dégâts de la perte (`onWoundLoss`) — alimentent la Condition `typeDesDegats`. LDB 85 l.59 ; CRB 115 l.23 */
   typesDesDegats?: readonly string[];
-  /** L'attaque est une Maladresse de l'attaquant (`onAttackResolved`) — alimente la Condition `maladresse`. LDB 48 l.274 ;
-   *  CRB 071 l.195 */
-  maladresse?: true;
   /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`, `onTestDArmeGagne`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 ; DPG 34 l.85 */
   armeVisee?: Weapon;
   /** Uid de l'objet utilisé (`onObjetUtilise`) — alimente `OpsCtx.objetUtilise`. DPG 34 l.431 */
@@ -989,7 +986,7 @@ export function ouvrirLeDeDuCiblage(
 
 /** Les riders « à la touche » des attributs du lancement sur `cible` (`effetsDesAttributs`), un effet du Sort : joués par
  *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 ; CRB 074 */
-export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Required<Pick<TriggerCtx, 'margin' | 'woundsDealt' | 'drDIncantation' | 'location' | 'sort'>>): EntreeDuJournal[] {
+export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Required<Pick<TriggerCtx, 'issue' | 'woundsDealt' | 'drDIncantation' | 'location' | 'sort'>>): EntreeDuJournal[] {
   return applyTriggeredEffects(get, caster, effetsDesAttributs(caster, spell, get().catalogue), 'onHit', { victim: cible, set, indice: spell.cn ?? undefined, ...lancer });
 }
 
@@ -1030,13 +1027,13 @@ export function applyTriggeredEffects(
     // HEPG 42 l.137
     const jeteur = eff.lanceurId && flowOuJetteLAuteur(eff.flow) ? porteurParId(get(), eff.lanceurId) ?? null : undefined;
     if (jeteur === null || jeteur && isOutOfAction(jeteur, cat)) continue;
-    // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
+    // Le contexte de la touche (`woundsDealt`/`issue`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
       const auteurId = ctx.lanceur?.id ?? auteurDeLEffet(actor, eff.source);
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.issue, source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.defenses ? { defenses: ctx.defenses } : {}),
         ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
@@ -1154,16 +1151,16 @@ let issueEnCours = false;
  *  (`src/test-setup.ts`, `isolate:false`). */
 export function resetIssueDuTest(): void { issueEnCours = false; }
 
-/** L'issue d'un Test joué : réussi ou non, son DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
+/** L'issue d'un Test joué, à son propre DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
  *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
  *  opposé (`statuQuo`) ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
  *  LDB 40 l.36, l.46 */
-export interface IssueDuTest { reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
+export interface IssueDuTest { issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
 
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
- * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre. `sl`, le DR du Test, alimente
- * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Garde-fous : (a) EARLY-OUT si
+ * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre. `issue`, celle du Test à son propre DR, que
+ * lisent les paliers `slThreshold` ; `jet`, le Test joué. Garde-fous : (a) EARLY-OUT si
  * l'acteur est mort ou ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. La Colère d'un
  * Test de Prière se joue hors de ces deux garde-fous (`jouerLaColereDuTest`), dès que `set` est fourni. LDB 40 l.36, l.46. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
  * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent, ou `enLigne` ⇒ inline. La ré-entrance tient dans les deux
@@ -1175,16 +1172,16 @@ export function jouerLIssueDuTest(
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a || a.dead) return [];
   const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste, catalogueDu(get()))
-    ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.reussi), peche: opts.peche }) : [];
+    ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.issue.reussi), peche: opts.peche }) : [];
   if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const etat = get();
   const cat = catalogueDu(etat);
-  const trigger = opts.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
+  const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
   if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return colere;
   issueEnCours = true;
   try {
-    const ctx = { margin: opts.sl, test: opts.jet, set: opts.enLigne ? undefined : opts.set };
-    return [...colere, ...(opts.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
+    const ctx = { issue: opts.issue, test: opts.jet, set: opts.enLigne ? undefined : opts.set };
+    return [...colere, ...(opts.issue.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
   } finally {
     issueEnCours = false;
   }

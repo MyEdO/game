@@ -201,7 +201,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
   if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-  const exposees = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  const exposees = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.reussi) : [];
   for (const cible of battle ? exposees : []) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);

@@ -10,7 +10,7 @@ import {
 } from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
 import { getTestPolicy } from './testPolicy';
-import { effectiveSkillCharKey, type TestDesigne } from './skills';
+import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
 import { niveauxAuDR, type JugeDesConditions } from './talentsPossedes';
 import { avecPlafond, avecSource, sommeDesDRComptes, type Cible, type JetDeTest, type ModulationDuJet } from './tests';
@@ -73,8 +73,9 @@ export function drDuPorteur(
 }
 
 /** Ce que la fiche d'un porteur ajoute à une cible : la cible qu'elle change, le Test que lisent ses jetons (`q`), ses DR à
- *  toute issue (`dr`, dont `malus` la part négative) et à la seule réussite, et l'échec qu'elle impose. */
-export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly echec: boolean }
+ *  toute issue (`dr`, dont `malus` la part négative) et à la seule réussite, le DR de sa réussite d'office (`reussiteDOfficeDe`, `null` sans elle ou sous un échec imposé), ou
+ *  l'échec qu'elle impose. */
+export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly office: number | null; readonly echec: boolean }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
  *  jetons, États et privations (sa monture ; son incantation que l'ennemi gêne ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), les issues que ses passifs donnent (`issuesDuTest`), le Test que
@@ -95,6 +96,7 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
   return {
     cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec,
     dr: sommeDesDRComptes(cible, toute), malus: toute.reduce((n, { dr }) => n + Math.min(0, dr), 0), reussite: sommeDesDRComptes(cible, reussite),
+    office: sequelles?.echec ? null : reussiteDOfficeDe(c, teste, cat),
   };
 }
 
@@ -102,5 +104,5 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
  *  `null` quand elle l'impose raté. CRB 024 l.50-63 */
 export function modulationDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie?: PartieDuPorteur): ModulationDuJet | null {
   const a = apportsDeLaFiche(c, jet, cible, cat, partie);
-  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr, reussite: a.reussite };
+  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr, reussite: a.reussite, ...(a.office === null ? {} : { office: a.office }) };
 }

@@ -700,6 +700,14 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(banc.getState().serieSubie).toBeNull();
   });
 
+  it('l’assaillant qui perd ce Round (`ceRound`), son attaque déjà portée, porte la suivante', () => {
+    const { banc } = serieOuverte([20, 20], 3);
+    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action', ceRound: true }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: banc.getState().forgerUnId });
+    banc.setState(touchActors(banc.getState()));
+    defendre(banc, 5);
+    expect(banc.getState().serieSubie).toMatchObject({ restantes: 2 });
+  });
+
   /** Le héros sous Bénédiction de Protection (op `attackWardFM`, 6 Rounds), la série ouverte au dé `nombre` posé, les
    *  d100 `des` imposés. */
   function serieSurLeBeni(des: number[], nombre: number) {

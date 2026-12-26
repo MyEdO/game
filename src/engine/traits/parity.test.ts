@@ -68,6 +68,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['engloutir', 'engloutit à la touche : Empêtré Force=créature + drain 1 PB/Round — `effects` AUTHORÉ (fireTriggers onHit + onRoundStart)'],
   ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
   ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
+  ['coupee-en-deux', 'op passive `localisationAbsente` (Tête, Bras gauche, Jambe gauche), lue par `localisationsAbsentes` (combat.ts) ; EERC 030 l.39'],
+  ['tintamarre', 'aura 10 m au début du Round → Test d’Endurance → Assourdi — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers) ; EERC 034 l.21'],
   ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
   ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.162) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
@@ -142,7 +144,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['dedoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
   ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
-  ['amorphe', 'demi-Blessures hors feu/froid/magie + immunité aux Critiques — pas de réduction de dégâts typée (MJ)'],
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
@@ -173,7 +174,7 @@ const JOURNAL_MJ = new Map<string, string>([
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
   // Arboricole (LDB 85 l.29) : `passive` = `skillDRBonus{escalade, discretion}` borné à ses `milieux`. DISPATCH.
-  'a-sang-froid', 'affame', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
+  'a-sang-froid', 'affame', 'amorphe', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
@@ -258,7 +259,7 @@ const DISPATCH = new Set<string>([
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
-  'ogre',
+  'ogre', 'lanceur-de-sorts-instinctif', 'lanceur-de-sorts-decerebre',
   // Pisteur (LDB 85 folio 341, #1011) : `passive` = `skillDRBonus{pistage, bonusOf:initiative}` — MÊME
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
